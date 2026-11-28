@@ -198,7 +198,7 @@ export function presenteDoMano(w:WorldBuilder,posto:{x:number;z:number},mano:Man
         g.setFlag(PRESENTE_MANO);g.unlock({id:'natal-2026-presente-mano',title:'Na medida da nadadeira',place:'Sorveteria do Mano',icon:'🥄',
           note:'Ari e Renan fizeram uma colher com alça '+(g.flag(CEREJA)?'vermelho-cereja':'verde-pinho')+'. O Mano estreou o presente servindo uma bola de '+sabor.nome+'.'});
       }
-      await g.say(primeira?'Essa primeira é pra vocês dividirem. A Estella sempre faz bainha nas minhas alças… Dessa vez a gente podia levar uma surpresa pra ela também, né?':'Prontinho. Dessa vez eu nem olhei pra colher. Só um pouquinho.', 'Mano');
+      await g.say(primeira?'Essa primeira é pra vocês dividirem. A Estella sempre faz bainha nas minhas alças… Passem na boutique. Dessa vez a surpresa podia ser pra ela, né?':'Prontinho. Dessa vez eu nem olhei pra colher. Só um pouquinho.', 'Mano');
       if(!ativa)return;
       // A colher volta ao estojo aberto, na mesma posição em que se pode revê-la.
       pecas.oficina.attach(colher);

@@ -119,7 +119,13 @@ try {
       await passarAte('Essa primeira é pra vocês'); await foto('sorvete-servido');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-mano')));
-
+      await usar('Entrar na lojinha');
+      await p.waitForFunction(()=>window.jogo.current.def.id==='lojinha'&&!window.jogo.transitioning);
+      await usar('Preparar o presente da Estella'); await escolher('💗 Coração de goiabada'); await escolher('Entregar depois');
+      await abrir(loja); await usar('Dar o porta-agulhas à Estella'); await escolher('🎁 Chamar a Estella');
+      await passarAte('Um bolso só'); await foto('bolso-do-biscoito');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-estella')));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');

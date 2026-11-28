@@ -23,3 +23,8 @@ export const SOBREMESA = 'natal:2026:globo-do-mano';
 export const MAQUINA_ABERTA = 'natal:2026:maquina-desembrulhada';
 export const PRESENTE_COOKIE = 'natal:2026:presente-cookie';
 export const PRESENTE_MANO = 'natal:2026:presente-mano';
+export const PRESENTE_ESTELLA = 'natal:2026:presente-estella';
+
+export function presenteNaBoutique(g:GameAPI):boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_MANO);
+}
