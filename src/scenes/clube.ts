@@ -1,3 +1,4 @@
+import { presenteNaEstufa } from '../eventos/Natal';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -1319,12 +1320,13 @@ export const clube: SceneDef = {
      * estufa" e o ícone é uma porta comum, porque um cadeado no HUD contaria a
      * história antes de o jogador encostar nela. Quem clica é que descobre.
      */
-    const estufaAberta = (): boolean => g.flag('adubo-entregue');
+    const visitaDeNatal = presenteNaEstufa(g) && !g.flag('adubo-entregue');
+    const estufaAberta = (): boolean => g.flag('adubo-entregue') || visitaDeNatal;
 
     const entrarNaEstufa = w.door({
       x: ESTUFA.x, z: -20.9,
       to: 'estufa', entry: 'do-jardim',
-      label: 'Entrar na estufa', icon: '🪴',
+      label: visitaDeNatal ? 'Visitar as mudas de Natal' : 'Entrar na estufa', icon: '🪴',
       highlight: portaDaEstufa,
       radius: 1.8,
     });
@@ -1362,6 +1364,7 @@ export const clube: SceneDef = {
 
     /** Destranca a estufa com a cena já em pé, sem esperar uma recarga. */
     const destrancarAEstufa = (): void => {
+      entrarNaEstufa.label = 'Entrar na estufa';
       entrarNaEstufa.enabled = true;
       estufaTrancada.enabled = false;
     };

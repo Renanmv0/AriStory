@@ -28,3 +28,9 @@ export const PRESENTE_ESTELLA = 'natal:2026:presente-estella';
 export function presenteNaBoutique(g:GameAPI):boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_MANO);
 }
+
+export const PRESENTE_JOSEFINA = 'natal:2026:presente-josefina';
+
+export function presenteNaEstufa(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_ESTELLA);
+}

@@ -126,6 +126,14 @@ try {
       await passarAte('Um bolso só'); await foto('bolso-do-biscoito');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-estella')));
+      await abrir('?natal&cena=clube');await usar('Visitar as mudas de Natal');
+      await p.waitForFunction(()=>window.jogo.current.def.id==='estufa'&&!window.jogo.transitioning);
+      await usar('Pintar o presente da Josefina');await escolher('🍃 Raminhos de azevinho');await escolher('Deixar para depois');
+      await abrir('?natal&cena=estufa');await usar('Entregar as plaquinhas');await escolher('💧 Fazer a primeira rega');
+      await passarAte('Vou guardar');await foto('josefina-na-estufa');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-josefina')));
+      assert.equal(await p.evaluate(()=>window.jogo.flag('adubo-entregue')),false);
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');
