@@ -328,11 +328,11 @@ export class Mano extends Bicho {
       this.cabeca.add(branco);
       this.olhos.push(branco);
       const pupila = new THREE.Mesh(new THREE.SphereGeometry(0.027, 8, 8), toon(P.pinguimCasaco));
-      pupila.position.set(lado * 0.061, 0.026, 0.138);
-      this.cabeca.add(pupila);
+      pupila.position.set(-lado * 0.004, -0.002, 0.034);
+      branco.add(pupila);
       const brilho = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 6), toon(P.pinguimBarriga));
-      brilho.position.set(lado * 0.07, 0.04, 0.155);
-      this.cabeca.add(brilho);
+      brilho.position.set(-0.008, 0.014, 0.019);
+      pupila.add(brilho);
       // a bochecha rosada, que é metade da fofura e custa uma esfera achatada
       const bochecha = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), toon(P.pinguimBochecha));
       bochecha.scale.set(0.038, 0.026, 0.02);
