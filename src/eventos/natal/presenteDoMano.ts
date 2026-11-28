@@ -148,8 +148,9 @@ export function presenteDoMano(w:WorldBuilder,posto:{x:number;z:number},mano:Man
       const altura=Math.min(pote.y-.13,casquinha.y-.17);
       const cx=(pote.x+casquinha.x)/2,cz=(pote.z+casquinha.z)/2;
       caixa(teste,creme,cx,altura-.017,cz,Math.abs(pote.x-casquinha.x)+.33,.034,Math.abs(pote.z-casquinha.z)+.31);
+      const comprimentoDoPe=altura-.034;
       for(const lado of [-1,1])for(const frente of [-1,1])
-        caixa(teste,pinho,cx+lado*.18,altura*.5,cz+frente*.098,.036,altura,.036);
+        caixa(teste,pinho,cx+lado*.18,comprimentoDoPe*.5,cz+frente*.098,.036,comprimentoDoPe,.036);
       const sabor=saborDaCeia(g);
       malha(teste,new T.CylinderGeometry(.133,.104,pote.y-altura,24),0xba7977,pote.x,(pote.y+altura)*.5,pote.z);
       const sorvete=new T.Color(sabor.cor).lerp(new T.Color(creme),.27).getHex();
