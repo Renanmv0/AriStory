@@ -1,7 +1,8 @@
+import { montarAlbumDaGina } from '../eventos/natal/albumDaGina';
 import { montarPresenteDoWalter } from '../eventos/natal/presenteDoWalter';
 import { montarPresenteDoNoel } from '../eventos/natal/presenteDoNoel';
 import { montarPresenteDoCapy } from '../eventos/natal/presenteDoCapy';
-import { PRESENTE_CAPY, PRESENTE_NOEL, PRESENTE_WALTER, presenteNoRestaurante, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
+import { PRESENTE_CAPY, PRESENTE_NOEL, PRESENTE_WALTER, presenteNaGuarita, presenteNoRestaurante, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -444,12 +445,18 @@ export const clube: SceneDef = {
     w.add(gina.group);
     gina.aoSoar = () => g.som('apito');
 
+    const albumDeNatal = presenteNaGuarita(g) ? montarAlbumDaGina(w, gina, new THREE.Vector3(
+      ginaX + .10, guaritaNova ? GUARITA_DO_CLUBE.balcao.topo : 1.42,
+      GUARITA.z + (guaritaNova ? GUARITA_DO_CLUBE.balcao.frente - .23 : 1.19),
+    )) : null;
+
     const falarComOPorteiro = w.interact({
       id: 'clube:portaria',
       x: ginaX, z: ginaZ + 1.9, radius: 2.2,
       label: 'Falar com a Gina', icon: '🦒',
       highlight: gina.group,
       onInteract: async (api) => {
+        if (albumDeNatal && await albumDeNatal()) return;
         gina.receberCarinho();
         api.som('apito');
         /*

@@ -157,6 +157,12 @@ try {
       await escolher('🏷️ Virar a etiqueta');await passarAte('iniciais bordadas');await foto('capa-do-jean-luc');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-jean-luc')));
+      await abrir('?natal&cena=clube');await usar('Falar com a Gina');await escolher('🎄 Preparar o álbum da Gina');
+      await escolher('🍽️ Seu lugar na mesa');await escolher('Entregar depois');
+      await abrir('?natal&cena=clube');await usar('Falar com a Gina');await escolher('🎁 Entregar o álbum');await escolher('🎁 Chamar a Gina');
+      await passarAte('na mesma foto');await foto('foto-no-album-da-gina');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-gina')));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');
