@@ -1,3 +1,5 @@
+import { PRESENTE_JEAN_LUC, presenteNoLago } from '../eventos/Natal';
+import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
 import { presenteDoMano } from '../eventos/natal/presenteDoMano';
 import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
 import { montarGloboDoMano } from '../eventos/natal/globoDoMano';
@@ -1735,12 +1737,18 @@ export const villaLobos: SceneDef = {
       QUADRO.x, 0, QUADRO.z, -0.06));
     w.blockBox(QUADRO.x, QUADRO.z, 1.05, 0.2);
 
+    const fiscalDaCeia = presenteNoLago(g) ? montarFiscalDaCeia(w, jeanLuc, JEANLUC_MARGEM) : null;
     const falarComOPato = w.interact({
       id: 'parque:jean-luc',
       x: JEANLUC_POSTO.x, z: JEANLUC_POSTO.z, radius: 1.5, priority: -1,
       label: 'Falar com o Jean-Luc', icon: '🦆',
       highlight: jeanLuc.group,
       onInteract: async (api) => {
+        if (fiscalDaCeia && !api.flag(PRESENTE_JEAN_LUC)) {
+          const assunto = await api.ask('Tem um embrulho esperando fiscalização na margem.', ['🎁 Ver o embrulho', 'Conversar com o Jean-Luc']);
+          if (assunto === 0) { await fiscalDaCeia.trigger(api); return; }
+          if (assunto !== 1) return;
+        }
         jeanLuc.receberCarinho();
         jeanLuc.comemorar(2.2);
         api.som('pato');

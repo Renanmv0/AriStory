@@ -152,6 +152,11 @@ try {
       await passarAte('orelhas acompanhando');await foto('walter-em-servico');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-walter')));
+      await abrir('?natal&cena=villa-lobos');await usar('Apresentar o embrulho ao fiscal');await escolher('💗 Suspeito de fofura');
+      await escolher('Deixar para depois');await abrir('?natal&cena=villa-lobos');await usar('Virar a etiqueta do embrulho');
+      await escolher('🏷️ Virar a etiqueta');await passarAte('iniciais bordadas');await foto('capa-do-jean-luc');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-jean-luc')));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');

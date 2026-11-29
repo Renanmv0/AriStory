@@ -52,3 +52,9 @@ export const PRESENTE_WALTER = 'natal:2026:presente-walter';
 export function presenteNoRestaurante(g: GameAPI): boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_CAPY);
 }
+
+export const PRESENTE_JEAN_LUC = 'natal:2026:presente-jean-luc';
+
+export function presenteNoLago(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_WALTER);
+}
