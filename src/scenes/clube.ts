@@ -1,4 +1,5 @@
-import { presenteNaEstufa } from '../eventos/Natal';
+import { montarPresenteDoNoel } from '../eventos/natal/presenteDoNoel';
+import { PRESENTE_NOEL, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -1950,12 +1951,19 @@ export const clube: SceneDef = {
     w.add(noel.group);
     noel.aoSoar = () => g.som('gluglu');
 
+    const presenteDoNoel = presenteNaBarraca(g) ? montarPresenteDoNoel(w, noel) : null;
+
     const falarComONoel = w.interact({
       id: 'clube:noel',
       x: noel.x, z: noel.z, radius: 1.4,
       label: 'Falar com o Noel', icon: '🦃',
       highlight: noel.group,
       onInteract: async (api) => {
+        if (presenteDoNoel && !api.flag(PRESENTE_NOEL)) {
+          const opcao = await api.ask('O Noel já viu o presente em cima da mesinha.', ['🎁 Ver o presente', 'Conversar com o Noel']);
+          if (opcao === 0) { await presenteDoNoel.trigger(api); return; }
+          if (opcao !== 1) return;
+        }
         noel.receberCarinho();
         api.som('gluglu');
         const N = 'Noel';

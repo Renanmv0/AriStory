@@ -134,6 +134,13 @@ try {
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-josefina')));
       assert.equal(await p.evaluate(()=>window.jogo.flag('adubo-entregue')),false);
+      await usar('Voltar pro jardim');
+      await p.waitForFunction(()=>window.jogo.current.def.id==='clube'&&!window.jogo.transitioning);
+      await usar('Dar o presente do Noel');await escolher('🍑 Pêssego do Ari');await escolher('Deixar para depois');
+      await abrir('?natal&cena=clube');await usar('Estrear a coqueteleira');await escolher('🔔 Chacoalhar o presente');
+      await passarAte('Um pra cada um');await foto('brinde-do-noel');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-noel')));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');

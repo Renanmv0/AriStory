@@ -192,7 +192,7 @@ export function montarPresenteDaJosefina(w: WorldBuilder, moradora?: Josefina) {
         sementeira.receberCarinho();
         await g.say('Vou guardar as duas pra sempre. Placa boa é assim: eu posso conversar com a planta sem começar pedindo o nome dela de novo.', 'Josefina');
         if(!viva)return;
-        await g.say('O Noel pediu hortelã pro suco da ceia. Já veio cinco vezes saber se as três folhinhas cresceram. Vocês dão um pulinho na barraca dele?', 'Josefina');
+        await g.say('Levem estas três folhinhas de hortelã pro Noel, na barraca de sucos do clube. Ele já veio cinco vezes saber se cresceram!', 'Josefina');
         if(!viva)return;
         g.setFlag(PRESENTE_JOSEFINA);
         g.unlock({id:'natal-2026-presente-josefina',title:'Nomes que a chuva não leva',place:'Estufa da Josefina',icon:'🪴',
