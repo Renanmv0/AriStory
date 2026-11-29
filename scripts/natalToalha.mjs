@@ -147,6 +147,11 @@ try {
       await escolher('🎀 Puxar de leve');await passarAte('passou na vistoria');await foto('boia-na-piscina');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-capy')));
+      await usar('Preparar a bandeja do Walter');await escolher('🎁 Sob o guardanapo');await escolher('Deixar para depois');
+      await abrir('?natal&cena=clube');await usar('Entregar a bandeja ao Walter');await escolher('🐾 Chamar o Walter');
+      await passarAte('orelhas acompanhando');await foto('walter-em-servico');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-walter')));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');

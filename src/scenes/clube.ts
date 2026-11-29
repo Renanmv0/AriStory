@@ -1,6 +1,7 @@
+import { montarPresenteDoWalter } from '../eventos/natal/presenteDoWalter';
 import { montarPresenteDoNoel } from '../eventos/natal/presenteDoNoel';
 import { montarPresenteDoCapy } from '../eventos/natal/presenteDoCapy';
-import { PRESENTE_CAPY, PRESENTE_NOEL, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
+import { PRESENTE_CAPY, PRESENTE_NOEL, PRESENTE_WALTER, presenteNoRestaurante, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -584,9 +585,17 @@ export const clube: SceneDef = {
     w.add(capy.group);
     capy.aoSoar = () => g.som('apito');
 
+    const mesaDaCeia = { x: -13.6, z: -4.2 };
+    let bandejaDeNatal: ReturnType<typeof montarPresenteDoWalter> | undefined;
+    const prepararBandeja = () => {
+      if (!bandejaDeNatal && presenteNoRestaurante(g)) {
+        bandejaDeNatal = montarPresenteDoWalter(w, mesaDaCeia, MESA_DO_RESTAURANTE.tampo + .004);
+      }
+    };
+    prepararBandeja();
     let boiaDeNatal: ReturnType<typeof montarPresenteDoCapy> | undefined;
     const prepararBoiaDeNatal = () => {
-      if (!boiaDeNatal && presenteNaPiscina(g)) boiaDeNatal = montarPresenteDoCapy(w, capy, GUARDA, agua.position.y);
+      if (!boiaDeNatal && presenteNaPiscina(g)) boiaDeNatal = montarPresenteDoCapy(w, capy, GUARDA, agua.position.y, prepararBandeja);
     };
     prepararBoiaDeNatal();
 
@@ -860,7 +869,7 @@ export const clube: SceneDef = {
     /** a mesa em que a dupla senta; as outras quatro são cenário */
     const MESA = { x: -16.5, z: -6.6 };
     for (const [x, z] of [
-      [-20.6, -8.6], [MESA.x, MESA.z], [-12.4, -8.6], [-18.6, -4.2], [-13.6, -4.2],
+      [-20.6, -8.6], [MESA.x, MESA.z], [-12.4, -8.6], [-18.6, -4.2], [mesaDaCeia.x, mesaDaCeia.z],
     ] as const) {
       // fundida: a madeira da mesa e das quatro cadeiras vira uma malha só
       w.add(fundir(w.place(mesaDoRestaurante(), x, 0, z)));
@@ -1122,6 +1131,11 @@ export const clube: SceneDef = {
       label: 'Restaurante', icon: '🍽️',
       highlight: predio,
       onInteract: async (api) => {
+        if (bandejaDeNatal && !api.flag(PRESENTE_WALTER)) {
+          const escolha = await api.ask('A mesa de Natal do Walter está posta no deque.', ['🐾 Ir à mesa de Natal', 'Olhar o restaurante']);
+          if (escolha === 0) { await bandejaDeNatal.trigger(api); return; }
+          if (escolha !== 1) return;
+        }
         await conversa([
           [R, 'Eu tô com fome desde que a gente entrou na água.'],
           [A, 'Você tava com fome ANTES de entrar na água.'],
