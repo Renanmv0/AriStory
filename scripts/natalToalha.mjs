@@ -141,6 +141,12 @@ try {
       await passarAte('Um pra cada um');await foto('brinde-do-noel');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-noel')));
+      // A cadeira deve receber o presente na mesma visita ao clube.
+      await usar('Preparar a boia do Capy');await escolher('🎀 Vermelho-cereja');await escolher('Entregar depois');
+      await abrir('?natal&cena=clube');await usar('Inspecionar a boia com o Capy');await escolher('🛟 Mostrar para o Capy');
+      await escolher('🎀 Puxar de leve');await passarAte('passou na vistoria');await foto('boia-na-piscina');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-capy')));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');

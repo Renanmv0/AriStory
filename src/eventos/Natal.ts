@@ -40,3 +40,9 @@ export const PRESENTE_NOEL = 'natal:2026:presente-noel';
 export function presenteNaBarraca(g: GameAPI): boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_JOSEFINA);
 }
+
+export const PRESENTE_CAPY = 'natal:2026:presente-capy';
+
+export function presenteNaPiscina(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_NOEL);
+}

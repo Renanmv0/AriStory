@@ -1,5 +1,6 @@
 import { montarPresenteDoNoel } from '../eventos/natal/presenteDoNoel';
-import { PRESENTE_NOEL, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
+import { montarPresenteDoCapy } from '../eventos/natal/presenteDoCapy';
+import { PRESENTE_CAPY, PRESENTE_NOEL, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -583,6 +584,12 @@ export const clube: SceneDef = {
     w.add(capy.group);
     capy.aoSoar = () => g.som('apito');
 
+    let boiaDeNatal: ReturnType<typeof montarPresenteDoCapy> | undefined;
+    const prepararBoiaDeNatal = () => {
+      if (!boiaDeNatal && presenteNaPiscina(g)) boiaDeNatal = montarPresenteDoCapy(w, capy, GUARDA, agua.position.y);
+    };
+    prepararBoiaDeNatal();
+
     const falarComOGuarda = w.interact({
       id: 'clube:salva-vidas',
       // o ponto fica no PÉ da cadeira, do lado da piscina: é de onde se fala
@@ -591,6 +598,11 @@ export const clube: SceneDef = {
       label: 'Falar com o Capy', icon: '🛟',
       highlight: capy.group,
       onInteract: async (api) => {
+        if (boiaDeNatal && !api.flag(PRESENTE_CAPY)) {
+          const acao = await api.ask('O Capy espiou a guirlanda lá do alto da cadeira.', ['🎁 Mostrar o presente', 'Conversar com o Capy']);
+          if (acao === 0) { await boiaDeNatal.trigger(api); return; }
+          if (acao !== 1) return;
+        }
         capy.receberCarinho();
         api.som('apito');
         const S = 'Capy';
@@ -1951,7 +1963,7 @@ export const clube: SceneDef = {
     w.add(noel.group);
     noel.aoSoar = () => g.som('gluglu');
 
-    const presenteDoNoel = presenteNaBarraca(g) ? montarPresenteDoNoel(w, noel) : null;
+    const presenteDoNoel = presenteNaBarraca(g) ? montarPresenteDoNoel(w, noel, prepararBoiaDeNatal) : null;
 
     const falarComONoel = w.interact({
       id: 'clube:noel',

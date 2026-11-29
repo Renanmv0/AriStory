@@ -55,6 +55,8 @@ export class Capy extends Bicho {
   private readonly oculos = new THREE.Group();
   pilotando = false;
   olharNaMoto = 0;
+  /** Peso da pose de examinar o laço na borda da piscina. */
+  conferindoLaco = 0;
   get apoioDoCapacete(): THREE.Group { return this.cabeca; }
 
   constructor(area: AreaDoBicho) {
@@ -355,6 +357,13 @@ export class Capy extends Bicho {
     const varre = Math.sin(fase * 0.45) * 0.62;
     this.cabeca.rotation.y += (varre * (1 - carinho) - this.cabeca.rotation.y) * Math.min(1, dt * 3);
     this.cabeca.rotation.x = -carinho * 0.2 + Math.sin(fase * 1.7) * 0.02;
+
+    if (this.conferindoLaco > 0) {
+      const peso = this.conferindoLaco;
+      this.cabeca.rotation.y = THREE.MathUtils.lerp(this.cabeca.rotation.y, -.26, peso);
+      this.cabeca.rotation.x = THREE.MathUtils.lerp(this.cabeca.rotation.x, .31, peso);
+      this.patas[0].rotation.x = -1.21 * peso;
+    }
 
     // orelhinha girando, e abrindo mais no carinho
     for (let i = 0; i < this.orelhas.length; i++) {

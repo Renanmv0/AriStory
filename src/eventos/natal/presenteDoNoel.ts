@@ -96,7 +96,7 @@ function montarBandeja(w:WorldBuilder){
   return {mesa,bancada,tampo,shaker,tampa,sino,frutas,folhas,copos,fio};
 }
 
-export function montarPresenteDoNoel(w:WorldBuilder,noel:Noel){
+export function montarPresenteDoNoel(w:WorldBuilder,noel:Noel,aoEntregar:()=>void){
   const g=w.game,{mesa,bancada,tampo,shaker,tampa,sino,frutas,folhas,copos,fio}=montarBandeja(w);
   const base=v(-.19,0,-.045);
   const mundo=(x:number,y:number,z:number)=>mesa.localToWorld(v(x,y,z));
@@ -215,8 +215,10 @@ export function montarPresenteDoNoel(w:WorldBuilder,noel:Noel){
         await g.say(entregue?'Ouviram o guizo lá da piscina? O Capy já levantou a cabeça. Funcionou!':'Vocês gravaram meu nome mesmo… Eu ia dizer obrigado bem devagar. OBRIGADO! Ih, saiu correndo também.', 'Noel');
         if(!viva||entregue)return;
         g.setFlag(PRESENTE_NOEL);
+        aoEntregar();
         g.unlock({id:'natal-2026-presente-noel',title:'O suco que toca sino',place:'Bar de sucos do clube',icon:'🔔',
           note:'Ari e Renan deram ao Noel uma coqueteleira com guizo. Ele estreou o presente com '+sabor+' e três folhinhas da Josefina.'});
+        await g.say('O Capy ouviu o guizo lá da cadeira da piscina. Passem lá, antes que ele venha conferir meu alvará de sino!', 'Noel');
       }finally{
         if(viva){noel.pararDeEncarar();noel.voltarAPassear();mesaPronta();g.setCameraOmbro(null);
           g.setPlayerVisible(true);g.setCompanionVisible(true);g.lockPlayer(false);}
