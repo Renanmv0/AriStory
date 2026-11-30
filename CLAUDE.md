@@ -151,7 +151,7 @@ no kit, em `core/materials.ts`, nunca dentro de uma cena).
 | `threejs-lighting` | sim | cena de noite, abajur e poste, ajuste de sombra. **Ignore a parte de IBL/HDR**: pede arquivo externo |
 | `threejs-interaction` | em parte | `Raycaster` para tocar no mundo (pôr enfeite, peça do xadrez, NPC no celular) — já está no motor (`w.clicavel`). **OrbitControls e afins, só no drone do laboratório**: no jogo a câmera é isométrica fixa (`core/IsoCamera.ts`) |
 | `threejs-animation` | em parte | os padrões de animação procedural e easing, e trilhas de keyframe para cutscene (a travessia do computador já é assim). Ossos e morph **feitos em código** servem (a cobrinha e o coração do laboratório); **GLTF e modelo carregado, não**: o corpo é o `CharacterRig`, animado em código |
-| `threejs-textures` | **sim, só canvas** | textura procedural em `<canvas>` (o veio, o tecido, o matelassê, o tapete e o assoalho da casa — `world/texturasDeCasa.ts`, `world/texturasDeChao.ts`) e render target (o espelho). Carregar imagem, cubemap ou HDR é proibido |
+| `threejs-textures` | **sim, só canvas** | textura procedural em `<canvas>` (o veio, o tecido, o matelassê, o tapete e o assoalho da casa — `world/texturasDeCasa.ts`, `world/texturasDeChao.ts`) e render target (o espelho). Imagem que o Renan quiser pode entrar (ver Invariantes); cubemap e HDR não são a cara do jogo |
 | `threejs-fundamentals` | pouco | consulta de transformação e de `dispose`; o motor já está montado |
 | `threejs-materials` | pouco | quase tudo é PBR, que não é a cara do jogo. Serve a seção de toon e as propriedades comuns — e nunca para instanciar material numa cena |
 | `threejs-loaders` | **não vale** | é toda sobre carregar `.glb`, imagem e HDR, o que a primeira invariante proíbe. Não use neste projeto |
@@ -413,15 +413,14 @@ arquivo dele, não no código.
 
 ## Invariantes
 
-- **Nada de asset externo.** Todo modelo é geometria procedural, e todo som é
-  sintetizado na hora. Não adicione `.glb`, `.png`, `.mp3`, `.wav`, textura,
-  biblioteca de modelo nem de áudio. A única textura permitida é a desenhada em
-  tempo de execução num `<canvas>` — o texto das placas, as memórias do quadro,
-  as miniaturas do cardápio e o chão do clube (`world/texturasDeChao.ts`).
-  **Biblioteca de LÓGICA é outra coisa e pode**: a `chess.js` entrou para as
-  regras do xadrez da Estella (nenhum byte de arte ou som vem dela, e escrever
-  roque, en passant e peça cravada à mão era bug garantido). Ela é conhecida
-  por um arquivo só, `entities/ChessEngine.ts`.
+- **Arquivo de imagem pode entrar (decisão do Renan, 2026-11-30).** A regra
+  antiga de "nada de asset externo" foi descartada por ele, a partir da foto
+  da turma no álbum da Gina (`eventos/natal/fotoDaTurma.webp`). O jeito da
+  casa continua sendo geometria procedural, som sintetizado e textura de
+  `<canvas>` — é o que dá a cara do jogo —, mas imagem que ele quiser no jogo
+  entra. **Biblioteca de LÓGICA também pode**: a `chess.js` das regras do
+  xadrez da Estella (conhecida só por `entities/ChessEngine.ts`) e o Firebase
+  da conta na nuvem (só por `core/nuvem/firebase.ts`).
 - **Cor sai de `src/palette.ts`; material sai de `toon()`/`flat()`.** Nunca
   instancie material dentro de uma cena.
 - **Cena não conhece o motor.** Ela só usa `WorldBuilder` e `GameAPI`.
