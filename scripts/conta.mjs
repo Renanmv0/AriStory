@@ -17,11 +17,14 @@
  *   `anterior`; B, que não mexeu, recebe sozinho;
  * - ABA VELHA: A muda, B grava antes, e o A NÃO grava por cima — pergunta;
  * - RECOMEÇAR: o aviso no "Recomeçar", e o jogo do zero não apaga a conta —
- *   pergunta, e "o da conta" traz tudo de volta (o recomeçado fica na cópia);
+ *   pergunta, e "o da conta" traz tudo de volta (e a cópia não troca o que
+ *   ela guardava por um save do começo);
  * - O NAVEGADOR APAGOU: sem o save e a marca, entrar de novo traz a conta;
  * - SAVE ESTRAGADO: um save ilegível vira do zero, e a conta não é apagada;
- * - SAIR e OUTRA CONTA: sair deixa o progresso no aparelho; outra conta tem
- *   o save dela;
+ * - SAIR e OUTRA CONTA: sair deixa o progresso no aparelho; uma conta NOVA
+ *   num aparelho que era de outra pergunta ("é meu" leva, "não é" começa do
+ *   zero e guarda o de antes na cópia);
+ * - o "anterior" da nuvem sobrevive à gravação seguinte;
  * - o save de verdade (`aristory.save.v1`) nunca é tocado; fotos da pergunta
  *   no computador e no celular.
  *
@@ -222,6 +225,11 @@ e = await esperarEstado(A, 'em-dia');
 doc = (await nuvem(A)).teste;
 ok(e?.tipo === 'em-dia' && carteiraDoDoc(doc) === 118, `"o deste aparelho" foi para a conta (R$ ${carteiraDoDoc(doc)})`);
 ok(doc?.anterior && JSON.parse(doc.anterior).carteira === 119, 'e o da conta ficou guardado no "anterior"');
+await A.evaluate(() => window.jogo.setFlag('teste:conta:depois', true));
+await A.evaluate(() => window.aristoryNuvem.enviar());
+doc = (await nuvem(A)).teste;
+ok(doc?.revisao === 6 && doc?.anterior && JSON.parse(doc.anterior).carteira === 119,
+  `o "anterior" continua guardado na gravação seguinte (revisão ${doc?.revisao})`);
 await levarNuvem(A, B);
 await marcar(B);
 await B.evaluate(() => window.aristoryNuvem.conferir());
@@ -270,7 +278,9 @@ await marcar(A);
 await clicar(A, '.menu .conta .usar-conta');
 ok(await novaPagina(A), 'a página recarregou');
 ok(await carteira(A) === 168, `"o da conta" traz tudo de volta (R$ ${await carteira(A)})`);
-ok(JSON.parse(await A.evaluate((k) => localStorage.getItem(`${k}.antes`), SAVE)).carteira === 0, 'o recomeçado ficou na cópia');
+// (o recomeçado é o do começo, não perde nada: a cópia segue com o que perdeu de verdade antes, o de A)
+ok(JSON.parse(await A.evaluate((k) => localStorage.getItem(`${k}.antes`), SAVE)).carteira === 123,
+  'o do começo não toma o lugar da cópia: ela segue com o progresso que perdeu antes (R$ 123)');
 await esperarEstado(A, 'em-dia');
 
 // ------------------------------------------------------------ o navegador apagou
@@ -313,13 +323,35 @@ e = await esperarEstado(A, 'fora');
 doc = (await nuvem(A)).teste;
 ok(e?.tipo === 'fora' && carteiraDoDoc(doc) === 170, `sair guarda o que faltava e sai (a conta com R$ ${carteiraDoDoc(doc)})`);
 ok(await carteira(A) === 170 && !(await A.evaluate((k) => localStorage.getItem(`${k}.nuvem`), SAVE)), 'o progresso fica no aparelho, e a marca some');
+// outra pessoa entra no mesmo aparelho, numa conta sem save: o jogo não dá o progresso de um para o outro sem perguntar
 await abrir(A, 'contaFalsa=ari&ritmo=600');
 await esperarEstado(A, 'fora');
 await abrirConta(A);
 await clicar(A, '.menu .conta .entrar');
 e = await esperarEstado(A, ['em-dia', 'perguntando']);
-const todas = await nuvem(A);
-ok(e?.tipo === 'em-dia' && todas.ari && carteiraDoDoc(todas.teste) === 170, 'outra conta ganha o save dela, e a primeira não muda');
+ok(e?.tipo === 'perguntando' && e.pergunta.motivo === 'outra-conta', `outra conta, sem save, num aparelho que era de outra: pergunta (${e?.pergunta?.motivo})`);
+await A.screenshot({ path: `${OUT}-outra-conta.png` });
+await clicar(A, '.menu .conta .usar-aqui');
+e = await esperarEstado(A, 'em-dia');
+let todas = await nuvem(A);
+ok(e?.tipo === 'em-dia' && carteiraDoDoc(todas.ari) === 170 && carteiraDoDoc(todas.teste) === 170,
+  '"é meu" leva o progresso para a conta nova, e a primeira não muda');
+await abrirConta(A);
+await clicar(A, '.menu .conta .sair');
+await esperarEstado(A, 'fora');
+await abrir(A, 'contaFalsa=zero&ritmo=600');
+await esperarEstado(A, 'fora');
+await abrirConta(A);
+await clicar(A, '.menu .conta .entrar');
+e = await esperarEstado(A, 'perguntando');
+ok(e?.pergunta?.motivo === 'outra-conta', 'mais uma conta nova: pergunta de novo');
+await marcar(A);
+await clicar(A, '.menu .conta .usar-conta');
+ok(await novaPagina(A), 'a página recarregou');
+e = await esperarEstado(A, 'em-dia');
+todas = await nuvem(A);
+ok(await carteira(A) === 0 && todas.zero && carteiraDoDoc(todas.zero) === 0, `"não é" começa do zero na conta nova (R$ ${await carteira(A)})`);
+ok(JSON.parse(await A.evaluate((k) => localStorage.getItem(`${k}.antes`), SAVE)).carteira === 170, 'e o progresso de antes ficou na cópia');
 
 // ------------------------------------------------------------ o save de verdade
 console.log('· o save de verdade');

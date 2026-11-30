@@ -9,14 +9,14 @@
  *   parte (`aristory.save.v1.conta`). `?contaFalsa=ari` entra como outra conta;
  *   `&ritmo=2` guarda a cada 2 s em vez de 30.
  */
-import { CHAVE_DO_SAVE, NUVEM_DESTA_PAGINA } from '../SaveState';
+import { CHAVE_DO_SAVE, NUVEM_DESTA_PAGINA, SaveState } from '../SaveState';
 import { CONFIG_DO_FIREBASE } from './config';
 import { Nuvem } from './Nuvem';
 import { backendFalso } from './nuvemFalsa';
 import type { BackendDaNuvem } from './tipos';
 
 export interface JogoDaNuvem {
-  trocarSaveDaNuvem(texto: string): boolean;
+  trocarSaveDaNuvem(texto: string, guardarCopia?: boolean): boolean;
   ligarPainelDaConta(nuvem: Nuvem): void;
 }
 
@@ -36,7 +36,8 @@ export function ligarNuvem(jogo: JogoDaNuvem, textoNaAbertura: string | null): N
     {
       chave: CHAVE_DO_SAVE,
       textoNaAbertura,
-      trocarSave: (texto) => jogo.trocarSaveDaNuvem(texto),
+      trocarSave: (texto, guardarCopia) => jogo.trocarSaveDaNuvem(texto, guardarCopia),
+      saveDoZero: () => SaveState.textoDoZero(),
       recarregar: () => location.reload(),
     },
     carregar,

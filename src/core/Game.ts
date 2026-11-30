@@ -349,8 +349,8 @@ export class Game implements GameAPI {
    * aparelho): o de agora fica na cópia `…antes` e o jogo congela até a página
    * recarregar (`core/nuvem/Nuvem.ts`).
    */
-  trocarSaveDaNuvem(texto: string): boolean {
-    return this.save.substituirPor(texto);
+  trocarSaveDaNuvem(texto: string, guardarCopia = true): boolean {
+    return this.save.substituirPor(texto, guardarCopia);
   }
 
   /** o painel "☁️ Conta" no menu (`ui/painelDaConta.ts`) */

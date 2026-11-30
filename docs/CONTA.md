@@ -9,10 +9,14 @@
 > dele e o Ari tem o dele (a carteira única é dos dois PERSONAGENS dentro de
 > cada save, não das duas pessoas de verdade).
 >
-> **Estado:** o código está pronto e testado (`scripts/conta.mjs`, com um
-> banco de mentira). Ele fica **escondido** enquanto `CONFIG_DO_FIREBASE` for
-> `null` (`src/core/nuvem/config.ts`): falta o Renan criar o projeto no
-> Firebase (passo a passo abaixo) e mandar a configuração.
+> **Estado:** o MOTOR está pronto e testado (`scripts/conta.mjs`, com um
+> banco de mentira no lugar do Firebase), e as REGRAS passaram no emulador do
+> Firestore (`scripts/regrasDaConta.mjs`). O login com o Google e o
+> `firebase.ts` falando com o Firebase de verdade **ainda não rodaram
+> nenhuma vez** — só rodam com o projeto criado. Tudo fica **escondido**
+> enquanto `CONFIG_DO_FIREBASE` for `null` (`src/core/nuvem/config.ts`): falta
+> o Renan criar o projeto no Firebase (passo a passo abaixo) e mandar a
+> configuração.
 
 ## Como funciona para quem joga
 
@@ -30,6 +34,10 @@
   pergunta abre o menu sozinha, mostra os dois lados (memórias, carteira, de
   que aparelho e quando) e quem perde fica guardado: o do aparelho na cópia
   `…antes` (a mesma do backup), o da conta no campo `anterior` do documento.
+- **Aparelho emprestado**: se uma conta NOVA (sem save) entra num aparelho
+  que estava com outra conta, o jogo pergunta se o progresso é dela ("é meu:
+  levar para a minha conta" ou "não é: começar do zero"). Assim o celular do
+  Ari, emprestado para o Renan entrar, não vira o save do Renan sem querer.
 - Sem internet, o jogo continua normal e guarda quando a internet voltar.
 - O backup por código (menu → 💾) continua existindo, com ou sem conta.
 
@@ -63,6 +71,18 @@ Leva uns 10 minutos, no computador. Nada disso pede cartão de crédito.
 
 Depois disso o Claude põe a configuração em `src/core/nuvem/config.ts`,
 publica, e vocês testam entrando cada um no seu aparelho.
+
+### A primeira vez de cada um (para não arriscar o progresso de verdade)
+
+1. **Antes de entrar**, cada um copia o backup do progresso (menu → 💾 Backup
+   do progresso → Copiar) e guarda numa conversa consigo mesmo.
+2. **O Renan entra primeiro**, no aparelho dele. O progresso dele vira o save
+   da conta dele.
+3. Conferir no console do Firebase (Firestore Database → Dados) que apareceu
+   um documento em `saves`, e abrir o jogo num SEGUNDO aparelho com a mesma
+   conta: o progresso tem que chegar igual. (O Claude também confere o tamanho
+   do save de verdade — o dos testes é pequeno.)
+4. **Só então o Ari entra**, no aparelho dele, com a conta dele.
 
 ### Para testar depois de publicado
 
@@ -111,4 +131,12 @@ trocar de plano.
 - **Nunca nas páginas de teste** (`?halloween`, `?bebito`, `?portaria`): o
   `NUVEM_DESTA_PAGINA` do `SaveState` só liga no save de verdade, e o
   `?contaFalsa` usa o save à parte `aristory.save.v1.conta` com o banco falso.
-- O teste é `node scripts/conta.mjs /tmp/ct`.
+- **Aparelho de outra conta**: a marca deixa o DONO (`…nuvem.dono`, a
+  última conta que usou o aparelho, que fica depois do "Sair"). Conta nova
+  sem save num aparelho de outro dono pergunta (`outra-conta`).
+- **As cópias de quem perde**: o `anterior` do documento passa adiante a cada
+  gravação (o documento é regravado inteiro), e a cópia `…antes` do aparelho
+  só é trocada quando o save de agora PERDE algo (trazer da conta um save
+  igual ao que já estava aqui não apaga a cópia).
+- O teste é `node scripts/conta.mjs /tmp/ct`; o das regras,
+  `scripts/regrasDaConta.mjs` (no emulador, ver o cabeçalho dele).

@@ -34,12 +34,14 @@ const TITULO_DA_PERGUNTA: Record<PerguntaDaNuvem['motivo'], string> = {
   'primeira-vez': 'Este aparelho já tem um progresso',
   'os-dois-mudaram': 'Jogou aqui e em outro aparelho',
   'menos-progresso': 'Este aparelho tem menos progresso que a conta',
+  'outra-conta': 'Este aparelho estava com outra conta',
 };
 
 const EXPLICA_DA_PERGUNTA: Record<PerguntaDaNuvem['motivo'], string> = {
   'primeira-vez': 'A conta já tem um progresso guardado, e o deste aparelho é diferente. Com qual vocês continuam?',
   'os-dois-mudaram': 'Desde a última vez que este aparelho falou com a conta, o jogo andou aqui e em outro lugar. Com qual vocês continuam?',
   'menos-progresso': 'Recomeçaram o jogo, ou o navegador apagou alguma coisa? A conta tem mais memórias que este aparelho. Com qual vocês continuam?',
+  'outra-conta': 'A sua conta ainda não tem progresso, e o progresso deste aparelho é de outra conta que entrou aqui antes. Ele é seu?',
 };
 
 export class PainelDaConta {
@@ -136,17 +138,24 @@ export class PainelDaConta {
         break;
       case 'perguntando': {
         const p = e.pergunta;
+        const outra = p.motivo === 'outra-conta';
         const deOnde = [p.conta.aparelho ? `no ${p.conta.aparelho}` : '', quandoFoi(p.conta.quando)].filter(Boolean).join(', ');
         corpo = `${quem}
-          <div class="pergunta">
+          <div class="pergunta${p.motivo === 'primeira-vez' || outra ? ' neutra' : ''}">
             <p class="titulo">${TITULO_DA_PERGUNTA[p.motivo]}</p>
             <p class="explica">${EXPLICA_DA_PERGUNTA[p.motivo]}</p>
             <div class="lado aqui"><b>Neste aparelho</b><span>${resumoEmTexto(p.aqui)}</span></div>
-            <div class="lado nuvem"><b>Na conta</b><span>${resumoEmTexto(p.conta)}</span>${deOnde ? `<small>guardado ${esc(deOnde)}</small>` : ''}</div>
+            ${outra
+              ? '<div class="lado nuvem"><b>Na sua conta</b><span>ainda sem progresso</span></div>'
+              : `<div class="lado nuvem"><b>Na conta</b><span>${resumoEmTexto(p.conta)}</span>${deOnde ? `<small>guardado ${esc(deOnde)}</small>` : ''}</div>`}
             ${p.aviso ? `<p class="estado erro">${esc(p.aviso)}</p>` : ''}
-            <button class="usar-conta">☁️ Continuar com o da conta</button>
-            <button class="usar-aqui">📱 Continuar com o deste aparelho</button>
-            <p class="explica miuda">O outro não se perde: fica guardado como cópia.</p>
+            ${outra
+              ? `<button class="usar-aqui">📱 É meu: levar para a minha conta</button>
+                 <button class="usar-conta">🌱 Não é: começar do zero na minha conta</button>
+                 <p class="explica miuda">Começando do zero, este progresso fica guardado como cópia (e continua na conta de quem é).</p>`
+              : `<button class="usar-conta">☁️ Continuar com o da conta</button>
+                 <button class="usar-aqui">📱 Continuar com o deste aparelho</button>
+                 <p class="explica miuda">O outro não se perde: fica guardado como cópia.</p>`}
           </div>`;
         break;
       }

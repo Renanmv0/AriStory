@@ -624,6 +624,13 @@ export class SaveState {
     }
   }
 
+  /** um save do começo, em texto (a conta nova que escolhe começar do zero) */
+  static textoDoZero(): string {
+    const dados = structuredClone(EMPTY);
+    if (!NO_TESTE) abrirEdicaoDoHalloween(dados);
+    return JSON.stringify(dados);
+  }
+
   /** o save inteiro em texto (o backup e a nuvem) */
   emTexto(): string {
     return JSON.stringify(this.data);
@@ -636,11 +643,13 @@ export class SaveState {
    * jogo que ainda está rodando gravaria o progresso velho da memória por
    * cima do novo no próximo passo.
    */
-  substituirPor(texto: string): boolean {
+  substituirPor(texto: string, guardarCopia = true): boolean {
     if (!SaveState.validar(texto)) return false;
     try {
+      // (a nuvem pede para NÃO guardar quando o de agora já está na conta: senão
+      // uma troca à toa apagaria da cópia um progresso que perdeu de verdade)
       const atual = localStorage.getItem(KEY);
-      if (atual) localStorage.setItem(CHAVE_DA_COPIA, atual);
+      if (atual && guardarCopia) localStorage.setItem(CHAVE_DA_COPIA, atual);
       localStorage.setItem(KEY, texto);
     } catch {
       return false;

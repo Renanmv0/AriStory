@@ -33,6 +33,7 @@ function doDocumento(dados: Record<string, unknown> | undefined): DocDaNuvem | n
     revisao: dados.revisao as number,
     quando: Number(dados.quando) || 0,
     aparelho: typeof dados.aparelho === 'string' ? dados.aparelho : '',
+    ...(typeof dados.anterior === 'string' ? { anterior: dados.anterior } : {}),
   };
 }
 

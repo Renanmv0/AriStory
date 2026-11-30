@@ -1241,6 +1241,8 @@ body.touch-device .hints .toque { display: block; }
 }
 .menu .conta .pergunta .lado small { color: var(--ink-soft); font-weight: 700; }
 .menu .conta .pergunta button.usar-conta { background: var(--accent); color: #fff; }
+/* sem resposta "certa" (a primeira vez, a outra conta): nenhum dos dois em destaque */
+.menu .conta .pergunta.neutra button.usar-conta { background: var(--paper-warm); color: var(--ink); }
 /* o "Recomeçar" com conta avisa que a conta continua guardada */
 .menu .confirma .so-com-conta { display: none; }
 .menu.com-conta .confirma .so-com-conta { display: block; }
@@ -1281,6 +1283,8 @@ body.touch-device .hints .toque { display: block; }
 /* lista de controles: mesma lógica da confirmação, toma o lugar dos botões */
 .menu .controles { display: none; text-align: left; }
 .menu.vendo-controles .som-btn,
+.menu.vendo-controles .conta-btn,
+.menu.vendo-controles .backup-btn,
 .menu.vendo-controles .controles-btn,
 .menu.vendo-controles .recomecar,
 .menu.vendo-controles .close { display: none; }

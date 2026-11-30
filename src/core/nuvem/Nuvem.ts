@@ -32,8 +32,6 @@ import { ErroDaNuvem, type BackendDaNuvem, type ContaDaNuvem, type DocDaNuvem } 
 export interface ResumoDoSave {
   memorias: number;
   carteira: number;
-  /** quantas marcas de progresso (flags ligadas) */
-  marcos: number;
   /** save do começo, sem nada jogado */
   vazio: boolean;
 }
@@ -42,10 +40,13 @@ export interface PerguntaDaNuvem {
   /**
    * - `primeira-vez`: este aparelho encontrou a conta agora, e os dois têm progresso diferente;
    * - `os-dois-mudaram`: jogou aqui e em outro aparelho desde a última vez que se falaram;
-   * - `menos-progresso`: este aparelho tem menos memórias que a conta (recomeçou?).
+   * - `menos-progresso`: este aparelho tem menos memórias que a conta (recomeçou?);
+   * - `outra-conta`: a conta é nova, e o progresso deste aparelho é o de OUTRA conta
+   *   que saiu daqui (o celular de um, emprestado para o outro entrar).
    */
-  motivo: 'primeira-vez' | 'os-dois-mudaram' | 'menos-progresso';
+  motivo: 'primeira-vez' | 'os-dois-mudaram' | 'menos-progresso' | 'outra-conta';
   aqui: ResumoDoSave;
+  /** (na `outra-conta` a conta não tem save: vem vazio, e `quando` 0) */
   conta: ResumoDoSave & { quando: number; aparelho: string };
   /** a última tentativa de responder não deu certo (sem internet) */
   aviso?: string;
@@ -68,8 +69,14 @@ export interface PontesDaNuvem {
   chave: string;
   /** o save como estava ANTES do jogo abrir (o jogo regrava ao abrir, e isso não é "mudou aqui") */
   textoNaAbertura: string | null;
-  /** troca o save do aparelho (`SaveState.substituirPor`); `false` se não for um save válido */
-  trocarSave(texto: string): boolean;
+  /**
+   * Troca o save do aparelho (`SaveState.substituirPor`); `false` se não for
+   * um save válido. `guardarCopia` falso não mexe na cópia `…antes` (o de
+   * agora já está na conta, não perde nada).
+   */
+  trocarSave(texto: string, guardarCopia: boolean): boolean;
+  /** um save do começo, em texto */
+  saveDoZero(): string;
   /** recarrega a página com o save novo */
   recarregar(): void;
 }
@@ -100,23 +107,27 @@ export function hashDoSave(texto: string): string {
 
 export function resumir(texto: string | null): ResumoDoSave {
   try {
-    const s = JSON.parse(texto ?? '') as { memories?: unknown[]; carteira?: number; stats?: object; flags?: object };
+    const s = JSON.parse(texto ?? '') as { memories?: unknown[]; carteira?: number; stats?: object };
     const memorias = Array.isArray(s.memories) ? s.memories.length : 0;
     const carteira = Math.max(0, Math.floor(Number(s.carteira) || 0));
     const contadores = s.stats && typeof s.stats === 'object' ? Object.keys(s.stats).length : 0;
-    const marcos = s.flags && typeof s.flags === 'object' ? Object.values(s.flags).filter((v) => v === true).length : 0;
-    return { memorias, carteira, marcos, vazio: memorias === 0 && carteira === 0 && contadores === 0 && marcos === 0 };
+    // (as flags não contam: o jogo de começo já tem a da edição do Halloween)
+    return { memorias, carteira, vazio: memorias === 0 && carteira === 0 && contadores === 0 };
   } catch {
-    return { memorias: 0, carteira: 0, marcos: 0, vazio: true };
+    return { memorias: 0, carteira: 0, vazio: true };
   }
 }
 
-/** o save daqui tem menos que o da conta? (e aí subir sozinho apagaria progresso) */
+/**
+ * O save daqui tem menos que o da conta? (e aí subir sozinho apagaria
+ * progresso). Pelas MEMÓRIAS, que jogando só aumentam — o dinheiro se gasta,
+ * e as flags sobem e descem (o carro muda de lugar, a edição do Halloween
+ * apaga as dela) —, e pelo save do começo contra um jogado.
+ */
 function temMenos(aqui: string, conta: string): boolean {
   const a = resumir(aqui);
   const c = resumir(conta);
-  // (umas poucas flags desligam jogando — o fim de uma viagem, a carta do Halloween —, daí a folga de 2)
-  return a.memorias < c.memorias || (a.vazio && !c.vazio) || a.marcos < c.marcos - 2;
+  return a.memorias < c.memorias || (a.vazio && !c.vazio);
 }
 
 /** "iPhone · Safari", "Windows · Chrome": só para a pergunta dizer de onde veio */
@@ -137,8 +148,10 @@ export class Nuvem {
   private conta: ContaDaNuvem | null = null;
   /** uma conversa com a nuvem de cada vez */
   private ocupado = false;
-  /** o documento da conta que a pergunta aberta mostra */
+  /** o documento da conta que a pergunta aberta mostra (`null` na `outra-conta`: a conta não tem save) */
   private docDaPergunta: DocDaNuvem | null = null;
+  /** conta as mudanças de estado (para saber se um passo mexeu nele) */
+  private mudancas = 0;
 
   constructor(
     private readonly pontes: PontesDaNuvem,
@@ -251,7 +264,10 @@ export class Nuvem {
           return null;
         }
         nova = (atual?.revisao ?? 0) + 1;
-        return this.documento(texto, nova);
+        const novo = this.documento(texto, nova);
+        // o perdedor de uma pergunta antiga continua guardado (o documento é regravado inteiro)
+        if (atual?.anterior && atual.anterior.length + texto.length < TETO_DO_DOCUMENTO) novo.anterior = atual.anterior;
+        return novo;
       });
       this.ocupado = false;
       if (gravou) {
@@ -274,9 +290,12 @@ export class Nuvem {
   async escolher(lado: 'conta' | 'aqui'): Promise<void> {
     const conta = this.conta;
     const doc = this.docDaPergunta;
-    if (!conta || !doc || !this.backend || this.estado.tipo !== 'perguntando') return;
+    if (!conta || !this.backend || this.estado.tipo !== 'perguntando') return;
+    const motivo = this.estado.pergunta.motivo;
     if (lado === 'conta') {
-      this.adotar(doc);
+      // na `outra-conta`, "o da conta" é começar do zero (a conta ainda não tem save)
+      if (doc) this.adotar(doc);
+      else this.comecarDoZero();
       return;
     }
     const texto = this.textoLocal() ?? '';
@@ -286,7 +305,7 @@ export class Nuvem {
     try {
       const { atual, gravou } = await this.backend.transacao(conta.uid, (atual) => {
         // alguém gravou depois da pergunta: pergunta de novo, com o de agora
-        if (atual && atual.revisao !== doc.revisao) return null;
+        if ((atual?.revisao ?? 0) !== (doc?.revisao ?? 0)) return null;
         nova = (atual?.revisao ?? 0) + 1;
         const novo = this.documento(texto, nova);
         if (atual && atual.save.length + texto.length < TETO_DO_DOCUMENTO) novo.anterior = atual.save;
@@ -301,7 +320,7 @@ export class Nuvem {
     } catch (e) {
       this.ocupado = false;
       // a pergunta continua de pé: nada foi decidido
-      const pergunta = this.montarPergunta('os-dois-mudaram', doc, texto);
+      const pergunta = this.montarPergunta(motivo, doc, texto);
       pergunta.aviso = e instanceof ErroDaNuvem ? e.message : 'Não deu para guardar agora.';
       this.mudar({ tipo: 'perguntando', conta, pergunta });
     }
@@ -328,7 +347,13 @@ export class Nuvem {
     // PRIMEIRA VEZ deste aparelho com esta conta
     if (!marca) {
       if (!doc) {
-        // a conta ainda não tem save: este vira o dela
+        // a conta ainda não tem save: este vira o dela — a não ser que ele seja o de
+        // OUTRA conta que saiu deste aparelho (aí pergunta: levar, ou começar do zero)
+        const dono = this.ultimoDono();
+        if (texto && dono && dono !== conta.uid && !resumir(texto).vazio) {
+          this.perguntar('outra-conta', null, texto);
+          return;
+        }
         if (texto) await this.enviar();
         else {
           this.gravarMarca(conta.uid, 0, '');
@@ -356,17 +381,22 @@ export class Nuvem {
       // a nuvem andou para trás (o documento foi apagado): este aparelho manda
       this.gravarMarca(conta.uid, revisao, '');
     }
+    const antes = this.mudancas;
     await this.enviar();
-    if (this.estado.tipo === 'guardando' || this.estado.tipo === 'carregando' || this.estado.tipo === 'entrando') {
-      this.mudar({ tipo: 'em-dia', conta, quando: doc?.quando ?? 0 });
-    }
+    // nada para levar: está em dia (e um "sem internet" de antes sai do botão)
+    if (this.mudancas === antes) this.mudar({ tipo: 'em-dia', conta, quando: doc?.quando ?? 0 });
   }
 
   /** traz o save da conta para o aparelho, e recarrega */
   private adotar(doc: DocDaNuvem): void {
     const conta = this.conta;
     if (!conta) return;
-    if (!this.pontes.trocarSave(doc.save)) {
+    // o de agora só vai para a cópia `…antes` se ele PERDE alguma coisa: se já é o
+    // que estava na conta (ou é o do começo), a cópia guarda o que tinha
+    const local = this.textoLocal();
+    const marca = this.marcaDa(conta);
+    const perde = !!local && !resumir(local).vazio && (!marca || hashDoSave(local) !== marca.hash);
+    if (!this.pontes.trocarSave(doc.save, perde)) {
       this.mudar({ tipo: 'erro', conta, aviso: 'O progresso da conta veio estragado. O deste aparelho continua como está.' });
       return;
     }
@@ -376,17 +406,28 @@ export class Nuvem {
     setTimeout(() => this.pontes.recarregar(), 1400);
   }
 
-  private perguntar(motivo: PerguntaDaNuvem['motivo'], doc: DocDaNuvem, texto: string): void {
+  /** a conta nova escolheu começar do zero: o aparelho recomeça, e o de antes fica na cópia */
+  private comecarDoZero(): void {
+    const conta = this.conta;
+    if (!conta || !this.pontes.trocarSave(this.pontes.saveDoZero(), true)) return;
+    this.docDaPergunta = null;
+    // revisão 0 e hash vazio: ao recarregar, o do começo vira o save da conta
+    this.gravarMarca(conta.uid, 0, '');
+    this.mudar({ tipo: 'trazendo', conta });
+    setTimeout(() => this.pontes.recarregar(), 1400);
+  }
+
+  private perguntar(motivo: PerguntaDaNuvem['motivo'], doc: DocDaNuvem | null, texto: string): void {
     if (!this.conta) return;
     this.docDaPergunta = doc;
     this.mudar({ tipo: 'perguntando', conta: this.conta, pergunta: this.montarPergunta(motivo, doc, texto) });
   }
 
-  private montarPergunta(motivo: PerguntaDaNuvem['motivo'], doc: DocDaNuvem, texto: string): PerguntaDaNuvem {
+  private montarPergunta(motivo: PerguntaDaNuvem['motivo'], doc: DocDaNuvem | null, texto: string): PerguntaDaNuvem {
     return {
       motivo,
       aqui: resumir(texto),
-      conta: { ...resumir(doc.save), quando: doc.quando, aparelho: doc.aparelho },
+      conta: doc ? { ...resumir(doc.save), quando: doc.quando, aparelho: doc.aparelho } : { ...resumir(null), quando: 0, aparelho: '' },
     };
   }
 
@@ -422,9 +463,19 @@ export class Nuvem {
     }
   }
 
+  /** a última conta que usou este aparelho (fica mesmo depois do "Sair") */
+  private ultimoDono(): string | null {
+    try {
+      return localStorage.getItem(`${this.chaveDaMarca}.dono`);
+    } catch {
+      return null;
+    }
+  }
+
   private gravarMarca(uid: string, revisao: number, hash: string): void {
     try {
       localStorage.setItem(this.chaveDaMarca, JSON.stringify({ uid, revisao, hash }));
+      localStorage.setItem(`${this.chaveDaMarca}.dono`, uid);
     } catch {
       /* sem storage: a próxima abertura pergunta de novo, e nada se perde */
     }
@@ -439,6 +490,7 @@ export class Nuvem {
   }
 
   private mudar(estado: EstadoDaNuvem): void {
+    this.mudancas++;
     this.estado = estado;
     this.aoMudar?.(estado);
   }
