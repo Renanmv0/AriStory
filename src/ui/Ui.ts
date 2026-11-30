@@ -876,6 +876,7 @@ export class Ui {
     this.menu.classList.remove('perguntando');
     this.menu.classList.remove('vendo-controles');
     this.menu.classList.remove('vendo-backup');
+    this.menu.classList.remove('vendo-conta');
     this.marcarTelaAberta();
   }
 

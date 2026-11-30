@@ -2,6 +2,8 @@ import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
 import './ui/style.css';
 import { Game } from './core/Game';
+import { CHAVE_DO_SAVE } from './core/SaveState';
+import { ligarNuvem } from './core/nuvem/ligar';
 import { SCENES, CENA_INICIAL } from './scenes';
 import { DUPLA } from './characters/cast';
 import { CLIMAS, Musica } from './audio/musica';
@@ -42,6 +44,14 @@ import { depuracaoDaViagem } from './scenes/viagemDeCarro';
 const root = document.getElementById('app');
 if (!root) throw new Error('#app nao encontrado');
 
+// o save como estava ANTES do jogo abrir (o jogo regrava ao abrir): a conta na
+// nuvem usa isto para saber se o progresso mudou neste aparelho
+let textoNaAbertura: string | null = null;
+try {
+  textoNaAbertura = localStorage.getItem(CHAVE_DO_SAVE);
+} catch {
+  /* sem storage */
+}
 const game = new Game(root, SCENES, DUPLA, CENA_INICIAL);
 
 // ?bebito&licoes=10 conclui as lições 1 a 10 da apostila (3 estrelas) NO SAVE DE
@@ -75,6 +85,11 @@ if (viagem) {
 const entrada = params.get('entrada') ?? undefined;
 // sem cena pedida o jogo continua de onde parou; sem progresso, começa na casa
 const comecou = game.start(pedida, entrada);
+// a conta na nuvem (docs/CONTA.md): só aparece com a configuração do Firebase,
+// e nunca nas páginas de teste. `window.aristoryNuvem` é para os testes.
+void comecou.then(() => {
+  (window as unknown as { aristoryNuvem: unknown }).aristoryNuvem = ligarNuvem(game, textoNaAbertura);
+});
 
 // ?cena=estufa&treino=gotas liga o treino das gotas e das cartas do jardim: a
 // rodada ainda não existe, e este é o jeito de VER as gotas caindo e a tela das

@@ -69,6 +69,8 @@ import type { ConteudoDaEscala, TurnoNaEscala } from '../ui/escalaDoWalter';
 import type { CharacterSpec } from '../characters/spec';
 import type { FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
 import type { JeitoDeSentar } from '../characters/CharacterRig';
+import type { Nuvem } from './nuvem/Nuvem';
+import { PainelDaConta } from '../ui/painelDaConta';
 
 interface LoadedScene {
   def: SceneDef;
@@ -342,6 +344,20 @@ export class Game implements GameAPI {
    * mostrar o jogo do zero para alguém. Zera diário, flags e contadores, põe o
    * Ari de volta no comando e leva os dois para a cena inicial.
    */
+  /**
+   * A CONTA NA NUVEM troca o save por este (o da conta, que veio de outro
+   * aparelho): o de agora fica na cópia `…antes` e o jogo congela até a página
+   * recarregar (`core/nuvem/Nuvem.ts`).
+   */
+  trocarSaveDaNuvem(texto: string): boolean {
+    return this.save.substituirPor(texto);
+  }
+
+  /** o painel "☁️ Conta" no menu (`ui/painelDaConta.ts`) */
+  ligarPainelDaConta(nuvem: Nuvem): void {
+    new PainelDaConta(this.ui, nuvem, (nome) => this.audio.play(nome));
+  }
+
   restart(): void {
     this.save.reset();
     this.ui.setMemories(this.save.memories);

@@ -1206,6 +1206,45 @@ body.touch-device .hints .toque { display: block; }
 .menu .confirma .linha { display: flex; gap: 8px; }
 .menu .confirma .linha button { flex: 1; }
 
+/* a conta na nuvem (ui/painelDaConta.ts): o botão e a vista, como os do backup */
+.menu .conta-btn { margin-bottom: 10px; background: var(--paper-warm); color: var(--ink); }
+.menu .conta-btn.pendente { background: var(--accent); color: #fff; }
+.menu .conta { display: none; text-align: left; }
+.menu.vendo-conta .som-btn,
+.menu.vendo-conta .controles-btn,
+.menu.vendo-conta .conta-btn,
+.menu.vendo-conta .backup-btn,
+.menu.vendo-conta .recomecar,
+.menu.vendo-conta .confirma,
+.menu.vendo-conta .close { display: none; }
+.menu.vendo-conta .conta { display: block; }
+.menu.vendo-backup .conta-btn { display: none; }
+.menu .conta h3 { margin: 0 0 8px; font-size: 16px; }
+.menu .conta .explica { margin: 0 0 10px; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--ink-soft); }
+.menu .conta .explica.miuda { margin-top: 2px; font-size: 12px; }
+.menu .conta .quem { margin: 0 0 8px; font-size: 14px; font-weight: 700; color: var(--ink); line-height: 1.35; }
+.menu .conta .quem small { color: var(--ink-soft); }
+.menu .conta .estado { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #2e9a5b; }
+.menu .conta .estado small { font-weight: 700; color: var(--ink-soft); }
+.menu .conta .estado.erro { color: var(--accent-deep); }
+.menu .conta button { margin-bottom: 8px; background: var(--paper-warm); color: var(--ink); }
+.menu .conta button.entrar { background: var(--accent); color: #fff; }
+.menu .conta button.entrar b {
+  display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px;
+  border-radius: 50%; background: #fff; color: var(--accent); font-size: 13px;
+}
+.menu .conta button:disabled { opacity: 0.55; cursor: default; }
+.menu .conta .pergunta .titulo { margin: 4px 0 6px; font-size: 15px; font-weight: 800; color: var(--ink); }
+.menu .conta .pergunta .lado {
+  display: flex; flex-direction: column; gap: 2px; margin: 0 0 8px; padding: 9px 12px;
+  border-radius: 14px; background: var(--paper-warm); font-size: 13px; font-weight: 700; color: var(--ink);
+}
+.menu .conta .pergunta .lado small { color: var(--ink-soft); font-weight: 700; }
+.menu .conta .pergunta button.usar-conta { background: var(--accent); color: #fff; }
+/* o "Recomeçar" com conta avisa que a conta continua guardada */
+.menu .confirma .so-com-conta { display: none; }
+.menu.com-conta .confirma .so-com-conta { display: block; }
+
 /* o backup do progresso: toma o lugar dos botões, como os controles */
 .menu .backup { display: none; text-align: left; }
 .menu.vendo-backup .som-btn,

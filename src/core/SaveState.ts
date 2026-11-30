@@ -396,7 +396,22 @@ const NO_BEBITO = !NO_TESTE && typeof location !== 'undefined' && new URLSearchP
  */
 const KEY_DA_PORTARIA = 'aristory.save.v1.portaria';
 const NO_PORTARIA = !NO_TESTE && !NO_BEBITO && typeof location !== 'undefined' && new URLSearchParams(location.search).has('portaria');
-const KEY = NO_TESTE ? KEY_DO_TESTE : NO_BEBITO ? KEY_DO_BEBITO : NO_PORTARIA ? KEY_DA_PORTARIA : KEY_DO_JOGO;
+/**
+ * O SAVE DOS TESTES DA CONTA (`core/nuvem/`, docs/CONTA.md): com `?contaFalsa`
+ * a conta na nuvem liga com um banco de mentira, num save à parte que nasce
+ * VAZIO (não copia o de verdade: o teste da conta começa do zero).
+ */
+const KEY_DA_CONTA = 'aristory.save.v1.conta';
+const NA_CONTA_FALSA = !NO_TESTE && !NO_BEBITO && !NO_PORTARIA && typeof location !== 'undefined' &&
+  new URLSearchParams(location.search).has('contaFalsa');
+const KEY = NO_TESTE ? KEY_DO_TESTE : NO_BEBITO ? KEY_DO_BEBITO : NO_PORTARIA ? KEY_DA_PORTARIA
+  : NA_CONTA_FALSA ? KEY_DA_CONTA : KEY_DO_JOGO;
+/**
+ * A conta na nuvem só vale para o save de verdade (`real`) ou para o dos
+ * testes dela (`falsa`); nas outras páginas de teste, nunca.
+ */
+export const NUVEM_DESTA_PAGINA: 'real' | 'falsa' | null =
+  NA_CONTA_FALSA ? 'falsa' : KEY === KEY_DO_JOGO ? 'real' : null;
 /** a chave do save desta página (o de verdade, ou o de um teste) */
 export const CHAVE_DO_SAVE = KEY;
 /**

@@ -291,6 +291,7 @@ e a entrada animada pela cancela até a vaga do coração. O documento do interi
 abre com os resultados da validação. O site oficial e seu save são
 `https://renanmv0.github.io/AriStory/`: testes e fotos só em preview de outra
 origem, antes de publicar em `main`.
+`CONTA.md` é a CONTA NA NUVEM (o save de cada um na conta Google, pelo Firebase grátis; decisão do Renan, 2026-11-30): o código está pronto em `src/core/nuvem/` e fica ESCONDIDO enquanto `CONFIG_DO_FIREBASE` for `null`; o passo a passo do console do Firebase (que só o Renan faz) e as regras (`docs/firestore.rules`, com e-mails de exemplo — os de verdade só no console) estão lá.
 `ESTACIONAMENTO.md` continua guardando o plano do futuro fiscal e das recompensas.
 Só a chegada animada foi autorizada nesta etapa. O piloto automático também
 conta para a nota e para os futuros desbloqueios por boa direção (decisão do Renan).
@@ -455,6 +456,7 @@ node scripts/frisbee.mjs /tmp/fr    # o passe de volta do parceiro, medido
 node scripts/forca.mjs   /tmp/fo    # a barra de forca: mais tempo, mais longe
 node scripts/menu.mjs    /tmp/menu  # o menu e o recomecar do zero
 node scripts/backup.mjs  /tmp/bk    # o backup do progresso no menu: copiar o código (igual ao save), o navegador apagando o save, restaurar com dois toques (o progresso volta e o de antes fica na cópia …antes), o código ruim recusado sem mexer no save, e o painel no celular
+node scripts/conta.mjs   /tmp/ct    # a conta na nuvem (docs/CONTA.md) com o banco falso (?contaFalsa): escondida sem a configuração do Firebase e nas páginas de teste, entrar, guardar sozinho, outro aparelho recebendo sem pergunta, vai e volta, os dois mudaram (a pergunta com os dois lados, o perdedor no anterior), a aba velha que não grava por cima, o Recomeçar e o save estragado sem apagar a conta, o navegador que apagou, sair e outra conta, e o celular
 node scripts/pausa.mjs   /tmp/pa    # o menu pausa de verdade: no meio da rodada do jardim, relogio, bichos e parceiro param, e voltam de onde pararam
 node scripts/audio.mjs             # o som acorda e cada acao dispara o seu efeito
 node scripts/musica.mjs  /tmp/som   # rende a musica e os efeitos em .wav para ouvir, e reprova o estalo de uma amostra no comeco de um efeito
