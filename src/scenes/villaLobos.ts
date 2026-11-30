@@ -1,4 +1,4 @@
-import { PRESENTE_JEAN_LUC, presenteNoLago } from '../eventos/Natal';
+import { PRESENTE_JEAN_LUC, ceiaNoParque, presenteNoLago } from '../eventos/Natal';
 import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
 import { presenteDoMano } from '../eventos/natal/presenteDoMano';
 import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
@@ -98,6 +98,7 @@ export const villaLobos: SceneDef = {
   spawn: { x: 0, z: 26, facing: Math.PI },
   entries: {
     portao: { x: 0, z: 26, facing: Math.PI },
+    'da-ceia': {x:-8.6,z:20.3,facing:Math.PI},
     roda: { x: 0, z: -17, facing: 0 },
     // logo depois do vão, já de frente para o parque: descer do ônibus é ter o
     // caminho aberto, sem contornar o abrigo
@@ -7322,9 +7323,14 @@ export const villaLobos: SceneDef = {
       // do suporte de raquetes o jogo oferecia "arrumar o piquenique" e da
       // mesa de verdade não oferecia nada.
       x: PIQUENIQUE.x, z: PIQUENIQUE.z + 1.6, radius: 2.2,
-      label: 'Arrumar o piquenique', icon: '🧺',
+      label: ceiaNoParque(g)?'Ir para a ceia de Natal':'Arrumar o piquenique', icon: ceiaNoParque(g)?'🎄':'🧺',
       highlight: mesa,
       onInteract: async (api) => {
+        if(ceiaNoParque(api)){
+          const escolha=await api.ask('Seguir as luzinhas até a mesa da turma?', ['🎄 Ir para a ceia','Arrumar o piquenique','Agora não']);
+          if(escolha===0){api.goTo('ceia-de-natal');return;}
+          if(escolha!==1)return;
+        }
         await conversa([
           [R, 'A toalha xadrez de sempre.'],
           [A, 'E o pão de queijo já frio.'],

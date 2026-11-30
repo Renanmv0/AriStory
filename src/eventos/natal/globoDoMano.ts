@@ -215,6 +215,14 @@ function carrinho(floco:boolean) {
   for(const x of [-.444,.444]){
     const e=estrela(.042,ouro); e.position.set(x,.447,.379); base.add(e);
   }
+  fundir(base);
+  const doce=sobremesa(floco);
+  base.add(doce.base);
+  return {...doce,base,esmalte};
+}
+
+function sobremesa(floco:boolean) {
+  const base=new T.Group();
   const prato=por(base,new T.CylinderGeometry(.422,.34,.056,48),cereja,0,.796,0);
   prato.receiveShadow=true; aro(base,ouro,0,.82,0,.409,.012);
   bola(base,creme,0,.839,0,.369,.083,.351);
@@ -308,7 +316,17 @@ function carrinho(floco:boolean) {
   fio(colher,ouro,[v(0,0,-.052),v(.015,.026,-.15),v(.07,.068,-.30)],.012);
   const porcao=bola(colher,0xffffff,0,.016,0,.052,.018,.066);
   colher.visible=false; base.add(colher);
-  return {base,tampa,calda,colher,porcao,vidro,guarnicoes,esmalte};
+  return {base,tampa,calda,colher,porcao,vidro,guarnicoes};
+}
+
+/** O mesmo doce feito na sorveteria, servido sem o carrinho. */
+export function globoParaAMesa(g:GameAPI) {
+  const doce=sobremesa(g.flag(FLOCO_NA_TOALHA)), sabor=saborDaCeia(g);
+  doce.guarnicoes[SABORES.indexOf(sabor)].visible=true;
+  doce.calda.material=toon(sabor.cor);doce.calda.visible=true;
+  doce.base.position.y=-.768;
+  const prato=new T.Group();prato.add(doce.base);
+  return {prato,vidro:doce.vidro};
 }
 
 export function montarGloboDoMano(w:WorldBuilder, posto:{x:number;z:number}, mano:Mano, ocupado:()=>boolean) {

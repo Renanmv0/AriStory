@@ -66,3 +66,8 @@ export function presenteNaGuarita(g: GameAPI): boolean {
 }
 
 export const PRESENTE_PELUSA = 'natal:2026:presente-pelusa';
+
+export const CEIA_SERVIDA='natal:2026:ceia-servida';
+export function ceiaNoParque(g:GameAPI):boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_PELUSA);
+}

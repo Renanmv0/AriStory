@@ -169,6 +169,11 @@ try {
       await passarAte('Pegou!');await foto('pelusa-pegou-o-floco');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-pelusa')));
+      await abrir('?natal&cena=villa-lobos');await usar('Ir para a ceia de Natal');await escolher('🎄 Ir para a ceia');
+      await p.waitForFunction(()=>window.jogo.current.def.id==='ceia-de-natal'&&!window.jogo.transitioning);
+      await usar('Levar o globo até a mesa');await escolher('❄️ Servir o globo');await passarAte('Feliz Natal');await foto('brinde-da-turma');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:ceia-servida')));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');

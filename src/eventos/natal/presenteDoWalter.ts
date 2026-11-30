@@ -12,7 +12,7 @@ const SURPRESA = 'natal:2026:petisco-escondido';
 const v = (x:number,y:number,z:number)=>new T.Vector3(x,y,z);
 const suave = (t:number)=>T.MathUtils.smoothstep(t,0,1);
 
-function bandejaDaCeia(){
+export function bandejaDaCeia(){
   const bandeja=new T.Group(), guarda=new T.Group();
   const ouro=0xe4b366;
   const bloco=(l:number,a:number,p:number,cor:number,x:number,y:number,z:number)=>{

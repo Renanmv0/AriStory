@@ -89,6 +89,12 @@ function bordado() {
   return { textura, pontosDoMotivo, bordar };
 }
 
+export function toalhaPronta(floco:boolean) {
+  const pano=bordado();
+  for(const ramo of pano.pontosDoMotivo(floco)) pano.bordar(ramo,floco);
+  return pano.textura;
+}
+
 export function prepararToalhaDaCeia(w:WorldBuilder, piso:T.Group, caixa:{x:number;z:number}, entregar:()=>void) {
   const g=w.game, desenho=bordado();
   const geometria=new T.PlaneGeometry(1,1,18,64);
