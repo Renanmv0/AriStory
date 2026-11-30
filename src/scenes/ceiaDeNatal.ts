@@ -269,7 +269,11 @@ export const ceiaDeNatal:SceneDef={
             g.som('louca');
             await animar(1.9,k=>tresLeches.servir(k));if(!viva)return;
             g.som('despejar');
-            await g.say('¿Viste o leite no fundo? Na Venezuela a gente diz que bolo bom é bolo que chora.','Tia Liz');if(!viva)return;
+            // de cima do buraco: é ali que o leite ficou
+            const b=tresLeches.buracoNoMundo(),noBuraco=vista(b.x,b.y,b.z,.03,.5,.24);
+            await mover(sobreOBolo(),noBuraco,.7);if(!viva)return;
+            await g.say('¿Viste o leite no fundo? Minha avó dizia que bolo bom é bolo que chora.','Tia Liz');if(!viva)return;
+            await mover(noBuraco,sobreOBolo(),.6);if(!viva)return;
           }else{
             await g.say('Olha o buraco que ficou. O leite continua lá no fundo, esperando o próximo pedaço.','Tia Liz');if(!viva)return;
           }

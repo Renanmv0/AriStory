@@ -427,7 +427,9 @@ export class TresLechesDeNatal {
     const altoDaParede = 0.085;
 
     // a travessa: fundo, quatro paredes, a beira boleada e as alças
-    por(this.group, macia(L, 0.014, P0, 0.005), louca, 0, 0.007, 0);
+    // (o fundo 4 mm menor que a travessa: com a mesma medida, as pontas dele
+    // ficavam no plano da face de fora das paredes)
+    por(this.group, macia(L - 0.004, 0.014, P0 - 0.004, 0.005), louca, 0, 0.007, 0);
     for (const [x, z, l, p] of [[0, P0 / 2 - 0.007, L, 0.014], [0, -P0 / 2 + 0.007, L, 0.014], [L / 2 - 0.007, 0, 0.014, P0 - 0.028], [-L / 2 + 0.007, 0, 0.014, P0 - 0.028]] as const) {
       // (2 mm acima do chão: o pé da parede no plano do pé do fundo serrilharia)
       por(this.group, macia(l, altoDaParede, p, 0.005), louca, x, altoDaParede / 2 + 0.002, z);
@@ -601,6 +603,11 @@ export class TresLechesDeNatal {
     }
     this.pedaco.position.copy(pedaco);
     this.leiteNoPrato.visible = k >= 0.8;
+  }
+
+  /** o buraco que o pedaço deixa na travessa, no mundo (o fundo dele, com o leite) */
+  buracoNoMundo(out = new THREE.Vector3()): THREE.Vector3 {
+    return this.group.localToWorld(out.set(this.casaDoPedaco.x, 0.016, this.casaDoPedaco.z));
   }
 
   /** onde o pedaço está agora, no mundo (o meio dele, em cima) */
