@@ -9,7 +9,7 @@ export const VESTIRAM = 'natal:2026:vestiram-os-presentes';
 export const CONVITE = 'natal:2026:convite-da-gina';
 
 export function pelusaEspiaANeve(g:GameAPI):boolean {
-  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(VESTIRAM) && g.flag(ARVORE_ACESA) && !g.flag(CONVITE);
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(VESTIRAM) && g.flag(ARVORE_ACESA) && (!g.flag(CONVITE) || (g.flag(PRESENTE_GINA) && !g.flag(PRESENTE_PELUSA)));
 }
 
 export const TOALHA = 'natal:2026:toalha-da-ceia';
@@ -64,3 +64,5 @@ export const PRESENTE_GINA = 'natal:2026:presente-gina';
 export function presenteNaGuarita(g: GameAPI): boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_JEAN_LUC);
 }
+
+export const PRESENTE_PELUSA = 'natal:2026:presente-pelusa';

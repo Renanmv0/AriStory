@@ -54,7 +54,7 @@ try {
   const save=await p.evaluate(()=>localStorage.getItem('aristory.save.v1'));
   await abrir(loja);
   assert.equal(await p.evaluate(acao=>window.jogo.current.world.interactables.some(i=>i.label===acao),acao),false);
-  await p.evaluate(()=>window.jogo.setFlag('natal:2026:convite-da-gina'));
+  await p.evaluate(()=>{for(const f of ['vestiram-os-presentes','luzes-acesas','abriu-a-cortina','convite-da-gina'])window.jogo.setFlag('natal:2026:'+f);});
   const antes=await p.evaluate(()=>localStorage.getItem('aristory.save.v1.natal-2026'));
   await abrir('?natal&cena=villa-lobos');
   assert.equal(await p.evaluate(()=>window.jogo.current.world.interactables.some(i=>i.id==='natal:sobremesa')),false);
@@ -163,6 +163,12 @@ try {
       await passarAte('na mesma foto');await foto('foto-no-album-da-gina');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-gina')));
+      await abrir('?natal&cena=casa');await usar('Preparar o floco do Pelusa');await escolher('🧵 Preparar o presente');
+      await escolher('🐾 Uma patinha');await escolher('Guardar para depois');await abrir('?natal&cena=casa');
+      await usar('Dar o floco ao Pelusa');await escolher('🐾 Mostrar o presente');await escolher('🎀 Balançar o floco');
+      await passarAte('Pegou!');await foto('pelusa-pegou-o-floco');
+      await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-pelusa')));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');

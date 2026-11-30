@@ -6,7 +6,8 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { FACHADA } from '../../world/frenteDaCasa';
 import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE } from '../Natal';
+import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE, PRESENTE_GINA } from '../Natal';
+import { montarFlocoDoPelusa } from './flocoDoPelusa';
 import { conviteDaGina } from './conviteDaGina';
 import { nevar } from './neve';
 
@@ -74,9 +75,10 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
     }
     janela.add(fundir(pano));return {lado,pano};
   });
-  const noPeitoril=!g.flag(CONVITE);
+  const temPresente=g.flag(PRESENTE_GINA);
+  const noPeitoril=!g.flag(CONVITE)||temPresente;
   const pelusa=new Pelusa({minX:x-.75,maxX:x+.75,minZ:z-.5,maxZ:z});
-  pelusa.sentarEm(x+.43,z-.30,-1.34,.705);w.add(pelusa.group);
+  pelusa.sentarEm(x+.43,z-.30,temPresente?-2.66:-1.34,.705);w.add(pelusa.group);
   const banquinho=new T.Group();
   const assento=new T.Mesh(new T.CylinderGeometry(.25,.22,.065,20),toon(0xb5835d));
   assento.position.y=.67;banquinho.add(assento);
@@ -85,6 +87,7 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
     perna.position.set(l*.15,.33,f*.14);banquinho.add(perna);
   }
   w.add(w.place(fundir(banquinho),x+.47,0,z-.33));
+  const floco=temPresente?montarFlocoDoPelusa(w,pelusa,x,z):null;
   const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
   let abriu=g.flag(JANELA), abertura=abriu?1:0, chamada=abriu, espera=0, ativa=true;
   function puxar(){
@@ -95,11 +98,17 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
   }
   puxar();
   const olhar=w.interact({id:'natal:cortina',x:x+.22,z:z-.82,radius:1.35,priority:2,
-    label:abriu?(noPeitoril?'Ver a neve com o Pelusa':'Olhar a neve pela janela'):'Abrir a cortina com o Pelusa',icon:'❄️',
+    label:floco?.rotulo() ?? (abriu?(noPeitoril?'Ver a neve com o Pelusa':'Olhar a neve pela janela'):'Abrir a cortina com o Pelusa'),icon:floco?'🐾':'❄️',
     onInteract:async()=>{
       if(!acesa())return;
+      if(floco){
+        const brincou=await floco.brincar();
+        if(!ativa)return;
+        olhar.label=floco.rotulo();
+        if(brincou)return;
+      }
       const primeira=!abriu;
-      abriu=true;g.setFlag(JANELA);olhar.label=noPeitoril?'Ver a neve com o Pelusa':'Olhar a neve pela janela';
+      abriu=true;g.setFlag(JANELA);olhar.label=floco?.rotulo() ?? (noPeitoril?'Ver a neve com o Pelusa':'Olhar a neve pela janela');
       g.lockPlayer(true);g.setPlayerVisible(false);g.setCompanionVisible(false);
       // Mantém o banco e as duas folhas da cortina dentro do quadro em tela estreita.
       const lente=T.MathUtils.radToDeg(2*Math.atan(Math.max(.40,.36*innerHeight/innerWidth)));
@@ -107,6 +116,7 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
       try{
         if(primeira){g.som('folhear');await g.wait(reduz ? .12 : .95);}
         if(!ativa)return;
+        if(temPresente){await g.say('Os flocos lá fora passam voando. O dele pode ficar aqui dentro com a gente.', 'Ari');return;}
         if(!noPeitoril){await g.say('Ainda tá nevando. Até as casinhas da rua ganharam um gorro branco.', 'Ari');return;}
         pelusa.tocarNoVidro();g.som('miado');
         await g.say(primeira?'Ele tentou pegar o floco! Olha o focinho dele encostado no vidro.':'O Pelusa ainda está de olho naquele floco.', 'Ari');
@@ -119,6 +129,7 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
     olhar.enabled=ligada;janela.visible=ar.visible=ligada;pelusa.group.visible=ligada && noPeitoril;
     if(!ligada)return;
     if(noPeitoril)pelusa.update(dt);
+    floco?.atualizar(dt);
     if(!chamada && !g.emDialogo() && (espera+=dt)>1.5){
       chamada=true;g.som('miado');g.toast('O Pelusa está espiando a cortina da sala.','🐾');
     }

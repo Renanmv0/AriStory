@@ -17,6 +17,21 @@ export class Pelusa extends Bicho {
   /** a voz dele na caixa de fala: o nome e a cor da etiqueta (`vozes.ts`) */
   static readonly voz: VozDaFala = { nome: 'Pelusa', cor: P.falaPelusa };
 
+  private alcanceDoFloco: number | null = null;
+
+  /** A ponta da pata que encontra o brinquedo na janela. */
+  pontaDaPata(alvo: THREE.Vector3): THREE.Vector3 {
+    return this.patas[0].localToWorld(alvo.set(0, -.066, 0));
+  }
+
+  estenderPata(alcance: number | null): void {
+    this.alcanceDoFloco = alcance;
+    if (alcance === null) {
+      this.patas[0].position.set(-.062, .072, .092);
+      this.patas[0].rotation.x = 0;
+    }
+  }
+
   private toqueNoVidro = 0;
   tocarNoVidro(): void { this.toqueNoVidro = 1; }
 
@@ -232,6 +247,14 @@ export class Pelusa extends Bicho {
       this.patas[0].position.z = .092 + .10 * alcance;
       this.patas[0].rotation.x = -.85 * alcance;
       this.cabeca.rotation.x -= .22 * alcance;
+    }
+
+    if (this.alcanceDoFloco !== null) {
+      const a = this.alcanceDoFloco;
+      this.patas[0].position.set(-.062 - .018*a, .072 + .106*a, .092 + .095*a);
+      this.patas[0].rotation.x = -1.05*a;
+      this.cabeca.rotation.y = -.23*a;
+      this.cabeca.rotation.x += .20*a;
     }
 
     // orelhas mexendo, e no carinho elas abrem mais

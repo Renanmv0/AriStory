@@ -177,6 +177,7 @@ export function montarAlbumDaGina(w:WorldBuilder, gina:Gina, lugar:T.Vector3) {
         g.setFlag(PRESENTE_GINA);
         g.unlock({id:'natal-2026-presente-gina',title:'Um lugar para a Gina',place:'Guarita do clube',icon:'📷',
           note:'O álbum da Gina ficou aberto na primeira foto da turma. Na outra página, uma dedicatória de Ari e Renan.'});
+        await g.say('Lembra do Pelusa tentando pegar a neve pelo vidro? Leva aquele floco de feltro pra janela da sala. Quero ver a cara dele.', 'Renan');
       }
       return true;
     }finally{
