@@ -67,7 +67,8 @@ export function convidados(w:WorldBuilder){
     const fila=Math.floor(i/12),lado=i%12<6?-1:1,col=i%6;
     const x=lado*2.95+(col-2.5)*.85,z=(fila===0?-3.3:-5.8)-.59;
     lugares.set(id,new T.Vector3(x,1.05,z));
-    colocar(id,x,z,.48,.88,false);
+    // a Tia Liz fica viva (não vira fundo): ela mostra os pratos dela na conversa
+    colocar(id,x,z,.48,.88,id==='tializ');
   });
   const area={minX:-7,minZ:-7,maxX:7,maxZ:7};
   const gina=new Gina(area);gina.sentarEm(-4.18,-1.38,.42);gina.levantar();w.add(gina.group);

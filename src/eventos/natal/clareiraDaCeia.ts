@@ -107,7 +107,9 @@ export function clareira(w:WorldBuilder){
   w.root.add(new T.Points(estrelas,brilho));w.aoDesmontar(()=>{estrelas.dispose();brilho.dispose();});
   // As mesas dos convidados prolongam a ceia em volta da mesa principal.
   for(const z of [-3.3,-5.8])for(const x of [-2.95,2.95]){
-    decor.add(mesaLateral(x,z,5.25));w.blockBox(x,z,2.625,.38);
+    // na da frente à esquerda, os dois lugares na frente da Tia Liz ficam para
+    // o pan de jamón e a tres leches que ela trouxe (`ceiaDeNatal.ts`)
+    decor.add(mesaLateral(x,z,5.25,x<0&&z===-3.3?[3,4]:[]));w.blockBox(x,z,2.625,.38);
   }
   for(const lado of [-1,1]){
     for(let i=0;i<4;i++){

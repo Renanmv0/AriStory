@@ -36,6 +36,9 @@ const PECAS = [
   // do friso 4 mm à frente das réguas, o filete do degrau 3 mm acima do
   // tampo, a ripa do lado do caixote mais baixa). Ficam na lista para medir a
   // caixa reta que entrar nelas um dia.
+  // os pratos da Tia Liz na ceia de Natal (`?natal`, depois do presente do Pelusa)
+  ['tres-leches-de-natal', 'ceia-de-natal', ['natal:2026:presente-pelusa'], 'natal'],
+  ['pan-de-jamon', 'ceia-de-natal', ['natal:2026:presente-pelusa'], 'natal'],
   ['carrinho-de-pocoes', 'villa-lobos', FESTA],
   ['cavalete-de-pocoes', 'villa-lobos', FESTA],
   ['canteiro-de-aboboras', 'villa-lobos', FESTA],
@@ -393,10 +396,10 @@ const caçar = (etiqueta) =>
   }, etiqueta);
 
 const relatorio = [];
-for (const [etiqueta, cena, flags] of PECAS) {
+for (const [etiqueta, cena, flags, evento = 'halloween'] of PECAS) {
   if (flags) {
-    // peça de evento: a cena com o `?halloween` e o save de teste já na fase pedida
-    await page.goto(`${BASE}/?cena=${cena}&halloween${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
+    // peça de evento: a cena com o `?halloween` (ou o `?natal`) e o save de teste já na fase pedida
+    await page.goto(`${BASE}/?cena=${cena}&${evento}${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
     await page.evaluate((f) => { for (const x of f) window.jogo.setFlag(x); }, flags);
     await page.reload({ waitUntil: 'networkidle' });

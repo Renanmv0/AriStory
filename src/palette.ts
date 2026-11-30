@@ -3235,6 +3235,20 @@ export const PALETTE = {
   mangueiraVerdeEscuro: 0x2f7d43,
   pistolaDeMangueira: 0xf07a3c,
   carrinhoDeMangueira: 0x3f6fc6,
+  /*
+   * OS PRATOS DA TIA LIZ NA CEIA DE NATAL (`eventos/natal/pratosDaTiaLiz.ts`): o pan de jamón (a casca dourada de
+   * pincelada de ovo e papelón, a massa, o presunto, a azeitona com pimentão e a uva-passa da espiral) na tábua de pão,
+   * e a louça de festa do tres leches (a faixa vermelha e o azevinho com as frutinhas)
+   */
+  panDeJamonCasca: 0xc0782f,
+  panDeJamonCascaEscura: 0x8f4c1c,
+  panDeJamonMassa: 0xf7e2b3,
+  presunto: 0xea9a95,
+  azeitona: 0x7f9a3c,
+  uvaPassa: 0x4b2a2c,
+  tabuaDePao: 0xb98552,
+  loucaDeNatal: 0xbf3d48,
+  azevinho: 0x2f6e4b,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

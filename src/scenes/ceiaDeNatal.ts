@@ -9,8 +9,13 @@ import { bola,caixa,mesaPrincipal } from '../eventos/natal/mesaDaCeia';
 import { texturaDePlaca } from '../world/moveisDaBoutique';
 import { copoDoNoel,MORANGO } from '../eventos/natal/presenteDoNoel';
 import { convidados } from '../eventos/natal/convidadosDaCeia';
+import { panDeJamon,TresLechesDeNatal } from '../eventos/natal/pratosDaTiaLiz';
+import { fundir } from '../world/fundir';
+import type { TiaLiz } from '../entities/bichos/TiaLiz';
 
 const MARCADOR='natal:2026:marcador-do-gatito';
+/** o primeiro pedaço da tres leches da Tia Liz já foi servido (fica no pratinho) */
+const TRES_LECHES_SERVIDA='natal:2026:tres-leches-servida';
 const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
 const vista=(x:number,y:number,z:number,dx:number,dy:number,dz:number)=>{
   const alvo=v(x,y,z);return {alvo,de:alvo.clone().add(v(dx,dy,dz))};
@@ -231,6 +236,62 @@ export const ceiaDeNatal:SceneDef={
           await g.say('Eu ia dobrar o cantinho desta página. Agora ela tem roupa de festa. Vou ler de novo.', 'Gatito');if(!viva)return;
           if(!feito){g.setFlag(MARCADOR);g.unlock({id:'natal-2026-presente-gatito',title:'A página guardada',place:'Ceia no Villa-Lobos',icon:'📖',note:'Um marcador bordado e um bilhete que o professor Gatito quis ler duas vezes.'});}
         }finally{if(viva){marcador.visible=g.flag(MARCADOR);marcador.position.y=0;marcador.rotation.z=0;}}
+      });
+    }});
+    // OS PRATOS DA TIA LIZ (pedido do Renan): o pan de jamón e a tres leches de
+    // Natal na mesa da família dela, nos dois lugares bem na frente dela, e a
+    // conversa em que ela mostra os dois — e serve o primeiro pedaço do bolo.
+    const lugarDaLiz=lugares.get('tializ')!;
+    const liz=destaques.get('tializ');
+    const bichoDaLiz=liz?.group.userData.bicho as TiaLiz|undefined;
+    const tresLeches=new TresLechesDeNatal();
+    const alturaDaMesa=.605,frenteDaMesa=-3.22;
+    tresLeches.group.position.set(lugarDaLiz.x-.5,alturaDaMesa,frenteDaMesa-.06);tresLeches.group.rotation.y=.12;
+    tresLeches.servir(g.flag(TRES_LECHES_SERVIDA)?1:0);
+    w.add(fundir(tresLeches.group));
+    const pan=panDeJamon();pan.position.set(lugarDaLiz.x+.6,alturaDaMesa,frenteDaMesa);pan.rotation.y=-.1;
+    w.add(fundir(pan));
+    const sobreOBolo=()=>{const p=tresLeches.group.getWorldPosition(v(0,0,0));return vista(p.x+.04,p.y+.1,p.z+.02,.06,.42,.78);};
+    const sobreOPao=()=>{const p=pan.getWorldPosition(v(0,0,0));return vista(p.x,p.y+.1,p.z,-.05,.38,.72);};
+    const comALiz=vista(lugarDaLiz.x,lugarDaLiz.y-.12,lugarDaLiz.z+.4,.12,.3,1.85);
+    w.interact({id:'natal:pratos-da-liz',x:lugarDaLiz.x,z:lugarDaLiz.z+1.29,radius:1.05,label:'Provar os pratos da Tia Liz',icon:'🍰',onInteract:async()=>{
+      const i=await g.ask('A Tia Liz trouxe dois pratos da Venezuela para a ceia.',['🍰 A tres leches','🥖 O pan de jamón','Voltar pra festa']);
+      if(!viva||i<0||i>1)return;
+      await comCamera(async()=>{
+        camera(comALiz);bichoDaLiz?.acenar(1.6);
+        if(i===0){
+          const primeira=!g.flag(TRES_LECHES_SERVIDA);
+          await g.say(primeira?'¡Mis niños! Guardei o primeiro pedaço da tres leches pra vocês dois.':'¡Volvieron! Eu sabia que vocês iam querer repetir.','Tia Liz');if(!viva)return;
+          await mover(comALiz,sobreOBolo(),.9);if(!viva)return;
+          await g.say('Tres leches é isso: leite condensado, leite evaporado e creme de leite. O pão de ló passa a noite inteira bebendo os três.','Tia Liz');if(!viva)return;
+          await g.say('E de Natal ela ganha chantilly de bico, morango, hortelã e canela por cima.','Tia Liz');if(!viva)return;
+          if(primeira){
+            g.som('louca');
+            await animar(1.9,k=>tresLeches.servir(k));if(!viva)return;
+            g.som('despejar');
+            await g.say('¿Viste o leite no fundo? Na Venezuela a gente diz que bolo bom é bolo que chora.','Tia Liz');if(!viva)return;
+          }else{
+            await g.say('Olha o buraco que ficou. O leite continua lá no fundo, esperando o próximo pedaço.','Tia Liz');if(!viva)return;
+          }
+          await mover(sobreOBolo(),comALiz,.8);if(!viva)return;
+          await g.say('Tá molhadinho do jeito certo, Tia Liz. Dá pra sentir os três leites!',g.playerName());if(!viva)return;
+          bichoDaLiz?.maosNaCintura(2);
+          await g.say('Pode repetir, ¿oíste? Na minha cozinha ninguém come um pedaço só.','Tia Liz');if(!viva)return;
+          if(primeira){
+            g.setFlag(TRES_LECHES_SERVIDA);
+            g.unlock({id:'natal-2026-tres-leches',title:'Bolo que chora',place:'Ceia no Villa-Lobos',icon:'🍰',
+              note:'A Tia Liz serviu o primeiro pedaço da tres leches de Natal, e o leite ficou no fundo da travessa.'});
+          }
+        }else{
+          await g.say('E este é o pan de jamón. Natal venezuelano tem cheiro disso, desde quando eu era pequenininha.','Tia Liz');if(!viva)return;
+          await mover(comALiz,sobreOPao(),.9);if(!viva)return;
+          await g.say('A massa é enrolada com presunto, azeitona e uva-passa. Por cima, ovo com papelón, pra casca ficar brilhando.','Tia Liz');if(!viva)return;
+          await g.say('Uva-passa no pão de presunto?',g.companionName());if(!viva)return;
+          await g.say('¡Claro! Sem a passa não é pan de jamón. Mas pode tirar do seu pedaço, que eu finjo que não vi.','Tia Liz');if(!viva)return;
+          await mover(sobreOPao(),comALiz,.8);if(!viva)return;
+          bichoDaLiz?.acenar(1.4);
+          await g.say('E se sobrar, amanhã vira café da manhã com chocolate quente. ¡Feliz Navidad, mis niños!','Tia Liz');if(!viva)return;
+        }
       });
     }});
     // As conversas das mesas de trás são opcionais, inclusive antes do brinde.

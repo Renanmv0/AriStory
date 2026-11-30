@@ -152,12 +152,14 @@ export function mesaPrincipal(w:WorldBuilder,floco:boolean){
   w.aoDesmontar(()=>{mat.dispose();mapa.dispose();});
   return gelatina;
 }
-export function mesaLateral(x:number,z:number,largura:number){
+/** `pular`: os lugares (0 a 6) sem prato, onde a cena põe outra coisa (os pratos da Tia Liz) */
+export function mesaLateral(x:number,z:number,largura:number,pular:readonly number[]=[]){
   const m=new T.Group();m.position.set(x,0,z);
   caixa(m,0,.53,0,largura,.09,.74,0x965b45);caixa(m,0,.583,0,largura+.04,.04,.79,pinho);
   for(const s of [-1,1])for(const t of [-1,1])caixa(m,s*(largura/2-.18),.27,t*.27,.085,.54,.085,0x805638);
   const objetos=new T.Group();objetos.position.y=.61;m.add(objetos);
   for(let i=0;i<7;i++){
+    if(pular.includes(i))continue;
     const px=(i-3)*largura/7;prato(objetos,px,.10,.103);copo(objetos,px+.17,-.12,i%2?0xd97877:0xe6af64);
     const bis=biscoitoDaCeia(i%2===0);bis.scale.setScalar(.73);bis.position.set(px,.037,.1);objetos.add(bis);
   }
