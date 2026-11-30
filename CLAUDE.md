@@ -291,7 +291,7 @@ e a entrada animada pela cancela até a vaga do coração. O documento do interi
 abre com os resultados da validação. O site oficial e seu save são
 `https://renanmv0.github.io/AriStory/`: testes e fotos só em preview de outra
 origem, antes de publicar em `main`.
-`CONTA.md` é a CONTA NA NUVEM (o save de cada um na conta Google, pelo Firebase grátis; decisão do Renan, 2026-11-30): o código está pronto em `src/core/nuvem/` e fica ESCONDIDO enquanto `CONFIG_DO_FIREBASE` for `null`; o passo a passo do console do Firebase (que só o Renan faz) e as regras (`docs/firestore.rules`, com e-mails de exemplo — os de verdade só no console) estão lá.
+`CONTA.md` é a CONTA NA NUVEM (o save de cada um na conta Google, pelo Firebase grátis; decisão do Renan, 2026-11-30): o código mora em `src/core/nuvem/` e está LIGADO desde 2026-11-30 (o projeto `aristory-e877f`, em `CONFIG_DO_FIREBASE`; `null` desliga); o passo a passo do console do Firebase (que só o Renan faz) e as regras (`docs/firestore.rules`, com e-mails de exemplo — os de verdade só no console) estão lá.
 `ESTACIONAMENTO.md` continua guardando o plano do futuro fiscal e das recompensas.
 Só a chegada animada foi autorizada nesta etapa. O piloto automático também
 conta para a nota e para os futuros desbloqueios por boa direção (decisão do Renan).

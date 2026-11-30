@@ -9,14 +9,13 @@
 > dele e o Ari tem o dele (a carteira única é dos dois PERSONAGENS dentro de
 > cada save, não das duas pessoas de verdade).
 >
-> **Estado:** o MOTOR está pronto e testado (`scripts/conta.mjs`, com um
-> banco de mentira no lugar do Firebase), e as REGRAS passaram no emulador do
-> Firestore (`scripts/regrasDaConta.mjs`). O login com o Google e o
-> `firebase.ts` falando com o Firebase de verdade **ainda não rodaram
-> nenhuma vez** — só rodam com o projeto criado. Tudo fica **escondido**
-> enquanto `CONFIG_DO_FIREBASE` for `null` (`src/core/nuvem/config.ts`): falta
-> o Renan criar o projeto no Firebase (passo a passo abaixo) e mandar a
-> configuração.
+> **Estado:** LIGADA desde 2026-11-30, no projeto `aristory-e877f` que o
+> Renan criou (`src/core/nuvem/config.ts`). O motor está testado
+> (`scripts/conta.mjs`, com um banco de mentira), as regras passaram no
+> emulador (`scripts/regrasDaConta.mjs`), e de fora se conferiu o projeto
+> real: o `renanmv0.github.io` autorizado, o login com o Google ligado e o
+> Firestore recusando quem não entrou. O primeiro login de verdade é o do
+> Renan (ver "A primeira vez de cada um").
 
 ## Como funciona para quem joga
 

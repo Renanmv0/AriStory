@@ -5,8 +5,8 @@
  * Dois navegadores fazem de conta que são dois aparelhos (A e B); a "nuvem"
  * é a chave `aristory.nuvemFalsa`, que o teste leva de um para o outro.
  *
- * - ESCONDIDA: sem a configuração do Firebase, o link de sempre e as páginas
- *   de teste não têm conta nenhuma no menu;
+ * - O LINK DE SEMPRE com o Firebase de verdade carregado, fora da conta; e as
+ *   páginas de teste sem conta nenhuma no menu;
  * - ENTRAR: A entra, e o progresso dele vira o save da conta (revisão 1);
  * - SOZINHO: com o relógio da conta, o que A ganha vai para a nuvem sem
  *   ninguém apertar nada;
@@ -65,7 +65,7 @@ const estado = (page) => Promise.race([
   page.evaluate(() => window.aristoryNuvem?.estado ?? null),
   new Promise((r) => setTimeout(() => r(null), 5000)),
 ]);
-const esperarEstado = async (page, tipos, ms = 30000) => {
+const esperarEstado = async (page, tipos, ms = 60000) => {
   const lista = [].concat(tipos);
   const fim = Date.now() + ms;
   while (Date.now() < fim) {
@@ -128,8 +128,13 @@ console.log('· escondida');
 {
   const p = await aparelho('escondida');
   await abrir(p, 'x=1');
-  ok(await p.evaluate(() => !document.querySelector('.menu .conta-btn') && window.aristoryNuvem === null),
-    'sem a configuração do Firebase, o link de sempre não tem conta no menu');
+  // com a configuração do Firebase (core/nuvem/config.ts), o link de sempre tem a conta, fora dela
+  // até alguém entrar — e nada vai para o Firebase sem o login
+  const real = await esperarEstado(p, ['fora', 'erro']);
+  ok(real?.tipo === 'fora' && await p.evaluate(() => !!document.querySelector('.menu .conta-btn') && !document.querySelector('.menu .conta .entrar')?.disabled),
+    `o link de sempre tem a conta no menu, com o "Entrar com o Google" pronto (${real?.tipo})`);
+  await abrirConta(p);
+  await p.screenshot({ path: `${OUT}-firebase.png` });
   await abrir(p, 'bebito');
   ok(await p.evaluate(() => !document.querySelector('.menu .conta-btn')), 'a página de teste do Bebito também não');
   await p.context().close();
