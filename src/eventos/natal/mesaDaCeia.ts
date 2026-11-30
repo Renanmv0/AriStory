@@ -66,7 +66,7 @@ function rocambole(p:T.Group){
 function pudim(p:T.Group){
   const pudim=torno(p,[[.072,.035],[.27,.035],[.276,.057],[.239,.212],[.217,.232],[.073,.232],[.062,.210],[.072,.035]],0xf7c576);
   pudim.rotation.y=.15;
-  torno(p,[[.069,.216],[.068,.233],[.208,.24],[.237,.23],[.243,.207]],0xa8552d);
+  torno(p,[[.243,.207],[.237,.23],[.208,.244],[.068,.237],[.069,.216]],0xb36b3b);
   for(let i=0;i<19;i++){const a=i*2*Math.PI/19,x=Math.cos(a),z=Math.sin(a);
     bola(p,.244*x,.128,.244*z,.023,.079,.023,0xe9b468);
     if(i%4===1)bola(p,.234*x,.205,.234*z,.015,.036,.015,0xb06532);
@@ -96,12 +96,17 @@ function arroz(p:T.Group){
   const topo=estrela(.044,mel);topo.position.set(0,.4,-.055);p.add(topo);
 }
 function paes(p:T.Group){
-  // O pão maior tem duas orelhas de massa e uma carinha de coelho.
+  // O da frente entrega o Flynn: sobrou a base clarinha de uma orelha.
   for(const [x,z,t] of [[-.11,-.09,.75],[.13,-.07,.82],[0,.103,1]]){
     const g=new T.Group();p.add(g);g.position.set(x,.041,z);g.scale.setScalar(t);
     bola(g,0,.066,0,.116,.083,.103,0xe0a35f);
     for(const s of [-1,1]){
-      const o=bola(g,s*.048,.146,-.017,.029,.069,.025,0xeab779);o.rotation.z=-s*.2;
+      if(t===1 && s===1){
+        bola(g,.048,.132,-.017,.026,.020,.021,0xffdaa4);
+        for(let i=0;i<3;i++)bola(p,.14+i*.021,.040,.16-i%2*.018,.010-i*.001,.007,.008,0xd69a5b);
+      }else{
+        const o=bola(g,s*.048,.146,-.017,.029,.069,.025,0xeab779);o.rotation.z=-s*.2;
+      }
       bola(g,s*.046,.092,.091,.009,.009,.007,0x704530);
     }
     bola(g,0,.073,.102,.009,.006,.006,0xab6d57);
@@ -126,7 +131,8 @@ export function mesaPrincipal(w:WorldBuilder,floco:boolean){
   for(let i=-9;i<=9;i++){const e=estrela(.03,0xffe4aa);e.position.set(i*.355,.756,.808);mesa.add(e);}
   const louca=new T.Group();louca.position.y=.841;mesa.add(louca);
   rocambole(prato(louca,-2.28,.015,.41,1.02));
-  pudim(prato(louca,1.31,.065,.37));
+  const pratoDoPudim=prato(louca,1.31,.065,.37);
+  const gelatina=new T.Group();gelatina.name='pudim-do-noel';pudim(gelatina);pratoDoPudim.add(gelatina);
   rabanadas(prato(louca,2.37,-.12,.355,.75));
   arroz(prato(louca,-1.18,-.06,.395,.76));paes(prato(louca,3,.21,.34,.76));
   for(const z of [-.56,.55])for(let i=0;i<8;i++){
@@ -137,13 +143,14 @@ export function mesaPrincipal(w:WorldBuilder,floco:boolean){
     caixa(louca,colher.position.x,.05,z+.017,.008,.009,.089,mel);
     if(i%2===0)copo(louca,x+.257,z*.73,i%4===0?0xe9a657:0xd77b88);
   }
-  for(const x of [-2.85,.72,1.93]){
+  for(const x of [-2.85,1.89]){
     const z=-.30;aro(louca,x,.05,z,.055,.013,mel);
     peca(louca,new T.CylinderGeometry(.037,.04,.135,16),creme,x,.102,z);
     bola(louca,x,.187,z,.014,.032,.014,0xffce6a);
   }
   w.add(fundir(mesa));w.blockBox(0,0,l/2,d/2);
   w.aoDesmontar(()=>{mat.dispose();mapa.dispose();});
+  return gelatina;
 }
 export function mesaLateral(x:number,z:number,largura:number){
   const m=new T.Group();m.position.set(x,0,z);

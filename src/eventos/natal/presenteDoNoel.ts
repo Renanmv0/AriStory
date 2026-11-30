@@ -7,7 +7,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { PRESENTE_NOEL } from '../Natal';
 
 const RECEITA = 'natal:2026:receita-do-noel';
-const MORANGO = 'natal:2026:suco-de-morango';
+export const MORANGO = 'natal:2026:suco-de-morango';
 const pinho = 0x276254, cereja = 0xbd4d52, creme = 0xffe7bd, ouro = 0xe6af54;
 const v = (x:number,y:number,z:number) => new T.Vector3(x,y,z);
 const suave = (t:number) => T.MathUtils.smoothstep(t,0,1);
@@ -29,6 +29,16 @@ function folha(){
   const nervura=peca(g,new T.CylinderGeometry(.0011,.0017,.083,5),0xb6cc78,0,0,.001);
   nervura.rotation.z=.025;return g;
 }
+export function copoDoNoel(cerejaNoCopo:boolean){
+  const copo=new T.Group();
+  perfil(copo,[[0,0],[.056,0],[.073,.13],[.068,.13],[.05,.008],[0,.008]],cerejaNoCopo?cereja:creme);
+  aro(copo,.071,.004,.13,ouro);aro(copo,.058,.004,.022,cerejaNoCopo?creme:cereja);
+  const bebida=peca(copo,new T.CylinderGeometry(.066,.052,.120,28),0xe68e5d,0,.065,0);
+  const guarnicao=folha();guarnicao.scale.setScalar(.52);guarnicao.position.set(.034,.131,.009);
+  guarnicao.rotation.set(-.8,.2,.7);copo.add(guarnicao);
+  return {copo,bebida,guarnicao};
+}
+
 function montarBandeja(w:WorldBuilder){
   const mesa=new T.Group();mesa.position.set(-14.84,0,8.77);w.add(mesa);
   const tampo=peca(mesa,new RoundedBoxGeometry(1.14,.048,.59,3,.015),0xbe835a,0,.335,0);
@@ -84,13 +94,8 @@ function montarBandeja(w:WorldBuilder){
     return {f,origem:f.position.clone()};
   });
   const copos=[-.04,.27].map((x,i)=>{
-    const copo=new T.Group();copo.position.set(x,0,.135);bancada.add(copo);
-    perfil(copo,[[0,0],[.056,0],[.073,.13],[.068,.13],[.05,.008],[0,.008]],i?cereja:creme);
-    aro(copo,.071,.004,.13,ouro);aro(copo,.058,.004,.022,i?creme:cereja);
-    const bebida=peca(copo,new T.CylinderGeometry(.066,.052,.120,28),0xe68e5d,0,.065,0);
-    const guarnicao=folha();guarnicao.scale.setScalar(.52);guarnicao.position.set(.034,.131,.009);
-    guarnicao.rotation.set(-.8,.2,.7);copo.add(guarnicao);
-    return {copo,bebida,guarnicao};
+    const partes=copoDoNoel(i===1);partes.copo.position.set(x,0,.135);bancada.add(partes.copo);
+    return partes;
   });
   const fio=peca(bancada,new T.CylinderGeometry(.011,.009,1,10),0xe68e5d,0,0,0);
   return {mesa,bancada,tampo,shaker,tampa,sino,frutas,folhas,copos,fio};

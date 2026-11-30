@@ -6,6 +6,8 @@ import { CEIA_SERVIDA,ceiaNoParque,FLOCO_NA_TOALHA } from '../eventos/Natal';
 import { globoParaAMesa,saborDaCeia } from '../eventos/natal/globoDoMano';
 import { clareira,letreiroCeia } from '../eventos/natal/clareiraDaCeia';
 import { bola,caixa,mesaPrincipal } from '../eventos/natal/mesaDaCeia';
+import { texturaDePlaca } from '../world/moveisDaBoutique';
+import { copoDoNoel,MORANGO } from '../eventos/natal/presenteDoNoel';
 import { convidados } from '../eventos/natal/convidadosDaCeia';
 
 const MARCADOR='natal:2026:marcador-do-gatito';
@@ -14,13 +16,14 @@ const vista=(x:number,y:number,z:number,dx:number,dy:number,dz:number)=>{
   const alvo=v(x,y,z);return {alvo,de:alvo.clone().add(v(dx,dy,dz))};
 };
 const grupo=vista(0,1.03,-1.12,.38,2.72,10.45);
+const tchim=vista(0,1.23,1.32,-.09,.28,2.40);
 const anfitriao=vista(-.96,1.12,-1.03,-.16,.22,1.0);
 const doce=vista(0,1.17,-.04,.15,.42,1.32), pato=vista(.0,1.08,-1.04,.16,.16,.77);
 const suave=(t:number)=>T.MathUtils.smoothstep(t,0,1);
 
 export const ceiaDeNatal:SceneDef={
   id:'ceia-de-natal',name:'Ceia no Villa-Lobos',subtitle:'Dois lugares guardados',
-  ambient:{sky:0x66799c,fog:0xacbdd6,fogNear:50,fogFar:130,sunColor:0xffebcf,sunIntensity:1.50,
+  ambient:{sky:0x475a80,fog:0xacbdd6,fogNear:50,fogFar:130,sunColor:0xffebcf,sunIntensity:1.50,
     ambientColor:0xdce8ff,ambientIntensity:1.16,sunDir:[3,7,5]},
   spawn:{x:0,z:2.5,facing:Math.PI},
   build(w){
@@ -30,7 +33,7 @@ export const ceiaDeNatal:SceneDef={
       w.interact({x:0,z:2.5,label:'Voltar ao Villa-Lobos',icon:'🌳',onInteract:()=>g.goTo('villa-lobos','da-ceia')});
       return;
     }
-    clareira(w);mesaPrincipal(w,g.flag(FLOCO_NA_TOALHA));
+    clareira(w);const pudim=mesaPrincipal(w,g.flag(FLOCO_NA_TOALHA));
     const {destaques,walter,pelusa,lugares}=convidados(w);
     const {prato,vidro}=globoParaAMesa(g);w.add(prato);
     const mesa=v(0,.846,0),partida=v(-.36,1.06,.87);
@@ -45,12 +48,30 @@ export const ceiaDeNatal:SceneDef={
     caixa(livro,0,.009,0,.32,.018,.21,0x356451);
     for(const lado of [-1,1]){
       const paginas=caixa(livro,lado*.077,.026,0,.149,.024,.198,0xfce7c7);paginas.rotation.z=-lado*.055;
-      for(let i=0;i<5;i++)caixa(livro,lado*.08,.043,(i-2)*.027,.095-(i%3)*.014,.002,.0025,0xb19a79);
     }
+    const carta=texturaDePlaca('bilhete-ceia-gatito',448,576,(c,l,a)=>{
+      c.fillStyle='#fff0d3';c.fillRect(0,0,l,a);
+      c.strokeStyle='#bf9a67';c.lineWidth=3;c.setLineDash([7,5]);c.strokeRect(13,13,l-26,a-26);
+      c.fillStyle='#954b52';c.font='italic bold 45px Georgia';c.fillText('Professor,',33,93);
+      c.fillStyle='#35584b';c.font='italic 36px Georgia';
+      ['A melhor parte','da história é','quando o senhor','lê com a gente.'].forEach((linha,i)=>c.fillText(linha,33,175+57*i));
+      c.fillStyle='#9a4950';c.font='italic bold 39px Georgia';c.fillText('Ari e Renan  ♥',33,495);
+    });
+    const papel=new T.MeshBasicMaterial({map:carta});
+    const bilhete=new T.Mesh(new T.PlaneGeometry(.144,.191),papel);
+    bilhete.rotation.x=-Math.PI/2;bilhete.position.set(-.077,.043,0);livro.add(bilhete);
+    for(let i=0;i<5;i++)caixa(livro,.078,.043,(i-2)*.027,.095-(i%3)*.014,.002,.0025,0xb19a79);
+    w.aoDesmontar(()=>papel.dispose());
     const marcador=new T.Group();livro.add(marcador);
     caixa(marcador,0,.051,0,.035,.006,.205,0xaa4855);
     const estrelaBordada=estrela(.014,0xffce82);estrelaBordada.rotation.x=-Math.PI/2;estrelaBordada.position.set(0,.057,.056);marcador.add(estrelaBordada);
-    bola(marcador,0,.046,.117,.018,.008,.023,0xe8bb74);marcador.position.x=.062;
+    for(const lado of [-1,1])for(let i=0;i<9;i++)
+      caixa(marcador,lado*.012,.0545,(i-4)*.020,.0016,.002,.010,0xf8cd94);
+    for(let i=-2;i<=2;i++){
+      const franja=bola(marcador,i*.004,.046,.121,.002,.002,.016,0xe8bb74);
+      franja.rotation.y=i*.13;
+    }
+    marcador.position.x=.062;
     marcador.visible=g.flag(MARCADOR);
     const sinal=letreiroCeia('Villa-Lobos  ›');sinal.position.set(1.3,.87,5.7);w.add(sinal);
     const poste=new T.Group();caixa(poste,1.3,.43,5.73,.074,.85,.074,0x947354);w.add(poste);
@@ -83,16 +104,62 @@ export const ceiaDeNatal:SceneDef={
       T.MathUtils.radToDeg(2*Math.atan(Math.max(.34,.48*innerHeight/innerWidth))));
     const mover=(a:Vista,b:Vista,tempo=.68)=>animar(tempo,k=>camera(a,b,suave(k)));
     // A dupla de verdade ocupa os lugares da frente e conserva os looks do save.
-    const assentos=new T.Group();w.add(assentos);
+    const postos=[new T.Group(),new T.Group()];
+    const copos=postos.map((_p,i)=>{
+      const {copo,bebida}=copoDoNoel(i===1);
+      bebida.material=toon(g.flag(MORANGO)?0xf4777c:0xffb267);
+      copo.scale.setScalar(1.28);return copo;
+    });
+    postos.forEach(p=>w.add(p));
+    w.aoDesmontar(()=>{for(const copo of copos)copo.traverse(n=>{if(n instanceof T.Mesh)n.geometry.dispose();});});
+
+    function pertoParaBrindar(){
+      postos[0].position.set(-.62,0,1.34);postos[0].rotation.y=1.05;
+      postos[1].position.set(.62,0,1.22);postos[1].rotation.y=-1.04;
+    }
+    function posarParaFoto(){
+      postos[0].position.set(-.46,0,1.37);postos[0].rotation.y=.20;
+      postos[1].position.set(.46,0,1.36);postos[1].rotation.y=-.19;
+    }
+    async function brindar(){
+      // Centro das bordas no mundo: a aproximação acompanha a mão de quem está
+      // em cada lugar, mesmo que tenham trocado de personagem antes da ceia.
+      const bordas=copos.map(c=>c.localToWorld(v(0,.13,0)));
+      const distancia=bordas[1].sub(bordas[0]);
+      const raio=copos[0].scale.x*.071;
+      const horizontal=Math.hypot(distancia.x,distancia.z);
+      const fracao=horizontal>.001?Math.max(0,1-2*raio/horizontal):0;
+      const ajuste=v(distancia.x*fracao,distancia.y,distancia.z*fracao).multiplyScalar(.5);
+      const origem=postos.map(p=>p.position.clone());
+      await animar(.42,t=>{
+        const k=suave(t);
+        postos.forEach((p,i)=>p.position.copy(origem[i]).addScaledVector(ajuste,i===0?k:-k));
+      });
+      if(!viva)return;
+      g.som('sino');
+      await animar(.46,()=>{});
+      if(!viva)return;
+      const encontro=postos.map(p=>p.position.clone()),giros=postos.map(p=>p.rotation.y);
+      posarParaFoto();const fim=postos.map(p=>p.position.clone()),angulos=postos.map(p=>p.rotation.y);
+      await animar(.93,t=>{
+        const k=suave(t);camera(tchim,grupo,k);
+        postos.forEach((p,i)=>{p.position.lerpVectors(encontro[i],fim[i],k);p.rotation.y=T.MathUtils.lerp(giros[i],angulos[i],k);});
+      });
+    }
     async function comCamera(acao:()=>Promise<void>,posar=false){
       const jogador=g.playerPosition().clone(),companheiro=g.companionPosition().clone(),giro=g.playerFacing();
       g.lockPlayer(true);
       if(posar){
-        g.ridePlayer(assentos,v(-1.0,0,1.44),1,-.12);g.rideCompanion(assentos,v(1.02,0,1.44),1,.12);
+        pertoParaBrindar();
+        g.ridePlayer(postos[0],v(0,0,0),1,0);g.rideCompanion(postos[1],v(0,0,0),1,0);
+        g.segurarNaCena(g.playerId(),copos[0]);g.segurarNaCena(g.companionId(),copos[1]);
       }else{g.setPlayerVisible(false);g.setCompanionVisible(false);}
       try{await acao();}finally{
         if(viva){
-          if(posar){g.releasePlayer(jogador.x,jogador.z,giro);g.releaseCompanion(companheiro.x,companheiro.z,giro);}
+          if(posar){
+            g.segurarNaCena(g.playerId(),null);g.segurarNaCena(g.companionId(),null);
+            g.releasePlayer(jogador.x,jogador.z,giro);g.releaseCompanion(companheiro.x,companheiro.z,giro);
+          }
           g.setCameraOmbro(null);g.setPlayerVisible(true);g.setCompanionVisible(true);g.lockPlayer(false);
         }
       }
@@ -120,7 +187,8 @@ export const ceiaDeNatal:SceneDef={
               destaques.get('jeanluc')?.gesticular(1.1);g.som('pato');
               await g.say('Contrôle de qualidade! Trouxe minha colher de fiscal. A segunda colher é para fiscalizar a primeira.', 'Jean-Luc');if(!viva)return;
             }
-            await mover(servido?anfitriao:pato,grupo);if(!viva)return;
+            await mover(servido?anfitriao:pato,tchim);if(!viva)return;
+            await brindar();if(!viva)return;
             for(const m of destaques.values())m.gesticular(1.25);
             await g.say('Olha só quem coube na mesa que a gente pôs. Feliz Natal, turma!', 'Ari');if(!viva)return;
             if(!servido){
@@ -137,7 +205,13 @@ export const ceiaDeNatal:SceneDef={
       await comCamera(async()=>{
         const x=[-2.28,1.31,3][i];camera(vista(x,1.04,i===2?.18:.04,.25,.46,.91));
         if(i===0){walter.receberCarinho();await g.say('Fiz as ranhuras do tronquinho com um garfo. O Walter ficou do lado esperando cair uma lasca. Não caiu. Dei uma pra ele.', 'Tia Liz');}
-        if(i===1)await g.say('Este pudim balança mais que meu carrinho na lombada. Trouxe no colo. O suco foi de cinto.', 'Noel');
+        if(i===1){
+          await animar(.84,t=>{
+            const onda=Math.sin(5*Math.PI*t)*(1-t)**2;
+            pudim.rotation.z=.08*onda;pudim.scale.set(1-.068*onda,1+.13*onda,1-.06*onda);
+          });if(!viva)return;
+          await g.say('Este pudim balança mais que meu carrinho na lombada. Trouxe no colo. O suco foi de cinto.', 'Noel');
+        }
         if(i===2){pelusa.receberCarinho();await g.say('A gente contou os pães pelas orelhas e dividiu por dois. Deu certinho até o Flynn comer só uma orelha.', 'Luna');}
       });
     }});
@@ -146,7 +220,7 @@ export const ceiaDeNatal:SceneDef={
       const i=await g.ask('O professor trouxe um livro para a ceia.',[feito?'📖 Reler o bilhete':'🎁 Dar o marcador bordado','Deixar para depois']);
       if(i!==0||!viva)return;
       await comCamera(async()=>{
-        const pagina=vista(.82,.90,-.33,.03,.45,.33),prof=vista(.96,1.13,-.94,.25,.24,1.18);
+        const pagina=vista(.82,.89,-.33,-.035,.38,.12),prof=vista(.96,1.13,-.94,.25,.24,1.18);
         camera(pagina);marcador.visible=true;
         try{
           if(!feito){g.som('folhear');await animar(.88,k=>{marcador.position.y=.18*(1-suave(k));marcador.rotation.z=.18*(1-suave(k));});}
@@ -174,8 +248,10 @@ export const ceiaDeNatal:SceneDef={
     }
     w.interact({x:-4.70,z:.65,radius:1.18,label:'Conferir a bandeja do Walter',icon:'🐾',onInteract:async()=>{
       await comCamera(async()=>{
-        const alvo=walter.bandeja.getWorldPosition(new T.Vector3());
-        camera(vista(alvo.x,alvo.y,alvo.z,-.33,.28,.63));g.som('latido');
+        const rosto=walter.group.getObjectByName('cabeca')!.getWorldPosition(new T.Vector3());
+        const costas=walter.bandeja.getWorldPosition(new T.Vector3());
+        const alvo=rosto.lerp(costas,.42);walter.receberCarinho();
+        camera(vista(alvo.x,alvo.y-.022,alvo.z,-.47,.68,.38));g.som('latido');
         await g.say('Um biscoito pra visita, um pra outra visita… e o de patinha é o salário do garçom.', 'Renan');
       });
     }});

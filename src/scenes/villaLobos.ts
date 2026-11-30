@@ -1,3 +1,4 @@
+import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
 import { PRESENTE_JEAN_LUC, ceiaNoParque, presenteNoLago } from '../eventos/Natal';
 import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
 import { presenteDoMano } from '../eventos/natal/presenteDoMano';
@@ -43,7 +44,7 @@ import type { Bicho } from '../entities/bichos/Bicho';
 import type { SomNome } from '../audio/efeitos';
 import { INSCRITOS, retratoDoGrupo } from '../world/adversariosData';
 import { CAMPEAO_DO_QUADRO } from '../ui/Ui';
-import { flat } from '../core/materials';
+import { flat, toon } from '../core/materials';
 import { Estella } from '../entities/bichos/Estella';
 import { Estrella, Luna, Sol } from '../entities/bichos/CoelhaDaTorcida';
 import {
@@ -1473,6 +1474,18 @@ export const villaLobos: SceneDef = {
     const PIQUENIQUE = { x: -8.6, z: 18.4 };
     const mesa = w.add(w.place(picnicTable(), PIQUENIQUE.x, 0, PIQUENIQUE.z, 0.3));
     w.blockBox(PIQUENIQUE.x, PIQUENIQUE.z, 1, 0.9, 0.3);
+    if(ceiaNoParque(g)){
+      const indicacao=letreiroCeia('Ceia de Natal');
+      const suporte=new THREE.Group();
+      const estaca=new THREE.Mesh(new THREE.CylinderGeometry(.037,.048,1.07,12),toon(0x906c4b));
+      estaca.position.y=.535;suporte.add(estaca,indicacao);indicacao.position.set(0,1.01,.052);
+      for(const lado of [-1,1]){
+        const fita=new THREE.Mesh(new THREE.SphereGeometry(.065,12,8),toon(0xba4c54));
+        fita.scale.set(1.2,.66,.53);fita.rotation.z=lado*.38;fita.position.set(lado*.056,.78,.061);suporte.add(fita);
+      }
+      w.add(w.place(suporte,PIQUENIQUE.x+1.40,0,PIQUENIQUE.z+.32,.28));
+      w.aoDesmontar(()=>indicacao.material.dispose());
+    }
 
     /**
      * A MESA POSTA DA FESTA DO CAMPEÃO.

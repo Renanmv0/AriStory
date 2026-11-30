@@ -71,7 +71,7 @@ export function convidados(w:WorldBuilder){
   });
   const area={minX:-7,minZ:-7,maxX:7,maxZ:7};
   const gina=new Gina(area);gina.sentarEm(-4.18,-1.38,.42);gina.levantar();w.add(gina.group);
-  const walter=new Walter(area);walter.sentarEm(-3.81,.22,.57);walter.levantar();w.add(walter.group);
+  const walter=new Walter(area);walter.sentarEm(-3.81,.22,-.20);walter.levantar();w.add(walter.group);
   const {bandeja,guarda}=bandejaDaCeia();guarda.visible=false;walter.bandeja.add(bandeja);
   const pelusa=new Pelusa(area);pelusa.sentarEm(3.77,.37,-.80,.36);w.add(pelusa.group);
   bola(cadeiras,3.77,.22,.37,.38,.17,.32,0xbf6566);

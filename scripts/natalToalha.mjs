@@ -174,6 +174,7 @@ try {
       await usar('Levar o globo até a mesa');await escolher('❄️ Servir o globo');await passarAte('Feliz Natal');await foto('brinde-da-turma');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:ceia-servida')));
+      assert.ok(await p.evaluate(()=>!window.jogo.player.riding && !window.jogo.parceiro.riding && !window.jogo.naMaoDaCena.size));
     }
     await abrir('?natal&cena=villa-lobos');
     await usar('Rever a sobremesa da ceia');
