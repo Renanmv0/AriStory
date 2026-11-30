@@ -1,3 +1,10 @@
+import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
+import { PRESENTE_JEAN_LUC, ceiaNoParque, presenteNoLago } from '../eventos/Natal';
+import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
+import { presenteDoMano } from '../eventos/natal/presenteDoMano';
+import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
+import { montarGloboDoMano } from '../eventos/natal/globoDoMano';
+import { estellaEsperaNaBoutique, SOBREMESA, PRESENTE_COOKIE } from '../eventos/Natal';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../palette';
@@ -37,7 +44,7 @@ import type { Bicho } from '../entities/bichos/Bicho';
 import type { SomNome } from '../audio/efeitos';
 import { INSCRITOS, retratoDoGrupo } from '../world/adversariosData';
 import { CAMPEAO_DO_QUADRO } from '../ui/Ui';
-import { flat } from '../core/materials';
+import { flat, toon } from '../core/materials';
 import { Estella } from '../entities/bichos/Estella';
 import { Estrella, Luna, Sol } from '../entities/bichos/CoelhaDaTorcida';
 import {
@@ -92,6 +99,7 @@ export const villaLobos: SceneDef = {
   spawn: { x: 0, z: 26, facing: Math.PI },
   entries: {
     portao: { x: 0, z: 26, facing: Math.PI },
+    'da-ceia': {x:-8.6,z:20.3,facing:Math.PI},
     roda: { x: 0, z: -17, facing: 0 },
     // logo depois do vão, já de frente para o parque: descer do ônibus é ter o
     // caminho aberto, sem contornar o abrigo
@@ -1466,6 +1474,18 @@ export const villaLobos: SceneDef = {
     const PIQUENIQUE = { x: -8.6, z: 18.4 };
     const mesa = w.add(w.place(picnicTable(), PIQUENIQUE.x, 0, PIQUENIQUE.z, 0.3));
     w.blockBox(PIQUENIQUE.x, PIQUENIQUE.z, 1, 0.9, 0.3);
+    if(ceiaNoParque(g)){
+      const indicacao=letreiroCeia('Ceia de Natal');
+      const suporte=new THREE.Group();
+      const estaca=new THREE.Mesh(new THREE.CylinderGeometry(.037,.048,1.07,12),toon(0x906c4b));
+      estaca.position.y=.535;suporte.add(estaca,indicacao);indicacao.position.set(0,1.01,.052);
+      for(const lado of [-1,1]){
+        const fita=new THREE.Mesh(new THREE.SphereGeometry(.065,12,8),toon(0xba4c54));
+        fita.scale.set(1.2,.66,.53);fita.rotation.z=lado*.38;fita.position.set(lado*.056,.78,.061);suporte.add(fita);
+      }
+      w.add(w.place(suporte,PIQUENIQUE.x+1.40,0,PIQUENIQUE.z+.32,.28));
+      w.aoDesmontar(()=>indicacao.material.dispose());
+    }
 
     /**
      * A MESA POSTA DA FESTA DO CAMPEÃO.
@@ -1731,12 +1751,18 @@ export const villaLobos: SceneDef = {
       QUADRO.x, 0, QUADRO.z, -0.06));
     w.blockBox(QUADRO.x, QUADRO.z, 1.05, 0.2);
 
+    const fiscalDaCeia = presenteNoLago(g) ? montarFiscalDaCeia(w, jeanLuc, JEANLUC_MARGEM) : null;
     const falarComOPato = w.interact({
       id: 'parque:jean-luc',
       x: JEANLUC_POSTO.x, z: JEANLUC_POSTO.z, radius: 1.5, priority: -1,
       label: 'Falar com o Jean-Luc', icon: '🦆',
       highlight: jeanLuc.group,
       onInteract: async (api) => {
+        if (fiscalDaCeia && !api.flag(PRESENTE_JEAN_LUC)) {
+          const assunto = await api.ask('Tem um embrulho esperando fiscalização na margem.', ['🎁 Ver o embrulho', 'Conversar com o Jean-Luc']);
+          if (assunto === 0) { await fiscalDaCeia.trigger(api); return; }
+          if (assunto !== 1) return;
+        }
         jeanLuc.receberCarinho();
         jeanLuc.comemorar(2.2);
         api.som('pato');
@@ -2170,6 +2196,8 @@ export const villaLobos: SceneDef = {
     mano.group.rotation.y = 0;
     w.add(mano.group);
     mano.aoSoar = () => g.som('pinguim');
+    montarGloboDoMano(w, SORVETERIA, mano, () => deServico('mano'));
+    presenteDoMano(w, SORVETERIA, mano, () => deServico('mano'));
 
     /**
      * O POSTO DE CIMA — onde o Mano fica enquanto a dupla está na roda gigante.
@@ -2548,7 +2576,7 @@ export const villaLobos: SceneDef = {
     w.door({
       x: -34.9, z: -16.5, radius: 1.8,
       to: 'lojinha', entry: 'da-calcada',
-      label: 'Entrar na lojinha', icon: '👗',
+      label: estellaEsperaNaBoutique(g) ? 'Buscar a toalha na boutique' : 'Entrar na lojinha', icon: '👗',
     });
 
     const XADREZ = { x: ESTELLA.x - 0.15, z: ESTELLA.z - 2.2 };
@@ -2597,6 +2625,10 @@ export const villaLobos: SceneDef = {
         estella.encarar(eu.x, eu.z);
         estella.receberCarinho();
         api.som('balido');
+        if (estellaEsperaNaBoutique(api)) {
+          await api.say('A Gina mandou vocês? Entrem, cariños! Vou atender vocês no balcão.', E);
+          return;
+        }
         if (!api.flag('estella-conhecida')) {
           api.setFlag('estella-conhecida');
           await conversa([
@@ -7304,9 +7336,14 @@ export const villaLobos: SceneDef = {
       // do suporte de raquetes o jogo oferecia "arrumar o piquenique" e da
       // mesa de verdade não oferecia nada.
       x: PIQUENIQUE.x, z: PIQUENIQUE.z + 1.6, radius: 2.2,
-      label: 'Arrumar o piquenique', icon: '🧺',
+      label: ceiaNoParque(g)?'Ir para a ceia de Natal':'Arrumar o piquenique', icon: ceiaNoParque(g)?'🎄':'🧺',
       highlight: mesa,
       onInteract: async (api) => {
+        if(ceiaNoParque(api)){
+          const escolha=await api.ask('Seguir as luzinhas até a mesa da turma?', ['🎄 Ir para a ceia','Arrumar o piquenique','Agora não']);
+          if(escolha===0){api.goTo('ceia-de-natal');return;}
+          if(escolha!==1)return;
+        }
         await conversa([
           [R, 'A toalha xadrez de sempre.'],
           [A, 'E o pão de queijo já frio.'],
@@ -7368,6 +7405,10 @@ export const villaLobos: SceneDef = {
         cookie.encarar(eu.x, eu.z);
         api.lockPlayer(true);
         try {
+          if (verEmbrulho && api.flag(SOBREMESA) && !api.flag(PRESENTE_COOKIE) && !deServico('cookie')) {
+            const escolha = await api.ask('Vieram ver o que o Jean-Luc deixou no guichê?', ['🎁 Ver a máquina', '🎟️ Falar dos bilhetes'], C);
+            if (escolha === 0 && await verEmbrulho()) return;
+          }
           if (!api.flag('cookie-apresentado')) {
             api.setFlag('cookie-apresentado');
             await conversa([
@@ -7508,12 +7549,13 @@ export const villaLobos: SceneDef = {
      * o Cookie: quem anda até o guichê tem que descobrir alguma coisa ali, e
      * não bater numa parede muda.
      */
-    w.interact({
+    const guiche = w.interact({
       id: 'parque:bilheteria',
       x: BILHETERIA.x, z: BILHETERIA.z + 2.1, radius: 2.0,
       label: 'Guichê', icon: '🎟️',
       highlight: bilheteria,
       onInteract: async (api) => {
+        if (verEmbrulho && await verEmbrulho()) return;
         await conversa([
           [A, 'Não tem ninguém na janelinha.'],
           [R, 'Tem sim. Olha do lado.'],
@@ -7521,6 +7563,8 @@ export const villaLobos: SceneDef = {
         api.toast('Quem vende é o Cookie, do lado da cabine', '🐘');
       },
     });
+
+    const verEmbrulho = natalNaBilheteria(w, BILHETERIA, guiche, () => deServico('cookie'), cookie, sim => { cookieConversando = sim; });
 
     // ---------------------------------------------------- a roda gigante
     let voltaAtual: { resolve: () => void; de: number; voltas: number } | null = null;

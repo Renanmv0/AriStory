@@ -409,6 +409,7 @@ export class JeanLuc extends Bicho {
    */
   private montarABoina(): void {
     const pano = toon(P.azulFranca);
+    this.boina.name = 'boina-do-jean-luc';
     this.boina.position.set(0, 0.085, -0.005);
     this.boina.rotation.z = 0.3;
     this.boina.rotation.x = -0.12;

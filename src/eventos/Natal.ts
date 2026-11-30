@@ -1,0 +1,73 @@
+import type { GameAPI } from '../core/types';
+
+// A data de lançamento será escolhida pelo Renan. O calendário do aparelho não ativa o especial.
+export const NATAL_NO_JOGO = false;
+export const TESTE_DE_NATAL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('natal');
+
+export const ARVORE_ACESA = 'natal:2026:luzes-acesas';
+export const VESTIRAM = 'natal:2026:vestiram-os-presentes';
+export const CONVITE = 'natal:2026:convite-da-gina';
+
+export function pelusaEspiaANeve(g:GameAPI):boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(VESTIRAM) && g.flag(ARVORE_ACESA) && (!g.flag(CONVITE) || (g.flag(PRESENTE_GINA) && !g.flag(PRESENTE_PELUSA)));
+}
+
+export const TOALHA = 'natal:2026:toalha-da-ceia';
+export const FLOCO_NA_TOALHA = 'natal:2026:floco-na-toalha';
+
+export function estellaEsperaNaBoutique(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(CONVITE) && !g.flag(TOALHA);
+}
+
+export const SOBREMESA = 'natal:2026:globo-do-mano';
+export const MAQUINA_ABERTA = 'natal:2026:maquina-desembrulhada';
+export const PRESENTE_COOKIE = 'natal:2026:presente-cookie';
+export const PRESENTE_MANO = 'natal:2026:presente-mano';
+export const PRESENTE_ESTELLA = 'natal:2026:presente-estella';
+
+export function presenteNaBoutique(g:GameAPI):boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_MANO);
+}
+
+export const PRESENTE_JOSEFINA = 'natal:2026:presente-josefina';
+
+export function presenteNaEstufa(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_ESTELLA);
+}
+
+export const PRESENTE_NOEL = 'natal:2026:presente-noel';
+
+export function presenteNaBarraca(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_JOSEFINA);
+}
+
+export const PRESENTE_CAPY = 'natal:2026:presente-capy';
+
+export function presenteNaPiscina(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_NOEL);
+}
+
+export const PRESENTE_WALTER = 'natal:2026:presente-walter';
+
+export function presenteNoRestaurante(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_CAPY);
+}
+
+export const PRESENTE_JEAN_LUC = 'natal:2026:presente-jean-luc';
+
+export function presenteNoLago(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_WALTER);
+}
+
+export const PRESENTE_GINA = 'natal:2026:presente-gina';
+
+export function presenteNaGuarita(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_JEAN_LUC);
+}
+
+export const PRESENTE_PELUSA = 'natal:2026:presente-pelusa';
+
+export const CEIA_SERVIDA='natal:2026:ceia-servida';
+export function ceiaNoParque(g:GameAPI):boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_PELUSA);
+}

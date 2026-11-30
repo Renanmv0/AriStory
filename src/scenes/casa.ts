@@ -1,3 +1,4 @@
+import { entregaNaSala } from '../eventos/natal/encomenda';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import type { SceneDef } from '../core/types';
@@ -20,6 +21,7 @@ import { paredeDaRuaPorDentro } from '../world/paredeDaRua';
 import { assoalhoDeMadeira } from '../world/texturasDeChao';
 import { granito, tramaDeTecido, veioDeMadeira } from '../world/texturasDeCasa';
 import { ARI, RENAN } from '../characters/cast';
+import { montarNatalNaSala } from '../eventos/natal/naSala';
 import { montarHalloweenNaCasa } from '../eventos/halloween/naCasa';
 
 /**
@@ -285,6 +287,9 @@ export const casa: SceneDef = {
       // ligada, a tela mostra o show (o palco, o holofote e o piano, em canvas)
       tela.material = ligada ? telaDeTvLigada() : toon(P.tvTelaApagada);
     };
+
+    montarNatalNaSala(w,JANELAS_DA_RUA[0].x,zPorta);
+    entregaNaSala(w);
 
     // O ESPECIAL DE HALLOWEEN (`docs/HALLOWEEN.md`): uma camada por cima da
     // casa. Sem o `?halloween` na URL, ele não monta nada e o sofá é o de sempre.

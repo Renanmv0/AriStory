@@ -21,6 +21,7 @@ function normalizarVagaLumesSoltos(bruto: unknown): VagaLumesSoltosNoSave[] {
 import { SLOTS_ROUPA, type Coleta, type DecoracaoNoSave, type ItemDef, type Loadout, type SlotRoupa, type Vaga } from './types';
 
 import { fichaDoItem } from '../world/itens';
+import { TESTE_DE_NATAL } from '../eventos/Natal';
 import { EDICAO_DO_HALLOWEEN, HALLOWEEN_NO_JOGO } from '../eventos/Halloween';
 import type { ParteDaTinta, TintaDaPeca } from '../world/tintas';
 import { copiarFicha, normalizarFicha, type FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
@@ -402,9 +403,9 @@ const NO_PORTARIA = !NO_TESTE && !NO_BEBITO && typeof location !== 'undefined' &
  * VAZIO (não copia o de verdade: o teste da conta começa do zero).
  */
 const KEY_DA_CONTA = 'aristory.save.v1.conta';
-const NA_CONTA_FALSA = !NO_TESTE && !NO_BEBITO && !NO_PORTARIA && typeof location !== 'undefined' &&
+const NA_CONTA_FALSA = !TESTE_DE_NATAL && !NO_TESTE && !NO_BEBITO && !NO_PORTARIA && typeof location !== 'undefined' &&
   new URLSearchParams(location.search).has('contaFalsa');
-const KEY = NO_TESTE ? KEY_DO_TESTE : NO_BEBITO ? KEY_DO_BEBITO : NO_PORTARIA ? KEY_DA_PORTARIA
+const KEY = TESTE_DE_NATAL ? 'aristory.save.v1.natal-2026' : NO_TESTE ? KEY_DO_TESTE : NO_BEBITO ? KEY_DO_BEBITO : NO_PORTARIA ? KEY_DA_PORTARIA
   : NA_CONTA_FALSA ? KEY_DA_CONTA : KEY_DO_JOGO;
 /**
  * A conta na nuvem só vale para o save de verdade (`real`) ou para o dos
@@ -546,7 +547,7 @@ export class SaveState {
   private static read(): SaveData {
     try {
       // o save de teste começa do progresso de verdade, na primeira vez
-      const raw = localStorage.getItem(KEY) ?? (NO_TESTE || NO_BEBITO || NO_PORTARIA ? localStorage.getItem(KEY_DO_JOGO) : null);
+      const raw = localStorage.getItem(KEY) ?? (!TESTE_DE_NATAL && (NO_TESTE || NO_BEBITO || NO_PORTARIA) ? localStorage.getItem(KEY_DO_JOGO) : null);
       if (!raw) return structuredClone(EMPTY);
       return SaveState.normalizar(JSON.parse(raw) as Partial<SaveData>);
     } catch {
