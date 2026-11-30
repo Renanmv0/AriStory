@@ -397,6 +397,13 @@ const NO_BEBITO = !NO_TESTE && typeof location !== 'undefined' && new URLSearchP
 const KEY_DA_PORTARIA = 'aristory.save.v1.portaria';
 const NO_PORTARIA = !NO_TESTE && !NO_BEBITO && typeof location !== 'undefined' && new URLSearchParams(location.search).has('portaria');
 const KEY = NO_TESTE ? KEY_DO_TESTE : NO_BEBITO ? KEY_DO_BEBITO : NO_PORTARIA ? KEY_DA_PORTARIA : KEY_DO_JOGO;
+/** a chave do save desta página (o de verdade, ou o de um teste) */
+export const CHAVE_DO_SAVE = KEY;
+/**
+ * Onde fica a CÓPIA do save de antes de uma troca (o backup restaurado, a
+ * nuvem): nenhuma troca apaga um progresso sem deixar ele guardado aqui.
+ */
+export const CHAVE_DA_COPIA = `${KEY}.antes`;
 
 /**
  * A EDIÇÃO DO HALLOWEEN no save de verdade (`eventos/Halloween.ts`).
@@ -526,7 +533,35 @@ export class SaveState {
       // o save de teste começa do progresso de verdade, na primeira vez
       const raw = localStorage.getItem(KEY) ?? (NO_TESTE || NO_BEBITO || NO_PORTARIA ? localStorage.getItem(KEY_DO_JOGO) : null);
       if (!raw) return structuredClone(EMPTY);
-      const parsed = JSON.parse(raw) as Partial<SaveData>;
+      return SaveState.normalizar(JSON.parse(raw) as Partial<SaveData>);
+    } catch {
+      return structuredClone(EMPTY);
+    }
+  }
+
+  /**
+   * CONFERE UM SAVE EM TEXTO antes de ele tomar o lugar do de agora (o backup
+   * colado, a cópia da nuvem). O `read()` não serve de juiz: ele transforma
+   * qualquer coisa em save vazio, em silêncio — aqui, o que não for um save da
+   * versão 1 com as partes no formato certo é RECUSADO.
+   */
+  static validar(texto: string): boolean {
+    try {
+      const p = JSON.parse(texto) as Record<string, unknown>;
+      const objeto = (v: unknown): boolean => !!v && typeof v === 'object' && !Array.isArray(v);
+      if (!objeto(p) || p.version !== 1) return false;
+      if (!objeto(p.flags) || !objeto(p.stats) || !Array.isArray(p.memories)) return false;
+      if (p.scene !== undefined && typeof p.scene !== 'string') return false;
+      if (p.inventarios !== undefined && !objeto(p.inventarios)) return false;
+      SaveState.normalizar(p as Partial<SaveData>);
+      return true;
+    } catch {
+      return false;
+    }
+  }
+
+  private static normalizar(parsed: Partial<SaveData>): SaveData {
+    {
       // `loadouts` era o guarda-roupa paralelo; hoje ele so serve de entrada
       // para a migracao, e some do save na primeira gravacao
       const antigos = (parsed as { loadouts?: Record<string, unknown> }).loadouts;
@@ -571,14 +606,46 @@ export class SaveState {
         inventarios: normalizarTodos(parsed.inventarios, antigos),
       };
       return dados;
-    } catch {
-      return structuredClone(EMPTY);
     }
   }
 
-  private persist(): void {
+  /** o save inteiro em texto (o backup e a nuvem) */
+  emTexto(): string {
+    return JSON.stringify(this.data);
+  }
+
+  /**
+   * TROCA O SAVE DESTA PÁGINA por outro (o backup restaurado, a cópia da
+   * nuvem) — só se ele passar na `validar`. O de agora fica guardado na
+   * `CHAVE_DA_COPIA`, e o save CONGELA até a página recarregar: sem isso, o
+   * jogo que ainda está rodando gravaria o progresso velho da memória por
+   * cima do novo no próximo passo.
+   */
+  substituirPor(texto: string): boolean {
+    if (!SaveState.validar(texto)) return false;
     try {
-      localStorage.setItem(KEY, JSON.stringify(this.data));
+      const atual = localStorage.getItem(KEY);
+      if (atual) localStorage.setItem(CHAVE_DA_COPIA, atual);
+      localStorage.setItem(KEY, texto);
+    } catch {
+      return false;
+    }
+    this.congelado = true;
+    return true;
+  }
+
+  /** depois de uma troca, nada mais grava até a página recarregar */
+  private congelado = false;
+
+  /** quem quer saber de cada gravação (a nuvem): recebe o save em texto */
+  static aoGravar: ((texto: string) => void) | null = null;
+
+  private persist(): void {
+    if (this.congelado) return;
+    try {
+      const texto = JSON.stringify(this.data);
+      localStorage.setItem(KEY, texto);
+      SaveState.aoGravar?.(texto);
     } catch {
       /* modo anonimo ou storage cheio: o jogo continua, so nao salva */
     }

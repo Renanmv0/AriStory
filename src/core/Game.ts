@@ -61,6 +61,7 @@ import { retratoDaDecoracao } from '../world/decoracoes';
 import { ChessEngine, type Cor } from '../entities/ChessEngine';
 import type { ConviteDeXadrez, FimDeXadrez } from '../ui/mesaDeXadrez';
 import type { PainelDaPortaria } from '../ui/mesaDaPortaria';
+import { codigoDoSave, saveDoCodigo } from './codigoDoSave';
 import { CARDAPIO } from '../world/cardapioData';
 import { INSCRITOS } from '../world/adversariosData';
 import { CHAVE, MELHORIAS, ROSTO_DO_CLIENTE, TURNOS, comprarMelhoria, turnoAberto } from '../minigames/turnosDoMania';
@@ -260,6 +261,15 @@ export class Game implements GameAPI {
       }
     };
     this.ui.onRestart = () => this.restart();
+    // o backup do progresso no menu: copiar o código e restaurar um colado
+    this.ui.onCopiarProgresso = () => codigoDoSave(this.save.emTexto());
+    this.ui.onRestaurarProgresso = async (codigo) => {
+      const texto = await saveDoCodigo(codigo);
+      if (!texto || !this.save.substituirPor(texto)) return false;
+      // o save novo já está gravado (e o jogo congelado): recarregar põe ele em tudo
+      setTimeout(() => location.reload(), 1200);
+      return true;
+    };
     this.ui.som = (nome) => this.audio.play(nome);
     this.ui.onToggleSom = () => {
       this.audio.setMudo(this.audio.ligado);

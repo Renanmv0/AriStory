@@ -221,6 +221,10 @@ export class Ui {
   onTouchHold: ((down: boolean) => void) | null = null;
   /** o jogador confirmou "recomecar do zero" no menu */
   onRestart: (() => void) | null = null;
+  /** o backup do progresso: o código do save de agora (`core/codigoDoSave.ts`) */
+  onCopiarProgresso: (() => Promise<string>) | null = null;
+  /** restaurar um código colado; `false` se ele não for um save válido */
+  onRestaurarProgresso: ((codigo: string) => Promise<boolean>) | null = null;
   /** ligar/desligar o som pelo menu */
   onToggleSom: (() => void) | null = null;
   /** a UI pede sons por aqui; o Game liga isto no motor de audio */
@@ -272,6 +276,7 @@ export class Ui {
         <p class="sub">um passeio pelos lugares da gente</p>
         <button class="som-btn">🔊 Som ligado</button>
         <button class="controles-btn">🎮 Controles</button>
+        <button class="backup-btn">💾 Backup do progresso</button>
         <button class="recomecar">🔄 Recomeçar o jogo</button>
         <div class="confirma">
           <p>Isso apaga o diário de memórias e leva os dois de volta pro começo, na casa do Ari.</p>
@@ -311,6 +316,18 @@ export class Ui {
             </ul>
             <p>Para soltar as mãos, é só apertar de novo.</p>
           </div>
+          <button class="voltar">voltar</button>
+        </div>
+        <div class="backup">
+          <h3>Backup do progresso</h3>
+          <p class="explica">O progresso fica guardado só neste aparelho, e o navegador pode apagar sozinho (o Safari do iPhone limpa depois de uma semana sem abrir o jogo). De vez em quando, copie o código e guarde numa conversa com você mesmo ou nas notas.</p>
+          <button class="copiar">📋 Copiar o meu progresso</button>
+          <button class="baixar">⬇️ Baixar como arquivo</button>
+          <p class="estado" aria-live="polite"></p>
+          <h3>Restaurar um backup</h3>
+          <textarea class="codigo" rows="3" spellcheck="false" autocomplete="off" placeholder="Cole aqui o código do backup (começa com ARISTORY)"></textarea>
+          <button class="restaurar">♻️ Restaurar este progresso</button>
+          <p class="aviso">Isso troca o progresso deste aparelho pelo do código. O de agora fica guardado como cópia.</p>
           <button class="voltar">voltar</button>
         </div>
         <button class="close">voltar pro jogo</button>
@@ -735,6 +752,7 @@ export class Ui {
       this.menu.classList.remove('vendo-controles');
     });
     ui.querySelector('.menu .close')!.addEventListener('click', () => this.closeMenu());
+    this.ligarBackup(ui);
     ui.querySelector('.menu .recomecar')!.addEventListener('click', () => {
       this.menu.classList.add('perguntando');
     });
@@ -751,6 +769,89 @@ export class Ui {
 
     if (matchMedia('(hover: none)').matches) document.body.classList.add('touch-device');
     this.showHints();
+  }
+
+  // ----------------------------------------------------------------- backup
+
+  /**
+   * O BACKUP DO PROGRESSO no menu: copiar o código (ou baixar como arquivo) e
+   * colar um código para restaurar. Restaurar pede um segundo toque, troca o
+   * save (o de antes fica numa cópia) e recarrega a página.
+   */
+  private ligarBackup(ui: HTMLElement): void {
+    const caixa = ui.querySelector<HTMLElement>('.menu .backup')!;
+    const estado = caixa.querySelector<HTMLElement>('.estado')!;
+    const codigo = caixa.querySelector<HTMLTextAreaElement>('.codigo')!;
+    const restaurar = caixa.querySelector<HTMLButtonElement>('.restaurar')!;
+    const avisar = (texto: string, erro = false): void => {
+      estado.textContent = texto;
+      estado.classList.toggle('erro', erro);
+    };
+    let confirmando = false;
+    const desconfirmar = (): void => {
+      confirmando = false;
+      restaurar.textContent = '♻️ Restaurar este progresso';
+      restaurar.classList.remove('confirmando');
+    };
+    ui.querySelector('.menu .backup-btn')!.addEventListener('click', () => {
+      this.som?.('escolha');
+      avisar('');
+      desconfirmar();
+      this.menu.classList.add('vendo-backup');
+    });
+    caixa.querySelector('.voltar')!.addEventListener('click', () => {
+      this.som?.('escolha');
+      this.menu.classList.remove('vendo-backup');
+    });
+    caixa.querySelector('.copiar')!.addEventListener('click', async () => {
+      const texto = await this.onCopiarProgresso?.();
+      if (!texto) return;
+      codigo.value = '';
+      try {
+        await navigator.clipboard.writeText(texto);
+        avisar('Copiado! Cole numa conversa com você mesmo ou nas notas para guardar.');
+      } catch {
+        // sem permissão de área de transferência: o código aparece no campo, selecionado, para copiar à mão
+        codigo.value = texto;
+        codigo.select();
+        avisar('Não deu para copiar sozinho: o código está no campo abaixo, é só copiar.');
+      }
+      this.som?.('confirma');
+    });
+    caixa.querySelector('.baixar')!.addEventListener('click', async () => {
+      const texto = await this.onCopiarProgresso?.();
+      if (!texto) return;
+      const hoje = new Date();
+      const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([texto], { type: 'text/plain' }));
+      link.download = `aristory-backup-${dia}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+      avisar('Arquivo baixado. Para restaurar, abra o arquivo e cole o texto aqui.');
+    });
+    codigo.addEventListener('input', desconfirmar);
+    restaurar.addEventListener('click', async () => {
+      if (!codigo.value.trim()) {
+        avisar('Cole o código do backup no campo acima.', true);
+        return;
+      }
+      // o primeiro toque só pergunta: restaurar troca o progresso deste aparelho
+      if (!confirmando) {
+        confirmando = true;
+        restaurar.textContent = 'Toque de novo para restaurar';
+        restaurar.classList.add('confirmando');
+        return;
+      }
+      desconfirmar();
+      const deu = await this.onRestaurarProgresso?.(codigo.value);
+      if (deu) {
+        avisar('Progresso restaurado! O jogo vai recomeçar daqui a pouco…');
+        this.som?.('memoria');
+      } else avisar('Esse código não é um backup do AriStory (ou veio cortado). Confira se copiou tudo.', true);
+    });
   }
 
   // ----------------------------------------------------------------- menu
@@ -774,6 +875,7 @@ export class Ui {
     this.menu.classList.remove('show');
     this.menu.classList.remove('perguntando');
     this.menu.classList.remove('vendo-controles');
+    this.menu.classList.remove('vendo-backup');
     this.marcarTelaAberta();
   }
 

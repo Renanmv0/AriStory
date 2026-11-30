@@ -454,6 +454,7 @@ node scripts/quiosque.mjs /tmp/q    # de perto: sorveteria, bilheteria e bar
 node scripts/frisbee.mjs /tmp/fr    # o passe de volta do parceiro, medido
 node scripts/forca.mjs   /tmp/fo    # a barra de forca: mais tempo, mais longe
 node scripts/menu.mjs    /tmp/menu  # o menu e o recomecar do zero
+node scripts/backup.mjs  /tmp/bk    # o backup do progresso no menu: copiar o código (igual ao save), o navegador apagando o save, restaurar com dois toques (o progresso volta e o de antes fica na cópia …antes), o código ruim recusado sem mexer no save, e o painel no celular
 node scripts/pausa.mjs   /tmp/pa    # o menu pausa de verdade: no meio da rodada do jardim, relogio, bichos e parceiro param, e voltam de onde pararam
 node scripts/audio.mjs             # o som acorda e cada acao dispara o seu efeito
 node scripts/musica.mjs  /tmp/som   # rende a musica e os efeitos em .wav para ouvir, e reprova o estalo de uma amostra no comeco de um efeito

@@ -1180,7 +1180,8 @@ body.touch-device .hints .toque { display: block; }
 }
 /* o rosa é só do "recomeçar", que é a ação com peso; o resto é neutro */
 .menu .som-btn,
-.menu .controles-btn {
+.menu .controles-btn,
+.menu .backup-btn {
   margin-bottom: 10px;
   background: var(--paper-warm);
   color: var(--ink);
@@ -1204,6 +1205,39 @@ body.touch-device .hints .toque { display: block; }
 }
 .menu .confirma .linha { display: flex; gap: 8px; }
 .menu .confirma .linha button { flex: 1; }
+
+/* o backup do progresso: toma o lugar dos botões, como os controles */
+.menu .backup { display: none; text-align: left; }
+.menu.vendo-backup .som-btn,
+.menu.vendo-backup .controles-btn,
+.menu.vendo-backup .backup-btn,
+.menu.vendo-backup .recomecar,
+.menu.vendo-backup .confirma,
+.menu.vendo-backup .close { display: none; }
+.menu.vendo-backup .backup { display: block; }
+.menu .backup h3 { margin: 14px 0 6px; font-size: 16px; }
+.menu .backup h3:first-child { margin-top: 0; }
+.menu .backup .explica,
+.menu .backup .aviso { margin: 0 0 10px; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--ink-soft); }
+.menu .backup .aviso { margin-top: 8px; }
+.menu .backup button { margin-bottom: 8px; background: var(--paper-warm); color: var(--ink); }
+.menu .backup button.restaurar.confirmando { background: var(--accent); color: #fff; }
+.menu .backup .estado { margin: 2px 0 6px; min-height: 1em; font-size: 13px; font-weight: 800; color: #2e9a5b; }
+.menu .backup .estado.erro { color: var(--accent-deep); }
+.menu .backup textarea {
+  width: 100%;
+  box-sizing: border-box;
+  border: 2px solid var(--paper-warm);
+  border-radius: 14px;
+  padding: 10px;
+  font: 600 13px ui-monospace, monospace;
+  color: var(--ink);
+  background: #fff;
+  resize: vertical;
+  pointer-events: auto;
+  -webkit-user-select: text;
+  user-select: text;
+}
 
 /* lista de controles: mesma lógica da confirmação, toma o lugar dos botões */
 .menu .controles { display: none; text-align: left; }
