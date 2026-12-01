@@ -105,9 +105,15 @@ export const ceiaDeNatal:SceneDef={
       });
     }
     type Vista=typeof grupo;
-    const camera=(a:Vista,b=a,t=0)=>g.setCameraOmbro(a.de.clone().lerp(b.de,t),a.alvo.clone().lerp(b.alvo,t),
+    // a câmera que vai de uma vista a outra sobe num ARCO no meio do caminho (mais alto
+    // quanto mais longe ela vai): em linha reta, da foto da turma até o Mano, ela
+    // atravessava a cabeça de quem está de pé na frente da mesa
+    const camera=(a:Vista,b=a,t=0,arco=0)=>g.setCameraOmbro(a.de.clone().lerp(b.de,t).add(v(0,arco*Math.sin(Math.PI*t),0)),a.alvo.clone().lerp(b.alvo,t),
       T.MathUtils.radToDeg(2*Math.atan(Math.max(.34,.48*innerHeight/innerWidth))));
-    const mover=(a:Vista,b:Vista,tempo=.68)=>animar(tempo,k=>camera(a,b,suave(k)));
+    const mover=(a:Vista,b:Vista,tempo=.68)=>{
+      const arco=Math.min(.9,a.de.distanceTo(b.de)*.15);
+      return animar(tempo,k=>camera(a,b,suave(k),arco));
+    };
     // A dupla de verdade ocupa os lugares da frente e conserva os looks do save.
     const postos=[new T.Group(),new T.Group()];
     const copos=postos.map((_p,i)=>{

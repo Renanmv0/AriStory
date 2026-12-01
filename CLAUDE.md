@@ -292,6 +292,13 @@ abre com os resultados da validação. O site oficial e seu save são
 `https://renanmv0.github.io/AriStory/`: testes e fotos só em preview de outra
 origem, antes de publicar em `main`.
 `CONTA.md` é a CONTA NA NUVEM (o save de cada um na conta Google, pelo Firebase grátis; decisão do Renan, 2026-11-30): o código mora em `src/core/nuvem/` e está LIGADO desde 2026-11-30 (o projeto `aristory-e877f`, em `CONFIG_DO_FIREBASE`; `null` desliga); o passo a passo do console do Firebase (que só o Renan faz) e as regras (`docs/firestore.rules`, com e-mails de exemplo — os de verdade só no console) estão lá.
+**O NATAL (2026) está no site só como TESTE, pelo `?natal`** (pedido do Renan, 2026-12-01, como o `?halloween`):
+`https://renanmv0.github.io/AriStory/?natal`. A chave é `NATAL_NO_JOGO = false` em `src/eventos/Natal.ts`; o
+`?natal` (`TESTE_DE_NATAL`) abre o especial num save à parte que nasce do zero (`aristory.save.v1.natal-2026`), sem
+a conta na nuvem, e sem ele o jogo é o de antes (conferido cena por cena: as mesmas malhas e interações). Foi feito
+quase todo pelo ChatGPT (as peças em `src/eventos/natal/`, a ceia em `scenes/ceiaDeNatal.ts`); os pratos da Tia
+Liz na ceia (`eventos/natal/pratosDaTiaLiz.ts`) são daqui. Os testes dele são os `scripts/natal*.mjs` (os do ChatGPT
+apontam para `/usr/bin/chromium` e a porta 4274: troque por `/opt/pw-browsers/chromium` e `SMOKE_URL`).
 `ESTACIONAMENTO.md` continua guardando o plano do futuro fiscal e das recompensas.
 Só a chegada animada foi autorizada nesta etapa. O piloto automático também
 conta para a nota e para os futuros desbloqueios por boa direção (decisão do Renan).
