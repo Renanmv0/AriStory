@@ -75,8 +75,9 @@ export function clareira(w:WorldBuilder){
     fio(decor,cabo,.015,0x785f47);
   }
   // A árvore da festa tem fitas, neve nos andares e bolas nos cachos.
+  // (a 6,45 da linha do meio: a 5,5 a primeira cadeira de cada mesa de trás ficava dentro do pinheiro)
   for(const lado of [-1,1]){
-    const x=lado*5.5,z=-3.65;
+    const x=lado*6.45,z=-3.65;
     for(let j=0;j<4;j++){
       const r=1.04-j*.19,h=1.12-j*.12,y=.84+j*.55;
       peca(decor,new T.ConeGeometry(r,h,12),j%2?0x39725d:0x285848,x,y,z);
@@ -89,7 +90,7 @@ export function clareira(w:WorldBuilder){
   }
   // Pacotes com alças, fitas cruzadas e laços de duas voltas sob os pinheiros.
   for(const lado of [-1,1])for(let i=0;i<5;i++){
-    const x=lado*(4.72+(i%3)*.40),z=-2.86-Math.floor(i/3)*.35,h=.22+(i%3)*.10;
+    const x=lado*(5.67+(i%3)*.40),z=-2.86-Math.floor(i/3)*.35,h=.22+(i%3)*.10;
     const cor=[0xad4e5e,0x568b83,0xce9667][i%3];
     caixa(decor,x,h/2,z,.38,h,.32,cor);
     caixa(decor,x,h+.012,z,.405,.044,.345,cor);

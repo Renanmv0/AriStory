@@ -119,7 +119,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     // ------------------------------------------------- ele volta pela árvore
     trocarLook(noel, 'papai-noel');
     noel.levantar();
-    noel.group.position.set(-5.5, 0, -4.55);
+    noel.group.position.set(-7.05, 0, -4.55);
     noel.group.rotation.y = 0.2;
     noel.group.visible = true;
     // o saco nas costas, um tico de lado (a cauda aparece por cima dele)
@@ -127,19 +127,22 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     saco.position.set(-0.36, 0.08, -0.12);
     saco.rotation.set(0.18, 0.4, 0.42);
     saco.scale.setScalar(1 / noel.group.scale.x);
-    const arvore = vista(-5.15, 0.72, -2.75, -0.35, 1.15, 3.05);
+    const arvore = vista(-6.5, 0.75, -2.75, 1.25, 1.1, 1.2);
     g.som('sino');
     await mover(cadeira, arvore, 1.0);
     if (!c.viva()) return;
     const anda = (x: number, z: number): Promise<void> => modeloDoNoel.irPara(x, z, 1.45);
     g.som('gluglu');
-    await anda(-5.1, -2.55);
+    // ele sai por trás do pinheiro, contornando a saia da árvore pela esquerda
+    await anda(-7.75, -3.3);
+    if (!c.viva()) return;
+    await anda(-6.6, -2.3);
     if (!c.viva()) return;
     await g.say('Ho, ho, ho! Feliz Natal!', 'Noel');
     if (!c.viva()) return;
     const largo = vista(-3.3, 0.6, -0.4, 1.4, 2.6, 6.2);
     const chegada = mover(arvore, largo, 1.3);
-    await anda(-4.95, -0.35);
+    await anda(-5.05, -0.35);
     await chegada;
     if (!c.viva()) return;
     await anda(-4.15, 1.25);
@@ -153,7 +156,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     const sacoNoChao = v(PALCO.x - 0.42, 0, PALCO.z + 0.22);
     const sacoEmPe = new T.Quaternion();
     g.som('caixa');
-    const palco = vista(-1.25, 0.82, 1.45, -0.25, 0.55, 3.0);
+    const palco = vista(-1.6, 0.32, 1.55, 0.05, 0.85, 2.45);
     await animar(0.8, (k) => {
       const s = suave(k);
       saco.position.lerpVectors(sacoAntes, sacoNoChao, s);
@@ -238,7 +241,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
         itens.forEach((it, i) => {
           it.scale.setScalar(0.01 + 1.39 * Math.min(1, k * 2.2));
           it.position.y = destinos[i].y + 0.13 + 0.17 * s;
-          it.rotation.set(-0.55 * s, giro0[i] + s * Math.PI * 1.6, 0.2 * Math.sin(k * 6));
+          it.rotation.set(0.85 * s, giro0[i] + s * Math.PI * 1.6, 0.2 * Math.sin(k * 6));
         });
         caixas.forEach((cx) => cx.scale.setScalar(1 - 0.85 * s));
       });

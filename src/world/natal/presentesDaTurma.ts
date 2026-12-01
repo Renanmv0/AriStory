@@ -341,7 +341,19 @@ export function cadernoDeFigurinos(): THREE.Group {
   dobradica.name = 'dobradica-da-capa';
   dobradica.position.set(-L / 2, A - 0.002, 0);
   g.add(dobradica);
-  const capa = new THREE.Mesh(new THREE.BoxGeometry(L, 0.004, E), [verso, verso, capaMat, verso, verso, verso]);
+  // o avesso da capa (que aparece quando ela abre): a dedicatória, à mão
+  const dedicatoria = texturaDePlaca('dedicatoria-do-caderno', 400, 520, (c, w, h) => {
+    c.fillStyle = css(P.capaDoCaderno);
+    c.fillRect(0, 0, w, h);
+    c.fillStyle = '#6f5a8c';
+    c.font = 'italic 34px Georgia';
+    c.textAlign = 'left';
+    ['Para a dupla:', '', 'a turma inteira', 'cabe nestas', 'páginas. Vistam', 'a gente com', 'carinho!'].forEach((l, i) => c.fillText(l, 40, 90 + i * 48));
+    c.fillStyle = css(P.papaiNoelVeludo);
+    c.font = 'italic bold 38px Georgia';
+    c.fillText('— Estella ♥', 150, 470);
+  });
+  const capa = new THREE.Mesh(new THREE.BoxGeometry(L, 0.004, E), [verso, verso, capaMat, toon(0xffffff, { mapa: dedicatoria }), verso, verso]);
   capa.position.x = L / 2;
   capa.name = 'capa-do-caderno';
   dobradica.add(capa);
