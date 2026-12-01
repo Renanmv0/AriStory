@@ -345,6 +345,9 @@ export function cadernoDeFigurinos(): THREE.Group {
   const dedicatoria = texturaDePlaca('dedicatoria-do-caderno', 400, 520, (c, w, h) => {
     c.fillStyle = css(P.capaDoCaderno);
     c.fillRect(0, 0, w, h);
+    // o avesso da capa aparece girado meia volta quando ela abre: o desenho nasce girado também
+    c.translate(w, h);
+    c.rotate(Math.PI);
     c.fillStyle = '#6f5a8c';
     c.font = 'italic 34px Georgia';
     c.textAlign = 'left';

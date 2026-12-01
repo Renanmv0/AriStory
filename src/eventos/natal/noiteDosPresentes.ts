@@ -127,7 +127,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     saco.position.set(-0.36, 0.08, -0.12);
     saco.rotation.set(0.18, 0.4, 0.42);
     saco.scale.setScalar(1 / noel.group.scale.x);
-    const arvore = vista(-6.5, 0.75, -2.75, 1.25, 1.1, 1.2);
+    const arvore = vista(-6.0, 0.32, -2.6, 1.6, 1.35, 2.5);
     g.som('sino');
     await mover(cadeira, arvore, 1.0);
     if (!c.viva()) return;
@@ -136,8 +136,13 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     // ele sai por trás do pinheiro, contornando a saia da árvore pela esquerda
     await anda(-7.75, -3.3);
     if (!c.viva()) return;
-    await anda(-6.6, -2.3);
+    await anda(-7.3, -2.35);
     if (!c.viva()) return;
+    await anda(-5.7, -2.35);
+    if (!c.viva()) return;
+    // para, vira para a câmera e abre o leque: o "Ho, ho, ho" é para a turma toda
+    modeloDoNoel.encarar(-4.4, -0.1);
+    noel.receberCarinho();
     await g.say('Ho, ho, ho! Feliz Natal!', 'Noel');
     if (!c.viva()) return;
     const largo = vista(-3.3, 0.6, -0.4, 1.4, 2.6, 6.2);
