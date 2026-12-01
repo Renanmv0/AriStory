@@ -6,6 +6,7 @@ import { LivroDeCartas, TelaDoFim } from './livroDeCartas';
 import { Arsenal } from './arsenal';
 import { EscalaDoWalter, type ConteudoDaEscala } from './escalaDoWalter';
 import { LojaDaJosefina } from './lojaDaJosefina';
+import { CadernoDeFigurinos, type ConteudoDoCaderno } from './cadernoDeFigurinos';
 import { PainelDoQuintal, type ConteudoDoBau, type ConteudoDoComputador, type SaidaDoBau, type SaidaDoComputador } from './painelDoQuintal';
 import { Apostila, type PedidoDaApostila } from './apostila';
 import { BebitoBook, type PedidoDoBebitoBook, type ResultadoDoBebitoBook } from './bebitoBook';
@@ -164,6 +165,9 @@ export class Ui {
   private readonly telaDoFim: TelaDoFim;
   private readonly lojaDaJosefina: LojaDaJosefina;
   private readonly painelDoQuintal: PainelDoQuintal;
+  private readonly caderno: CadernoDeFigurinos;
+  /** a tecla C, o 📒 e o menu pedem o caderno de figurinos (o jogo monta o conteúdo) */
+  onAbrirCaderno: (() => void) | null = null;
   /** a apostila da aula do Gatito: o livro de folhear (`apostila.ts`) */
   private readonly apostila: Apostila;
   /** o caderninho dos planos da barraca (`bebitoBook.ts`) */
@@ -276,6 +280,7 @@ export class Ui {
         <p class="sub">um passeio pelos lugares da gente</p>
         <button class="som-btn">🔊 Som ligado</button>
         <button class="controles-btn">🎮 Controles</button>
+        <button class="caderno-btn">📒 Caderno de figurinos</button>
         <button class="backup-btn">💾 Backup do progresso</button>
         <button class="recomecar">🔄 Recomeçar o jogo</button>
         <div class="confirma">
@@ -441,6 +446,7 @@ export class Ui {
       <div class="fim-do-jardim"></div>
       <div class="loja-da-josefina"></div>
       <div class="painel-do-quintal"></div>
+      <div class="caderno-de-figurinos"></div>
       <div class="apostila"></div>
       <div class="bebito-book"></div>
       <div class="posicionador" role="toolbar"></div>
@@ -461,6 +467,7 @@ export class Ui {
         <button class="swap-btn" aria-label="trocar de personagem">🔁</button>
         <button class="bag-btn" aria-label="mochila">🎒</button>
         <button class="journal-btn" aria-label="diário">📖</button>
+        <button class="caderno-touch" aria-label="caderno de figurinos">📒</button>
         <button class="girar-btn esq" aria-label="girar a câmera para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 0 6.2 4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.6v7.6l-4.2-3.8z" fill="currentColor"/></svg></button>
         <button class="girar-btn dir" aria-label="girar a câmera para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 0 6.2 4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.6v7.6l-4.2-3.8z" fill="currentColor"/></svg></button>
       </div>
@@ -540,6 +547,8 @@ export class Ui {
     this.lojaDaJosefina.som = (nome) => this.som?.(nome);
     this.painelDoQuintal = new PainelDoQuintal(ui.querySelector('.painel-do-quintal')!);
     this.painelDoQuintal.som = (nome) => this.som?.(nome);
+    this.caderno = new CadernoDeFigurinos(ui.querySelector('.caderno-de-figurinos')!);
+    this.caderno.som = (nome) => this.som?.(nome);
     this.apostila = new Apostila(ui.querySelector('.apostila')!);
     this.apostila.som = (nome) => this.som?.(nome);
     this.bebitoBook = new BebitoBook(ui.querySelector('.bebito-book')!);
@@ -643,6 +652,14 @@ export class Ui {
     ui.querySelector('.girar-btn.esq')!.addEventListener('click', () => this.onTouchGirar?.(-1));
     ui.querySelector('.girar-btn.dir')!.addEventListener('click', () => this.onTouchGirar?.(1));
     ui.querySelector('.journal-btn')!.addEventListener('click', () => this.toggleJournal());
+    ui.querySelector('.caderno-touch')!.addEventListener('click', () => {
+      if (this.caderno.aberto) this.fecharCaderno();
+      else this.onAbrirCaderno?.();
+    });
+    ui.querySelector('.menu .caderno-btn')!.addEventListener('click', () => {
+      this.closeMenu();
+      this.onAbrirCaderno?.();
+    });
     ui.querySelector('.bag-btn')!.addEventListener('click', () => this.toggleMochila());
     ui.querySelector('.mochila .close')!.addEventListener('click', () => this.closeMochila());
     ui.querySelector('.armario .close')!.addEventListener('click', () => this.fecharArmario());
@@ -890,7 +907,8 @@ export class Ui {
       this.menuOpen || this.journalOpen || this.mochilaOpen || this.armarioOpen ||
       this.memoriasOpen || this.cardapioOpen || this.xadrezOpen ||
       this.lojaOpen || this.quadroOpen || this.cartasOpen || this.livroOpen || this.fimOpen ||
-      this.lojaJosefinaOpen || this.apostilaOpen || this.bebitoOpen || this.quintalOpen || this.mesaPortaria.aberta,
+      this.lojaJosefinaOpen || this.apostilaOpen || this.bebitoOpen || this.quintalOpen || this.mesaPortaria.aberta ||
+      this.cadernoOpen,
     );
   }
 
@@ -1512,6 +1530,29 @@ export class Ui {
 
   fecharLojaDaJosefina(): void {
     this.lojaDaJosefina.fechar();
+  }
+
+  // ---------------------- o caderno de figurinos da Estella (`docs/NATAL.md`, §3)
+
+  get cadernoOpen(): boolean {
+    return this.caderno.aberto;
+  }
+
+  /** o 📒 e o botão do menu só aparecem depois de a Estella dar o caderno */
+  mostrarCaderno(sim: boolean): void {
+    document.body.classList.toggle('com-caderno', sim);
+  }
+
+  abrirCaderno(conteudo: ConteudoDoCaderno, escolher: (etiqueta: string, look: string) => ConteudoDoCaderno): void {
+    this.closeMenu();
+    this.closeJournal();
+    this.closeMochila();
+    this.caderno.abrir(conteudo, escolher, () => this.marcarTelaAberta());
+    this.marcarTelaAberta();
+  }
+
+  fecharCaderno(): void {
+    this.caderno.fechar();
   }
 
   // ---------------------- o computador do quarto e o baú da garagem (o quintal)

@@ -43,6 +43,9 @@ import type {
   AcaoNaLoja, BotaoDoPosicionador, CartaNaTela, ConteudoDaLoja, ConteudoDoArsenal, ConteudoDoLivro, ContextoDaEscolha,
   EstadoDoPosicionador, FimDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
+import type { ConteudoDoCaderno } from '../ui/cadernoDeFigurinos';
+import { CADERNO_DE_FIGURINOS, FIGURINOS, vestirFigurinos, guardarLook, lookGuardado, nuvemDeBrilho, trocarLook, turmaNaCena } from '../eventos/figurinos';
+import type { Bicho } from '../entities/bichos/Bicho';
 import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
 import { Oclusao, type VigiaDaOclusao } from './Oclusao';
 import { PosProcessamento, type EfeitosDeTela } from './posProcessamento';
@@ -187,6 +190,7 @@ export class Game implements GameAPI {
     this.ui.setMemories(this.save.memories);
     this.ui.onTouchAction = () => this.input.tapAction();
     this.ui.onTouchSwap = () => this.input.tapSwap();
+    this.ui.onAbrirCaderno = () => this.abrirCaderno();
     this.ui.aoPedirAjuda = () => { if (this.jardimNaTela) this.ajudaPedida = true; };
     this.ui.onTouchGirar = (dir) => this.input.tapGirar(dir);
     // clique numa vaga da mochila escolhe qual item fica na mao
@@ -393,6 +397,7 @@ export class Game implements GameAPI {
     // a cena que está de pé (ou subindo): quem pergunta no meio do `build` quer esta, e não a velha
     this.idDaCena = id;
     def.build(world);
+    if (def.figurinos) vestirFigurinos(world);
     this.scene.add(world.root);
     this.current = { def, world };
 
@@ -579,6 +584,7 @@ export class Game implements GameAPI {
       this.ui.quintalOpen ||
       this.ui.apostilaOpen ||
       this.ui.bebitoOpen ||
+      this.ui.cadernoOpen ||
       this.transitioning;
     this.input.blocked = busy || this.player.locked;
 
@@ -598,6 +604,10 @@ export class Game implements GameAPI {
     // Esc fecha o guarda-roupa: ele trava o movimento, então precisa de uma
     // saída de teclado além do botão
     if (this.ui.armarioOpen && this.input.justPressed('Escape')) this.ui.fecharArmario();
+    // o caderno de figurinos da Estella: o C abre e fecha, o Escape fecha
+    this.ui.mostrarCaderno(this.flag(CADERNO_DE_FIGURINOS));
+    if (this.ui.cadernoOpen && (this.input.justPressed('KeyC') || this.input.justPressed('Escape'))) this.ui.fecharCaderno();
+    else if (this.input.justPressed('KeyC') && !busy && !this.player.locked) this.abrirCaderno();
     // o quadro trava o movimento igual ao guarda-roupa, então precisa da mesma
     // saída de teclado
     if (this.ui.memoriasOpen && this.input.justPressed('Escape')) this.ui.fecharMemorias();
@@ -807,6 +817,40 @@ export class Game implements GameAPI {
   }
 
   /** Liga ou solta as maos. E o toggle, do H e do E de contexto. */
+  /**
+   * O CADERNO DE FIGURINOS (`docs/NATAL.md`, §3): a lista da turma com o look
+   * guardado de cada um, quem está nesta cena primeiro. Escolher guarda no save
+   * e, se a pessoa está aqui (e a cena é um lugar onde a roupa vale), troca na
+   * hora, com a nuvenzinha de brilho.
+   */
+  private abrirCaderno(): void {
+    if (!this.flag(CADERNO_DE_FIGURINOS) || this.transitioning || this.player.locked || this.ui.cadernoOpen) return;
+    const montar = (): { conteudo: ConteudoDoCaderno; aqui: Map<string, Bicho> } => {
+      const raiz = this.current?.world.root;
+      const vale = !!raiz?.userData.figurinosValem;
+      const aqui = vale && raiz ? turmaNaCena(raiz) : new Map<string, Bicho>();
+      return {
+        aqui,
+        conteudo: {
+          valeAqui: vale,
+          linhas: FIGURINOS.map((f) => ({
+            etiqueta: f.etiqueta, nome: f.nome, icone: f.icone, aqui: aqui.has(f.etiqueta),
+            atual: lookGuardado(this, f.etiqueta), looks: f.looks.map((l) => ({ id: l.id, nome: l.nome, icone: l.icone })),
+          })),
+        },
+      };
+    };
+    this.ui.abrirCaderno(montar().conteudo, (etiqueta, look) => {
+      guardarLook(this, etiqueta, look);
+      const bicho = montar().aqui.get(etiqueta);
+      if (bicho && trocarLook(bicho, look)) {
+        nuvemDeBrilho(bicho.group);
+        this.audio.play('constelacao');
+      } else this.audio.play('confirma');
+      return montar().conteudo;
+    });
+  }
+
   private maoNaMao(): void {
     if (this.maos.ativo) {
       this.maos.soltar(this.player, this.parceiro);

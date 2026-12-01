@@ -71,3 +71,17 @@ export const CEIA_SERVIDA='natal:2026:ceia-servida';
 export function ceiaNoParque(g:GameAPI):boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_PELUSA);
 }
+
+/**
+ * O ATALHO DE TESTE `?natal&ate=ceia` (só no save de teste do Natal): pula a
+ * história até a ceia pronta para começar — a árvore, o convite, a toalha, o
+ * globo e os dez presentes. Com `ate=presentes`, também o brinde já feito (a
+ * noite dos presentes à espera).
+ */
+export function adiantarNatal(g: GameAPI, ate: string): boolean {
+  if (!TESTE_DE_NATAL || (ate !== 'ceia' && ate !== 'presentes')) return false;
+  for (const f of [ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
+    PRESENTE_JOSEFINA, PRESENTE_NOEL, PRESENTE_CAPY, PRESENTE_WALTER, PRESENTE_JEAN_LUC, PRESENTE_GINA, PRESENTE_PELUSA]) g.setFlag(f);
+  if (ate === 'presentes') g.setFlag(CEIA_SERVIDA);
+  return true;
+}

@@ -200,6 +200,7 @@ export const lojinha: SceneDef = {
     sunDir: [9, 16, 11],
   },
   spawn: { x: PORTA.x, z: D / 2 - 1.5, facing: Math.PI },
+  figurinos: true,
   entries: {
     'da-calcada': { x: PORTA.x, z: D / 2 - 1.5, facing: Math.PI },
   },

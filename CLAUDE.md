@@ -297,7 +297,11 @@ origem, antes de publicar em `main`.
 `?natal` (`TESTE_DE_NATAL`) abre o especial num save à parte que nasce do zero (`aristory.save.v1.natal-2026`), sem
 a conta na nuvem, e sem ele o jogo é o de antes (conferido cena por cena: as mesmas malhas e interações). Foi feito
 quase todo pelo ChatGPT (as peças em `src/eventos/natal/`, a ceia em `scenes/ceiaDeNatal.ts`); os pratos da Tia
-Liz na ceia (`eventos/natal/pratosDaTiaLiz.ts`) são daqui. Os testes dele são os `scripts/natal*.mjs` (os do ChatGPT
+Liz na ceia (`eventos/natal/pratosDaTiaLiz.ts`) são daqui. Daqui também a NOITE DOS PRESENTES na ceia (o Noel de Papai Noel
+saindo da árvore com o saco, os presentes da turma da escola e o CADERNO DE FIGURINOS da Estella,
+`eventos/natal/noiteDosPresentes.ts`) e o SISTEMA DE FIGURINOS da turma (`eventos/figurinos.ts`: escolher a roupa de
+cada personagem, tecla C/📒; a cena entra com `figurinos: true`), em `docs/NATAL.md` §2 e §3; `?natal&ate=ceia` e
+`?natal&ate=presentes` pulam a história até lá no save de teste. Os testes dele são os `scripts/natal*.mjs` (os do ChatGPT
 apontam para `/usr/bin/chromium` e a porta 4274: troque por `/opt/pw-browsers/chromium` e `SMOKE_URL`).
 `ESTACIONAMENTO.md` continua guardando o plano do futuro fiscal e das recompensas.
 Só a chegada animada foi autorizada nesta etapa. O piloto automático também
@@ -464,6 +468,8 @@ node scripts/menu.mjs    /tmp/menu  # o menu e o recomecar do zero
 node scripts/backup.mjs  /tmp/bk    # o backup do progresso no menu: copiar o código (igual ao save), o navegador apagando o save, restaurar com dois toques (o progresso volta e o de antes fica na cópia …antes), o código ruim recusado sem mexer no save, e o painel no celular
 node scripts/conta.mjs   /tmp/ct    # a conta na nuvem (docs/CONTA.md) com o banco falso (?contaFalsa): escondida sem a configuração do Firebase e nas páginas de teste, entrar, guardar sozinho, outro aparelho recebendo sem pergunta, vai e volta, os dois mudaram (a pergunta com os dois lados, o perdedor no anterior), a aba velha que não grava por cima, o Recomeçar e o save estragado sem apagar a conta, o navegador que apagou, sair e outra conta, e o celular
 node scripts/natalPratosDaLiz.mjs /tmp/liz # os pratos da Tia Liz na ceia de Natal (?natal, só na branch do Natal): o pan de jamón e a tres leches pousados no tampo da mesa da família dela, na frente dela, ela viva; fotos de perto; a conversa da tres leches (a espátula leva o primeiro pedaço ao pratinho, medido, a flag e a memória "Bolo que chora"), a do pan de jamón, e recarregar com o pedaço no pratinho. CEL=1 no celular em pé
+node scripts/natalPresentes.mjs /tmp/np # a noite dos presentes na ceia (?natal&ate=presentes): o "Chamar o Papai Noel", a cadeira vazia, o Noel de Papai Noel saindo da árvore com o saco, os quatro lotes de presentes da escola e o caderno da Estella (uma foto por fala), as flags e a memória, os presentes pousados no tampo, o Noel de volta à cadeira, recarregar; o CADERNO (a tecla C, "Aqui agora", vestir o Natal na Luna na hora, guardado, Escape, De sempre) e o 📒 no celular. SO=cena|caderno|celular
+node scripts/figurinos.mjs /tmp/fg  # os figurinos da turma pelo provador (?provador=x,z): cada look muda o bicho e "De sempre" deixa ele igualzinho (a impressão digital), sem o caderno nenhuma cena ganha objeto, e a galeria dos rostos em cada look. QUEM=noel LOOKS=natal LADOS=frente,corpo SO=volta|sem|galeria
 node scripts/pausa.mjs   /tmp/pa    # o menu pausa de verdade: no meio da rodada do jardim, relogio, bichos e parceiro param, e voltam de onde pararam
 node scripts/audio.mjs             # o som acorda e cada acao dispara o seu efeito
 node scripts/musica.mjs  /tmp/som   # rende a musica e os efeitos em .wav para ouvir, e reprova o estalo de uma amostra no comeco de um efeito

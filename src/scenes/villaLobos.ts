@@ -97,6 +97,7 @@ export const villaLobos: SceneDef = {
     sunDir: [16, 22, 10],
   },
   spawn: { x: 0, z: 26, facing: Math.PI },
+  figurinos: true,
   entries: {
     portao: { x: 0, z: 26, facing: Math.PI },
     'da-ceia': {x:-8.6,z:20.3,facing:Math.PI},

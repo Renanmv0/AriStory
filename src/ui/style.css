@@ -7927,3 +7927,183 @@ body.portaria-aberta .prompt { display: none !important; }
 
 .portaria .pt-painel[aria-busy="true"] { cursor: progress; }
 .portaria .pt-painel[aria-busy="true"] .pt-alvo { opacity: .5; pointer-events: none; }
+
+/* ===================================================================
+ * O CADERNO DE FIGURINOS (`ui/cadernoDeFigurinos.ts`, `docs/NATAL.md` §3):
+ * o caderno de croquis da Estella. Folha de LADO (no celular, embaixo):
+ * o jogo não pausa, e a pessoa troca de roupa ali, à vista.
+ * =================================================================== */
+.caderno-de-figurinos {
+  position: absolute;
+  top: 64px;
+  right: 16px;
+  bottom: 16px;
+  width: min(390px, calc(100% - 32px));
+  z-index: 24;
+  display: none;
+  pointer-events: none;
+}
+.caderno-de-figurinos.show { display: block; }
+.caderno-de-figurinos .caderno {
+  position: relative;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  pointer-events: auto;
+  padding: 14px 14px 10px 34px;
+  border-radius: 6px 16px 16px 6px;
+  color: #4a3a3a;
+  /* o papel de croqui: creme, com o pontilhado de molde */
+  background:
+    radial-gradient(circle at 1px 1px, rgba(150, 110, 90, 0.22) 1px, transparent 1.4px) 0 0 / 14px 14px,
+    linear-gradient(180deg, #fff9ee, #fbefdc);
+  box-shadow: 0 14px 34px rgba(30, 20, 40, 0.38), inset 3px 0 0 #e8d3b6, inset -6px 0 0 rgba(255, 255, 255, 0.6);
+  animation: caderno-abre 0.28s cubic-bezier(.2, 1.3, .4, 1);
+}
+@keyframes caderno-abre {
+  from { transform: translateX(24px) rotate(1.5deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+/* a espiral de arame na lombada */
+.caderno-de-figurinos .espiral {
+  position: absolute;
+  left: 6px;
+  top: 18px;
+  bottom: 18px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.caderno-de-figurinos .espiral i {
+  display: block;
+  width: 20px;
+  height: 9px;
+  border-radius: 6px;
+  border: 2.5px solid #9aa3b0;
+  border-left-color: #6c7480;
+  background: transparent;
+}
+.caderno-de-figurinos header { display: flex; align-items: flex-start; gap: 8px; }
+.caderno-de-figurinos header > div { flex: 1; }
+.caderno-de-figurinos h2 {
+  margin: 0;
+  font-size: 21px;
+  color: #a3263a;
+  letter-spacing: 0.2px;
+}
+.caderno-de-figurinos .assinatura {
+  margin: 0 0 2px;
+  font-family: 'Caveat', 'Kalam', cursive;
+  font-size: 18px;
+  color: #6f5a8c;
+}
+.caderno-de-figurinos .fechar {
+  border: 0;
+  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  font: inherit;
+  font-weight: 800;
+  cursor: pointer;
+  color: #fff;
+  background: #c0475a;
+  box-shadow: 0 3px 0 #8e2f3f;
+}
+/* as amostras de tecido presas com fita no canto da folha */
+.caderno-de-figurinos .amostras { display: flex; gap: 6px; margin: 4px 0 8px; }
+.caderno-de-figurinos .amostras i {
+  display: block;
+  width: 30px;
+  height: 20px;
+  border-radius: 2px;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+  transform: rotate(-4deg);
+}
+.caderno-de-figurinos .amostras .a1 { background: repeating-linear-gradient(90deg, #9b2f45 0 6px, #f6e6c6 6px 9px); }
+.caderno-de-figurinos .amostras .a2 { background: radial-gradient(circle at 30% 30%, #e04a57, #a51f31); transform: rotate(3deg); }
+.caderno-de-figurinos .amostras .a3 { background: repeating-linear-gradient(90deg, #2f6e55 0 6px, #f6e6c6 6px 9px); transform: rotate(-2deg); }
+.caderno-de-figurinos .amostras .a4 { background: radial-gradient(circle, #fff 30%, #efe6da); transform: rotate(5deg); }
+.caderno-de-figurinos .folhas {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding-right: 4px;
+}
+.caderno-de-figurinos h3 {
+  margin: 10px 0 6px;
+  font-size: 14px;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  color: #7b5b4b;
+  border-bottom: 2px dashed rgba(163, 38, 58, 0.35);
+  padding-bottom: 3px;
+}
+.caderno-de-figurinos h3 small { text-transform: none; letter-spacing: 0; font-weight: 600; color: #a08a7a; margin-left: 6px; }
+.caderno-de-figurinos .nota { margin: 6px 0; font-size: 13px; color: #8a6c5a; font-style: italic; }
+.caderno-de-figurinos ul { list-style: none; margin: 0; padding: 0; }
+.caderno-de-figurinos .pessoa {
+  display: flex;
+  gap: 10px;
+  align-items: flex-start;
+  padding: 7px 6px;
+  border-radius: 10px;
+}
+.caderno-de-figurinos .pessoa.aqui { background: rgba(255, 216, 150, 0.32); }
+.caderno-de-figurinos .pessoa.trocou { animation: caderno-trocou 0.6s ease-out; }
+@keyframes caderno-trocou {
+  0% { background: rgba(255, 220, 120, 0.9); }
+  100% { background: rgba(255, 216, 150, 0.32); }
+}
+.caderno-de-figurinos .rosto {
+  flex: none;
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  font-size: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 2px #e9d6bd;
+}
+.caderno-de-figurinos .dados { flex: 1; min-width: 0; }
+.caderno-de-figurinos .dados b { display: block; font-size: 15px; margin: 1px 0 4px; }
+.caderno-de-figurinos .looks { display: flex; flex-wrap: wrap; gap: 5px; }
+.caderno-de-figurinos .look {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 10px 5px 7px;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  color: #5b4747;
+  background: #fff;
+  box-shadow: 0 0 0 1.5px #e3cdb2, 0 2px 0 #e3cdb2;
+}
+.caderno-de-figurinos .look .ic { margin-right: 4px; }
+.caderno-de-figurinos .look:hover { background: #fff3e0; }
+.caderno-de-figurinos .look.vestido {
+  color: #fff;
+  background: #c0475a;
+  box-shadow: 0 0 0 1.5px #a3263a, 0 2px 0 #8e2f3f;
+}
+/* o 📒: só depois de a Estella dar o caderno, logo acima do 📖 */
+.touch button.caderno-touch { display: none; right: 18px; bottom: 246px; width: 40px; height: 40px; font-size: 16px; }
+body.com-caderno .touch button.caderno-touch { display: block; }
+.menu .caderno-btn { display: none; }
+body.com-caderno .menu .caderno-btn { display: block; }
+/* no celular em pé, a folha vira uma gaveta embaixo: a metade de cima é o jogo */
+@media (max-width: 700px) {
+  .caderno-de-figurinos {
+    top: auto;
+    left: 8px;
+    right: 8px;
+    bottom: 8px;
+    width: auto;
+    height: 52vh;
+  }
+  .caderno-de-figurinos .caderno { border-radius: 16px; padding-left: 14px; }
+  .caderno-de-figurinos .espiral { display: none; }
+  @keyframes caderno-abre { from { transform: translateY(30px); opacity: 0; } to { transform: none; opacity: 1; } }
+}

@@ -98,6 +98,7 @@ export const quarto: SceneDef = {
   // um passo para dentro, não colado na passagem: entrando pela porta, o
   // parceiro nasce atrás e ficaria em cima da mureta
   spawn: { x: 0.9, z: 1.7, facing: Math.PI },
+  figurinos: true,
   entries: {
     'da-sala': { x: 0.9, z: 1.7, facing: Math.PI },
     // a volta do laboratório: a cena faz os dois saírem da tela (ver o fim do `build`)

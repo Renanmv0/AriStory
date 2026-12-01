@@ -130,6 +130,13 @@ export interface SceneDef {
   /** entradas nomeadas, usadas quando se chega por uma porta especifica */
   entries?: Record<string, SpawnPoint>;
   build(w: WorldBuilder): void;
+  /**
+   * a cena é um lugar de todo dia, onde a turma usa a roupa escolhida no
+   * caderno de figurinos (`eventos/figurinos.ts`): o jogo veste quem está aqui
+   * logo depois do `build`. Nunca em veículo, na Portaria, no turno do Mania
+   * nem na rodada do jardim.
+   */
+  figurinos?: boolean;
 }
 
 export interface InteractableDef {

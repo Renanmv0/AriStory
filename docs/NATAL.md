@@ -7,7 +7,10 @@
 >   (`TESTE_DE_NATAL`) usa um save à parte que nasce do zero (`aristory.save.v1.natal-2026`), sem a conta
 >   na nuvem. Sem o `?natal`, o jogo é o de antes (conferido cena por cena).
 > - **Atalho de teste:** `?natal&ate=ceia` pula a história até a ceia pronta para começar (as flags do
->   convite, da toalha, do globo e dos dez presentes), só no save de teste do Natal.
+>   convite, da toalha, do globo e dos dez presentes), só no save de teste do Natal; `?natal&ate=presentes`
+>   também faz o brinde (a noite dos presentes à espera). `?provador=x,z` põe a turma do caderno em fila.
+> - **Feito (2026-12-01):** a noite dos presentes (§2: o Noel de Papai Noel, os presentes da escola e o caderno)
+>   e o sistema de figurinos (§3). Testes: `scripts/natalPresentes.mjs` e `scripts/figurinos.mjs`.
 > - **Quem fez:** quase tudo pelo ChatGPT (`src/eventos/natal/`, a ceia em `src/scenes/ceiaDeNatal.ts`,
 >   os testes `scripts/natal*.mjs`); daqui: os pratos da Tia Liz e o arroz e as rabanadas da ceia, e a
 >   parte 2 abaixo.
@@ -35,6 +38,11 @@ São 16 memórias (`natal-2026-…`).
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 
 Três pedidos dele, costurados numa cena só, depois do brinde:
+
+**FEITO** (`eventos/natal/noiteDosPresentes.ts`): depois do brinde, a mesa do meio oferece "🎅 Chamar o
+Papai Noel". A roupa do Noel é `world/natal/papaiNoel.ts` (com o saco e o embrulho); os presentes, em
+`world/natal/presentesDaTurma.ts`. Depois da noite os presentes ficam nas mesas (fundidos), o Noel fica de
+Papai Noel (o primeiro look guardado do caderno) e a memória é "O saco do Papai Noel".
 
 ### 2.1 O Noel de Papai Noel
 
@@ -69,6 +77,15 @@ croquis com amostras de tecido. A Estella explica: agora vocês escolhem a roupa
 sistema de figurinos (parte 3). Memória e flag (`natal:2026:caderno-de-figurinos`).
 
 ## 3. O sistema de figurinos da turma
+
+**FEITO.** O motor é `eventos/figurinos.ts` (a lista `FIGURINOS`, vestir e desfazer pela foto de antes, o
+save em flags); o look de Natal de cada um é uma ficha de encaixe em `world/natal/gorrosDaTurma.ts`
+(`ENCAIXES`: onde o gorro pousa, o que ele esconde, onde o cachecol dá a volta — o raio do cachecol é medido
+no corpo); a Valentina usa o guarda-roupa dela (`LOOK_DE_NATAL_DA_VALENTINA`). O painel é
+`ui/cadernoDeFigurinos.ts`. A cena entra no sistema com `figurinos: true` na `SceneDef` (o parque, o clube,
+a estufa, a boutique, a casa, o quarto, a frente da casa, a escola e a ceia). **Look novo** = uma entrada na
+lista do personagem em `FIGURINOS` (uma função que veste o bicho montado, como as fantasias do Halloween);
+o motor desfaz sozinho. O Rocco, a Tia Liz, o Pietro e o Pelusa ainda não têm fantasia de Halloween.
 
 Com o caderno, a dupla escolhe a roupa que cada personagem usa no jogo de todo dia.
 

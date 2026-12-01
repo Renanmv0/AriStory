@@ -9,6 +9,7 @@ import { Walter } from '../../entities/bichos/Walter';
 import { bandejaDaCeia } from './presenteDoWalter';
 import { caixa,bola } from './mesaDaCeia';
 
+
 export function convidados(w:WorldBuilder){
   const cadeiras=new T.Group();
   const destaques=new Map<string,ReturnType<typeof modeloDoVisitante>>();
@@ -25,7 +26,8 @@ export function convidados(w:WorldBuilder){
     }
     caixa(cadeiras,x,y+.32,z-.205,.43,.093,.047,0xb88a63);
   }
-  function colocar(id:string,x:number,z:number,y:number,altura:number,perto:boolean){
+  /** o modelo de um convidado, sentado no lugar dele */
+  function sentado(id:string,x:number,z:number,y:number,altura:number){
     const m=modeloDoVisitante(id,FICHAS[id].retrato,id==='preguica'?['netinho']:[]);
     const grupo=m.group,bicho=grupo.userData.bicho;
     const h=new T.Box3().setFromObject(grupo).getSize(new T.Vector3()).y;
@@ -33,12 +35,21 @@ export function convidados(w:WorldBuilder){
     const giro=-x*.045;
     if(bicho){bicho.sentarEm(x,z,giro,y+.025);m.update(.14);}
     else {grupo.position.set(x,y+.025,z);grupo.rotation.y=giro;}
+    grupo.name='ceia-'+id;
+    return m;
+  }
+  const assentos=new Map<string,[number,number,number,number]>();
+  const fundos=new Map<string,T.Object3D>();
+  function colocar(id:string,x:number,z:number,y:number,altura:number,perto:boolean){
+    const m=sentado(id,x,z,y,altura),grupo=m.group;
+    assentos.set(id,[x,z,y,altura]);
     cadeira(x,z,y);w.blockCircle(x,z,.23);
-    grupo.name='ceia-'+id;w.add(grupo);
+    w.add(grupo);
     if(perto){destaques.set(id,m);w.onUpdate(dt=>m.update(dt));}
     else {
       // Convidados distantes já posados: a malha unificada respira pelo pivô.
       fundirComoFundo(grupo);
+      fundos.set(id,grupo);
       const base=grupo.rotation.z;
       w.onUpdate((_dt,t)=>{grupo.rotation.z=base+Math.sin(t*1.1+x+z)*.012;});
     }
@@ -78,5 +89,25 @@ export function convidados(w:WorldBuilder){
   bola(cadeiras,3.77,.22,.37,.38,.17,.32,0xbf6566);
   w.add(fundir(cadeiras));
   w.onUpdate(dt=>{gina.update(dt);walter.update(dt);pelusa.update(dt);});
-  return {destaques,walter,pelusa,lugares};
+  /**
+   * ACORDA quem é fundo, só enquanto precisa (a noite dos presentes): o
+   * convidado vivo nasce no mesmo lugar, o fundido some, e o que volta desfaz.
+   * Vivos o tempo todo, os oito da escola custavam ~390 desenhos por quadro.
+   */
+  function acordar(ids:readonly string[]){
+    const vivos:Array<[string,ReturnType<typeof modeloDoVisitante>]>=[];
+    for(const id of ids){
+      const a=assentos.get(id),fundo=fundos.get(id);
+      if(!a||!fundo||destaques.has(id))continue;
+      const m=sentado(id,...a);
+      w.add(m.group);fundo.visible=false;destaques.set(id,m);vivos.push([id,m]);
+    }
+    let acordados=true;
+    w.onUpdate(dt=>{if(acordados)for(const [,m] of vivos)m.update(dt);});
+    return ()=>{
+      acordados=false;
+      for(const [id,m] of vivos){m.group.removeFromParent();m.group.traverse(o=>(o as T.Mesh).geometry?.dispose());m.dispose();destaques.delete(id);fundos.get(id)!.visible=true;}
+    };
+  }
+  return {destaques,walter,pelusa,lugares,acordar};
 }

@@ -3260,6 +3260,41 @@ export const PALETTE = {
   rabanadaCasca: 0x9a5a2b,
   acucarDeConfeiteiro: 0xfffcf4,
   anisEstrelado: 0x6e3b22,
+  /*
+   * OS FIGURINOS DA TURMA (`world/natal/papaiNoel.ts`, `world/natal/gorrosDaTurma.ts`): o veludo vermelho do Papai
+   * Noel (o Noel, peru) e a pelúcia branca da barra, do gorro e da barba, o cinto e a fivela, a bota de verniz, o saco de
+   * aniagem com a corda, e o tricô dos cachecóis da turma (o verde-pinho e o creme)
+   */
+  papaiNoelVeludo: 0xc22a36,
+  papaiNoelVeludoEscuro: 0x8f1d2a,
+  peluciaBranca: 0xfff8ee,
+  cintoDoNoel: 0x2a2228,
+  botaDeVerniz: 0x231e24,
+  sacoDeAniagem: 0xb48a58,
+  cordaDoSaco: 0xd9b77e,
+  cachecolPinho: 0x2f6e55,
+  cachecolCreme: 0xf6e6c6,
+  cachecolVinho: 0x9b2f45,
+  /*
+   * OS PRESENTES DA TURMA DA ESCOLA NA CEIA (`world/natal/presentesDaTurma.ts`): a colher de pau da Tia Liz, o
+   * caderninho de lua da Luna, a fita dourada da Sol, a varinha da Estrella, a bola do Flynn, os óculos de estrela da
+   * Valentina, as luvas do Pietro, a munhequeira do Rocco e o caderno de figurinos da Estella
+   */
+  colherDePau: 0xc8935b,
+  colherDePauEscura: 0x7d4f2a,
+  capaDeLua: 0x2b3a6e,
+  folhaDeCaderno: 0xfbf3e0,
+  varinhaRosa: 0xf3a6c4,
+  fitaLilas: 0xb79ae6,
+  fitaCeleste: 0x8fd0ef,
+  bolaDeBasquete: 0xe07a2f,
+  costuraDaBola: 0x2c1e1a,
+  armacaoRosa: 0xff6fa8,
+  lenteEscura: 0x2b2440,
+  luvaBranca: 0xfbfbf6,
+  munhequeiraVermelha: 0xc8323b,
+  capaDoCaderno: 0xf1d9c4,
+  fitaMetrica: 0xf6d257,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

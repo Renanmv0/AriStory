@@ -137,6 +137,7 @@ export const escola: SceneDef = {
   subtitle: 'o saguão, antes do sinal',
   ambient: LUZ_DA_ESCOLA,
   spawn: { x: PORTA.rua.x, z: 5.8, facing: Math.PI },
+  figurinos: true,
   entries: {
     'da-rua': { x: PORTA.rua.x, z: 5.8, facing: Math.PI },
     'da-sala-1': { x: PORTA.sala1.x, z: -11.6, facing: 0 },

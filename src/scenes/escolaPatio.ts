@@ -107,6 +107,7 @@ export const escolaPatio: SceneDef = {
     sunDir: [14, 22, 12],
   },
   spawn: { x: 0, z: CALCADA.z0 - 1.2, facing: Math.PI },
+  figurinos: true,
   entries: {
     'da-rua': { x: 0, z: CALCADA.z0 - 1.2, facing: Math.PI },
     'do-saguao': { x: PORTA.x, z: PORTA.z + 1.6, facing: 0 },

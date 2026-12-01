@@ -68,6 +68,7 @@ export const escolaGinasio: SceneDef = {
   subtitle: 'a casa dos Gatitos',
   ambient: { ...LUZ_DA_ESCOLA, sky: 0xe8e3d6 },
   spawn: { x: GIN.portaX, z: 7.2, facing: Math.PI },
+  figurinos: true,
   entries: { 'do-saguao': { x: GIN.portaX, z: 7.2, facing: Math.PI } },
 
   build(w) {

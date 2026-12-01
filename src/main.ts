@@ -1,5 +1,5 @@
 import { CAMPAINHA } from './eventos/natal/encomenda';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL } from './eventos/Natal';
+import { NATAL_NO_JOGO, TESTE_DE_NATAL, adiantarNatal } from './eventos/Natal';
 import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
 import './ui/style.css';
@@ -33,6 +33,7 @@ import { Flynn } from './entities/bichos/Flynn';
 import { Rocco } from './entities/bichos/Rocco';
 import { Pavao } from './entities/bichos/Pavao';
 import { LimusineDaValentina } from './world/limusineDaValentina';
+import { montarProvador } from './eventos/provadorDaTurma';
 import {
   CATALOGO_DO_CARRO, DEF_DAS_VAGAS, FICHA_DE_FABRICA, VAGAS_DO_CARRO, copiarFicha, normalizarFicha,
 } from './world/bebitoMobile/ficha';
@@ -71,6 +72,12 @@ const LICOES_EM_ORDEM = [
     const save = (game as unknown as { save: { concluirLicao(id: string, estrelas: number): boolean } }).save;
     for (const id of LICOES_EM_ORDEM.slice(0, licoes)) save.concluirLicao(id, 3);
   }
+}
+
+// ?natal&ate=ceia pula a história do Natal até a ceia (e `ate=presentes`, até depois do brinde), só no save de teste
+{
+  const ate = new URLSearchParams(location.search).get('ate');
+  if (ate) adiantarNatal(game, ate);
 }
 
 // ?cena=villa-lobos&entrada=roda abre direto num ponto do cenario, util pra testar
@@ -278,6 +285,14 @@ if (rocco && rocco.length >= 2 && rocco.slice(0, 2).every(Number.isFinite)) {
     });
     (window as unknown as { rocco: Rocco; flynnDoLado?: Flynn }).rocco = bichos[0] as Rocco;
     (window as unknown as { flynnDoLado?: Flynn }).flynnDoLado = bichos[1];
+  });
+}
+// `?provador=x,z`: a turma do caderno de figurinos em fila a partir desse ponto, para o `scripts/figurinos.mjs`
+const provador = params.get('provador')?.split(',').map(Number);
+if (provador && provador.length >= 2 && provador.every(Number.isFinite)) {
+  void comecou.then(() => {
+    const mundo = (game as unknown as { current?: { world: WorldBuilder } }).current?.world;
+    if (mundo) montarProvador(mundo, provador[0], provador[1]);
   });
 }
 const carro = params.get('carro')?.split(',').map(Number);

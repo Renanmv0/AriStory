@@ -50,6 +50,7 @@ export const casa: SceneDef = {
     sunDir: [9, 15, 11],
   },
   spawn: { x: 1.4, z: 2.4, facing: Math.PI },
+  figurinos: true,
   entries: {
     // (a porta da rua no meio da parede da frente: o `x` é o dela)
     'da-rua': { x: 0, z: 3.1, facing: Math.PI },

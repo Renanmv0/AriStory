@@ -190,6 +190,7 @@ export const clube: SceneDef = {
   // para dentro do clube (+X). Antes era o portão da cerca, no meio da borda
   // de baixo — a cerca saiu e o ônibus tomou o lugar dela.
   spawn: { x: EMBARQUE.x, z: EMBARQUE.z, facing: Math.PI / 2 },
+  figurinos: true,
   entries: {
     portaria: { x: EMBARQUE.x, z: EMBARQUE.z, facing: Math.PI / 2 },
     // quem volta de um dia de trabalho na guarita nova sai na frente do balcão, olhando para ela

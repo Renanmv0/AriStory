@@ -12,6 +12,7 @@ import { convidados } from '../eventos/natal/convidadosDaCeia';
 import { panDeJamon,TresLechesDeNatal } from '../eventos/natal/pratosDaTiaLiz';
 import { fundir } from '../world/fundir';
 import type { TiaLiz } from '../entities/bichos/TiaLiz';
+import { PRESENTES_DA_ESCOLA, noiteDosPresentes, presentesNasMesas, type CenaDaCeia } from '../eventos/natal/noiteDosPresentes';
 
 const MARCADOR='natal:2026:marcador-do-gatito';
 /** o primeiro pedaço da tres leches da Tia Liz já foi servido (fica no pratinho) */
@@ -31,6 +32,8 @@ export const ceiaDeNatal:SceneDef={
   ambient:{sky:0x475a80,fog:0xacbdd6,fogNear:50,fogFar:130,sunColor:0xffebcf,sunIntensity:1.50,
     ambientColor:0xdce8ff,ambientIntensity:1.16,sunDir:[3,7,5]},
   spawn:{x:0,z:2.5,facing:Math.PI},
+  // o caderno de figurinos vale na ceia (o Noel de Papai Noel, e o que mais a dupla escolher)
+  figurinos:true,
   build(w){
     const g=w.game;
     if(!ceiaNoParque(g)){
@@ -39,7 +42,7 @@ export const ceiaDeNatal:SceneDef={
       return;
     }
     clareira(w);const pudim=mesaPrincipal(w,g.flag(FLOCO_NA_TOALHA));
-    const {destaques,walter,pelusa,lugares}=convidados(w);
+    const {destaques,walter,pelusa,lugares,acordar}=convidados(w);
     const {prato,vidro}=globoParaAMesa(g);w.add(prato);
     const mesa=v(0,.846,0),partida=v(-.36,1.06,.87);
     const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -175,11 +178,23 @@ export const ceiaDeNatal:SceneDef={
         }
       }
     }
+    // a noite dos presentes (`eventos/natal/noiteDosPresentes.ts`): depois do brinde
+    const cenaDaCeia:CenaDaCeia={g,w,destaques,lugares,vista,camera,mover,animar,viva:()=>viva,acordar};
+    presentesNasMesas(cenaDaCeia);
+    const rotuloDaCeia=()=>!servido?'Levar o globo até a mesa':!g.flag(PRESENTES_DA_ESCOLA)?'Chamar o Papai Noel':'Rever o brinde da turma';
     const ceia=w.interact({id:'natal:ceia-da-turma',x:0,z:1.62,radius:1.65,icon:'❄️',
-      label:servido?'Rever o brinde da turma':'Levar o globo até a mesa',onInteract:async()=>{
-        const escolha=await g.ask(servido?'A turma cabe em mais uma foto?':'O Mano guardou o meio da mesa para vocês.',
-          [servido?'📷 Reunir a turma':'❄️ Servir o globo','Ficar na festa']);
-        if(escolha!==0||!viva)return;
+      label:rotuloDaCeia(),onInteract:async()=>{
+        const presentes=servido&&!g.flag(PRESENTES_DA_ESCOLA);
+        const opcoes=servido?['📷 Reunir a turma','Ficar na festa']:['❄️ Servir o globo','Ficar na festa'];
+        if(presentes)opcoes.unshift('🎅 Chamar o Papai Noel');
+        const escolha=await g.ask(presentes?'O saco de presentes da escola está escondido atrás da árvore. Quem vai entregar?':servido?'A turma cabe em mais uma foto?':'O Mano guardou o meio da mesa para vocês.',opcoes);
+        if(!viva)return;
+        if(presentes&&escolha===0){
+          await comCamera(async()=>{await noiteDosPresentes(cenaDaCeia);},true);
+          ceia.label=rotuloDaCeia();
+          return;
+        }
+        if(escolha!==(presentes?1:0))return;
         await comCamera(async()=>{
           camera(grupo);
           try{
@@ -203,7 +218,7 @@ export const ceiaDeNatal:SceneDef={
             for(const m of destaques.values())m.gesticular(1.25);
             await g.say('Olha só quem coube na mesa que a gente pôs. Feliz Natal, turma!', 'Ari');if(!viva)return;
             if(!servido){
-              servido=true;g.setFlag(CEIA_SERVIDA);ceia.label='Rever o brinde da turma';
+              servido=true;g.setFlag(CEIA_SERVIDA);ceia.label=rotuloDaCeia();
               g.unlock({id:'natal-2026-ceia-da-turma',title:'Cabia todo mundo',place:'Ceia no Villa-Lobos',icon:'🎄',
                 note:'A dupla serviu o globo do Mano sobre a toalha da Estella. Até o fiscal de duas colheres apareceu para o brinde.'});
             }

@@ -95,6 +95,7 @@ export const frenteDaCasa: SceneDef = {
     sunDir: [14, 22, 12],
   },
   spawn: { x: CASA.x, z: CASA.z + 1.5, facing: 0 },
+  figurinos: true,
   entries: {
     'da-casa': { x: CASA.x, z: CASA.z + 1.5, facing: 0 },
     'da-rua': { x: PORTAO.x + 3.2, z: (CALCADA.z0 + CALCADA.z1) / 2, facing: -Math.PI / 2 },
