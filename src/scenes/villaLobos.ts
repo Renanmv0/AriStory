@@ -1,5 +1,6 @@
 import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
-import { PRESENTE_JEAN_LUC, ceiaNoParque, presenteNoLago } from '../eventos/Natal';
+import { PRESENTE_JEAN_LUC, ceiaNoParque, diaDeNatalNoParque, presenteNoLago } from '../eventos/Natal';
+import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
 import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
 import { presenteDoMano } from '../eventos/natal/presenteDoMano';
 import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
@@ -230,6 +231,8 @@ export const villaLobos: SceneDef = {
       capsula(LOJA.x + 1.6, 9, 30.4, 9, 2.25), // o transversal: da trilha da loja ao vão da cerca
       capsula(LOJA.x + 1.6, 4.6, LOJA.x + 1.6, 9, 1.5), // a trilha da loja
       caixaRedonda(28.8, 13, 4.8, 3, 0.8), // a boca do vão da cerca, para a rua
+      // no DIA DE NATAL o cruzamento abre numa praça redonda, com a árvore grande no meio (`eventos/natal/noParque.ts`)
+      ...(diaDeNatalNoParque(g) ? [largo(PRACA_DA_ARVORE.x, PRACA_DA_ARVORE.z, PRACA_DA_ARVORE.raio)] : []),
     ), 2610);
     const ruidoDaBeira = ruidoLiso(2611);
     const comCascalho: Distancia = (x, z) => caminho(x, z) - 0.3 - (ruidoDaBeira(x * 1.7, z * 1.7) - 0.5) * 0.24;
@@ -7842,5 +7845,9 @@ export const villaLobos: SceneDef = {
       clareira: CLAREIRA,
       ausentes: [mano, cookie, estella, jeanLuc, luna, sol, estrella],
     });
+
+    // O DIA DE NATAL (`docs/NATAL.md`, §5): o parque enfeitado, a árvore grande no cruzamento e a turma
+    // inteira brincando. Sem o Natal (ou antes do dia 25), nada.
+    montarNatalNoParque(w, { mesaDePiquenique: mesa, piquenique: PIQUENIQUE });
   },
 };

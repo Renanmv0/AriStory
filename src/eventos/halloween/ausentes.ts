@@ -4,6 +4,7 @@ import { fundir } from '../../world/fundir';
 import { plaquinhaDeRecado, type Recado } from '../../world/halloween/pecas';
 import { quemFoiSeArrumar } from './fase';
 import { fantasiarQuemEstaAqui } from './fantasiados';
+import { diaDeNatalNoParque } from '../Natal';
 
 /*
  * QUEM FOI SE ARRUMAR (`docs/HALLOWEEN.md`, §4.1): na fase `convite` os
@@ -58,7 +59,10 @@ export interface QuemSaiu {
 export { quemFoiSeArrumar };
 
 export function ausentarNaCena(w: WorldBuilder, quem: QuemSaiu): boolean {
-  if (!quemFoiSeArrumar(w.game)) {
+  // no DIA DE NATAL a turma toda está no Villa-Lobos (`eventos/natal/noParque.ts`): o posto fica vazio do
+  // mesmo jeito, mas sem as plaquinhas de recado (elas são do Halloween)
+  const natal = diaDeNatalNoParque(w.game) && !quemFoiSeArrumar(w.game);
+  if (!quemFoiSeArrumar(w.game) && !natal) {
     // quem está aqui na festa está fantasiado (a mesma chamada do fim da cena)
     fantasiarQuemEstaAqui(w);
     return false;
@@ -89,7 +93,7 @@ export function ausentarNaCena(w: WorldBuilder, quem: QuemSaiu): boolean {
   // isto roda DEPOIS de tudo dela, todo quadro
   w.onUpdate(esconder);
 
-  for (const r of quem.recados ?? []) {
+  for (const r of natal ? [] : quem.recados ?? []) {
     const placa = fundir(plaquinhaDeRecado(r.recados, { modo: r.modo ?? 'cavalete' }));
     placa.position.set(r.x, r.y ?? 0, r.z);
     placa.rotation.y = r.giro;

@@ -1,3 +1,4 @@
+import { diaDeNatalNoParque } from '../eventos/Natal';
 import { ausentarNaCena, quemFoiSeArrumar } from '../eventos/halloween/ausentes';
 import { faltaConhecerAValentina } from './escolaMarketing';
 import { RECADOS_DA_ESCOLA, RECADOS_DO_PARQUE } from '../eventos/halloween/recados';
@@ -210,7 +211,8 @@ export const escolaGinasio: SceneDef = {
     // 3,3 da linha de fundo, na beira do garrafão.
     // E DEPOIS DE A DUPLA CONHECER O ROCCO na estrada (pedido do Renan), o treino dá lugar ao UM CONTRA UM dos dois,
     // na mesma raia (`escolaUmContraUm.ts`); sem ele, o treino de sempre
-    if (!quemFoiSeArrumar(w.game)) {
+    // (no dia de Natal o Flynn e o Rocco estão no Villa-Lobos, apostando corrida em volta da árvore)
+    if (!quemFoiSeArrumar(w.game) && !diaDeNatalNoParque(w.game)) {
       const quadraDoTreino = { aros, aroY: ARO_Y, raiaZ: QUADRA.z + 1.6, pontaX: meiaL - 3.3 };
       if (roccoNoGinasio(w.game)) montarOUmContraUm(w, quadraDoTreino);
       else montarOTreinoDoFlynn(w, quadraDoTreino);
@@ -405,7 +407,7 @@ export const escolaGinasio: SceneDef = {
 function montarAsIrmas(w: WorldBuilder): void {
   const g0 = w.game;
   // no dia do Halloween as três foram se arrumar para a festa do parque
-  if (!g0.flag('luna-na-escola') || emAula(g0) || quemFoiSeArrumar(g0)) return;
+  if (!g0.flag('luna-na-escola') || emAula(g0) || quemFoiSeArrumar(g0) || diaDeNatalNoParque(g0)) return;
 
   const TREINO = { x: QUADRA.x, z: QUADRA.z + 2.9 };
   /** a horizontal da tela (a câmera olha de `+X/+Z`) */

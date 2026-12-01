@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { novaTextura } from '../texturasDeChao';
+import { fundir } from '../fundir';
 import type { Bicho } from '../../entities/bichos/Bicho';
 import { LOOK_GATITOS_CHIQUE, brincosDePerola, type LookDaValentina, type MedidasDaValentina } from '../looksDaValentina';
 import { balancarOPompom, gorroDeNoel, medidorDePasso } from './papaiNoel';
@@ -198,6 +199,8 @@ export function cachecol(rx: number, rz: number, tubo: number, cores = 0, ponta 
   const largura = tubo * 2.1, grossura = tubo * 0.55;
   [[-0.35, 0.0, ponta], [0.4, tubo * 0.5, ponta * 0.82]].forEach(([dx, dz, L], i) => {
     const fita = new THREE.Group();
+    // com nome: ela balança sozinha (a `fundir` junta a fita e a franja dela, e não a fita à volta)
+    fita.name = `ponta-do-cachecol-${i}`;
     fita.position.set(dx * tubo, 0, dz);
     fita.rotation.set(0.12 + i * 0.1, 0, (i ? -1 : 1) * 0.12);
     const geoF = new THREE.BoxGeometry(largura, L, grossura, 1, 6, 1);
@@ -222,7 +225,8 @@ export function cachecol(rx: number, rz: number, tubo: number, cores = 0, ponta 
     }
     pontas.add(fita);
   });
-  return g;
+  // uma malha por pedaço que se mexe: a volta com o nó, e cada ponta com a franja (eram 14)
+  return fundir(g);
 }
 
 // ---------------------------------------------------------------- vestir

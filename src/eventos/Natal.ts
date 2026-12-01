@@ -68,6 +68,12 @@ export function presenteNaGuarita(g: GameAPI): boolean {
 export const PRESENTE_PELUSA = 'natal:2026:presente-pelusa';
 
 export const CEIA_SERVIDA='natal:2026:ceia-servida';
+/** o dia 25: a dupla dormiu depois da meia-noite, e o Villa-Lobos amanheceu enfeitado, com a turma toda lá */
+export const DIA_DE_NATAL = 'natal:2026:dia-de-natal';
+/** o parque é o do dia de Natal (enfeitado, a árvore grande, a turma brincando) */
+export function diaDeNatalNoParque(g: Pick<GameAPI, 'flag'>): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(DIA_DE_NATAL);
+}
 export function ceiaNoParque(g:GameAPI):boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_PELUSA);
 }
@@ -79,11 +85,13 @@ export function ceiaNoParque(g:GameAPI):boolean {
  * noite dos presentes à espera); com `ate=noite`, até a sala de noite esperando a meia-noite.
  */
 export function adiantarNatal(g: GameAPI, ate: string): boolean {
-  if (!TESTE_DE_NATAL || (ate !== 'ceia' && ate !== 'presentes' && ate !== 'noite')) return false;
+  if (!TESTE_DE_NATAL || (ate !== 'ceia' && ate !== 'presentes' && ate !== 'noite' && ate !== 'dia')) return false;
   for (const f of [ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
     PRESENTE_JOSEFINA, PRESENTE_NOEL, PRESENTE_CAPY, PRESENTE_WALTER, PRESENTE_JEAN_LUC, PRESENTE_GINA, PRESENTE_PELUSA]) g.setFlag(f);
-  if (ate === 'presentes' || ate === 'noite') g.setFlag(CEIA_SERVIDA);
+  if (ate === 'presentes' || ate === 'noite' || ate === 'dia') g.setFlag(CEIA_SERVIDA);
   // `ate=noite`: a noite dos presentes já foi (o caderno dado) e a dupla voltou para casa esperar a meia-noite
-  if (ate === 'noite') for (const f of ['natal:2026:presentes-da-escola', 'natal:2026:caderno-de-figurinos', 'figurino:noel:papai-noel', 'natal:2026:noite-em-casa']) g.setFlag(f);
+  if (ate === 'noite' || ate === 'dia') for (const f of ['natal:2026:presentes-da-escola', 'natal:2026:caderno-de-figurinos', 'figurino:noel:papai-noel', 'natal:2026:noite-em-casa']) g.setFlag(f);
+  // `ate=dia`: já deu meia-noite e amanheceu o dia 25 (o parque enfeitado)
+  if (ate === 'dia') for (const f of ['natal:2026:meia-noite', DIA_DE_NATAL]) g.setFlag(f);
   return true;
 }

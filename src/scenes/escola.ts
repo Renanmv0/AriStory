@@ -1,3 +1,4 @@
+import { diaDeNatalNoParque } from '../eventos/Natal';
 import { ausentarNaCena, quemFoiSeArrumar } from '../eventos/halloween/ausentes';
 import { RECADOS_DA_ESCOLA } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -480,7 +481,8 @@ export const escola: SceneDef = {
     // ============================================== O FLYNN, NO REFEITÓRIO
     // o presidente da atlética dos Gatitos (`escolaAtletica.ts`)
     // no dia do Halloween ele foi se arrumar para a festa do parque
-    if (!quemFoiSeArrumar(w.game)) montarOFlynn(w, REFEITORIO);
+    // (e no dia de Natal, no Villa-Lobos)
+    if (!quemFoiSeArrumar(w.game) && !diaDeNatalNoParque(w.game)) montarOFlynn(w, REFEITORIO);
 
     // ======================================= A VALENTINA, NO CANTO DA ENTRADA
     // a flamingo do marketing dos Gatitos, com o banner dela (`escolaMarketing.ts`)
@@ -596,7 +598,7 @@ export const escola: SceneDef = {
     const PELO_CANTO = { x: 7, z: 6.9 };
     const NA_PORTA_DO_GINASIO = { x: PORTA.ginasio.x + 0.9, z: PORTA.ginasio.z };
     // no dia do Halloween ela foi se arrumar: o tour fica para outro dia
-    const vaiMostrar = g0.flag('escola-aberta') && !g0.flag('luna-na-escola') && !quemFoiSeArrumar(g0);
+    const vaiMostrar = g0.flag('escola-aberta') && !g0.flag('luna-na-escola') && !quemFoiSeArrumar(g0) && !diaDeNatalNoParque(g0);
     const luna = new Luna({
       minX: LUNA_NA_ENTRADA.x - 0.2, maxX: LUNA_NA_ENTRADA.x + 0.2,
       minZ: LUNA_NA_ENTRADA.z - 0.2, maxZ: LUNA_NA_ENTRADA.z + 0.2,

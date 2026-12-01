@@ -3308,6 +3308,25 @@ export const PALETTE = {
   fogoAzul: 0x8cc8ff,
   fogoBranco: 0xfff7ea,
   ponteiroDosSegundos: 0xc23a3a,
+  /*
+   * O DIA DE NATAL NO PARQUE (`world/natal/arvoreDoParque.ts`, `eventos/natal/noParque.ts`): a árvore grande do
+   * cruzamento (os dois verdes dos andares, a neve, o festão, as bolas, as luzinhas, a estrela), o canteiro de tijolo,
+   * a saia de tecido e os enfeites dos postes (a guirlanda e a fita de bengala)
+   */
+  arvoreGrandeEscura: 0x1f4d34,
+  arvoreGrandeClara: 0x2f6b45,
+  neveNosGalhos: 0xf6fbff,
+  festaoDourado: 0xf2c24e,
+  bolaVermelha: 0xd2343f,
+  bolaDourada: 0xf0b843,
+  bolaAzul: 0x4f86d9,
+  bolaPrateada: 0xd9dee6,
+  bolaRosa: 0xec7fb0,
+  troncoDaArvoreGrande: 0x6e4630,
+  canteiroDeTijolo: 0xa85a46,
+  saiaDaArvore: 0xc33a43,
+  guirlandaDoPoste: 0x2c6a45,
+  fitaDeBengala: 0xd83a43,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

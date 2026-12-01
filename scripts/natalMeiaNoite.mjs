@@ -9,6 +9,7 @@
  * - a CENA: o sofá, a conversa, o relógio correndo, os dez tiques medidos até
  *   a meia-noite em ponto, os fogos pela janela (fagulhas no ar, medido), a
  *   dança na frente da árvore, a memória e a flag — uma foto em cada momento;
+ * - o SONO: os dois cochilam no sofá e amanhece o dia 25 (a flag do dia de Natal);
  * - o DEPOIS: o sofá volta a ser sofá, e recarregando a sala é a de sempre
  *   (sem relógio, de dia).
  *
@@ -129,6 +130,9 @@ ok(viuFogos > 20, `fogos no ar na meia-noite (${viuFogos} fagulhas)`);
 ok(viuDanca, 'a dança na frente da árvore');
 ok(await p.evaluate(() => window.jogo.flag('natal:2026:meia-noite')), 'a flag da meia-noite');
 ok(await p.evaluate(() => window.jogo.temMemoria('natal-2026-meia-noite')), 'a memória "Meia-noite na sala"');
+ok(falas.some((f) => f.includes('Bora deitar')) && falas.some((f) => f.includes('dormiu no sofá')), 'depois da dança, o cochilo no sofá e o bom dia de Natal');
+ok(await p.evaluate(() => window.jogo.flag('natal:2026:dia-de-natal')), 'amanheceu o dia de Natal (a flag do dia 25)');
+ok(await p.evaluate(() => !window.jogo.current.world.root.getObjectByName('relogio-da-sala')?.visible), 'de manhã o relógio da noite sumiu');
 ok((await rotulos()).includes('Sentar no sofá'), 'o sofá volta a ser sofá');
 ok(await p.evaluate(() => !window.jogo.player.locked), 'a dupla anda de novo');
 await foto('90-depois');

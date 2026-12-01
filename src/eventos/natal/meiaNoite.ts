@@ -7,7 +7,7 @@ import { ARI, RENAN } from '../../characters/cast';
 import { relogioDeParede } from '../../world/furniture';
 import { FogosNaRua } from '../../world/natal/fogos';
 import { anoitecerEmCasa } from '../halloween/casaDeNoite';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL } from '../Natal';
+import { DIA_DE_NATAL, NATAL_NO_JOGO, TESTE_DE_NATAL } from '../Natal';
 
 /*
  * A NOITE DE NATAL DOS DOIS (`docs/NATAL.md`, §4): depois da ceia, a dupla
@@ -69,7 +69,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
   if (!(NATAL_NO_JOGO || TESTE_DE_NATAL) || !g0.flag(NOITE_EM_CASA) || g0.flag(MEIA_NOITE)) return NADA;
 
   // ------------------------------------------------- a sala de noite
-  anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades });
+  const noite = anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades });
 
   // ------------------------------------------------- o relógio em cima da TV
   // o de parede do kit, com os ponteiros achados pela ordem (as duas últimas
@@ -293,6 +293,41 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
           id: 'natal-2026-meia-noite', title: 'Meia-noite na sala', place: 'Casa do Ari', icon: '🕛',
           note: 'Depois da ceia, os dois esperaram a meia-noite no sofá, contando o ponteiro do relógio. No sino, os fogos estouraram por cima da rua, e eles dançaram na frente da árvore.',
         });
+
+        // o sono: voltam para o sofá e cochilam ali mesmo; o dia 25 chega por baixo da cortina
+        await conversa([
+          [Rn, 'Bora deitar? Amanhã é Natal o dia inteiro.'],
+          [A, 'Só mais um pouquinho aqui no sofá, olhando a árvore…'],
+        ]);
+        if (!viva) return;
+        await g.escurecerTela(true);
+        g.ridePlayer(pecas.assento, v(-0.52, 0.02, 0), 1, 0);
+        g.rideCompanion(pecas.assento, v(0.52, 0.02, 0), 1, 0);
+        g.setSitting(true);
+        filmar(NO_SOFA, true);
+        await g.escurecerTela(false);
+        await animar(1.2);
+        if (!viva) return;
+        await g.escurecerTela(true, 'sono');
+        // por baixo da cortina: amanhece no dia de Natal
+        g.setFlag(DIA_DE_NATAL);
+        noite.amanhecer();
+        festa = 0;
+        relogio.visible = false;
+        fogos.group.visible = false;
+        if (luzes?.instanceColor) antesDasLuzes.forEach((c, i) => luzes.setColorAt(i, c));
+        antesDasLuzes.length = 0;
+        if (luzes?.instanceColor) luzes.instanceColor.needsUpdate = true;
+        await animar(1.4);
+        await g.escurecerTela(false, 'sono');
+        g.som('passarinho');
+        await animar(0.6);
+        if (!viva) return;
+        await conversa([
+          [A, 'A gente dormiu no sofá… Bom dia. Feliz Natal!'],
+          [Rn, 'Feliz Natal! Vamos ver o Villa-Lobos? Hoje a turma toda vai estar lá.'],
+        ]);
+        g.toast('O Villa-Lobos amanheceu enfeitado para o Natal 🎄', '🎄');
       } finally {
         if (viva) {
           g.dancaLenta(null);
@@ -300,8 +335,8 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
           g.setCameraOmbro(null);
           alvo = null;
           camera = null;
-          g.releasePlayer(PI_.x - 0.45, PI_.z - 0.6, Math.PI);
-          g.releaseCompanion(PI_.x + 0.4, PI_.z - 0.6, Math.PI);
+          g.releasePlayer(S.x - 1.2, S.z - 0.5, -Math.PI / 2);
+          g.releaseCompanion(S.x - 1.2, S.z + 0.6, -Math.PI / 2);
           g.lockPlayer(false);
         }
       }

@@ -17,7 +17,7 @@
 > - **Decisões do Renan:** o Natal fica no teste até ele escolher a data; imagem pode entrar no jogo (a
 >   foto da turma no álbum da Gina); "Faça do jeito que achar melhor. Só tenha certeza que tudo está bem
 >   polido, com animações boas, bonitas e detalhadas" (2026-12-01).
-> - **O que falta e depende dele:** a manhã de Natal (se quiser) e ligar no jogo (§5).
+> - **O que falta e depende dele:** ligar no jogo e até quando o parque fica enfeitado (§6).
 
 ## 1. O que já existe (a história até a ceia)
 
@@ -128,9 +128,42 @@ especial**, e **na sala da casa do Ari**.
 - **Atalho**: `?natal&ate=noite&cena=casa` (a sala de noite esperando). Teste: `scripts/natalMeiaNoite.mjs`.
 - As falas da noite são minhas (o Renan pode trocar por as dele).
 
-## 5. Depois (perguntas ao Renan)
+## 5. O dia de Natal no Villa-Lobos (FEITO, 2026-12-01)
 
-- **A manhã de Natal**: a noite termina na dança; acordar no dia 25 ainda não existe.
+O pedido do Renan: "no dia seguinte… só deixar o parque enfeitado para podermos passear por ele, todo mundo estará
+em algum lugar do parque brincando… no meio do parque uma grande árvore de Natal detalhada, cuidado para ela não
+tampar nada atrás da visão isométrica normal".
+
+- **A virada**: depois da dança da meia-noite, os dois cochilam no sofá (a cortina de sono) e amanhece o dia 25
+  (`natal:2026:dia-de-natal`, `diaDeNatalNoParque(g)` em `eventos/Natal.ts`); o bom dia e o aviso de que o parque
+  amanheceu enfeitado. Atalho: `?natal&ate=dia&cena=villa-lobos`.
+- **A árvore** (`world/natal/arvoreDoParque.ts`, ~6 m): no meio do cruzamento dos caminhos, que vira uma praça
+  redonda (a cena abre um `largo` na mancha dos caminhos só no dia). O canteiro de tijolo com a beira de neve, a saia
+  de pano, seis andares de galho com as pontas em tufos (um lote) e a neve nas pontas (outro lote), o festão
+  dourado, as bolas com o brilho, 150 luzinhas numa espiral piscando em onda, a estrela lapidada girando com o halo,
+  e os presentes embaixo. **Sem tapar**: a câmera de sempre olha de `+X/+Z`; atrás da árvore só fica o gramado
+  entre os caminhos — o teste mede o raio de cada ponto de conversa e de cada personagem até a câmera, e nenhum
+  entra nos andares (só a corrida, que dá a volta nela de propósito).
+- **O parque enfeitado** (`eventos/natal/noParque.ts`): guirlanda com bolinhas e laço e a fita de bengala
+  enrolada em cada poste (juntados por pedaço do parque), e bengalas de doce na beira do caminho principal.
+- **A turma brincando**, de gorro e cachecol (ou a roupa que escolheram no caderno; o Noel de Papai Noel): o
+  Noel ao lado da árvore; o Flynn e o Rocco apostando corrida em volta dela, um passando o outro; a Luna, a Sol e
+  a Estrella dançando a coreografia da torcida na praça da roda, com o Gatito de jurado (six seven); a Valentina
+  posando e o Pietro fotografando com o leque abrindo; a Tia Liz servindo chocolate quente na mesa de piquenique
+  (a garrafa térmica e as canecas); a Gina perto da bilheteria, a Josefina nos canteiros da praça, o Capy na beira
+  do lago e o Walter com os biscoitos. O Mano, o Cookie, o Jean-Luc e a Estella, que já moram no parque, também
+  vestem o Natal. Cada um tem uma conversa curta, e a árvore tem "Olhar a árvore de Natal" (a câmera subindo até a
+  estrela) com a memória "Natal no Villa-Lobos".
+- **O resto do mundo vazio no dia**: o clube, o Mania, a estufa e a escola ficam sem a turma
+  (`ausentarNaCena`, a mesma do Halloween, sem as plaquinhas de recado).
+- **Peso** (desenhos por quadro, na câmera de sempre): no cruzamento ~540 → ~1000; na mesa de piquenique ~1400 →
+  ~1960 (a turma inteira no parque, como na festa do Halloween). O cachecol foi juntado (3 malhas em vez de 14).
+  Medir no celular antes de ligar o Natal no jogo.
+- Teste: `scripts/natalDia.mjs`. As falas do dia são minhas (o Renan pode trocar).
+
+## 6. Depois (perguntas ao Renan)
+
 - **Ligar no jogo:** a data em que o Natal sai do teste e vai para o link de sempre.
 - **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica
   no jogo antes do Natal estrear, a Estella pode dar o caderno na boutique.
+- **Até quando o parque fica enfeitado** depois do dia 25 (hoje, para sempre no save de teste).
