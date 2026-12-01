@@ -395,6 +395,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
       note: 'O Noel saiu de trás da árvore vestido de Papai Noel e entregou os presentes da turma da escola. No fundo do saco, o caderno de figurinos da Estella.',
     });
     g.toast('📒 Caderno de figurinos: a tecla C (ou o 📒) escolhe a roupa da turma', '📒');
+    await g.say('E agora… bora pra casa esperar a meia-noite? Só nós dois.', g.companionName());
   } finally {
     // o Noel volta para a cadeira (de Papai Noel, se a noite terminou); o que voou some
     if (c.viva()) {

@@ -22,6 +22,7 @@ import { assoalhoDeMadeira } from '../world/texturasDeChao';
 import { granito, tramaDeTecido, veioDeMadeira } from '../world/texturasDeCasa';
 import { ARI, RENAN } from '../characters/cast';
 import { montarNatalNaSala } from '../eventos/natal/naSala';
+import { montarMeiaNoiteNaSala } from '../eventos/natal/meiaNoite';
 import { montarHalloweenNaCasa } from '../eventos/halloween/naCasa';
 
 /**
@@ -245,7 +246,7 @@ export const casa: SceneDef = {
     const zPorta = D / 2;
     const ESPESSURA = 0.3;
     const JANELAS_DA_RUA = [-2.75, 2.75].map((x) => ({ x, largura: 1.5, y0: 0.65, alto: FACHADA_DA_SALA.altoAsa - 0.65 }));
-    w.add(w.place(
+    const paredeDaRua = w.add(w.place(
       paredeDaRuaPorDentro({
         meia: FACHADA_DA_SALA.meia, altoCentro: FACHADA_DA_SALA.altoCentro, altoAsa: FACHADA_DA_SALA.altoAsa,
         meiaCentro: FACHADA_DA_SALA.meiaCentro, espessura: ESPESSURA,
@@ -262,9 +263,8 @@ export const casa: SceneDef = {
     w.blockBox(pedacoE, zPorta, (xaVao + FACHADA_DA_SALA.meia) / 2, ESPESSURA / 2);
     w.blockBox(pedacoD, zPorta, (FACHADA_DA_SALA.meia - xbVao) / 2, ESPESSURA / 2);
     // a claridade do dia que cada janela joga no chão da sala (para dentro: `−Z`, o giro é meia volta)
-    for (const j of JANELAS_DA_RUA) {
-      w.add(w.place(claridadeDaJanela(j.largura, j.alto, j.y0 + j.alto / 2), j.x, 0, zPorta - ESPESSURA / 2 - 0.01, Math.PI));
-    }
+    const claridadesDaRua = JANELAS_DA_RUA.map((j) =>
+      w.add(w.place(claridadeDaJanela(j.largura, j.alto, j.y0 + j.alto / 2), j.x, 0, zPorta - ESPESSURA / 2 - 0.01, Math.PI)));
     const porta = w.add(envernizar(w.place(portaDaRua(P.woodDark, PORTA_DA_RUA.largura, 2.1), PORTA_DA_RUA.x, 0, zPorta, Math.PI)));
     w.blockBox(PORTA_DA_RUA.x, zPorta, vaoDaRua, 0.15);
     w.add(fundir(w.place(tapete(1.4, 0.8, P.capacho, 'capacho'), PORTA_DA_RUA.x, 0, D / 2 - 1.0)));
@@ -291,6 +291,15 @@ export const casa: SceneDef = {
 
     montarNatalNaSala(w,JANELAS_DA_RUA[0].x,zPorta);
     entregaNaSala(w);
+    // A NOITE DE NATAL DOS DOIS (`eventos/natal/meiaNoite.ts`): voltando da
+    // ceia, a sala de noite e a meia-noite esperada no sofá. Fora dela, nada.
+    const meiaNoite = montarMeiaNoiteNaSala(w, {
+      assento,
+      janelas: [janela, paredeDaRua], claridades: [claridadeDoDia, ...claridadesDaRua],
+      paredeDaTv: { x: x0, z: 0.6 },
+      janelaDaRua: { x: JANELAS_DA_RUA[0].x, z: zPorta },
+      pista: { x: 1.3, z: 1.75 },
+    });
 
     // O ESPECIAL DE HALLOWEEN (`docs/HALLOWEEN.md`): uma camada por cima da
     // casa. Sem o `?halloween` na URL, ele não monta nada e o sofá é o de sempre.
@@ -310,6 +319,11 @@ export const casa: SceneDef = {
       label: 'Sentar no sofá', icon: '🛋️',
       highlight: sofaObj,
       onInteract: async (g) => {
+        if (meiaNoite.esperaAMeiaNoite()) {
+          const esperar = await g.ask('Quase meia-noite. Esperar juntos no sofá?', ['🕛 Esperar a meia-noite', 'Daqui a pouco']);
+          if (esperar === 0) await meiaNoite.esperarAMeiaNoite(g);
+          return;
+        }
         const opcoes = halloween.temFilme() ? ['Sim', 'Não', '🎃 Assistir um filme de terror'] : ['Sim', 'Não'];
         const sentar = await g.ask('Parece muito confortável, sentar?', opcoes);
         if (sentar === 2) {

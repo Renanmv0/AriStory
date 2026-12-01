@@ -12,6 +12,7 @@ import { convidados } from '../eventos/natal/convidadosDaCeia';
 import { panDeJamon,TresLechesDeNatal } from '../eventos/natal/pratosDaTiaLiz';
 import { fundir } from '../world/fundir';
 import type { TiaLiz } from '../entities/bichos/TiaLiz';
+import { MEIA_NOITE, NOITE_EM_CASA } from '../eventos/natal/meiaNoite';
 import { PRESENTES_DA_ESCOLA, noiteDosPresentes, presentesNasMesas, type CenaDaCeia } from '../eventos/natal/noiteDosPresentes';
 
 const MARCADOR='natal:2026:marcador-do-gatito';
@@ -84,6 +85,15 @@ export const ceiaDeNatal:SceneDef={
     const sinal=letreiroCeia('Villa-Lobos  ›');sinal.position.set(1.3,.87,5.7);w.add(sinal);
     const poste=new T.Group();caixa(poste,1.3,.43,5.73,.074,.85,.074,0x947354);w.add(poste);
     w.door({x:0,z:5.65,radius:1.4,to:'villa-lobos',entry:'da-ceia',label:'Voltar ao parque',icon:'🌳'});
+    // depois da noite dos presentes: a noite dos dois, em casa, esperando a meia-noite (`eventos/natal/meiaNoite.ts`)
+    const irParaCasa=w.interact({id:'natal:ir-para-casa',x:1.75,z:4.75,radius:1.0,label:'Ir para casa esperar a meia-noite',icon:'🏠',
+      onInteract:async()=>{
+        const i=await g.ask('A ceia ainda vai longe, mas a meia-noite é de vocês dois. Ir para casa?',['🏠 Ir para casa','Ficar mais um pouco']);
+        if(i!==0||!viva)return;
+        g.setFlag(NOITE_EM_CASA);
+        g.goTo('casa','da-rua');
+      }});
+    w.onUpdate(()=>{irParaCasa.enabled=g.flag(PRESENTES_DA_ESCOLA)&&!g.flag(MEIA_NOITE);});
     let passo:((dt:number)=>void)|undefined,terminar:(()=>void)|undefined;
     w.onUpdate((dt,t)=>{
       passo?.(dt);

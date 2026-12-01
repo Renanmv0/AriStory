@@ -17,7 +17,7 @@
 > - **Decisões do Renan:** o Natal fica no teste até ele escolher a data; imagem pode entrar no jogo (a
 >   foto da turma no álbum da Gina); "Faça do jeito que achar melhor. Só tenha certeza que tudo está bem
 >   polido, com animações boas, bonitas e detalhadas" (2026-12-01).
-> - **O que falta e depende dele:** a noite de Natal dos dois (perguntas no fim) e ligar no jogo.
+> - **O que falta e depende dele:** a manhã de Natal (se quiser) e ligar no jogo (§5).
 
 ## 1. O que já existe (a história até a ceia)
 
@@ -109,9 +109,28 @@ Com o caderno, a dupla escolhe a roupa que cada personagem usa no jogo de todo d
   backup e pela conta sem mudar o formato do save.
 - **Sem o caderno, nada muda**: o sistema não acrescenta nenhum objeto.
 
-## 4. Depois (perguntas ao Renan)
+## 4. A noite de Natal dos dois (FEITO, 2026-12-01)
 
-- **A noite de Natal dos dois:** voltar da ceia para casa, a troca de presentes debaixo da árvore da sala,
-  a meia-noite e a manhã de Natal. Perguntas: vocês trocam presentes, e o quê? Esperam dar meia-noite? Tem
-  tradição da família de algum dos dois para entrar?
+As respostas do Renan: **não trocam presentes**, **esperam dar meia-noite**, **sem tradição de família em
+especial**, e **na sala da casa do Ari**.
+
+- **A volta**: depois da noite dos presentes, o companheiro chama ("bora pra casa esperar a meia-noite?") e a
+  ceia ganha "🏠 Ir para casa esperar a meia-noite" (perto do portão). Ir grava `natal:2026:noite-em-casa` e
+  leva para a sala.
+- **A sala de noite** (`eventos/natal/meiaNoite.ts`, uma camada da casa como o Halloween): o céu, as janelas e
+  as claridades de noite (`anoitecerEmCasa`), o abajur aceso, a árvore piscando, a neve na janela e um RELÓGIO
+  em cima da TV, que chega marcando 23:52 e anda. O sofá vira "🕛 Esperar a meia-noite".
+- **A cena**: os dois no sofá (a árvore atrás), a conversa, o relógio correndo até 23:59:50, o "Dez segundos!",
+  os dez tiques do ponteiro, o sino da meia-noite, a árvore em festa (a onda de cores) e os FOGOS por cima do
+  muro da rua (`world/natal/fogos.ts`: o foguete com rastro, o estouro em esfera, o anel duplo), vistos pela
+  janela; e a DANÇA LENTA na frente da árvore, com a voltinha e os corações. Memória "Meia-noite na sala",
+  flag `natal:2026:meia-noite`. Depois, a sala volta a ser a de sempre.
+- **Atalho**: `?natal&ate=noite&cena=casa` (a sala de noite esperando). Teste: `scripts/natalMeiaNoite.mjs`.
+- As falas da noite são minhas (o Renan pode trocar por as dele).
+
+## 5. Depois (perguntas ao Renan)
+
+- **A manhã de Natal**: a noite termina na dança; acordar no dia 25 ainda não existe.
 - **Ligar no jogo:** a data em que o Natal sai do teste e vai para o link de sempre.
+- **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica
+  no jogo antes do Natal estrear, a Estella pode dar o caderno na boutique.

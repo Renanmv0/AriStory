@@ -3297,6 +3297,17 @@ export const PALETTE = {
   fitaMetrica: 0xf6d257,
   brilhoDeVerniz: 0x6b6270,
   arameDaEspiral: 0x9aa3b0,
+  /*
+   * A MEIA-NOITE DE NATAL NA SALA (`eventos/natal/meiaNoite.ts`, `world/natal/fogos.ts`): as cores dos fogos vistos
+   * pela janela e o ponteiro dos segundos do relógio da sala
+   */
+  fogoDourado: 0xffd27a,
+  fogoVermelho: 0xff6b6b,
+  fogoVerde: 0x7ee0a1,
+  fogoRosa: 0xff9fd2,
+  fogoAzul: 0x8cc8ff,
+  fogoBranco: 0xfff7ea,
+  ponteiroDosSegundos: 0xc23a3a,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;
