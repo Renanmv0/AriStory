@@ -160,34 +160,39 @@ if (!SO || SO === 'caderno') {
   await p.waitForSelector('.caderno-de-figurinos.show');
   ok(true, 'a tecla C abre o caderno');
   const aqui = await p.$$eval('.caderno-de-figurinos .pessoa.aqui b', (e) => e.map((x) => x.textContent));
-  ok(aqui.includes('Luna') && aqui.includes('Noel'), `"Aqui agora" tem a turma da ceia (${aqui.join(', ')})`);
+  ok(aqui.includes('Mano') && aqui.includes('Noel') && aqui.includes('Tia Liz'), `"Aqui agora" tem a turma viva da ceia (${aqui.join(', ')})`);
   await foto('c1-caderno');
-  const antes = await p.evaluate(() => { let n = 0; window.jogo.current.world.root.getObjectByName('ceia-luna').traverse(() => n++); return n; });
-  await p.click('.caderno-de-figurinos [data-quem="luna"][data-look="natal"]');
+  const antes = await p.evaluate(() => { let n = 0; window.jogo.current.world.root.getObjectByName('ceia-mano').traverse(() => n++); return n; });
+  await p.click('.caderno-de-figurinos [data-quem="mano"][data-look="natal"]');
   await p.waitForTimeout(400);
-  const depois = await p.evaluate(() => { let n = 0; window.jogo.current.world.root.getObjectByName('ceia-luna').traverse(() => n++); return n; });
-  ok(depois > antes, `vestir o Natal na Luna troca na hora (${antes} → ${depois} objetos)`);
-  ok(await p.evaluate(() => window.jogo.flag('figurino:luna:natal')), 'e fica guardado no save');
-  await p.evaluate(() => { const V = window.jogo.current.world.root.position.constructor; const l = window.jogo.current.world.root.getObjectByName('ceia-luna').position; window.jogo.setCameraOmbro(new V(l.x + 0.3, 1.5, l.z + 1.6), new V(l.x, 0.95, l.z), 40); });
+  const depois = await p.evaluate(() => { let n = 0; window.jogo.current.world.root.getObjectByName('ceia-mano').traverse(() => n++); return n; });
+  ok(depois > antes, `vestir o Natal no Mano troca na hora (${antes} → ${depois} objetos)`);
+  ok(await p.evaluate(() => window.jogo.flag('figurino:mano:natal')), 'e fica guardado no save');
+  await p.evaluate(() => { const V = window.jogo.current.world.root.position.constructor; const l = window.jogo.current.world.root.getObjectByName('ceia-mano').position; window.jogo.setCameraOmbro(new V(l.x + 0.3, 1.55, l.z + 1.5), new V(l.x, 1.05, l.z), 40); });
   await p.waitForTimeout(300);
-  await foto('c2-luna-de-natal');
+  await foto('c2-mano-de-natal');
   await p.keyboard.press('Escape');
-  await p.waitForTimeout(300);
-  ok(!(await p.$('.caderno-de-figurinos.show')), 'o Escape fecha o caderno');
+  const fechou = await p.waitForFunction(() => !document.querySelector('.caderno-de-figurinos.show'), null, { timeout: 8000 }).then(() => true, () => false);
+  ok(fechou, 'o Escape fecha o caderno');
   await p.evaluate(() => window.jogo.setCameraOmbro(null));
   await abrir('?natal&cena=ceia-de-natal');
-  ok(await p.evaluate(() => window.jogo.current.world.root.getObjectByName('ceia-luna').userData.figurino?.look === 'natal'), 'recarregando, a Luna continua de Natal');
+  ok(await p.evaluate(() => window.jogo.current.world.root.getObjectByName('ceia-mano').userData.figurino?.look === 'natal'), 'recarregando, o Mano continua de Natal');
   await p.keyboard.press('KeyC');
   await p.waitForSelector('.caderno-de-figurinos.show');
-  await p.click('.caderno-de-figurinos [data-quem="luna"][data-look="de-sempre"]');
+  await p.click('.caderno-de-figurinos [data-quem="mano"][data-look="de-sempre"]');
   await p.waitForTimeout(300);
-  ok(await p.evaluate(() => !window.jogo.flag('figurino:luna:natal') && !window.jogo.current.world.root.getObjectByName('ceia-luna').userData.figurino), '"De sempre" tira a roupa e a flag');
+  ok(await p.evaluate(() => !window.jogo.flag('figurino:mano:natal') && !window.jogo.current.world.root.getObjectByName('ceia-mano').userData.figurino), '"De sempre" tira a roupa e a flag');
   await p.keyboard.press('KeyC');
 }
 
 if (!SO || SO === 'celular') {
   await nova(true);
   await abrir('?natal&cena=ceia-de-natal');
+  if (!(await p.evaluate(() => window.jogo.flag('natal:2026:caderno-de-figurinos')))) {
+    await abrir('?natal&ate=presentes&cena=ceia-de-natal');
+    await p.evaluate(() => window.jogo.setFlag('natal:2026:caderno-de-figurinos'));
+    await abrir('?natal&cena=ceia-de-natal');
+  }
   const tem = await p.evaluate(() => window.jogo.flag('natal:2026:caderno-de-figurinos'));
   if (tem) {
     ok(await p.isVisible('.caderno-touch'), 'no celular, o 📒 aparece');
@@ -197,8 +202,7 @@ if (!SO || SO === 'celular') {
     const caixa = await p.$eval('.caderno-de-figurinos .caderno', (e) => { const r = e.getBoundingClientRect(); return [r.top, r.bottom, innerHeight]; });
     ok(caixa[0] > caixa[2] * 0.4 && caixa[1] <= caixa[2], `a gaveta fica na metade de baixo (${caixa.map(Math.round).join(', ')})`);
     await p.tap('.caderno-de-figurinos .fechar');
-    await p.waitForTimeout(300);
-    ok(!(await p.$('.caderno-de-figurinos.show')), 'o ✕ fecha');
+    ok(await p.waitForFunction(() => !document.querySelector('.caderno-de-figurinos.show'), null, { timeout: 8000 }).then(() => true, () => false), 'o ✕ fecha');
   } else console.log('   (o celular precisa do caderno: rode antes SO=cena)');
 }
 

@@ -153,7 +153,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     const sacoNoChao = v(PALCO.x - 0.42, 0, PALCO.z + 0.22);
     const sacoEmPe = new T.Quaternion();
     g.som('caixa');
-    const palco = vista(-1.4, 0.62, 1.5, -0.3, 0.5, 2.35);
+    const palco = vista(-1.25, 0.82, 1.45, -0.25, 0.55, 3.0);
     await animar(0.8, (k) => {
       const s = suave(k);
       saco.position.lerpVectors(sacoAntes, sacoNoChao, s);
@@ -286,7 +286,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     ]);
     if (!c.viva()) return;
 
-    const irmas = vista(l('sol').x, 0.85, -3.5, 1.35, 1.35, 2.35);
+    const irmas = vista(l('sol').x - 0.2, 0.85, -3.5, -1.0, 1.05, 2.3);
     await entregar(['luna', 'sol', 'estrella'], irmas, [gesto('luna'), gesto('sol', 1.8), gesto('estrella')], [
       ['Um caderninho de lua! Vou anotar todas as coreografias novas aqui.', 'Luna'],
       ['Fita dourada! Olha ela girando, olha, olha!', 'Sol'],

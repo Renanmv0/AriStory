@@ -67,7 +67,9 @@ const ENCAIXES: Record<string, EncaixeDeNatal> = {
     cachecol: { ate: 0.13, p: [0, -0.04, -0.15], g: [0.9, 0, 0], tubo: 0.03, cores: 0, ponta: 0.16 },
   },
   josefina: {
-    gorro: { r: 0.06, p: [0, 0.205, 0.015], g: [-0.2, 0.4, -0.25] },
+    // o gorro toma o lugar do laço (o vasinho fica no casco, e continua)
+    gorro: { r: 0.075, p: [0, 0.07, -0.005], g: [-0.2, 0.4, -0.2] },
+    esconder: [[0, 0.086, 0.015]],
     cachecol: { ate: 0.07, p: [0, -0.03, -0.11], g: [1.0, 0, 0], tubo: 0.024, cores: 2, ponta: 0.12 },
   },
   'garcom-canino': {
