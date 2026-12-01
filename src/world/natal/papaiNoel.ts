@@ -132,6 +132,40 @@ export function gorroDeNoel(r: number, cor: number = P.papaiNoelVeludo, comAba =
   return g;
 }
 
+/** quanto o objeto andou no mundo desde o último quadro (m/s), suavizado */
+export function medidorDePasso(obj: THREE.Object3D): () => { dt: number; vel: number; t: number } {
+  const antes = new THREE.Vector3(), agora = new THREE.Vector3();
+  let t0 = performance.now(), vel = 0, primeiro = true;
+  return () => {
+    const t = performance.now();
+    const dt = Math.min(0.1, Math.max(0.001, (t - t0) / 1000));
+    t0 = t;
+    obj.getWorldPosition(agora);
+    const v = primeiro ? 0 : agora.distanceTo(antes) / dt;
+    primeiro = false;
+    antes.copy(agora);
+    vel += (Math.min(3, v) - vel) * Math.min(1, dt * 6);
+    return { dt, vel, t: t / 1000 };
+  };
+}
+
+
+/** o pompom do gorro: a ponta mole bambeia com o passo e com a cabeça */
+export function balancarOPompom(gorro: THREE.Object3D): void {
+  const malhas = gorro.children.filter((o) => (o as THREE.Mesh).isMesh) as THREE.Mesh[];
+  const bolinha = malhas[malhas.length - 1];
+  const cone = malhas[0];
+  if (!bolinha || !cone || bolinha === cone) return;
+  const p0 = bolinha.position.clone();
+  const passo = medidorDePasso(gorro);
+  const r = p0.length();
+  cone.onBeforeRender = () => {
+    const { vel, t } = passo();
+    const bamba = Math.sin(t * 2.3) * 0.04 + Math.sin(t * 11) * Math.min(0.08, vel * 0.05);
+    bolinha.position.set(p0.x, p0.y + bamba * r, p0.z + Math.sin(t * 1.9) * 0.03 * r);
+  };
+}
+
 // ---------------------------------------------------------------- o Noel
 
 /** o perfil do casaco (raio, altura) no corpo do Noel, de baixo para cima */
@@ -265,7 +299,7 @@ export function vestirNoelDePapaiNoel(noel: Bicho): THREE.Group {
     pe.scale.set(0.034, 0.02, 0.056);
     pe.position.set(0, -0.096, 0.026);
     perna.add(pe);
-    const brilho = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), toon(0x6b6270));
+    const brilho = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), toon(P.brilhoDeVerniz));
     brilho.scale.set(0.01, 0.004, 0.018);
     brilho.position.set(0.008, -0.078, 0.05);
     brilho.rotation.x = -0.4;
@@ -280,6 +314,7 @@ export function vestirNoelDePapaiNoel(noel: Bicho): THREE.Group {
   gorro.position.set(0, 0.04, -0.008);
   gorro.rotation.set(-0.28, 0.35, -0.12);
   cabeca.add(gorro);
+  balancarOPompom(gorro);
 
   const barbelo = cabeca.children.find((o) => o instanceof THREE.Group && Math.abs(o.position.y + 0.03) < 1e-3 && Math.abs(o.position.z - 0.032) < 1e-3);
   const barbaGeo = new THREE.SphereGeometry(1, 22, 16);

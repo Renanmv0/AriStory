@@ -59,6 +59,9 @@ export function fundir<T extends THREE.Object3D>(peca: T): T {
  * ou que alguém mede pelo `userData`: isso é o `fundir()` de sempre.
  */
 export function fundirComoFundo<T extends THREE.Object3D>(peca: T): T {
+  // a marca de fundo: quem procura um bicho vivo pela etiqueta (o caderno de
+  // figurinos) sabe que este não se troca mais
+  peca.userData.fundo = true;
   if (DESLIGADO) return peca;
   peca.traverse((o) => {
     if (o === peca) return;

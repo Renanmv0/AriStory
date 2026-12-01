@@ -83,7 +83,12 @@ save em flags); o look de Natal de cada um é uma ficha de encaixe em `world/nat
 (`ENCAIXES`: onde o gorro pousa, o que ele esconde, onde o cachecol dá a volta — o raio do cachecol é medido
 no corpo); a Valentina usa o guarda-roupa dela (`LOOK_DE_NATAL_DA_VALENTINA`). O painel é
 `ui/cadernoDeFigurinos.ts`. A cena entra no sistema com `figurinos: true` na `SceneDef` (o parque, o clube,
-a estufa, a boutique, a casa, o quarto, a frente da casa, a escola e a ceia). **Look novo** = uma entrada na
+a boutique, a casa, o quarto, a frente da casa, a escola e a ceia — a estufa e o Mania ficam de fora, por causa da
+rodada e do turno), e o caderno só ABRE nessas cenas (nas outras, um aviso). Quem virou fundo
+(`fundirComoFundo` marca `userData.fundo`) não se troca: na ceia, a turma da escola é fundo e só ACORDA (vira
+viva) durante a noite dos presentes — viva o tempo todo, custava ~390 desenhos por quadro. O Walter só aparece
+de roupa escolhida na ceia (o salão do Mania fica fora). As pontas do cachecol e o pompom do gorro balançam
+(o vento parado, e para trás e no passo quando o bicho anda). **Look novo** = uma entrada na
 lista do personagem em `FIGURINOS` (uma função que veste o bicho montado, como as fantasias do Halloween);
 o motor desfaz sozinho. O Rocco, a Tia Liz, o Pietro e o Pelusa ainda não têm fantasia de Halloween.
 
@@ -96,7 +101,7 @@ Com o caderno, a dupla escolhe a roupa que cada personagem usa no jogo de todo d
   família da touquinha da dupla); "Halloween" (as fantasias do Halloween, para quem tem uma que serve fora
   da festa); "Papai Noel" só para o Noel; e a Valentina mostra os looks dela.
 - **Onde vale:** só nos lugares de todo dia — o parque, o clube, a escola, a boutique, a casa e o quarto,
-  a estufa fora da rodada e a ceia. Nunca dentro de veículo, na Portaria (lá o rosto é conferido com a
+  e a ceia. Nunca dentro de veículo, na Portaria (lá o rosto é conferido com a
   carteirinha), no turno do Mania nem na rodada do jardim.
 - **Tirar uma roupa desfaz exatamente o que ela fez** (as peças acrescentadas, o que ela escondeu, o que
   ela trocou), e o teste confere o personagem igualzinho antes e depois.

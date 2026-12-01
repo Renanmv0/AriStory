@@ -134,8 +134,18 @@ if (!SO || SO === 'cena') {
   ok(m.minY > 0.6 - 0.004 && m.maxY < 0.8, `os presentes pousam no tampo (de ${m.minY.toFixed(3)} a ${m.maxY.toFixed(3)})`);
   ok(m.noelLook === 'papai-noel' && m.noelVisivel && Math.abs(m.noelY - 0.635) < 0.02, `o Noel voltou para a cadeira de Papai Noel (y ${m.noelY?.toFixed(3)})`);
   ok(await p.evaluate(() => !window.jogo.current.world.root.getObjectByName('saco-de-presentes')), 'o saco e os embrulhos saíram de cena');
+  // a turma da escola volta a dormir: um só de cada, o de fundo, à vista
+  const turma = await p.evaluate(() => ['luna', 'sol', 'estrella', 'flynn', 'rocco', 'valentina', 'pietro'].map((id) => {
+    const achados = [];
+    window.jogo.current.world.root.traverse((o) => { if (o.name === 'ceia-' + id) achados.push(o); });
+    return `${id}:${achados.length}:${achados.every((o) => o.visible && o.userData.fundo)}`;
+  }));
+  ok(turma.every((t) => t.endsWith(':1:true')), `a turma da escola volta a ser fundo, um de cada e à vista (${turma.join(' ')})`);
+  await p.evaluate(() => window.jogo.debugPlace(0, 3.2));
+  await p.waitForTimeout(1200);
+  m = await medir();
   await foto('90-depois');
-  console.log('   desenhos por quadro depois:', m.calls);
+  console.log('   desenhos por quadro depois, na mesma vista:', m.calls);
   await abrir('?natal&cena=ceia-de-natal');
   const r = await medir();
   ok(r.mesas && r.noelLook === 'papai-noel', 'recarregando: os presentes nas mesas e o Noel de Papai Noel');

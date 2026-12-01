@@ -373,7 +373,7 @@ export function cadernoDeFigurinos(): THREE.Group {
   const folha = malha(new THREE.PlaneGeometry(L - 0.014, E - 0.014), toon(0xffffff, { mapa: croqui }), g, 0.003, A - 0.0035, 0);
   folha.rotation.x = -Math.PI / 2;
   // a espiral: os anéis de arame na lombada
-  const arame = toon(0x9aa3b0);
+  const arame = toon(P.arameDaEspiral);
   for (let i = 0; i < 11; i++) {
     const anel = malha(new THREE.TorusGeometry(0.011, 0.0018, 6, 14), arame, g, -L / 2, A / 2, -E / 2 + 0.02 + i * ((E - 0.04) / 10));
     anel.rotation.y = 0;
@@ -383,10 +383,11 @@ export function cadernoDeFigurinos(): THREE.Group {
     const amostra = malha(new THREE.BoxGeometry(0.05, 0.002, 0.04), toon(cor, { mapa: veludo() }), g, L / 2 + 0.006, 0.008 + i * 0.005, z);
     amostra.rotation.y = (i - 1.5) * 0.15;
   });
-  // a fita métrica dando a volta
+  // a fita métrica, solta por cima da capa (mora na dobradiça: abre junto com ela)
   const fita = toon(P.fitaMetrica);
-  malha(new THREE.BoxGeometry(0.016, A + 0.006, E + 0.006), fita, g, L * 0.28, A / 2, 0);
-  const ponta = malha(new THREE.BoxGeometry(0.016, 0.002, 0.06), fita, g, L * 0.33, A + 0.004, E / 2 - 0.01);
+  const tira = malha(new THREE.BoxGeometry(0.016, 0.0015, E * 0.92), fita, capa, -L * 0.22, 0.0028, 0);
+  tira.rotation.y = 0.08;
+  const ponta = malha(new THREE.BoxGeometry(0.016, 0.0015, 0.06), fita, capa, -L * 0.2, 0.0028, E / 2 + 0.012);
   ponta.rotation.y = -0.35;
   return g;
 }

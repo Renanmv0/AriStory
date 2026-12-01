@@ -4,7 +4,7 @@ import { PALETTE as P } from '../../palette';
 import { novaTextura } from '../texturasDeChao';
 import type { Bicho } from '../../entities/bichos/Bicho';
 import { LOOK_GATITOS_CHIQUE, brincosDePerola, type LookDaValentina, type MedidasDaValentina } from '../looksDaValentina';
-import { gorroDeNoel } from './papaiNoel';
+import { balancarOPompom, gorroDeNoel, medidorDePasso } from './papaiNoel';
 
 /*
  * O LOOK DE NATAL DA TURMA (`docs/NATAL.md`, §3): o gorro de veludo com a aba
@@ -299,10 +299,37 @@ export function vestirDeNatal(b: Bicho): THREE.Group {
       const q = pontas.parent!.getWorldQuaternion(new THREE.Quaternion()).invert();
       const giroDoBicho = b.group.getWorldQuaternion(new THREE.Quaternion());
       pontas.quaternion.copy(q.multiply(giroDoBicho));
+      balancarAsPontas(fio, pontas);
     }
   }
+  // o pompom do gorro balança na ponta, mais quando o bicho anda
+  const gorro = cabeca.getObjectByName('gorro-de-noel');
+  if (gorro) balancarOPompom(gorro);
   return roupa;
 }
+
+/**
+ * AS PONTAS DO CACHECOL BALANÇAM: um vaivém lento parado (o vento) e, andando,
+ * elas vão para trás e batem no passo. O gatilho mora na malha da volta (um
+ * grupo não recebe `onBeforeRender`) e mexe só nas duas fitas.
+ */
+function balancarAsPontas(fio: THREE.Object3D, pontas: THREE.Object3D): void {
+  const volta = fio.children.find((o) => (o as THREE.Mesh).isMesh) as THREE.Mesh | undefined;
+  if (!volta) return;
+  const fitas = pontas.children;
+  const base = fitas.map((f) => f.rotation.clone());
+  const passo = medidorDePasso(pontas);
+  volta.onBeforeRender = () => {
+    const { vel, t } = passo();
+    fitas.forEach((f, i) => {
+      const vento = Math.sin(t * 1.7 + i * 1.3) * 0.07;
+      const anda = -Math.min(0.55, vel * 0.32) + Math.sin(t * 9 + i) * Math.min(0.12, vel * 0.08);
+      f.rotation.x = base[i].x + vento + anda;
+      f.rotation.z = base[i].z + Math.sin(t * 1.3 + i * 2) * 0.04;
+    });
+  };
+}
+
 
 // ---------------------------------------------------------------- a Valentina
 

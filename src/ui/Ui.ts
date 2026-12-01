@@ -300,6 +300,7 @@ export class Ui {
             <li><b>H</b><span>dar a mão para quem está com você</span></li>
             <li><b>I</b> <b>Tab</b><span>abrir a mochila</span></li>
             <li><b>J</b><span>abrir o diário de memórias</span></li>
+            <li><b>C</b><span>abrir o caderno de figurinos (o presente da Estella)</span></li>
             <li><b>F</b><span>segurar para carregar o frisbee — solte no traço da barra</span></li>
             <li><b>roda</b><span>aproximar e afastar a câmera</span></li>
           </ul>
@@ -310,6 +311,7 @@ export class Ui {
             <li><b>🔁</b><span>trocar de personagem</span></li>
             <li><b>🎒</b><span>abrir a mochila</span></li>
             <li><b>📖</b><span>abrir o diário</span></li>
+            <li><b>📒</b><span>abrir o caderno de figurinos, quando a Estella der</span></li>
             <li><b>↺ ↻</b><span>girar a câmera — no alto, abaixo do menu</span></li>
           </ul>
           <div class="carinho">

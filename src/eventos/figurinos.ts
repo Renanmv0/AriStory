@@ -229,16 +229,15 @@ export function trocarLook(b: Bicho, look: string): boolean {
 /** os bichos do caderno que estão nesta cena (um por etiqueta, o primeiro achado) */
 export function turmaNaCena(raiz: THREE.Object3D): Map<string, Bicho> {
   const achados = new Map<string, Bicho>();
-  raiz.traverse((o) => {
+  const visitar = (o: THREE.Object3D): void => {
+    // o que virou fundo (`fundirComoFundo` marca), e tudo dentro dele, não se troca mais
+    if (o.userData?.fundo) return;
     const etiqueta = o.userData?.peca as string | undefined;
     const bicho = o.userData?.bicho as Bicho | undefined;
-    if (!etiqueta || !bicho || bicho.group !== o || achados.has(etiqueta) || !figurinoDe(etiqueta)) return;
-    // quem virou fundo (`fundirComoFundo` apaga os nomes de dentro) não se troca mais
-    let comNome = false;
-    o.traverse((n) => { if (n !== o && n.name) comNome = true; });
-    if (!comNome) return;
-    achados.set(etiqueta, bicho);
-  });
+    if (etiqueta && bicho && bicho.group === o && !achados.has(etiqueta) && figurinoDe(etiqueta)) achados.set(etiqueta, bicho);
+    for (const filho of o.children) visitar(filho);
+  };
+  visitar(raiz);
   return achados;
 }
 

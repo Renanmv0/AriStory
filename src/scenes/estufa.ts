@@ -215,7 +215,6 @@ export const estufa: SceneDef = {
     sunDir: [10, 20, 8],
   },
   spawn: { x: PORTA.x, z: hz - 2.4, facing: Math.PI },
-  figurinos: true,
   entries: {
     // quem entra pela porta cai um passo para dentro dela, ja de costas para a
     // saida e olhando para o fundo da estufa

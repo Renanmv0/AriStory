@@ -10,7 +10,10 @@
  *   ganham nenhum objeto (o parque, com a flag de um look guardada de propósito);
  * - a GALERIA: o rosto de cada um em cada look, numa folha de contato.
  *
- * Uso: node scripts/figurinos.mjs /tmp/fg   (QUEM=noel,luna  LOOKS=natal  LADOS=frente,corpo,costas,lado  SO=volta|sem|galeria)
+ * - as CENAS: com o caderno e o Natal guardado para todos, quem se veste em cada
+ *   cena de passeio (o Pelusa no quarto, o Mano no parque, a Gina no clube…).
+ *
+ * Uso: node scripts/figurinos.mjs /tmp/fg   (QUEM=noel,luna  LOOKS=natal  LADOS=frente,corpo,costas,lado  SO=volta|sem|cenas|galeria  FOTOS=1)
  */
 import { chromium } from 'playwright';
 import { execSync } from 'node:child_process';
@@ -105,18 +108,64 @@ if (!SO || SO === 'galeria') {
   console.log(`   ${fotos.length} fotos; a folha de contato em ${OUT}/_folha.png`);
 }
 
+const abrirCena = async (q) => {
+  await p.goto(`${BASE}/${q}`);
+  await p.waitForFunction(() => window.jogo?.current && !window.jogo.transitioning);
+  await p.waitForTimeout(800);
+};
+const contar = () => p.evaluate(() => { let n = 0; window.jogo.current.world.root.traverse(() => n++); return n; });
+
 if (!SO || SO === 'sem') {
-  // num save comum (sem ?natal, sem o caderno), com a flag de um look guardada: o parque não muda
-  await p.goto(`${BASE}/?cena=villa-lobos`);
-  await p.waitForFunction(() => window.jogo?.current && !window.jogo.transitioning);
-  const contar = () => p.evaluate(() => { let n = 0; window.jogo.current.world.root.traverse(() => n++); return n; });
-  const antes = await contar();
-  await p.evaluate(() => window.jogo.setFlag('figurino:mano:natal'));
-  await p.goto(`${BASE}/?cena=villa-lobos`);
-  await p.waitForFunction(() => window.jogo?.current && !window.jogo.transitioning);
-  const depois = await contar();
-  await p.evaluate(() => window.jogo.setFlag('figurino:mano:natal', false));
-  ok(depois === antes, `sem o caderno, o parque não ganha nenhum objeto (${antes} → ${depois})`);
+  // num save comum (sem ?natal, sem o caderno), com a flag de um look de cada um guardada: nenhuma cena de passeio muda
+  await abrirCena('?cena=casa');
+  const cenas = await p.evaluate(() => Object.values(window.jogo.scenes).filter((d) => d.figurinos).map((d) => d.id));
+  const etiquetas = ['noel', 'estella', 'mano', 'cookie', 'jean-luc', 'girafa', 'capy', 'josefina', 'garcom-canino', 'gatito', 'tia-liz', 'luna', 'sol', 'estrella', 'flynn', 'rocco', 'pietro', 'pelusa'];
+  const mudou = [];
+  for (const cena of cenas) {
+    await p.evaluate((ets) => ets.forEach((e) => window.jogo.setFlag(`figurino:${e}:natal`, false)), etiquetas);
+    await abrirCena(`?cena=${cena}`);
+    const antes = await contar();
+    await p.evaluate((ets) => ets.forEach((e) => window.jogo.setFlag(`figurino:${e}:natal`)), etiquetas);
+    await abrirCena(`?cena=${cena}`);
+    const depois = await contar();
+    if (depois !== antes) mudou.push(`${cena}: ${antes} → ${depois}`);
+  }
+  await p.evaluate((ets) => ets.forEach((e) => window.jogo.setFlag(`figurino:${e}:natal`, false)), etiquetas);
+  ok(mudou.length === 0, `sem o caderno, nenhuma das ${cenas.length} cenas de passeio ganha objeto (${cenas.join(', ')})${mudou.length ? ': ' + mudou.join('; ') : ''}`);
+}
+
+if (!SO || SO === 'cenas') {
+  // com o caderno (no save de teste do Natal) e o Natal guardado para todos: quem se veste em cada cena
+  await abrirCena('?natal&cena=quarto');
+  await p.evaluate(() => {
+    window.jogo.setFlag('natal:2026:caderno-de-figurinos');
+    for (const e of ['noel', 'estella', 'mano', 'cookie', 'jean-luc', 'girafa', 'capy', 'josefina', 'garcom-canino', 'gatito', 'tia-liz', 'luna', 'sol', 'estrella', 'flynn', 'rocco', 'pietro', 'pelusa']) window.jogo.setFlag(`figurino:${e}:natal`);
+  });
+  const cenas = await p.evaluate(() => Object.values(window.jogo.scenes).filter((d) => d.figurinos && d.id !== 'ceia-de-natal').map((d) => d.id));
+  const vestidos = new Set();
+  for (const cena of cenas) {
+    await abrirCena(`?natal&cena=${cena}`);
+    const r = await p.evaluate(() => {
+      const achados = [];
+      const visitar = (o) => {
+        if (o.userData?.fundo) return;
+        if (o.userData?.bicho?.group === o && o.userData.peca) achados.push(`${o.userData.peca}${o.userData.figurino ? '✓' : '·'}`);
+        o.children.forEach(visitar);
+      };
+      visitar(window.jogo.current.world.root);
+      return achados;
+    });
+    console.log(`   ${cena}: ${r.join(' ') || '(ninguém)'}`);
+    r.filter((x) => x.endsWith('✓')).forEach((x) => vestidos.add(x.slice(0, -1)));
+    if (process.env.FOTOS) {
+      await p.evaluate(() => window.jogo.debugPlace?.(window.jogo.playerPosition().x, window.jogo.playerPosition().z));
+      await p.screenshot({ path: `${OUT}/cena--${cena}.png` });
+    }
+  }
+  for (const e of ['mano', 'cookie', 'jean-luc', 'estella', 'girafa', 'capy', 'noel', 'josefina', 'gatito', 'pelusa']) {
+    ok(vestidos.has(e), `${e} se veste na cena de casa dele`);
+  }
+  await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 }
 
 ok(erros.length === 0, `nenhum erro de página${erros.length ? ': ' + erros.join(' | ') : ''}`);

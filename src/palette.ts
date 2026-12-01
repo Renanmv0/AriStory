@@ -3295,6 +3295,8 @@ export const PALETTE = {
   munhequeiraVermelha: 0xc8323b,
   capaDoCaderno: 0xf1d9c4,
   fitaMetrica: 0xf6d257,
+  brilhoDeVerniz: 0x6b6270,
+  arameDaEspiral: 0x9aa3b0,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

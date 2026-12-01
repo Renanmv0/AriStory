@@ -248,7 +248,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
       // o presente fica flutuando, girando devagar, durante as falas
       let flutuando = true;
       const flutuar = (): void => {
-        if (!flutuando) return;
+        if (!flutuando || !c.viva()) return;
         const t = performance.now() / 1000;
         itens.forEach((it, i) => {
           it.rotation.y += 0.012;

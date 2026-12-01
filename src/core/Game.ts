@@ -825,6 +825,12 @@ export class Game implements GameAPI {
    */
   private abrirCaderno(): void {
     if (!this.flag(CADERNO_DE_FIGURINOS) || this.transitioning || this.player.locked || this.ui.cadernoOpen) return;
+    // só nos passeios: no meio da rodada do jardim, do turno do Mania ou da estrada a
+    // folha travaria os comandos sem pausar o jogo
+    if (!this.current?.world.root.userData.figurinosValem) {
+      this.ui.toast('O caderno de figurinos abre nos passeios: o parque, o clube, a escola, a casa…', '📒');
+      return;
+    }
     const montar = (): { conteudo: ConteudoDoCaderno; aqui: Map<string, Bicho> } => {
       const raiz = this.current?.world.root;
       const vale = !!raiz?.userData.figurinosValem;
