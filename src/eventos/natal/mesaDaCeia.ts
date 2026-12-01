@@ -5,6 +5,7 @@ import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
 import { biscoitoDaCeia } from './biscoitoDaCeia';
 import { toalhaPronta } from './toalhaDaCeia';
+import { arrozNatalino, rabanadas } from './pratosDaCeia';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 
 const mel=0xefc37c,pinho=0x326555,creme=0xffeed5,cereja=0xb34756;
@@ -73,28 +74,6 @@ function pudim(p:T.Group){
   }
   aro(p,0,.040,0,.284,.013,0xb56d37);frutas(p,.07,.246,-.12);
 }
-function rabanadas(p:T.Group){
-  for(let i=0;i<4;i++){
-    const fatia=new T.Group();fatia.position.set((i-1.5)*.112,.072+i*.015,-.02+Math.sin(i)*.04);
-    fatia.rotation.set(.09,.16*i-.27,-.23);p.add(fatia);
-    caixa(fatia,0,0,0,.18,.075,.24,0xa3673e);caixa(fatia,0,.034,0,.158,.017,.218,0xeabd82);
-    for(let j=0;j<17;j++){
-      const x=Math.sin(j*17+i)*.065,z=Math.cos(j*12.8)*.092;
-      bola(fatia,x,.045,z,.006,.0025,.005,j%3?0xffe6b8:0xae7450);
-    }
-  }
-  frutas(p,-.17,.082,.118);
-}
-function arroz(p:T.Group){
-  bola(p,0,.071,0,.32,.105,.225,creme);
-  for(let i=0;i<95;i++){
-    const r=Math.sqrt((i+.5)/95),a=i*2.4;
-    const m=bola(p,.3*r*Math.cos(a),.078+.102*Math.sqrt(1-r*r),.214*r*Math.sin(a),.020,.009,.010,
-      i%10===0?0xdf8351:i%9===0?0x729947:i%6===0?0xf2c86a:0xffefca);m.rotation.y=a;
-  }
-  for(let i=0;i<3;i++){const c=peca(p,new T.ConeGeometry(.09-.02*i,.12,9),0x609553,0,.21+i*.063,-.055);c.rotation.y=i*.5;}
-  const topo=estrela(.044,mel);topo.position.set(0,.4,-.055);p.add(topo);
-}
 function paes(p:T.Group){
   // O da frente entrega o Flynn: sobrou a base clarinha de uma orelha.
   for(const [x,z,t] of [[-.11,-.09,.75],[.13,-.07,.82],[0,.103,1]]){
@@ -134,7 +113,7 @@ export function mesaPrincipal(w:WorldBuilder,floco:boolean){
   const pratoDoPudim=prato(louca,1.31,.065,.37);
   const gelatina=new T.Group();gelatina.name='pudim-do-noel';pudim(gelatina);pratoDoPudim.add(gelatina);
   rabanadas(prato(louca,2.37,-.12,.355,.75));
-  arroz(prato(louca,-1.18,-.06,.395,.76));paes(prato(louca,3,.21,.34,.76));
+  arrozNatalino(prato(louca,-1.18,-.06,.395,.76));paes(prato(louca,3,.21,.34,.76));
   for(const z of [-.56,.55])for(let i=0;i<8;i++){
     const x=-3.03+i*.85;
     prato(louca,x,z,.127,.96);

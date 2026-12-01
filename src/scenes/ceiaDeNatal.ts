@@ -23,7 +23,7 @@ const vista=(x:number,y:number,z:number,dx:number,dy:number,dz:number)=>{
 const grupo=vista(0,1.03,-1.12,.38,2.72,10.45);
 const tchim=vista(0,1.23,1.32,-.09,.28,2.40);
 const anfitriao=vista(-.96,1.12,-1.03,-.16,.22,1.0);
-const doce=vista(0,1.17,-.04,.15,.42,1.32), pato=vista(.0,1.08,-1.04,.16,.16,.77);
+const doce=vista(0,1.17,-.04,.15,.42,1.32), pato=vista(.0,1.14,-1.04,.82,.4,.95);
 const suave=(t:number)=>T.MathUtils.smoothstep(t,0,1);
 
 export const ceiaDeNatal:SceneDef={

@@ -3249,6 +3249,17 @@ export const PALETTE = {
   tabuaDePao: 0xb98552,
   loucaDeNatal: 0xbf3d48,
   azevinho: 0x2f6e4b,
+  /*
+   * O ARROZ NATALINO E AS RABANADAS DA CEIA (`eventos/natal/pratosDaCeia.ts`): o arroz cozido, a ervilha, a árvore
+   * de brócolis (dois verdes) com o tomatinho; e a rabanada (a casca do pão francês frito), o açúcar e o anis
+   */
+  arrozCozido: 0xfbf6ea,
+  brocolis: 0x2f6f35,
+  brocolisClaro: 0x55933f,
+  tomatinho: 0xd93a33,
+  rabanadaCasca: 0x9a5a2b,
+  acucarDeConfeiteiro: 0xfffcf4,
+  anisEstrelado: 0x6e3b22,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;
