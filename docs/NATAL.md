@@ -163,7 +163,8 @@ tampar nada atrás da visão isométrica normal".
 
 ## 6. Depois (perguntas ao Renan)
 
-- **Ligar no jogo:** a data em que o Natal sai do teste e vai para o link de sempre.
+- **Ligar no jogo:** quando o Renan pedir para subir para o oficial (resposta dele, 2026-12-02).
 - **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica
   no jogo antes do Natal estrear, a Estella pode dar o caderno na boutique.
-- **Até quando o parque fica enfeitado** depois do dia 25 (hoje, para sempre no save de teste).
+- **Até quando o parque fica enfeitado** depois do dia 25: até o Renan pedir para terminar (resposta dele,
+  2026-12-02) — hoje, para sempre no save de teste.
