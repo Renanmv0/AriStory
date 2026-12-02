@@ -141,6 +141,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   if (!diaDeNatalNoParque(g0)) return;
   const C = PRACA_DA_ARVORE;
   const A = ARI.name, R = RENAN.name;
+  // o parque de sempre, antes de o Natal pôr qualquer coisa (é nele que a neve cai em cima)
+  const doParque = [...w.root.children];
 
   // ------------------------------------------------- a árvore grande
   const arvore = arvoreDeNatalDoParque();
@@ -436,5 +438,5 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   }
 
   // ------------------------------------------------- a neve (depois de tudo pronto: a camada acha o chão de cada um)
-  montarNeveNoParque(w, { agua: pecas.agua });
+  montarNeveNoParque(w, { agua: pecas.agua, doParque, limpas: [pecas.mesaDePiquenique] });
 }

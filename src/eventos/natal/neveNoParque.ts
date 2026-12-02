@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import type { GameAPI, SceneAmbient } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { PALETTE as P } from '../../palette';
-import { FlocosDeNeve, NeveDoChao, type AbrigoDaNeve, type CoresDoLago, type JeitoDaNeve } from '../../core/shaders';
+import { FlocosDeNeve, NeveDoChao, NeveEmCima, type AbrigoDaNeve, type CoresDoLago, type JeitoDaNeve } from '../../core/shaders';
 import { neveFofa, polvilhoDeNeve } from '../../world/texturasDeNeve';
 import { diaDeNatalNoParque } from '../Natal';
 
@@ -23,6 +23,10 @@ import { diaDeNatalNoParque } from '../Natal';
  *    pedrinha das praças e a trilha de terra ficam POLVILHADOS (`NeveDoChao`,
  *    o desenho em `world/texturasDeNeve.ts`). O lago, o rinque e o resto
  *    continuam os mesmos;
+ *  - a NEVE EM CIMA das coisas (`NeveEmCima`): a copa das árvores, o assento
+ *    dos bancos, os telhados e o alto dos postes, pela normal no shader — só
+ *    no que o parque já tinha (o que o Natal trouxe já vem com a sua neve), e
+ *    nunca na turma, nas mesas onde se joga ou se come, nem na barraca;
  *  - os FLOCOS caindo (`FlocosDeNeve`): uma malha só, a conta toda no shader,
  *    numa janela em volta do que a câmera olha — e sem nevar dentro da
  *    barraca da clareira.
@@ -74,13 +78,27 @@ const CAIXA: [number, number, number] = [46, 15, 46];
 export interface NeveDoParque {
   /** os pedaços de chão que viraram neve (o teste conta) */
   readonly trocados: number;
+  /** as malhas que ganharam neve em cima, e quantos materiais nevados isso pediu */
+  readonly nevados: number;
+  readonly materiaisNevados: number;
   readonly flocos: FlocosDeNeve;
 }
 
 /** o que a camada pede emprestado ao parque: a água do lago, que pinta a própria areia */
 export interface PecasDaNeve {
   agua?: { trocarCores(cores: Partial<CoresDoLago>): void };
+  /** as peças do parque de sempre (o que estava no mundo antes do Natal montar): só elas ganham neve em cima */
+  doParque?: readonly THREE.Object3D[];
+  /** as que ficam limpas (a mesa de piquenique, onde a Tia Liz serve) */
+  limpas?: readonly THREE.Object3D[];
 }
+
+/** as peças que ninguém deixaria nevadas: onde se joga, onde se come, o que é gelo e o que mora dentro da barraca */
+const LIMPAS = new Set([
+  'barraca-iglu', 'canga', 'mesinha-dobravel', 'mochilas', 'mesinha-de-xadrez', 'mesa-de-sorveteria',
+  'cesta-de-biscoitos', 'pedrinha-de-quicar', 'moedinha', 'borda-de-gelo', 'cristal-de-gelo', 'poste-de-gelo',
+  'agua-do-lago', 'libelulas', 'varal-de-luzinhas',
+]);
 
 /** os lotes rentes ao chão que a neve enterra (o capim e as pedrinhas da beira dos caminhos) */
 const ENTERRADOS = new Set(['tufos-da-beira', 'pedrinhas-da-beira']);
@@ -115,6 +133,31 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
     trocados++;
   }
 
+  // ------------------------------------------------------- a neve em cima
+  const emCima = new NeveEmCima(P.neveEmCima);
+  let nevados = 0;
+  const limpas = new Set(pecas.limpas ?? []);
+  for (const peca of pecas.doParque ?? []) {
+    if (limpas.has(peca) || peca.userData.bicho || peca.userData.pingpong) continue;
+    if (LIMPAS.has(peca.userData.peca) || LIMPAS.has(peca.name) || peca.name === 'nuvem') continue;
+    if (peca.userData.neve) continue; // o chão que já virou neve
+    peca.traverse((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || m.userData.neve || o.userData.bicho) return;
+      // o decalque de chão (na fila de pintura) e o chão de base ficam com a neve do chão
+      const mat0 = m.material as THREE.Material;
+      if (!Array.isArray(m.material) && m.renderOrder > 0 && !mat0.depthWrite) return;
+      if (Array.isArray(m.material)) {
+        m.material = m.material.map((x) => emCima.cobrir(x) ?? x);
+      } else {
+        const c = emCima.cobrir(m.material);
+        if (!c) return;
+        m.material = c;
+      }
+      nevados++;
+    });
+  }
+
   // ------------------------------------------------------------- os flocos
   const abrigos: AbrigoDaNeve[] = [];
   const barraca = w.root.children.find((c) => c.userData.peca === 'barraca-iglu');
@@ -134,9 +177,10 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
   });
   w.aoDesmontar(() => {
     neve.dispose();
+    emCima.dispose();
     flocos.dispose();
   });
-  const pronta: NeveDoParque = { trocados, flocos };
+  const pronta: NeveDoParque = { trocados, nevados, materiaisNevados: emCima.quantas, flocos };
   w.root.userData.neveDoParque = pronta;
   return pronta;
 }

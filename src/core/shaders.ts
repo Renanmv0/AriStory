@@ -1830,3 +1830,96 @@ export class FlocosDeNeve {
     this.mat.dispose();
   }
 }
+
+/**
+ * A NEVE EM CIMA DAS COISAS (o parque no dia de Natal): o que olha para o céu
+ * — a copa da árvore, o assento do banco, o telhado, o alto do poste — fica
+ * branco, e o que é de pé continua da cor dele. É conta da NORMAL no shader do
+ * toon, sem uma malha a mais: cada material do parque ganha uma CÓPIA com a
+ * neve (nunca o do cache do `toon()`, que outras cenas usam), e as cópias de
+ * mesmo jeito dividem o mesmo programa. A beira da neve é torta (um ruído em
+ * mundo) e a neve fina, nas encostas, deixa a cor de baixo aparecer.
+ *
+ * Fica de fora quem já tem shader próprio (a água, o gelo, o vento), o que é
+ * transparente e o que brilha.
+ */
+export class NeveEmCima {
+  private readonly copias = new Map<THREE.Material, THREE.MeshToonMaterial>();
+  private readonly uniforms = {
+    uCorDaNeveEmCima: { value: new THREE.Color() },
+    uForcaDaNeveEmCima: { value: 1 },
+  };
+  private readonly compilar: (shader: THREE.WebGLProgramParametersWithUniforms) => void;
+
+  constructor(cor: number) {
+    this.uniforms.uCorDaNeveEmCima.value.setHex(cor);
+    const u = this.uniforms;
+    this.compilar = (shader) => {
+      Object.assign(shader.uniforms, u);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vNeveNoMundo;')
+        .replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+          vec4 neveP = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            neveP = instanceMatrix * neveP;
+          #endif
+          vNeveNoMundo = (modelMatrix * neveP).xyz;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vNeveNoMundo;
+          uniform vec3 uCorDaNeveEmCima;
+          uniform float uForcaDaNeveEmCima;
+          float neveEmCimaHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float neveEmCimaRuido(vec2 p) {
+            vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(neveEmCimaHash(i), neveEmCimaHash(i + vec2(1.0, 0.0)), f.x),
+                       mix(neveEmCimaHash(i + vec2(0.0, 1.0)), neveEmCimaHash(i + vec2(1.0, 1.0)), f.x), f.y);
+          }`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          {
+            // quanto a face olha para o céu (a normal no mundo)
+            float paraCima = inverseTransformDirection(normal, viewMatrix).y;
+            float r = neveEmCimaRuido(vNeveNoMundo.xz * 3.1 + vNeveNoMundo.y * 1.7) * 0.6
+                    + neveEmCimaRuido(vNeveNoMundo.xz * 9.0 - vNeveNoMundo.y * 4.0) * 0.4;
+            float neve = smoothstep(0.4, 0.64, paraCima + (r - 0.5) * 0.42) * uForcaDaNeveEmCima;
+            // a neve na encosta é mais fina e mais azulada (a sombra que ela mesma faz)
+            vec3 corDaNeve = mix(uCorDaNeveEmCima * vec3(0.86, 0.9, 0.97), uCorDaNeveEmCima, smoothstep(0.7, 0.95, paraCima));
+            diffuseColor.rgb = mix(diffuseColor.rgb, corDaNeve, neve);
+          }`,
+        );
+    };
+  }
+
+  /** a cópia nevada do material, ou `null` se ele fica como está */
+  cobrir(mat: THREE.Material): THREE.MeshToonMaterial | null {
+    const pronta = this.copias.get(mat);
+    if (pronta) return pronta;
+    const t = mat as THREE.MeshToonMaterial;
+    if (!t.isMeshToonMaterial) return null;
+    if (t.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return null;
+    if (t.transparent || t.opacity < 1 || t.alphaTest > 0) return null;
+    if (t.emissiveIntensity > 0 && t.emissive.getHex() !== 0) return null;
+    const c = t.clone();
+    c.onBeforeCompile = this.compilar;
+    c.customProgramCacheKey = () => 'neve-em-cima';
+    this.copias.set(mat, c);
+    return c;
+  }
+
+  get quantas(): number {
+    return this.copias.size;
+  }
+
+  dispose(): void {
+    for (const c of this.copias.values()) c.dispose();
+    this.copias.clear();
+  }
+}
