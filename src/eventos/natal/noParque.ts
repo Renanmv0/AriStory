@@ -24,6 +24,7 @@ import { Capy } from '../../entities/bichos/Capy';
 import { Walter } from '../../entities/bichos/Walter';
 import { CADERNO_DE_FIGURINOS, DE_SEMPRE, lookGuardado, trocarLook, turmaNaCena } from '../figurinos';
 import { diaDeNatalNoParque } from '../Natal';
+import { montarNeveNoParque, type PecasDaNeve } from './neveNoParque';
 
 /*
  * O DIA DE NATAL NO VILLA-LOBOS (`docs/NATAL.md`, §5; pedido do Renan: "no dia
@@ -59,6 +60,8 @@ export interface PecasDoParqueDeNatal {
   /** a mesa de piquenique (a Tia Liz serve nela) e onde ela está */
   mesaDePiquenique: THREE.Object3D;
   piquenique: { x: number; z: number };
+  /** a água do lago (a neve pinta a areia da beira) */
+  agua?: PecasDaNeve['agua'];
 }
 
 type V2 = { x: number; z: number };
@@ -394,4 +397,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
       }
     },
   });
+
+  // ------------------------------------------------- a neve (depois de tudo pronto: a camada acha o chão de cada um)
+  montarNeveNoParque(w, { agua: pecas.agua });
 }

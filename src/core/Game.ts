@@ -119,6 +119,8 @@ export class Game implements GameAPI {
   private readonly hemi: THREE.HemisphereLight;
   private readonly sun: THREE.DirectionalLight;
   /** a altura do piso onde a cena tem relevo (o trapiche do lago); `null` = chão em `y = 0` */
+  /** o céu de base de um evento por cima do `ambient` da cena (o inverno do dia de Natal); some na troca de cena */
+  private ceuDeBase: Partial<SceneAmbient> | null = null;
   private relevoDaCena: ((x: number, z: number) => number) | null = null;
 
   private current: LoadedScene | null = null;
@@ -391,6 +393,8 @@ export class Game implements GameAPI {
     this.apontador.soltarTudo();
     // o relevo (o trapiche do lago) é da cena: a próxima começa no chão
     this.relevoDaCena = null;
+    // o céu de base trocado por um evento (o inverno do dia de Natal) também é da cena
+    this.ceuDeBase = null;
 
     const world = new WorldBuilder(this);
     world.setSeed(hashSeed(id));
@@ -401,7 +405,7 @@ export class Game implements GameAPI {
     this.scene.add(world.root);
     this.current = { def, world };
 
-    this.applyAmbient(def.ambient);
+    this.applyAmbient(this.ambienteDaCena(def.ambient));
 
     const spawn = (entry && def.entries?.[entry]) || def.spawn;
     /*
@@ -2785,9 +2789,22 @@ export class Game implements GameAPI {
     return { efeitos: this.pos?.efeitos ?? null, passes: this.pos?.passes ?? [] };
   }
 
+  /** o `ambient` da cena com o céu de base do evento por cima (`ceuDaCena`) */
+  private ambienteDaCena(a: SceneAmbient): SceneAmbient {
+    return this.ceuDeBase ? { ...a, ...this.ceuDeBase } : a;
+  }
+
+  ceuDaCena(ajuste: Partial<SceneAmbient> | null): void {
+    this.ceuDeBase = ajuste;
+    // no `build` o motor ainda vai aplicar o céu da cena (e já com este por cima);
+    // depois dele, a troca vale na hora
+    if (this.current && this.idDaCena === this.current.def.id && this.current.world.root.parent) this.applyAmbient(this.ambienteDaCena(this.current.def.ambient));
+  }
+
   luzDoCeu(ajuste: Partial<SceneAmbient> | null): void {
-    const base = this.current?.def.ambient;
-    if (!base) return;
+    const cena = this.current?.def.ambient;
+    if (!cena) return;
+    const base = this.ambienteDaCena(cena);
     const a: SceneAmbient = ajuste ? { ...base, ...ajuste } : base;
     // sem alocar nada: isto pode rodar todo quadro (o ciclo do dia)
     const fundo = this.scene.background;

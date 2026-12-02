@@ -3327,6 +3327,20 @@ export const PALETTE = {
   saiaDaArvore: 0xc33a43,
   guirlandaDoPoste: 0x2c6a45,
   fitaDeBengala: 0xd83a43,
+  /*
+   * O PARQUE NEVADO NO DIA DE NATAL (`eventos/natal/neveNoParque.ts`, `world/texturasDeNeve.ts`): a neve do chão (um
+   * degrau abaixo do branco: o desenho e o cintilar é que clareiam), a amontoada na beira dos caminhos e a que pousa
+   * em cima das coisas (mais clara, que é recém-caída), o floco que cai, e o céu de inverno — branco-azulado, com o sol
+   * fraco e frio
+   */
+  neveDoChao: 0xeef3f8,
+  neveAmontoada: 0xf6f9fc,
+  neveMolhada: 0xcfdbe4,
+  neveEmCima: 0xf5f9fd,
+  flocoDeNeve: 0xfbfdff,
+  ceuDeNeve: 0xd9e4ee,
+  luzDeNeve: 0xe3ecf6,
+  solDeInverno: 0xfff3e4,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

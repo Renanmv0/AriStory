@@ -1,6 +1,7 @@
 import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
 import { PRESENTE_JEAN_LUC, ceiaNoParque, diaDeNatalNoParque, presenteNoLago } from '../eventos/Natal';
 import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
+import { ceuDoDiaDeNatal } from '../eventos/natal/neveNoParque';
 import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
 import { presenteDoMano } from '../eventos/natal/presenteDoMano';
 import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
@@ -3242,7 +3243,7 @@ export const villaLobos: SceneDef = {
        * Tudo anda no RELÓGIO DO JOGO (as `animacoes` do `w.onUpdate`), e não
        * no `g.wait`: num celular lento o céu e a câmera chegam juntos.
        */
-      const DIA = momentoDoDia(villaLobos.ambient);
+      const DIA = momentoDoDia({ ...villaLobos.ambient, ...ceuDoDiaDeNatal(g) });
       const FILA_DA_NOITE = [DIA, TARDE_DOURADA, POR_DO_SOL, CREPUSCULO, NOITE];
       const FILA_DA_MANHA = [AURORA, MANHA_CEDO, DIA];
       const agora = misturarMomentos(DIA, DIA, 0, momentoEmBranco());
@@ -7848,6 +7849,6 @@ export const villaLobos: SceneDef = {
 
     // O DIA DE NATAL (`docs/NATAL.md`, §5): o parque enfeitado, a árvore grande no cruzamento e a turma
     // inteira brincando. Sem o Natal (ou antes do dia 25), nada.
-    montarNatalNoParque(w, { mesaDePiquenique: mesa, piquenique: PIQUENIQUE });
+    montarNatalNoParque(w, { mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua });
   },
 };

@@ -1063,6 +1063,13 @@ export interface GameAPI {
    */
   luzDoCeu(ajuste: Partial<SceneAmbient> | null): void;
   /**
+   * TROCA O CÉU DE BASE DA CENA (um evento que muda o tempo do lugar inteiro: o
+   * inverno nevando do dia de Natal no Villa-Lobos). É o céu para onde o
+   * `luzDoCeu(null)` volta — a noite da clareira passa e o dia que volta é este.
+   * Pode ser chamado no `build`; trocar de cena desfaz. `null` volta ao `ambient`.
+   */
+  ceuDaCena(ajuste: Partial<SceneAmbient> | null): void;
+  /**
    * A CÂMERA LIVRE (o drone do laboratório): uma perspectiva que gira em volta
    * de `alvo` arrastando o mouse ou o dedo, e aproxima na rodinha ou na
    * pinça — o `OrbitControls` da skill de interação. Enquanto ela está no ar,
