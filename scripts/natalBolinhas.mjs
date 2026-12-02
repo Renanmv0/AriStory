@@ -42,6 +42,12 @@ const cam = () => p.evaluate(() => {
   const m = a.clone().add(c).multiplyScalar(0.5).setY(0.8);
   window.jogo.setCameraOmbro(new V(m.x + 3.2, 2.6, m.z + 3.2), m, 45);
 });
+/** vira quem joga para (x, z) e espera o botão dizer o alvo (o giro anda no relógio do jogo, lento no teste) */
+const mirarAte = async (x, z, rotulo) => {
+  await p.evaluate(([x, z]) => window.jogo.mirarJogador({ x, z }), [x, z]);
+  await p.waitForFunction(`window.jogo.current.world.root.userData.bolinhasDeNeve.botao.label === ${JSON.stringify(rotulo)}`, null, { timeout: 30000 }).catch(() => {});
+  await p.evaluate(() => window.jogo.mirarJogador(null));
+};
 const esperarB = (cond) => p.waitForFunction(`(() => { const b = ${B}; return ${cond}; })()`);
 /** o botão só responde livre (o arremesso e a bolinha do par andam no relógio do jogo, que no teste é lento) */
 const apertar = async () => {
@@ -65,11 +71,10 @@ await p.waitForTimeout(900);
 await p.screenshot({ path: `${OUT}/2-na-mao.png` });
 e = await estado();
 ok(e.mao, 'levantou com a bolinha na mão');
-await p.evaluate(() => { const c = window.jogo.companionPosition(); window.jogo.mirarJogador({ x: c.x, z: c.z }); });
-await p.waitForTimeout(1200);
-await p.evaluate(() => window.jogo.mirarJogador(null));
-e = await estado();
 const par = await p.evaluate(() => window.jogo.companionName());
+const cPar = await p.evaluate(() => { const c = window.jogo.companionPosition(); return { x: c.x, z: c.z }; });
+await mirarAte(cPar.x, cPar.z, `Jogar a bolinha no ${par}`);
+e = await estado();
 ok(e.en && e.label === `Jogar a bolinha no ${par}`, `virado para o par, o botão é "${e.label}"`);
 
 // ------------------------------------------------- jogar no par, e a devolução
@@ -112,9 +117,7 @@ if (alvo) {
     await apertar();
     await esperarB('b.mao()');
     await p.waitForTimeout(900);
-    await p.evaluate(([x, z]) => window.jogo.mirarJogador({ x, z }), [alvo.x, alvo.z]);
-    await p.waitForTimeout(1200);
-    await p.evaluate(() => window.jogo.mirarJogador(null));
+    await mirarAte(alvo.x, alvo.z, 'Jogar a bolinha na Tia Liz');
     e = await estado();
     ok(e.label === 'Jogar a bolinha na Tia Liz', `virado para a Tia Liz, o botão é "${e.label}"`);
     const acertos0 = await p.evaluate(() => window.jogo.stat('natal.bolinhas.acertos'));
@@ -139,9 +142,8 @@ await apertar();
 await esperarB('b.mao()');
 await p.waitForTimeout(900);
 // virado para longe do par
-await p.evaluate(() => { const a = window.jogo.playerPosition(), c = window.jogo.companionPosition(); window.jogo.mirarJogador({ x: 2 * a.x - c.x, z: 2 * a.z - c.z }); });
-await p.waitForTimeout(1200);
-await p.evaluate(() => window.jogo.mirarJogador(null));
+const longe = await p.evaluate(() => { const a = window.jogo.playerPosition(), c = window.jogo.companionPosition(); return { x: 2 * a.x - c.x, z: 2 * a.z - c.z }; });
+await mirarAte(longe.x, longe.z, 'Jogar a bolinha de neve');
 e = await estado();
 ok(e.label === 'Jogar a bolinha de neve', `virado para ninguém, o botão é "${e.label}"`);
 const sem0 = await p.evaluate(() => window.jogo.stat('natal.bolinhas'));
