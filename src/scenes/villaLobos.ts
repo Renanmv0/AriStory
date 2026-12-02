@@ -247,13 +247,15 @@ export const villaLobos: SceneDef = {
     pintarCom(w.patch(0, 0, 1, 1, P.asphalt, 0, 0.012, asfalto()), mancha(caminho, CAIXA_DOS_CAMINHOS));
     w.disc(0, -16.5, 8.6, P.sand, 0.014); // borda da praça
     w.disc(0, -16.5, 8, P.concrete, 0.016, calcadaDePedrinha()); // praça
+    // a beira que tem capim (e, no dia de Natal, os enfeites): fora da praça, das calçadas e do vão
+    const naCalcadaDaLoja = (x: number, z: number): boolean =>
+      Math.abs(x - LOJA.x - 0.4) < 5.3 && Math.abs(z - LOJA.z - 0.2) < 3.5;
+    const beiraLivre = (x: number, z: number): boolean =>
+      Math.hypot(x, z + 16.5) > 9.1 && !naCalcadaDaLoja(x, z) && x < 31.6;
     {
-      // o capim e as pedrinhas da beira, fora da praça, das calçadas e do vão
+      // o capim e as pedrinhas da beira
       const ventoDaBeira = new Vento({ forca: 0.09, altura: 0.22, direcao: [0.86, 0.5] });
-      const naCalcadaDaLoja = (x: number, z: number): boolean =>
-        Math.abs(x - LOJA.x - 0.4) < 5.3 && Math.abs(z - LOJA.z - 0.2) < 3.5;
-      const beira = new BeiraDoCaminho(caminho, CAIXA_DOS_CAMINHOS, ventoDaBeira, (x, z) =>
-        Math.hypot(x, z + 16.5) > 9.1 && !naCalcadaDaLoja(x, z) && x < 31.6);
+      const beira = new BeiraDoCaminho(caminho, CAIXA_DOS_CAMINHOS, ventoDaBeira, beiraLivre);
       w.add(beira.grupo);
       beira.grupo.userData.beira = { tufos: beira.tufos, pedrinhas: beira.pedrinhas };
       w.onUpdate((dt) => ventoDaBeira.tique(dt));
@@ -7849,6 +7851,6 @@ export const villaLobos: SceneDef = {
 
     // O DIA DE NATAL (`docs/NATAL.md`, §5): o parque enfeitado, a árvore grande no cruzamento e a turma
     // inteira brincando. Sem o Natal (ou antes do dia 25), nada.
-    montarNatalNoParque(w, { mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua });
+    montarNatalNoParque(w, { mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua, beira: { caminho, caixa: CAIXA_DOS_CAMINHOS, livre: beiraLivre } });
   },
 };

@@ -25,6 +25,7 @@ import { Walter } from '../../entities/bichos/Walter';
 import { CADERNO_DE_FIGURINOS, DE_SEMPRE, lookGuardado, trocarLook, turmaNaCena } from '../figurinos';
 import { diaDeNatalNoParque } from '../Natal';
 import { montarNeveNoParque, type PecasDaNeve } from './neveNoParque';
+import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
 
 /*
  * O DIA DE NATAL NO VILLA-LOBOS (`docs/NATAL.md`, §5; pedido do Renan: "no dia
@@ -62,6 +63,8 @@ export interface PecasDoParqueDeNatal {
   piquenique: { x: number; z: number };
   /** a água do lago (a neve pinta a areia da beira) */
   agua?: PecasDaNeve['agua'];
+  /** a beira dos caminhos (os enfeites na junção da neve com o caminho varrido) */
+  beira?: BeiraDoParque;
 }
 
 type V2 = { x: number; z: number };
@@ -397,6 +400,40 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
       }
     },
   });
+
+  // ------------------------------------------------- os enfeites na beira dos caminhos (depois da turma: eles fogem de quem está lá)
+  if (pecas.beira) {
+    const longe = (x: number, z: number, folga: number): boolean =>
+      !w.colliders.some((c) => {
+        if (c.kind === 'circle') return Math.hypot(c.x - x, c.z - z) < c.r + folga;
+        const cs = Math.cos(c.rot), sn = Math.sin(c.rot);
+        const dx = x - c.x, dz = z - c.z;
+        const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
+        return Math.abs(lx) < c.hw + folga && Math.abs(lz) < c.hd + folga;
+      });
+    // as peças miúdas sem colisor (pedra, moita, placa, a turma): a caixa de cada uma, uma vez só
+    const caixa = new THREE.Box3(), tam = new THREE.Vector3(), meio = new THREE.Vector3();
+    const miudas: Array<{ x: number; z: number; r: number }> = [];
+    for (const o of w.root.children) {
+      if ((o as THREE.InstancedMesh).isInstancedMesh || o.name === 'bengalas-do-caminho') continue;
+      caixa.setFromObject(o);
+      if (caixa.isEmpty()) continue;
+      caixa.getSize(tam);
+      if (tam.y < 0.15 || Math.max(tam.x, tam.z) > 5) continue;
+      caixa.getCenter(meio);
+      miudas.push({ x: meio.x, z: meio.z, r: Math.max(tam.x, tam.z) / 2 });
+    }
+    const ocupadoNaBeira = (x: number, z: number): boolean =>
+      !longe(x, z, 0.55) ||
+      w.interactables.some((it) => Math.hypot(it.x - x, it.z - z) < 1.4) ||
+      bengalas.some((b) => Math.hypot(b.x - x, b.z - z) < 1) ||
+      miudas.some((m) => Math.hypot(m.x - x, m.z - z) < m.r + 0.45);
+    const enfeites = new EnfeitesDaBeira(lugaresNaBeira(pecas.beira, ocupadoNaBeira));
+    w.add(enfeites.grupo);
+    for (const e of enfeites.lugares) w.blockCircle(e.x, e.z, 0.2);
+    w.onUpdate((dt) => enfeites.update(dt));
+    w.root.userData.enfeitesDaBeira = enfeites;
+  }
 
   // ------------------------------------------------- a neve (depois de tudo pronto: a camada acha o chão de cada um)
   montarNeveNoParque(w, { agua: pecas.agua });

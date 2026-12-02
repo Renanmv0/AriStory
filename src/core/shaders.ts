@@ -1629,10 +1629,12 @@ export class NeveDoChao {
             #ifdef NEVE_POLVILHO
               vec2 m1 = texture2D(uPolvilho, mundo / uLadoDoPolvilho).rg;
               float k2 = texture2D(uPolvilho, vec2(-mundo.y, mundo.x) / (uLadoDoPolvilho * 2.3) + 0.5).r;
-              // a película rala que a neve deixa em todo lugar, e por cima as manchas grossas
-              float fino = 0.3 + 0.3 * k2 + uQuanto;
-              float grosso = smoothstep(0.3, 0.7, m1.r * 0.9 + k2 * 0.35 + uQuanto);
-              cobre = clamp(max(fino, grosso), 0.0, 1.0);
+              // varrido (pedido do Renan: "a rua ficou parecendo suja de neve"): só os montinhos que
+              // caíram depois da vassoura, miúdos e espaçados — e, onde a máscara pede mais
+              // (a trilha de terra), a película rala por baixo deles
+              float fino = clamp(uQuanto * (0.6 + 0.8 * k2), 0.0, 1.0);
+              float grosso = smoothstep(0.86, 1.02, m1.r * 0.95 + k2 * 0.12 + uQuanto) * 0.9;
+              cobre = max(fino, grosso);
               // o passo de quem passeou cedo abre o caminho de novo (o verde da máscara)
               cobre *= 1.0 - m1.g * 0.85;
               diffuseColor.rgb = mix(diffuseColor.rgb, uCorDaNeve * neve, cobre);

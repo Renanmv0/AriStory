@@ -3341,6 +3341,14 @@ export const PALETTE = {
   ceuDeNeve: 0xd9e4ee,
   luzDeNeve: 0xe3ecf6,
   solDeInverno: 0xfff3e4,
+  /* os enfeites da beira dos caminhos nevados (`world/natal/enfeitesDaBeira.ts`) */
+  lanternaDeFerro: 0x27332e,
+  luzDaVela: 0xffd38a,
+  bicoDePapagaio: 0xd8283a,
+  folhaDePoinsetia: 0x2f6b3a,
+  terraDoVaso: 0x4a3328,
+  presenteVerde: 0x2f8a5a,
+  presenteAzul: 0x3f6fc6,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

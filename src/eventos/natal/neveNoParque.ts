@@ -60,8 +60,8 @@ const TROCAS = new Map<number, Troca>([
   [P.sand, { jeito: 'fofa', cor: P.neveDoChao }],
   [P.beiraDoCaminho, { jeito: 'fofa', cor: P.neveAmontoada }],
   [P.asphalt, { jeito: 'polvilho', cor: P.neveDoChao }],
-  [P.concrete, { jeito: 'polvilho', cor: P.neveDoChao, quanto: 0.06 }],
-  [P.trilhaDeTerra, { jeito: 'polvilho', cor: P.neveDoChao, quanto: 0.3 }],
+  [P.concrete, { jeito: 'polvilho', cor: P.neveDoChao, quanto: 0.04 }],
+  [P.trilhaDeTerra, { jeito: 'polvilho', cor: P.neveDoChao, quanto: 0.45 }],
 ]);
 
 /** o `onBeforeCompile` de quem não tem shader próprio (a água e o gelo têm: ficam) */
