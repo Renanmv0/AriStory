@@ -57,22 +57,28 @@ export interface ResultadoDaSimulacao {
   /** o tempo total (s) */
   tempo: number;
   eventos: number;
+  /** a ordem em que cada um saiu, na primeira rodada */
+  ordemDeSaida: string[];
+  /** da saída do último de `assistindo` (os dois da dupla) até o fim da rodada (s); null se não saíram */
+  depoisDeSair: number | null;
 }
 
 export interface OpcoesDaSimulacao {
   semente: number;
   /** id → jeito (o nome em `JEITOS` ou o jeito inteiro) */
-  times: Array<{ id: string; time: Time; jeito: string | JeitoNaGuerra; altura?: number }>;
+  times: Array<{ id: string; time: Time; jeito: string | JeitoNaGuerra; altura?: number; raio?: number }>;
   dt?: number;
   rodadasParaVencer?: number;
   campo?: Campo;
   /** teto de tempo (s) */
   teto?: number;
+  /** quem, saindo todos, passa a só assistir (a dupla): mede quanto falta dali até o fim */
+  assistindo?: string[];
 }
 
 export function simularPartida(op: OpcoesDaSimulacao): ResultadoDaSimulacao {
   const rng = dadoComSemente(op.semente);
-  const p = new Partida({ atletas: op.times.map((t) => ({ id: t.id, time: t.time, altura: t.altura })), rodadasParaVencer: op.rodadasParaVencer, campo: op.campo, rng });
+  const p = new Partida({ atletas: op.times.map((t) => ({ id: t.id, time: t.time, altura: t.altura, raio: t.raio })), rodadasParaVencer: op.rodadasParaVencer, campo: op.campo, rng });
   const jeitos = new Map(op.times.map((t) => [t.id, typeof t.jeito === 'string' ? JEITOS[t.jeito] : t.jeito]));
   const cerebros = op.times.map((t) => new Cerebro(p, t.id, jeitos.get(t.id)!));
   const vel = new Map(op.times.map((t) => [t.id, { x: 0, z: 0 }]));
@@ -81,7 +87,9 @@ export function simularPartida(op: OpcoesDaSimulacao): ResultadoDaSimulacao {
   const r: ResultadoDaSimulacao = {
     vencedor: null, placar: p.placar, rodadas: [], jogadas: 0, acertos: 0,
     acertosPorTime: { amigo: 0 }, saiuDaMetade: false, tempo: 0, eventos: 0,
+    ordemDeSaida: [], depoisDeSair: null,
   };
+  let saiuTodoMundo: number | null = null;
   let intervalo = 0;
   while (r.tempo < teto) {
     r.tempo += dt;
@@ -107,8 +115,13 @@ export function simularPartida(op: OpcoesDaSimulacao): ResultadoDaSimulacao {
       if (e.tipo === 'acertou') {
         r.acertos += 1;
         if (p.atleta(e.dono).time === p.atleta(e.atleta).time) r.acertosPorTime.amigo += 1;
+        if (p.rodada === 1) r.ordemDeSaida.push(e.atleta);
+        if (p.rodada === 1 && saiuTodoMundo === null && op.assistindo?.length && op.assistindo.every((id) => !p.atleta(id).vivo)) saiuTodoMundo = p.tempo;
       }
-      if (e.tipo === 'fimDaRodada') { r.rodadas.push(p.tempo); intervalo = 2; }
+      if (e.tipo === 'fimDaRodada') {
+        if (p.rodada === 1 && saiuTodoMundo !== null) r.depoisDeSair = p.tempo - saiuTodoMundo;
+        r.rodadas.push(p.tempo); intervalo = 2;
+      }
     }
     if (p.fase === 'fim') break;
   }

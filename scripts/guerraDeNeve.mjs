@@ -9,12 +9,14 @@
  * 2. AS REGRAS: fazer só livre e sem bolinha; jogar só com ela; abaixado não joga;
  *    a bolinha passa pelo próprio time; quem leva sai; o time vazio perde a rodada;
  *    melhor de três; a rodada nova arruma todo mundo; no intervalo ninguém faz.
- * 3. O BALANÇO, em centenas de partidas com cérebro dos dois lados: quem joga
- *    prestando atenção ganha bem mais da metade; quem não desvia ganha bem menos
- *    (desviar vale); a rodada dura o bastante e nunca para sempre; ninguém sai da
- *    sua metade; ninguém acerta o próprio time; 3 contra 3 também anda; a 20 e a
- *    60 quadros a partida é a mesma conta; a mesma semente, a mesma partida; e
- *    contra o jeito "parado" (o do teste na tela) a partida é curta e ganha.
+ * 3. O BALANÇO, em centenas de partidas de quatro contra quatro (como no jogo)
+ *    com cérebro em todos: quem joga prestando atenção ganha bem mais da metade;
+ *    quem não desvia ganha bem menos (desviar vale); a rodada dura o bastante e
+ *    nunca para sempre; ninguém sai da sua metade; ninguém acerta o próprio time;
+ *    quem joga não vira o alvo dos quatro; saindo a dupla, o resto não demora;
+ *    2 contra 2 também anda; a 20 e a 60 quadros a partida é a mesma conta; a
+ *    mesma semente, a mesma partida; e contra o jeito "parado" (o do teste na
+ *    tela) a partida é curta e ganha.
  *
  * Uso: node scripts/guerraDeNeve.mjs
  */
@@ -165,52 +167,66 @@ console.log('\n2. as regras');
 }
 
 // =========================================================== 3. o balanço
-console.log('\n3. o balanço');
-const DUPLA = (eu) => [{ id: 'eu', time: 'nos', jeito: eu }, { id: 'par', time: 'nos', jeito: 'par' }, { id: 'flynn', time: 'eles', jeito: 'flynn' }, { id: 'rocco', time: 'eles', jeito: 'rocco' }];
-function rodar(times, n = 200, extra = {}) {
-  const r = { vitorias: 0, rodadas: [], jogadas: 0, acertos: 0, amigo: 0, saiu: false, semFim: 0, partidas: [] };
+console.log('\n3. o balanço (time contra time, como no jogo: a dupla, o Flynn e a Luna contra o Rocco, a Sol, a Estrella e a Tia Liz)');
+const NOS = ['eu', 'par', 'flynn', 'luna'];
+const TIMES = (eu, eles = null) => [
+  { id: 'eu', time: 'nos', jeito: eu }, { id: 'par', time: 'nos', jeito: 'par' },
+  { id: 'flynn', time: 'nos', jeito: 'flynn', altura: 1.95 }, { id: 'luna', time: 'nos', jeito: 'luna', altura: 1.4, raio: 0.22 },
+  { id: 'rocco', time: 'eles', jeito: eles ?? 'rocco', altura: 2.05 }, { id: 'sol', time: 'eles', jeito: eles ?? 'sol', altura: 1.35, raio: 0.22 },
+  { id: 'estrella', time: 'eles', jeito: eles ?? 'estrella', altura: 1.45, raio: 0.22 }, { id: 'liz', time: 'eles', jeito: eles ?? 'liz', altura: 1.6, raio: 0.36 },
+];
+function rodar(times, n = 300, extra = {}) {
+  const r = { vitorias: 0, rodadas: [], jogadas: 0, acertos: 0, amigo: 0, saiu: false, semFim: 0, partidas: [], euPrimeiro: 0, depois: [] };
   for (let s = 1; s <= n; s++) {
-    const x = G.simularPartida({ semente: s, times, ...extra });
+    const x = G.simularPartida({ semente: s, times, rodadasParaVencer: 1, assistindo: ['eu', 'par'], ...extra });
     r.partidas.push(x);
     if (x.vencedor === 'nos') r.vitorias += 1;
     if (!x.vencedor) r.semFim += 1;
     r.rodadas.push(...x.rodadas); r.jogadas += x.jogadas; r.acertos += x.acertos; r.amigo += x.acertosPorTime.amigo;
     r.saiu ||= x.saiuDaMetade;
+    if (x.ordemDeSaida.find((id) => NOS.includes(id)) === 'eu') r.euPrimeiro += 1;
+    if (x.depoisDeSair !== null) r.depois.push(x.depoisDeSair);
   }
   r.rodadas.sort((a, b) => a - b);
+  r.depois.sort((a, b) => a - b);
   r.med = r.rodadas[r.rodadas.length >> 1];
   r.max = r.rodadas.at(-1);
   r.pct = (r.vitorias / n) * 100;
   return r;
 }
-const piloto = rodar(DUPLA('piloto'));
-const distraido = rodar(DUPLA('distraido'));
+const piloto = rodar(TIMES('piloto'));
+const distraido = rodar(TIMES('distraido'));
 console.log(`      (quem presta atenção: ${piloto.pct.toFixed(0)}% de vitórias, rodada de ${piloto.med.toFixed(1)} s no meio e ${piloto.max.toFixed(1)} s no máximo, ${(piloto.acertos / piloto.jogadas * 100).toFixed(0)}% das bolinhas acertam)`);
 console.log(`      (quem não desvia: ${distraido.pct.toFixed(0)}%, rodada de ${distraido.med.toFixed(1)} s)`);
-ok(piloto.pct >= 65 && piloto.pct <= 92, `quem joga prestando atenção ganha bem mais da metade, sem ser de graça (${piloto.pct.toFixed(0)}%)`);
-ok(distraido.pct <= piloto.pct - 20 && distraido.pct >= 15, `quem não desvia ganha bem menos, mas o par segura um pouco (${distraido.pct.toFixed(0)}%)`);
+ok(piloto.pct >= 60 && piloto.pct <= 88, `quem joga prestando atenção ganha bem mais da metade, sem ser de graça (${piloto.pct.toFixed(0)}%)`);
+ok(distraido.pct <= piloto.pct - 15 && distraido.pct <= 55 && distraido.pct >= 20, `quem não desvia ganha bem menos, mas o time segura um pouco (${distraido.pct.toFixed(0)}%)`);
 ok(piloto.semFim === 0 && distraido.semFim === 0, 'toda partida acaba');
-ok(piloto.med >= 8 && piloto.med <= 30, `a rodada dura o bastante para ter jogo (${piloto.med.toFixed(1)} s no meio)`);
-ok(piloto.max <= 75 && distraido.max <= 75, `nenhuma rodada se arrasta: o cansaço acaba com o empate (máx. ${Math.max(piloto.max, distraido.max).toFixed(1)} s)`);
+ok(piloto.med >= 10 && piloto.med <= 40, `a rodada dura o bastante para ter jogo (${piloto.med.toFixed(1)} s no meio)`);
+ok(piloto.max <= 90 && distraido.max <= 90, `nenhuma rodada se arrasta: o cansaço acaba com o empate (máx. ${Math.max(piloto.max, distraido.max).toFixed(1)} s)`);
 ok(!piloto.saiu && !distraido.saiu, 'ninguém sai da sua metade');
 ok(piloto.amigo === 0 && distraido.amigo === 0, 'ninguém acerta o próprio time');
 const acerto = piloto.acertos / piloto.jogadas;
 ok(acerto > 0.12 && acerto < 0.45, `nem toda bolinha acerta, nem quase nenhuma (${(acerto * 100).toFixed(0)}%)`);
+ok(piloto.euPrimeiro / piloto.partidas.length <= 0.4, `quem joga não vira o alvo de todo mundo: sai primeiro do time em ${(piloto.euPrimeiro / piloto.partidas.length * 100).toFixed(0)}% (um em quatro seria 25%)`);
 {
-  const tres = rodar([...DUPLA('piloto'), { id: 'luna', time: 'nos', jeito: 'par' }, { id: 'sol', time: 'eles', jeito: 'flynn' }], 120);
-  ok(tres.semFim === 0 && !tres.saiu && tres.amigo === 0 && tres.pct >= 60, `3 contra 3 também anda (${tres.pct.toFixed(0)}%, rodada de ${tres.med.toFixed(1)} s)`);
+  const d = [...piloto.depois, ...distraido.depois].sort((a, b) => a - b);
+  ok(d[d.length >> 1] <= 20 && d.at(-1) <= 75, `saindo os dois da dupla, o resto da rodada não demora (${d[d.length >> 1].toFixed(1)} s no meio, ${d.at(-1).toFixed(1)} s no máximo, em ${d.length} partidas)`);
 }
 {
-  const fino = rodar(DUPLA('piloto'), 200, { dt: 1 / 60 });
+  const dois = rodar([{ id: 'eu', time: 'nos', jeito: 'piloto' }, { id: 'par', time: 'nos', jeito: 'par' }, { id: 'flynn', time: 'eles', jeito: 'flynn' }, { id: 'rocco', time: 'eles', jeito: 'rocco' }], 150);
+  ok(dois.semFim === 0 && !dois.saiu && dois.amigo === 0 && dois.pct >= 55, `2 contra 2 também anda (${dois.pct.toFixed(0)}%, rodada de ${dois.med.toFixed(1)} s)`);
+}
+{
+  const fino = rodar(TIMES('piloto'), 300, { dt: 1 / 60 });
   ok(Math.abs(fino.pct - piloto.pct) <= 12, `a 60 quadros, a mesma conta (${fino.pct.toFixed(0)}% contra ${piloto.pct.toFixed(0)}%)`);
 }
 {
-  const a = G.simularPartida({ semente: 42, times: DUPLA('piloto') });
-  const b = G.simularPartida({ semente: 42, times: DUPLA('piloto') });
+  const a = G.simularPartida({ semente: 42, times: TIMES('piloto'), rodadasParaVencer: 1 });
+  const b = G.simularPartida({ semente: 42, times: TIMES('piloto'), rodadasParaVencer: 1 });
   ok(JSON.stringify(a) === JSON.stringify(b), 'a mesma semente, a mesma partida');
 }
 {
-  const contra = rodar([{ id: 'eu', time: 'nos', jeito: 'piloto' }, { id: 'par', time: 'nos', jeito: 'par' }, { id: 'flynn', time: 'eles', jeito: 'parado' }, { id: 'rocco', time: 'eles', jeito: 'parado' }], 100);
+  const contra = rodar(TIMES('piloto', 'parado'), 100);
   const tempos = contra.partidas.map((x) => x.tempo).sort((a, b) => a - b);
   ok(contra.pct >= 95 && tempos[tempos.length >> 1] < 30, `contra o jeito "parado" (o do teste na tela), a partida é curta e ganha (${contra.pct.toFixed(0)}%, ${tempos[tempos.length >> 1].toFixed(0)} s)`);
 }

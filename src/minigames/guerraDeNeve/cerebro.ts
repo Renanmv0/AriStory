@@ -58,6 +58,26 @@ export const JEITOS: Record<string, JeitoNaGuerra> = {
     nome: 'par', reacao: [0.3, 0.5], desvio: 0.65, erroAngulo: 0.08, erroDistancia: 0.09,
     pausa: [0.8, 1.6], distanciaDeTiro: [2, 4.5], velocidade: 4.4, correndo: 5.0, oportunista: 0.5,
   },
+  /** a Luna: tímida, mas atenta — joga de longe, desvia bem */
+  luna: {
+    nome: 'luna', reacao: [0.32, 0.55], desvio: 0.6, erroAngulo: 0.09, erroDistancia: 0.1,
+    pausa: [1.0, 2.0], distanciaDeTiro: [3, 5.5], velocidade: 3.1, correndo: 3.8, oportunista: 0.3,
+  },
+  /** a Sol: elétrica, chega perto e joga rápido, mira de qualquer jeito */
+  sol: {
+    nome: 'sol', reacao: [0.3, 0.5], desvio: 0.55, erroAngulo: 0.11, erroDistancia: 0.12,
+    pausa: [0.6, 1.3], distanciaDeTiro: [1.5, 3.5], velocidade: 3.4, correndo: 4.1, oportunista: 0.6,
+  },
+  /** a Estrella: serena, devagar e de mira boa */
+  estrella: {
+    nome: 'estrella', reacao: [0.4, 0.65], desvio: 0.5, erroAngulo: 0.065, erroDistancia: 0.075,
+    pausa: [1.2, 2.2], distanciaDeTiro: [3, 5], velocidade: 2.9, correndo: 3.6, oportunista: 0.4,
+  },
+  /** a Tia Liz: devagar para sair do caminho, mas com braço de quem sova massa */
+  liz: {
+    nome: 'liz', reacao: [0.5, 0.8], desvio: 0.38, erroAngulo: 0.075, erroDistancia: 0.085,
+    pausa: [1.3, 2.4], distanciaDeTiro: [2.5, 4.5], velocidade: 2.2, correndo: 2.8, oportunista: 0.5,
+  },
   /** no teste: quem joga, prestando atenção (um jogador comum) */
   piloto: {
     nome: 'piloto', reacao: [0.3, 0.55], desvio: 0.7, erroAngulo: 0.07, erroDistancia: 0.08,
@@ -141,6 +161,13 @@ export class Cerebro {
 
   /** Um quadro de pensamento. Devolve para onde o corpo deve ir. */
   pensar(dt: number): Intencao {
+    const i = this.pensarDeVerdade(dt);
+    const eu = this.partida.atleta(this.id);
+    eu.deOlhoEm = eu.vivo ? this.alvo : null;
+    return i;
+  }
+
+  private pensarDeVerdade(dt: number): Intencao {
     const p = this.partida;
     const eu = p.atleta(this.id);
     this.relogio += dt;
@@ -224,9 +251,17 @@ export class Cerebro {
     const ocupado = vivos.find((a) => (a.fazendo > 0.25 || a.armando > 0) && a !== atual);
     if (ocupado && this.rng() < this.jeito.oportunista * 0.08) { this.alvo = ocupado.id; return ocupado; }
     if (atual) return atual;
-    // o mais perto, com um pouco de sorte
-    const ordem = [...vivos].sort((a, b) => Math.hypot(a.x - eu.x, a.z - eu.z) - Math.hypot(b.x - eu.x, b.z - eu.z));
-    const escolhido = ordem.length > 1 && this.rng() < 0.3 ? ordem[1] : ordem[0];
+    /*
+     * o mais perto, mas sem ir todo mundo no mesmo: cada colega de olho num
+     * alvo pesa como uns dois metros a mais até ele (e um pouco de sorte)
+     */
+    const colegas = p.atletas.filter((b) => b.time === eu.time && b.id !== eu.id && b.vivo);
+    let escolhido = vivos[0], nota = Infinity;
+    for (const a of vivos) {
+      const olhando = colegas.filter((b) => b.deOlhoEm === a.id).length;
+      const n = Math.hypot(a.x - eu.x, a.z - eu.z) + olhando * 2.2 + this.rng() * 1.6;
+      if (n < nota) { nota = n; escolhido = a; }
+    }
     this.alvo = escolhido.id;
     return escolhido;
   }

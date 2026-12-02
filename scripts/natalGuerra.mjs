@@ -42,22 +42,39 @@ const foto = async (nome) => {
   await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await p.screenshot({ path: `${OUT}/${nome}.png` });
 };
-/** passa as falas até aparecer a escolha (devolve 'escolha') ou o jogo andar (devolve 'livre') */
+/**
+ * passa as falas até aparecer a escolha (devolve 'escolha') ou o jogo andar. O clique que passa a fala é
+ * ATÔMICO com a pergunta: no mesmo instante em que confere que não há botões, clica — um E no ritmo fixo
+ * caía na pergunta que tinha acabado de abrir e respondia sozinho a primeira opção.
+ */
 const falas = async (ate = 'escolha') => {
-  for (let i = 0; i < 80; i++) {
+  for (let i = 0; i < 160; i++) {
     const s = await p.evaluate(`(() => ({ d: !!document.querySelector('.dialogue.show'), e: !!document.querySelector('.escolhas.show button'), fase: ${G}.fase(), lock: window.jogo.player.locked }))()`);
     if (s.e) return 'escolha';
     if (ate === 'rodada' && s.fase === 'rodada' && !s.d) return 'rodada';
     if (ate === 'livre' && !s.d && !s.lock) return 'livre';
     if (ate === 'fora' && s.fase === 'fora' && !s.d && !s.lock) return 'fora';
-    if (s.d) { await p.waitForTimeout(700); await p.keyboard.press('KeyE'); }
+    if (s.d) {
+      await p.waitForTimeout(700);
+      const r = await p.evaluate(() => {
+        if (document.querySelector('.escolhas.show button')) return 'escolha';
+        document.querySelector('.dialogue.show')?.click();
+        return 'ok';
+      });
+      if (r === 'escolha') return 'escolha';
+    }
     await p.waitForTimeout(300);
   }
   return 'nada';
 };
 const escolher = async (nome) => {
   await p.waitForFunction(() => document.querySelector('.escolhas.show button'));
-  await p.locator('.escolhas.show button', { hasText: nome }).first().click();
+  const r = await p.evaluate((n) => {
+    const b = [...document.querySelectorAll('.escolhas.show button')].find((x) => x.textContent.trim() === n);
+    b?.click();
+    return !!b;
+  }, nome);
+  if (!r) throw new Error(`sem a escolha "${nome}"`);
 };
 
 // ================================================= o convite

@@ -321,7 +321,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
         await conversa(g, falas(g));
       },
     });
-    w.onUpdate(() => { const q2 = onde(); it.moveTo(q2.x, q2.z); });
+    // na guerra de neve a turma está no campinho e na arquibancada: a conversa solta espera
+    w.onUpdate(() => { const q2 = onde(); it.moveTo(q2.x, q2.z); it.enabled = !guerra.ativa; });
     return it;
   };
   const de = (b: Bicho, dx = 0.6, dz = 0.6) => (): V2 => ({ x: b.group.position.x + dx, z: b.group.position.z + dz });

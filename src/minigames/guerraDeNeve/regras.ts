@@ -87,6 +87,12 @@ export interface Atleta {
   recuperando: number;
   /** em quem a bolinha armada vai */
   alvo: string | null;
+  /**
+   * em quem ele está de olho (o cérebro marca): os do mesmo time olham isto
+   * para não irem todos no mesmo — sem ele, quatro contra quatro virava
+   * quatro em cima de quem estivesse mais perto da risca
+   */
+  deOlhoEm: string | null;
   /** o erro do arremesso armado (o cérebro escolhe; quem joga de verdade, 0) */
   erro: ErroDoArremesso;
   /** para onde está virado (rad, 0 = +Z): a cena atualiza */
@@ -191,7 +197,7 @@ export class Partida {
       id: a.id, time: a.time, x: 0, z: 0, vx: 0, vz: 0,
       altura: a.altura ?? 1.75, raio: a.raio ?? 0.32,
       vivo: true, comBola: false, fazendo: 0, armando: 0, recuperando: 0,
-      alvo: null, erro: { angulo: 0, distancia: 0 }, olhar: 0, acertos: 0, jogadas: 0,
+      alvo: null, deOlhoEm: null, erro: { angulo: 0, distancia: 0 }, olhar: 0, acertos: 0, jogadas: 0,
     }));
     this.arrumar();
   }
@@ -416,7 +422,7 @@ export class Partida {
     const estava = a.fazendo > 0 ? 'abaixado' : a.armando > 0 || a.recuperando > 0 ? 'armando' : 'livre';
     a.vivo = false;
     a.comBola = false;
-    a.fazendo = 0; a.armando = 0; a.recuperando = 0; a.alvo = null;
+    a.fazendo = 0; a.armando = 0; a.recuperando = 0; a.alvo = null; a.deOlhoEm = null;
     const dono = this.atletas.find((x) => x.id === b.dono);
     if (dono) dono.acertos += 1;
     const restam = this.vivosDo(a.time).length;
@@ -449,7 +455,7 @@ export class Partida {
     for (const a of this.atletas) {
       const p = this.posicaoInicial(a);
       a.x = p.x; a.z = p.z; a.olhar = p.olhar; a.vx = 0; a.vz = 0;
-      a.vivo = true; a.comBola = false; a.fazendo = 0; a.armando = 0; a.recuperando = 0; a.alvo = null;
+      a.vivo = true; a.comBola = false; a.fazendo = 0; a.armando = 0; a.recuperando = 0; a.alvo = null; a.deOlhoEm = null;
     }
     this.anterior.clear();
   }

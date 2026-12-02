@@ -1,22 +1,37 @@
 /**
  * A GUERRA DE NEVE NO CAMPINHO (`docs/NATAL.md` §5.3, parte 2): a cena.
  *
+ * TIME CONTRA TIME (pedido do Renan: "nós estaríamos em um time com mais
+ * alguns personagens, contra outro time; quem for acertado vai para a
+ * arquibancada assistir; o time que tiver o último vivo ganha"): os dois, o
+ * Flynn e a Luna de um lado; o Rocco, a Sol, a Estrella e a Tia Liz do outro.
+ *
  * As regras moram em `minigames/guerraDeNeve/` (sem gráfico); aqui é o que se
  * vê e se toca: a Gina convidando na boca do campinho de frisbee, a arrumação
- * (a turma nas duas arquibancadas do fundo, as coelhinhas em pé torcendo, os
- * dois times nas suas metades), o jogo (o E faz e joga, os gestos de cada um,
- * a bolinha voando, os farelos, quem sai indo para trás da linha), as rodadas,
- * o fim com a memória e a revanche, e a volta de todo mundo para onde estava.
+ * (quem não joga nas duas arquibancadas do fundo, os dois times nas suas
+ * metades), o jogo (o E faz e joga, os gestos de cada um, a bolinha voando,
+ * os farelos), quem leva indo para a arquibancada do seu lado (sentado, se o
+ * corpo senta; em pé ao lado, se não), o fim com a memória e a revanche, e a
+ * volta de todo mundo para onde estava.
  *
- * Quem anda é o motor (o jogador e o par) e os bichos (o Flynn e o Rocco): a
- * cada quadro a cena copia as posições para a partida, pede aos cérebros para
- * onde ir e leva cada corpo até lá. A partida devolve os eventos ("abaixou",
- * "armou", "soltou", "acertou"…) e a cena só anima.
+ * Quem anda é o motor (o jogador e o par) e os bichos: a cada quadro a cena
+ * copia as posições para a partida, pede aos cérebros para onde ir e leva
+ * cada corpo até lá. A partida devolve os eventos ("abaixou", "armou",
+ * "soltou", "acertou"…) e a cena só anima — cada tipo de corpo pelo seu
+ * jeito (`CorpoNaGuerra`): o Flynn e o Rocco com o arremesso de basquete, as
+ * coelhinhas com o gesto novo (`pegarDoChao`/`arremessar`), a Tia Liz pela
+ * pata na cena (`maoPara`) e abaixando (`curvar`).
+ *
+ * OS DOIS DA DUPLA: quem joga leva e o par está de pé, o controle passa para o
+ * par (o T fica travado durante a guerra); o par leva, vai andando para o
+ * lado da arquibancada. Os dois fora: a tela escurece um instante e os dois
+ * aparecem sentados juntos na arquibancada, torcendo pelo Flynn e pela Luna
+ * até o fim da rodada.
  *
  * Enquanto a guerra dura (`estado.ativa`), o resto do parque fica de lado: a
- * corrida em volta da árvore e as brincadeiras da turma (`noParque.ts`), o
- * frisbee da quadra (`scenes/villaLobos.ts`) e as bolinhas soltas
- * (`bolinhasDeNeve.ts`).
+ * corrida em volta da árvore, a dança das irmãs e as conversas
+ * (`noParque.ts`), o frisbee da quadra (`scenes/villaLobos.ts`) e as bolinhas
+ * soltas (`bolinhasDeNeve.ts`).
  */
 import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
@@ -24,7 +39,8 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { Bicho } from '../../entities/bichos/Bicho';
 import { ARREMESSO as ARREMESSO_DO_FLYNN, type Flynn } from '../../entities/bichos/Flynn';
 import type { Gina } from '../../entities/bichos/Gina';
-import type { CoelhaDaTorcida } from '../../entities/bichos/CoelhaDaTorcida';
+import { BOLINHA_DA_COELHA, type CoelhaDaTorcida } from '../../entities/bichos/CoelhaDaTorcida';
+import type { TiaLiz } from '../../entities/bichos/TiaLiz';
 import { ABAIXAR, MAOS_NO_CHAO } from '../../characters/CharacterRig';
 import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
@@ -46,12 +62,13 @@ export interface ElencoDaGuerra {
   gina: Gina;
   flynn: Flynn;
   rocco: Flynn;
+  /** a Luna, a Sol e a Estrella, nesta ordem */
   coelhas: CoelhaDaTorcida[];
   noel: Bicho;
   gatito: Bicho;
   valentina: Bicho;
   pietro: Bicho;
-  liz: Bicho;
+  liz: TiaLiz;
   josefina: Bicho;
   capy: Bicho;
   walter: Bicho;
@@ -63,30 +80,68 @@ const C = CAMPO_DO_CAMPINHO;
 /** a Gina na boca do campinho (ao lado do vão do alambrado oeste), onde convida */
 export const GINA_NO_CAMPINHO: V2 = { x: 3.7, z: -7.4 };
 const CONVITE: V2 = { x: 4.3, z: -6.6 };
-/** a árbitra: em pé na frente do placar, do lado de lá (não tapa nada na câmera) */
+/** a árbitra: em pé entre as duas arquibancadas, do lado de lá (não tapa nada na câmera) */
 const ARBITRA: V2 = { x: 18, z: -11.2 };
 const MEIO_DO_CAMPO: V2 = { x: C.meio, z: (C.zMin + C.zMax) / 2 };
-/** as duas arquibancadas do Natal, no fundo do campinho, viradas para a câmera */
+/** as duas arquibancadas do Natal, no fundo do campinho, viradas para a câmera: a de cada time atrás da metade dele */
 const BANCO_Z = -12.3;
-const BANCOS = { oeste: 14.2, leste: 21.8 } as const;
+const BANCOS = { eles: 14.2, nos: 21.8 } as const;
 const LARGURA_DO_BANCO = 5.6;
 /** o degrau de cada fila: a altura do assento e o recuo */
 const FILAS = [{ y: 0.33, dz: 0 }, { y: 0.67, dz: -0.5 }, { y: 1.01, dz: -1 }] as const;
+/** o quadril do rig sentado fica ~0,45 acima da origem (ver a canga da clareira) */
+const QUADRIL_SENTADO = 0.45;
 const MEMORIA = 'natal-2026-guerra-no-campinho';
 const R_JOGADOR = 0.42;
 
-const NOMES: Record<string, string> = { flynn: 'Flynn', rocco: 'Rocco' };
+/** quem joga em cada time (a dupla entra pelos ids do jogo); a ordem é a do comprido do campo */
+const NOSSOS_BICHOS = ['flynn', 'luna'] as const;
+const DELES = ['rocco', 'sol', 'estrella', 'liz'] as const;
+
+const NOMES: Record<string, string> = { flynn: 'Flynn', rocco: 'Rocco', luna: 'Luna', sol: 'Sol', estrella: 'Estrella', liz: 'Tia Liz' };
+const ARTIGO: Record<string, string> = { flynn: 'no', rocco: 'no', luna: 'na', sol: 'na', estrella: 'na', liz: 'na' };
+/** o que cada um diz quando leva */
+const AI: Record<string, string> = {
+  flynn: 'Uau! Bem no número!',
+  rocco: 'Ei! Essa pegou no pelo!',
+  luna: 'Ai! Eu… vou torcer daqui.',
+  sol: 'Nããão! Eu ia acertar!',
+  estrella: '…Bem jogado.',
+  liz: '¡Ay, mi madre! Que pontaria!',
+};
+
+/**
+ * O LUGAR DE FORA de cada um: na arquibancada do seu lado. Quem senta (as
+ * coelhinhas) ganha um degrau; quem não senta (o Flynn, o Rocco, a Tia Liz)
+ * fica em pé na ponta dela, olhando o campo. Os da dupla esperam na ponta da
+ * deles até o outro sair, e aí sentam juntos na fila do meio.
+ */
+interface LugarDeFora { x: number; z: number; fila: 0 | 1 | 2 | null }
+const banco = (time: Time, fila: 0 | 1 | 2, dx: number): LugarDeFora => ({ x: BANCOS[time] + dx, z: BANCO_Z + FILAS[fila].dz - 0.04, fila });
+const LUGARES: Record<string, LugarDeFora> = {
+  luna: banco('nos', 0, 0.6),
+  flynn: { x: 25.3, z: -12.4, fila: null },
+  rocco: { x: 10.7, z: -12.4, fila: null },
+  liz: { x: 10.5, z: -11.2, fila: null },
+  sol: banco('eles', 0, 0),
+  estrella: banco('eles', 0, 2.45),
+};
+/** os da dupla, saindo um de cada vez: esperam aqui, na ponta da arquibancada deles */
+const ESPERA_DA_DUPLA: V2[] = [{ x: 24.4, z: -10.95 }, { x: 25.35, z: -11.2 }];
+/** e, os dois fora, sentados juntos na fila do meio */
+const ASSENTOS_DA_DUPLA = [banco('nos', 1, 1.45), banco('nos', 1, 2.3)];
 
 /** Monta a guerra de neve: as arquibancadas, o convite e o jogo. */
 export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, estado: EstadoDaGuerra): void {
   const g0 = w.game;
-  const { gina, flynn, rocco } = elenco;
+  const { gina, flynn, rocco, liz } = elenco;
+  const [luna, sol, estrella] = elenco.coelhas;
 
   // ------------------------------------------------- as arquibancadas do Natal
-  for (const x of [BANCOS.oeste, BANCOS.leste]) {
-    const banco = fundir(bleachers(LARGURA_DO_BANCO));
-    banco.name = 'arquibancada-da-guerra';
-    w.add(w.place(banco, x, 0, BANCO_Z));
+  for (const x of [BANCOS.eles, BANCOS.nos]) {
+    const b = fundir(bleachers(LARGURA_DO_BANCO));
+    b.name = 'arquibancada-da-guerra';
+    w.add(w.place(b, x, 0, BANCO_Z));
     w.blockBox(x, BANCO_Z - 0.5, LARGURA_DO_BANCO / 2, 0.78);
   }
 
@@ -119,8 +174,103 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     pulos.push({ b, y0: b.group.position.y, t: 0 });
   };
 
+  // ------------------------------------------------- o corpo de cada bicho na guerra
+  /**
+   * O que a cena precisa de cada corpo: começar o gesto de pegar (e quando a
+   * bolinha aparece na pata), onde ela fica na mão, o arremesso (a bolinha
+   * sai no `BOLA.SOLTA` depois de começar), correr, comemorar, levar — e o
+   * que liga e desliga entrando e saindo da guerra.
+   */
+  interface CorpoNaGuerra {
+    b: Bicho;
+    /** do começo do gesto de pegar até a bolinha aparecer na pata (s) */
+    pega: number;
+    pegar(): void;
+    mao(): THREE.Object3D;
+    arremessar(): void;
+    correr(sim: boolean): void;
+    comemorar(): void;
+    levou(): void;
+    /** sentado na arquibancada, depois de sair (as coelhinhas torcem) */
+    torcer(): void;
+    /** entrando na guerra (e a cada rodada nova) */
+    preparar(): void;
+    /** fora da guerra: tudo como era */
+    devolver(): void;
+    /** saindo para a arquibancada: larga o que o gesto deixou */
+    largar(): void;
+  }
+  const deAtleta = (b: Flynn): CorpoNaGuerra => ({
+    b, pega: ARREMESSO_DO_FLYNN.PEGA,
+    pegar: () => b.pegarDoChao(),
+    mao: () => b.maoDaBola,
+    arremessar: () => b.arremessarDaMao(ARREMESSO_DO_FLYNN.SOLTA - BOLA.SOLTA),
+    correr: (sim) => b.correr(sim),
+    comemorar: () => b.comemorar(1.2),
+    levou: () => pular(b),
+    torcer: () => b.comemorar(1.2),
+    preparar: () => b.correr(false),
+    devolver: () => undefined,
+    largar: () => b.correr(false),
+  });
+  const deCoelha = (c: CoelhaDaTorcida): CorpoNaGuerra => ({
+    b: c, pega: BOLINHA_DA_COELHA.PEGA,
+    pegar: () => c.pegarDoChao(),
+    mao: () => c.maoDaBola,
+    arremessar: () => c.arremessar(),
+    // a coelhinha corre de saltinho: o passo no ritmo de quem corre
+    correr: (sim) => { c.ritmoDoPasso = sim ? 4 : 3.2; },
+    comemorar: () => c.torcer(1.1),
+    levou: () => { pular(c); c.ficarTimida(1.4); },
+    torcer: () => c.torcer(1.6),
+    preparar: () => { c.pararAFesta(); c.semPompons(true); c.ritmoDoPasso = 3.2; },
+    devolver: () => { c.semPompons(false); c.ritmoDoPasso = 1; },
+    // sentada na arquibancada, os pompons voltam: é para torcer
+    largar: () => { c.semPompons(false); c.ritmoDoPasso = 1; },
+  });
+  /** a Tia Liz não tem gesto de bolinha: a pata dela vai aos pontos pela cena (`maoPara`), e ela abaixa (`curvar`) */
+  const pegaDaLiz = new THREE.Object3D();
+  pegaDaLiz.name = 'mao-da-bola-da-liz';
+  let gestoDaLiz = 0;
+  const ponto = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
+  const corpoDaLiz: CorpoNaGuerra = {
+    b: liz, pega: 0.42,
+    pegar: () => {
+      const n = ++gestoDaLiz;
+      liz.curvar(1);
+      liz.maoPara(1, ponto(0.14, 0.06, 0.5), true);
+      liz.olharPara(null);
+      void esperar(BOLA.FAZER * 0.78).then(() => {
+        if (n !== gestoDaLiz) return;
+        liz.curvar(0);
+        liz.maoPara(1, ponto(0.22, 1.0, 0.32), true);
+      });
+    },
+    mao: () => pegaDaLiz,
+    arremessar: () => {
+      const n = ++gestoDaLiz;
+      liz.curvar(0);
+      // para trás e para o alto, por cima do ombro, e solta na frente
+      liz.maoPara(1, ponto(0.3, 1.8, -0.3), true);
+      void esperar(BOLA.SOLTA - 0.1).then(() => { if (n === gestoDaLiz) liz.maoPara(1, ponto(0.18, 1.45, 0.75), true); });
+      void esperar(BOLA.SOLTA + BOLA.RECUPERA).then(() => { if (n === gestoDaLiz) liz.maoPara(1, null); });
+    },
+    correr: (sim) => { liz.ritmoDoPasso = sim ? 3.6 : 3; },
+    comemorar: () => liz.acenar(1.2),
+    levou: () => { pular(liz); gestoDaLiz++; liz.curvar(0); liz.maoPara(1, null); liz.maosNaCintura(1.6); },
+    torcer: () => liz.acenar(1.4),
+    preparar: () => { liz.largarTudo(); liz.segurar(pegaDaLiz, 1); liz.ritmoDoPasso = 3; liz.curvar(0); liz.maoPara(1, null); },
+    devolver: () => { gestoDaLiz++; liz.largarTudo(); liz.curvar(0); liz.maoPara(1, null); liz.olharPara(null); liz.ritmoDoPasso = 1; },
+    largar: () => { gestoDaLiz++; liz.curvar(0); liz.maoPara(1, null); liz.ritmoDoPasso = 1; },
+  };
+  const corpos: Record<string, CorpoNaGuerra> = {
+    flynn: deAtleta(flynn), rocco: deAtleta(rocco),
+    luna: deCoelha(luna), sol: deCoelha(sol), estrella: deCoelha(estrella),
+    liz: corpoDaLiz,
+  };
+
   // ------------------------------------------------- a partida
-  type Fase = 'fora' | 'arrumando' | 'rodada' | 'intervalo' | 'fim';
+  type Fase = 'fora' | 'arrumando' | 'rodada' | 'fim';
   let fase: Fase = 'fora';
   let partida: Partida | null = null;
   const cerebros = new Map<string, Cerebro>();
@@ -128,21 +278,29 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
   const naMao = new Map<string, THREE.Mesh>();
   /** as que voam, com a diferença da mão até o ponto das regras (some em 0,1 s) */
   const noAr = new Map<number, { malha: THREE.Mesh; desvio: THREE.Vector3 }>();
-  /** quem saiu e está indo para trás da linha */
-  const saindo = new Map<string, V2 & { chegou: boolean }>();
-  /** quem a partida controla pelo corpo de bicho */
-  const corpos: Record<string, Flynn> = { flynn, rocco };
+  /** quem saiu e está indo para a arquibancada (o `lugar` é onde para) */
+  const saindo = new Map<string, V2 & { chegou: boolean; lugar: LugarDeFora | null }>();
   let travado = false;
-  /** uma fala ou a troca de quem joga: o jogador fica parado */
+  /** uma fala, a troca de quem joga ou a dupla indo sentar: o jogador fica parado */
   let segurando = 0;
+  /** os dois da dupla fora, sentados juntos na arquibancada */
+  let duplaSentada = false;
+  /** a ida dos dois para a arquibancada (o fim da rodada espera ela acabar) */
+  let sentando: Promise<void> | null = null;
   /** o último ponto mandado ao par (para não mandar de novo a cada quadro) */
   let ultimoDoPar: V2 | null = null;
-  /** para o teste: os jeitos de quem joga contra e quantas rodadas para vencer */
-  const ajustes: { jeitoDeles: JeitoNaGuerra | null; rodadas: number; jeitoDoPar: JeitoNaGuerra | null } = { jeitoDeles: null, rodadas: 2, jeitoDoPar: null };
+  /**
+   * para o teste: os jeitos de quem joga contra e do par, e a PRESSA (`vezes`):
+   * o Chromium sem placa roda esta vista a poucos quadros, e a partida inteira
+   * levaria meia hora — com `vezes` o relógio da guerra (as regras, os
+   * cérebros, as esperas e o passo dos bichos) anda mais depressa. Só o teste mexe.
+   */
+  const ajustes: { jeitoDeles: JeitoNaGuerra | null; jeitoDosNossos: JeitoNaGuerra | null; jeitoDoPar: JeitoNaGuerra | null; vezes: number } = { jeitoDeles: null, jeitoDosNossos: null, jeitoDoPar: null, vezes: 1 };
+  /** quantas partidas cada time ganhou nesta visita (o placar das revanches) */
+  const vitorias: Record<Time, number> = { nos: 0, eles: 0 };
 
-  const ehDupla = (id: string): boolean => id === 'ari' || id === 'renan';
+  const ehDupla = (g: GameAPI, id: string): boolean => id === g.playerId() || id === g.companionId();
   const nomeDe = (g: GameAPI, id: string): string => (id === g.playerId() ? g.playerName() : id === g.companionId() ? g.companionName() : NOMES[id] ?? id);
-  const artigo = (id: string): string => (id === 'flynn' || id === 'rocco' ? 'no' : '');
   const quemDe = (g: GameAPI, id: string): 'jogador' | 'parceiro' => (id === g.playerId() ? 'jogador' : 'parceiro');
 
   /** a altura de cada um (o cilindro do acerto) */
@@ -155,18 +313,23 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     const p = new Partida({
       campo: C,
       atletas: [
+        // a ordem é a do comprido do campo: quem joga no meio do time
+        { id: 'flynn', time: 'nos', altura: Math.min(2.1, alturaDo(flynn)), raio: 0.3 },
         { id: g.playerId(), time: 'nos', altura: 1.75 },
         { id: g.companionId(), time: 'nos', altura: 1.75 },
-        { id: 'flynn', time: 'eles', altura: Math.min(2.1, alturaDo(flynn)) },
-        { id: 'rocco', time: 'eles', altura: Math.min(2.2, alturaDo(rocco)) },
+        { id: 'luna', time: 'nos', altura: Math.min(1.6, alturaDo(luna)), raio: 0.22 },
+        { id: 'rocco', time: 'eles', altura: Math.min(2.2, alturaDo(rocco)), raio: 0.3 },
+        { id: 'sol', time: 'eles', altura: Math.min(1.6, alturaDo(sol)), raio: 0.22 },
+        { id: 'estrella', time: 'eles', altura: Math.min(1.6, alturaDo(estrella)), raio: 0.22 },
+        { id: 'liz', time: 'eles', altura: Math.min(1.9, alturaDo(liz)), raio: 0.36 },
       ],
-      rodadasParaVencer: ajustes.rodadas,
+      rodadasParaVencer: 1,
       rng: w.rng,
     });
     cerebros.clear();
-    cerebros.set('flynn', new Cerebro(p, 'flynn', ajustes.jeitoDeles ?? JEITOS.flynn, w.rng));
-    cerebros.set('rocco', new Cerebro(p, 'rocco', ajustes.jeitoDeles ?? JEITOS.rocco, w.rng));
-    // os dois da dupla têm cérebro: só pensa quem NÃO é controlado (e troca com o T da partida)
+    for (const id of NOSSOS_BICHOS) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDosNossos ?? JEITOS[id], w.rng));
+    for (const id of DELES) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDeles ?? JEITOS[id], w.rng));
+    // os dois da dupla têm cérebro: só pensa quem NÃO é controlado (e troca quando quem joga leva)
     cerebros.set('ari', new Cerebro(p, 'ari', ajustes.jeitoDoPar ?? JEITOS.par, w.rng));
     cerebros.set('renan', new Cerebro(p, 'renan', ajustes.jeitoDoPar ?? JEITOS.par, w.rng));
     return p;
@@ -175,75 +338,72 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
   // ------------------------------------------------- quem estava onde (para devolver)
   interface Guardado { b: Bicho; pos: THREE.Vector3; giro: number }
   let guardados: Guardado[] = [];
+  const todos = (): Bicho[] => [gina, flynn, rocco, ...elenco.coelhas, elenco.noel, elenco.gatito, elenco.valentina, elenco.pietro, liz, elenco.josefina, elenco.capy, elenco.walter];
   const guardar0 = (): void => {
-    const todos = [gina, flynn, rocco, ...elenco.coelhas, elenco.noel, elenco.gatito, elenco.valentina, elenco.pietro, elenco.liz, elenco.josefina, elenco.capy, elenco.walter];
-    guardados = todos.map((b) => ({ b, pos: b.group.position.clone(), giro: b.group.rotation.y }));
+    guardados = todos().map((b) => ({ b, pos: b.group.position.clone(), giro: b.group.rotation.y }));
   };
 
-  /** a turma vai para a arquibancada: sentados nos degraus, as coelhinhas e a Tia Liz em pé */
+  /** quem não joga vai para a arquibancada: sentados nos degraus, de frente para o campo */
   const plateia = (): void => {
-    const sentar = (b: Bicho, banco: keyof typeof BANCOS, fila: 0 | 1 | 2, dx: number): void => {
-      const f = FILAS[fila];
-      b.sentarEm(BANCOS[banco] + dx, BANCO_Z + f.dz - 0.04, 0, f.y);
-    };
-    sentar(elenco.gatito, 'oeste', 0, -1.3);
-    sentar(elenco.walter, 'oeste', 0, 1.2);
-    sentar(elenco.noel, 'oeste', 1, -0.4);
-    sentar(elenco.josefina, 'oeste', 1, 1.6);
-    sentar(elenco.capy, 'oeste', 2, -1.6);
-    sentar(elenco.pietro, 'leste', 0, -1.5);
-    sentar(elenco.valentina, 'leste', 1, 0.4);
-    const emPe = (b: Bicho, p: V2): void => {
-      b.entrarEmServico();
-      b.group.position.set(p.x, 0, p.z);
-      b.group.rotation.y = 0;
-      b.encarar(MEIO_DO_CAMPO.x, MEIO_DO_CAMPO.z + 4);
-    };
-    emPe(elenco.liz, { x: 25.7, z: -11.5 });
-    elenco.coelhas.forEach((c, i) => emPe(c, { x: 20.3 + i * 1.35, z: -11.15 + (i === 1 ? 0.15 : 0) }));
-    emPe(gina, ARBITRA);
+    const sentar = (b: Bicho, l: LugarDeFora): void => b.sentarEm(l.x, l.z, 0, FILAS[l.fila ?? 0].y);
+    sentar(elenco.gatito, banco('eles', 0, -1.25));
+    sentar(elenco.walter, banco('eles', 0, 1.2));
+    sentar(elenco.noel, banco('eles', 1, -0.4));
+    sentar(elenco.josefina, banco('eles', 1, 1.7));
+    sentar(elenco.capy, banco('eles', 2, -1.6));
+    sentar(elenco.pietro, banco('nos', 0, -1.5));
+    sentar(elenco.valentina, banco('nos', 1, 0.2));
+    gina.entrarEmServico();
+    gina.group.position.set(ARBITRA.x, 0, ARBITRA.z);
+    gina.group.rotation.y = 0;
+    gina.encarar(MEIO_DO_CAMPO.x, MEIO_DO_CAMPO.z + 4);
   };
 
   /** cada um no lugar de começo da rodada */
   const arrumar = (g: GameAPI, p: Partida): void => {
+    for (const m of naMao.values()) guardar(m);
+    naMao.clear();
+    g.segurarNaCena(g.playerId(), null);
+    g.segurarNaCena(g.companionId(), null);
+    g.setSitting(false);
+    for (const v of noAr.values()) guardar(v.malha);
+    noAr.clear();
+    saindo.clear();
+    duplaSentada = false;
     for (const a of p.atletas) {
       const ini = p.posicaoInicial(a);
       if (a.id === g.playerId()) g.releasePlayer(ini.x, ini.z, ini.olhar);
       else if (a.id === g.companionId()) g.releaseCompanion(ini.x, ini.z, ini.olhar);
       else {
-        const b = corpos[a.id];
-        b.entrarEmServico();
-        b.correr(false);
-        b.group.position.set(ini.x, 0, ini.z);
-        b.group.rotation.y = ini.olhar;
-        b.encarar(C.meio - 3, ini.z);
+        const c = corpos[a.id];
+        c.b.levantar();
+        c.b.entrarEmServico();
+        c.preparar();
+        c.b.group.position.set(ini.x, 0, ini.z);
+        c.b.group.rotation.y = ini.olhar;
+        c.b.encarar(C.meio, ini.z);
       }
       a.x = ini.x; a.z = ini.z; a.olhar = ini.olhar;
     }
     g.lockPlayer(true);
     travado = true;
+    g.limitarJogador({ minX: C.meio + C.folgaDoMeio - R_JOGADOR, maxX: C.fundoNos + R_JOGADOR, minZ: C.zMin - R_JOGADOR, maxZ: C.zMax + R_JOGADOR });
     g.holdCompanion(C.meio - 4, g.companionPosition().z);
     ultimoDoPar = null;
-    for (const m of naMao.values()) guardar(m);
-    naMao.clear();
-    g.segurarNaCena(g.playerId(), null);
-    g.segurarNaCena(g.companionId(), null);
-    for (const v of noAr.values()) guardar(v.malha);
-    noAr.clear();
-    saindo.clear();
     for (const c of cerebros.values()) c.reiniciar();
   };
 
+  /** o placar: quantos de cada time ainda estão de pé */
   const mostrarPlacar = (g: GameAPI): void => {
     if (!partida) return;
-    g.showPlacar({ eu: `${g.playerName()} e ${g.companionName()}`, ele: 'Flynn e Rocco', meus: partida.placar.nos, dele: partida.placar.eles });
+    g.showPlacar({ eu: 'Nosso time', ele: 'Time do Rocco', meus: partida.vivosDo('nos').length, dele: partida.vivosDo('eles').length });
   };
 
-  const rodar = async (g: GameAPI): Promise<void> => {
+  const rodar = (g: GameAPI): void => {
     if (!partida) return;
     mostrarPlacar(g);
     g.som('apito');
-    g.toast(partida.rodada === 1 && partida.placar.nos + partida.placar.eles === 0 ? 'Gina: “Valendo!”' : `Gina: “Rodada ${partida.rodada}… valendo!”`, '🦒');
+    g.toast(vitorias.nos + vitorias.eles === 0 ? 'Gina: “Valendo!”' : 'Gina: “Revanche… valendo!”', '🦒');
     fase = 'rodada';
     travado = true; // a sincronia do quadro solta
   };
@@ -259,16 +419,18 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     await g.escurecerTela(true);
     guardar0();
     plateia();
+    vitorias.nos = 0; vitorias.eles = 0;
     partida = novaPartida(g);
-    g.limitarJogador({ minX: C.meio + C.folgaDoMeio - R_JOGADOR, maxX: C.fundoNos + R_JOGADOR, minZ: C.zMin - R_JOGADOR, maxZ: C.zMax + R_JOGADOR });
     g.bloquearTroca(true);
     arrumar(g, partida);
     g.focusCamera(alvoDaCamera);
     g.enquadrar(17, 14.5);
     await esperar(0.3);
     await g.escurecerTela(false);
-    await g.say(['Flynn e Rocco de um lado, vocês dois do outro. Gatitos e Dogões no mesmo time, só hoje!'], 'Gina');
-    await rodar(g);
+    await g.say(['Time contra time! Vocês dois, o Flynn e a Luna de um lado; o Rocco, a Sol, a Estrella e a Tia Liz do outro.'], 'Gina');
+    await g.say(['Eu contra as minhas irmãs?!'], 'Luna');
+    await g.say(['Sem dó, maninha!'], 'Sol');
+    rodar(g);
   };
 
   const alvoDaCamera = new THREE.Object3D();
@@ -276,45 +438,53 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
   w.root.add(alvoDaCamera);
 
   // ------------------------------------------------- terminar (revanche ou volta)
-  const terminar = async (g: GameAPI): Promise<void> => {
-    if (!partida) return;
+  const terminar = async (g: GameAPI, p: Partida): Promise<void> => {
     fase = 'fim';
-    const ganhamos = partida.vencedor === 'nos';
+    const ganhamos = p.vencedor === 'nos';
+    vitorias[ganhamos ? 'nos' : 'eles'] += 1;
     g.lockPlayer(true);
+    travado = true;
+    g.mirarJogador(null);
+    if (sentando) await sentando;
     await esperar(1.1);
+    if (partida !== p) return;
     g.som('apito');
+    const ultimo = p.vivosDo(p.vencedor ?? 'nos')[0];
     if (ganhamos) {
-      g.comemorar('jogador');
-      g.comemorar('parceiro');
-      elenco.coelhas.forEach((c) => c.torcer(3));
+      if (!duplaSentada) {
+        if (p.atleta(g.playerId()).vivo) g.comemorar('jogador');
+        if (p.atleta(g.companionId()).vivo) g.comemorar('parceiro');
+      }
+      for (const id of NOSSOS_BICHOS) (p.atleta(id).vivo ? corpos[id].comemorar : corpos[id].torcer)();
       g.bump('natal.guerra.vitorias');
-      await g.say([`Fim de jogo! Vitória de ${g.playerName()} e ${g.companionName()}!`], 'Gina');
+      const quem = ultimo ? nomeDe(g, ultimo.id) : g.playerName();
+      const sobrou = p.vivosDo('nos').length;
+      await g.say([sobrou > 1 ? `Fim de jogo! Ainda tem ${sobrou} de pé do lado de lá… vitória do time de ${g.playerName()} e ${g.companionName()}!` : `Fim de jogo! ${quem} é o último de pé — vitória do time de ${g.playerName()} e ${g.companionName()}!`], 'Gina');
       await g.say(['Tá, tá… foi sorte de principiante.'], 'Rocco');
-      await g.say(['Sorte nada, eles desviam que nem gato! Revanche?'], 'Flynn');
+      await g.say(['Revanche! Revanche!'], 'Sol');
       if (!g.flag(MEMORIA)) {
         g.setFlag(MEMORIA);
         g.unlock({
           id: MEMORIA, title: 'Guerra de neve no campinho', place: 'Parque Villa Lobos', icon: '☃️',
-          note: 'No dia de Natal, o campinho de frisbee virou campo de batalha: a Gina apitou, a turma lotou a arquibancada, e os dois enfrentaram o Flynn e o Rocco na bolinha de neve — abaixa, aperta, joga e sai do caminho — até sobrar só o time deles de pé.',
+          note: 'No dia de Natal, o campinho de frisbee virou campo de batalha: a Gina apitou, a turma lotou a arquibancada, e os dois, o Flynn e a Luna enfrentaram o Rocco, a Sol, a Estrella e a Tia Liz na bolinha de neve — abaixa, aperta, joga e sai do caminho; quem levava ia para a arquibancada — até só sobrar gente do time deles de pé.',
         });
       }
     } else {
-      flynn.comemorar(3);
-      rocco.comemorar(3);
-      elenco.coelhas.forEach((c) => c.ficarTimida(2));
+      for (const id of DELES) (p.atleta(id).vivo ? corpos[id].comemorar : corpos[id].torcer)();
       g.bump('natal.guerra.derrotas');
-      await g.say(['Fim de jogo! Ponto para o Flynn e o Rocco!'], 'Gina');
+      await g.say([ultimo ? `Fim de jogo! ${NOMES[ultimo.id] ?? ultimo.id} ficou de pé — vitória do time do Rocco!` : 'Fim de jogo! Vitória do time do Rocco!'], 'Gina');
       await g.say(['Ahá! Os Dogões não perdoam nem no Natal.'], 'Rocco');
+      if (ultimo?.id === 'liz' || p.atleta('liz').acertos > 0) await g.say(['¡Eso! A tia ainda tem braço!'], 'Tia Liz');
       await g.say(['Foi por pouco! Bora mais uma?'], 'Flynn');
     }
-    const i = await g.ask('Mais uma?', ['Revanche!', 'Chega por hoje']);
+    const i = await g.ask(`Mais uma? (${vitorias.nos} a ${vitorias.eles} hoje)`, ['Revanche!', 'Chega por hoje']);
     if (i === 0) {
       await g.escurecerTela(true);
       partida = novaPartida(g);
       arrumar(g, partida);
       await esperar(0.3);
       await g.escurecerTela(false);
-      await rodar(g);
+      rodar(g);
       return;
     }
     await sair(g);
@@ -329,14 +499,17 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     for (const v of noAr.values()) guardar(v.malha);
     noAr.clear();
     saindo.clear();
+    duplaSentada = false;
     g.segurarNaCena(g.playerId(), null);
     g.segurarNaCena(g.companionId(), null);
+    g.setSitting(false);
     g.mirarJogador(null);
     g.limitarJogador(null);
     g.bloquearTroca(false);
     g.showPlacar(null);
     g.focusCamera(null);
     g.setZoom(14);
+    for (const c of Object.values(corpos)) c.devolver();
     for (const { b, pos, giro } of guardados) {
       b.levantar();
       b.group.position.copy(pos);
@@ -370,10 +543,10 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       gina.encarar(g.playerPosition().x, g.playerPosition().z);
       const primeira = !g.flag('natal:dia:guerra-convite');
       if (primeira) {
-        await g.say(['Ei, vocês dois! O campinho tá todo branquinho… que tal uma guerra de neve?'], 'Gina');
-        await g.say(['O Flynn e o Rocco já toparam. E o resto da turma quer arquibancada!'], 'Gina');
+        await g.say(['Ei, vocês dois! O campinho tá todo branquinho… que tal uma guerra de neve, time contra time?'], 'Gina');
+        await g.say(['O Flynn e a Luna querem jogar com vocês, e o Rocco já chamou a Sol, a Estrella e a Tia Liz. O resto da turma quer arquibancada!'], 'Gina');
       } else {
-        await g.say(['Mais uma guerra de neve? O apito tá aqui esperando.'], 'Gina');
+        await g.say(['Mais uma guerra de neve? O apito tá aqui esperando, e os dois times também.'], 'Gina');
       }
       const i = await g.ask('Topam?', ['Bora!', 'Agora não']);
       gina.pararDeEncarar();
@@ -386,8 +559,8 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         await g.say([
           'Cada time do seu lado da risca do meio. Na neve, aperta E (ou o ✨) para abaixar e fazer a bolinha — abaixado não dá pra fugir, hein!',
           'Com ela na mão, E de novo joga em quem estiver na sua frente.',
-          'A bolinha voa de verdade: viu vindo, sai do caminho! Quem leva, vai pra trás da linha de fundo.',
-          'O time que ficar sem ninguém perde a rodada. Melhor de três!',
+          'A bolinha voa de verdade: viu vindo, sai do caminho! Quem leva vai pra arquibancada assistir.',
+          'Se quem está jogando levar, o jogo passa pro outro de vocês dois. O time que tiver o último de pé ganha!',
         ], 'Gina');
       }
       await comecar(g);
@@ -419,7 +592,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     switch (e.tipo) {
       case 'abaixou': {
         const id = e.atleta;
-        if (ehDupla(id)) {
+        if (ehDupla(g, id)) {
           const quem = quemDe(g, id);
           if (quem === 'parceiro') {
             const f = g.companionFacing(), q = g.companionPosition();
@@ -438,15 +611,16 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
             g.segurarNaCena(id, m, 'upright');
           });
         } else {
-          const b = corpos[id];
-          b.seguir(b.x, b.z);
-          b.pegarDoChao();
-          void esperar(ARREMESSO_DO_FLYNN.PEGA).then(() => {
+          const c = corpos[id];
+          c.b.seguir(c.b.x, c.b.z);
+          c.pegar();
+          void esperar(c.pega).then(() => {
             const a = p.atleta(id);
             if (!a.vivo || a.fazendo <= 0 || partida !== p) return;
-            farelos.espirrar(new THREE.Vector3(b.x + 0.3, 0.05, b.z), 5);
+            const f = c.b.group.rotation.y;
+            farelos.espirrar(new THREE.Vector3(c.b.x + Math.sin(f) * 0.35, 0.05, c.b.z + Math.cos(f) * 0.35), 5);
             const m = nova();
-            b.maoDaBola.add(m);
+            c.mao().add(m);
             naMao.set(id, m);
           });
         }
@@ -457,13 +631,13 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         if (!naMao.has(e.atleta)) {
           const m = nova();
           naMao.set(e.atleta, m);
-          if (ehDupla(e.atleta)) g.segurarNaCena(e.atleta, m, 'upright');
-          else corpos[e.atleta].maoDaBola.add(m);
+          if (ehDupla(g, e.atleta)) g.segurarNaCena(e.atleta, m, 'upright');
+          else corpos[e.atleta].mao().add(m);
         }
         break;
       case 'armou': {
         const alvo = e.alvo ? p.atleta(e.alvo) : null;
-        if (ehDupla(e.atleta)) {
+        if (ehDupla(g, e.atleta)) {
           const quem = quemDe(g, e.atleta);
           if (alvo) {
             if (quem === 'jogador') g.mirarJogador({ x: alvo.x, z: alvo.z });
@@ -472,13 +646,13 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
           if (quem === 'parceiro') ultimoDoPar = null;
           g.arremessar(quem);
         } else {
-          const b = corpos[e.atleta];
-          b.seguir(b.x, b.z);
+          const c = corpos[e.atleta];
+          c.b.seguir(c.b.x, c.b.z);
           if (alvo) {
-            b.group.rotation.y = Math.atan2(alvo.x - b.x, alvo.z - b.z);
-            b.encarar(alvo.x, alvo.z);
+            c.b.group.rotation.y = Math.atan2(alvo.x - c.b.x, alvo.z - c.b.z);
+            c.b.encarar(alvo.x, alvo.z);
           }
-          b.arremessarDaMao(ARREMESSO_DO_FLYNN.SOLTA - BOLA.SOLTA);
+          c.arremessar();
         }
         break;
       }
@@ -488,9 +662,10 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         const m = naMao.get(id) ?? nova();
         naMao.delete(id);
         const mao = m.parent ? m.getWorldPosition(new THREE.Vector3()) : new THREE.Vector3(e.bola.x, e.bola.y, e.bola.z);
-        if (ehDupla(id)) g.segurarNaCena(id, null);
+        if (ehDupla(g, id)) g.segurarNaCena(id, null);
         w.root.add(m);
         m.position.copy(mao);
+        m.scale.setScalar(1);
         noAr.set(e.bola.id, { malha: m, desvio: mao.sub(new THREE.Vector3(e.bola.x, e.bola.y, e.bola.z)) });
         break;
       }
@@ -504,105 +679,139 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       case 'acertou': {
         const v = noAr.get(e.bola.id);
         if (v) { guardar(v.malha); noAr.delete(e.bola.id); }
-        const ponto = new THREE.Vector3(e.bola.x, e.bola.y, e.bola.z);
-        farelos.espirrar(ponto, 18, new THREE.Vector3(-e.bola.vx, 0, -e.bola.vz).normalize());
+        const pt = new THREE.Vector3(e.bola.x, e.bola.y, e.bola.z);
+        farelos.espirrar(pt, 18, new THREE.Vector3(-e.bola.vx, 0, -e.bola.vz).normalize());
         g.som('ploc');
         const quem = e.atleta;
         // a bolinha que estava na mão de quem levou cai junto
         const naMaoDele = naMao.get(quem);
         if (naMaoDele) { guardar(naMaoDele); naMao.delete(quem); }
-        if (ehDupla(quem)) aoLevarDaDupla(g, p, quem, e.restam);
-        else {
-          const b = corpos[quem];
-          b.seguir(b.x, b.z);
-          pular(b);
-          b.aoSoar?.();
-          g.toast(quem === 'rocco' ? 'Rocco: “Ei! Essa pegou no pelo!”' : 'Flynn: “Uau! Bem no número!”', '❄️');
-          elenco.coelhas.forEach((c) => c.torcer(1.8));
-          const fora = p.posicaoDeFora(p.atleta(quem));
-          void esperar(0.55).then(() => { if (partida === p) saindo.set(quem, { x: fora.x, z: fora.z, chegou: false }); });
-        }
-        if (!ehDupla(e.dono)) corpos[e.dono].comemorar(1.2);
-        break;
-      }
-      case 'fimDaRodada': {
-        fase = 'intervalo';
         mostrarPlacar(g);
-        void intervalo(g, p, e.vencedor);
+        if (ehDupla(g, quem)) aoLevarDaDupla(g, p, quem);
+        else {
+          const c = corpos[quem];
+          c.b.seguir(c.b.x, c.b.z);
+          c.levou();
+          c.b.aoSoar?.();
+          g.toast(`${NOMES[quem]}: “${AI[quem]}”`, '❄️');
+          const l = LUGARES[quem];
+          void esperar(0.6).then(() => {
+            if (partida !== p) return;
+            c.largar();
+            // até a frente da arquibancada; quem senta sobe no degrau dali
+            saindo.set(quem, { x: l.x, z: l.fila === null ? l.z : BANCO_Z + 0.85, chegou: false, lugar: l });
+          });
+        }
+        // quem acertou comemora, e quem já saiu do time dele torce da arquibancada
+        if (!ehDupla(g, e.dono)) corpos[e.dono]?.comemorar();
+        for (const [id, s] of saindo) {
+          if (s.chegou && !ehDupla(g, id) && p.atleta(id).time === p.atleta(e.dono).time) corpos[id].torcer();
+        }
         break;
       }
+      case 'fimDaRodada':
+        mostrarPlacar(g);
+        if (p.fase === 'fim') void terminar(g, p);
+        break;
       case 'fim':
         break;
     }
   };
 
   /** alguém da dupla levou: quem era controlado passa o controle ao par (se o par ainda está de pé) */
-  const aoLevarDaDupla = (g: GameAPI, p: Partida, quem: string, restam: number): void => {
+  const aoLevarDaDupla = (g: GameAPI, p: Partida, quem: string): void => {
     g.som('grito');
     g.segurarNaCena(quem, null);
-    const fora = p.posicaoDeFora(p.atleta(quem));
+    const outro = quem === g.playerId() ? g.companionId() : g.playerId();
+    const outroDePe = p.atleta(outro).vivo;
+    const espera = ESPERA_DA_DUPLA[quem === 'ari' ? 0 : 1];
     if (quem === g.playerId()) {
       g.pularJogador(0.14, 0.32);
       g.mirarJogador(null);
-      if (restam > 0) {
+      if (outroDePe) {
         segurando += 1;
         void esperar(0.7).then(() => {
-          if (partida !== p || fase !== 'rodada') { segurando -= 1; return; }
+          segurando -= 1;
+          if (partida !== p || fase !== 'rodada') return;
+          if (!p.atleta(outro).vivo) { sentarADupla(g, p); return; }
           const saiu = g.playerName();
           g.swapCharacters();
           g.toast(`${saiu}: “Fui! Agora é com você, ${g.playerName()}!”`, '❄️');
           ultimoDoPar = null;
-          g.commandCompanion(fora.x, fora.z);
-          saindo.set(quem, { x: fora.x, z: fora.z, chegou: false });
-          segurando -= 1;
+          g.commandCompanion(espera.x, espera.z);
+          saindo.set(quem, { x: espera.x, z: espera.z, chegou: false, lugar: null });
         });
       } else {
         g.toast(`${g.playerName()}: “Ai! Me pegaram!”`, '❄️');
+        sentarADupla(g, p);
       }
     } else {
       g.toast(`${g.companionName()}: “Ai! Me pegaram!”`, '❄️');
       ultimoDoPar = null;
       const f = g.companionFacing(), q = g.companionPosition();
       g.holdCompanion(q.x + Math.sin(f), q.z + Math.cos(f));
+      if (!outroDePe) { sentarADupla(g, p); return; }
       void esperar(0.55).then(() => {
-        if (partida !== p) return;
-        g.commandCompanion(fora.x, fora.z);
-        saindo.set(quem, { x: fora.x, z: fora.z, chegou: false });
+        if (partida !== p || duplaSentada) return;
+        g.commandCompanion(espera.x, espera.z);
+        saindo.set(quem, { x: espera.x, z: espera.z, chegou: false, lugar: null });
       });
     }
   };
 
-  /** entre uma rodada e outra: quem ganhou, o placar, e todo mundo de volta ao lugar */
-  const intervalo = async (g: GameAPI, p: Partida, vencedor: Time): Promise<void> => {
-    g.lockPlayer(true);
-    travado = true;
-    g.mirarJogador(null);
-    if (vencedor === 'nos') elenco.coelhas.forEach((c) => c.torcer(2.4));
-    else { flynn.comemorar(1.8); rocco.comemorar(1.8); }
-    await esperar(1.2);
-    if (partida !== p) return;
-    if (p.fase === 'fim') { await terminar(g); return; }
-    g.som('apito');
-    await g.say([vencedor === 'nos' ? `Essa foi de ${g.playerName()} e ${g.companionName()}! ${p.placar.nos} a ${p.placar.eles}.` : `Essa foi do Flynn e do Rocco! ${p.placar.eles} a ${p.placar.nos} pra eles.`], 'Gina');
-    await g.escurecerTela(true);
-    p.novaRodada();
-    arrumar(g, p);
-    await esperar(0.25);
-    await g.escurecerTela(false);
-    await rodar(g);
+  /**
+   * OS DOIS FORA: quem joga não tem como andar sozinho até a arquibancada (o
+   * motor só anda com ele pelas teclas), então a tela escurece um instante e
+   * os dois aparecem sentados juntos na fila do meio — e a rodada continua,
+   * com a câmera no campo, até o Flynn e a Luna (ou o time do Rocco) decidirem.
+   */
+  const sentarADupla = (g: GameAPI, p: Partida): void => {
+    if (sentando || duplaSentada) return;
+    segurando += 1;
+    sentando = (async () => {
+      await esperar(0.9);
+      if (partida === p && fase === 'rodada') {
+        await g.escurecerTela(true);
+        if (partida === p) {
+          const [a, b] = ASSENTOS_DA_DUPLA;
+          g.limitarJogador(null);
+          g.mirarJogador(null);
+          g.segurarNaCena(g.playerId(), null);
+          g.segurarNaCena(g.companionId(), null);
+          g.ridePlayer(assentoDaDupla, new THREE.Vector3(a.x - assentoDaDupla.position.x, FILAS[1].y - QUADRIL_SENTADO, 0.04), 1, 0);
+          g.rideCompanion(assentoDaDupla, new THREE.Vector3(b.x - assentoDaDupla.position.x, FILAS[1].y - QUADRIL_SENTADO, 0.04), 1, 0);
+          g.setSitting(true);
+          saindo.delete(g.playerId());
+          saindo.delete(g.companionId());
+          duplaSentada = true;
+        }
+        await esperar(0.25);
+        await g.escurecerTela(false);
+        if (partida === p && fase === 'rodada' && p.vivosDo('nos').length) {
+          g.toast(`${g.playerName()}: “Agora é torcer pelo ${p.atleta('flynn').vivo ? 'Flynn' : ''}${p.atleta('flynn').vivo && p.atleta('luna').vivo ? ' e pela ' : p.atleta('luna').vivo ? 'pela ' : ''}${p.atleta('luna').vivo ? 'Luna' : ''}!”`.replace('pelo pela', 'pela'), '📣');
+        }
+      }
+      segurando -= 1;
+      sentando = null;
+    })();
   };
+  const assentoDaDupla = new THREE.Object3D();
+  assentoDaDupla.name = 'assento-da-dupla-na-guerra';
+  assentoDaDupla.position.set(BANCOS.nos, 0, BANCO_Z + FILAS[1].dz - 0.04);
+  w.root.add(assentoDaDupla);
 
   // ------------------------------------------------- todo quadro
-  const olharDoPar = (p: Partida, id: string): V2 => {
+  const olharDe = (p: Partida, id: string): V2 => {
     const c = cerebros.get(id);
     const alvo = c?.alvoAtual ? p.atleta(c.alvoAtual) : null;
     if (alvo?.vivo) return alvo;
     const a = p.atleta(id);
     const vivos = p.vivosDo(p.adversario(a.time));
-    return vivos.sort((x, y) => Math.hypot(x.x - a.x, x.z - a.z) - Math.hypot(y.x - a.x, y.z - a.z))[0] ?? { x: C.meio - 4, z: a.z };
+    return vivos.sort((x, y) => Math.hypot(x.x - a.x, x.z - a.z) - Math.hypot(y.x - a.x, y.z - a.z))[0] ?? { x: C.meio, z: a.z };
   };
 
-  w.onUpdate((dt) => {
+  w.onUpdate((dtDoJogo) => {
+    const dt = dtDoJogo * ajustes.vezes;
     agora += dt;
     for (let i = esperas.length - 1; i >= 0; i--) {
       if (esperas[i].quando <= agora) esperas.splice(i, 1)[0].pronto();
@@ -631,33 +840,35 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     // 1. as posições, de quem anda pelo motor e pelos bichos, para a partida
     const idEu = g.playerId(), idPar = g.companionId();
     const aEu = p.atleta(idEu), aPar = p.atleta(idPar);
-    aEu.x = eu.x; aEu.z = eu.z; aEu.olhar = g.playerFacing();
     const par = g.companionPosition();
-    aPar.x = par.x; aPar.z = par.z; aPar.olhar = g.companionFacing();
-    for (const id of ['flynn', 'rocco']) {
-      const a = p.atleta(id), b = corpos[id];
-      a.x = b.x; a.z = b.z; a.olhar = b.group.rotation.y;
+    if (!duplaSentada) {
+      aEu.x = eu.x; aEu.z = eu.z; aEu.olhar = g.playerFacing();
+      aPar.x = par.x; aPar.z = par.z; aPar.olhar = g.companionFacing();
+    }
+    for (const [id, c] of Object.entries(corpos)) {
+      const a = p.atleta(id);
+      a.x = c.b.x; a.z = c.b.z; a.olhar = c.b.group.rotation.y;
     }
 
     // 2. quem o jogo controla: o cérebro diz para onde, o corpo vai
     if (fase === 'rodada') {
-      for (const id of ['flynn', 'rocco']) {
-        const a = p.atleta(id), b = corpos[id], c = cerebros.get(id)!;
+      for (const [id, c] of Object.entries(corpos)) {
+        const a = p.atleta(id), cer = cerebros.get(id)!;
         if (!a.vivo) continue;
-        const i = c.pensar(dt);
+        const i = cer.pensar(dt);
         if (!p.livre(a)) continue;
         if (i.andar) {
-          b.pararDeEncarar();
-          b.correr(i.correr);
-          b.seguir(i.x, i.z, i.correr ? c.jeito.correndo : c.jeito.velocidade);
+          c.b.pararDeEncarar();
+          c.correr(i.correr);
+          c.b.seguir(i.x, i.z, (i.correr ? cer.jeito.correndo : cer.jeito.velocidade) * ajustes.vezes);
         } else {
-          b.seguir(b.x, b.z);
-          b.correr(false);
-          const o = olharDoPar(p, id);
-          b.encarar(o.x, o.z);
+          c.b.seguir(c.b.x, c.b.z);
+          c.correr(false);
+          const o = olharDe(p, id);
+          c.b.encarar(o.x, o.z);
         }
       }
-      if (aPar.vivo) {
+      if (aPar.vivo && !duplaSentada) {
         const c = cerebros.get(idPar)!;
         const i = c.pensar(dt);
         if (p.livre(aPar)) {
@@ -667,7 +878,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
               ultimoDoPar = { x: i.x, z: i.z };
             }
           } else {
-            const o = olharDoPar(p, idPar);
+            const o = olharDe(p, idPar);
             g.holdCompanion(o.x, o.z);
             ultimoDoPar = null;
           }
@@ -675,16 +886,28 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       }
     }
 
-    // 3. quem saiu vai para trás da linha e fica olhando o jogo
+    // 3. quem saiu vai para a arquibancada do seu lado e fica assistindo
     for (const [id, s] of saindo) {
       if (s.chegou) continue;
-      if (ehDupla(id)) {
+      if (ehDupla(g, id)) {
         const q = id === idPar ? par : eu;
         if (Math.hypot(q.x - s.x, q.z - s.z) < 0.7) { s.chegou = true; if (id === idPar) g.holdCompanion(MEIO_DO_CAMPO.x, MEIO_DO_CAMPO.z); }
+        continue;
+      }
+      const c = corpos[id];
+      if (Math.hypot(c.b.x - s.x, c.b.z - s.z) < 0.15) {
+        s.chegou = true;
+        c.correr(false);
+        if (s.lugar?.fila != null) {
+          const l = s.lugar;
+          c.b.sentarEm(l.x, l.z, 0, FILAS[l.fila!].y);
+        } else {
+          c.b.seguir(c.b.x, c.b.z);
+          c.b.encarar(MEIO_DO_CAMPO.x, MEIO_DO_CAMPO.z);
+        }
       } else {
-        const b = corpos[id];
-        if (Math.hypot(b.x - s.x, b.z - s.z) < 0.15) { s.chegou = true; b.seguir(b.x, b.z); b.correr(false); b.encarar(MEIO_DO_CAMPO.x, MEIO_DO_CAMPO.z); }
-        else b.seguir(s.x, s.z, 2.4);
+        c.correr(true);
+        c.b.seguir(s.x, s.z, 2.6 * ajustes.vezes);
       }
     }
 
@@ -701,7 +924,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       v.malha.rotation.x += dt * 9;
     }
 
-    // 6. quem joga: trava enquanto abaixa ou arremessa, e o botão diz o que o E faz agora
+    // 6. quem joga: trava enquanto abaixa, arremessa, assiste ou fala; e o botão diz o que o E faz agora
     const livre = fase === 'rodada' && aEu.vivo && p.livre(aEu) && segurando === 0;
     const quer = !livre;
     if (quer !== travado) {
@@ -709,10 +932,10 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       if (!quer) g.mirarJogador(null);
       travado = quer;
     }
-    botao.enabled = fase === 'rodada' && aEu.vivo;
+    botao.enabled = fase === 'rodada' && aEu.vivo && !duplaSentada;
     if (aEu.comBola) {
       const alvo = p.alvoNaFrente(idEu, aEu.olhar);
-      botao.label = alvo ? `Jogar a bolinha ${artigo(alvo.id)} ${nomeDe(g, alvo.id)}` : 'Jogar a bolinha';
+      botao.label = alvo ? `Jogar a bolinha ${ARTIGO[alvo.id] ?? ''} ${nomeDe(g, alvo.id)}`.replace('  ', ' ') : 'Jogar a bolinha';
       botao.icon = '☃️';
     } else {
       botao.label = 'Fazer bolinha de neve';
@@ -729,6 +952,8 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     emJogo: () => estado.ativa,
     fase: () => fase,
     partida: () => partida,
+    duplaSentada: () => duplaSentada,
+    vitorias,
     cerebros,
     ajustes,
     jeitos: JEITOS,
@@ -739,5 +964,8 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     saindo,
     farelos,
     arbitra: ARBITRA,
+    lugares: LUGARES,
+    assentosDaDupla: ASSENTOS_DA_DUPLA,
+    bancoZ: BANCO_Z,
   };
 }
