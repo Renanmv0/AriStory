@@ -166,7 +166,9 @@ export class Input {
    * `FOLGA_DA_DIAGONAL` segundos. Se a outra sobe dentro dessa janela, as duas
    * param juntas e o corpo fica na diagonal; se não sobe, a soltada some e ele
    * segue reto (um décimo de segundo a mais de diagonal, que não se nota).
-   * Só o teclado: o joystick do celular já dá qualquer ângulo.
+   * Só o teclado, e só para ANDAR (`move`): o joystick do celular já dá
+   * qualquer ângulo, e o volante do carro e o olhar da cabine (`moveCru`)
+   * soltam na hora.
    */
   private soltarSetaComFolga(code: string): void {
     const eixo = EIXO_DA_TECLA[code];
@@ -252,7 +254,9 @@ export class Input {
   /** Vetor de movimento na tela: x = direita, y = para cima da tela. */
   move(): { x: number; y: number } {
     if (this.blocked) return { x: 0, y: 0 };
-    return this.moveCru();
+    // só o ANDAR tem a folga da diagonal: o volante do carro e o olhar da
+    // cabine leem o `moveCru`, e lá soltar a seta tem que soltar na hora
+    return this.vetor(true);
   }
 
   /**
@@ -264,13 +268,18 @@ export class Input {
    * joystick. Quem chama aqui esta assumindo que sabe o que fazer com isso.
    */
   moveCru(): { x: number; y: number } {
+    return this.vetor(false);
+  }
+
+  private vetor(comFolga: boolean): { x: number; y: number } {
     let x = this.stickX;
     let y = -this.stickY;
     const agora = performance.now();
-    if (this.seta('KeyA', agora) || this.seta('ArrowLeft', agora)) x -= 1;
-    if (this.seta('KeyD', agora) || this.seta('ArrowRight', agora)) x += 1;
-    if (this.seta('KeyW', agora) || this.seta('ArrowUp', agora)) y += 1;
-    if (this.seta('KeyS', agora) || this.seta('ArrowDown', agora)) y -= 1;
+    const vale = (code: string): boolean => (comFolga ? this.seta(code, agora) : this.down.has(code));
+    if (vale('KeyA') || vale('ArrowLeft')) x -= 1;
+    if (vale('KeyD') || vale('ArrowRight')) x += 1;
+    if (vale('KeyW') || vale('ArrowUp')) y += 1;
+    if (vale('KeyS') || vale('ArrowDown')) y -= 1;
     const len = Math.hypot(x, y);
     if (len > 1) {
       x /= len;
