@@ -57,11 +57,11 @@ const falas = async (ate = 'escolha') => {
 };
 const escolher = async (nome) => {
   await p.waitForFunction(() => document.querySelector('.escolhas.show button'));
-  await p.getByRole('button', { name: nome }).click();
+  await p.locator('.escolhas.show button', { hasText: nome }).first().click();
 };
 
 // ================================================= o convite
-const ini = await p.evaluate(`(() => { const g = ${G}; const w = window.jogo.current.world; const gina = w.root.children.find((o) => o.userData?.peca === 'gina'); return { conv: g.convite.enabled, x: g.convite.x, z: g.convite.z, gina: gina ? [gina.position.x, gina.position.z] : null, ativa: g.emJogo() }; })()`);
+const ini = await p.evaluate(`(() => { const g = ${G}; const w = window.jogo.current.world; const gina = w.root.children.find((o) => o.userData?.peca === 'girafa'); return { conv: g.convite.enabled, x: g.convite.x, z: g.convite.z, gina: gina ? [gina.position.x, gina.position.z] : null, ativa: g.emJogo() }; })()`);
 ok(ini.conv && !ini.ativa, `o convite está na boca do campinho (${ini.x.toFixed(1)}, ${ini.z.toFixed(1)}), a guerra parada`);
 ok(ini.gina && Math.hypot(ini.gina[0] - 3.7, ini.gina[1] + 7.4) < 1.5, `a Gina perto do vão do alambrado (${ini.gina?.map((v) => v.toFixed(1))})`);
 await p.evaluate(`(() => { const c = ${G}.convite; window.jogo.debugPlace(c.x - 0.3, c.z + 0.4, 3.6); })()`);
@@ -196,7 +196,7 @@ await p.waitForTimeout(1500);
 const volta = await p.evaluate(`(() => {
   const g = ${G}, j = window.jogo, w = j.current.world;
   const pega = (n) => w.root.children.find((o) => o.userData?.peca === n);
-  const fl = pega('flynn'), ro = pega('rocco'), noel = pega('noel'), gina = pega('gina');
+  const fl = pega('flynn'), ro = pega('rocco'), noel = pega('noel'), gina = pega('girafa');
   return { ativa: g.emJogo(), fl: [fl.position.x, fl.position.z], ro: [ro.position.x, ro.position.z], noel: [noel.position.x, noel.position.y, noel.position.z], gina: [gina.position.x, gina.position.z], placar: !!document.querySelector('.placar.show'), conv: g.convite.enabled, eu: j.playerPosition().x };
 })()`);
 ok(!volta.ativa && volta.conv && !volta.placar, 'o parque voltou a ser o parque (convite de volta, sem placar)');
