@@ -1068,7 +1068,7 @@ export class CoelhaDaTorcida extends Bicho {
     const J = CoelhaDaTorcida.janela;
     const F = BOLINHA_DA_COELHA;
     const k = J(t, 0, F.PEGA * 0.8) * (1 - J(t, F.PEGA + 0.08, F.FAZER));
-    const a = 0.95 * k;
+    const a = 0.85 * k;
     const h = 0.2 * this.ficha.escala;
     // o quadril parado: o corpo gira em volta dele, e desce um tico (os joelhos)
     this.corpo.rotation.x = a;

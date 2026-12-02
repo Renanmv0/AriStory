@@ -1,18 +1,21 @@
 /**
  * A GUERRA DE NEVE NO CAMPINHO (`eventos/natal/guerraDeNeve.ts`, `docs/NATAL.md` §5.3), com ?natal&ate=dia, NA TELA:
+ * TIME CONTRA TIME — a dupla, o Flynn e a Luna contra o Rocco, a Sol, a Estrella e a Tia Liz; quem leva vai para a
+ * arquibancada, e o time com o último de pé ganha.
  *
  * - O CONVITE: a Gina na boca do campinho, o "Guerra de neve com a Gina", o "Agora não" que não muda nada;
- * - A ARRUMAÇÃO: o "Bora!", as regras ditas uma vez, a turma nas duas arquibancadas e as coelhinhas em pé, os
- *   times nas metades, o frisbee e as bolinhas soltas de lado, o placar e a câmera com o campo inteiro;
- * - A PARTIDA jogada PELA TELA (o E de verdade, mirando como quem joga), contra o jeito "parado": fazer (abaixa e
- *   levanta com a bolinha), jogar (voa e acerta), quem leva sai para trás da linha, a rodada, o placar, a segunda
- *   rodada, o fim com a memória;
- * - QUEM JOGA LEVA: na revanche, parado, o controle passa para o par ("Agora é com você"), e o T travado;
- * - A VOLTA: "Chega por hoje", todo mundo onde estava (o Flynn e o Rocco na corrida, a turma no lugar), o
- *   frisbee e as bolinhas soltas de volta, a câmera e os limites de sempre;
+ * - A ARRUMAÇÃO: o "Bora!", as regras, os oito nas metades, a turma de fora sentada nas arquibancadas, a Gina de
+ *   árbitra na risca, as bolinhas soltas e o frisbee de lado, o placar "4 × 4";
+ * - A PARTIDA jogada PELA TELA (o E de verdade, mirando como quem joga) contra o jeito "parado", com a pressa do
+ *   teste (`ajustes.vezes`): fazer, jogar, quem leva vai para a arquibancada (sentado, ou em pé na ponta), o
+ *   placar descendo, o fim com a vitória e a memória;
+ * - A REVANCHE com a dupla parada: quem joga leva e o controle passa para o par (o T travado); o par leva e os dois
+ *   vão SENTADOS para a arquibancada do time, a guerra segue sem eles até o fim (o caminho sem saída);
+ * - A VOLTA: "Chega por hoje", todo mundo onde estava (o Flynn e o Rocco na corrida, a turma no lugar, a Tia Liz
+ *   de pé, os pompons de volta), a dupla de pé, o frisbee na quadra;
  * - fotos de cada momento, e o peso da vista com a guerra.
  *
- * Uso: node scripts/natalGuerra.mjs /tmp/ng   (CEL=1 no celular em pé)
+ * Uso: node scripts/natalGuerra.mjs /tmp/ng   (CEL=1 no celular em pé; VEZES=3 a pressa)
  */
 import { chromium } from 'playwright';
 import { mkdirSync } from 'node:fs';
@@ -20,6 +23,7 @@ import { mkdirSync } from 'node:fs';
 const OUT = process.argv[2] ?? '/tmp/ng';
 const BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173';
 const CEL = !!process.env.CEL;
+const VEZES = Number(process.env.VEZES ?? 3);
 mkdirSync(OUT, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium',
@@ -78,9 +82,15 @@ const escolher = async (nome) => {
 };
 
 // ================================================= o convite
-const ini = await p.evaluate(`(() => { const g = ${G}; const w = window.jogo.current.world; const gina = w.root.children.find((o) => o.userData?.peca === 'girafa'); return { conv: g.convite.enabled, x: g.convite.x, z: g.convite.z, gina: gina ? [gina.position.x, gina.position.z] : null, ativa: g.emJogo() }; })()`);
+const NOMES = { flynn: 'Flynn', rocco: 'Rocco', luna: 'Luna', sol: 'Sol', estrella: 'Estrella', liz: 'Tia Liz', ari: 'Ari', renan: 'Renan' };
+const ini = await p.evaluate(`(() => {
+  const g = ${G}, E = g.elenco;
+  const todos = { gina: E.gina, flynn: E.flynn, rocco: E.rocco, liz: E.liz, noel: E.noel, gatito: E.gatito, valentina: E.valentina, pietro: E.pietro, josefina: E.josefina, capy: E.capy, walter: E.walter, luna: E.coelhas[0], sol: E.coelhas[1], estrella: E.coelhas[2] };
+  const pos = Object.fromEntries(Object.entries(todos).map(([k, b]) => [k, [b.group.position.x, b.group.position.y, b.group.position.z]]));
+  return { conv: g.convite.enabled, x: g.convite.x, z: g.convite.z, pos, ativa: g.emJogo() };
+})()`);
 ok(ini.conv && !ini.ativa, `o convite está na boca do campinho (${ini.x.toFixed(1)}, ${ini.z.toFixed(1)}), a guerra parada`);
-ok(ini.gina && Math.hypot(ini.gina[0] - 3.7, ini.gina[1] + 7.4) < 1.5, `a Gina perto do vão do alambrado (${ini.gina?.map((v) => v.toFixed(1))})`);
+ok(Math.hypot(ini.pos.gina[0] - ini.x, ini.pos.gina[2] - ini.z) < 2.5, `a Gina perto do convite (${[ini.pos.gina[0], ini.pos.gina[2]].map((v) => v.toFixed(1))})`);
 await p.evaluate(`(() => { const c = ${G}.convite; window.jogo.debugPlace(c.x - 0.3, c.z + 0.4, 3.6); })()`);
 await p.waitForFunction(`window.jogo.hot === ${G}.convite`);
 await foto('1-convite');
@@ -90,62 +100,64 @@ await escolher('Agora não');
 await falas('livre');
 ok(!(await p.evaluate(`${G}.emJogo()`)), '"Agora não": nada começa');
 
-// ================================================= a arrumação (contra o jeito parado, partida curta)
-await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = g.jeitos.parado; })()`);
+// ================================================= a arrumação (contra o jeito parado)
+await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = g.jeitos.parado; g.ajustes.vezes = ${VEZES}; })()`);
 await p.waitForFunction(`window.jogo.hot === ${G}.convite`);
 await p.keyboard.press('KeyE');
 await falas();
 await escolher('Bora!');
 ok((await falas('rodada')) === 'rodada', 'Bora!: as regras, a arrumação e o "valendo"');
+const FORA = ['gatito', 'walter', 'noel', 'josefina', 'capy', 'pietro', 'valentina'];
 const arr = await p.evaluate(`(() => {
-  const g = ${G}, j = window.jogo, w = j.current.world, P = g.partida();
-  const bichos = w.root.children.filter((o) => o.userData?.bicho);
-  const sentados = bichos.filter((o) => o.position.y > 0.2 && o.position.z < -11.9).map((o) => o.userData.peca);
-  const eu = j.playerPosition(), par = j.companionPosition();
-  const pos = Object.fromEntries(P.atletas.map((a) => [a.id, [a.x, a.z, a.time]]));
-  return { ativa: g.emJogo(), sentados, eu: [eu.x, eu.z], par: [par.x, par.z], pos, placar: !!document.querySelector('.placar.show'), bolinhaSolta: w.root.userData.bolinhasDeNeve.botao.enabled, item: j.getActiveHandItem?.()?.id ?? null };
+  const g = ${G}, j = window.jogo, w = j.current.world, P = g.partida(), E = g.elenco;
+  const fora = { gatito: E.gatito, walter: E.walter, noel: E.noel, josefina: E.josefina, capy: E.capy, pietro: E.pietro, valentina: E.valentina };
+  const sentados = Object.entries(fora).filter(([, b]) => b.group.position.y > 0.2 && b.group.position.z < g.bancoZ + 1.2).map(([k]) => k);
+  const atl = P.atletas.map((a) => ({ id: a.id, time: a.time, x: a.x, z: a.z }));
+  return { ativa: g.emJogo(), sentados, atl, gina: [E.gina.group.position.x, E.gina.group.position.z], arbitra: g.arbitra,
+    placar: document.querySelector('.placar.show')?.textContent ?? null, bolinhaSolta: w.root.userData.bolinhasDeNeve.botao.enabled, item: j.getActiveHandItem?.()?.id ?? null,
+    pompons: E.coelhas.map((c) => c.pompons.every((p) => !p.visible)) };
 })()`);
 ok(arr.ativa, 'a guerra está em jogo');
-ok(arr.sentados.length >= 6, `a turma sentada na arquibancada (${arr.sentados.join(', ')})`);
-ok(arr.eu[0] > 18.5 && arr.par[0] > 18.5, `a dupla na metade de cá (${arr.eu.map((v) => v.toFixed(1))} e ${arr.par.map((v) => v.toFixed(1))})`);
-ok(arr.pos.flynn[0] < 17.5 && arr.pos.rocco[0] < 17.5, 'o Flynn e o Rocco na metade de lá');
-ok(arr.placar, 'o placar na tela');
+ok(arr.atl.length === 8, `oito no campo (${arr.atl.map((a) => a.id).join(', ')})`);
+const MEIO = 18;
+ok(arr.atl.every((a) => (a.time === 'nos' ? a.x > MEIO : a.x < MEIO)), 'cada time na sua metade');
+ok(arr.sentados.length === FORA.length, `a turma de fora sentada na arquibancada (${arr.sentados.join(', ')})`);
+ok(Math.hypot(arr.gina[0] - arr.arbitra.x, arr.gina[1] - arr.arbitra.z) < 0.3, 'a Gina de árbitra na risca do meio');
+ok(/4\s*×\s*4/.test(arr.placar ?? ''), `o placar dos de pé (${arr.placar?.replace(/\s+/g, ' ')})`);
 ok(!arr.bolinhaSolta && arr.item !== 'frisbee', `as bolinhas soltas e o frisbee de lado (item na mão: ${arr.item})`);
+ok(arr.pompons.every(Boolean), 'as coelhinhas sem os pompons (a pata é da bolinha)');
 await foto('2-arrumados');
 
 // ================================================= jogar pela tela
 const B = `${G}.botao`;
 const atleta = (id) => p.evaluate(`(() => { const a = ${G}.partida().atleta(${JSON.stringify(id)}); return { ...a }; })()`);
-/** aperta o E do jogo de verdade, quando o botão é o prompt da vez */
 const apertar = async () => {
   await p.waitForFunction(`window.jogo.hot === ${B} && !window.jogo.player.locked`, null, { timeout: 60000 });
   await p.keyboard.press('KeyE');
 };
 let fotosDoJogo = 0;
 const fotoDoJogo = async (nome) => { if (fotosDoJogo < 12) { fotosDoJogo += 1; await foto(nome); } };
-const estadoDoJogo = () => p.evaluate(`(() => { const g = ${G}; const P = g.partida(); return P ? { fase: g.fase(), rfase: P.fase, placar: { ...P.placar }, rodada: P.rodada, eu: window.jogo.playerId(), vivos: P.atletas.filter((a) => a.vivo).map((a) => a.id), bolas: P.bolas.length } : { fase: g.fase() }; })()`);
-
-const vistos = { abaixou: false, naMao: false, noAr: false, acerto: false, saindo: false };
-const jogarAte = async (cond, teto = 400) => {
+const estadoDoJogo = () => p.evaluate(`(() => { const g = ${G}; const P = g.partida(); return P ? { fase: g.fase(), rfase: P.fase, vencedor: P.vencedor, eu: window.jogo.playerId(), vivos: P.atletas.filter((a) => a.vivo).map((a) => a.id), sentada: g.duplaSentada() } : { fase: g.fase() }; })()`);
+const vistos = { abaixou: false, naMao: false, noAr: false };
+const jogarAte = async (cond, teto = 500) => {
   for (let volta = 0; volta < teto; volta++) {
     const s = await estadoDoJogo();
     if (cond(s)) return s;
-    if (s.fase !== 'rodada') { await p.waitForTimeout(400); const r = await falas('rodada'); if (r === 'escolha') return s; continue; }
+    if (s.fase !== 'rodada') { await p.waitForTimeout(400); continue; }
     const eu = await atleta(s.eu);
-    if (!eu.vivo) { await p.waitForTimeout(300); continue; }
+    if (!eu.vivo || s.sentada) { await p.waitForTimeout(300); continue; }
     if (!eu.comBola && eu.fazendo <= 0) {
       await apertar().catch(() => {});
-      if (!vistos.abaixou) { await p.waitForTimeout(200); await fotoDoJogo('3-abaixando'); vistos.abaixou = true; }
+      if (!vistos.abaixou) { await p.waitForTimeout(150); await fotoDoJogo('3-abaixando'); vistos.abaixou = true; }
       await p.waitForFunction(`(() => { const P = ${G}.partida(); if (!P) return true; const a = P.atleta(${JSON.stringify(s.eu)}); return a.comBola || !a.vivo || P.fase !== 'jogando'; })()`, null, { timeout: 60000 }).catch(() => {});
-      if (!vistos.naMao) { vistos.naMao = true; await p.waitForTimeout(300); await fotoDoJogo('4-com-a-bolinha'); }
+      if (!vistos.naMao) { vistos.naMao = true; await p.waitForTimeout(200); await fotoDoJogo('4-com-a-bolinha'); }
       continue;
     }
     if (eu.comBola && eu.armando <= 0) {
-      // mira no mais perto de lá, como quem joga
       const alvo = await p.evaluate(`(() => { const P = ${G}.partida(); const a = P.atleta(${JSON.stringify(s.eu)}); const v = P.vivosDo('eles').sort((x, y) => Math.hypot(x.x - a.x, x.z - a.z) - Math.hypot(y.x - a.x, y.z - a.z))[0]; return v ? { x: v.x, z: v.z, id: v.id } : null; })()`);
       if (!alvo) continue;
       await p.evaluate(([x, z]) => window.jogo.mirarJogador({ x, z }), [alvo.x, alvo.z]);
-      await p.waitForFunction(`${B}.label.includes(${JSON.stringify(alvo.id === 'flynn' ? 'Flynn' : 'Rocco')})`, null, { timeout: 30000 }).catch(() => {});
+      await p.waitForFunction(`${B}.label.includes(${JSON.stringify(NOMES[alvo.id])})`, null, { timeout: 30000 }).catch(() => {});
       await p.evaluate(() => window.jogo.mirarJogador(null));
       await apertar().catch(() => {});
       if (!vistos.noAr) {
@@ -160,68 +172,94 @@ const jogarAte = async (cond, teto = 400) => {
   return estadoDoJogo();
 };
 
-// a primeira saída: espera alguém de lá levar, e fotografa indo para trás da linha
-const primeiro = await jogarAte((s) => s.vivos && s.vivos.length < 4);
-const saindo = await p.evaluate(`[...${G}.saindo.keys()]`);
-ok(primeiro.vivos?.length < 4, `alguém levou (de pé: ${primeiro.vivos})`);
-await p.waitForTimeout(1200);
+// a primeira saída: alguém de lá leva e vai para a arquibancada
+const primeiro = await jogarAte((s) => s.vivos && s.vivos.length < 8);
+const quemSaiu = await p.evaluate(`(() => { const P = ${G}.partida(); return P.atletas.filter((a) => !a.vivo).map((a) => a.id); })()`);
+ok(primeiro.vivos?.length < 8, `alguém levou (fora: ${quemSaiu})`);
+const placar1 = await p.evaluate(() => document.querySelector('.placar.show')?.textContent ?? '');
+ok(!/4\s*×\s*4/.test(placar1), `o placar desceu (${placar1.replace(/\s+/g, ' ')})`);
+await p.waitForTimeout(800);
 await fotoDoJogo('6-saindo');
-const fim1 = await jogarAte((s) => s.fase === 'intervalo' || (s.placar && s.placar.nos + s.placar.eles >= 1));
-ok(fim1.placar && fim1.placar.nos + fim1.placar.eles >= 1, `a primeira rodada acabou (${JSON.stringify(fim1.placar)})`);
-await p.waitForTimeout(600);
-await foto('7-fim-da-rodada');
-const fim = await jogarAte((s) => s.fase === 'fim');
-ok(fim.fase === 'fim', `a partida acabou (${JSON.stringify(fim.placar)})`);
-const ganhou = fim.placar && fim.placar.nos > fim.placar.eles;
-ok(ganhou, 'contra o jeito parado, a dupla ganha');
+// quem saiu chega à arquibancada (um bicho: sentado, ou de pé na ponta)
+const saiu = quemSaiu.find((id) => !['ari', 'renan'].includes(id));
+if (saiu) {
+  const chegou = await p.waitForFunction(`(() => { const g = ${G}; const s = g.saindo.get(${JSON.stringify(saiu)}); return !s || s.chegou; })()`, null, { timeout: 120000 }).then(() => true).catch(() => false);
+  const onde = await p.evaluate(`(() => { const g = ${G}, E = g.elenco; const b = { flynn: E.flynn, rocco: E.rocco, liz: E.liz, luna: E.coelhas[0], sol: E.coelhas[1], estrella: E.coelhas[2] }[${JSON.stringify(saiu)}]; return [b.group.position.x, b.group.position.y, b.group.position.z]; })()`);
+  ok(chegou && onde[2] < arr.atl[0].z + 0 && onde[2] < -10.5, `${NOMES[saiu]} foi para a arquibancada (${onde.map((v) => v.toFixed(2))})`);
+  await fotoDoJogo('7-na-arquibancada');
+}
+const fim = await jogarAte((s) => s.fase === 'fim' || s.rfase === 'fim', 800);
+ok(fim.fase === 'fim' || fim.rfase === 'fim', `a partida acabou (vencedor: ${fim.vencedor}, de pé: ${fim.vivos})`);
+ok(fim.vencedor === 'nos', 'contra o jeito parado, o nosso time ganha');
 await falas();
 await foto('8-fim');
-const mem = await p.evaluate(() => window.jogo.save?.data?.flags?.['natal-2026-guerra-no-campinho'] ?? window.jogo.flag?.('natal-2026-guerra-no-campinho'));
+const mem = await p.evaluate(() => window.jogo.flag?.('natal-2026-guerra-no-campinho'));
 ok(!!mem, 'a memória "Guerra de neve no campinho"');
+const pergunta = await p.evaluate(() => document.body.innerText);
+ok(/1 a 0/.test(pergunta), `"Mais uma?" com a conta do dia (${(pergunta.match(/Mais uma\?[^)]*\)/) ?? [''])[0]})`);
 
-// ================================================= revanche: quem joga leva e passa o controle
-await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = null; })()`);
+// ================================================= revanche: a dupla parada leva, troca, e senta
+await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = null; g.ajustes.jeitoDoPar = g.jeitos.parado; })()`);
 await escolher('Revanche!');
 ok((await falas('rodada')) === 'rodada', 'a revanche começa');
 const antes = await p.evaluate(() => window.jogo.playerId());
-// o Flynn e o Rocco jogam bem; quem joga fica parado até levar
-await p.waitForFunction(`(() => { const P = ${G}.partida(); return P && !P.atleta(${JSON.stringify(antes)}).vivo; })()`, null, { timeout: 200000 }).catch(() => {});
-const levou = await p.evaluate(`(() => { const P = ${G}.partida(); return { vivo: P.atleta(${JSON.stringify(antes)}).vivo, par: P.atleta(window.jogo.companionId()).vivo }; })()`);
+const par0 = await p.evaluate(() => window.jogo.companionId());
+await p.waitForFunction(`(() => { const P = ${G}.partida(); return P && (!P.atleta(${JSON.stringify(antes)}).vivo || P.fase === 'fim'); })()`, null, { timeout: 400000 }).catch(() => {});
+const levou = await p.evaluate(`(() => { const P = ${G}.partida(); return { vivo: P.atleta(${JSON.stringify(antes)}).vivo, par: P.atleta(${JSON.stringify(par0)}).vivo }; })()`);
 ok(!levou.vivo, 'parado, quem joga leva uma bolinha');
 await p.waitForTimeout(300);
 await foto('9-levou');
 if (levou.par) {
-  await p.waitForFunction(`window.jogo.playerId() !== ${JSON.stringify(antes)}`, null, { timeout: 30000 }).catch(() => {});
+  await p.waitForFunction(`window.jogo.playerId() !== ${JSON.stringify(antes)}`, null, { timeout: 60000 }).catch(() => {});
   const depois = await p.evaluate(() => window.jogo.playerId());
   ok(depois !== antes, `o controle passou para o par (${antes} → ${depois})`);
   await p.keyboard.press('KeyT');
   await p.waitForTimeout(600);
   ok((await p.evaluate(() => window.jogo.playerId())) === depois, 'o T não troca de volta durante a guerra');
-  await p.waitForTimeout(1500);
+  await p.waitForTimeout(1200);
   await foto('10-agora-e-com-voce');
 }
-// acaba logo: quem sobrou do lado de lá passa a não desviar
-await p.evaluate(`(() => { const g = ${G}; for (const id of ['flynn', 'rocco']) g.cerebros.get(id).jeito = g.jeitos.parado; g.ajustes.jeitoDeles = g.jeitos.parado; })()`);
-const fimR = await jogarAte((s) => s.fase === 'fim', 600);
-ok(fimR.fase === 'fim', `a revanche acabou (${JSON.stringify(fimR.placar)})`);
+// os dois fora: sentados na arquibancada do time, e a guerra segue sem eles
+await p.waitForFunction(`(() => { const g = ${G}; return g.duplaSentada() || g.fase() === 'fim'; })()`, null, { timeout: 400000 }).catch(() => {});
+const sent = await p.evaluate(`(() => { const g = ${G}, j = window.jogo; const a = j.playerPosition(), b = j.companionPosition(); return { sentada: g.duplaSentada(), fase: g.fase(), eu: [a.x, a.y, a.z], par: [b.x, b.y, b.z], botao: g.botao.enabled, hot: j.hot === g.botao, banco: g.assentosDaDupla }; })()`);
+if (sent.fase !== 'fim' || sent.sentada) {
+  ok(sent.sentada, 'os dois fora: a dupla vai sentar na arquibancada');
+  ok(sent.eu[2] < -11 && sent.par[2] < -11 && sent.eu[0] > 18 && sent.par[0] > 18, `sentados na arquibancada do nosso lado (${sent.eu.map((v) => v.toFixed(1))} e ${sent.par.map((v) => v.toFixed(1))})`);
+  ok(!sent.hot, 'sentados, o botão da bolinha não aparece');
+  await p.waitForTimeout(1500);
+  await foto('11-torcendo-da-arquibancada');
+}
+const fimR = await p.waitForFunction(`${G}.fase() === 'fim'`, null, { timeout: 600000 }).then(() => true).catch(() => false);
+ok(fimR, 'sem a dupla, a guerra vai até o fim sozinha');
+const vR = await p.evaluate(`${G}.partida()?.vencedor`);
+console.log(`  (revanche: vitória ${vR === 'nos' ? 'do nosso time' : 'do time do Rocco'})`);
 await falas();
+await foto('12-fim-da-revanche');
+
+// peso da vista com a guerra
+const peso = await p.evaluate(() => ({ ...window.jogo.renderer.info.render }));
+console.log(`  peso com a guerra: ${peso.calls} desenhos, ${peso.triangles} triângulos`);
 
 // ================================================= a volta
 await escolher('Chega por hoje');
 ok((await falas('fora')) === 'fora', 'chega por hoje: a guerra acaba');
 await p.waitForTimeout(1500);
 const volta = await p.evaluate(`(() => {
-  const g = ${G}, j = window.jogo, w = j.current.world;
-  const pega = (n) => w.root.children.find((o) => o.userData?.peca === n);
-  const fl = pega('flynn'), ro = pega('rocco'), noel = pega('noel'), gina = pega('girafa');
-  return { ativa: g.emJogo(), fl: [fl.position.x, fl.position.z], ro: [ro.position.x, ro.position.z], noel: [noel.position.x, noel.position.y, noel.position.z], gina: [gina.position.x, gina.position.z], placar: !!document.querySelector('.placar.show'), conv: g.convite.enabled, eu: j.playerPosition().x };
+  const g = ${G}, j = window.jogo, E = g.elenco;
+  const todos = { gina: E.gina, flynn: E.flynn, rocco: E.rocco, liz: E.liz, noel: E.noel, gatito: E.gatito, valentina: E.valentina, pietro: E.pietro, josefina: E.josefina, capy: E.capy, walter: E.walter, luna: E.coelhas[0], sol: E.coelhas[1], estrella: E.coelhas[2] };
+  const pos = Object.fromEntries(Object.entries(todos).map(([k, b]) => [k, [b.group.position.x, b.group.position.y, b.group.position.z]]));
+  return { ativa: g.emJogo(), pos, placar: !!document.querySelector('.placar.show'), conv: g.convite.enabled, sentado: j.player.sitting ?? null,
+    pompons: E.coelhas.map((c) => c.pompons.every((p) => p.visible)), liz: E.liz.curva, eu: [j.playerPosition().x, j.playerPosition().y, j.playerPosition().z] };
 })()`);
 ok(!volta.ativa && volta.conv && !volta.placar, 'o parque voltou a ser o parque (convite de volta, sem placar)');
-ok(Math.hypot(volta.fl[0], volta.fl[1] - 8.8) < 6 && Math.hypot(volta.ro[0], volta.ro[1] - 8.8) < 6, `o Flynn e o Rocco de volta à corrida da árvore (${volta.fl.map((v) => v.toFixed(1))})`);
-ok(volta.noel[1] < 0.05 && Math.hypot(volta.noel[0] - 3.2, volta.noel[2] - 5.2) < 1.5, 'o Noel de volta ao lado da árvore, de pé');
-ok(Math.hypot(volta.gina[0] - 3.7, volta.gina[1] + 7.4) < 1.5, 'a Gina de volta na boca do campinho');
-await foto('11-de-volta');
-// os limites de sempre: dá para entrar na quadra (o frisbee volta)
+ok(volta.eu[1] < 0.05 && volta.eu[2] > -10, `a dupla de pé fora da arquibancada (${volta.eu.map((v) => v.toFixed(1))})`);
+ok(Math.hypot(volta.pos.flynn[0], volta.pos.flynn[2] - 8.8) < 7 && Math.hypot(volta.pos.rocco[0], volta.pos.rocco[2] - 8.8) < 7, `o Flynn e o Rocco de volta à corrida da árvore (${[volta.pos.flynn[0], volta.pos.flynn[2]].map((v) => v.toFixed(1))})`);
+const longe = Object.keys(ini.pos).filter((k) => !['flynn', 'rocco'].includes(k) && Math.hypot(volta.pos[k][0] - ini.pos[k][0], volta.pos[k][2] - ini.pos[k][2]) > 1.6);
+ok(!longe.length, `a turma de volta onde estava${longe.length ? ` (longe: ${longe.map((k) => `${k} ${[volta.pos[k][0], volta.pos[k][2]].map((v) => v.toFixed(1))} era ${[ini.pos[k][0], ini.pos[k][2]].map((v) => v.toFixed(1))}`).join('; ')})` : ''}`);
+ok(Object.keys(ini.pos).every((k) => volta.pos[k][1] < 0.3 || ini.pos[k][1] > 0.2), 'ninguém ficou sentado no ar');
+ok(volta.pompons.every(Boolean), 'os pompons de volta nas coelhinhas');
+ok(volta.liz === 0, 'a Tia Liz de pé');
+await foto('13-de-volta');
 await p.evaluate(() => window.jogo.debugPlace(12, -4, 1.57));
 await p.waitForTimeout(1500);
 const fr = await p.evaluate(() => window.jogo.getActiveHandItem?.()?.id ?? null);

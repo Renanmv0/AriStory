@@ -1100,7 +1100,7 @@ export class TiaLiz extends Bicho {
     if (andando) this.passada += dt * 8 * this.ritmoDoPasso;
     this.curvaAgora += (this.curva - this.curvaAgora) * Math.min(1, dt * 9);
     // abaixada: o tronco gira `dobra` no quadril e as pernas abrem `agacha` para a frente
-    const dobra = 1.15 * this.curvaAgora, agacha = 0.7 * this.curvaAgora;
+    const dobra = 1.15 * this.curvaAgora, agacha = 1.0 * this.curvaAgora;
     const passo = andando ? Math.sin(this.passada) : 0;
     for (const [i, perna] of this.pernas.entries()) {
       const lado = i === 0 ? -1 : 1;

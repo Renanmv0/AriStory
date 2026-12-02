@@ -964,6 +964,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     saindo,
     farelos,
     arbitra: ARBITRA,
+    elenco,
     lugares: LUGARES,
     assentosDaDupla: ASSENTOS_DA_DUPLA,
     bancoZ: BANCO_Z,

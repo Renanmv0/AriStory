@@ -222,45 +222,51 @@ lugar como neve e jogar". `eventos/natal/bolinhasDeNeve.ts`, montado no fim do p
   (as minhas, provisórias, até o Renan mandar as dele).
 - Tudo no relógio do jogo; os farelos de neve são um lote só (um desenho).
 
-### 5.3 A guerra de neve no campinho (EM CONSTRUÇÃO, 2026-12-02)
+### 5.3 A guerra de neve no campinho (FEITO, 2026-12-02)
 
 O pedido do Renan: "dentro do campo de frisbee, quando chegássemos lá, teria uma interação com um personagem. Ele
 perguntaria se quiséssemos brincar de guerra de bola de neve. Aí são formados alguns times, os outros personagens
 ficam na arquibancada vendo. Temos que acertar os outros do outro time. Quem é acertado perde. Tente fazer essa uma
-mecânica bem feita. Planeje e faça por partes."
+mecânica bem feita. Planeje e faça por partes." E o ajuste dele, depois da primeira versão (2 contra 2): "estava
+pensando em ser uma guerra no estilo de time contra time, então nós estaríamos em um time com mais alguns
+personagens, contra outro time, quem for acertado vai para a arquibancada assistir, o time que tiver o último vivo
+ganha! é complexo mesmo".
 
-**As regras** (as escolhas são minhas, à espera do Renan):
+**As regras** (os times e os detalhes são escolhas minhas, à espera do Renan):
 
 - **Quem convida é a Gina**, a árbitra (ela já trazia o apito "por via das dúvidas"): no dia de Natal ela fica
-  na boca do campinho de frisbee (o vão do alambrado oeste), e não mais perto da bilheteria.
-- **Os times**: os dois juntos contra o **Flynn e o Rocco** — os Gatitos e os Dogões no mesmo time pela primeira vez.
-  São os dois da turma que já sabem arremessar (o gesto de pegar do chão e arremessar do basquete); para entrar mais
-  gente (as coelhinhas, a Tia Liz…) cada um precisa ganhar o gesto de arremessar antes (parte 4).
-- **O campo** é o de frisbee com as linhas que ele já tem: a risca do meio divide, cada time no seu lado (a dupla no
-  lado da câmera, `x` de 18 a 25; o Flynn e o Rocco do outro, de 11 a 18). Atrás da linha de fundo é o "fora".
-- **Quem é acertado sai**: vai para trás da linha de fundo do seu lado e torce de lá. O time que fica sem ninguém
-  perde a rodada; a partida é **melhor de três**.
+  na boca do campinho de frisbee (o vão do alambrado oeste); na guerra, apita de pé na risca do meio, na lateral.
+- **Os times, 4 contra 4**: **os dois + o Flynn + a Luna** contra **o Rocco + a Sol + a Estrella + a Tia Liz**. O
+  Rocco é capitão do outro lado (os Dogões), o Flynn do nosso; a Luna joga com a dupla (foi quem os trouxe para a
+  escola) e as irmãs dela com o rival — a Tia Liz vai junto das três.
+- **O campo** é o de frisbee com as linhas que ele já tem: a risca do meio divide, cada time no seu lado (o nosso
+  no lado da câmera, `x` de 18 a 25; o deles de 11 a 18). Ninguém passa da risca.
+- **Quem é acertado vai para a ARQUIBANCADA do seu time** (a de lá à esquerda, a de cá à direita, as duas no
+  fundo, viradas para a câmera) e assiste de lá — sentado num lugar vago, ou de pé na ponta —, torcendo quando o
+  time acerta. **O time com o último de pé ganha.** Uma rodada só; depois, a revanche (a conta do dia no "Mais
+  uma?").
 - **Fazer e jogar**: na neve do seu lado, o E (o ✨ no celular) abaixa e faz a bolinha (0,75 s — e, abaixado, não dá
   para desviar); com ela, o E joga em quem estiver na frente (a mira antecipa quem corre). **A bolinha voa de verdade**
   (balística: sobe, cai, e passa reto se o alvo sair do caminho) — desviar é andar para o lado quando ela vem.
-- **Se quem você controla é acertado** e o par ainda está em pé, o controle passa para ele ("Agora é com você!").
-- **Quem não joga vai para a arquibancada**: duas arquibancadas novas na lateral do fundo (viradas para a câmera,
-  só no dia de Natal), com a turma sentada vendo, e as coelhinhas em pé na frente, torcendo a cada acerto.
+- **Cada um tem um jeito** (`JEITOS` em `cerebro.ts`): o Flynn rápido e certeiro, o Rocco esperto, a Luna atenta e
+  de longe, a Sol ligeira e de perto, a Estrella calma e de mira boa, a Tia Liz devagar mas de braço forte. Os do
+  mesmo time espalham a mira (ninguém fica sem marcação), e depois de 30 s todo mundo cansa um pouco, para a rodada
+  não se arrastar.
+- **Se quem você controla é acertado** e o par ainda está em pé, o controle passa para ele ("Agora é com você!") e o
+  T fica travado. **Se os dois saem**, eles sentam juntos na arquibancada do time (a tela escurece um instante) e
+  torcem pelo Flynn e pela Luna até o fim.
+- **Gestos novos**: as coelhinhas abaixam dobrando no quadril e arremessam por cima do ombro (sem os pompons
+  durante a guerra); a Tia Liz se agacha com a pata na neve e joga com o braço inteiro.
 - **No fim**: o apito, quem ganhou, a memória **"Guerra de neve no campinho"** (na primeira vitória) e a revanche.
-  Todo mundo volta para onde estava no parque.
+  "Chega por hoje": todo mundo volta para onde estava no parque.
 
-**As partes**:
+**Onde mora**: as regras sem gráfico em `minigames/guerraDeNeve/` (a partida, a bolinha, os cérebros, e a
+simulação que mede o balanço em `scripts/guerraDeNeve.mjs`); a cena em `eventos/natal/guerraDeNeve.ts` (o
+convite, as arquibancadas, os corpos de cada time, o botão, o placar, o fim e a volta); o teste na tela em
+`scripts/natalGuerra.mjs` (com a pressa `ajustes.vezes`).
 
-1. **As regras sem gráfico** (`minigames/guerraDeNeve/`): a partida, a bolinha balística, o acerto, as rodadas e o
-   cérebro de quem é controlado pelo jogo (andar no seu lado, fazer a bolinha, mirar com erro, desviar de quem vem),
-   com semente; testadas sem navegador por `scripts/guerraDeNeve.mjs`, que simula partidas e mede se é justa.
-2. **A cena no campinho** (`eventos/natal/guerraDeNeve.ts`): a Gina e o convite, a arrumação (a turma na
-   arquibancada, os times no lugar), o jogo na tela (o botão, os gestos, o placar, a câmera que cabe no celular), o
-   fim e a volta; o frisbee, as bolinhas livres e a rotina do parque ficam suspensos durante a partida.
-3. **O teste na tela** (`scripts/natalGuerra.mjs`, com um piloto para quem joga), as fotos e o peso.
-4. **Depois, à escolha do Renan**: mais gente jogando (3 contra 3 com as coelhinhas, cada uma com o arremesso dela),
-   times sorteados ou os dois em times opostos, barricadas de neve para se esconder, pegar a bolinha no ar, e um
-   prêmio.
+**Depois, à escolha do Renan**: os times trocados ou sorteados (os dois em times opostos), barricadas de neve para
+se esconder, pegar a bolinha no ar (quem pega volta alguém da arquibancada), e um prêmio para a primeira vitória.
 
 ## 6. Depois (perguntas ao Renan)
 
