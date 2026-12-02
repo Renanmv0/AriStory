@@ -1109,8 +1109,8 @@ export class Game implements GameAPI {
     this.iso.setViewSize(viewSize);
   }
 
-  enquadrar(largura: number, altura: number): void {
-    this.iso.setViewSizeParaCaber(largura, altura);
+  enquadrar(largura: number, altura: number, opcoes?: { rente?: boolean }): void {
+    this.iso.setViewSizeParaCaber(largura, altura, opcoes?.rente ?? false);
   }
 
   lockPlayer(locked: boolean): void {

@@ -426,7 +426,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     g.bloquearTroca(true);
     arrumar(g, partida);
     g.focusCamera(alvoDaCamera);
-    g.enquadrar(17, 14.5);
+    g.enquadrar(17, 14.5, { rente: true });
     await esperar(0.3);
     await g.escurecerTela(false);
     await g.say(['Time contra time! Vocês dois, o Flynn e a Luna de um lado; o Rocco, a Sol, a Estrella e a Tia Liz do outro.'], 'Gina');

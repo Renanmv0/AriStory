@@ -659,8 +659,13 @@ export interface GameAPI {
    * Use isto em cutscene com gente espalhada: a cena diz o que precisa CABER,
    * em unidades de mundo, e a camera escolhe o zoom que serve para as duas
    * telas. Em tela larga o resultado e identico ao `setZoom(altura)`.
+   *
+   * `rente: true` quando o retangulo e CHAO em volta do foco (um campo, uma
+   * quadra): a mira nao sobe com o zoom aberto (a subida existe para caber a
+   * roda gigante e os predios), e o foco fica no meio da tela tambem no
+   * celular em pe. Vale ate o proximo `setZoom`/`enquadrar`.
    */
-  enquadrar(largura: number, altura: number): void;
+  enquadrar(largura: number, altura: number, opcoes?: { rente?: boolean }): void;
   /** trava/destrava o controle do jogador (usado em cutscenes) */
   lockPlayer(locked: boolean): void;
   setPlayerVisible(visible: boolean): void;
