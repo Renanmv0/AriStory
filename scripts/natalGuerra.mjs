@@ -129,6 +129,44 @@ ok(!arr.bolinhaSolta && arr.item !== 'frisbee', `as bolinhas soltas e o frisbee 
 ok(arr.pompons.every(Boolean), 'as coelhinhas sem os pompons (a pata é da bolinha)');
 await foto('2-arrumados');
 
+// a AMOSTRA de cada quadro: ninguém dentro de uma mureta de pé, e o par se abrigando, fazendo e jogando de lá
+await p.evaluate(`(() => {
+  const g = ${G}, j = window.jogo, E = g.elenco;
+  const A = window.__amostra = { pior: 0, quem: null, dentro: [], abrigou: 0, fezAbrigado: 0, jogouDoAbrigo: 0, quadros: 0, estado: {} };
+  const corpos = () => ({ flynn: E.flynn.group.position, rocco: E.rocco.group.position, liz: E.liz.group.position,
+    luna: E.coelhas[0].group.position, sol: E.coelhas[1].group.position, estrella: E.coelhas[2].group.position,
+    [j.playerId()]: j.playerPosition(), [j.companionId()]: j.companionPosition() });
+  const olhar = () => {
+    const P = g.partida();
+    if (P && g.emJogo()) {
+      A.quadros += 1;
+      for (const [quem, c] of Object.entries(corpos())) {
+        for (const b of P.barricadas) {
+          if (b.vida <= 0) continue;
+          const pen = Math.min(b.meiaEspessura + 0.3 - Math.abs(c.x - b.x), b.meiaLargura + 0.3 - Math.abs(c.z - b.z));
+          if (pen > A.pior) { A.pior = pen; A.quem = quem + ' em ' + c.x.toFixed(2) + ',' + c.z.toFixed(2); }
+          if (Math.abs(c.x - b.x) < b.meiaEspessura && Math.abs(c.z - b.z) < b.meiaLargura && c.y < 0.3) A.dentro.push(quem);
+        }
+      }
+      const idPar = j.companionId(), cer = g.cerebros.get(idPar), a = P.atleta(idPar);
+      if (cer && a && a.vivo) {
+        const e = A.estado[idPar] ?? (A.estado[idPar] = { abrigado: false, comBola: false });
+        const abr = cer.abrigoAtual != null || a.abrigo != null; // o cérebro larga o abrigoAtual ao abaixar; o atleta guarda a.abrigo até jogar
+        if (abr && !e.abrigado) A.abrigou += 1;
+        if (abr && a.comBola && !e.comBola) A.fezAbrigado += 1;
+        if (e.comBola && e.abrigado && !a.comBola) A.jogouDoAbrigo += 1;
+        e.abrigado = abr || (e.abrigado && a.comBola); e.comBola = a.comBola;
+      }
+    }
+    requestAnimationFrame(olhar);
+  };
+  requestAnimationFrame(olhar);
+})()`);
+const amostra = () => p.evaluate(() => ({ ...window.__amostra, dentro: [...new Set(window.__amostra.dentro)] }));
+// os lugares de começo da partida, longe das muretas
+const comeco = await p.evaluate(`(() => { const P = ${G}.partida(); return P.atletas.map((a) => ({ id: a.id, ...P.posicaoInicial(a) })).filter((a) => P.barricadas.some((b) => Math.abs(a.x - b.x) < b.meiaEspessura + 0.45 && Math.abs(a.z - b.z) < b.meiaLargura + 0.45)).map((a) => a.id); })()`);
+ok(!comeco.length, `ninguém começa encostado numa mureta${comeco.length ? ` (${comeco})` : ''}`);
+
 // ================================================= as muretas de neve (duas de cada lado)
 const mur = await p.evaluate(`(() => {
   const g = ${G}, w = window.jogo.current.world, P = g.partida();
@@ -143,10 +181,23 @@ ok(mur.blocos.every((b) => b === mur.blocos[0] && b > 10), `os blocos de neve in
   const M = await p.evaluate(`(() => { const b = ${G}.partida().barricadas.find((x) => x.time === 'nos'); return { x: b.x, z: b.z }; })()`);
   await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 1.2, z, -Math.PI / 2), [M.x, M.z]);
   await p.keyboard.down('ArrowLeft'); await p.keyboard.down('ArrowUp');
-  await p.waitForTimeout(2500);
+  // anda ATÉ PARAR (esbarrou ou atravessou), e não um tempo cravado
+  let x0 = 99, parado = 0;
+  for (let k = 0; k < 200 && parado < 4; k++) {
+    await p.waitForTimeout(250);
+    const x = await p.evaluate(() => window.jogo.playerPosition().x);
+    parado = Math.abs(x - x0) < 0.005 ? parado + 1 : 0;
+    x0 = x;
+  }
   await p.keyboard.up('ArrowLeft'); await p.keyboard.up('ArrowUp');
   const eu = await p.evaluate(() => window.jogo.playerPosition());
-  ok(eu.x > M.x + 0.2 + 0.3, `quem joga para na mureta, sem atravessar (x ${eu.x.toFixed(2)}, a mureta em ${M.x})`);
+  // quem estava no caminho (o par ou um bicho encostado na mureta também segura)
+  const noCaminho = await p.evaluate(`(() => { const j = window.jogo, E = ${G}.elenco, e = j.playerPosition();
+    const c = { par: j.companionPosition(), flynn: E.flynn.group.position, luna: E.coelhas[0].group.position };
+    return Object.entries(c).filter(([, q]) => Math.hypot(q.x - e.x, q.z - e.z) < 1.0 && q.x < e.x).map(([k]) => k); })()`);
+  const naFace = Math.abs(eu.x - (M.x + 0.2 + 0.42)) < 0.08;
+  ok(eu.x > M.x + 0.2 + 0.34 && (naFace || noCaminho.length > 0), `quem joga anda até a mureta e para nela, sem atravessar (x ${eu.x.toFixed(2)}, a face em ${(M.x + 0.2).toFixed(2)}${naFace ? '' : `; parou antes, em ${noCaminho}`})`);
+  await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 3, z + 1.5, -Math.PI / 2), [M.x, M.z]);
 }
 // bolinhas de lá na mureta de cá: cada uma leva um pedaço, e a quarta desmancha
 const bater = async (i) => p.evaluate(`(() => {
@@ -221,7 +272,7 @@ const jogarAte = async (cond, teto = 500) => {
 };
 
 // a primeira saída: alguém de lá leva e vai para a arquibancada
-const primeiro = await jogarAte((s) => s.vivos && s.vivos.length < 8);
+const primeiro = await jogarAte((s) => s.vivos && ['rocco', 'sol', 'estrella', 'liz'].some((id) => !s.vivos.includes(id)));
 const quemSaiu = await p.evaluate(`(() => { const P = ${G}.partida(); return P.atletas.filter((a) => !a.vivo).map((a) => a.id); })()`);
 ok(primeiro.vivos?.length < 8, `alguém levou (fora: ${quemSaiu})`);
 const placar1 = await p.evaluate(() => document.querySelector('.placar.show')?.textContent ?? '');
@@ -239,6 +290,11 @@ if (saiu) {
 const fim = await jogarAte((s) => s.fase === 'fim' || s.rfase === 'fim', 800);
 ok(fim.fase === 'fim' || fim.rfase === 'fim', `a partida acabou (vencedor: ${fim.vencedor}, de pé: ${fim.vivos})`);
 ok(fim.vencedor === 'nos', 'contra o jeito parado, o nosso time ganha');
+{
+  const A = await amostra();
+  ok(!A.dentro.length && A.pior < 0.12, `na partida, ninguém dentro de uma mureta (${A.quadros} quadros; o mais fundo: ${A.pior.toFixed(2)} m, ${A.quem})${A.dentro.length ? ` — DENTRO: ${A.dentro}` : ''}`);
+  ok(A.abrigou > 0 && A.fezAbrigado > 0 && A.jogouDoAbrigo > 0, `o par se abriga atrás da mureta, faz a bolinha e joga de lá (${A.abrigou} abrigos, ${A.fezAbrigado} feitas, ${A.jogouDoAbrigo} jogadas)`);
+}
 await falas();
 await foto('8-fim');
 const mem = await p.evaluate(() => window.jogo.flag?.('natal-2026-guerra-no-campinho'));
@@ -300,6 +356,10 @@ const fimR2 = await jogarAte((s) => s.fase === 'fim' || s.rfase === 'fim', 800);
 ok(fimR2.fase === 'fim' || fimR2.rfase === 'fim', `a terceira partida acabou (vencedor: ${fimR2.vencedor})`);
 await falas();
 
+{
+  const A = await amostra();
+  ok(!A.dentro.length && A.pior < 0.12, `nas três partidas (e na ida à arquibancada), ninguém dentro de uma mureta (${A.quadros} quadros; o mais fundo: ${A.pior.toFixed(2)} m, ${A.quem})${A.dentro.length ? ` — DENTRO: ${A.dentro}` : ''}`);
+}
 // peso da vista com a guerra
 const peso = await p.evaluate(() => ({ ...window.jogo.renderer.info.render }));
 console.log(`  peso com a guerra: ${peso.calls} desenhos, ${peso.triangles} triângulos`);

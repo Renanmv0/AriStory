@@ -270,7 +270,8 @@ convite, as arquibancadas, os corpos de cada time, o botão, o placar, o fim e a
 triângulos); com a guerra, 1.219 (498 mil). A diferença não é cenário novo: são os 14 personagens juntos na tela
 (843 malhas somadas — o Flynn 93, o Rocco 92, a Tia Liz 84, a Gina 79…), que custam o mesmo em qualquer canto do
 parque. O próximo ganho sem perder nada é fundir os looks de Natal da turma (o gorro, o cachecol e os detalhes) dentro
-de cada bicho.
+de cada bicho. As muretas (abaixo) somam 3 a 5 desenhos e ~20 mil triângulos à vista do campinho (medido ligando e
+desligando as quatro na mesma vista).
 
 **As muretas de neve** (2026-12-02, depois do "pode continuar polindo e adicionando mais mecânicas divertidas" do
 Renan — e o "pegar a bolinha no ar só faz sentido na queimada de verdade", então isso NÃO entra): duas muretas de
