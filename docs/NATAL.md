@@ -161,6 +161,33 @@ tampar nada atrás da visão isométrica normal".
   Medir no celular antes de ligar o Natal no jogo.
 - Teste: `scripts/natalDia.mjs`. As falas do dia são minhas (o Renan pode trocar).
 
+### 5.1 O parque nevado (FEITO, 2026-12-02)
+
+Os pedidos do Renan: "queria que tivesse mais neve, já que todos vão estar vestidos para o frio, deixe a neve com
+uma textura bem feita e deixe nevando" e, olhando a primeira versão, "a rua ficou parecendo suja de neve, deixe a
+rua mais limpa, e umas decorações de natal nas junções grama-rua". Tudo é camada do dia
+(`eventos/natal/neveNoParque.ts`): sem o dia 25 o parque não muda uma linha.
+
+- **O céu de inverno**: branco-azulado, o sol fraco e frio, a névoa mais perto. É o céu de BASE da cena
+  (`g.ceuDaCena`, novo no motor): a noite da clareira passa e o dia que volta é o de inverno.
+- **O chão** (`NeveDoChao` em `core/shaders.ts`, desenho em `world/texturasDeNeve.ts`): cada pedaço de chão troca
+  de material pelo que ele é — o gramado vira NEVE FOFA (dunas, marolas do vento, o grão e o cintilar na cor do
+  sol, lido em coordenada de mundo, sem costura); a beira de cascalho vira a neve AMONTOADA de quem varreu; o
+  asfalto e a pedrinha ficam VARRIDOS (só uns montinhos raros), e a trilha de terra mais polvilhada. A areia do
+  lago fica branca (a água pinta a própria beira); o capim e as pedrinhas da beira ficam enterrados.
+- **A neve em cima das coisas** (`NeveEmCima`): a copa das árvores, o assento dos bancos, os telhados, a tampa
+  das lixeiras, as moitas e o trapiche ficam brancos pela NORMAL no shader do toon — uma cópia de cada material
+  do parque (nunca o do cache), todas no mesmo programa, e nenhum desenho a mais. Ficam limpos: a turma, a mesa
+  de piquenique da Tia Liz, a mesa de ping pong, o xadrez, as mesinhas da sorveteria, a barraca e o gelo.
+- **Nevando** (`FlocosDeNeve`): 2600 flocos numa malha só, a conta toda no shader, numa janela em volta do que a
+  câmera olha — e sem nevar dentro da barraca.
+- **Os enfeites da beira** (`world/natal/enfeitesDaBeira.ts`): na neve, a 85 cm da beira dos caminhos, um a cada
+  ~2,2 m — o pinheirinho no vaso (as saias com neve, as bolinhas, o laço e a estrela), o bico-de-papagaio no vaso
+  dourado, a lanterna de ferro com a vela acesa (luz pintada, o halo tremulando) e o presente com a fita. Fogem
+  dos colisores, das peças miúdas, das bengalas e dos pontos de conversa; ~40 enfeites em 7 desenhos.
+- **Peso**: a neve inteira soma ~8 desenhos por quadro (os flocos e os lotes dos enfeites); o chão e a neve em
+  cima só trocam material.
+
 ## 6. Depois (perguntas ao Renan)
 
 - **Ligar no jogo:** quando o Renan pedir para subir para o oficial (resposta dele, 2026-12-02).

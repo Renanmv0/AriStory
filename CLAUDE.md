@@ -304,7 +304,7 @@ cada personagem, tecla C/📒; a cena entra com `figurinos: true`), em `docs/NAT
 `?natal&ate=presentes` pulam a história até lá no save de teste. E a NOITE DE NATAL DOS DOIS (`eventos/natal/meiaNoite.ts`, §4): a sala de noite, a meia-noite
 esperada no sofá, os fogos pela janela e a dança na frente da árvore (`?natal&ate=noite&cena=casa`). E o DIA DE NATAL (§5): os dois acordam no sofá e o Villa-Lobos amanhece
 enfeitado, com a árvore grande na praça do cruzamento (`world/natal/arvoreDoParque.ts`, sem tapar nada na câmera de
-sempre) e a turma inteira brincando de gorro e cachecol (`eventos/natal/noParque.ts`; `?natal&ate=dia&cena=villa-lobos`). Os testes dele são os `scripts/natal*.mjs` (os do ChatGPT
+sempre) e a turma inteira brincando de gorro e cachecol (`eventos/natal/noParque.ts`; `?natal&ate=dia&cena=villa-lobos`), e o parque NEVADO (`eventos/natal/neveNoParque.ts`: o chão de neve fofa com os caminhos varridos, a neve em cima das coisas pela normal no shader, nevando, o céu de inverno por `g.ceuDaCena`, e os enfeites na beira dos caminhos, `world/natal/enfeitesDaBeira.ts`; NATAL.md §5.1). Os testes dele são os `scripts/natal*.mjs` (os do ChatGPT
 apontam para `/usr/bin/chromium` e a porta 4274: troque por `/opt/pw-browsers/chromium` e `SMOKE_URL`).
 `ESTACIONAMENTO.md` continua guardando o plano do futuro fiscal e das recompensas.
 Só a chegada animada foi autorizada nesta etapa. O piloto automático também

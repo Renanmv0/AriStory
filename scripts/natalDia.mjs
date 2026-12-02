@@ -61,6 +61,8 @@ await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 await abrir('?natal&ate=noite&cena=villa-lobos');
 ok(await p.evaluate(() => !window.jogo.current.world.root.getObjectByName('arvore-de-natal-do-parque')), 'antes do dia 25, nada de árvore grande');
 ok(Object.keys(await quem()).length <= 3, 'e a turma não está no parque');
+ok(await p.evaluate(() => { const r = window.jogo.current.world.root; return !r.userData.neveDoParque && !r.getObjectByName('flocos-de-neve') && !r.getObjectByName('enfeites-da-beira'); }),
+  'e nada de neve: nem chão, nem flocos, nem enfeites da beira');
 
 // ------------------------------------------------------------ o dia
 await abrir('?natal&ate=dia&cena=villa-lobos');
@@ -74,6 +76,45 @@ const faltam = TURMA.filter((e) => !t[e]);
 ok(faltam.length === 0, `a turma toda no parque${faltam.length ? ' (faltam ' + faltam.join(', ') + ')' : ''}`);
 const semRoupa = Object.entries(t).filter(([e, v]) => v.look !== (e === 'noel' ? 'papai-noel' : e === 'valentina' ? 'valentina:natal' : 'natal'));
 ok(semRoupa.length === 0, `todos de gorro e cachecol, o Noel de Papai Noel${semRoupa.length ? ': ' + semRoupa.map(([e, v]) => e + '=' + v.look).join(', ') : ''}`);
+
+// a neve (o pedido do Renan: "deixe a neve com uma textura bem feita e deixe nevando")
+const neve = await p.evaluate(async () => {
+  const r = window.jogo.current.world.root;
+  const n = r.userData.neveDoParque;
+  if (!n) return null;
+  const t0 = n.flocos.tempo;
+  await new Promise((ok) => setTimeout(ok, 2500));
+  const chao = {};
+  r.traverse((o) => { if (o.userData.neve) chao[o.userData.neve] = (chao[o.userData.neve] ?? 0) + 1; });
+  // a turma e a mesa da Tia Liz sem neve em cima
+  const nevado = (o) => { let s = false; o.traverse((m) => { if (m.isMesh && !Array.isArray(m.material) && m.material.customProgramCacheKey?.() === 'neve-em-cima') s = true; }); return s; };
+  const turmaNevada = r.children.filter((o) => o.userData.bicho && nevado(o)).map((o) => o.userData.peca);
+  const bancos = r.children.filter((o) => o.userData.peca === 'banco-de-praca');
+  const arvores = r.children.filter((o) => o.userData.peca === 'arvore');
+  const e = r.userData.enfeitesDaBeira;
+  return {
+    chao, nevados: n.nevados, materiais: n.materiaisNevados, andou: n.flocos.tempo - t0,
+    turmaNevada, bancos: bancos.filter(nevado).length + '/' + bancos.length, arvores: arvores.filter(nevado).length + '/' + arvores.length,
+    flocos: r.getObjectByName('flocos-de-neve')?.visible, enfeites: e?.quantos, ceu: '#' + window.jogo.scene.background?.getHexString?.(),
+  };
+});
+ok(!!neve, 'o parque nevado no dia');
+ok(neve.chao.fofa >= 10 && neve.chao.polvilho >= 3, `o chão trocado pela neve (fofa ${neve.chao.fofa}, varrido ${neve.chao.polvilho})`);
+ok(neve.flocos && neve.andou > 0, `nevando: os flocos caem (${neve.andou.toFixed(2)} s de neve em 2,5 s; o navegador do teste anda a poucos quadros)`);
+ok(neve.nevados > 300, `a neve em cima das coisas (${neve.nevados} malhas, ${neve.materiais} materiais)`);
+ok(neve.bancos.split('/')[0] === neve.bancos.split('/')[1] && neve.arvores.split('/')[0] === neve.arvores.split('/')[1], `bancos ${neve.bancos} e árvores ${neve.arvores} nevados`);
+ok(neve.turmaNevada.length === 0, `ninguém da turma com neve em cima${neve.turmaNevada.length ? ': ' + neve.turmaNevada.join(', ') : ''}`);
+const nEnf = neve.enfeites ? Object.values(neve.enfeites).reduce((a, b) => a + b, 0) : 0;
+ok(nEnf >= 25 && Object.values(neve.enfeites).every((n) => n > 0), `os enfeites na beira dos caminhos (${JSON.stringify(neve.enfeites)})`);
+// nenhum enfeite em cima do caminho, de ninguém, nem de ponto de conversa
+const naBeira = await p.evaluate(() => {
+  const w = window.jogo.current.world;
+  const lugares = w.root.userData.enfeitesDaBeira.lugares;
+  const pertoDeConversa = lugares.filter((l) => w.interactables.some((it) => Math.hypot(it.x - l.x, it.z - l.z) < 1.3)).length;
+  return { pertoDeConversa };
+});
+ok(naBeira.pertoDeConversa === 0, 'nenhum enfeite colado num ponto de conversa');
+ok(neve.ceu === '#d9e4ee', `o céu de inverno (${neve.ceu})`);
 
 // as luzes piscando
 const cor = () => p.evaluate(() => { const l = window.jogo.current.world.root.getObjectByName('luzes-da-arvore'); return Array.from(l.instanceColor.array.slice(0, 30)).map((n) => n.toFixed(2)).join(','); });
