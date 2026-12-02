@@ -263,7 +263,14 @@ ganha! é complexo mesmo".
 **Onde mora**: as regras sem gráfico em `minigames/guerraDeNeve/` (a partida, a bolinha, os cérebros, e a
 simulação que mede o balanço em `scripts/guerraDeNeve.mjs`); a cena em `eventos/natal/guerraDeNeve.ts` (o
 convite, as arquibancadas, os corpos de cada time, o botão, o placar, o fim e a volta); o teste na tela em
-`scripts/natalGuerra.mjs` (com a pressa `ajustes.vezes`).
+`scripts/natalGuerra.mjs` (com a pressa `ajustes.vezes`). A câmera enquadra o campo com `g.enquadrar(17, 14.5,
+{ rente: true })`: a mira não sobe com o zoom aberto, e no celular em pé o campo fica no meio da tela.
+
+**O peso** (medido em 2026-12-02, no computador): a vista do campinho sem a guerra desenha ~610 objetos (290 mil
+triângulos); com a guerra, 1.219 (498 mil). A diferença não é cenário novo: são os 14 personagens juntos na tela
+(843 malhas somadas — o Flynn 93, o Rocco 92, a Tia Liz 84, a Gina 79…), que custam o mesmo em qualquer canto do
+parque. O próximo ganho sem perder nada é fundir os looks de Natal da turma (o gorro, o cachecol e os detalhes) dentro
+de cada bicho.
 
 **Depois, à escolha do Renan**: os times trocados ou sorteados (os dois em times opostos), barricadas de neve para
 se esconder, pegar a bolinha no ar (quem pega volta alguém da arquibancada), e um prêmio para a primeira vitória.
