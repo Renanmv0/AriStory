@@ -222,6 +222,46 @@ lugar como neve e jogar". `eventos/natal/bolinhasDeNeve.ts`, montado no fim do p
   (as minhas, provisórias, até o Renan mandar as dele).
 - Tudo no relógio do jogo; os farelos de neve são um lote só (um desenho).
 
+### 5.3 A guerra de neve no campinho (EM CONSTRUÇÃO, 2026-12-02)
+
+O pedido do Renan: "dentro do campo de frisbee, quando chegássemos lá, teria uma interação com um personagem. Ele
+perguntaria se quiséssemos brincar de guerra de bola de neve. Aí são formados alguns times, os outros personagens
+ficam na arquibancada vendo. Temos que acertar os outros do outro time. Quem é acertado perde. Tente fazer essa uma
+mecânica bem feita. Planeje e faça por partes."
+
+**As regras** (as escolhas são minhas, à espera do Renan):
+
+- **Quem convida é a Gina**, a árbitra (ela já trazia o apito "por via das dúvidas"): no dia de Natal ela fica
+  na boca do campinho de frisbee (o vão do alambrado oeste), e não mais perto da bilheteria.
+- **Os times**: os dois juntos contra o **Flynn e o Rocco** — os Gatitos e os Dogões no mesmo time pela primeira vez.
+  São os dois da turma que já sabem arremessar (o gesto de pegar do chão e arremessar do basquete); para entrar mais
+  gente (as coelhinhas, a Tia Liz…) cada um precisa ganhar o gesto de arremessar antes (parte 4).
+- **O campo** é o de frisbee com as linhas que ele já tem: a risca do meio divide, cada time no seu lado (a dupla no
+  lado da câmera, `x` de 18 a 25; o Flynn e o Rocco do outro, de 11 a 18). Atrás da linha de fundo é o "fora".
+- **Quem é acertado sai**: vai para trás da linha de fundo do seu lado e torce de lá. O time que fica sem ninguém
+  perde a rodada; a partida é **melhor de três**.
+- **Fazer e jogar**: na neve do seu lado, o E (o ✨ no celular) abaixa e faz a bolinha (0,75 s — e, abaixado, não dá
+  para desviar); com ela, o E joga em quem estiver na frente (a mira antecipa quem corre). **A bolinha voa de verdade**
+  (balística: sobe, cai, e passa reto se o alvo sair do caminho) — desviar é andar para o lado quando ela vem.
+- **Se quem você controla é acertado** e o par ainda está em pé, o controle passa para ele ("Agora é com você!").
+- **Quem não joga vai para a arquibancada**: duas arquibancadas novas na lateral do fundo (viradas para a câmera,
+  só no dia de Natal), com a turma sentada vendo, e as coelhinhas em pé na frente, torcendo a cada acerto.
+- **No fim**: o apito, quem ganhou, a memória **"Guerra de neve no campinho"** (na primeira vitória) e a revanche.
+  Todo mundo volta para onde estava no parque.
+
+**As partes**:
+
+1. **As regras sem gráfico** (`minigames/guerraDeNeve/`): a partida, a bolinha balística, o acerto, as rodadas e o
+   cérebro de quem é controlado pelo jogo (andar no seu lado, fazer a bolinha, mirar com erro, desviar de quem vem),
+   com semente; testadas sem navegador por `scripts/guerraDeNeve.mjs`, que simula partidas e mede se é justa.
+2. **A cena no campinho** (`eventos/natal/guerraDeNeve.ts`): a Gina e o convite, a arrumação (a turma na
+   arquibancada, os times no lugar), o jogo na tela (o botão, os gestos, o placar, a câmera que cabe no celular), o
+   fim e a volta; o frisbee, as bolinhas livres e a rotina do parque ficam suspensos durante a partida.
+3. **O teste na tela** (`scripts/natalGuerra.mjs`, com um piloto para quem joga), as fotos e o peso.
+4. **Depois, à escolha do Renan**: mais gente jogando (3 contra 3 com as coelhinhas, cada uma com o arremesso dela),
+   times sorteados ou os dois em times opostos, barricadas de neve para se esconder, pegar a bolinha no ar, e um
+   prêmio.
+
 ## 6. Depois (perguntas ao Renan)
 
 - **Ligar no jogo:** quando o Renan pedir para subir para o oficial (resposta dele, 2026-12-02).
