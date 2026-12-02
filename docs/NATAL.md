@@ -272,8 +272,27 @@ triângulos); com a guerra, 1.219 (498 mil). A diferença não é cenário novo:
 parque. O próximo ganho sem perder nada é fundir os looks de Natal da turma (o gorro, o cachecol e os detalhes) dentro
 de cada bicho.
 
-**Depois, à escolha do Renan**: os times trocados ou sorteados (os dois em times opostos), barricadas de neve para
-se esconder, pegar a bolinha no ar (quem pega volta alguém da arquibancada), e um prêmio para a primeira vitória.
+**As muretas de neve** (2026-12-02, depois do "pode continuar polindo e adicionando mais mecânicas divertidas" do
+Renan — e o "pegar a bolinha no ar só faz sentido na queimada de verdade", então isso NÃO entra): duas muretas de
+cada lado (`BARRICADAS_DO_CAMPINHO`, 2 m × 40 cm × 95 cm), três fiadas de blocos de neve arredondados
+(`world/natal/barricadasDeNeve.ts`, um `InstancedMesh` só para as quatro, e os montinhos numa malha fundida).
+
+- **Abaixado atrás dela** (fazendo a bolinha) quem está de pé fica com 60% da altura: a bolinha de lá bate nos
+  blocos. **De pé, o peito passa da mureta** — esconder-se é só enquanto faz a bolinha. A bolinha do próprio time
+  passa por cima da mureta de casa.
+- **Cada bolinha que bate leva um bloco** (o de cima mais perto, que cai rolando), e **na quarta ela desmancha** —
+  os blocos que sobram desabam para o lado de onde veio a bolinha, o colisor sai e o caminho fica livre. Na
+  revanche elas voltam inteiras.
+- **Quem usa**: cada bicho tem a sua vontade de se abrigar (`JeitoNaGuerra.abrigo`: a Luna e a Estrella mais, o
+  Flynn e o Rocco menos), vai para trás de uma mureta livre do seu lado para fazer a bolinha, e metade das vezes
+  joga dali mesmo. O par da dupla também (encostado nela). Ninguém atravessa: os bichos são empurrados para fora e
+  dão a volta pela ponta; a dupla tem colisor.
+- **A Gina avisa uma vez** (no começo da primeira guerra com elas), e o balanço continua (em centenas de partidas
+  na simulação: quem presta atenção ganha ~73%, ~15 bolinhas feitas atrás das muretas por partida, ~6 batidas e
+  meia mureta desmanchada).
+
+**Depois, à escolha do Renan**: os times trocados ou sorteados (os dois em times opostos) e um prêmio para a
+primeira vitória.
 
 ## 6. Depois (perguntas ao Renan)
 

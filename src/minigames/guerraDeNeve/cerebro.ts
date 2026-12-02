@@ -39,6 +39,8 @@ export interface JeitoNaGuerra {
   correndo: number;
   /** de 0 a 1: o gosto por mirar em quem está abaixado ou armando */
   oportunista: number;
+  /** de 0 a 1: a chance de ir fazer a bolinha atrás de uma mureta livre do time */
+  abrigo: number;
 }
 
 /** Os jeitos de cada um. Os números saem do `scripts/guerraDeNeve.mjs` (medidos em centenas de partidas). */
@@ -46,52 +48,52 @@ export const JEITOS: Record<string, JeitoNaGuerra> = {
   /** o Flynn: atleta, rápido para perceber, mira boa */
   flynn: {
     nome: 'flynn', reacao: [0.3, 0.5], desvio: 0.62, erroAngulo: 0.075, erroDistancia: 0.085,
-    pausa: [0.9, 1.9], distanciaDeTiro: [2.5, 5], velocidade: 3.6, correndo: 4.4, oportunista: 0.5,
+    pausa: [0.9, 1.9], distanciaDeTiro: [2.5, 5], velocidade: 3.6, correndo: 4.4, oportunista: 0.5, abrigo: 0.55,
   },
   /** o Rocco: marrento, chega mais perto e joga com mais força que jeito */
   rocco: {
     nome: 'rocco', reacao: [0.35, 0.6], desvio: 0.52, erroAngulo: 0.095, erroDistancia: 0.11,
-    pausa: [0.7, 1.5], distanciaDeTiro: [1.5, 3.5], velocidade: 3.5, correndo: 4.3, oportunista: 0.7,
+    pausa: [0.7, 1.5], distanciaDeTiro: [1.5, 3.5], velocidade: 3.5, correndo: 4.3, oportunista: 0.7, abrigo: 0.55,
   },
   /** o par da dupla, quando o jogo o controla */
   par: {
     nome: 'par', reacao: [0.3, 0.5], desvio: 0.65, erroAngulo: 0.08, erroDistancia: 0.09,
-    pausa: [0.8, 1.6], distanciaDeTiro: [2, 4.5], velocidade: 4.4, correndo: 5.0, oportunista: 0.5,
+    pausa: [0.8, 1.6], distanciaDeTiro: [2, 4.5], velocidade: 4.4, correndo: 5.0, oportunista: 0.5, abrigo: 0.6,
   },
   /** a Luna: tímida, mas atenta — joga de longe, desvia bem */
   luna: {
     nome: 'luna', reacao: [0.32, 0.55], desvio: 0.6, erroAngulo: 0.09, erroDistancia: 0.1,
-    pausa: [1.0, 2.0], distanciaDeTiro: [3, 5.5], velocidade: 3.1, correndo: 3.8, oportunista: 0.3,
+    pausa: [1.0, 2.0], distanciaDeTiro: [3, 5.5], velocidade: 3.1, correndo: 3.8, oportunista: 0.3, abrigo: 0.75,
   },
   /** a Sol: elétrica, chega perto e joga rápido, mira de qualquer jeito */
   sol: {
     nome: 'sol', reacao: [0.3, 0.5], desvio: 0.55, erroAngulo: 0.11, erroDistancia: 0.12,
-    pausa: [0.6, 1.3], distanciaDeTiro: [1.5, 3.5], velocidade: 3.4, correndo: 4.1, oportunista: 0.6,
+    pausa: [0.6, 1.3], distanciaDeTiro: [1.5, 3.5], velocidade: 3.4, correndo: 4.1, oportunista: 0.6, abrigo: 0.6,
   },
   /** a Estrella: serena, devagar e de mira boa */
   estrella: {
     nome: 'estrella', reacao: [0.4, 0.65], desvio: 0.5, erroAngulo: 0.065, erroDistancia: 0.075,
-    pausa: [1.2, 2.2], distanciaDeTiro: [3, 5], velocidade: 2.9, correndo: 3.6, oportunista: 0.4,
+    pausa: [1.2, 2.2], distanciaDeTiro: [3, 5], velocidade: 2.9, correndo: 3.6, oportunista: 0.4, abrigo: 0.7,
   },
   /** a Tia Liz: devagar para sair do caminho, mas com braço de quem sova massa */
   liz: {
     nome: 'liz', reacao: [0.5, 0.8], desvio: 0.38, erroAngulo: 0.075, erroDistancia: 0.085,
-    pausa: [1.3, 2.4], distanciaDeTiro: [2.5, 4.5], velocidade: 2.2, correndo: 2.8, oportunista: 0.5,
+    pausa: [1.3, 2.4], distanciaDeTiro: [2.5, 4.5], velocidade: 2.2, correndo: 2.8, oportunista: 0.5, abrigo: 0.65,
   },
   /** no teste: quem joga, prestando atenção (um jogador comum) */
   piloto: {
     nome: 'piloto', reacao: [0.3, 0.55], desvio: 0.7, erroAngulo: 0.07, erroDistancia: 0.08,
-    pausa: [0.3, 0.8], distanciaDeTiro: [2, 4.5], velocidade: 4.4, correndo: 4.4, oportunista: 0.5,
+    pausa: [0.3, 0.8], distanciaDeTiro: [2, 4.5], velocidade: 4.4, correndo: 4.4, oportunista: 0.5, abrigo: 0.6,
   },
   /** no teste: quem joga sem olhar para nada (nunca desvia, mira mal) */
   distraido: {
     nome: 'distraido', reacao: [9, 9], desvio: 0, erroAngulo: 0.16, erroDistancia: 0.16,
-    pausa: [0.8, 1.6], distanciaDeTiro: [3, 6], velocidade: 4.4, correndo: 4.4, oportunista: 0,
+    pausa: [0.8, 1.6], distanciaDeTiro: [3, 6], velocidade: 4.4, correndo: 4.4, oportunista: 0, abrigo: 0,
   },
   /** no teste da tela: quem não desvia nem joga bem (a partida curta) */
   parado: {
     nome: 'parado', reacao: [9, 9], desvio: 0, erroAngulo: 0.4, erroDistancia: 0.3,
-    pausa: [2.5, 3.5], distanciaDeTiro: [5, 6.5], velocidade: 3, correndo: 3, oportunista: 0,
+    pausa: [2.5, 3.5], distanciaDeTiro: [5, 6.5], velocidade: 3, correndo: 3, oportunista: 0, abrigo: 0,
   },
 };
 
@@ -126,6 +128,10 @@ export class Cerebro {
   private readonly vistas = new Map<number, Percepcao>();
   /** quanto tempo até desistir de chegar ao ponto (preso, esbarrando) */
   private paciencia = 0;
+  /** o ponto de agora é atrás de uma mureta (chegar é mais justo) */
+  private abrigando = false;
+  /** feita a bolinha atrás da mureta, joga dali mesmo (de pé atrás dela) */
+  private jogarDoAbrigo = false;
 
   constructor(
     readonly partida: Partida,
@@ -141,8 +147,15 @@ export class Cerebro {
     return this.alvo;
   }
 
+  /** a mureta em que ele vai se abrigar agora (a cena encosta o par nela), ou null */
+  get abrigoAtual(): number | null {
+    return this.abrigando ? this.partida.atleta(this.id).abrigo : null;
+  }
+
   /** começa a rodada do zero (a partida já arrumou as posições) */
   reiniciar(): void {
+    this.abrigando = false;
+    this.jogarDoAbrigo = false;
     this.ponto = null;
     this.alvo = null;
     this.desviando = null;
@@ -191,15 +204,33 @@ export class Cerebro {
     this.espera -= dt;
     if (!eu.comBola) {
       if (!this.ponto) {
-        // um ponto da metade para fazer: um pouco para trás da linha de tiro
-        const lado = p.lado(eu.time);
-        const dist = this.entre(this.jeito.distanciaDeTiro) + 1.2 + this.rng() * 1.5;
-        const z = eu.z + (this.rng() - 0.5) * 4;
-        this.ponto = p.prender(eu.time, p.campo.meio + lado * dist, z);
-        this.paciencia = 2.5;
+        const muro = this.rng() < this.jeito.abrigo * (1 - 0.5 * this.cansaco()) ? this.muretaLivre(eu) : null;
+        if (muro) {
+          // atrás da mureta: abaixado ali, a bolinha de lá bate nos blocos
+          eu.abrigo = muro.id;
+          this.abrigando = true;
+          this.ponto = p.abrigoAtras(muro, eu, (this.rng() - 0.5) * 1.2);
+          this.paciencia = 4;
+        } else {
+          // um ponto da metade para fazer: um pouco para trás da linha de tiro
+          eu.abrigo = null;
+          this.abrigando = false;
+          const lado = p.lado(eu.time);
+          const dist = this.entre(this.jeito.distanciaDeTiro) + 1.2 + this.rng() * 1.5;
+          const z = eu.z + (this.rng() - 0.5) * 4;
+          this.ponto = p.prender(eu.time, p.campo.meio + lado * dist, z);
+          this.paciencia = 2.5;
+        }
       }
+      // a mureta caiu no caminho: escolhe outro lugar
+      if (this.abrigando && eu.abrigo !== null && p.barricadas[eu.abrigo].vida <= 0) { this.ponto = null; this.abrigando = false; eu.abrigo = null; return this.indo(eu); }
       if (this.chegou(eu, dt) && this.espera <= 0 && !ameaca) {
-        if (p.fazer(this.id)) { this.ponto = null; this.espera = this.entre(this.jeito.pausa); }
+        if (p.fazer(this.id)) {
+          this.jogarDoAbrigo = this.abrigando && this.rng() < 0.5;
+          this.ponto = null;
+          this.abrigando = false;
+          this.espera = this.entre(this.jeito.pausa);
+        }
       }
       return this.indo(eu);
     }
@@ -207,7 +238,13 @@ export class Cerebro {
     // com a bolinha na mão: em quem?
     const alvo = this.escolherAlvo(eu);
     if (!alvo) return ficar;
+    if (!this.ponto && this.jogarDoAbrigo) {
+      // de pé atrás da mureta, joga dali (o peito passa dela: é o risco)
+      this.ponto = { x: eu.x, z: eu.z };
+      this.paciencia = 0.5;
+    }
     if (!this.ponto) {
+      eu.abrigo = null;
       const lado = p.lado(eu.time);
       const dist = this.entre(this.jeito.distanciaDeTiro) * (1 - 0.4 * this.cansaco());
       // na direção do alvo, mas não exatamente na frente: se mexendo
@@ -216,14 +253,30 @@ export class Cerebro {
       this.paciencia = 2.5;
     }
     if (this.chegou(eu, dt) && this.espera <= 0) {
-      if (p.jogar(this.id, alvo.id, this.erro())) { this.ponto = null; this.alvo = null; this.espera = this.entre(this.jeito.pausa); }
+      if (p.jogar(this.id, alvo.id, this.erro())) { this.ponto = null; this.alvo = null; this.jogarDoAbrigo = false; eu.abrigo = null; this.espera = this.entre(this.jeito.pausa); }
     }
     return this.indo(eu);
   }
 
   private indo(eu: Atleta): Intencao {
     if (!this.ponto) return { x: eu.x, z: eu.z, andar: false, correr: false };
-    return { x: this.ponto.x, z: this.ponto.z, andar: Math.hypot(this.ponto.x - eu.x, this.ponto.z - eu.z) > 0.12, correr: false };
+    // a mureta no meio do caminho: passa pela ponta dela
+    const passa = this.partida.contornar(eu.x, eu.z, this.ponto.x, this.ponto.z, eu.raio);
+    const ir = passa ?? this.ponto;
+    return { x: ir.x, z: ir.z, andar: passa !== null || Math.hypot(this.ponto.x - eu.x, this.ponto.z - eu.z) > 0.12, correr: false };
+  }
+
+  /** a mureta do time mais perto que ninguém do time pegou (e que ainda está de pé) */
+  private muretaLivre(eu: Atleta) {
+    const p = this.partida;
+    const tomadas = new Set(p.atletas.filter((a) => a.vivo && a.id !== eu.id && a.time === eu.time && a.abrigo !== null).map((a) => a.abrigo));
+    let melhor = null, d = Infinity;
+    for (const b of p.barricadasDePe()) {
+      if (b.time !== eu.time || tomadas.has(b.id)) continue;
+      const di = Math.hypot(b.x - eu.x, b.z - eu.z);
+      if (di < d && di < 7) { d = di; melhor = b; }
+    }
+    return melhor;
   }
 
   /** chegou ao ponto (ou cansou de tentar: esbarrou em alguém) */
@@ -231,7 +284,8 @@ export class Cerebro {
     if (!this.ponto) return true;
     this.paciencia -= dt;
     // 0,65: o par do jogo (o `Companion`) para a 55 cm do ponto que mandaram
-    return Math.hypot(this.ponto.x - eu.x, this.ponto.z - eu.z) < 0.65 || this.paciencia <= 0;
+    // (atrás da mureta a cena o manda encostar nela, e o ponto é justo)
+    return Math.hypot(this.ponto.x - eu.x, this.ponto.z - eu.z) < (this.abrigando ? 0.3 : 0.65) || this.paciencia <= 0;
   }
 
   private erro(): ErroDoArremesso {

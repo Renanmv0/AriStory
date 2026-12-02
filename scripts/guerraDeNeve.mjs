@@ -166,6 +166,95 @@ console.log('\n2. as regras');
   ok(fora.every((f, i) => (p.atletas[i].time === 'nos' ? f.x > C.fundoNos : f.x < C.fundoEles)), 'o lugar de quem saiu é atrás da linha de fundo do próprio lado');
 }
 
+// =========================================================== 2b. as barricadas
+console.log('\n2b. as barricadas de neve');
+const MURO = G.BARRICADAS_DO_CAMPINHO;
+const comMuro = (alt, raio) => new G.Partida({
+  atletas: [{ id: 'eu', time: 'nos' }, { id: 'par', time: 'nos' }, { id: 'alvo', time: 'eles', altura: alt, raio }, { id: 'rocco', time: 'eles' }],
+  rng: G.dadoComSemente(3), barricadas: MURO,
+});
+/** quem joga do outro lado, a `dist` de quem está atrás da mureta de lá; devolve o evento da bolinha */
+function contraOMuro(alt, raio, dist, dt, abaixado) {
+  const p = comMuro(alt, raio);
+  const m = p.barricadas.find((b) => b.time === 'eles');
+  const alvo = p.atleta('alvo');
+  const q = p.abrigoAtras(m, alvo);
+  por(p, 'alvo', q.x, q.z); por(p, 'rocco', C.fundoEles, 1.5);
+  por(p, 'eu', q.x + dist, q.z); por(p, 'par', C.fundoNos, 1.5);
+  p.passo(dt);
+  if (abaixado) alvo.fazendo = 9; // abaixado o tempo todo (no jogo, 0,75 s: a mira é na hora de soltar)
+  let fim = null;
+  const a = p.atleta('eu');
+  a.comBola = true; p.jogar('eu', 'alvo');
+  for (let t = 0; t < 4 && !fim; t += dt) for (const e of p.passo(dt)) if (e.tipo === 'acertou' || e.tipo === 'caiu' || e.tipo === 'bateu') fim = e;
+  return { fim, p, m };
+}
+{
+  let todos = true, detalhe = [];
+  for (const [nome, alt, raio] of [['gente', 1.75, 0.32], ['coelha', 1.4, 0.22], ['Rocco', 2.05, 0.3]]) {
+    for (const dist of [4, 6, 9]) for (const dt of [1 / 20, 1 / 60]) {
+      const { fim } = contraOMuro(alt, raio, dist, dt, true);
+      if (fim?.tipo !== 'bateu') { todos = false; detalhe.push(`${nome} a ${dist} m, ${Math.round(1 / dt)} q: ${fim?.tipo}`); }
+    }
+  }
+  ok(todos, `abaixado atrás da mureta, a bolinha bate nela (gente, coelha e Rocco; 4, 6 e 9 m; 20 e 60 quadros)${detalhe.length ? ' — ' + detalhe.join(', ') : ''}`);
+}
+{
+  let todos = true, detalhe = [];
+  for (const [nome, alt, raio] of [['gente', 1.75, 0.32], ['Rocco', 2.05, 0.3]]) {
+    for (const dist of [4, 6, 9]) for (const dt of [1 / 20, 1 / 60]) {
+      const { fim } = contraOMuro(alt, raio, dist, dt, false);
+      if (fim?.tipo !== 'acertou') { todos = false; detalhe.push(`${nome} a ${dist} m, ${Math.round(1 / dt)} q: ${fim?.tipo}`); }
+    }
+  }
+  ok(todos, `de pé atrás dela, o peito passa da mureta e a bolinha acerta (gente e Rocco)${detalhe.length ? ' — ' + detalhe.join(', ') : ''}`);
+}
+{
+  // quatro bolinhas desmancham; a quinta pega quem estava atrás
+  const p = comMuro(1.75, 0.32);
+  const m = p.barricadas.find((b) => b.time === 'eles');
+  const alvo = p.atleta('alvo');
+  const q = p.abrigoAtras(m, alvo);
+  por(p, 'alvo', q.x, q.z); por(p, 'rocco', C.fundoEles, 1.5); por(p, 'eu', q.x + 6, q.z); por(p, 'par', C.fundoNos, 1.5);
+  p.passo(1 / 20);
+  const tiros = [];
+  for (let i = 0; i < 5; i++) {
+    alvo.fazendo = 9;
+    const a = p.atleta('eu'); a.comBola = true; p.jogar('eu', 'alvo');
+    const ev = [];
+    for (let t = 0; t < 4 && !ev.some((e) => e.tipo === 'acertou' || e.tipo === 'caiu' || e.tipo === 'bateu'); t += 1 / 20) ev.push(...p.passo(1 / 20));
+    tiros.push(ev);
+  }
+  const bateu = tiros.map((ev) => ev.find((e) => e.tipo === 'bateu'));
+  ok(bateu.slice(0, 4).every((e, i) => e && e.restam === 3 - i), `cada bolinha leva um pedaço (${bateu.slice(0, 4).map((e) => e?.restam).join(', ')})`);
+  ok(tiros[3].some((e) => e.tipo === 'desmanchou') && m.vida === 0 && !p.barricadasDePe().includes(m), 'na quarta, ela desmancha');
+  ok(tiros[4].some((e) => e.tipo === 'acertou' && e.atleta === 'alvo'), 'e a quinta pega quem estava atrás dela');
+  ok(p.empurrar(m.x, m.z, 0.3).x === m.x, 'desmanchada, ela não segura mais ninguém');
+  p.atletas.forEach((a) => { if (a.id !== 'alvo') a.vivo = false; });
+  p.novaRodada();
+  ok(p.barricadas.every((b) => b.vida === G.BARRICADA.VIDA), 'a rodada nova levanta as muretas de novo');
+}
+{
+  // a bolinha do próprio time passa por cima da mureta de quem joga
+  const p = comMuro(1.75, 0.32);
+  const m = p.barricadas.find((b) => b.time === 'nos');
+  const eu = p.atleta('eu');
+  const q = p.abrigoAtras(m, eu);
+  por(p, 'eu', q.x, q.z); por(p, 'alvo', C.meio - 3, q.z); por(p, 'par', C.fundoNos, 1.5); por(p, 'rocco', C.fundoEles, 1.5);
+  p.passo(1 / 20);
+  const e = arremesso(p, 'eu', 'alvo', 1 / 20);
+  ok(e?.tipo === 'acertou', `de pé atrás da própria mureta, joga por cima dela (${e?.tipo})`);
+}
+{
+  const p = comMuro(1.75, 0.32);
+  const m = p.barricadas[0];
+  const dentro = p.empurrar(m.x + 0.05, m.z + 0.1, 0.3);
+  ok(Math.abs(dentro.x - m.x) >= m.meiaEspessura + 0.3 - 1e-9 || Math.abs(dentro.z - m.z) >= m.meiaLargura + 0.3 - 1e-9, 'quem cai dentro dela é empurrado para fora');
+  const passa = p.contornar(m.x - 2, m.z, m.x + 2, m.z + 0.3, 0.3);
+  ok(passa && Math.abs(passa.z - m.z) > m.meiaLargura && Math.sign(passa.x - m.x) === -1, 'o caminho reto por dentro dela vira um desvio pela ponta, do lado de onde se vem');
+  ok(p.contornar(m.x - 2, m.z + 3, m.x + 2, m.z + 3, 0.3) === null, 'o caminho que não passa nela não muda');
+}
+
 // =========================================================== 3. o balanço
 console.log('\n3. o balanço (time contra time, como no jogo: a dupla, o Flynn e a Luna contra o Rocco, a Sol, a Estrella e a Tia Liz)');
 const NOS = ['eu', 'par', 'flynn', 'luna'];
@@ -176,14 +265,15 @@ const TIMES = (eu, eles = null) => [
   { id: 'estrella', time: 'eles', jeito: eles ?? 'estrella', altura: 1.45, raio: 0.22 }, { id: 'liz', time: 'eles', jeito: eles ?? 'liz', altura: 1.6, raio: 0.36 },
 ];
 function rodar(times, n = 300, extra = {}) {
-  const r = { vitorias: 0, rodadas: [], jogadas: 0, acertos: 0, amigo: 0, saiu: false, semFim: 0, partidas: [], euPrimeiro: 0, depois: [] };
+  const r = { vitorias: 0, rodadas: [], jogadas: 0, acertos: 0, amigo: 0, saiu: false, semFim: 0, partidas: [], euPrimeiro: 0, depois: [], batidas: 0, desmanchadas: 0, abaixadoAtras: 0, dentro: false };
   for (let s = 1; s <= n; s++) {
-    const x = G.simularPartida({ semente: s, times, rodadasParaVencer: 1, assistindo: ['eu', 'par'], ...extra });
+    const x = G.simularPartida({ semente: s, times, rodadasParaVencer: 1, assistindo: ['eu', 'par'], barricadas: MURO, ...extra });
     r.partidas.push(x);
     if (x.vencedor === 'nos') r.vitorias += 1;
     if (!x.vencedor) r.semFim += 1;
     r.rodadas.push(...x.rodadas); r.jogadas += x.jogadas; r.acertos += x.acertos; r.amigo += x.acertosPorTime.amigo;
     r.saiu ||= x.saiuDaMetade;
+    r.batidas += x.batidas; r.desmanchadas += x.desmanchadas; r.abaixadoAtras += x.abaixadoAtras; r.dentro ||= x.dentroDaMureta;
     if (x.ordemDeSaida.find((id) => NOS.includes(id)) === 'eu') r.euPrimeiro += 1;
     if (x.depoisDeSair !== null) r.depois.push(x.depoisDeSair);
   }
@@ -199,11 +289,17 @@ const distraido = rodar(TIMES('distraido'));
 console.log(`      (quem presta atenção: ${piloto.pct.toFixed(0)}% de vitórias, rodada de ${piloto.med.toFixed(1)} s no meio e ${piloto.max.toFixed(1)} s no máximo, ${(piloto.acertos / piloto.jogadas * 100).toFixed(0)}% das bolinhas acertam)`);
 console.log(`      (quem não desvia: ${distraido.pct.toFixed(0)}%, rodada de ${distraido.med.toFixed(1)} s)`);
 ok(piloto.pct >= 60 && piloto.pct <= 88, `quem joga prestando atenção ganha bem mais da metade, sem ser de graça (${piloto.pct.toFixed(0)}%)`);
-ok(distraido.pct <= piloto.pct - 15 && distraido.pct <= 55 && distraido.pct >= 20, `quem não desvia ganha bem menos, mas o time segura um pouco (${distraido.pct.toFixed(0)}%)`);
+// com as muretas, parte das bolinhas bate nelas — em quem desvia e em quem não desvia: o
+// piso de quem não desvia subiu (era ~41% sem elas), e o que vale é a diferença
+ok(distraido.pct <= piloto.pct - 15 && distraido.pct <= 60 && distraido.pct >= 20, `quem não desvia ganha bem menos, mas o time segura um pouco (${distraido.pct.toFixed(0)}%)`);
 ok(piloto.semFim === 0 && distraido.semFim === 0, 'toda partida acaba');
 ok(piloto.med >= 10 && piloto.med <= 40, `a rodada dura o bastante para ter jogo (${piloto.med.toFixed(1)} s no meio)`);
 ok(piloto.max <= 90 && distraido.max <= 90, `nenhuma rodada se arrasta: o cansaço acaba com o empate (máx. ${Math.max(piloto.max, distraido.max).toFixed(1)} s)`);
 ok(!piloto.saiu && !distraido.saiu, 'ninguém sai da sua metade');
+ok(!piloto.dentro && !distraido.dentro, 'ninguém atravessa uma mureta');
+console.log(`      (muretas: ${(piloto.abaixadoAtras / piloto.partidas.length).toFixed(1)} bolinhas feitas atrás delas, ${(piloto.batidas / piloto.partidas.length).toFixed(1)} bolinhas nelas e ${(piloto.desmanchadas / piloto.partidas.length).toFixed(2)} desmanchadas por partida)`);
+ok(piloto.abaixadoAtras / piloto.partidas.length >= 2, 'a turma usa as muretas para fazer a bolinha');
+ok(piloto.batidas / piloto.partidas.length >= 1.5 && piloto.desmanchadas > 0, 'elas seguram bolinhas de verdade, e às vezes desmancham');
 ok(piloto.amigo === 0 && distraido.amigo === 0, 'ninguém acerta o próprio time');
 const acerto = piloto.acertos / piloto.jogadas;
 ok(acerto > 0.12 && acerto < 0.45, `nem toda bolinha acerta, nem quase nenhuma (${(acerto * 100).toFixed(0)}%)`);
@@ -221,8 +317,8 @@ ok(piloto.euPrimeiro / piloto.partidas.length <= 0.4, `quem joga não vira o alv
   ok(Math.abs(fino.pct - piloto.pct) <= 12, `a 60 quadros, a mesma conta (${fino.pct.toFixed(0)}% contra ${piloto.pct.toFixed(0)}%)`);
 }
 {
-  const a = G.simularPartida({ semente: 42, times: TIMES('piloto'), rodadasParaVencer: 1 });
-  const b = G.simularPartida({ semente: 42, times: TIMES('piloto'), rodadasParaVencer: 1 });
+  const a = G.simularPartida({ semente: 42, times: TIMES('piloto'), rodadasParaVencer: 1, barricadas: MURO });
+  const b = G.simularPartida({ semente: 42, times: TIMES('piloto'), rodadasParaVencer: 1, barricadas: MURO });
   ok(JSON.stringify(a) === JSON.stringify(b), 'a mesma semente, a mesma partida');
 }
 {

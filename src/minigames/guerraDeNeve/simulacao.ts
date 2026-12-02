@@ -39,7 +39,9 @@ export function moverAtleta(p: Partida, a: Atleta, i: Intencao, jeito: JeitoNaGu
   const l = Math.hypot(ax, az);
   if (l > acel) { ax = (ax / l) * acel; az = (az / l) * acel; }
   vel.x += ax; vel.z += az;
-  const q = p.prender(a.time, a.x + vel.x * dt, a.z + vel.z * dt);
+  const q0 = p.prender(a.time, a.x + vel.x * dt, a.z + vel.z * dt);
+  // as muretas seguram o corpo (no jogo é o colisor, e a cena empurra os bichos)
+  const q = p.empurrar(q0.x, q0.z, a.raio);
   a.x = q.x; a.z = q.z;
 }
 
@@ -61,6 +63,14 @@ export interface ResultadoDaSimulacao {
   ordemDeSaida: string[];
   /** da saída do último de `assistindo` (os dois da dupla) até o fim da rodada (s); null se não saíram */
   depoisDeSair: number | null;
+  /** bolinhas que bateram numa mureta */
+  batidas: number;
+  /** muretas que desmancharam */
+  desmanchadas: number;
+  /** bolinhas feitas abaixado atrás de uma mureta de pé */
+  abaixadoAtras: number;
+  /** algum corpo ficou dentro de uma mureta de pé? */
+  dentroDaMureta: boolean;
 }
 
 export interface OpcoesDaSimulacao {
@@ -74,11 +84,13 @@ export interface OpcoesDaSimulacao {
   teto?: number;
   /** quem, saindo todos, passa a só assistir (a dupla): mede quanto falta dali até o fim */
   assistindo?: string[];
+  /** as muretas de neve (`BARRICADAS_DO_CAMPINHO`); sem elas, campo limpo */
+  barricadas?: ReadonlyArray<{ x: number; z: number }>;
 }
 
 export function simularPartida(op: OpcoesDaSimulacao): ResultadoDaSimulacao {
   const rng = dadoComSemente(op.semente);
-  const p = new Partida({ atletas: op.times.map((t) => ({ id: t.id, time: t.time, altura: t.altura, raio: t.raio })), rodadasParaVencer: op.rodadasParaVencer, campo: op.campo, rng });
+  const p = new Partida({ atletas: op.times.map((t) => ({ id: t.id, time: t.time, altura: t.altura, raio: t.raio })), rodadasParaVencer: op.rodadasParaVencer, campo: op.campo, rng, barricadas: op.barricadas });
   const jeitos = new Map(op.times.map((t) => [t.id, typeof t.jeito === 'string' ? JEITOS[t.jeito] : t.jeito]));
   const cerebros = op.times.map((t) => new Cerebro(p, t.id, jeitos.get(t.id)!));
   const vel = new Map(op.times.map((t) => [t.id, { x: 0, z: 0 }]));
@@ -87,7 +99,7 @@ export function simularPartida(op: OpcoesDaSimulacao): ResultadoDaSimulacao {
   const r: ResultadoDaSimulacao = {
     vencedor: null, placar: p.placar, rodadas: [], jogadas: 0, acertos: 0,
     acertosPorTime: { amigo: 0 }, saiuDaMetade: false, tempo: 0, eventos: 0,
-    ordemDeSaida: [], depoisDeSair: null,
+    ordemDeSaida: [], depoisDeSair: null, batidas: 0, desmanchadas: 0, abaixadoAtras: 0, dentroDaMureta: false,
   };
   let saiuTodoMundo: number | null = null;
   let intervalo = 0;
@@ -107,11 +119,19 @@ export function simularPartida(op: OpcoesDaSimulacao): ResultadoDaSimulacao {
       moverAtleta(p, a, c.pensar(dt), c.jeito, dt, vel.get(c.id)!);
       const q = p.prender(a.time, a.x, a.z);
       if (Math.abs(q.x - a.x) > 1e-6 || Math.abs(q.z - a.z) > 1e-6) r.saiuDaMetade = true;
+      const e = p.empurrar(a.x, a.z, a.raio * 0.8);
+      if (Math.abs(e.x - a.x) > 1e-6 || Math.abs(e.z - a.z) > 1e-6) r.dentroDaMureta = true;
     }
     const ev: EventoDaGuerra[] = p.passo(dt);
     r.eventos += ev.length;
     for (const e of ev) {
       if (e.tipo === 'soltou') r.jogadas += 1;
+      if (e.tipo === 'bateu') r.batidas += 1;
+      if (e.tipo === 'desmanchou') r.desmanchadas += 1;
+      if (e.tipo === 'abaixou') {
+        const a = p.atleta(e.atleta);
+        if (p.barricadasDePe().some((b) => b.time === a.time && Math.abs(a.z - b.z) < b.meiaLargura && (a.x - b.x) * p.lado(a.time) > 0 && Math.abs(a.x - b.x) < 1.2)) r.abaixadoAtras += 1;
+      }
       if (e.tipo === 'acertou') {
         r.acertos += 1;
         if (p.atleta(e.dono).time === p.atleta(e.atleta).time) r.acertosPorTime.amigo += 1;

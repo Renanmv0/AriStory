@@ -47,7 +47,9 @@ import { PALETTE as P } from '../../palette';
 import { bleachers } from '../../world/props';
 import { fundir } from '../../world/fundir';
 import { Farelos, geometriaDaBolinha } from './bolinhasDeNeve';
-import { BOLA, CAMPO_DO_CAMPINHO, Partida, type EventoDaGuerra, type Time } from '../../minigames/guerraDeNeve/regras';
+import { BARRICADA, BARRICADAS_DO_CAMPINHO, BOLA, CAMPO_DO_CAMPINHO, Partida, type EventoDaGuerra, type Time } from '../../minigames/guerraDeNeve/regras';
+import { BarricadasDeNeve } from '../../world/natal/barricadasDeNeve';
+import type { Collider } from '../../core/types';
 import { Cerebro, JEITOS, type JeitoNaGuerra } from '../../minigames/guerraDeNeve/cerebro';
 
 /** o que o resto do parque olha para saber se fica de lado */
@@ -163,6 +165,31 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
   };
   const farelos = new Farelos(96);
   w.add(farelos.lote);
+
+  // ------------------------------------------------- as muretas de neve (só na guerra)
+  const muretas = new BarricadasDeNeve(BARRICADAS_DO_CAMPINHO, C.meio);
+  muretas.group.visible = false;
+  w.add(muretas.group);
+  /** o colisor de cada mureta de pé (o mesmo objeto que foi para a lista do mundo, para tirar depois) */
+  const colisoresDasMuretas: Array<Collider | null> = BARRICADAS_DO_CAMPINHO.map(() => null);
+  const tirarColisor = (i: number): void => {
+    const c = colisoresDasMuretas[i];
+    if (!c) return;
+    const k = w.colliders.indexOf(c);
+    if (k >= 0) w.colliders.splice(k, 1);
+    colisoresDasMuretas[i] = null;
+  };
+  /** as muretas de pé, com colisor, para a rodada que começa (ou nada, fora da guerra) */
+  const levantarMuretas = (sim: boolean): void => {
+    BARRICADAS_DO_CAMPINHO.forEach((_, i) => tirarColisor(i));
+    muretas.reconstruir();
+    muretas.group.visible = sim;
+    if (!sim) return;
+    BARRICADAS_DO_CAMPINHO.forEach((b, i) => {
+      w.blockBox(b.x, b.z, BARRICADA.MEIA_ESPESSURA, BARRICADA.MEIA_LARGURA);
+      colisoresDasMuretas[i] = w.colliders[w.colliders.length - 1];
+    });
+  };
 
   // ------------------------------------------------- o relógio do jogo
   let agora = 0;
@@ -297,7 +324,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
    * levaria meia hora — com `vezes` o relógio da guerra (as regras, os
    * cérebros, as esperas e o passo dos bichos) anda mais depressa. Só o teste mexe.
    */
-  const ajustes: { jeitoDeles: JeitoNaGuerra | null; jeitoDosNossos: JeitoNaGuerra | null; jeitoDoPar: JeitoNaGuerra | null; vezes: number } = { jeitoDeles: null, jeitoDosNossos: null, jeitoDoPar: null, vezes: 1 };
+  const ajustes: { jeitoDeles: JeitoNaGuerra | null; jeitoDosNossos: JeitoNaGuerra | null; jeitoDoPar: JeitoNaGuerra | null; vezes: number; muretas: boolean } = { jeitoDeles: null, jeitoDosNossos: null, jeitoDoPar: null, vezes: 1, muretas: true };
   /** quantas partidas cada time ganhou nesta visita (o placar das revanches) */
   const vitorias: Record<Time, number> = { nos: 0, eles: 0 };
 
@@ -327,6 +354,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       ],
       rodadasParaVencer: 1,
       rng: sorte,
+      barricadas: ajustes.muretas ? BARRICADAS_DO_CAMPINHO : [],
     });
     cerebros.clear();
     for (const id of NOSSOS_BICHOS) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDosNossos ?? JEITOS[id], sorte));
@@ -387,6 +415,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       }
       a.x = ini.x; a.z = ini.z; a.olhar = ini.olhar;
     }
+    levantarMuretas(p.barricadas.length > 0);
     g.lockPlayer(true);
     travado = true;
     g.limitarJogador({ minX: C.meio + C.folgaDoMeio - R_JOGADOR, maxX: C.fundoNos + R_JOGADOR, minZ: C.zMin - R_JOGADOR, maxZ: C.zMax + R_JOGADOR });
@@ -432,6 +461,13 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     await g.say(['Time contra time! Vocês dois, o Flynn e a Luna de um lado; o Rocco, a Sol, a Estrella e a Tia Liz do outro.'], 'Gina');
     await g.say(['Eu contra as minhas irmãs?!'], 'Luna');
     await g.say(['Sem dó, maninha!'], 'Sol');
+    if (partida.barricadas.length && !g.flag('natal:dia:guerra-muretas')) {
+      g.setFlag('natal:dia:guerra-muretas');
+      await g.say([
+        'E olha as muretas de neve, duas de cada lado! Abaixado atrás delas, fazendo a bolinha, quem joga de lá acerta os blocos.',
+        'De pé, o peito passa da mureta — cuidado! E cada bolinha leva um pedaço: na quarta, ela desmancha.',
+      ], 'Gina');
+    }
     rodar(g);
   };
 
@@ -509,6 +545,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     g.limitarJogador(null);
     g.bloquearTroca(false);
     g.showPlacar(null);
+    levantarMuretas(false);
     g.focusCamera(null);
     g.setZoom(14);
     for (const c of Object.values(corpos)) c.devolver();
@@ -590,6 +627,8 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
   botao.enabled = false;
 
   // ------------------------------------------------- os eventos da partida, no corpo
+  /** a direção da última bolinha que bateu numa mureta (o desmanche cai para lá) */
+  let ultimaBatida = { vx: 0, vz: 0 };
   const tratar = (g: GameAPI, p: Partida, e: EventoDaGuerra): void => {
     switch (e.tipo) {
       case 'abaixou': {
@@ -676,6 +715,24 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         if (v) { guardar(v.malha); noAr.delete(e.bola.id); }
         farelos.espirrar(new THREE.Vector3(e.x, 0.06, e.z), 10);
         g.som('ploc');
+        break;
+      }
+      case 'bateu': {
+        const v = noAr.get(e.bola.id);
+        if (v) { guardar(v.malha); noAr.delete(e.bola.id); }
+        const pt = new THREE.Vector3(e.bola.x, e.bola.y, e.bola.z);
+        farelos.espirrar(pt, 16, new THREE.Vector3(-e.bola.vx, 0, -e.bola.vz).normalize());
+        muretas.bater(e.barricada, pt, e.bola.vx, e.bola.vz);
+        ultimaBatida = { vx: e.bola.vx, vz: e.bola.vz };
+        g.som('ploc');
+        break;
+      }
+      case 'desmanchou': {
+        const b = p.barricadas[e.barricada];
+        muretas.desmanchar(e.barricada, ultimaBatida.vx, ultimaBatida.vz);
+        tirarColisor(e.barricada);
+        for (let k = -1; k <= 1; k++) farelos.espirrar(new THREE.Vector3(b.x, 0.5, b.z + k * 0.6), 10);
+        g.som('cavar');
         break;
       }
       case 'acertou': {
@@ -825,6 +882,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       if (q.t >= 1) { q.b.group.position.y = q.y0; pulos.splice(i, 1); }
     }
     farelos.update(dt);
+    if (muretas.group.visible) muretas.update(dt);
 
     // o convite: só com a guerra parada, e anda com a Gina (ela passeia um pouquinho)
     convite.enabled = !estado.ativa;
@@ -849,6 +907,9 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     }
     for (const [id, c] of Object.entries(corpos)) {
       const a = p.atleta(id);
+      // os bichos andam sem colisor: a mureta de pé segura eles aqui
+      const q = p.empurrar(c.b.x, c.b.z, a.raio);
+      c.b.group.position.x = q.x; c.b.group.position.z = q.z;
       a.x = c.b.x; a.z = c.b.z; a.olhar = c.b.group.rotation.y;
     }
 
@@ -875,9 +936,17 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         const i = c.pensar(dt);
         if (p.livre(aPar)) {
           if (i.andar) {
-            if (!ultimoDoPar || Math.hypot(ultimoDoPar.x - i.x, ultimoDoPar.z - i.z) > 0.3) {
-              g.commandCompanion(i.x, i.z);
-              ultimoDoPar = { x: i.x, z: i.z };
+            /*
+             * indo para trás de uma mureta, o par é mandado meio metro para
+             * DENTRO dela: ele para a 55 cm do ponto, e o colisor o segura
+             * encostado (sem isso ele parava longe, e o peito passava da mureta)
+             */
+            let alvo = { x: i.x, z: i.z };
+            const muro = c.abrigoAtual !== null ? p.barricadas[c.abrigoAtual] : null;
+            if (muro && Math.abs(i.x - muro.x) < 0.9 && Math.abs(i.z - muro.z) < muro.meiaLargura + 0.1) alvo = { x: i.x - Math.sign(i.x - muro.x) * 0.5, z: i.z };
+            if (!ultimoDoPar || Math.hypot(ultimoDoPar.x - alvo.x, ultimoDoPar.z - alvo.z) > 0.3) {
+              g.commandCompanion(alvo.x, alvo.z);
+              ultimoDoPar = alvo;
             }
           } else {
             const o = olharDe(p, idPar);
@@ -909,7 +978,9 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         }
       } else {
         c.correr(true);
-        c.b.seguir(s.x, s.z, 2.6 * ajustes.vezes);
+        // a mureta no caminho da arquibancada: pela ponta dela
+        const via = p.contornar(c.b.x, c.b.z, s.x, s.z, 0.35) ?? s;
+        c.b.seguir(via.x, via.z, 2.6 * ajustes.vezes);
       }
     }
 
@@ -947,6 +1018,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
 
   w.aoDesmontar(() => {
     estado.ativa = false;
+    BARRICADAS_DO_CAMPINHO.forEach((_, i) => tirarColisor(i));
   });
 
   // o teste olha (e ajusta) por aqui
@@ -965,6 +1037,8 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     noAr,
     saindo,
     farelos,
+    muretas,
+    colisoresDasMuretas,
     arbitra: ARBITRA,
     elenco,
     lugares: LUGARES,

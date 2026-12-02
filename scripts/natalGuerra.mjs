@@ -88,7 +88,7 @@ const ini = await p.evaluate(`(() => {
   const g = ${G}, E = g.elenco;
   const todos = { gina: E.gina, flynn: E.flynn, rocco: E.rocco, liz: E.liz, noel: E.noel, gatito: E.gatito, valentina: E.valentina, pietro: E.pietro, josefina: E.josefina, capy: E.capy, walter: E.walter, luna: E.coelhas[0], sol: E.coelhas[1], estrella: E.coelhas[2] };
   const pos = Object.fromEntries(Object.entries(todos).map(([k, b]) => [k, [b.group.position.x, b.group.position.y, b.group.position.z]]));
-  return { conv: g.convite.enabled, x: g.convite.x, z: g.convite.z, pos, ativa: g.emJogo() };
+  return { colisores: window.jogo.current.world.colliders.length, conv: g.convite.enabled, x: g.convite.x, z: g.convite.z, pos, ativa: g.emJogo() };
 })()`);
 ok(ini.conv && !ini.ativa, `o convite está na boca do campinho (${ini.x.toFixed(1)}, ${ini.z.toFixed(1)}), a guerra parada`);
 ok(Math.hypot(ini.pos.gina[0] - ini.x, ini.pos.gina[2] - ini.z) < 2.5, `a Gina perto do convite (${[ini.pos.gina[0], ini.pos.gina[2]].map((v) => v.toFixed(1))})`);
@@ -128,6 +128,52 @@ ok(/4\s*×\s*4/.test(arr.placar ?? ''), `o placar dos de pé (${arr.placar?.repl
 ok(!arr.bolinhaSolta && arr.item !== 'frisbee', `as bolinhas soltas e o frisbee de lado (item na mão: ${arr.item})`);
 ok(arr.pompons.every(Boolean), 'as coelhinhas sem os pompons (a pata é da bolinha)');
 await foto('2-arrumados');
+
+// ================================================= as muretas de neve (duas de cada lado)
+const mur = await p.evaluate(`(() => {
+  const g = ${G}, w = window.jogo.current.world, P = g.partida();
+  return { vis: g.muretas.group.visible, n: P.barricadas.length, vidas: P.barricadas.map((b) => b.vida),
+    col: g.colisoresDasMuretas.map((c) => !!c && w.colliders.includes(c)), blocos: P.barricadas.map((_, i) => g.muretas.blocosDePe(i)) };
+})()`);
+ok(mur.vis && mur.n === 4, `as quatro muretas de pé no campinho (${mur.n})`);
+ok(mur.col.every(Boolean), 'cada mureta com o seu colisor');
+ok(mur.blocos.every((b) => b === mur.blocos[0] && b > 10), `os blocos de neve inteiros (${mur.blocos.join(', ')})`);
+// a dupla não atravessa a mureta: empurrada contra ela, para antes
+{
+  const M = await p.evaluate(`(() => { const b = ${G}.partida().barricadas.find((x) => x.time === 'nos'); return { x: b.x, z: b.z }; })()`);
+  await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 1.2, z, -Math.PI / 2), [M.x, M.z]);
+  await p.keyboard.down('ArrowLeft'); await p.keyboard.down('ArrowUp');
+  await p.waitForTimeout(2500);
+  await p.keyboard.up('ArrowLeft'); await p.keyboard.up('ArrowUp');
+  const eu = await p.evaluate(() => window.jogo.playerPosition());
+  ok(eu.x > M.x + 0.2 + 0.3, `quem joga para na mureta, sem atravessar (x ${eu.x.toFixed(2)}, a mureta em ${M.x})`);
+}
+// bolinhas de lá na mureta de cá: cada uma leva um pedaço, e a quarta desmancha
+const bater = async (i) => p.evaluate(`(() => {
+  const g = ${G}, P = g.partida(), b = P.barricadas[${i}];
+  const de = b.time === 'nos' ? -1 : 1;
+  P.bolas.push({ id: 9000 + P.bolas.length, time: b.time === 'nos' ? 'eles' : 'nos', dono: b.time === 'nos' ? 'rocco' : 'flynn',
+    x: b.x + de * 2.2, y: 0.55, z: b.z + 0.3, vx: -de * 11, vy: 1.2, vz: 0, idade: 0, morta: false, alvo: null });
+  return b.vida;
+})()`);
+const ALVO = await p.evaluate(`${G}.partida().barricadas.findIndex((x) => x.time === 'nos')`);
+await bater(ALVO);
+await p.waitForFunction(`${G}.partida().barricadas[${ALVO}].vida === 3`, null, { timeout: 30000 }).catch(() => {});
+await p.waitForTimeout(120);
+const b1 = await p.evaluate(`(() => { const g = ${G}; return { vida: g.partida().barricadas[${ALVO}].vida, pe: g.muretas.blocosDePe(${ALVO}), chao: g.muretas.pedacosNoChao(${ALVO}) }; })()`);
+ok(b1.vida === 3 && b1.pe === mur.blocos[ALVO] - 1, `a primeira bolinha derruba um bloco (vida ${b1.vida}, de pé ${b1.pe})`);
+await foto('2b-bolinha-na-mureta');
+for (const v of [2, 1, 0]) {
+  await bater(ALVO);
+  await p.waitForFunction(`${G}.partida().barricadas[${ALVO}].vida === ${v}`, null, { timeout: 30000 }).catch(() => {});
+}
+await p.waitForTimeout(150);
+await foto('2c-mureta-desmanchando');
+const b4 = await p.evaluate(`(() => { const g = ${G}, w = window.jogo.current.world; return { vida: g.partida().barricadas[${ALVO}].vida, pe: g.muretas.blocosDePe(${ALVO}), col: g.colisoresDasMuretas[${ALVO}], outras: g.colisoresDasMuretas.filter((c, i) => i !== ${ALVO} && c && w.colliders.includes(c)).length }; })()`);
+ok(b4.vida === 0 && b4.pe === 0, `a quarta desmancha a mureta (de pé: ${b4.pe})`);
+ok(!b4.col && b4.outras === 3, 'o colisor dela sai, e as outras três continuam');
+await p.waitForTimeout(2500);
+await foto('2d-mureta-desmanchada');
 
 // ================================================= jogar pela tela
 const B = `${G}.botao`;
@@ -204,6 +250,8 @@ ok(/1 a 0/.test(pergunta), `"Mais uma?" com a conta do dia (${(pergunta.match(/M
 await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = null; g.ajustes.jeitoDoPar = g.jeitos.parado; })()`);
 await escolher('Revanche!');
 ok((await falas('rodada')) === 'rodada', 'a revanche começa');
+const reerguidas = await p.evaluate(`(() => { const g = ${G}, w = window.jogo.current.world, P = g.partida(); return { vidas: P.barricadas.map((b) => b.vida), col: g.colisoresDasMuretas.filter((c) => c && w.colliders.includes(c)).length, pe: P.barricadas.map((_, i) => g.muretas.blocosDePe(i)) }; })()`);
+ok(reerguidas.vidas.every((v) => v === 4) && reerguidas.col === 4 && reerguidas.pe.every((b) => b === mur.blocos[0]), `na revanche as muretas de pé outra vez (blocos: ${reerguidas.pe.join(', ')})`);
 const antes = await p.evaluate(() => window.jogo.playerId());
 const par0 = await p.evaluate(() => window.jogo.companionId());
 await p.waitForFunction(`(() => { const P = ${G}.partida(); return P && (!P.atleta(${JSON.stringify(antes)}).vivo || P.fase === 'fim'); })()`, null, { timeout: 400000 }).catch(() => {});
@@ -274,6 +322,8 @@ const longe = Object.keys(ini.pos).filter((k) => !['flynn', 'rocco'].includes(k)
 ok(!longe.length, `a turma de volta onde estava${longe.length ? ` (longe: ${longe.map((k) => `${k} ${[volta.pos[k][0], volta.pos[k][2]].map((v) => v.toFixed(1))} era ${[ini.pos[k][0], ini.pos[k][2]].map((v) => v.toFixed(1))}`).join('; ')})` : ''}`);
 ok(Object.keys(ini.pos).every((k) => volta.pos[k][1] < 0.3 || ini.pos[k][1] > 0.2), 'ninguém ficou sentado no ar');
 ok(volta.pompons.every(Boolean), 'os pompons de volta nas coelhinhas');
+const semMuretas = await p.evaluate(`(() => { const g = ${G}, w = window.jogo.current.world; return { vis: g.muretas.group.visible, col: g.colisoresDasMuretas.filter((c) => c && w.colliders.includes(c)).length, n: w.colliders.length }; })()`);
+ok(!semMuretas.vis && semMuretas.col === 0 && semMuretas.n === ini.colisores, `as muretas recolhidas, sem colisor sobrando (${semMuretas.n} colisores, antes ${ini.colisores})`);
 ok(volta.liz === 0, 'a Tia Liz de pé');
 await foto('13-de-volta');
 await p.evaluate(() => window.jogo.debugPlace(12, -4, 1.57));
