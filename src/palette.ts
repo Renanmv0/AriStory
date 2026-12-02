@@ -3349,6 +3349,17 @@ export const PALETTE = {
   terraDoVaso: 0x4a3328,
   presenteVerde: 0x2f8a5a,
   presenteAzul: 0x3f6fc6,
+  /*
+   * O DETALHE A MAIS DO LOOK DE NATAL DA TURMA (`world/natal/gorrosDaTurma.ts`): a capinha de veludo verde (a
+   * vermelha é a do Papai Noel), o pisca-pisca (o fio e as quatro luzinhas) e o guizo dourado do Pelusa
+   */
+  capinhaVerde: 0x2c6a4e,
+  fioDoPisca: 0x1f3a2c,
+  luzinhaVermelha: 0xff4a4a,
+  luzinhaAmarela: 0xffd04a,
+  luzinhaVerde: 0x5fe07a,
+  luzinhaAzul: 0x5aa8ff,
+  guizoDourado: 0xe9b949,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;
