@@ -49,9 +49,10 @@ const mirarAte = async (x, z, rotulo) => {
   await p.evaluate(() => window.jogo.mirarJogador(null));
 };
 const esperarB = (cond) => p.waitForFunction(`(() => { const b = ${B}; return ${cond}; })()`);
-/** o botão só responde livre (o arremesso e a bolinha do par andam no relógio do jogo, que no teste é lento) */
+/** o botão só responde livre, e já eleito o prompt da vez (o jogo escolhe o prompt um quadro antes de ler a tecla;
+ *  o arremesso e a bolinha do par andam no relógio do jogo, que no teste é lento) */
 const apertar = async () => {
-  await p.waitForFunction(`(() => { const b = ${B}; return !b.ocupado() && b.botao.enabled; })()`);
+  await p.waitForFunction(`(() => { const b = ${B}; return !b.ocupado() && b.botao.enabled && window.jogo.hot === b.botao; })()`);
   await p.keyboard.press('KeyE');
 };
 
