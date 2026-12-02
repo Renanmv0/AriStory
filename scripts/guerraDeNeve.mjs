@@ -1,0 +1,219 @@
+/**
+ * A GUERRA DE NEVE NO CAMPINHO — as regras, sem navegador (`src/minigames/guerraDeNeve/`,
+ * `docs/NATAL.md` §5.3, parte 1). Empacota com o esbuild e roda no Node, como o
+ * `portaria.mjs`. O que ele cobra:
+ *
+ * 1. A BOLINHA: o voo pelo tempo acerta quem está parado de perto, do meio e do
+ *    outro lado do campo, igual a 20 e a 60 quadros; meio metro para o lado passa
+ *    reto; quem corre é antecipado, e quem para de correr escapa.
+ * 2. AS REGRAS: fazer só livre e sem bolinha; jogar só com ela; abaixado não joga;
+ *    a bolinha passa pelo próprio time; quem leva sai; o time vazio perde a rodada;
+ *    melhor de três; a rodada nova arruma todo mundo; no intervalo ninguém faz.
+ * 3. O BALANÇO, em centenas de partidas com cérebro dos dois lados: quem joga
+ *    prestando atenção ganha bem mais da metade; quem não desvia ganha bem menos
+ *    (desviar vale); a rodada dura o bastante e nunca para sempre; ninguém sai da
+ *    sua metade; ninguém acerta o próprio time; 3 contra 3 também anda; a 20 e a
+ *    60 quadros a partida é a mesma conta; a mesma semente, a mesma partida; e
+ *    contra o jeito "parado" (o do teste na tela) a partida é curta e ganha.
+ *
+ * Uso: node scripts/guerraDeNeve.mjs
+ */
+import { build } from 'esbuild';
+
+const saida = await build({
+  stdin: { contents: `export * from './src/minigames/guerraDeNeve/index';`, resolveDir: process.cwd(), loader: 'ts' },
+  bundle: true, write: false, format: 'esm', platform: 'node',
+});
+const G = await import(`data:text/javascript;base64,${Buffer.from(saida.outputFiles[0].text).toString('base64')}`);
+
+let falhas = 0;
+const ok = (cond, msg) => {
+  if (cond) console.log(`  ok  ${msg}`);
+  else { falhas += 1; console.log(`  XX  ${msg}`); }
+};
+
+const C = G.CAMPO_DO_CAMPINHO;
+const nova = (extra = []) => new G.Partida({
+  atletas: [{ id: 'eu', time: 'nos' }, { id: 'par', time: 'nos' }, { id: 'flynn', time: 'eles' }, { id: 'rocco', time: 'eles' }, ...extra],
+  rng: G.dadoComSemente(1),
+});
+const por = (p, id, x, z) => { const a = p.atleta(id); a.x = x; a.z = z; };
+/** joga e roda até a bolinha acabar; devolve o evento que ela teve */
+function arremesso(p, de, ate, dt, cada) {
+  const a = p.atleta(de);
+  a.comBola = true;
+  p.jogar(de, ate);
+  let fim = null;
+  for (let t = 0; t < 4 && !fim; t += dt) {
+    cada?.(t, dt);
+    for (const e of p.passo(dt)) if (e.tipo === 'acertou' || e.tipo === 'caiu') fim = e;
+  }
+  return fim;
+}
+
+// =========================================================== 1. a bolinha
+console.log('\n1. a bolinha');
+for (const dist of [2.5, 7, 13]) {
+  for (const dt of [1 / 20, 1 / 60]) {
+    const p = nova();
+    const x = C.meio + 1 + Math.max(0, dist - 8); // os dois dentro da sua metade
+    por(p, 'eu', x, -4); por(p, 'par', C.fundoNos, 1);
+    por(p, 'flynn', x - dist, -4); por(p, 'rocco', C.fundoEles, -10);
+    p.passo(dt);
+    const e = arremesso(p, 'eu', 'flynn', dt);
+    ok(e?.tipo === 'acertou' && e.atleta === 'flynn', `parado a ${dist} m, a ${Math.round(1 / dt)} quadros: acertou (${e?.tipo})`);
+  }
+}
+{
+  // o outro lado do campo inteiro, na diagonal: o voo pelo tempo sempre tem solução
+  const p = nova();
+  por(p, 'eu', C.fundoNos, C.zMax); por(p, 'flynn', C.fundoEles, C.zMin); por(p, 'par', C.fundoNos, C.zMin); por(p, 'rocco', C.fundoEles, C.zMax);
+  p.passo(1 / 20);
+  const e = arremesso(p, 'eu', 'flynn', 1 / 20);
+  ok(e?.tipo === 'acertou', `de quina a quina (${Math.hypot(C.fundoNos - C.fundoEles, C.zMax - C.zMin).toFixed(1)} m): acertou`);
+}
+for (const dt of [1 / 20, 1 / 60]) {
+  // mirado em quem está meio metro para o lado: passa reto
+  const p = nova();
+  por(p, 'eu', C.meio + 2, -4); por(p, 'flynn', C.meio - 4, -4); por(p, 'par', C.fundoNos, 1); por(p, 'rocco', C.fundoEles, -10);
+  p.passo(dt);
+  const a = p.atleta('eu');
+  a.comBola = true;
+  p.jogar('eu', 'flynn');
+  let fim = null, primeira = true;
+  for (let t = 0; t < 4 && !fim; t += dt) {
+    for (const e of p.passo(dt)) {
+      if (e.tipo === 'soltou' && primeira) { primeira = false; por(p, 'flynn', C.meio - 4, -4 + 0.55); p.passo(0); }
+      if (e.tipo === 'acertou' || e.tipo === 'caiu') fim = e;
+    }
+  }
+  ok(fim?.tipo === 'caiu', `quem sai 55 cm do lugar quando ela sai da mão, a ${Math.round(1 / dt)} quadros: passa reto (${fim?.tipo})`);
+}
+{
+  // quem corre é antecipado...
+  const correr = (continua) => {
+    const p = nova();
+    por(p, 'eu', C.meio + 2, -4); por(p, 'par', C.fundoNos, 1); por(p, 'rocco', C.fundoEles, -10);
+    let fz = -7;
+    por(p, 'flynn', C.meio - 4, fz);
+    for (let i = 0; i < 20; i++) { fz += 4 * 0.05; por(p, 'flynn', C.meio - 4, fz); p.passo(0.05); }
+    return arremesso(p, 'eu', 'flynn', 0.05, (t, dt) => {
+      const vel = continua || t < 0.3 ? 4 : 0; // ...e quem para de correr assim que ela sai, escapa
+      fz += vel * dt; por(p, 'flynn', C.meio - 4, fz);
+    });
+  };
+  ok(correr(true)?.tipo === 'acertou', 'quem corre reto é antecipado: acertou');
+  ok(correr(false)?.tipo === 'caiu', 'quem para de correr quando ela sai da mão: escapa');
+}
+
+// =========================================================== 2. as regras
+console.log('\n2. as regras');
+{
+  const p = nova();
+  ok(!p.jogar('eu', 'flynn'), 'sem bolinha não joga');
+  ok(p.fazer('eu'), 'livre e sem bolinha: abaixa para fazer');
+  ok(!p.fazer('eu'), 'já abaixado: não faz de novo');
+  ok(!p.livre(p.atleta('eu')), 'abaixado não está livre (não anda, não desvia)');
+  let fez = false;
+  for (let t = 0; t < 1 && !fez; t += 0.05) fez = p.passo(0.05).some((e) => e.tipo === 'fez' && e.atleta === 'eu');
+  ok(fez && p.atleta('eu').comBola, 'depois do tempo de fazer, a bolinha na mão');
+  ok(!p.fazer('eu'), 'com bolinha não faz outra');
+  ok(p.jogar('eu', 'flynn') && !p.jogar('eu', 'flynn'), 'joga uma vez só (armando não arma de novo)');
+}
+{
+  // a bolinha passa pelo próprio time
+  const p = nova();
+  por(p, 'eu', C.meio + 5, -4); por(p, 'par', C.meio + 2.5, -4); por(p, 'flynn', C.meio - 3, -4); por(p, 'rocco', C.fundoEles, 1);
+  p.passo(1 / 20);
+  const e = arremesso(p, 'eu', 'flynn', 1 / 20);
+  ok(e?.tipo === 'acertou' && e.atleta === 'flynn' && p.atleta('par').vivo, 'o par no meio do caminho: a bolinha passa por ele e acerta o Flynn');
+}
+{
+  // quem leva sai; o time vazio perde a rodada; melhor de três
+  const p = nova();
+  const derrubar = (de, alvo) => {
+    const a = p.atleta(de), b = p.atleta(alvo);
+    por(p, alvo, b.time === 'eles' ? C.meio - 3 : C.meio + 3, -4);
+    por(p, de, a.time === 'eles' ? C.meio - 3 : C.meio + 3, -4 + 0.01);
+    // os outros longe da linha
+    for (const o of p.atletas) if (o.id !== de && o.id !== alvo && o.vivo) por(p, o.id, o.time === 'eles' ? C.fundoEles : C.fundoNos, o.z > -4 ? 1.5 : -10.5);
+    p.passo(1 / 20);
+    const ev = [];
+    a.comBola = true; p.jogar(de, alvo);
+    for (let t = 0; t < 3 && !ev.some((e) => e.tipo === 'acertou' || e.tipo === 'caiu'); t += 1 / 20) ev.push(...p.passo(1 / 20));
+    return ev;
+  };
+  let ev = derrubar('eu', 'flynn');
+  const ac = ev.find((e) => e.tipo === 'acertou');
+  ok(ac && !p.atleta('flynn').vivo && ac.restam === 1 && p.fase === 'jogando', 'o Flynn levou: saiu, resta o Rocco, o jogo segue');
+  ok(!p.fazer('flynn'), 'quem saiu não faz mais bolinha');
+  ev = derrubar('par', 'rocco');
+  ok(ev.some((e) => e.tipo === 'fimDaRodada' && e.vencedor === 'nos') && p.placar.nos === 1 && p.fase === 'intervalo', 'o Rocco levou: o time deles vazio, a rodada é nossa (1 a 0)');
+  ok(!p.fazer('eu'), 'no intervalo ninguém faz bolinha');
+  p.novaRodada();
+  ok(p.rodada === 2 && p.fase === 'jogando' && p.atletas.every((a) => a.vivo && !a.comBola), 'a rodada 2 começa com todo mundo de pé e de mão vazia');
+  const ini = p.atletas.map((a) => p.posicaoInicial(a));
+  ok(p.atletas.every((a, i) => a.x === ini[i].x && a.z === ini[i].z), 'e cada um no lugar de começo');
+  ok(p.atletas.every((a) => { const q = p.prender(a.time, a.x, a.z); return q.x === a.x && q.z === a.z; }), 'o lugar de começo é dentro da metade de cada um');
+  derrubar('eu', 'flynn');
+  ev = derrubar('eu', 'rocco');
+  ok(ev.some((e) => e.tipo === 'fim' && e.vencedor === 'nos') && p.fase === 'fim' && p.vencedor === 'nos', 'dois a zero: a partida acaba, nossa');
+  p.novaRodada();
+  ok(p.fase === 'fim', 'depois do fim, não começa outra rodada sozinha');
+  const fora = p.atletas.map((a) => p.posicaoDeFora(a));
+  ok(fora.every((f, i) => (p.atletas[i].time === 'nos' ? f.x > C.fundoNos : f.x < C.fundoEles)), 'o lugar de quem saiu é atrás da linha de fundo do próprio lado');
+}
+
+// =========================================================== 3. o balanço
+console.log('\n3. o balanço');
+const DUPLA = (eu) => [{ id: 'eu', time: 'nos', jeito: eu }, { id: 'par', time: 'nos', jeito: 'par' }, { id: 'flynn', time: 'eles', jeito: 'flynn' }, { id: 'rocco', time: 'eles', jeito: 'rocco' }];
+function rodar(times, n = 200, extra = {}) {
+  const r = { vitorias: 0, rodadas: [], jogadas: 0, acertos: 0, amigo: 0, saiu: false, semFim: 0, partidas: [] };
+  for (let s = 1; s <= n; s++) {
+    const x = G.simularPartida({ semente: s, times, ...extra });
+    r.partidas.push(x);
+    if (x.vencedor === 'nos') r.vitorias += 1;
+    if (!x.vencedor) r.semFim += 1;
+    r.rodadas.push(...x.rodadas); r.jogadas += x.jogadas; r.acertos += x.acertos; r.amigo += x.acertosPorTime.amigo;
+    r.saiu ||= x.saiuDaMetade;
+  }
+  r.rodadas.sort((a, b) => a - b);
+  r.med = r.rodadas[r.rodadas.length >> 1];
+  r.max = r.rodadas.at(-1);
+  r.pct = (r.vitorias / n) * 100;
+  return r;
+}
+const piloto = rodar(DUPLA('piloto'));
+const distraido = rodar(DUPLA('distraido'));
+console.log(`      (quem presta atenção: ${piloto.pct.toFixed(0)}% de vitórias, rodada de ${piloto.med.toFixed(1)} s no meio e ${piloto.max.toFixed(1)} s no máximo, ${(piloto.acertos / piloto.jogadas * 100).toFixed(0)}% das bolinhas acertam)`);
+console.log(`      (quem não desvia: ${distraido.pct.toFixed(0)}%, rodada de ${distraido.med.toFixed(1)} s)`);
+ok(piloto.pct >= 65 && piloto.pct <= 92, `quem joga prestando atenção ganha bem mais da metade, sem ser de graça (${piloto.pct.toFixed(0)}%)`);
+ok(distraido.pct <= piloto.pct - 20 && distraido.pct >= 15, `quem não desvia ganha bem menos, mas o par segura um pouco (${distraido.pct.toFixed(0)}%)`);
+ok(piloto.semFim === 0 && distraido.semFim === 0, 'toda partida acaba');
+ok(piloto.med >= 8 && piloto.med <= 30, `a rodada dura o bastante para ter jogo (${piloto.med.toFixed(1)} s no meio)`);
+ok(piloto.max <= 75 && distraido.max <= 75, `nenhuma rodada se arrasta: o cansaço acaba com o empate (máx. ${Math.max(piloto.max, distraido.max).toFixed(1)} s)`);
+ok(!piloto.saiu && !distraido.saiu, 'ninguém sai da sua metade');
+ok(piloto.amigo === 0 && distraido.amigo === 0, 'ninguém acerta o próprio time');
+const acerto = piloto.acertos / piloto.jogadas;
+ok(acerto > 0.12 && acerto < 0.45, `nem toda bolinha acerta, nem quase nenhuma (${(acerto * 100).toFixed(0)}%)`);
+{
+  const tres = rodar([...DUPLA('piloto'), { id: 'luna', time: 'nos', jeito: 'par' }, { id: 'sol', time: 'eles', jeito: 'flynn' }], 120);
+  ok(tres.semFim === 0 && !tres.saiu && tres.amigo === 0 && tres.pct >= 60, `3 contra 3 também anda (${tres.pct.toFixed(0)}%, rodada de ${tres.med.toFixed(1)} s)`);
+}
+{
+  const fino = rodar(DUPLA('piloto'), 200, { dt: 1 / 60 });
+  ok(Math.abs(fino.pct - piloto.pct) <= 12, `a 60 quadros, a mesma conta (${fino.pct.toFixed(0)}% contra ${piloto.pct.toFixed(0)}%)`);
+}
+{
+  const a = G.simularPartida({ semente: 42, times: DUPLA('piloto') });
+  const b = G.simularPartida({ semente: 42, times: DUPLA('piloto') });
+  ok(JSON.stringify(a) === JSON.stringify(b), 'a mesma semente, a mesma partida');
+}
+{
+  const contra = rodar([{ id: 'eu', time: 'nos', jeito: 'piloto' }, { id: 'par', time: 'nos', jeito: 'par' }, { id: 'flynn', time: 'eles', jeito: 'parado' }, { id: 'rocco', time: 'eles', jeito: 'parado' }], 100);
+  const tempos = contra.partidas.map((x) => x.tempo).sort((a, b) => a - b);
+  ok(contra.pct >= 95 && tempos[tempos.length >> 1] < 30, `contra o jeito "parado" (o do teste na tela), a partida é curta e ganha (${contra.pct.toFixed(0)}%, ${tempos[tempos.length >> 1].toFixed(0)} s)`);
+}
+
+console.log(falhas ? `\n${falhas} FALHA(S)` : '\ntudo certo');
+process.exit(falhas ? 1 : 0);
