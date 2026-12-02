@@ -141,6 +141,7 @@ const estadoDoJogo = () => p.evaluate(`(() => { const g = ${G}; const P = g.part
 const vistos = { abaixou: false, naMao: false, noAr: false };
 const jogarAte = async (cond, teto = 500) => {
   for (let volta = 0; volta < teto; volta++) {
+    if (erros.length) throw new Error(`erro na página: ${erros[0]}`);
     const s = await estadoDoJogo();
     if (cond(s)) return s;
     if (s.fase !== 'rodada') { await p.waitForTimeout(400); continue; }

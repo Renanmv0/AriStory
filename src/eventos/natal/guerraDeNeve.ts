@@ -274,6 +274,8 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
   let fase: Fase = 'fora';
   let partida: Partida | null = null;
   const cerebros = new Map<string, Cerebro>();
+  /** o sorteio da cena, com o `this` dele (passado solto, `w.rng` perde a semente) */
+  const sorte = (): number => w.rng();
   /** na mão de cada um, a bolinha que ainda não saiu */
   const naMao = new Map<string, THREE.Mesh>();
   /** as que voam, com a diferença da mão até o ponto das regras (some em 0,1 s) */
@@ -324,14 +326,14 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         { id: 'liz', time: 'eles', altura: Math.min(1.9, alturaDo(liz)), raio: 0.36 },
       ],
       rodadasParaVencer: 1,
-      rng: w.rng,
+      rng: sorte,
     });
     cerebros.clear();
-    for (const id of NOSSOS_BICHOS) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDosNossos ?? JEITOS[id], w.rng));
-    for (const id of DELES) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDeles ?? JEITOS[id], w.rng));
+    for (const id of NOSSOS_BICHOS) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDosNossos ?? JEITOS[id], sorte));
+    for (const id of DELES) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDeles ?? JEITOS[id], sorte));
     // os dois da dupla têm cérebro: só pensa quem NÃO é controlado (e troca quando quem joga leva)
-    cerebros.set('ari', new Cerebro(p, 'ari', ajustes.jeitoDoPar ?? JEITOS.par, w.rng));
-    cerebros.set('renan', new Cerebro(p, 'renan', ajustes.jeitoDoPar ?? JEITOS.par, w.rng));
+    cerebros.set('ari', new Cerebro(p, 'ari', ajustes.jeitoDoPar ?? JEITOS.par, sorte));
+    cerebros.set('renan', new Cerebro(p, 'renan', ajustes.jeitoDoPar ?? JEITOS.par, sorte));
     return p;
   };
 
