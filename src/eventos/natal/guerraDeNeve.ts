@@ -731,6 +731,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     partida: () => partida,
     cerebros,
     ajustes,
+    jeitos: JEITOS,
     convite,
     botao,
     naMao,
