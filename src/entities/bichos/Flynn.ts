@@ -347,8 +347,8 @@ export class Flynn extends Bicho {
    * ARREMESSA COM A BOLA JÁ NA MÃO (vindo do drible): o gesto começa no meio da pegada, agachado com a bola subindo
    * para o peito — o "junta e sobe" do arremesso de quem vinha driblando.
    */
-  arremessarDaMao(): void {
-    this.tempoDoArremesso = ARREMESSO.PEGA + 0.12;
+  arremessarDaMao(desde: number = ARREMESSO.PEGA + 0.12): void {
+    this.tempoDoArremesso = desde;
     this.soAtePeito = false;
   }
 

@@ -40,7 +40,7 @@ export interface Campo {
 }
 
 /** O campinho de frisbee do Villa Lobos (`QUADRA` em `scenes/villaLobos.ts`): a dupla no lado da câmera. */
-export const CAMPO_DO_CAMPINHO: Campo = { meio: 18, fundoNos: 25, fundoEles: 11, zMin: -10.8, zMax: 1.6, folgaDoMeio: 0.7 };
+export const CAMPO_DO_CAMPINHO: Campo = { meio: 18, fundoNos: 25, fundoEles: 11, zMin: -10.4, zMax: 1.6, folgaDoMeio: 0.7 };
 
 export const BOLA = {
   /** a velocidade de lado (m/s): o voo dura `distância / VEL_H` */

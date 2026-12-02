@@ -25,6 +25,7 @@ import {
   SLOTS_ROUPA,
   type Coleta,
   type DadosDaViagem,
+  type Bounds,
   type DecoracaoNoSave,
   type GameAPI,
   type HoldPose,
@@ -433,6 +434,7 @@ export class Game implements GameAPI {
     this.player.mira = null;
     this.player.multiplicador = 1;
     this.trocaBloqueada = false;
+    this.limitesDoJogador = null;
     // a bandeja e o tênis do turno são da cena: não atravessam a porta
     if (this.naMaoDaCena.size || this.roupaDaCena.size) {
       for (const quem of this.naMaoDaCena.keys()) this.naMao.delete(quem);
@@ -727,7 +729,7 @@ export class Game implements GameAPI {
     const m = this.input.move();
     this.iso.screenToWorld(m.x, m.y, this.moveDir);
     const antes = this.player.position.clone();
-    this.player.update(this.moveDir, dt, world.colliders, world.bounds);
+    this.player.update(this.moveDir, dt, world.colliders, this.limitesDoJogador ?? world.bounds);
     this.ouvirPassos(antes);
     this.parceiro.update(this.player.position, dt, world.colliders, world.bounds);
     // o piso de cada um, onde a cena tem relevo (o trapiche do lago): cada um
@@ -2194,6 +2196,13 @@ export class Game implements GameAPI {
 
   /** a rodada do jardim trava o T (ver `GameAPI.bloquearTroca`) */
   private trocaBloqueada = false;
+
+  /** o retângulo só de quem é controlado (ver `GameAPI.limitarJogador`) */
+  private limitesDoJogador: Bounds | null = null;
+
+  limitarJogador(limites: Bounds | null): void {
+    this.limitesDoJogador = limites ? { ...limites } : null;
+  }
 
   bloquearTroca(bloqueado: boolean): void {
     this.trocaBloqueada = bloqueado;

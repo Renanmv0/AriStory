@@ -5390,7 +5390,8 @@ export const villaLobos: SceneDef = {
       const eu = g.playerPosition();
       const ele = g.companionPosition();
       const olhar = g.playerFacing();
-      const dentro = naQuadra(eu.x, eu.z, 0.4);
+      // a guerra de neve do Natal (`eventos/natal/guerraDeNeve.ts`) toma a quadra: sem disco enquanto ela durar
+      const dentro = naQuadra(eu.x, eu.z, 0.4) && !w.root.userData.guerraDeNeve?.emJogo?.();
 
       if (dentro && fase === 'fora') entrarNaQuadra();
       else if (!dentro && fase !== 'fora') sairDaQuadra();

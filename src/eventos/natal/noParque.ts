@@ -26,6 +26,7 @@ import { CADERNO_DE_FIGURINOS, DE_SEMPRE, lookGuardado, trocarLook, turmaNaCena 
 import { diaDeNatalNoParque } from '../Natal';
 import { montarNeveNoParque, type PecasDaNeve } from './neveNoParque';
 import { montarBolinhasDeNeve } from './bolinhasDeNeve';
+import { GINA_NO_CAMPINHO, montarGuerraDeNeve, type EstadoDaGuerra } from './guerraDeNeve';
 import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
 
 /*
@@ -192,10 +193,11 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     trocarLook(b, guardado !== DE_SEMPRE ? guardado : etiqueta === 'noel' ? 'papai-noel' : etiqueta === 'valentina' ? 'valentina:natal' : 'natal');
   };
   const vivos: Bicho[] = [];
+  const deServico = new Set<Bicho>();
   const por = <T extends Bicho>(b: T, x: number, z: number, giro: number, servico = true): T => {
     b.group.position.set(x, 0, z);
     b.group.rotation.y = giro;
-    if (servico) b.entrarEmServico();
+    if (servico) { b.entrarEmServico(); deServico.add(b); }
     w.add(b.group);
     vestirDoDia(b);
     vivos.push(b);
@@ -254,8 +256,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   naMesa.rotation.y = 0.3;
   w.add(naMesa);
 
-  // a Gina perto da bilheteria da roda, a Josefina nos canteiros da praça, o Capy na beira do lago, o Walter com a bandeja
-  const GINA = { x: 4.3, z: -15.4 }, JOSEFINA = { x: -7.6, z: -12.2 }, CAPY = { x: -6.8, z: 15.4 }, WALTER = { x: 4.6, z: 15.2 };
+  // a Gina na boca do campinho (ela convida para a guerra de neve), a Josefina nos canteiros da praça, o Capy na beira do lago, o Walter com a bandeja
+  const GINA = GINA_NO_CAMPINHO, JOSEFINA = { x: -7.6, z: -12.2 }, CAPY = { x: -6.8, z: 15.4 }, WALTER = { x: 4.6, z: 15.2 };
   const gina = por(new Gina(area(GINA, 0.9)), GINA.x, GINA.z, virarPara(GINA, camera), false);
   const josefina = por(new Josefina(area(JOSEFINA, 0.7)), JOSEFINA.x, JOSEFINA.z, 0, false);
   const capy = por(new Capy(area(CAPY, 0.6)), CAPY.x, CAPY.z, 0, false);
@@ -272,9 +274,12 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   // ------------------------------------------------- o que cada um faz, no relógio do jogo
   let proximaDanca = 0.5, proximoGatito = 3, proximaPose = 1, proximoLeque = 2, proximaLiz = 2.5;
   let leque = false;
+  /** a guerra de neve no campinho: enquanto ela dura, a turma está na arquibancada e ninguém brinca do jeito de sempre */
+  const guerra: EstadoDaGuerra = { ativa: false };
   w.onUpdate((dt) => {
-    tempo += dt;
     for (const b of vivos) b.update(dt);
+    if (guerra.ativa) return;
+    tempo += dt;
     // a corrida: cada um no seu ritmo, que vai e vem — um passa o outro de tempos em tempos
     const vel = 2.3 / RAIO_DA_CORRIDA;
     aF += dt * vel * (1 + 0.12 * Math.sin(tempo * 0.31));
@@ -346,10 +351,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     ['Tia Liz', '¡Feliz Navidad, mis niños! Chocolate quente com canela, do jeito da minha avó. Peguem uma caneca!'],
     [g.playerName(), 'Tá quentinho e com gosto de Natal. Obrigado, Tia Liz!'],
   ], () => liz.acenar(1.8));
-  conversaCom('gina', 'Feliz Natal, Gina!', '🦒', de(gina, 0.8, 0.8), () => [
-    ['Gina', 'Hoje a portaria tá fechada e a girafa tá de folga. Mas o apito eu trouxe, por via das dúvidas.'],
-    [R, 'Feliz Natal, Gina!'],
-  ], () => gina.receberCarinho());
+  // a Gina não tem conversa solta: na boca do campinho, ela convida para a guerra de neve (`guerraDeNeve.ts`)
   conversaCom('josefina', 'Feliz Natal, Josefina!', '🌻', de(josefina), () => [
     ['Josefina', 'Plantei um azevinho no canteiro da roda. Daqui a um ano tem frutinha vermelha pra enfeitar a árvore.'],
     [A, 'O jardim mais bonito do parque vai ser o seu.'],
@@ -447,5 +449,11 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     // neve é o que não é caminho varrido (nem a praça de pedrinha, a calçada da loja e a rua), nem água
     naNeve: (x, z) => !!beira && beira.caminho(x, z) > 0.45 && beira.livre(x, z) && !(agua?.fundura && agua.fundura(x, z) > -0.15),
     turma: [...new Set([...vivos, ...turmaNaCena(w.root).values()])],
+    suspensa: () => guerra.ativa,
   });
+
+  // ------------------------------------------------- a guerra de neve no campinho (NATAL.md §5.3)
+  montarGuerraDeNeve(w, {
+    gina, flynn, rocco, coelhas: irmas, noel, gatito, valentina, pietro, liz, josefina, capy, walter, deServico,
+  }, guerra);
 }

@@ -30,6 +30,8 @@ export interface PecasDaGuerraDeNeve {
   naNeve(x: number, z: number): boolean;
   /** quem da turma pode levar uma bolinha */
   turma: Bicho[];
+  /** a brincadeira solta fica de lado enquanto isto for verdade (a guerra no campinho) */
+  suspensa?: () => boolean;
 }
 
 const MEMORIA = 'natal-2026-guerra-de-neve';
@@ -68,7 +70,7 @@ const NOMES: Record<string, string> = {
 const ELAS = new Set(['luna', 'sol', 'estrella', 'valentina', 'tia-liz', 'girafa', 'josefina', 'estella']);
 
 /** a bolinha: uma esfera de neve apertada à mão, fofa e meio torta */
-function geometriaDaBolinha(): THREE.BufferGeometry {
+export function geometriaDaBolinha(): THREE.BufferGeometry {
   const geo = fofo(new THREE.SphereGeometry(RAIO, 16, 12), RAIO * 0.14, 2.2 / RAIO, 5);
   geo.scale(1, 0.92, 1.04);
   return geo;
@@ -88,7 +90,7 @@ interface Voo {
 }
 
 /** os farelos de neve do impacto: um lote só, cada um com a sua velocidade e o seu tempo */
-class Farelos {
+export class Farelos {
   readonly lote: THREE.InstancedMesh;
   private readonly vivos: Array<{ p: THREE.Vector3; v: THREE.Vector3; t: number; s: number }> = [];
   private readonly m = new THREE.Matrix4();
@@ -378,6 +380,15 @@ export function montarBolinhasDeNeve(w: WorldBuilder, pecas: PecasDaGuerraDeNeve
       if (p.t >= 1) { p.b.group.position.y = p.y0; pulos.splice(i, 1); }
     }
     farelos.update(dt);
+    // na guerra do campinho a bolinha é a de lá: a solta larga a da mão e espera
+    if (pecas.suspensa?.()) {
+      botao.enabled = false;
+      if (naMao && !ocupado) {
+        g0.segurarNaCena(g0.playerId(), null);
+        naMao = null;
+      }
+      return;
+    }
     // o botão anda com quem joga: fazer na neve, jogar em qualquer lugar
     const eu = g0.playerPosition();
     botao.moveTo(eu.x, eu.z);

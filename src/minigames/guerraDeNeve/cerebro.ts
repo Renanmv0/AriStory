@@ -116,6 +116,11 @@ export class Cerebro {
     this.espera = this.entre(this.jeito.pausa) * 0.6;
   }
 
+  /** em quem ele está de olho agora (a cena vira o corpo para lá antes do arremesso) */
+  get alvoAtual(): string | null {
+    return this.alvo;
+  }
+
   /** começa a rodada do zero (a partida já arrumou as posições) */
   reiniciar(): void {
     this.ponto = null;
@@ -198,7 +203,8 @@ export class Cerebro {
   private chegou(eu: Atleta, dt: number): boolean {
     if (!this.ponto) return true;
     this.paciencia -= dt;
-    return Math.hypot(this.ponto.x - eu.x, this.ponto.z - eu.z) < 0.35 || this.paciencia <= 0;
+    // 0,65: o par do jogo (o `Companion`) para a 55 cm do ponto que mandaram
+    return Math.hypot(this.ponto.x - eu.x, this.ponto.z - eu.z) < 0.65 || this.paciencia <= 0;
   }
 
   private erro(): ErroDoArremesso {

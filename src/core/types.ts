@@ -1001,6 +1001,12 @@ export interface GameAPI {
    * atrás fica atrás, e só a carta Troca de turno destrava.
    */
   bloquearTroca(bloqueado: boolean): void;
+  /**
+   * PRENDE SÓ QUEM É CONTROLADO num retângulo, por cima dos limites da cena — a
+   * metade do campinho na guerra de neve do Natal, enquanto quem saiu (o par)
+   * anda para trás da linha de fundo. `null` solta. Morre na troca de cena.
+   */
+  limitarJogador(limites: Bounds | null): void;
   /** Solta corações da cabeça indicada; sem `quem`, usa o jogador como antes. */
   soltarCoracoes(quantos?: number, quem?: 'jogador' | 'parceiro'): void;
   /**
