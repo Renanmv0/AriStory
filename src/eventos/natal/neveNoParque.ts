@@ -98,7 +98,16 @@ const LIMPAS = new Set([
   'barraca-iglu', 'canga', 'mesinha-dobravel', 'mochilas', 'mesinha-de-xadrez', 'mesa-de-sorveteria',
   'cesta-de-biscoitos', 'pedrinha-de-quicar', 'moedinha', 'borda-de-gelo', 'cristal-de-gelo', 'poste-de-gelo',
   'agua-do-lago', 'libelulas', 'varal-de-luzinhas',
+  // a vida do lago: bicho na água e folha boiando não juntam neve
+  'pato-do-lago', 'patinho', 'garca', 'tigre-dagua', 'ninfeias', 'taboal', 'tronco-do-lago',
 ]);
+
+/**
+ * Os prédios com gente e coisa DEBAIXO do telhado (o balcão do aluguel, a
+ * vitrine da sorveteria, o assento da cabine da roda): neles só o ALTO neva —
+ * a malha que chega a menos de 70 cm do topo da peça. O resto está coberto.
+ */
+const SO_O_ALTO = new Set(['roda-gigante', 'bilheteria', 'sorveteria', 'loja-de-patins', 'loja-de-roupas', 'arquibancada']);
 
 /** os lotes rentes ao chão que a neve enterra (o capim e as pedrinhas da beira dos caminhos) */
 const ENTERRADOS = new Set(['tufos-da-beira', 'pedrinhas-da-beira']);
@@ -141,9 +150,12 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
     if (limpas.has(peca) || peca.userData.bicho || peca.userData.pingpong) continue;
     if (LIMPAS.has(peca.userData.peca) || LIMPAS.has(peca.name) || peca.name === 'nuvem') continue;
     if (peca.userData.neve) continue; // o chão que já virou neve
+    const topo = SO_O_ALTO.has(peca.userData.peca) ? new THREE.Box3().setFromObject(peca).max.y - 0.7 : -Infinity;
+    const caixa = new THREE.Box3();
     peca.traverse((o) => {
       const m = o as THREE.Mesh;
       if (!m.isMesh || m.userData.neve || o.userData.bicho) return;
+      if (topo > -Infinity && caixa.setFromObject(m).max.y < topo) return;
       // o decalque de chão (na fila de pintura) e o chão de base ficam com a neve do chão
       const mat0 = m.material as THREE.Material;
       if (!Array.isArray(m.material) && m.renderOrder > 0 && !mat0.depthWrite) return;

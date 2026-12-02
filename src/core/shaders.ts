@@ -1634,9 +1634,9 @@ export class NeveDoChao {
               // (a trilha de terra), a película rala por baixo deles
               float fino = clamp(uQuanto * (0.6 + 0.8 * k2), 0.0, 1.0);
               float grosso = smoothstep(0.86, 1.02, m1.r * 0.95 + k2 * 0.12 + uQuanto) * 0.9;
-              cobre = max(fino, grosso);
-              // o passo de quem passeou cedo abre o caminho de novo (o verde da máscara)
-              cobre *= 1.0 - m1.g * 0.85;
+              // o passo de quem passeou cedo abre a película fina (o verde da máscara); o montinho fica inteiro,
+              // senão o passo morde a beira dele e ele vira um anel, que lê como mancha
+              cobre = max(fino * (1.0 - m1.g * 0.85), grosso);
               diffuseColor.rgb = mix(diffuseColor.rgb, uCorDaNeve * neve, cobre);
             #else
               diffuseColor.rgb *= uCorDaNeve * neve;

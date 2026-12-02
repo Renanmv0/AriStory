@@ -88,7 +88,8 @@ const neve = await p.evaluate(async () => {
   r.traverse((o) => { if (o.userData.neve) chao[o.userData.neve] = (chao[o.userData.neve] ?? 0) + 1; });
   // a turma e a mesa da Tia Liz sem neve em cima
   const nevado = (o) => { let s = false; o.traverse((m) => { if (m.isMesh && !Array.isArray(m.material) && m.material.customProgramCacheKey?.() === 'neve-em-cima') s = true; }); return s; };
-  const turmaNevada = r.children.filter((o) => o.userData.bicho && nevado(o)).map((o) => o.userData.peca);
+  const VIVOS = ['pato-do-lago', 'patinho', 'garca', 'tigre-dagua', 'ninfeias', 'mesinha-de-xadrez', 'barraca-iglu', 'mesa-de-sorveteria'];
+  const turmaNevada = r.children.filter((o) => (o.userData.bicho || VIVOS.includes(o.userData.peca) || o.userData.pingpong) && nevado(o)).map((o) => o.userData.peca ?? o.name);
   const bancos = r.children.filter((o) => o.userData.peca === 'banco-de-praca');
   const arvores = r.children.filter((o) => o.userData.peca === 'arvore');
   const e = r.userData.enfeitesDaBeira;
@@ -103,7 +104,7 @@ ok(neve.chao.fofa >= 10 && neve.chao.polvilho >= 3, `o chão trocado pela neve (
 ok(neve.flocos && neve.andou > 0, `nevando: os flocos caem (${neve.andou.toFixed(2)} s de neve em 2,5 s; o navegador do teste anda a poucos quadros)`);
 ok(neve.nevados > 300, `a neve em cima das coisas (${neve.nevados} malhas, ${neve.materiais} materiais)`);
 ok(neve.bancos.split('/')[0] === neve.bancos.split('/')[1] && neve.arvores.split('/')[0] === neve.arvores.split('/')[1], `bancos ${neve.bancos} e árvores ${neve.arvores} nevados`);
-ok(neve.turmaNevada.length === 0, `ninguém da turma com neve em cima${neve.turmaNevada.length ? ': ' + neve.turmaNevada.join(', ') : ''}`);
+ok(neve.turmaNevada.length === 0, `ninguém da turma, nem bicho do lago, nem mesa de jogo com neve em cima${neve.turmaNevada.length ? ': ' + neve.turmaNevada.join(', ') : ''}`);
 const nEnf = neve.enfeites ? Object.values(neve.enfeites).reduce((a, b) => a + b, 0) : 0;
 ok(nEnf >= 25 && Object.values(neve.enfeites).every((n) => n > 0), `os enfeites na beira dos caminhos (${JSON.stringify(neve.enfeites)})`);
 // nenhum enfeite em cima do caminho, de ninguém, nem de ponto de conversa

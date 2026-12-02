@@ -185,8 +185,12 @@ rua mais limpa, e umas decorações de natal nas junções grama-rua". Tudo é c
   ~2,2 m — o pinheirinho no vaso (as saias com neve, as bolinhas, o laço e a estrela), o bico-de-papagaio no vaso
   dourado, a lanterna de ferro com a vela acesa (luz pintada, o halo tremulando) e o presente com a fita. Fogem
   dos colisores, das peças miúdas, das bengalas e dos pontos de conversa; ~40 enfeites em 7 desenhos.
-- **Peso**: a neve inteira soma ~8 desenhos por quadro (os flocos e os lotes dos enfeites); o chão e a neve em
-  cima só trocam material.
+  Nos prédios com coisa debaixo do telhado (bilheteria, sorveteria, loja de patins, boutique, roda, arquibancada)
+  só o ALTO neva — o balcão e a vitrine ficam limpos —, e a vida do lago (patos, garça, tigres-d'água,
+  vitórias-régias, taboa) também.
+- **Peso** (desenhos por quadro, medido contra o dia sem neve, `169e362`): no cruzamento 1011 → 1017, na mesa
+  de piquenique 887 → 893; no celular em pé 614 → 620 e 397 → 402. Triângulos +15 mil (os flocos e os enfeites).
+  O chão e a neve em cima só trocam material.
 
 ## 6. Depois (perguntas ao Renan)
 
