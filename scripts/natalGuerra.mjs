@@ -10,7 +10,8 @@
  *   teste (`ajustes.vezes`): fazer, jogar, quem leva vai para a arquibancada (sentado, ou em pé na ponta), o
  *   placar descendo, o fim com a vitória e a memória;
  * - A REVANCHE com a dupla parada: quem joga leva e o controle passa para o par (o T travado); o par leva e os dois
- *   vão SENTADOS para a arquibancada do time, a guerra segue sem eles até o fim (o caminho sem saída);
+ *   vão SENTADOS para a arquibancada do time, a guerra segue sem eles até o fim; e mais uma revanche dali, com os
+ *   dois de pé de volta no campo (o caminho que poderia não ter saída);
  * - A VOLTA: "Chega por hoje", todo mundo onde estava (o Flynn e o Rocco na corrida, a turma no lugar, a Tia Liz
  *   de pé, os pompons de volta), a dupla de pé, o frisbee na quadra;
  * - fotos de cada momento, e o peso da vista com a guerra.
@@ -236,6 +237,20 @@ const vR = await p.evaluate(`${G}.partida()?.vencedor`);
 console.log(`  (revanche: vitória ${vR === 'nos' ? 'do nosso time' : 'do time do Rocco'})`);
 await falas();
 await foto('12-fim-da-revanche');
+
+// a revanche saindo da arquibancada: a dupla volta a jogar (nada de ficar sentado para sempre)
+await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = g.jeitos.parado; g.ajustes.jeitoDoPar = null; })()`);
+await escolher('Revanche!');
+ok((await falas('rodada')) === 'rodada', 'mais uma revanche, saindo da arquibancada');
+const deNovo = await p.evaluate(`(() => { const g = ${G}, j = window.jogo; const a = j.playerPosition(), b = j.companionPosition(); return { sentada: g.duplaSentada(), eu: [a.x, a.y, a.z], par: [b.x, b.y, b.z], lock: j.player.locked, vivos: g.partida().vivosDo('nos').length }; })()`);
+ok(!deNovo.sentada && deNovo.eu[1] < 0.05 && deNovo.par[1] < 0.05 && deNovo.eu[0] > 18 && deNovo.par[0] > 18 && deNovo.eu[2] > -11 && deNovo.par[2] > -11, `os dois de pé de volta no campo (${deNovo.eu.map((v) => v.toFixed(1))} e ${deNovo.par.map((v) => v.toFixed(1))})`);
+ok(deNovo.vivos === 4, 'o time inteiro de pé outra vez');
+await p.waitForFunction(`window.jogo.hot === ${G}.botao && !window.jogo.player.locked`, null, { timeout: 60000 }).catch(() => {});
+ok(await p.evaluate(`window.jogo.hot === ${G}.botao && !window.jogo.player.locked`), 'quem joga anda e o botão da bolinha volta');
+await foto('12b-de-volta-ao-campo');
+const fimR2 = await jogarAte((s) => s.fase === 'fim' || s.rfase === 'fim', 800);
+ok(fimR2.fase === 'fim' || fimR2.rfase === 'fim', `a terceira partida acabou (vencedor: ${fimR2.vencedor})`);
+await falas();
 
 // peso da vista com a guerra
 const peso = await p.evaluate(() => ({ ...window.jogo.renderer.info.render }));
