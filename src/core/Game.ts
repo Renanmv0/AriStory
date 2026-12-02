@@ -2397,6 +2397,10 @@ export class Game implements GameAPI {
     (quem === 'jogador' ? this.player : this.parceiro).rig.arremessar();
   }
 
+  abaixarParaPegar(quem: 'jogador' | 'parceiro'): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.abaixarParaPegar();
+  }
+
   elevarDupla(altura: number): void {
     /*
      * QUEM ESTÁ DE CARONA NÃO SE ELEVA, e isto é a correção de um defeito que

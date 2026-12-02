@@ -1141,6 +1141,8 @@ export interface GameAPI {
    * de jogar a moedinha no lago; quem solta a coisa na hora certa é a cena.
    */
   arremessar(quem: 'jogador' | 'parceiro'): void;
+  /** abaixa para pegar neve do chão (as bolinhas de neve do Natal): as mãos no chão em `MAOS_NO_CHAO` de `ABAIXAR` */
+  abaixarParaPegar(quem: 'jogador' | 'parceiro'): void;
   /**
    * Os dois deitam (ou levantam). Quem VIRA o corpo e a ancora da cena — um
    * `Object3D` com `rotation.x = -PI/2` passado ao `ridePlayer`/`rideCompanion`;

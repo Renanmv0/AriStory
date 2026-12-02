@@ -38,6 +38,9 @@ export type JeitoDeSentar = 'banco' | 'beirada';
 /** a duração do arremesso de lado, e o instante (fração) em que a pedra sai da mão */
 export const ARREMESSO = 0.62;
 export const SOLTA_DO_ARREMESSO = 0.55;
+/** a duração do abaixar para pegar neve, e o instante (fração) em que as mãos chegam ao chão */
+export const ABAIXAR = 0.75;
+export const MAOS_NO_CHAO = 0.5;
 const BRACO_SOLTO = 0.17;
 
 /**
@@ -215,6 +218,8 @@ export class CharacterRig {
   private relogioDaLavagem = 0;
   /** o arremesso de lado (a pedrinha no lago): o relógio, em segundos; 0 = parado */
   private arremesso = 0;
+  /** abaixar para pegar neve (as bolinhas do Natal): o relógio, em segundos; 0 = de pé */
+  private abaixar = 0;
   private deitado = false;
   /**
    * Deitado DE LADO, de frente para quem está ao lado: 0 de barriga para
@@ -1337,6 +1342,15 @@ export class CharacterRig {
     this.arremesso = ARREMESSO;
   }
 
+  /**
+   * ABAIXAR PARA PEGAR NEVE: o tronco desce para a frente, a cabeça olha o
+   * chão e as duas mãos vão juntas lá embaixo, e volta. Dura `ABAIXAR`
+   * segundos; as mãos estão no chão em `MAOS_NO_CHAO` do caminho.
+   */
+  abaixarParaPegar(): void {
+    this.abaixar = ABAIXAR;
+  }
+
   /** o arremesso em curso (0 = nenhum), em fração de 0 a 1 */
   get noArremesso(): number {
     return this.arremesso > 0 ? 1 - this.arremesso / ARREMESSO : 0;
@@ -2423,6 +2437,21 @@ export class CharacterRig {
 
     this.body.rotation.x = walking ? (this.patinando ? 0.16 : 0.06) : 0;
     this.head.rotation.x = walking ? -0.05 : Math.sin(this.phase * 0.6) * 0.03;
+
+    // abaixar para pegar neve: por cima da pose de pé (o tronco, a cabeça e os dois braços)
+    if (this.abaixar > 0) {
+      this.abaixar = Math.max(0, this.abaixar - dt);
+      const k = 1 - this.abaixar / ABAIXAR;
+      // desce até as mãos no chão, fica um tico (a neve apertada) e sobe
+      const s = k < MAOS_NO_CHAO ? Math.sin((k / MAOS_NO_CHAO) * Math.PI / 2) : k < 0.68 ? 1 : Math.cos(((k - 0.68) / 0.32) * Math.PI / 2);
+      this.body.rotation.x = s * 0.62;
+      this.head.rotation.x = s * 0.2;
+      // `rotation.x` negativo leva o braço para a FRENTE; as mãos se juntam no meio
+      this.armL.rotation.x = -s * 0.75;
+      this.armR.rotation.x = -s * 0.75;
+      this.armL.rotation.z = -BRACO_SOLTO + s * 0.12;
+      this.armR.rotation.z = BRACO_SOLTO - s * 0.12;
+    }
 
     // a lavagem do ônibus: por cima de TUDO da pose de pé (até do tronco e da cabeça, escritos logo acima)
     this.lavagemPeso += (this.lavagemAlvo - this.lavagemPeso) * Math.min(1, dt * 5);

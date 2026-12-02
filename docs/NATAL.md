@@ -92,6 +92,18 @@ de roupa escolhida na ceia (o salão do Mania fica fora). As pontas do cachecol 
 lista do personagem em `FIGURINOS` (uma função que veste o bicho montado, como as fantasias do Halloween);
 o motor desfaz sozinho. O Rocco, a Tia Liz, o Pietro e o Pelusa ainda não têm fantasia de Halloween.
 
+**O detalhe a mais (2026-12-02)** — o pedido do Renan: "as roupinhas de natal dos personagens tivessem algo mais
+do que o chapeuzinho… os que só têm chapeuzinho, algum outro detalhe ou roupa natalina". Mora na mesma ficha
+(`ENCAIXES`): a **capinha de Papai Noel** (`capinha`: veludo vermelho, ou verde quando o cachecol é vinho e creme,
+barra de pelúcia, azevinho no peito, aberta na frente por onde caem as pontas do cachecol) em quem anda em pé — o
+Mano, o Jean-Luc, a Tia Liz, as três irmãs, o Flynn, o Rocco e o Pietro; o **pisca-pisca** (`pisca`: o fio com as
+luzinhas em quatro cores, piscando em duas turmas) JOGADO por cima do lombo de quem anda de quatro — a Estella, o
+Cookie, a Gina, o Capy e o Gatito —, ENROLADO no casco da Josefina (ela vira arvorezinha com o vasinho) e na borda
+da bandeja do Walter; e o **guizo** dourado no nó do cachecol do Pelusa e do Gatito. O Noel já tinha o Papai Noel
+inteiro, e a Valentina, os brincos. A forma não é chute: `medirEmVolta` mede o corpo em volta de um eixo (o raio em
+cada altura e em cada fatia de ângulo, sem a cabeça e sem o que o bicho carrega, como a raquete do Jean-Luc), e a
+capinha cai de linha em linha nunca mais estreita que a de cima. Como o resto, sai inteira com "De sempre".
+
 Com o caderno, a dupla escolhe a roupa que cada personagem usa no jogo de todo dia.
 
 - **O caderno é um painel próprio** (`ui/cadernoDeFigurinos.ts`), aberto pela tecla **C**, por um botão
@@ -191,6 +203,24 @@ rua mais limpa, e umas decorações de natal nas junções grama-rua". Tudo é c
 - **Peso** (desenhos por quadro, medido contra o dia sem neve, `169e362`): no cruzamento 1011 → 1017, na mesa
   de piquenique 887 → 893; no celular em pé 614 → 620 e 397 → 402. Triângulos +15 mil (os flocos e os enfeites).
   O chão e a neve em cima só trocam material.
+
+### 5.2 As bolinhas de neve (FEITO, 2026-12-02)
+
+O pedido do Renan: "algumas coisas divertidas para não ser só visual, como poder pegar bolinhas de neve em qualquer
+lugar como neve e jogar". `eventos/natal/bolinhasDeNeve.ts`, montado no fim do parque nevado:
+
+- **Em qualquer lugar de neve** (fora dos caminhos varridos, da praça de pedrinha, da calçada da loja, da rua e da
+  água) aparece o botão **❄️ Fazer bolinha de neve** (o E, ou o botão no celular; a prioridade é a menor de todas,
+  então perto de uma conversa a conversa ganha). Quem joga ABAIXA (o gesto novo do rig, `g.abaixarParaPegar`), as
+  mãos vão ao chão, a neve espirra e ele levanta com a bolinha na mão.
+- **Com a bolinha, o mesmo botão joga**, e diz em quem: a mira é o corpo — quem estiver na frente, até 9,5 m (o
+  par ou alguém da turma), leva a bolinha, que persegue o alvo no ar (a corrida do Flynn não perdoa); sem ninguém,
+  ela cai uns passos adiante e espirra na neve. O arremesso é o de quicar pedrinha.
+- **Acertar o par é declarar guerra**: ele ri, abaixa, faz a dele, vira e devolve — uma vez em quatro ele erra de
+  raspão ("Era aviso!"). Na primeira devolução, a memória **"Guerra de neve"**.
+- **A turma** pula, solta o som dela (o apito da Gina, o latido do Walter…) e responde com uma fala curtinha
+  (as minhas, provisórias, até o Renan mandar as dele).
+- Tudo no relógio do jogo; os farelos de neve são um lote só (um desenho).
 
 ## 6. Depois (perguntas ao Renan)
 

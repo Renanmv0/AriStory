@@ -25,6 +25,7 @@ import { Walter } from '../../entities/bichos/Walter';
 import { CADERNO_DE_FIGURINOS, DE_SEMPRE, lookGuardado, trocarLook, turmaNaCena } from '../figurinos';
 import { diaDeNatalNoParque } from '../Natal';
 import { montarNeveNoParque, type PecasDaNeve } from './neveNoParque';
+import { montarBolinhasDeNeve } from './bolinhasDeNeve';
 import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
 
 /*
@@ -62,7 +63,7 @@ export interface PecasDoParqueDeNatal {
   mesaDePiquenique: THREE.Object3D;
   piquenique: { x: number; z: number };
   /** a água do lago (a neve pinta a areia da beira) */
-  agua?: PecasDaNeve['agua'];
+  agua?: PecasDaNeve['agua'] & { fundura?(x: number, z: number): number };
   /** a beira dos caminhos (os enfeites na junção da neve com o caminho varrido) */
   beira?: BeiraDoParque;
 }
@@ -439,4 +440,12 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
 
   // ------------------------------------------------- a neve (depois de tudo pronto: a camada acha o chão de cada um)
   montarNeveNoParque(w, { agua: pecas.agua, doParque, limpas: [pecas.mesaDePiquenique] });
+
+  // ------------------------------------------------- as bolinhas de neve: pegar em qualquer lugar de neve e jogar
+  const beira = pecas.beira, agua = pecas.agua;
+  montarBolinhasDeNeve(w, {
+    // neve é o que não é caminho varrido (nem a praça de pedrinha, a calçada da loja e a rua), nem água
+    naNeve: (x, z) => !!beira && beira.caminho(x, z) > 0.45 && beira.livre(x, z) && !(agua?.fundura && agua.fundura(x, z) > -0.15),
+    turma: [...new Set([...vivos, ...turmaNaCena(w.root).values()])],
+  });
 }
