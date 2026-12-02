@@ -8,6 +8,8 @@ import type { EventoDeApontar } from './Apontador';
 export class Input {
   private readonly down = new Set<string>();
   private readonly pressed = new Set<string>();
+  /** setas soltas há pouco que ainda valem (ver `soltarSetaComFolga`): até quando, em ms */
+  private readonly folga = new Map<string, number>();
   private stickX = 0;
   private stickY = 0;
   private stickId: number | null = null;
@@ -144,14 +146,54 @@ export class Input {
     if (MOVEMENT_KEYS.has(code) || ACTION_KEYS.has(code)) e.preventDefault();
     if (!this.down.has(code)) this.pressed.add(code);
     this.down.add(code);
+    // seta nova no mesmo eixo de uma que está na folga: a da folga perde
+    const eixo = EIXO_DA_TECLA[code];
+    if (eixo) for (const c of [...this.folga.keys()]) if (EIXO_DA_TECLA[c] === eixo) this.folga.delete(c);
   };
 
   private onKeyUp = (e: KeyboardEvent): void => {
     this.down.delete(e.code);
+    this.soltarSetaComFolga(e.code);
   };
+
+  /**
+   * A FOLGA DA DIAGONAL, no teclado.
+   *
+   * Para ficar parado olhando na diagonal (cima e esquerda, por exemplo) era
+   * preciso soltar as duas setas NO MESMO quadro: soltando uma um tiquinho
+   * antes, o último quadro andava reto, e o corpo parava olhando reto. Agora a
+   * seta que sobe com a do outro eixo ainda apertada continua valendo por
+   * `FOLGA_DA_DIAGONAL` segundos. Se a outra sobe dentro dessa janela, as duas
+   * param juntas e o corpo fica na diagonal; se não sobe, a soltada some e ele
+   * segue reto (um décimo de segundo a mais de diagonal, que não se nota).
+   * Só o teclado: o joystick do celular já dá qualquer ângulo.
+   */
+  private soltarSetaComFolga(code: string): void {
+    const eixo = EIXO_DA_TECLA[code];
+    if (!eixo) return;
+    const agora = performance.now();
+    const outroEixoApertado = [...this.down].some(c => EIXO_DA_TECLA[c] && EIXO_DA_TECLA[c] !== eixo);
+    if (outroEixoApertado) {
+      this.folga.set(code, agora + FOLGA_DA_DIAGONAL * 1000);
+      return;
+    }
+    // a última seta de verdade subiu: a diagonal que estava na folga para junto
+    this.folga.clear();
+  }
+
+  /** a tecla vale: apertada de verdade, ou ainda na folga da diagonal */
+  private seta(code: string, agora: number): boolean {
+    if (this.down.has(code)) return true;
+    const ate = this.folga.get(code);
+    if (ate === undefined) return false;
+    if (ate > agora) return true;
+    this.folga.delete(code);
+    return false;
+  }
 
   private onBlur = (): void => {
     this.down.clear();
+    this.folga.clear();
     this.stickId = null;
     this.toqueDoManche = null;
     this.stickX = 0;
@@ -224,10 +266,11 @@ export class Input {
   moveCru(): { x: number; y: number } {
     let x = this.stickX;
     let y = -this.stickY;
-    if (this.down.has('KeyA') || this.down.has('ArrowLeft')) x -= 1;
-    if (this.down.has('KeyD') || this.down.has('ArrowRight')) x += 1;
-    if (this.down.has('KeyW') || this.down.has('ArrowUp')) y += 1;
-    if (this.down.has('KeyS') || this.down.has('ArrowDown')) y -= 1;
+    const agora = performance.now();
+    if (this.seta('KeyA', agora) || this.seta('ArrowLeft', agora)) x -= 1;
+    if (this.seta('KeyD', agora) || this.seta('ArrowRight', agora)) x += 1;
+    if (this.seta('KeyW', agora) || this.seta('ArrowUp', agora)) y += 1;
+    if (this.seta('KeyS', agora) || this.seta('ArrowDown', agora)) y -= 1;
     const len = Math.hypot(x, y);
     if (len > 1) {
       x /= len;
@@ -286,6 +329,14 @@ export class Input {
     window.removeEventListener('blur', this.onBlur);
   }
 }
+
+/** quanto a seta solta ainda vale, com a do outro eixo apertada (s) */
+const FOLGA_DA_DIAGONAL = 0.15;
+/** o eixo de cada tecla de andar: as de um eixo cruzam com as do outro na diagonal */
+const EIXO_DA_TECLA: Record<string, 'x' | 'y' | undefined> = {
+  KeyA: 'x', KeyD: 'x', ArrowLeft: 'x', ArrowRight: 'x',
+  KeyW: 'y', KeyS: 'y', ArrowUp: 'y', ArrowDown: 'y',
+};
 
 const MOVEMENT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 const ACTION_KEYS = new Set(['Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyJ', 'KeyT', 'KeyF', 'KeyH', 'KeyI', 'Tab']);
