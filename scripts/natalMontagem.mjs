@@ -90,7 +90,8 @@ try {
   assert.ok(await p.evaluate(() => window.jogo.som && true));
 
   // ---------------------------------------------- o fim: a luz, a memória, a campainha e o Tatá
-  await p.locator('.escolhas.show button').first().waitFor({ timeout: 20000 });
+  // a câmera desliza até a árvore antes da pergunta (os enfeites de perto, NATAL.md §1.3): no relógio do jogo
+  await p.locator('.escolhas.show button').first().waitFor({ timeout: 120000 });
   assert.ok(await p.evaluate(() => window.jogo.flag('natal:2026:casa-montada')), 'a flag da casa montada');
   assert.ok(await p.evaluate(() => window.jogo.temMemoria('natal-2026-enfeitando-a-casa')), 'a memória da montagem');
   const depois = await estado();
@@ -102,7 +103,7 @@ try {
   await p.screenshot({ path: `${dir}/11-acesa.png` });
   const falasDaCampainha = [];
   for (let i = 0; i < 6 && !(await p.evaluate(() => window.jogo.flag('natal:2026:ouviu-a-campainha') && !document.querySelector('.dialogue.show'))); i++) {
-    await p.locator('.dialogue.show').waitFor({ timeout: 6000 });
+    await p.locator('.dialogue.show').waitFor({ timeout: 60000 }); // a câmera volta da árvore antes, no relógio do jogo
     await p.waitForTimeout(700);
     falasDaCampainha.push(await p.locator('.dialogue.show').innerText());
     await p.locator('.dialogue.show').click();
