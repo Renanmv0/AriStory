@@ -164,7 +164,12 @@ w.clicavel(peca, {
 });
 ```
 O raio testa só o que foi registrado (registre o GRUPO da peça). Toque num
-clicável não vira joystick. Hoje só o laboratório usa — é o jeito "apontar e
+clicável não vira joystick (peça grande no caminho: `soMouse: true`).
+Um LOTE JUNTADO (`fundirComoFundo`) com várias peças dentro é um clicável só:
+`dicaNoPonto: (ponto) => ({ texto, onde })` põe a dica em cima da peça mais
+perto de onde o raio acertou, e o `aoClicar` decide pelo mesmo ponto — é o
+que os enfeites de Natal de perto fazem (`eventos/natal/olharDePerto.ts`: o
+close de câmera de uma peça, com a ficha da tomada e das falas). Hoje só o laboratório usa — é o jeito "apontar e
 clicar", ao lado do "chegar perto e apertar E" do `w.interact`.
 
 ### Efeito de tela, luz do céu e câmera livre

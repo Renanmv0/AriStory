@@ -6,7 +6,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { FACHADA } from '../../world/frenteDaCasa';
 import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE, PRESENTE_GINA } from '../Natal';
+import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE, PRESENTE_GINA, ARVORE_ACESA } from '../Natal';
 import { montarFlocoDoPelusa } from './flocoDoPelusa';
 import { conviteDaGina } from './conviteDaGina';
 import { nevar } from './neve';
@@ -136,6 +136,11 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
     if(abriu && abertura<1){abertura=Math.min(1,abertura+dt/(reduz ? .10 : .86));puxar();}
   });
   w.aoDesmontar(()=>{ativa=false;});
+}
+
+/** a janela da rua sem a cortina fechada na frente (a cortina só existe com a árvore acesa, e abre com o Pelusa) */
+export function janelaDaRuaAVista(g:GameAPI){
+  return !g.flag(VESTIRAM) || !g.flag(ARVORE_ACESA) || g.flag(JANELA);
 }
 
 export function quintalNevado(g:GameAPI){

@@ -13,7 +13,8 @@
 >   roda a montagem sem falas dos dois enfeitando a casa, e só depois vêm a luz da árvore e a campainha.
 >   Teste: `scripts/natalMontagem.mjs` (`CEL=1` no celular).
 >   Depois da montagem, a CASA INTEIRA fica enfeitada (§1.2: pisca-piscas pela casa, meias, bicos-de-papagaio,
->   casinha de biscoito, flocos na janela) e a luz um pouco mais baixa.
+>   casinha de biscoito, flocos na janela) e a luz um pouco mais baixa. E cada enfeite se vê DE PERTO (§1.3): tocar
+  nele (ou o E rente a ele) leva a câmera até lá. Teste: `scripts/natalDePerto.mjs`.
 > - **Feito (2026-12-01):** a noite dos presentes (§2: o Noel de Papai Noel, os presentes da escola e o caderno)
 >   e o sistema de figurinos (§3). Testes: `scripts/natalPresentes.mjs` e `scripts/figurinos.mjs`.
 > - **Quem fez:** quase tudo pelo ChatGPT (`src/eventos/natal/`, a ceia em `src/scenes/ceiaDeNatal.ts`,
@@ -92,6 +93,30 @@ a casa com tema natalino". Sem animação de pôr: tudo aparece de uma vez no ES
 - **Peso** (`?natal&ate=ceia&cena=casa`, a vista de sempre): de 504 desenhos e 240 mil triângulos para 557 e 328
   mil. O que fica parado é um fundo só (`fundirComoFundo`, a mesma imagem; sem juntar seriam 1180 desenhos) e o pisca
   inteiro são quatro desenhos (o fio, as lâmpadas, os soquetes e as manchas), ~44 mil triângulos.
+
+### 1.3 Os enfeites de perto (FEITO, 2026-12-03)
+
+Pedido do Renan: "quando interagíssemos com os enfeites, a câmera desse um close neles para poder vê-los no
+detalhe". O kit é `eventos/natal/olharDePerto.ts`, por cima do deslize da conversa com zoom do Halloween
+(`eventos/halloween/conversaComZoom.ts`): a câmera de perspectiva nasce no enquadramento da isométrica, desliza até a
+peça (1,25 s), vai chegando mais perto devagar enquanto os dois comentam (a `deriva`, 6,5 s) e volta (0,9 s), tudo no
+relógio do jogo. Cada peça é uma ficha (`EnfeiteDePerto`): a tomada de chegada e a de deriva (escolhidas pela foto num
+campo de visão fechado e refeitas nos 58° do deslize; no celular em pé a câmera recua até a peça caber e mira um tico
+abaixo, para a peça não ficar debaixo da caixa de fala), as falas (uma de cada) e para onde a dupla vai.
+
+- **Dezesseis enfeites**: as meias, a casinha de biscoito, o festão, os biscoitos com leite, os três bicos-de-papagaio
+  (o da janela emenda nos flocos), os flocos das duas janelas, a almofada, as quatro guirlandas, o centro de mesa e o
+  pisca da janela — e a ÁRVORE, que pergunta que luz acender já de perto (a tomada sobe até a estrela enquanto a
+  pergunta está na tela; o fim da montagem também chega nela assim).
+- **Dois jeitos de abrir**: TOCAR/CLICAR na peça (o `w.clicavel`; o lote juntado do `fundirComoFundo` é um clicável
+  só, e o ponto que o raio acertou diz qual peça é — `dicaNoPonto` no `ClicavelDef`, para a dica do mouse ficar em
+  cima da peça certa; o festão mede pela linha dele, não pelo meio) ou o E num ponto RENTE à peça (prioridade 1, raio
+  0,45 a 0,7), nas que têm chão livre na frente. De pé no ponto de cada móvel de antes (a máquina, a pia, a TV, a
+  mesa…), o prompt continua sendo o do móvel. A árvore só se clica com o mouse (`soMouse`): no celular o dedo em cima
+  dela continua sendo o manche, e ela tem o E de sempre.
+- **A dupla não pula pela sala**: só quem está na linha da câmera vai para o lado (a `dupla` da ficha, fora do
+  quadro); quem tocou de longe fica onde está, e os dois viram para a peça.
+- O close só vale com a casa montada (os pontos e os toques ligam no `mostrar()`).
 
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 

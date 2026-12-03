@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { neveNaJanela } from './primeiraNeve';
 import { entregaNaSala, tocarACampainha, CAMPAINHA } from './encomenda';
 import { montagemDaCasa } from './montagemDaCasa';
-import { montarCasaEnfeitada, type CasaParaEnfeitar } from './casaEnfeitada';
+import { montarCasaEnfeitada, pose, type CasaParaEnfeitar } from './casaEnfeitada';
 import { arvoreDaSala } from '../../world/natal/arvoreDaSala';
 import { caixaDeEnfeites, centroDeMesa, guirlandaDaPorta, piscaDaJanela } from '../../world/natal/enfeitesDaSala';
 import type { GameAPI } from '../../core/types';
@@ -60,7 +60,48 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
   pisca.acender(montada ? 1 : 0);
 
   // ------------------------------------------------- a casa inteira enfeitada (os piscas, as meias, a luz mais baixa)
-  const casa = montarCasaEnfeitada(w, sala.casa, montada);
+  // (e o close de cada um: tocar na peça, ou o E rente a ela, leva a câmera até lá — `olharDePerto.ts`)
+  const V = (a: number, b: number, c: number) => new THREE.Vector3(a, b, c);
+  const arvoreDePerto = {
+    id: 'arvore', label: 'Ver a árvore', icone: '🎄', centro: V(x, 1.2, z),
+    chegada: pose([0.95, 1.55, 0.85], [x, 1.15, z]), deriva: pose([1.3, 1.95, 1.25], [x, 1.85, z]),
+    dupla: [{ x: 3.4, z: 1.7 }, { x: 1.7, z: 3.35 }] as const,
+    miolo: (jogo: GameAPI) => acender(jogo),
+  };
+  const casa = montarCasaEnfeitada(w, sala.casa, montada, [
+    { obj: arv, enfeite: arvoreDePerto, soMouse: true },
+    {
+      obj: centro.group,
+      enfeite: {
+        id: 'centro-de-mesa', label: 'Ver o centro de mesa', icone: '🕯️',
+        centro: V(sala.mesa.x + 0.42, sala.mesa.topo + 0.1, sala.mesa.z), ponto: { x: sala.mesa.x + 0.4, z: sala.mesa.z - 0.9 },
+        chegada: pose([3.0, 1.55, 0.6], [3.92, 0.85, -0.6]), deriva: pose([3.25, 1.35, 0.25], [3.92, 0.88, -0.6], 45),
+        dupla: [{ x: 2.82, z: 1.59 }, { x: 2.1, z: 1.05 }],
+        falas: () => [['eu', 'A coroa de galhos com as pinhas, as frutinhas… e as três velas acesas.'],
+          ['par', 'Cada vela de um tamanho. Dá vontade de jantar à luz de vela todo dia.']],
+      },
+    },
+    {
+      obj: pisca.group,
+      enfeite: {
+        id: 'pisca-da-janela', label: 'Ver o pisca da janela', icone: '💡', centro: V(sala.janela.x, sala.janela.y0 + sala.janela.alto * 0.6, sala.janela.z),
+        chegada: pose([3.9, 1.5, 2.9], [2.75, 1.55, 4.4]), deriva: pose([3.6, 1.5, 3.35], [2.75, 1.55, 4.4], 45),
+        dupla: [{ x: 4.4, z: 2.3 }, { x: 3.6, z: 1.9 }],
+        falas: () => [['eu', 'O pisca da janela, em arcos lá no alto e descendo pelos lados.'],
+          ['par', 'De noite, com a sala apagada, é ele que manda.']],
+      },
+    },
+    {
+      obj: guirlanda,
+      enfeite: {
+        id: 'guirlanda-da-rua', label: 'Ver a guirlanda da porta', icone: '🎄', centro: () => guirlanda.localToWorld(V(0, -0.24, 0)),
+        chegada: pose([0.1, 1.7, 2.6], [0, 1.62, 4.45]), deriva: pose([0.05, 1.66, 3.1], [0, 1.62, 4.45], 45),
+        dupla: [{ x: 0.55, z: 2.1 }, { x: 1.25, z: 1.95 }],
+        falas: () => [['eu', 'A guirlanda da porta: as pinhas, as bolinhas e o laço de veludo.'],
+          ['par', 'É a primeira coisa que a visita vê. E a última, quando vai embora.']],
+      },
+    },
+  ]);
 
   // ------------------------------------------------- as luzes da árvore
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
@@ -95,7 +136,7 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
   };
   const interacao=w.interact({id:'natal:pinheiro',x,z,radius:1.75,
     label:acesa?'Ver as luzes de Natal':'Acender a árvore',icon:'🎄',highlight:arv,
-    onInteract:acender});
+    onInteract:(jogo)=>casa.perto.ver(jogo,arvoreDePerto)});
   interacao.enabled = montada;
   if (montada) return;
 
@@ -141,7 +182,7 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
       interacao.enabled = true;
       await jogo.wait(0.6);
       if (!ativa) return;
-      await acender(jogo);
+      await casa.perto.ver(jogo, arvoreDePerto);
       if (!ativa || jogo.flag(CAMPAINHA)) return;
       await jogo.wait(1.2);
       if (!ativa) return;

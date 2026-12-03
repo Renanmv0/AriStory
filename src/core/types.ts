@@ -170,6 +170,12 @@ export interface ClicavelDef {
   /** a que altura acima da origem da peça a dica fica (padrão 1,1) */
   alturaDaDica?: number;
   /**
+   * A DICA PELO PONTO, para um lote juntado (`fundirComoFundo`) com várias peças dentro: o motor passa onde o raio
+   * acertou e a cena devolve o texto e o lugar da dica (o da peça mais perto), ou `null` para nenhuma. Vale no lugar
+   * de `dica`/`alturaDaDica`.
+   */
+  dicaNoPonto?(ponto: THREE.Vector3): { texto: string; onde: THREE.Vector3 } | null;
+  /**
    * SÓ O MOUSE clica nela, o dedo não. É para peça GRANDE no chão (a água do
    * lago): no celular o dedo que encosta num clicável não vira joystick, e um
    * lago inteiro clicável roubaria o manche de quem só queria andar na beira.

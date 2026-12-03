@@ -157,11 +157,14 @@ export class Apontador {
     if (this.pairando && !this.arrastando && (this.mexeu || trocouCamera || this.cameraAndou(camera))) {
       const acerto = this.atirar();
       this.trocarSobre(acerto?.alvo ?? null);
+      this.pontoSobre = acerto?.ponto ?? null;
     }
     this.mexeu = false;
     this.posicionarDica(camera);
   }
 
+  /** onde o raio acertou a peça de baixo do mouse (a `dicaNoPonto`) */
+  private pontoSobre: THREE.Vector3 | null = null;
   private ultimaPose = new THREE.Matrix4();
   private cameraAndou(camera: THREE.Camera): boolean {
     if (camera.matrixWorld.equals(this.ultimaPose)) return false;
@@ -211,13 +214,24 @@ export class Apontador {
   /** a dica acompanha a peça na tela: mundo → tela, todo quadro */
   private posicionarDica(camera: THREE.Camera): void {
     const alvo = this.arrastando ?? this.sobre;
-    if (!alvo?.def.dica) return;
-    alvo.obj.getWorldPosition(this.dicaMundo);
-    this.dicaMundo.y += alvo.def.alturaDaDica ?? 1.1;
+    let texto = alvo?.def.dica;
+    if (alvo?.def.dicaNoPonto) {
+      const pela = this.pontoSobre ? alvo.def.dicaNoPonto(this.pontoSobre) : null;
+      if (!pela) {
+        this.dica(null, 0, 0);
+        return;
+      }
+      texto = pela.texto;
+      this.dicaMundo.copy(pela.onde);
+    } else if (alvo && texto) {
+      alvo.obj.getWorldPosition(this.dicaMundo);
+      this.dicaMundo.y += alvo.def.alturaDaDica ?? 1.1;
+    }
+    if (!alvo || !texto) return;
     this.dicaMundo.project(camera);
     const r = this.superficie.getBoundingClientRect();
     this.dica(
-      alvo.def.dica,
+      texto,
       r.left + ((this.dicaMundo.x + 1) / 2) * r.width,
       r.top + ((1 - this.dicaMundo.y) / 2) * r.height,
     );
