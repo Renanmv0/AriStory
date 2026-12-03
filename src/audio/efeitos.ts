@@ -1358,8 +1358,8 @@ export const EFEITOS: Record<SomNome, Receita> = {
     ganho.gain.value = 0.0001;
     ganho.gain.setValueAtTime(0.0001, t);
     ganho.gain.exponentialRampToValueAtTime(longe ? 0.012 : 0.03, t + 0.12);
-    ganho.gain.exponentialRampToValueAtTime(0.06, t + PICO);
-    ganho.gain.linearRampToValueAtTime(0.018, t + PICO + (DUR - PICO) * 0.7);
+    ganho.gain.exponentialRampToValueAtTime(longe ? 0.064 : 0.075, t + PICO);
+    ganho.gain.linearRampToValueAtTime(0.016, t + PICO + (DUR - PICO) * 0.7);
     ganho.gain.exponentialRampToValueAtTime(0.0001, t + DUR);
     const filtro = ctx.createBiquadFilter();
     filtro.type = 'lowpass';
@@ -1402,8 +1402,8 @@ export const EFEITOS: Record<SomNome, Receita> = {
 
   // a derrapagem de lado na neve: o "chhhhrrrr" do pneu arando a neve (dois chiados, o grave e o fofo) e o pneu cantando baixinho
   derrapagemNaNeve: ({ ctx, destino, t }) => {
-    chiado(ctx, destino, { quando: t, dur: 1.7, vol: 0.12, freq: 700, glide: 300, q: 0.7, tipo: 'lowpass', sustenta: 0.7 });
-    chiado(ctx, destino, { quando: t + 0.04, dur: 1.5, vol: 0.06, freq: 2600, glide: 1200, q: 0.8, sustenta: 0.6 });
+    chiado(ctx, destino, { quando: t, dur: 1.7, vol: 0.08, freq: 700, glide: 300, q: 0.7, tipo: 'lowpass', sustenta: 0.7 });
+    chiado(ctx, destino, { quando: t + 0.04, dur: 1.5, vol: 0.045, freq: 2600, glide: 1200, q: 0.8, sustenta: 0.6 });
     tom(ctx, destino, { freq: 1250, glide: 720, quando: t, dur: 0.9, vol: 0.02, ataque: 0.05, tipo: 'sawtooth', abafo: 2000 });
   },
 

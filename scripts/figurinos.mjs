@@ -37,6 +37,10 @@ p.setDefaultTimeout(120000);
 p.on('pageerror', (e) => erros.push(e.message));
 
 if (!SO || SO === 'volta' || SO === 'galeria') {
+  // a chegada do Capy de moto já vista (senão ela toca sozinha e prende a dupla)
+  await p.goto(`${BASE}/?natal&cena=quarto`);
+  await p.waitForFunction(() => window.jogo?.current && !window.jogo.transitioning);
+  await p.evaluate(() => window.jogo.setFlag('natal:2026:chegada-do-capy'));
   await p.goto(`${BASE}/?natal&cena=ceia-de-natal&provador=-12,-3`);
   await p.waitForFunction(() => window.provador && window.jogo?.current);
   await p.waitForTimeout(1500);

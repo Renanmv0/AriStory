@@ -37,8 +37,11 @@ const PECAS = [
   // tampo, a ripa do lado do caixote mais baixa). Ficam na lista para medir a
   // caixa reta que entrar nelas um dia.
   // os pratos da Tia Liz na ceia de Natal (`?natal`, depois do presente do Pelusa)
-  ['tres-leches-de-natal', 'ceia-de-natal', ['natal:2026:presente-pelusa'], 'natal'],
-  ['pan-de-jamon', 'ceia-de-natal', ['natal:2026:presente-pelusa'], 'natal'],
+  ['tres-leches-de-natal', 'ceia-de-natal', ['natal:2026:presente-pelusa', 'natal:2026:chegada-do-capy'], 'natal'],
+  ['pan-de-jamon', 'ceia-de-natal', ['natal:2026:presente-pelusa', 'natal:2026:chegada-do-capy'], 'natal'],
+  // a chegada do Capy na ceia (`eventos/natal/chegadaDoCapy.ts`): a moto enfeitada estacionada e o montinho furado
+  ['moto-do-capy', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['montinho-de-neve', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   // a sala do Ari no começo do Natal (`?natal`, save do zero: a caixa de enfeites ainda fechada), com a árvore,
   // a guirlanda, o centro de mesa e o banquinho da estrela (escondidos, mas a caixa deles é medida igual)
   ['arvore-da-sala', 'casa', [], 'natal'],

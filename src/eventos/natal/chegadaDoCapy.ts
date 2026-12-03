@@ -1,11 +1,13 @@
 import * as T from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import { toon } from '../../core/materials';
+import { flat, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { MotoDoCapy } from '../../world/motoDoCapy';
 import { capaceteNoBanco, enfeitarAMotoDeNatal, gorroNoCapacete, type MotoDeNatal } from '../../world/natal/motoDeNatal';
 import { montinhoDeNeve } from '../../world/natal/montinhoDeNeve';
+import { arvore } from '../../world/arvores';
+import { fundirComoFundo } from '../../world/fundir';
 import { CHEGADA_DO_CAPY } from '../Natal';
 import type { ModeloDeVisitante } from '../../world/visitantesDaPortaria';
 
@@ -17,7 +19,7 @@ import type { ModeloDeVisitante } from '../../world/visitantesDaPortaria';
  * depois: "A Josefina fica preocupada, o Flynn e o Rocco acham maneiro e falam tipo, 'Que daora'").
  *
  * A cena toca sozinha na primeira vez que a dupla chega à ceia (antes do globo do Mano); depois, a moto fica
- * ESTACIONADA na frente da festa, enfeitada, com o capacete pendurado no retrovisor, o montinho com o buraco e a
+ * ESTACIONADA na frente da festa, enfeitada, com o capacete em cima do banco, o montinho com o buraco e a
  * marca da derrapagem na neve — e "Rever a chegada do Capy" passa tudo de novo.
  *
  * O MOVIMENTO É UMA CONTA DO TEMPO DA CENA (`C`): a moto, o Capy, a neve que espirra e a câmera saem de `poseEm(C)`,
@@ -153,6 +155,18 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   w.add(montinho.group);
   const marcas = marcaDaDerrapagem();
   w.add(marcas.malha);
+  // a alameda de pinheiros do caminho por onde ele vem (só aparece na cena: no jogo, a câmera de sempre não vai lá)
+  const alameda = new T.Group();
+  alameda.name = 'alameda-da-chegada';
+  for (let i = 0; i < 18; i++) {
+    const lado = i % 2 ? 1 : -1, z = 9.5 + Math.floor(i / 2) * 2.9 + (i % 3) * .5;
+    const pinheiro = arvore('pinheiro', .95 + ((i * 7) % 5) * .12, i * .05);
+    pinheiro.position.set(lado * (3.3 + ((i * 5) % 4) * .45), 0, z);
+    pinheiro.rotation.y = i * 1.7;
+    alameda.add(pinheiro);
+  }
+  w.add(fundirComoFundo(alameda));
+  alameda.visible = false;
   w.onUpdate((dt) => { if (estacionada.group.visible) enfeitesParados.update(dt, 0); });
   w.aoDesmontar(() => { enfeitesParados.dispose(); marcas.dispose(); });
   const colidir = (): void => {
@@ -171,7 +185,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
 
   // ------------------------------------------------ a neve que voa (um lote; cada floco é uma conta do tempo)
   const N = 170;
-  const flocos = new T.InstancedMesh(new T.IcosahedronGeometry(.045, 1), toon(P.neveFofa), N);
+  const flocos = new T.InstancedMesh(new T.IcosahedronGeometry(.045, 1), flat(P.neveFofa), N);
   flocos.name = 'neve-da-chegada';
   flocos.frustumCulled = false;
   flocos.visible = false;
@@ -235,29 +249,29 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   const planoEm = (C: number, m: PoseDaMoto): Plano => {
     const naMoto = v(m.x, .85, m.z);
     if (C < 1.5) {
-      // 1. por cima do ombro da dupla, o farol lá longe no caminho da clareira
+      // 1. entre os dois, por cima dos ombros: o farol lá longe, na alameda de pinheiros
       const k = suave((C + .6) / 2.1);
-      return { nome: 'longe', de: v(2.05, 1.72, .3).lerp(v(1.9, 1.62, .75), k), para: v(0, .9, T.MathUtils.clamp(m.z, 10, 30)), k: .2 };
+      return { nome: 'longe', de: v(1.34, 2.3, .25).lerp(v(1.32, 2.2, .7), k), para: v(0, .95, T.MathUtils.clamp(m.z, 9, 30)), k: .24 };
     }
     if (C < 2.05) {
       // 2. correndo junto, na frente e do lado: a moto enfeitada inteira
-      return { nome: 'lado', de: v(m.x + 2.55, 1.0, m.z - 2.7), para: naMoto.clone().add(v(0, .05, .5)), k: .3 };
+      return { nome: 'lado', de: v(m.x + 3.3, 1.2, m.z - 3.9), para: naMoto.clone().add(v(0, .2, .6)), k: .3 };
     }
     if (C < 2.47) {
       // 3. rente ao chão, ao lado da lanterna: ela passa raspando
-      return { nome: 'lanterna', de: v(-1.02, .36, 4.35), para: v(m.x, .75, m.z).lerp(v(-.2, .7, 6.5), C < 2.2 ? .6 : 0), k: .38 };
+      return { nome: 'lanterna', de: v(-3.3, .45, 8.4), para: v(m.x, .85, m.z), k: .36 };
     }
     if (C < C4 + .06) {
       // 4. a derrapagem em câmera lenta, de frente e de lado, baixinho
-      return { nome: 'derrapagem', de: v(-5.3, .44, 5.25), para: naMoto.clone().add(v(-.15, -.1, 0)), k: .3 };
+      return { nome: 'derrapagem', de: v(-7.1, .5, 5.9), para: naMoto.clone().add(v(-.2, -.05, 0)), k: .27 };
     }
     if (C < C_IMPACTO + .9) {
       // 5. o voo inteiro, de longe: da moto ao montinho
-      return { nome: C < C_IMPACTO ? 'voo' : 'pof', de: v(-2.4, 2.15, 8.7), para: v(-4.95, 1.05, 2.5), k: .32 };
+      return { nome: C < C_IMPACTO ? 'voo' : 'pof', de: v(-1.7, 2.3, 10.1), para: v(-4.95, 1.55, 2.6), k: .36 };
     }
     if (C < C_SAI) return { nome: 'montinho', de: v(-4.3, 1.45, 4.75), para: v(-5.95, .95, 2.45), k: .3 };
-    if (C < C_SACODE) return { nome: 'saindo', de: v(-3.35, 1.7, 8.0), para: v(-5.2, 1.15, 3.4), k: .32 };
-    return { nome: C < C_TUDO_BEM ? 'sacudindo' : 'tudo-bem', de: v(POUSO.x + .55, 1.3, POUSO.z + 2.55), para: v(POUSO.x, .9, POUSO.z), k: .3 };
+    if (C < C_SACODE) return { nome: 'saindo', de: v(-2.5, 2.0, 9.6), para: v(-5.3, 1.25, 3.3), k: .34 };
+    return { nome: C < C_TUDO_BEM ? 'sacudindo' : 'tudo-bem', de: v(POUSO.x + 1.0, 1.5, POUSO.z + 3.6), para: v(POUSO.x, .85, POUSO.z), k: .32 };
   };
 
   // ------------------------------------------------ o relógio
@@ -309,6 +323,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     const enfeites: MotoDeNatal = enfeitarAMotoDeNatal(andando);
     const capy = andando.capy;
     capy.comCapacete = true;
+    capy.group.name = 'capy-da-chegada';
     capy.apoioDoCapacete.add(gorroNoCapacete());
     andando.group.rotation.order = 'YXZ';
     w.add(andando.group);
@@ -317,6 +332,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     w.add(voo);
     c.esconderOCapy(true);
     depois(false);
+    alameda.visible = true;
     // ---------------------------------------- a dupla, de pé na frente da festa, olhando para o portão
     const postos = [new T.Group(), new T.Group()];
     postos[0].position.set(.95, 0, 1.95);
@@ -431,8 +447,19 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
         deixaDoJosefina = () => { josefina.group.rotation.y = antes; };
         josefina.group.rotation.y = antes - .55;
       }
+      // a câmera de lado, na altura da mesa: de frente para ela o rocambole tapa tudo; daqui o rosto aparece e o bolo fica
+      // no canto (o rosto da tartaruga é para onde a cabeça sai do casco)
+      josefina?.group.updateMatrixWorld(true);
+      const cabeca = josefina?.group.getObjectByName('cabeca');
+      const corpo = josefina ? josefina.group.getWorldPosition(v(0, 0, 0)) : v(-1.98, 0, -1.03);
+      const rosto = cabeca ? cabeca.getWorldPosition(v(0, 0, 0)) : corpo.clone().add(v(0, .8, .3));
+      const frente = rosto.clone().sub(corpo).setY(0);
+      if (frente.lengthSq() < 1e-4) frente.set(0, 0, 1);
+      frente.normalize();
+      const aoLado = v(frente.z, 0, -frente.x);
       await dizer('Josefina', 'CAPY! Ai, meu Deus do céu, ele sumiu dentro da neve! Alguém ajuda ele!',
-        { nome: 'josefina', de: v(-1.6, 1.24, .32), para: v(-1.98, 1.02, -1.03), k: .3 });
+        { nome: 'josefina', de: rosto.clone().addScaledVector(aoLado, 1.6).addScaledVector(frente, .25).add(v(0, .55, 0)),
+          para: rosto.clone().add(v(0, .02, 0)), k: .45 });
       deixaDoJosefina?.();
       deixaDoJosefina = null;
       if (!c.viva()) return;
@@ -450,13 +477,13 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       // ---------------------------------------- ele sai do montinho, sacode e faz o "tudo bem"
       await rodarAte(C_FIM);
       if (!c.viva()) return;
-      const deFrente: Plano = { nome: 'capy', de: v(POUSO.x + .45, 1.28, POUSO.z + 2.3), para: v(POUSO.x, .98, POUSO.z), k: .3 };
+      const deFrente: Plano = { nome: 'capy', de: v(POUSO.x + .55, 1.35, POUSO.z + 2.95), para: v(POUSO.x, .95, POUSO.z), k: .3 };
       await dizer('Capy', 'Tô bem! Tô bem! Ninguém precisa me resgatar, o salva-vidas aqui sou eu!', deFrente);
       if (!c.viva()) return;
-      await dizer('Capy', 'Viram só? É por isso que tem que usar capacete. Sempre!', { ...deFrente, de: v(POUSO.x + .3, 1.42, POUSO.z + 1.75), nome: 'capacete' });
+      await dizer('Capy', 'Viram só? É por isso que tem que usar capacete. Sempre!', { ...deFrente, de: v(POUSO.x + .35, 1.45, POUSO.z + 2.3), para: v(POUSO.x, 1.1, POUSO.z), nome: 'capacete' });
       if (!c.viva()) return;
       await dizer(g.playerName(), 'Dez pela chegada. Zero pela freada.',
-        { nome: 'dupla', de: v(.15, 1.55, 4.0), para: v(1.35, 1.25, 1.75), k: .3 });
+        { nome: 'dupla', de: v(.3, 1.55, 5.25), para: v(1.33, 1.2, 1.78), k: .27 });
       if (!c.viva()) return;
       await dizer('Capy', 'A freada eu treino no ano que vem. Agora, cadê aquela rabanada?', deFrente);
       if (!c.viva()) return;
@@ -478,6 +505,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       voo.removeFromParent();
       enfeites.dispose();
       flocos.visible = false;
+      alameda.visible = false;
       andando.group.traverse((o) => (o as T.Mesh).geometry?.dispose());
       capy.group.traverse((o) => (o as T.Mesh).geometry?.dispose());
       if (c.viva()) {

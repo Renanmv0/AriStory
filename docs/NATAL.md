@@ -15,6 +15,8 @@
 >   Depois da montagem, a CASA INTEIRA fica enfeitada (§1.2: pisca-piscas pela casa, meias, bicos-de-papagaio,
 >   casinha de biscoito, flocos na janela) e a luz um pouco mais baixa. E cada enfeite se vê DE PERTO (§1.3): tocar
   nele (ou o E rente a ele) leva a câmera até lá. Teste: `scripts/natalDePerto.mjs`.
+> - **A chegada do Capy (2026-12-03):** na primeira vez na ceia, o Capy chega de moto enfeitada, derrapa de lado e
+>   voa de cabeça num montinho de neve (§1.4). Teste: `scripts/natalChegadaDoCapy.mjs`.
 > - **Feito (2026-12-01):** a noite dos presentes (§2: o Noel de Papai Noel, os presentes da escola e o caderno)
 >   e o sistema de figurinos (§3). Testes: `scripts/natalPresentes.mjs` e `scripts/figurinos.mjs`.
 > - **Quem fez:** quase tudo pelo ChatGPT (`src/eventos/natal/`, a ceia em `src/scenes/ceiaDeNatal.ts`,
@@ -121,6 +123,46 @@ abaixo, para a peça não ficar debaixo da caixa de fala), as falas (uma de cada
   `scripts/natalDePerto.mjs` confere isso de pé em cada ponto de interação da casa (`SO=lugares`, no computador e no
   celular, onde a câmera recua e pega mais gente) e mede nas fotos que ninguém da dupla está no quadro.
 - O close só vale com a casa montada (os pontos e os toques ligam no `mostrar()`).
+
+### 1.4 A chegada do Capy de moto na ceia (FEITO, 2026-12-03)
+
+Ideia do Renan: "Antes das cutscenes da ceia, uma cutscene do Cap chegando na moto dele, a moto dele enfeitada para o
+Natal, e ele chegando a milhão com vários ângulos de câmera diferentes. Aí quando ele vai frear, estilo Akira, de lado,
+fazendo um drift, ele escorrega e sai voando e cai em um montinho de neve. Aí ele levanta e fala que tá tudo bem e é por
+isso que tem que usar capacete." E: "Deixe a moto bem bonita e enfeitada. A Josefina fica preocupada, o Flynn e o Rocco
+acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem feita e bem animada."
+
+- **Quando**: toca SOZINHA na primeira vez que a dupla entra na ceia (antes do globo do Mano), e também num save que
+  já passou da ceia sem ter visto. A flag é `CHEGADA_DO_CAPY` (`eventos/Natal.ts`); o `?natal&ate=presentes` (e os
+  atalhos depois dele) já a marcam, o `?natal&ate=ceia` não. Depois, "Rever a chegada do Capy" (ao lado da moto) passa
+  tudo de novo, sem memória nova. A memória é "De capacete, sempre" (🏍️).
+- **A cena** (`eventos/natal/chegadaDoCapy.ts`): o movimento inteiro é uma CONTA do relógio da cena — a moto, o
+  Capy, a neve que espirra e a câmera saem do tempo `C`, sem guardar nada de um quadro para o outro; o relógio anda a
+  30% na derrapagem (a câmera lenta) e para nas falas. Os planos: entre os dois, por cima dos ombros, o farol lá longe
+  na ALAMEDA de pinheiros (que só existe na cena); correndo junto, de lado; rente ao chão, passando pelas lanternas; a
+  derrapagem de lado em câmera lenta (a moto vira 90° e deita, a neve arada voa, a marca dos pneus vai aparecendo no
+  chão); o highside (ela tranca, levanta de uma vez e catapulta o Capy); o voo inteiro de longe (uma cambalhota e meia
+  com as patas remando); o POF de cabeça no montinho (a câmera treme, o buraco abre, os torrões voam); ele esperneando
+  lá dentro; as falas (a Josefina preocupada, o Flynn e o Rocco achando daora); ele sai num mortal de costas, cai de
+  pé, sacode a neve como bicho molhado e faz o "tudo bem" com a pata no alto, os óculos na testa; e as falas dele.
+- **A moto enfeitada** (`world/natal/motoDeNatal.ts`, por cima da `MotoDoCapy`, a da estrada e do clube):
+  pisca-pisca dando a volta nas carenagens e na rabeta (o kit `piscaPelaCasa` da casa), o festão no bico, a
+  guirlandinha no farol, os garfos de bengala doce, o presente amarrado com elástico no bagageiro, os flocos de papel
+  nas carenagens, o sininho no guidão e a antena com a bandeirinha listrada e a estrela, que balançam com a
+  velocidade; o Capy vai de capacete com o GORRO por cima, e depois o capacete fica em cima do banco. Tudo o que é
+  parado é uma malha só por material (`fundir`).
+- **O montinho** (`world/natal/montinhoDeNeve.ts`): uma cúpula fofa de grade polar (as normais lisas, o toon desenha a
+  neve), com duas caras: inteiro, e com a cratera onde ele entrou (o fundo pintado de azul de sombra) e os torrões em
+  volta.
+- **O Capy** ganhou as poses da queda (`Capy.acrobacia`: `voando`, `enterrado`, `sacudindo`, `tudoBem`) e o
+  `comCapacete` (as orelhas somem debaixo do capacete).
+- **Os sons**: `roncoDaMoto` (o motor passando, com o efeito Doppler; `n` par de longe, ímpar de perto),
+  `derrapagemNaNeve`, `apitoDeQueda` (o apito de desenho descendo) e `pofNaNeve` (`n` par o mergulho, ímpar a saída),
+  mais o `lancar`, a `freadaDoBebito`, a `sacudida` e o `apito` que já existiam.
+- **Depois**: a moto fica ESTACIONADA à esquerda da mesa principal, com o colisor, o montinho com o buraco e a marca da
+  derrapagem no chão.
+- **Teste**: `scripts/natalChegadaDoCapy.mjs` (`CEL=1` no celular em pé). Os testes que entram na ceia sem querer ver a
+  chegada marcam a flag antes (`natalPratosDaLiz`, `natalToalha`, `figurinos`, `zfighting`).
 
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 

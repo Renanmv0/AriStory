@@ -169,6 +169,7 @@ try {
       await passarAte('Pegou!');await foto('pelusa-pegou-o-floco');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-pelusa')));
+      await p.evaluate(()=>window.jogo.setFlag('natal:2026:chegada-do-capy')); // a chegada do Capy tem teste próprio
       await abrir('?natal&cena=villa-lobos');await usar('Ir para a ceia de Natal');await escolher('🎄 Ir para a ceia');
       await p.waitForFunction(()=>window.jogo.current.def.id==='ceia-de-natal'&&!window.jogo.transitioning);
       await usar('Levar o globo até a mesa');await escolher('❄️ Servir o globo');await passarAte('Feliz Natal');await foto('brinde-da-turma');

@@ -443,11 +443,12 @@ export class Capy extends Bicho {
     } else {
       // tudo bem: sentado de peito estufado, a pata da direita lá no alto, a cabeça de lado
       const sobe = Math.min(1, t / .35), mola = 1 + Math.sin(Math.min(1, t / .5) * Math.PI) * .12;
-      this.corpo.rotation.x = -.32 * sobe;
-      this.corpo.position.y = -.024 * sobe;
-      te.rotation.x = .75 * sobe; td.rotation.x = .75 * sobe;
-      fd.rotation.set(-2.5 * sobe * mola + Math.sin(t * 6) * .12 * sobe, 0, .25 * sobe);
-      this.cabeca.rotation.set(-.1, .12, .22 * sobe);
+      this.corpo.rotation.x = -.16 * sobe;
+      this.corpo.position.y = -.016 * sobe;
+      te.rotation.x = .5 * sobe; td.rotation.x = .5 * sobe;
+      fd.rotation.set(-2.3 * sobe * mola + Math.sin(t * 6) * .12 * sobe, 0, .6 * sobe);
+      // a cabeça de lado e um tico para baixo: o rosto para quem está olhando, e não para o céu
+      this.cabeca.rotation.set(.2 * sobe, .12, .24 * sobe);
       for (let i = 0; i < 2; i++) this.orelhas[i].rotation.z = (i ? 1 : -1) * .38;
       olho = .55;
     }
@@ -455,6 +456,8 @@ export class Capy extends Bicho {
     // o oculos sai torto do susto (no voo, sobe na testa: os olhos arregalados aparecem) e volta no "tudo bem"
     const torto = nome === 'tudoBem' ? Math.max(0, 1 - t / .4) : 1;
     this.oculos.rotation.z = .28 * torto;
-    this.oculos.position.set(0, nome === 'voando' ? .06 : .012 * torto, 0);
+    // no "tudo bem" ele deixa os óculos na testa (os olhos sorrindo aparecem)
+    this.oculos.position.set(0, nome === 'voando' ? .06 : nome === 'tudoBem' ? .045 : .012, 0);
+    this.oculos.visible = true;
   }
 }

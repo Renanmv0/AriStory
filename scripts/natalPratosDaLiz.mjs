@@ -120,7 +120,7 @@ const olhar = (alvo, d) => p.evaluate(([a, d]) => {
 
 // ------------------------------------------------------------ chegar na ceia
 await abrir('?natal&cena=quarto');
-await p.evaluate(() => window.jogo.setFlag('natal:2026:presente-pelusa'));
+await p.evaluate(() => { window.jogo.setFlag('natal:2026:presente-pelusa'); window.jogo.setFlag('natal:2026:chegada-do-capy'); });
 await abrir('?natal&cena=ceia-de-natal');
 ok(await p.evaluate(() => window.jogo.current.def.id === 'ceia-de-natal'), 'a ceia abre no save de teste do Natal');
 let m = await medir();

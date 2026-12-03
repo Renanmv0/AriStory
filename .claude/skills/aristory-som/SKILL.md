@@ -210,6 +210,20 @@ de ~5,5 Hz, que faz soar bicho e não sirene). A queda é em RETA até perto do
 fim: em rampa exponencial o "uuu" caindo sumia antes de se ouvir. Pico 0,11
 no `.wav` (a primeira versão saiu com 0,18, alto demais perto das buzinas).
 
+**A chegada do Capy de moto** (a ceia de Natal, `eventos/natal/chegadaDoCapy.ts`):
+
+- `roncoDaMoto`: o motor passando "a milhão" — montado à mão (o `tom()` decai sozinho): duas serras desafinadas e
+  um quadrado uma oitava acima, a nota subindo até ele passar e caindo depois (o Doppler), o volume tremendo a
+  ~32 Hz (o pipoco do escapamento) e o vento por cima; `n` par de longe (1,9 s), ímpar de perto (1,1 s);
+- `derrapagemNaNeve`: dois chiados compridos de neve arada (grave e agudo) e o pneu cantando baixinho;
+- `apitoDeQueda`: o apito de desenho descendo, com vibrato, enquanto ele voa;
+- `pofNaNeve`: o baque abafado e o sopro de neve; `n` par o mergulho, ímpar (mais leve) a saída.
+
+Picos medidos um a um (num `OfflineAudioContext` só dele: na fila do `.wav` o ronco de longe, de 1,9 s, vaza
+para a vaga da derrapagem e a soma engana): `roncoDaMoto` 0,12 de longe e 0,10 de perto (a primeira saiu com 0,15,
+acima da buzina), `derrapagemNaNeve` 0,07, `apitoDeQueda` 0,07 e `pofNaNeve` 0,16 no mergulho (o tombo, o ápice da
+cena — abaixo do `tibum`) e 0,09 na saída.
+
 **As balas na cesta** (`balas`, a caça de doces ou travessuras,
 `eventos/halloween/caca.ts`): seis toquinhos secos de triângulo, cada um
 descendo de tom (o plástico oco da cestinha), mais fracos e mais juntos, e
