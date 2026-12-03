@@ -180,11 +180,15 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
         note: 'Ari montou a árvore e pendurou a turma inteira em pelúcia; Renan desembolou o pisca-pisca (quase) sem reclamar. A estrela foi a última, lá do banquinho.' });
       arvore.fundirParado();
       interacao.enabled = true;
+      // presos nas duas pausas (o toque num enfeite não abre outro close no lugar da árvore, nem fica embaixo da campainha)
+      jogo.lockPlayer(true);
       await jogo.wait(0.6);
       if (!ativa) return;
       await casa.perto.ver(jogo, arvoreDePerto);
       if (!ativa || jogo.flag(CAMPAINHA)) return;
+      jogo.lockPlayer(true);
       await jogo.wait(1.2);
+      jogo.lockPlayer(false);
       if (!ativa) return;
       await tocarACampainha(jogo, () => ativa, 'sala');
       if (ativa) entregaNaSala(w);

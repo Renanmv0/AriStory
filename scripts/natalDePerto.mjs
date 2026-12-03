@@ -13,7 +13,7 @@
  * - no CELULAR: o dedo na almofada abre o close, e o dedo que começa em cima da árvore continua sendo o manche;
  * - as FOTOS de cada close (chegando e no fim da deriva), no computador e no celular (CEL=1).
  *
- * Uso: node scripts/natalDePerto.mjs /tmp/dp   (SO=prioridade|lugares|e|clique|dedo|fotos; IDS=meias,arvore nas fotos; CEL=1)
+ * Uso: node scripts/natalDePerto.mjs /tmp/dp   (SO=prioridade|lugares|e|clique|dedo|fotos; IDS=meias,arvore nas fotos; CEL=1; ATE=noite|dia em outro ponto da história)
  */
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -24,6 +24,7 @@ const CHROME = process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium';
 const SO = process.env.SO?.split(',');
 const IDS = process.env.IDS?.split(',');
 const cel = !!process.env.CEL;
+const ATE = process.env.ATE ?? 'ceia';
 const parte = (n) => !SO || SO.includes(n);
 
 const browser = await chromium.launch({ executablePath: CHROME, args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] });
@@ -35,7 +36,7 @@ const erros = [];
 p.on('pageerror', (e) => erros.push(e.message));
 p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
 
-await p.goto(`${BASE}/?natal&ate=ceia&cena=casa`, { waitUntil: 'networkidle' });
+await p.goto(`${BASE}/?natal&ate=${ATE}&cena=casa`, { waitUntil: 'networkidle' });
 await p.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.enfeitesDePerto, null, { timeout: 90000 });
 await p.waitForTimeout(2000);
 
