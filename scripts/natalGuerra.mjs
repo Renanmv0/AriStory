@@ -354,7 +354,10 @@ await foto('9-levou');
 if (levou.par) {
   await p.waitForFunction(`window.jogo.playerId() !== ${JSON.stringify(antes)}`, null, { timeout: 60000 }).catch(() => {});
   const depois = await p.evaluate(() => window.jogo.playerId());
-  ok(depois !== antes, `o controle passou para o par (${antes} → ${depois})`);
+  // o par também pode levar no 0,7 s antes da troca: aí os dois saem juntos (o caminho de sentar, conferido abaixo)
+  const parLevouAntes = depois === antes && !(await p.evaluate(`${G}.partida().atleta(${JSON.stringify(par0)}).vivo`));
+  if (parLevouAntes) console.log('  (o par levou também, antes da troca: os dois saem juntos)');
+  ok(depois !== antes || parLevouAntes, `o controle passou para o par (${antes} → ${depois})`);
   await p.keyboard.press('KeyT');
   await p.waitForTimeout(600);
   ok((await p.evaluate(() => window.jogo.playerId())) === depois, 'o T não troca de volta durante a guerra');
