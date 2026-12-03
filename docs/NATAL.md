@@ -161,6 +161,9 @@ acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem fei
   mais o `lancar`, a `freadaDoBebito`, a `sacudida` e o `apito` que já existiam.
 - **Depois**: a moto fica ESTACIONADA à esquerda da mesa principal, com o colisor, o montinho com o buraco e a marca da
   derrapagem no chão.
+- **Peso** (a isométrica da ceia depois da chegada, medida com e sem a moto, o montinho e a marca): 1317 → 1375
+  desenhos e 739,9 → 783,3 mil triângulos no computador; 798 → 855 e 543,5 → 586,7 mil no celular em pé. A alameda
+  e o Capy que voa só existem enquanto a cena toca.
 - **Teste**: `scripts/natalChegadaDoCapy.mjs` (`CEL=1` no celular em pé). Os testes que entram na ceia sem querer ver a
   chegada marcam a flag antes (`natalPratosDaLiz`, `natalToalha`, `figurinos`, `zfighting`).
 
