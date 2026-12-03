@@ -1,6 +1,7 @@
 /**
  * A GUERRA DE NEVE NO CAMPINHO (`eventos/natal/guerraDeNeve.ts`, `docs/NATAL.md` §5.3), com ?natal&ate=dia, NA TELA:
- * TIME CONTRA TIME — a dupla, o Flynn e a Luna contra o Rocco, a Sol, a Estrella e a Tia Liz; quem leva vai para a
+ * TIME CONTRA TIME — a dupla e mais dois da turma (na primeira partida o Flynn e a Luna; nas revanches, o SORTEIO)
+ * contra os outros quatro; quem leva vai para a
  * arquibancada, e o time com o último de pé ganha.
  *
  * - O CONVITE: a Gina na boca do campinho, o "Guerra de neve com a Gina", o "Agora não" que não muda nada;
@@ -102,7 +103,9 @@ await falas('livre');
 ok(!(await p.evaluate(`${G}.emJogo()`)), '"Agora não": nada começa');
 
 // ================================================= a arrumação (contra o jeito parado)
-await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = g.jeitos.parado; g.ajustes.vezes = ${VEZES}; })()`);
+// a primeira partida com os times da primeira versão (é nela que as muretas e o abrigo do par foram medidos); as
+// revanches vêm do SORTEIO de verdade
+await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = g.jeitos.parado; g.ajustes.vezes = ${VEZES}; g.ajustes.times = { nos: ['flynn', 'luna'], eles: ['rocco', 'sol', 'estrella', 'liz'] }; })()`);
 await p.waitForFunction(`window.jogo.hot === ${G}.convite`);
 await p.keyboard.press('KeyE');
 await falas();
@@ -127,6 +130,21 @@ ok(Math.hypot(arr.gina[0] - arr.arbitra.x, arr.gina[1] - arr.arbitra.z) < 0.3, '
 ok(/4\s*×\s*4/.test(arr.placar ?? ''), `o placar dos de pé (${arr.placar?.replace(/\s+/g, ' ')})`);
 ok(!arr.bolinhaSolta && arr.item !== 'frisbee', `as bolinhas soltas e o frisbee de lado (item na mão: ${arr.item})`);
 ok(arr.pompons.every(Boolean), 'as coelhinhas sem os pompons (a pata é da bolinha)');
+// os TIMES SORTEADOS: a dupla e mais dois contra os outros quatro, e cada um no lugar de fora do lado dele
+const T = await p.evaluate(`(() => { const g = ${G}, w = window.jogo.current.world, P = g.partida();
+  const livre = (q) => !w.colliders.some((k) => (k.kind === 'circle' ? Math.hypot(q.x - k.x, q.z - k.z) < k.r + 0.2 : Math.abs(q.x - k.x) < k.hw + 0.2 && Math.abs(q.z - k.z) < k.hd + 0.2));
+  const t = g.times();
+  const emPe = ['flynn', 'rocco', 'liz'].map((id) => ({ id, l: g.lugares[id] })).filter((x) => x.l && x.l.fila === undefined);
+  return { nos: [...t.nos], eles: [...t.eles], doLado: P.atletas.map((a) => a.id + ':' + a.time), presos: emPe.filter((x) => !livre(x.l)).map((x) => x.id),
+    lados: Object.entries(g.lugares).map(([id, l]) => ({ id, nos: t.nos.includes(id), x: l.x })),
+    placar: document.querySelector('.placar.show')?.textContent ?? '' };
+})()`);
+console.log(`  (primeira partida: ${T.nos.map((id) => NOMES[id]).join(' e ')} com a dupla; ${T.eles.map((id) => NOMES[id]).join(', ')} do outro lado)`);
+ok(T.nos.length === 2 && T.eles.length === 4 && new Set([...T.nos, ...T.eles]).size === 6, 'o sorteio: dois com a dupla, quatro do outro lado, os seis no campo');
+ok(T.nos.every((id) => T.doLado.includes(id + ':nos')) && T.eles.every((id) => T.doLado.includes(id + ':eles')), 'cada sorteado no time que caiu');
+ok(T.lados.length === 6 && T.lados.every((l) => (l.nos ? l.x > 18 : l.x < 18)), 'o lugar de fora de cada um na arquibancada do time dele');
+ok(!T.presos.length, `quem fica de pé fora do campo não para dentro de um colisor${T.presos.length ? ` (${T.presos})` : ''}`);
+ok(T.eles.some((id) => T.placar.includes(NOMES[id])), `o placar com o nome do time de lá (${T.placar.replace(/\s+/g, ' ')})`);
 await foto('2-arrumados');
 
 // a AMOSTRA de cada quadro: ninguém dentro de uma mureta de pé, e o par se abrigando, fazendo e jogando de lá
@@ -272,7 +290,7 @@ const jogarAte = async (cond, teto = 500) => {
 };
 
 // a primeira saída: alguém de lá leva e vai para a arquibancada
-const primeiro = await jogarAte((s) => s.vivos && ['rocco', 'sol', 'estrella', 'liz'].some((id) => !s.vivos.includes(id)));
+const primeiro = await jogarAte((s) => s.vivos && T.eles.some((id) => !s.vivos.includes(id)));
 const quemSaiu = await p.evaluate(`(() => { const P = ${G}.partida(); return P.atletas.filter((a) => !a.vivo).map((a) => a.id); })()`);
 ok(primeiro.vivos?.length < 8, `alguém levou (fora: ${quemSaiu})`);
 const placar1 = await p.evaluate(() => document.querySelector('.placar.show')?.textContent ?? '');
@@ -293,19 +311,37 @@ ok(fim.vencedor === 'nos', 'contra o jeito parado, o nosso time ganha');
 {
   const A = await amostra();
   ok(!A.dentro.length && A.pior < 0.12, `na partida, ninguém dentro de uma mureta (${A.quadros} quadros; o mais fundo: ${A.pior.toFixed(2)} m, ${A.quem})${A.dentro.length ? ` — DENTRO: ${A.dentro}` : ''}`);
-  ok(A.abrigou > 0 && A.fezAbrigado > 0 && A.jogouDoAbrigo > 0, `o par se abriga atrás da mureta, faz a bolinha e joga de lá (${A.abrigou} abrigos, ${A.fezAbrigado} feitas, ${A.jogouDoAbrigo} jogadas)`);
 }
 await falas();
 await foto('8-fim');
 const mem = await p.evaluate(() => window.jogo.flag?.('natal-2026-guerra-no-campinho'));
 ok(!!mem, 'a memória "Guerra de neve no campinho"');
+// o PRÊMIO da primeira vitória: o kit de boneco de neve no guarda-roupa dos dois, uma vez só
+const KIT = ['cartola-de-boneco-de-neve', 'barriga-de-boneco-de-neve', 'calca-de-neve', 'botinha-de-neve', 'luvinhas-de-floco', 'cachecol-de-boneco-de-neve'];
+const kit = () => p.evaluate((ids) => { const j = window.jogo; const de = (q) => ids.filter((id) => j.wardrobeItems(q).some((i) => i.id === id)).length;
+  return { flag: !!j.flag('natal:dia:guerra-kit-de-neve'), ari: de('ari'), renan: de('renan'), premios: ids.filter((id) => (j.save.premios ?? []).includes(id)).length }; }, KIT);
+const k1 = await kit();
+ok(k1.flag && k1.ari === 6 && k1.renan === 6 && k1.premios === 6, `ganhando, o kit de boneco de neve vai para o guarda-roupa dos dois (Ari ${k1.ari}/6, Renan ${k1.renan}/6, anotado ${k1.premios}/6)`);
 const pergunta = await p.evaluate(() => document.body.innerText);
 ok(/1 a 0/.test(pergunta), `"Mais uma?" com a conta do dia (${(pergunta.match(/Mais uma\?[^)]*\)/) ?? [''])[0]})`);
 
 // ================================================= revanche: a dupla parada leva, troca, e senta
-await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = null; g.ajustes.jeitoDoPar = g.jeitos.parado; })()`);
+await p.evaluate(`(() => { const g = ${G}; g.ajustes.jeitoDeles = null; g.ajustes.jeitoDoPar = g.jeitos.parado; g.ajustes.times = null; })()`);
 await escolher('Revanche!');
 ok((await falas('rodada')) === 'rodada', 'a revanche começa');
+const T2 = await p.evaluate(`(() => { const t = ${G}.times(); return { nos: [...t.nos], eles: [...t.eles] }; })()`);
+ok(!T2.nos.every((id) => T.nos.includes(id)), `a revanche sorteia outro time (${T2.nos.map((id) => NOMES[id]).join(' e ')} com a dupla)`);
+{
+  const L = await p.evaluate(`(() => { const g = ${G}, w = window.jogo.current.world, P = g.partida(), t = g.times();
+    const livre = (q) => !w.colliders.some((k) => (k.kind === 'circle' ? Math.hypot(q.x - k.x, q.z - k.z) < k.r + 0.2 : Math.abs(q.x - k.x) < k.hw + 0.2 && Math.abs(q.z - k.z) < k.hd + 0.2));
+    return { certo: [...t.nos].every((id) => P.atleta(id)?.time === 'nos') && [...t.eles].every((id) => P.atleta(id)?.time === 'eles'),
+      lados: Object.entries(g.lugares).every(([id, l]) => (t.nos.includes(id) ? l.x > 18 : l.x < 18)),
+      presos: ['flynn', 'rocco', 'liz'].filter((id) => g.lugares[id] && g.lugares[id].fila === undefined && !livre(g.lugares[id])),
+      placar: document.querySelector('.placar.show')?.textContent ?? '' }; })()`);
+  ok(L.certo && L.lados, 'no sorteio, cada um no time e com o lugar de fora do lado em que caiu');
+  ok(!L.presos.length, `no sorteio, quem fica de pé fora do campo não para dentro de um colisor${L.presos.length ? ` (${L.presos})` : ''}`);
+  ok(T2.eles.some((id) => L.placar.includes(NOMES[id])), `o placar com o time de lá do sorteio (${L.placar.replace(/\s+/g, ' ')})`);
+}
 const reerguidas = await p.evaluate(`(() => { const g = ${G}, w = window.jogo.current.world, P = g.partida(); return { vidas: P.barricadas.map((b) => b.vida), col: g.colisoresDasMuretas.filter((c) => c && w.colliders.includes(c)).length, pe: P.barricadas.map((_, i) => g.muretas.blocosDePe(i)) }; })()`);
 ok(reerguidas.vidas.every((v) => v === 4) && reerguidas.col === 4 && reerguidas.pe.every((b) => b === mur.blocos[0]), `na revanche as muretas de pé outra vez (blocos: ${reerguidas.pe.join(', ')})`);
 const antes = await p.evaluate(() => window.jogo.playerId());
@@ -338,7 +374,7 @@ if (sent.fase !== 'fim' || sent.sentada) {
 const fimR = await p.waitForFunction(`${G}.fase() === 'fim'`, null, { timeout: 600000 }).then(() => true).catch(() => false);
 ok(fimR, 'sem a dupla, a guerra vai até o fim sozinha');
 const vR = await p.evaluate(`${G}.partida()?.vencedor`);
-console.log(`  (revanche: vitória ${vR === 'nos' ? 'do nosso time' : 'do time do Rocco'})`);
+console.log(`  (revanche: vitória ${vR === 'nos' ? 'do nosso time' : 'do outro time'})`);
 await falas();
 await foto('12-fim-da-revanche');
 
@@ -355,9 +391,16 @@ await foto('12b-de-volta-ao-campo');
 const fimR2 = await jogarAte((s) => s.fase === 'fim' || s.rfase === 'fim', 800);
 ok(fimR2.fase === 'fim' || fimR2.rfase === 'fim', `a terceira partida acabou (vencedor: ${fimR2.vencedor})`);
 await falas();
+{
+  const k3 = await kit();
+  const dobrado = await p.evaluate((ids) => ['ari', 'renan'].some((q) => window.jogo.wardrobeItems(q).filter((i) => ids.includes(i.id)).length > ids.length), KIT);
+  ok(fimR2.vencedor !== 'nos' || (k3.ari === 6 && k3.renan === 6 && !dobrado), 'ganhando de novo, o kit não vem dobrado');
+}
 
 {
   const A = await amostra();
+  // (contado nas três: com o sorteio, a primeira partida pode acabar antes de o par precisar de abrigo)
+  ok(A.abrigou > 0 && A.fezAbrigado > 0 && A.jogouDoAbrigo > 0, `o par se abriga atrás da mureta, faz a bolinha e joga de lá (${A.abrigou} abrigos, ${A.fezAbrigado} feitas, ${A.jogouDoAbrigo} jogadas, nas três partidas)`);
   ok(!A.dentro.length && A.pior < 0.12, `nas três partidas (e na ida à arquibancada), ninguém dentro de uma mureta (${A.quadros} quadros; o mais fundo: ${A.pior.toFixed(2)} m, ${A.quem})${A.dentro.length ? ` — DENTRO: ${A.dentro}` : ''}`);
 }
 // peso da vista com a guerra

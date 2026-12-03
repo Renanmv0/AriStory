@@ -236,9 +236,8 @@ ganha! é complexo mesmo".
 
 - **Quem convida é a Gina**, a árbitra (ela já trazia o apito "por via das dúvidas"): no dia de Natal ela fica
   na boca do campinho de frisbee (o vão do alambrado oeste); na guerra, apita de pé na risca do meio, na lateral.
-- **Os times, 4 contra 4**: **os dois + o Flynn + a Luna** contra **o Rocco + a Sol + a Estrella + a Tia Liz**. O
-  Rocco é capitão do outro lado (os Dogões), o Flynn do nosso; a Luna joga com a dupla (foi quem os trouxe para a
-  escola) e as irmãs dela com o rival — a Tia Liz vai junto das três.
+- **Os times, 4 contra 4**: na primeira versão, fixos — **os dois + o Flynn + a Luna** contra **o Rocco + a Sol +
+  a Estrella + a Tia Liz**; desde 2026-12-03, **sorteados** a cada partida (ver abaixo).
 - **O campo** é o de frisbee com as linhas que ele já tem: a risca do meio divide, cada time no seu lado (o nosso
   no lado da câmera, `x` de 18 a 25; o deles de 11 a 18). Ninguém passa da risca.
 - **Quem é acertado vai para a ARQUIBANCADA do seu time** (a de lá à esquerda, a de cá à direita, as duas no
@@ -292,8 +291,31 @@ cada lado (`BARRICADAS_DO_CAMPINHO`, 2 m × 40 cm × 95 cm), três fiadas de blo
   na simulação: quem presta atenção ganha ~73%, ~15 bolinhas feitas atrás das muretas por partida, ~6 batidas e
   meia mureta desmanchada).
 
-**Depois, à escolha do Renan**: os times trocados ou sorteados (os dois em times opostos) e um prêmio para a
-primeira vitória.
+**Os times sorteados e o kit de boneco de neve** (2026-12-03, pedido do Renan: "pode ser times aleatórios, se
+nós ganharmos, ganhamos um kit de roupa completo de boneco de neve, faça o modelo bem bonito e detalhado e fofo"):
+
+- **O sorteio** (`minigames/guerraDeNeve/sorteio.ts`): a dupla joga SEMPRE junta (são sempre dois em cena); dos
+  seis da turma (o Flynn, a Luna, o Rocco, a Sol, a Estrella e a Tia Liz), dois caem com ela e quatro vão para o
+  outro lado, a cada partida — e a revanche nunca repete os dois da anterior. A Gina anuncia, e a turma comenta
+  quando as irmãs caem separadas, quando o Flynn e o Rocco caem juntos (ou um contra o outro) e quando a Tia Liz
+  vem com a dupla. O placar e as falas do fim usam o capitão do time de lá ("Time do Rocco", "Time da Tia Liz"…),
+  e cada um vai para a arquibancada do time em que caiu (o Flynn, o Rocco e a Tia Liz de pé na ponta, as
+  coelhinhas sentadas).
+- **A mira acertada pelo sorteio**: sem nada, o sorteio pesava demais — as coelhinhas são alvo pequeno e o Rocco
+  e a Tia Liz alvo grande (e ela é devagar): 33% de vitórias com o Rocco e a Tia Liz do lado da dupla, 82% com a
+  Luna e a Estrella. Por isso o time que saiu favorecido erra um pouco mais e o outro um pouco menos
+  (`miraDoSorteio`, o multiplicador do erro de mira, de 0,8 a 1,6) — quem joga não muda, só os cérebros. Medido nas
+  quinze escalações: quem presta atenção ganha de 61% a 72% em todas (67% na média), quem não desvia ~52%.
+- **O prêmio**: na PRIMEIRA vitória, a Valentina (que torce da arquibancada) entrega o **kit de boneco de neve**,
+  seis peças, para o guarda-roupa dos dois (`g.ganharPeca`, em `save.premios`; ela já avisa no convite):
+  a **cartola de boneco de neve** (aba virada, fita vermelha, raminho de azevinho com as frutinhas, a cenoura de
+  reserva na fita e o montinho de neve no tampo), a **barriga de boneco de neve** (as duas bolas de neve
+  fofinhas, com sombra e brilho, os três botões de carvão e as mangas com o graveto de braço), a **calça de neve
+  fofinha** (com o floco azul), a **botinha de neve** (de pelúcia com os pompons), as **luvinhas de floco** (de
+  tricô vermelho com o floco branco) e o **cachecol de boneco de neve** (listrado, com nó, as duas pontas e a
+  franja). O modelo mora em `world/natal/bonecoDeNeve.ts`; as fichas em `world/itens.ts`
+  (`KIT_DE_BONECO_DE_NEVE`, dentro das `TODAS_AS_FANTASIAS`: aparece no filtro 🎃 e não vai ao ateliê).
+  Testado por `FANTASIA=neve node scripts/fantasias.mjs`.
 
 ## 6. Depois (perguntas ao Renan)
 

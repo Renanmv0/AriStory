@@ -66,6 +66,7 @@ import {
   chapeuDePalhaAmassado, camisaXadrez, mangaXadrez, calcaDeRemendo, cintoDeCorda, botasGastas, luvasComPalha, bandanaDePoa,
   chapeuDeBruxo, tunicaDeBruxo, mangaDeBruxo, meiaListradaDeBruxo, botinhaDeBicoCurvo, vassoura, capaDeEstrelinhas,
 } from './fantasiasDaCaca';
+import { barrigaDeNeve, botinhaDeNeve, cachecolDeNeve, calcaDeNeve, cartolaDeNeve, luvinhasDeNeve, mangaDeNeve } from './natal/bonecoDeNeve';
 import { cestaDeAbobora, mapinhaEnrolado } from './halloween/boutique';
 import { CHAVE_DA_CACA, mapinhaDaEstella, pistasDaCaca } from './halloween/mapinha';
 
@@ -1990,6 +1991,59 @@ export const ITENS = {
   },
 
   /* ====================================================================
+   *      O KIT DE BONECO DE NEVE (`world/natal/bonecoDeNeve.ts`)
+   * ====================================================================
+   * O prêmio da primeira vitória na guerra de neve do Natal (`docs/NATAL.md`
+   * §5.3), desenhado pela Valentina: as seis vagas do corpo, para os dois, pelo
+   * `g.ganharPeca` (`KIT_DE_BONECO_DE_NEVE`). Aparece no filtro 🎃 Fantasias e,
+   * como todo presente, não se pinta no ateliê.
+   */
+  cartolaDeNeve: {
+    id: 'cartola-de-boneco-de-neve', nome: 'Cartola de boneco de neve', icone: '🎩',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.bonecoCartola, corDetalhe: P.bonecoFita,
+    nota: 'da Valentina · a fita, o azevinho, a cenoura de reserva e a neve em cima',
+    extra: cartolaDeNeve,
+  },
+  barrigaDeNeve: {
+    id: 'barriga-de-boneco-de-neve', nome: 'Barriga de boneco de neve', icone: '⛄',
+    tipo: 'vestivel', slot: 'tronco',
+    // `cor` e `corDetalhe` pintam o tronco e a manga do rig de branco-neve, por baixo da casca
+    cor: P.bonecoNeve, corDetalhe: P.bonecoNeve,
+    nota: 'da Valentina · duas bolas de neve, três carvõezinhos e os galhinhos',
+    extra: barrigaDeNeve, extraBraco: mangaDeNeve,
+  },
+  calcaDeNeve: {
+    id: 'calca-de-neve', nome: 'Calça de neve fofinha', icone: '❄️',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.bonecoNeve, corDetalhe: P.bonecoFloco,
+    nota: 'da Valentina · com o floco bordado e a barra de pelúcia',
+    extra: calcaDeNeve,
+  },
+  botinhaDeNeve: {
+    id: 'botinha-de-neve', nome: 'Botinha de neve', icone: '🥾',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.bonecoBota, corDetalhe: P.bonecoBotaSola,
+    substituiPe: true,
+    nota: 'da Valentina · punho de pelúcia e dois pompons',
+    extra: botinhaDeNeve,
+  },
+  luvinhasDeNeve: {
+    id: 'luvinhas-de-floco', nome: 'Luvinhas de floco', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.bonecoLuva, corDetalhe: P.bonecoNeve,
+    nota: 'da Valentina · de tricô, com o floco de neve no dorso',
+    extra: luvinhasDeNeve,
+  },
+  cachecolDeNeve: {
+    id: 'cachecol-de-boneco-de-neve', nome: 'Cachecol de boneco de neve', icone: '🧣',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.bonecoCachecol, corDetalhe: P.bonecoCachecolListra,
+    nota: 'da Valentina · listrado, duas voltas e a franja',
+    extra: cachecolDeNeve,
+  },
+
+  /* ====================================================================
    *      AS FANTASIAS DA CAÇA (`world/fantasiasDaCaca.ts`)
    * ====================================================================
    * A etapa 5b do Halloween (`docs/HALLOWEEN.md`, §5.2): uma fantasia INTEIRA
@@ -2343,8 +2397,16 @@ export const FANTASIAS_DA_CACA: Readonly<Record<number, readonly ItemDef[]>> = {
 /** as coroas do concurso de fantasias (a 6d): a de rainha é do Ari, a de rei, do Renan */
 export const COROAS_DO_CONCURSO: readonly ItemDef[] = [ITENS.coroaDeRainha, ITENS.coroaDeRei];
 
-/** todas as fantasias do Halloween: as duas da Estella, as cinco da caça e as coroas do concurso */
-export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO];
+/** o kit de boneco de neve, o prêmio da primeira vitória na guerra de neve do Natal (`eventos/natal/guerraDeNeve.ts`) */
+export const KIT_DE_BONECO_DE_NEVE: readonly ItemDef[] = [
+  ITENS.cartolaDeNeve, ITENS.barrigaDeNeve, ITENS.calcaDeNeve, ITENS.botinhaDeNeve, ITENS.luvinhasDeNeve, ITENS.cachecolDeNeve,
+];
+
+/**
+ * todas as FANTASIAS (o filtro 🎃 do guarda-roupa): as duas da Estella, as
+ * cinco da caça e as coroas do concurso do Halloween, e o boneco de neve do Natal
+ */
+export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE];
 
 /** a peça é de FANTASIA de Halloween (o filtro 🎃 do guarda-roupa) */
 export function ehFantasia(id: string): boolean {

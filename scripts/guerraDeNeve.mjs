@@ -17,6 +17,10 @@
  *    2 contra 2 também anda; a 20 e a 60 quadros a partida é a mesma conta; a
  *    mesma semente, a mesma partida; e contra o jeito "parado" (o do teste na
  *    tela) a partida é curta e ganha.
+ * 3b. OS TIMES SORTEADOS: nas quinze escalações (a dupla e mais dois contra os
+ *    outros quatro) com a mira acertada pelo sorteio, quem presta atenção ganha
+ *    bem mais da metade em todas e quem não desvia bem menos; sem o acerto o
+ *    sorteio pesava; e o sorteio é justo e a revanche não repete os dois.
  *
  * Uso: node scripts/guerraDeNeve.mjs
  */
@@ -325,6 +329,69 @@ ok(piloto.euPrimeiro / piloto.partidas.length <= 0.4, `quem joga não vira o alv
   const contra = rodar(TIMES('piloto', 'parado'), 100);
   const tempos = contra.partidas.map((x) => x.tempo).sort((a, b) => a - b);
   ok(contra.pct >= 95 && tempos[tempos.length >> 1] < 30, `contra o jeito "parado" (o do teste na tela), a partida é curta e ganha (${contra.pct.toFixed(0)}%, ${tempos[tempos.length >> 1].toFixed(0)} s)`);
+}
+
+// =========================================================== 3b. o sorteio dos times
+console.log('\n3b. os times sorteados (a dupla e mais dois contra os outros quatro), com a mira acertada pelo sorteio');
+{
+  const ALT = { flynn: [1.95, 0.3], luna: [1.4, 0.22], rocco: [2.05, 0.3], sol: [1.35, 0.22], estrella: [1.45, 0.22], liz: [1.6, 0.36] };
+  /** a escalação do jogo: a dupla no meio do time dela, e cada bicho com a mira do sorteio */
+  const sorteados = (nos, eu, acerto = true) => {
+    const eles = G.SORTEADOS.filter((id) => !nos.includes(id));
+    const k = acerto ? G.miraDoSorteio(nos) : 1;
+    const bicho = (id, time) => ({ id, time, jeito: G.comMira(G.JEITOS[id], time === 'nos' ? 1 / k : k), altura: ALT[id][0], raio: ALT[id][1] });
+    return [
+      bicho(nos[0], 'nos'),
+      { id: 'eu', time: 'nos', jeito: eu === 'piloto' ? G.comMira(G.JEITOS.piloto, 1) : eu },
+      { id: 'par', time: 'nos', jeito: G.comMira(G.JEITOS.par, 1 / k) },
+      bicho(nos[1], 'nos'),
+      ...eles.map((id) => bicho(id, 'eles')),
+    ];
+  };
+  const pares = [];
+  for (let i = 0; i < 6; i++) for (let j = i + 1; j < 6; j++) pares.push([G.SORTEADOS[i], G.SORTEADOS[j]]);
+  ok(pares.length === 15, 'quinze jeitos de sortear os dois do lado da dupla');
+  const N = 160;
+  const linhas = [];
+  let somaP = 0, somaD = 0, minP = 100, maxP = 0, semFim = 0, amigo = 0, saiu = false;
+  for (const nos of pares) {
+    const p = rodar(sorteados(nos, 'piloto'), N);
+    const d = rodar(sorteados(nos, 'distraido'), N);
+    somaP += p.pct; somaD += d.pct; minP = Math.min(minP, p.pct); maxP = Math.max(maxP, p.pct);
+    semFim += p.semFim + d.semFim; amigo += p.amigo + d.amigo; saiu ||= p.saiu || d.saiu;
+    linhas.push(`${nos.join('+').padEnd(15)} mira ${G.miraDoSorteio(nos).toFixed(2)}  atenção ${p.pct.toFixed(0).padStart(3)}%  sem desviar ${d.pct.toFixed(0).padStart(3)}%`);
+  }
+  for (const l of linhas) console.log(`      ${l}`);
+  const mP = somaP / pares.length, mD = somaD / pares.length;
+  ok(minP >= 52 && maxP <= 85, `todo sorteio é justo para quem presta atenção (de ${minP.toFixed(0)}% a ${maxP.toFixed(0)}%)`);
+  ok(mP >= 60 && mP <= 80, `na média, quem presta atenção ganha bem mais da metade (${mP.toFixed(0)}%)`);
+  ok(mD <= mP - 12, `quem não desvia ganha bem menos na média (${mD.toFixed(0)}%)`);
+  ok(semFim === 0 && amigo === 0 && !saiu, 'em todo sorteio a partida acaba, ninguém acerta o próprio time nem sai da metade');
+  {
+    // sem o acerto, o sorteio pesava: é ele que nivela
+    const ruim = rodar(sorteados(['rocco', 'liz'], 'piloto', false), N).pct;
+    const bom = rodar(sorteados(['luna', 'estrella'], 'piloto', false), N).pct;
+    const ruimC = rodar(sorteados(['rocco', 'liz'], 'piloto'), N).pct;
+    const bomC = rodar(sorteados(['luna', 'estrella'], 'piloto'), N).pct;
+    ok(Math.abs(bomC - ruimC) < Math.abs(bom - ruim) - 15, `o acerto de mira nivela o sorteio (sem ele ${ruim.toFixed(0)}% a ${bom.toFixed(0)}%, com ele ${ruimC.toFixed(0)}% a ${bomC.toFixed(0)}%)`);
+  }
+  {
+    // o sorteio: cada um cai do lado da dupla, e a revanche nunca repete os dois
+    const rng = G.dadoComSemente(7);
+    const vezes = Object.fromEntries(G.SORTEADOS.map((id) => [id, 0]));
+    let anterior = null, repetiu = 0, torto = 0;
+    for (let i = 0; i < 3000; i++) {
+      const t = G.sortearTimes(rng, anterior);
+      if (t.nos.length !== 2 || t.eles.length !== 4 || new Set([...t.nos, ...t.eles]).size !== 6) torto += 1;
+      if (anterior && t.nos.every((id) => anterior.nos.includes(id))) repetiu += 1;
+      for (const id of t.nos) vezes[id] += 1;
+      anterior = t;
+    }
+    const v = Object.values(vezes);
+    ok(torto === 0, 'todo sorteio tem dois de um lado, quatro do outro, e os seis');
+    ok(repetiu === 0, 'a revanche nunca repete os dois do lado da dupla');
+    ok(Math.min(...v) > 800 && Math.max(...v) < 1200, `cada um cai do lado da dupla mais ou menos um terço das vezes (${v.join(', ')} em 3000)`);
+  }
 }
 
 console.log(falhas ? `\n${falhas} FALHA(S)` : '\ntudo certo');

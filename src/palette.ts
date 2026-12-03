@@ -3360,6 +3360,30 @@ export const PALETTE = {
   luzinhaVerde: 0x5fe07a,
   luzinhaAzul: 0x5aa8ff,
   guizoDourado: 0xe9b949,
+  /*
+   * O KIT DE BONECO DE NEVE, o prêmio da primeira vitória na guerra de neve
+   * (`world/natal/bonecoDeNeve.ts`): a neve fofa da barriga e a sombra azulada
+   * de baixo de cada bola, o carvão dos botões, a cenoura, a cartola de feltro
+   * com a fita vermelha e o azevinho, o cachecol listrado e a botinha caramelo
+   */
+  bonecoNeve: 0xf8fbff,
+  bonecoNeveSombra: 0xcddcee,
+  bonecoNeveBrilho: 0xffffff,
+  bonecoCarvao: 0x2e2c33,
+  bonecoCenoura: 0xf28a2e,
+  bonecoCenouraRisco: 0xc9641c,
+  bonecoCartola: 0x2a2731,
+  bonecoFita: 0xd23a45,
+  bonecoAzevinho: 0x2f7d4a,
+  bonecoAzevinhoClaro: 0x4f9e5f,
+  bonecoFrutinha: 0xe0283a,
+  bonecoCachecol: 0xd8414b,
+  bonecoCachecolListra: 0xfaf3e6,
+  bonecoLuva: 0xd8414b,
+  bonecoFloco: 0x9cc6ef,
+  bonecoBota: 0xb7783f,
+  bonecoBotaSola: 0x5a3a26,
+  bonecoGalho: 0x7a5236,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

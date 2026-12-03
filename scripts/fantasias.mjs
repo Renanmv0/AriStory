@@ -14,7 +14,7 @@
  *      fantasias guardadas (a vestida mora no corpo, fora da lista).
  *
  *   node scripts/fantasias.mjs /tmp/fa
- *   FANTASIA=pirata node scripts/fantasias.mjs /tmp/fa   (uma só)
+ *   FANTASIA=pirata node scripts/fantasias.mjs /tmp/fa   (uma só; FANTASIA=neve é o boneco de neve do Natal)
  */
 import { chromium } from 'playwright';
 
@@ -29,6 +29,8 @@ const FANTASIAS = {
   gato: ['orelhinhas-de-gato', 'moletom-de-gato', 'legging-de-gato', 'patinhas-de-gato', 'luvas-de-patinha', 'rabo-de-gato'],
   espantalho: ['chapeu-de-espantalho', 'camisa-de-espantalho', 'calca-de-espantalho', 'botas-de-espantalho', 'luvas-de-espantalho', 'bandana-de-espantalho'],
   bruxinho: ['chapeu-de-bruxo', 'tunica-de-bruxo', 'meia-listrada-de-bruxo', 'botinha-de-bruxo', 'vassoura-de-bruxo', 'capa-de-estrelinhas'],
+  // o kit de boneco de neve, o prêmio da guerra de neve do Natal (`world/natal/bonecoDeNeve.ts`)
+  neve: ['cartola-de-boneco-de-neve', 'barriga-de-boneco-de-neve', 'calca-de-neve', 'botinha-de-neve', 'luvinhas-de-floco', 'cachecol-de-boneco-de-neve'],
 };
 /** onde cada vaga pendura (o tronco também no braço, pela manga) */
 const PAI = { cabeca: ['cabeca'], tronco: ['corpo'], pernas: ['perna'], pes: ['perna'], maos: ['braco'], acessorio: ['corpo'] };
@@ -93,9 +95,16 @@ const medir = () => j(() => {
       o.traverse((m) => {
         if (!m.isMesh || !m.geometry?.attributes?.position) return;
         const pos = m.geometry.attributes.position;
-        for (let i = 0; i < pos.count; i += 7) {
-          caixa.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
-          baixo = Math.min(baixo, caixa.y);
+        // o lote (a franja do cachecol): cada cópia vale pela matriz dela
+        const copias = m.isInstancedMesh ? m.count : 1;
+        const mi = new m.matrixWorld.constructor();
+        for (let k = 0; k < copias; k++) {
+          if (m.isInstancedMesh) m.getMatrixAt(k, mi), mi.premultiply(m.matrixWorld);
+          else mi.copy(m.matrixWorld);
+          for (let i = 0; i < pos.count; i += m.isInstancedMesh ? 1 : 7) {
+            caixa.fromBufferAttribute(pos, i).applyMatrix4(mi);
+            baixo = Math.min(baixo, caixa.y);
+          }
         }
       });
     });

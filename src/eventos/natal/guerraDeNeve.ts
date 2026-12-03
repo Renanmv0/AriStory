@@ -49,8 +49,10 @@ import { fundir } from '../../world/fundir';
 import { Farelos, geometriaDaBolinha } from './bolinhasDeNeve';
 import { BARRICADA, BARRICADAS_DO_CAMPINHO, BOLA, CAMPO_DO_CAMPINHO, Partida, type EventoDaGuerra, type Time } from '../../minigames/guerraDeNeve/regras';
 import { BarricadasDeNeve } from '../../world/natal/barricadasDeNeve';
+import { KIT_DE_BONECO_DE_NEVE } from '../../world/itens';
 import type { Collider } from '../../core/types';
 import { Cerebro, JEITOS, type JeitoNaGuerra } from '../../minigames/guerraDeNeve/cerebro';
+import { comMira, miraDoSorteio, sortearTimes, type Sorteado, type TimesSorteados } from '../../minigames/guerraDeNeve/sorteio';
 
 /** o que o resto do parque olha para saber se fica de lado */
 export interface EstadoDaGuerra {
@@ -94,14 +96,29 @@ const FILAS = [{ y: 0.33, dz: 0 }, { y: 0.67, dz: -0.5 }, { y: 1.01, dz: -1 }] a
 /** o quadril do rig sentado fica ~0,45 acima da origem (ver a canga da clareira) */
 const QUADRIL_SENTADO = 0.45;
 const MEMORIA = 'natal-2026-guerra-no-campinho';
+/** o kit de boneco de neve da Valentina: o prêmio da PRIMEIRA vitória (pedido do Renan) */
+const FLAG_DO_KIT = 'natal:dia:guerra-kit-de-neve';
+const PROMESSA_DO_PREMIO = 'E se o time de vocês dois ganhar, eu tenho um prêmio: um kit de boneco de neve completo, desenhado por mim! Da cartola às botinhas. Fabuloso!';
 const R_JOGADOR = 0.42;
 
-/** quem joga em cada time (a dupla entra pelos ids do jogo); a ordem é a do comprido do campo */
-const NOSSOS_BICHOS = ['flynn', 'luna'] as const;
-const DELES = ['rocco', 'sol', 'estrella', 'liz'] as const;
-
+/**
+ * Quem joga em cada time SAI NO SORTEIO (`minigames/guerraDeNeve/sorteio.ts`):
+ * a dupla sempre junta, mais dois da turma; os outros quatro do outro lado.
+ */
 const NOMES: Record<string, string> = { flynn: 'Flynn', rocco: 'Rocco', luna: 'Luna', sol: 'Sol', estrella: 'Estrella', liz: 'Tia Liz' };
 const ARTIGO: Record<string, string> = { flynn: 'no', rocco: 'no', luna: 'na', sol: 'na', estrella: 'na', liz: 'na' };
+/** o artigo de cada um ("o Flynn", "a Tia Liz") e o "do"/"da" do nome do time */
+const O: Record<string, string> = { flynn: 'o', rocco: 'o', luna: 'a', sol: 'a', estrella: 'a', liz: 'a' };
+const DO: Record<string, string> = { flynn: 'do', rocco: 'do', luna: 'da', sol: 'da', estrella: 'da', liz: 'da' };
+/** quem dá nome ao time do outro lado: o primeiro desta lista que caiu lá */
+const CAPITAES: Sorteado[] = ['rocco', 'flynn', 'liz', 'sol', 'estrella', 'luna'];
+/** quem só fica de pé na ponta da arquibancada (as coelhinhas sentam) */
+const DE_PE = new Set<string>(['flynn', 'rocco', 'liz']);
+/** "o Rocco, a Sol, a Estrella e a Tia Liz" */
+const lista = (ids: readonly string[]): string => {
+  const n = ids.map((id) => `${O[id]} ${NOMES[id]}`);
+  return n.length > 1 ? `${n.slice(0, -1).join(', ')} e ${n.at(-1)}` : n[0] ?? '';
+};
 /** o que cada um diz quando leva */
 const AI: Record<string, string> = {
   flynn: 'Uau! Bem no número!',
@@ -111,22 +128,50 @@ const AI: Record<string, string> = {
   estrella: '…Bem jogado.',
   liz: '¡Ay, mi madre! Que pontaria!',
 };
+/** quem ganhou comemora (do lado da dupla ou do outro) */
+const FESTA: Record<string, string> = {
+  flynn: 'Isso aí, time! Toca aqui!',
+  rocco: 'Ahá! Os Dogões não perdoam nem no Natal.',
+  luna: 'A gente… ganhou? A gente ganhou!',
+  sol: 'GANHAMOS! Eu sabia!',
+  estrella: '…Como previsto.',
+  liz: '¡Eso! A tia ainda tem braço!',
+};
+/** quem perdeu PARA a dupla */
+const PERDEU_PRA_DUPLA: Record<string, string> = {
+  flynn: 'Que jogo! Na próxima eu pego vocês!',
+  rocco: 'Tá, tá… foi sorte de principiante.',
+  luna: 'Vocês jogaram tão bonito…',
+  sol: 'Revanche! Revanche!',
+  estrella: '…Dessa vez passa.',
+  liz: '¡Ay! Ganharam da tia… merecido!',
+};
+/** quem perdeu JUNTO com a dupla */
+const PERDEMOS: Record<string, string> = {
+  flynn: 'Foi por pouco! Bora mais uma?',
+  rocco: 'Hmpf. Na revanche eu jogo sério.',
+  luna: 'Foi divertido mesmo assim…',
+  sol: 'Não valeu! Revanche!',
+  estrella: '…Quase.',
+  liz: 'Tranquilo, mis niños: na revanche a gente devolve!',
+};
 
 /**
  * O LUGAR DE FORA de cada um: na arquibancada do seu lado. Quem senta (as
- * coelhinhas) ganha um degrau; quem não senta (o Flynn, o Rocco, a Tia Liz)
- * fica em pé na ponta dela, olhando o campo. Os da dupla esperam na ponta da
+ * coelhinhas) ganha um degrau livre (sem a plateia); quem não senta (o Flynn,
+ * o Rocco, a Tia Liz) fica em pé na ponta dela, olhando o campo. Com o
+ * sorteio, o lugar sai do TIME de cada partida. Os da dupla esperam na ponta da
  * deles até o outro sair, e aí sentam juntos na fila do meio.
  */
 interface LugarDeFora { x: number; z: number; fila: 0 | 1 | 2 | null }
 const banco = (time: Time, fila: 0 | 1 | 2, dx: number): LugarDeFora => ({ x: BANCOS[time] + dx, z: BANCO_Z + FILAS[fila].dz - 0.04, fila });
-const LUGARES: Record<string, LugarDeFora> = {
-  luna: banco('nos', 0, 0.6),
-  flynn: { x: 25.3, z: -12.4, fila: null },
-  rocco: { x: 10.7, z: -12.4, fila: null },
-  liz: { x: 10.5, z: -11.2, fila: null },
-  sol: banco('eles', 0, 0),
-  estrella: banco('eles', 0, 2.45),
+const ASSENTOS_LIVRES: Record<Time, LugarDeFora[]> = {
+  nos: [banco('nos', 0, 0.6), banco('nos', 0, 1.9)],
+  eles: [banco('eles', 0, 0), banco('eles', 0, 2.45), banco('eles', 0, -2.45)],
+};
+const EM_PE: Record<Time, LugarDeFora[]> = {
+  nos: [{ x: 25.3, z: -12.4, fila: null }, { x: 26.2, z: -11.85, fila: null }],
+  eles: [{ x: 10.7, z: -12.4, fila: null }, { x: 10.5, z: -11.2, fila: null }, { x: 9.85, z: -11.85, fila: null }],
 };
 /** os da dupla, saindo um de cada vez: esperam aqui, na ponta da arquibancada deles */
 const ESPERA_DA_DUPLA: V2[] = [{ x: 24.4, z: -10.95 }, { x: 25.35, z: -11.2 }];
@@ -322,9 +367,10 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
    * para o teste: os jeitos de quem joga contra e do par, e a PRESSA (`vezes`):
    * o Chromium sem placa roda esta vista a poucos quadros, e a partida inteira
    * levaria meia hora — com `vezes` o relógio da guerra (as regras, os
-   * cérebros, as esperas e o passo dos bichos) anda mais depressa. Só o teste mexe.
+   * cérebros, as esperas e o passo dos bichos) anda mais depressa; `times` fixa
+   * o sorteio e `semAcertoDeMira` tira o acerto da mira. Só o teste mexe.
    */
-  const ajustes: { jeitoDeles: JeitoNaGuerra | null; jeitoDosNossos: JeitoNaGuerra | null; jeitoDoPar: JeitoNaGuerra | null; vezes: number; muretas: boolean } = { jeitoDeles: null, jeitoDosNossos: null, jeitoDoPar: null, vezes: 1, muretas: true };
+  const ajustes: { jeitoDeles: JeitoNaGuerra | null; jeitoDosNossos: JeitoNaGuerra | null; jeitoDoPar: JeitoNaGuerra | null; vezes: number; muretas: boolean; times: TimesSorteados | null; semAcertoDeMira: boolean } = { jeitoDeles: null, jeitoDosNossos: null, jeitoDoPar: null, vezes: 1, muretas: true, times: null, semAcertoDeMira: false };
   /** quantas partidas cada time ganhou nesta visita (o placar das revanches) */
   const vitorias: Record<Time, number> = { nos: 0, eles: 0 };
 
@@ -338,30 +384,51 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     return caixa.isEmpty() ? 1.6 : Math.max(1.1, caixa.max.y - b.group.position.y);
   };
 
+  /** os times desta partida (o sorteio; o teste pode fixar por `ajustes.times`) */
+  let times: TimesSorteados = { nos: ['flynn', 'luna'], eles: ['rocco', 'sol', 'estrella', 'liz'] };
+  /** o lugar de fora de cada bicho NESTA partida (o mesmo objeto, refeito a cada sorteio) */
+  const LUGARES: Record<string, LugarDeFora> = {};
+  const bichoDe: Record<Sorteado, Bicho> = { flynn, rocco, luna, sol, estrella, liz };
+  const MEDIDA: Record<Sorteado, { teto: number; raio: number }> = {
+    flynn: { teto: 2.1, raio: 0.3 }, rocco: { teto: 2.2, raio: 0.3 }, liz: { teto: 1.9, raio: 0.36 },
+    luna: { teto: 1.6, raio: 0.22 }, sol: { teto: 1.6, raio: 0.22 }, estrella: { teto: 1.6, raio: 0.22 },
+  };
+  /** o nome do time do outro lado: "Time do Rocco" */
+  const capitaoDeles = (): Sorteado => CAPITAES.find((id) => times.eles.includes(id)) ?? times.eles[0];
+  const timeDeles = (): string => `time ${DO[capitaoDeles()]} ${NOMES[capitaoDeles()]}`;
+
   const novaPartida = (g: GameAPI): Partida => {
+    // o sorteio é de verdade (o `w.rng()` da cena tem semente: todo save começaria com os mesmos dois)
+    times = ajustes.times ?? sortearTimes(Math.random, times);
+    const atleta = (id: Sorteado, time: Time) => ({ id, time, altura: Math.min(MEDIDA[id].teto, alturaDo(bichoDe[id])), raio: MEDIDA[id].raio });
     const p = new Partida({
       campo: C,
       atletas: [
-        // a ordem é a do comprido do campo: quem joga no meio do time
-        { id: 'flynn', time: 'nos', altura: Math.min(2.1, alturaDo(flynn)), raio: 0.3 },
+        // a ordem é a do comprido do campo: a dupla no meio do time dela
+        atleta(times.nos[0], 'nos'),
         { id: g.playerId(), time: 'nos', altura: 1.75 },
         { id: g.companionId(), time: 'nos', altura: 1.75 },
-        { id: 'luna', time: 'nos', altura: Math.min(1.6, alturaDo(luna)), raio: 0.22 },
-        { id: 'rocco', time: 'eles', altura: Math.min(2.2, alturaDo(rocco)), raio: 0.3 },
-        { id: 'sol', time: 'eles', altura: Math.min(1.6, alturaDo(sol)), raio: 0.22 },
-        { id: 'estrella', time: 'eles', altura: Math.min(1.6, alturaDo(estrella)), raio: 0.22 },
-        { id: 'liz', time: 'eles', altura: Math.min(1.9, alturaDo(liz)), raio: 0.36 },
+        atleta(times.nos[1], 'nos'),
+        ...times.eles.map((id) => atleta(id, 'eles')),
       ],
       rodadasParaVencer: 1,
       rng: sorte,
       barricadas: ajustes.muretas ? BARRICADAS_DO_CAMPINHO : [],
     });
+    // o lugar de fora de cada um, do lado do time dele
+    for (const k of Object.keys(LUGARES)) delete LUGARES[k];
+    for (const time of ['nos', 'eles'] as const) {
+      let sentados = 0, emPe = 0;
+      for (const id of times[time]) LUGARES[id] = DE_PE.has(id) ? EM_PE[time][emPe++] : ASSENTOS_LIVRES[time][sentados++];
+    }
+    // a mira acertada pelo sorteio: o time favorecido erra um pouco mais
+    const k = ajustes.semAcertoDeMira ? 1 : miraDoSorteio(times.nos);
     cerebros.clear();
-    for (const id of NOSSOS_BICHOS) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDosNossos ?? JEITOS[id], sorte));
-    for (const id of DELES) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDeles ?? JEITOS[id], sorte));
+    for (const id of times.nos) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDosNossos ?? comMira(JEITOS[id], 1 / k), sorte));
+    for (const id of times.eles) cerebros.set(id, new Cerebro(p, id, ajustes.jeitoDeles ?? comMira(JEITOS[id], k), sorte));
     // os dois da dupla têm cérebro: só pensa quem NÃO é controlado (e troca quando quem joga leva)
-    cerebros.set('ari', new Cerebro(p, 'ari', ajustes.jeitoDoPar ?? JEITOS.par, sorte));
-    cerebros.set('renan', new Cerebro(p, 'renan', ajustes.jeitoDoPar ?? JEITOS.par, sorte));
+    cerebros.set('ari', new Cerebro(p, 'ari', ajustes.jeitoDoPar ?? comMira(JEITOS.par, 1 / k), sorte));
+    cerebros.set('renan', new Cerebro(p, 'renan', ajustes.jeitoDoPar ?? comMira(JEITOS.par, 1 / k), sorte));
     return p;
   };
 
@@ -427,7 +494,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
   /** o placar: quantos de cada time ainda estão de pé */
   const mostrarPlacar = (g: GameAPI): void => {
     if (!partida) return;
-    g.showPlacar({ eu: 'Nosso time', ele: 'Time do Rocco', meus: partida.vivosDo('nos').length, dele: partida.vivosDo('eles').length });
+    g.showPlacar({ eu: 'Nosso time', ele: `Time ${DO[capitaoDeles()]} ${NOMES[capitaoDeles()]}`, meus: partida.vivosDo('nos').length, dele: partida.vivosDo('eles').length });
   };
 
   const rodar = (g: GameAPI): void => {
@@ -437,6 +504,50 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     g.toast(vitorias.nos + vitorias.eles === 0 ? 'Gina: “Valendo!”' : 'Gina: “Revanche… valendo!”', '🦒');
     fase = 'rodada';
     travado = true; // a sincronia do quadro solta
+  };
+
+  /**
+   * A Gina diz como o sorteio saiu, e quem caiu longe de quem comenta: as
+   * irmãs separadas, o Flynn e o Rocco do mesmo lado (ou não), a Tia Liz.
+   */
+  const apresentarTimes = async (g: GameAPI): Promise<void> => {
+    await g.say([`Os times saíram no sorteio! Vocês dois, ${lista(times.nos)} de um lado; ${lista(times.eles)} do outro.`], 'Gina');
+    const coelhas = ['luna', 'sol', 'estrella'] as const;
+    const comAGente = coelhas.filter((c) => times.nos.includes(c));
+    const doOutro = coelhas.filter((c) => times.eles.includes(c));
+    if (comAGente.length && doOutro.length) {
+      const fala = comAGente[0];
+      const irmas = doOutro.length > 1 ? 'as minhas irmãs' : `a ${NOMES[doOutro[0]]}`;
+      const DE_CA: Record<string, string> = { luna: `Eu contra ${irmas}?!`, sol: `Eu contra ${irmas}? Vai ter troco!`, estrella: `…Contra ${irmas}. Interessante.` };
+      await g.say([DE_CA[fala]], NOMES[fala]);
+      const resp = doOutro.includes('sol') ? 'sol' : doOutro[0];
+      const DE_LA: Record<string, string> = { luna: 'Desculpa desde já, maninha…', sol: 'Sem dó, maninha!', estrella: '…Nada pessoal, maninha.' };
+      await g.say([DE_LA[resp]], NOMES[resp]);
+    } else if (doOutro.length === 3) {
+      await g.say(['As três irmãs no mesmo time! Ninguém segura a gente!'], 'Sol');
+    }
+    const flynnCa = times.nos.includes('flynn'), roccoCa = times.nos.includes('rocco');
+    if (flynnCa && roccoCa) {
+      await g.say(['Eu e o Flynn no mesmo time? Só hoje, hein. Não espalha.'], 'Rocco');
+    } else if (flynnCa !== roccoCa) {
+      await g.say(['Gatitos contra Dogões até na neve, Flynn. Hoje eu te pego.'], 'Rocco');
+      await g.say(['Vem, Rocco!'], 'Flynn');
+    } else {
+      await g.say(['Eu e o Rocco do mesmo lado? Agora ninguém escapa!'], 'Flynn');
+    }
+    if (times.nos.includes('liz')) await g.say(['¡Vamos, mis niños! A tia joga com vocês!'], 'Tia Liz');
+  };
+
+  /** a primeira vitória da dupla: a Valentina desce da arquibancada com o kit de boneco de neve */
+  const premioDaVitoria = async (g: GameAPI): Promise<void> => {
+    if (g.flag(FLAG_DO_KIT)) return;
+    g.setFlag(FLAG_DO_KIT);
+    await g.say([
+      'Bravíssimo! Prometido é devido: o kit de boneco de neve, um para cada!',
+      'A cartola com o azevinho, o cachecol listrado, a barriga de duas bolas, a calça fofinha, as luvinhas de floco e as botinhas de pompom. Vão ficar um ARRASO.',
+    ], 'Valentina');
+    for (const peca of KIT_DE_BONECO_DE_NEVE) g.ganharPeca(peca);
+    g.toast('O kit de boneco de neve foi para o guarda-roupa dos dois!', '☃️');
   };
 
   // ------------------------------------------------- começar
@@ -458,9 +569,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     g.enquadrar(17, 14.5, { rente: true });
     await esperar(0.3);
     await g.escurecerTela(false);
-    await g.say(['Time contra time! Vocês dois, o Flynn e a Luna de um lado; o Rocco, a Sol, a Estrella e a Tia Liz do outro.'], 'Gina');
-    await g.say(['Eu contra as minhas irmãs?!'], 'Luna');
-    await g.say(['Sem dó, maninha!'], 'Sol');
+    await apresentarTimes(g);
     if (partida.barricadas.length && !g.flag('natal:dia:guerra-muretas')) {
       g.setFlag('natal:dia:guerra-muretas');
       await g.say([
@@ -493,27 +602,31 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         if (p.atleta(g.playerId()).vivo) g.comemorar('jogador');
         if (p.atleta(g.companionId()).vivo) g.comemorar('parceiro');
       }
-      for (const id of NOSSOS_BICHOS) (p.atleta(id).vivo ? corpos[id].comemorar : corpos[id].torcer)();
+      for (const id of times.nos) (p.atleta(id).vivo ? corpos[id].comemorar : corpos[id].torcer)();
       g.bump('natal.guerra.vitorias');
       const quem = ultimo ? nomeDe(g, ultimo.id) : g.playerName();
       const sobrou = p.vivosDo('nos').length;
       await g.say([sobrou > 1 ? `Fim de jogo! Ainda tem ${sobrou} de pé do lado de lá… vitória do time de ${g.playerName()} e ${g.companionName()}!` : `Fim de jogo! ${quem} é o último de pé — vitória do time de ${g.playerName()} e ${g.companionName()}!`], 'Gina');
-      await g.say(['Tá, tá… foi sorte de principiante.'], 'Rocco');
-      await g.say(['Revanche! Revanche!'], 'Sol');
+      const nossoQueFala = [...times.nos].sort((x, y) => CAPITAES.indexOf(x) - CAPITAES.indexOf(y))[0];
+      await g.say([FESTA[nossoQueFala]], NOMES[nossoQueFala]);
+      await g.say([PERDEU_PRA_DUPLA[capitaoDeles()]], NOMES[capitaoDeles()]);
       if (!g.flag(MEMORIA)) {
         g.setFlag(MEMORIA);
         g.unlock({
           id: MEMORIA, title: 'Guerra de neve no campinho', place: 'Parque Villa Lobos', icon: '☃️',
-          note: 'No dia de Natal, o campinho de frisbee virou campo de batalha: a Gina apitou, a turma lotou a arquibancada, e os dois, o Flynn e a Luna enfrentaram o Rocco, a Sol, a Estrella e a Tia Liz na bolinha de neve — abaixa, aperta, joga e sai do caminho; quem levava ia para a arquibancada — até só sobrar gente do time deles de pé.',
+          note: `No dia de Natal, o campinho de frisbee virou campo de batalha: a Gina apitou, a turma lotou a arquibancada e os times saíram no sorteio — os dois, com ${lista(times.nos)}, contra ${lista(times.eles)}. Na bolinha de neve — abaixa, aperta, joga e sai do caminho; quem levava ia para a arquibancada — sobrou gente do time deles de pé.`,
         });
       }
+      await premioDaVitoria(g);
     } else {
-      for (const id of DELES) (p.atleta(id).vivo ? corpos[id].comemorar : corpos[id].torcer)();
+      for (const id of times.eles) (p.atleta(id).vivo ? corpos[id].comemorar : corpos[id].torcer)();
       g.bump('natal.guerra.derrotas');
-      await g.say([ultimo ? `Fim de jogo! ${NOMES[ultimo.id] ?? ultimo.id} ficou de pé — vitória do time do Rocco!` : 'Fim de jogo! Vitória do time do Rocco!'], 'Gina');
-      await g.say(['Ahá! Os Dogões não perdoam nem no Natal.'], 'Rocco');
-      if (ultimo?.id === 'liz' || p.atleta('liz').acertos > 0) await g.say(['¡Eso! A tia ainda tem braço!'], 'Tia Liz');
-      await g.say(['Foi por pouco! Bora mais uma?'], 'Flynn');
+      await g.say([ultimo ? `Fim de jogo! ${NOMES[ultimo.id] ?? ultimo.id} ficou de pé — vitória do ${timeDeles()}!` : `Fim de jogo! Vitória do ${timeDeles()}!`], 'Gina');
+      await g.say([FESTA[capitaoDeles()]], NOMES[capitaoDeles()]);
+      const outraFesta = ultimo && ultimo.id !== capitaoDeles() ? ultimo.id : null;
+      if (outraFesta && FESTA[outraFesta]) await g.say([FESTA[outraFesta]], NOMES[outraFesta]);
+      const nossoQueFala = times.nos.includes('flynn') ? 'flynn' : times.nos[0];
+      await g.say([PERDEMOS[nossoQueFala]], NOMES[nossoQueFala]);
     }
     const i = await g.ask(`Mais uma? (${vitorias.nos} a ${vitorias.eles} hoje)`, ['Revanche!', 'Chega por hoje']);
     if (i === 0) {
@@ -583,9 +696,11 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       const primeira = !g.flag('natal:dia:guerra-convite');
       if (primeira) {
         await g.say(['Ei, vocês dois! O campinho tá todo branquinho… que tal uma guerra de neve, time contra time?'], 'Gina');
-        await g.say(['O Flynn e a Luna querem jogar com vocês, e o Rocco já chamou a Sol, a Estrella e a Tia Liz. O resto da turma quer arquibancada!'], 'Gina');
+        await g.say(['Os times saem no sorteio: vocês dois e mais dois da turma contra outros quatro. O resto da turma quer arquibancada!'], 'Gina');
+        if (!g.flag(FLAG_DO_KIT)) await g.say([PROMESSA_DO_PREMIO], 'Valentina');
       } else {
-        await g.say(['Mais uma guerra de neve? O apito tá aqui esperando, e os dois times também.'], 'Gina');
+        await g.say(['Mais uma guerra de neve? O apito tá aqui esperando — e os times saem no sorteio de novo.'], 'Gina');
+        if (!g.flag(FLAG_DO_KIT)) await g.say(['O kit de boneco de neve continua esperando o time de vocês ganhar, hein!'], 'Valentina');
       }
       const i = await g.ask('Topam?', ['Bora!', 'Agora não']);
       gina.pararDeEncarar();
@@ -847,7 +962,8 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
         await esperar(0.25);
         await g.escurecerTela(false);
         if (partida === p && fase === 'rodada' && p.vivosDo('nos').length) {
-          g.toast(`${g.playerName()}: “Agora é torcer pelo ${p.atleta('flynn').vivo ? 'Flynn' : ''}${p.atleta('flynn').vivo && p.atleta('luna').vivo ? ' e pela ' : p.atleta('luna').vivo ? 'pela ' : ''}${p.atleta('luna').vivo ? 'Luna' : ''}!”`.replace('pelo pela', 'pela'), '📣');
+          const deFe = times.nos.filter((id) => p.atleta(id).vivo).map((id) => `${O[id] === 'o' ? 'pelo' : 'pela'} ${NOMES[id]}`);
+          g.toast(`${g.playerName()}: “Agora é torcer ${deFe.join(' e ')}!”`, '📣');
         }
       }
       segurando -= 1;
@@ -1042,6 +1158,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
     arbitra: ARBITRA,
     elenco,
     lugares: LUGARES,
+    times: () => times,
     assentosDaDupla: ASSENTOS_DA_DUPLA,
     bancoZ: BANCO_Z,
   };
