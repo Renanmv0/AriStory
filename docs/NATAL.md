@@ -140,7 +140,8 @@ acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem fei
   Capy, a neve que espirra e a câmera saem do tempo `C`, sem guardar nada de um quadro para o outro; o relógio anda a
   30% na derrapagem (a câmera lenta) e para nas falas. Os planos: entre os dois, por cima dos ombros, o farol lá longe
   na ALAMEDA de pinheiros (que só existe na cena); correndo junto, de lado; rente ao chão, passando pelas lanternas; a
-  derrapagem de lado em câmera lenta (a moto vira 90° e deita, a neve arada voa, a marca dos pneus vai aparecendo no
+  derrapagem de lado em câmera lenta (a traseira começa a sair ainda na freada da reta, passando pelas lanternas —
+  ajuste do Renan, "começar a deslizar de lado um pouco antes" —, e a moto vira 90° e deita, a neve arada voa, a marca dos pneus vai aparecendo no
   chão); o highside (ela tranca, levanta de uma vez e catapulta o Capy); o voo inteiro de longe (uma cambalhota e meia
   com as patas remando); o POF de cabeça no montinho (a câmera treme, o buraco abre, os torrões voam); ele esperneando
   lá dentro; as falas (a Josefina preocupada, o Flynn e o Rocco achando daora); ele sai num mortal de costas, cai de

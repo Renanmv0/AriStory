@@ -59,6 +59,8 @@ const C1 = (L1 - FREIA) / V_RETA;
 const C2 = C1 + FREIA / ((V_RETA + V_CURVA) / 2);
 const C3 = C2 + L2 / V_CURVA;
 const C4 = C3 + (2 * L3) / V_CURVA;
+/** a traseira começa a sair de lado ainda na freada da reta, antes da curva (pedido do Renan: deslizar mais cedo) */
+const C_DESLIZA = C2 - .26;
 /** o Capy sai da moto um tico depois de ela trancar (ela já está quase em pé: o salto é contínuo) */
 const C_SALTO = C4 + .12;
 const C_IMPACTO = C_SALTO + .85;
@@ -89,14 +91,15 @@ function moto(C: number): PoseDaMoto {
     const th = -(s - L1) / R;
     x = -R + R * Math.cos(th); z = ZC + R * Math.sin(th); rumo = Math.PI - th;
   }
-  if (C > C2 && C <= C3) {
-    const k = (C - C2) / (C3 - C2);
+  if (C > C_DESLIZA && C <= C3) {
+    // a traseira saindo: ainda na reta ela começa a atravessar, e entra na curva já de lado, deitando
+    const k = (C - C_DESLIZA) / (C3 - C_DESLIZA);
     deita = -.62 * suave(k);
-    desvio = .3 * suave(k);
+    desvio = .95 * suave(k);
   } else if (C > C3 && C <= C4) {
     // a derrapagem: a traseira sai até a moto ficar de lado (90°), e ela deita até quase o chão
     const u = (C - C3) / (C4 - C3);
-    desvio = .3 + (Math.PI / 2 - .3) * suave(u / .62);
+    desvio = .95 + (Math.PI / 2 - .95) * suave(u / .5);
     deita = -.62 - .4 * suave(u / .45) + .1 * suave((u - .8) / .2);
   } else if (C > C4) {
     desvio = Math.PI / 2;
@@ -200,7 +203,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   const pivoDePe = v(POUSO.x, 0, POUSO.z).add(MEIO_DO_CORPO);
   // a derrapagem: a neve arada pelos pneus voa para a frente da moto (o lado de -X) e para cima
   for (let i = 0; i < 70; i++) {
-    const t0 = C3 + .04 + (i / 70) * (C4 - C3 - .04);
+    const t0 = C_DESLIZA + .06 + (i / 70) * (C4 - C_DESLIZA - .06);
     const m = moto(t0), ao = (rnd() - .5) * 1.6;
     const p = v(m.x + Math.sin(m.yaw) * ao, .06, m.z + Math.cos(m.yaw) * ao);
     lista.push({ t0, p, vel: v(-1.4 - rnd() * 2.6, 1.3 + rnd() * 2.4, (rnd() - .5) * 1.8), vida: .55 + rnd() * .35, s: .6 + rnd() * .9 });
@@ -257,7 +260,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       // 2. correndo junto, na frente e do lado: a moto enfeitada inteira
       return { nome: 'lado', de: v(m.x + 3.3, 1.2, m.z - 3.9), para: naMoto.clone().add(v(0, .2, .6)), k: .3 };
     }
-    if (C < 2.47) {
+    if (C < 2.4) {
       // 3. rente ao chão, ao lado da lanterna: ela passa raspando
       return { nome: 'lanterna', de: v(-3.3, .45, 8.4), para: v(m.x, .85, m.z), k: .36 };
     }
@@ -278,7 +281,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   let C = -.6, livre = 0, rodando = false, parada: number | null = null, ate = 0;
   let tocando = false, plano = '', fala = '';
   const passos: Array<(dt: number) => void> = [];
-  const escala = (k: number): number => 1 - .7 * suave((k - 2.38) / .12) * (1 - suave((k - C_SALTO - .1) / .3));
+  const escala = (k: number): number => 1 - .7 * suave((k - 2.2) / .12) * (1 - suave((k - C_SALTO - .1) / .3));
   w.onUpdate((dtReal) => {
     const dt = dtReal * ritmoDaChegada.vezes;
     livre += dt;
@@ -309,7 +312,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   };
   /** os sons, na hora em que o relógio passa por eles */
   const SONS: Array<[number, Parameters<GameAPI['som']>[0]]> = [
-    [-.35, 'roncoDaMoto'], [1.95, 'roncoDaMoto'], [C3 - .06, 'derrapagemNaNeve'], [C4, 'freadaDoBebito'],
+    [-.35, 'roncoDaMoto'], [1.95, 'roncoDaMoto'], [C_DESLIZA - .04, 'derrapagemNaNeve'], [C4, 'freadaDoBebito'],
     [C_SALTO, 'lancar'], [C_SALTO + .04, 'apitoDeQueda'], [C_IMPACTO, 'pofNaNeve'],
     [C_SAI, 'pofNaNeve'], [C_SACODE + .1, 'sacudida'], [C_SACODE + .6, 'sacudida'], [C_TUDO_BEM, 'apito'],
   ];
@@ -358,7 +361,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       andando.update(dt, anda, false);
       enfeites.update(dt, C < C4 ? Math.max(0, anda / Math.max(1e-4, dt)) : 0);
       // a marca na neve vai aparecendo atrás dela
-      marcas.revelar(T.MathUtils.clamp((C - C3) / (C4 - C3), 0, 1));
+      marcas.revelar(T.MathUtils.clamp((C - C_DESLIZA) / (C4 - C_DESLIZA), 0, 1));
       // ---------------------------------------- o Capy
       if (C >= C_SALTO && !saltou) {
         saltou = true;
@@ -528,7 +531,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     relogio: () => C,
     tocando: () => tocando,
     parar: (em: number | null) => { parada = em; },
-    marcos: { C1, C2, C3, C4, C_SALTO, C_IMPACTO, C_SAI, C_SACODE, C_TUDO_BEM, C_FIM },
+    marcos: { C1, C2, C_DESLIZA, C3, C4, C_SALTO, C_IMPACTO, C_SAI, C_SACODE, C_TUDO_BEM, C_FIM },
   };
 
   return {
@@ -546,7 +549,7 @@ function marcaDaDerrapagem(): { malha: T.Mesh; revelar(k: number): void; dispose
   const pontos: number[] = [];
   const trilhas: T.Vector3[][] = [[], []];
   for (let i = 0; i <= N; i++) {
-    const m = moto(C3 + (i / N) * (C4 - C3));
+    const m = moto(C_DESLIZA + (i / N) * (C4 - C_DESLIZA));
     for (const [j, ao] of [[0, 1.02], [1, -1.02]] as const) trilhas[j].push(v(m.x + Math.sin(m.yaw) * ao, .012, m.z + Math.cos(m.yaw) * ao));
   }
   // os segmentos das duas trilhas, intercalados (para revelar as duas juntas)
