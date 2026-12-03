@@ -2,7 +2,8 @@ import * as T from 'three';
 import type { SceneDef } from '../core/types';
 import { toon } from '../core/materials';
 import { estrela } from '../world/uniformeDosGatitos';
-import { CEIA_SERVIDA,ceiaNoParque,FLOCO_NA_TOALHA } from '../eventos/Natal';
+import { CEIA_SERVIDA,CHEGADA_DO_CAPY,ceiaNoParque,FLOCO_NA_TOALHA } from '../eventos/Natal';
+import { chegadaDoCapy,PARADA } from '../eventos/natal/chegadaDoCapy';
 import { globoParaAMesa,saborDaCeia } from '../eventos/natal/globoDoMano';
 import { clareira,letreiroCeia } from '../eventos/natal/clareiraDaCeia';
 import { bola,caixa,mesaPrincipal } from '../eventos/natal/mesaDaCeia';
@@ -43,7 +44,7 @@ export const ceiaDeNatal:SceneDef={
       return;
     }
     clareira(w);const pudim=mesaPrincipal(w,g.flag(FLOCO_NA_TOALHA));
-    const {destaques,walter,pelusa,lugares,acordar}=convidados(w);
+    const {destaques,walter,pelusa,lugares,acordar,esconder}=convidados(w);
     const {prato,vidro}=globoParaAMesa(g);w.add(prato);
     const mesa=v(0,.846,0),partida=v(-.36,1.06,.87);
     const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -329,6 +330,17 @@ export const ceiaDeNatal:SceneDef={
         }
       });
     }});
+    // A CHEGADA DO CAPY DE MOTO (`eventos/natal/chegadaDoCapy.ts`): toca sozinha na primeira vez, antes de tudo;
+    // depois a moto fica estacionada, enfeitada, e dá para rever.
+    const chegada=chegadaDoCapy({g,w,destaques,acordar,esconderOCapy:sim=>esconder('capy',sim),viva:()=>viva,reduz});
+    const rever=w.interact({id:'natal:chegada-do-capy',x:PARADA.x+.95,z:PARADA.z+1.2,radius:.85,label:'Rever a chegada do Capy',icon:'🏍️',
+      onInteract:async()=>{if(viva&&!chegada.tocando)await chegada.tocar();}});
+    rever.enabled=g.flag(CHEGADA_DO_CAPY);
+    if(!g.flag(CHEGADA_DO_CAPY)){
+      esconder('capy',true);
+      let comecou=false;
+      w.onUpdate(()=>{if(comecou)return;comecou=true;void chegada.tocar().then(()=>{rever.enabled=g.flag(CHEGADA_DO_CAPY);});});
+    }
     // As conversas das mesas de trás são opcionais, inclusive antes do brinde.
     for(const [id,rotulo,quem,fala] of [
       ['capy','Ouvir a vistoria do Capy','Capy','Guirlanda no alto? Firme. Velas longe dos guardanapos? Certo. Rabanada quente? Vou precisar testar uma segunda vez.'],

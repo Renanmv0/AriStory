@@ -133,6 +133,10 @@ export type SomNome =
   | 'cantarolarKuduro'
   | 'portaoEletrico'
   | 'freadaDoBebito'
+  | 'roncoDaMoto'
+  | 'derrapagemNaNeve'
+  | 'apitoDeQueda'
+  | 'pofNaNeve'
   | 'luzesAcendendo'
   | 'surpresa'
   | 'fotoFlash'
@@ -1337,6 +1341,106 @@ export const EFEITOS: Record<SomNome, Receita> = {
     tom(ctx, destino, { freq: 1420, glide: 900, quando: t + 0.02, dur: 0.2, vol: 0.03, ataque: 0.01, tipo: 'square', abafo: 2400 });
     chiado(ctx, destino, { quando: t, dur: 0.26, vol: 0.07, freq: 1700, glide: 900, q: 1.2, sustenta: 0.5 });
     tom(ctx, destino, { freq: 120, glide: 70, quando: t + 0.24, dur: 0.1, vol: 0.07, ataque: 0.004, tipo: 'sine' });
+  },
+
+  /*
+   * A CHEGADA DO CAPY DE MOTO NA CEIA DE NATAL (`eventos/natal/chegadaDoCapy.ts`). O ronco é o "vrrrrAAAUUUN" de
+   * moto passando: um motor SUSTENTADO (o `tom` decai sozinho, então é montado à mão, como o uivo), a nota subindo
+   * enquanto ela chega e caindo depois que passa (o efeito Doppler), com o pipoco do escapamento por baixo (um
+   * tremolo de ~32 Hz no volume) e o chiado do vento. `n` par: a chegada de longe (mais comprida e abafada);
+   * ímpar: a passada rente à câmera (curta e aberta).
+   */
+  roncoDaMoto: ({ ctx, destino, t, n }) => {
+    const longe = n % 2 === 0;
+    const DUR = longe ? 1.9 : 1.1, PICO = longe ? 1.35 : .42;
+    const base = nota(DO - 24 + PENTA[2]);
+    const ganho = ctx.createGain();
+    ganho.gain.value = 0.0001;
+    ganho.gain.setValueAtTime(0.0001, t);
+    ganho.gain.exponentialRampToValueAtTime(longe ? 0.012 : 0.03, t + 0.12);
+    ganho.gain.exponentialRampToValueAtTime(0.06, t + PICO);
+    ganho.gain.linearRampToValueAtTime(0.018, t + PICO + (DUR - PICO) * 0.7);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, t + DUR);
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = 'lowpass';
+    filtro.frequency.setValueAtTime(longe ? 500 : 900, t);
+    filtro.frequency.linearRampToValueAtTime(1500, t + PICO);
+    filtro.frequency.exponentialRampToValueAtTime(420, t + DUR);
+    ganho.connect(filtro);
+    filtro.connect(destino);
+    // o pipoco do escapamento: o volume treme a ~32 Hz
+    const pipoco = ctx.createOscillator();
+    pipoco.type = 'square';
+    pipoco.frequency.setValueAtTime(30, t);
+    pipoco.frequency.linearRampToValueAtTime(38, t + PICO);
+    const fundo = ctx.createGain();
+    fundo.gain.value = 0.35;
+    const trem = ctx.createGain();
+    trem.gain.value = 0.65;
+    pipoco.connect(fundo);
+    fundo.connect(trem.gain);
+    trem.connect(ganho);
+    pipoco.start(t);
+    pipoco.stop(t + DUR + 0.05);
+    for (const [tipo, mult, vol, det] of [['sawtooth', 1, 1, 0], ['sawtooth', 1, 0.7, 14], ['square', 2, 0.18, 0]] as const) {
+      const osc = ctx.createOscillator();
+      osc.type = tipo;
+      osc.detune.setValueAtTime(det, t);
+      const f = osc.frequency;
+      f.setValueAtTime(base * 0.8 * mult, t);
+      f.exponentialRampToValueAtTime(base * 1.5 * mult, t + PICO);
+      f.exponentialRampToValueAtTime(base * 0.9 * mult, t + DUR);
+      const g = ctx.createGain();
+      g.gain.value = vol;
+      osc.connect(g);
+      g.connect(trem);
+      osc.start(t);
+      osc.stop(t + DUR + 0.05);
+    }
+    chiado(ctx, destino, { quando: t + PICO * 0.5, dur: DUR - PICO * 0.4, vol: 0.035, freq: 900, glide: 380, q: 0.6, sustenta: 0.4 });
+  },
+
+  // a derrapagem de lado na neve: o "chhhhrrrr" do pneu arando a neve (dois chiados, o grave e o fofo) e o pneu cantando baixinho
+  derrapagemNaNeve: ({ ctx, destino, t }) => {
+    chiado(ctx, destino, { quando: t, dur: 1.7, vol: 0.12, freq: 700, glide: 300, q: 0.7, tipo: 'lowpass', sustenta: 0.7 });
+    chiado(ctx, destino, { quando: t + 0.04, dur: 1.5, vol: 0.06, freq: 2600, glide: 1200, q: 0.8, sustenta: 0.6 });
+    tom(ctx, destino, { freq: 1250, glide: 720, quando: t, dur: 0.9, vol: 0.02, ataque: 0.05, tipo: 'sawtooth', abafo: 2000 });
+  },
+
+  /*
+   * o apito de queda: o "fiiiiuuuu" de desenho de quem cai lá do alto (um apito de êmbolo descendo, com o vibrato de
+   * quem sopra) — e o Capy é salva-vidas: é o apito dele. Mais forte no meio, e some antes do pof.
+   */
+  apitoDeQueda: ({ ctx, destino, t }) => {
+    const DUR = 0.95;
+    const osc = ctx.createOscillator();
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(nota(DO + 24 + PENTA[3]), t);
+    osc.frequency.exponentialRampToValueAtTime(nota(DO + 7), t + DUR);
+    const lfo = ctx.createOscillator();
+    lfo.frequency.setValueAtTime(7, t);
+    const fundura = ctx.createGain();
+    fundura.gain.setValueAtTime(28, t);
+    lfo.connect(fundura);
+    fundura.connect(osc.frequency);
+    const ganho = ctx.createGain();
+    ganho.gain.value = 0.0001;
+    ganho.gain.setValueAtTime(0.0001, t);
+    ganho.gain.exponentialRampToValueAtTime(0.055, t + 0.08);
+    ganho.gain.linearRampToValueAtTime(0.07, t + DUR * 0.5);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, t + DUR);
+    osc.connect(ganho);
+    ganho.connect(destino);
+    for (const o of [osc, lfo]) { o.start(t); o.stop(t + DUR + 0.05); }
+    chiado(ctx, destino, { quando: t, dur: DUR * 0.8, vol: 0.012, freq: 3200, glide: 1500, q: 1.2 });
+  },
+
+  // o mergulho no montinho de neve: o "pof" fofo e grave (o tranco abafado) e a nuvem de neve espirrando; `n` ímpar é o de sair dele, mais leve
+  pofNaNeve: ({ ctx, destino, t, n }) => {
+    const sai = n % 2 === 1;
+    tom(ctx, destino, { freq: sai ? 220 : 150, glide: sai ? 120 : 52, quando: t, dur: sai ? 0.18 : 0.32, vol: sai ? 0.08 : 0.15, ataque: 0.004, tipo: 'sine' });
+    chiado(ctx, destino, { quando: t, dur: sai ? 0.3 : 0.55, vol: sai ? 0.07 : 0.12, freq: 1400, glide: 260, q: 0.5, tipo: 'lowpass' });
+    chiado(ctx, destino, { quando: t + 0.03, dur: sai ? 0.22 : 0.4, vol: 0.04, freq: 3000, glide: 1500, q: 0.7 });
   },
 
   // o portão de correr da garagem: o "clac" do contator e o zumbido do motorzinho, com a roldana no trilho por cima

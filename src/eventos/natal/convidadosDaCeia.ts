@@ -109,5 +109,7 @@ export function convidados(w:WorldBuilder){
       for(const [id,m] of vivos){m.group.removeFromParent();m.group.traverse(o=>(o as T.Mesh).geometry?.dispose());m.dispose();destaques.delete(id);fundos.get(id)!.visible=true;}
     };
   }
-  return {destaques,walter,pelusa,lugares,acordar};
+  /** esconde (ou mostra) um convidado de fundo (o Capy, enquanto chega de moto) */
+  function esconder(id:string,sim:boolean){const f=fundos.get(id);if(f)f.visible=!sim;}
+  return {destaques,walter,pelusa,lugares,acordar,esconder};
 }

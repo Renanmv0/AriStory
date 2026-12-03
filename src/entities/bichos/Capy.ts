@@ -6,6 +6,9 @@ import { PALETTE as P } from '../../palette';
 import { Bicho, type AreaDoBicho, type PoseDoBicho } from './Bicho';
 import type { VozDaFala } from '../../core/types';
 
+/** as poses da queda de moto na ceia de Natal */
+export type AcrobaciaDoCapy = 'voando' | 'enterrado' | 'sacudindo' | 'tudoBem';
+
 /** caixa de quina redonda (o mesmo `quina` do kit, sem puxar o kit da fachada) */
 const quinaRedonda = (l: number, a: number, p: number, r: number): THREE.BufferGeometry =>
   new RoundedBoxGeometry(l, a, p, 1, Math.min(r, l / 2 - 0.001, a / 2 - 0.001, p / 2 - 0.001));
@@ -57,6 +60,16 @@ export class Capy extends Bicho {
   olharNaMoto = 0;
   /** Peso da pose de examinar o laço na borda da piscina. */
   conferindoLaco = 0;
+  /** de capacete (a moto): as orelhinhas ficam dentro dele */
+  comCapacete = false;
+  /**
+   * A POSE DIRIGIDA PELA CENA (a chegada de moto na ceia de Natal): o tempo `t`
+   * é o da cena, e não o do bicho, para a cena poder parar e pular para qualquer
+   * instante (o teste fotografa cada um). Fora dela, `null`.
+   */
+  acrobacia: { nome: AcrobaciaDoCapy; t: number } | null = null;
+  /** onde cada pata nasceu (a pose da moto muda o ombro de lugar) */
+  private readonly ombros: THREE.Vector3[] = [];
   get apoioDoCapacete(): THREE.Group { return this.cabeca; }
 
   constructor(area: AreaDoBicho) {
@@ -117,6 +130,7 @@ export class Capy extends Bicho {
       perna.add(pata);
       this.corpo.add(perna);
       this.patas.push(perna);
+      this.ombros.push(perna.position.clone());
     }
 
     // --------------------------------------------------------------- cabeca
@@ -317,6 +331,14 @@ export class Capy extends Bicho {
       for (const orelha of this.orelhas) orelha.visible = false;
       return;
     }
+    // desceu da moto: os ombros voltam para o lugar, e as orelhas saem de dentro do capacete
+    for (let i = 0; i < 4; i++) this.patas[i].position.copy(this.ombros[i]);
+    for (const orelha of this.orelhas) orelha.visible = !this.comCapacete;
+    this.oculos.rotation.z = 0; this.oculos.position.set(0, 0, 0);
+    if (this.acrobacia) {
+      this.posarAcrobacia(this.acrobacia.nome, this.acrobacia.t);
+      return;
+    }
     if (andando) {
       const t = fase * 8;
       const passo = Math.sin(t) * 0.42;
@@ -377,5 +399,62 @@ export class Capy extends Bicho {
     this.oculos.visible = carinho < 0.25;
     const abertura = 1 - carinho * 0.75;
     for (const olho of this.olhos) olho.scale.y = Math.max(0.15, abertura);
+  }
+
+  /**
+   * As poses da queda (a chegada de moto na ceia, `eventos/natal/chegadaDoCapy.ts`).
+   * A cena gira e leva o grupo inteiro (o voo, a cambalhota, o mergulho de cabeça);
+   * aqui é só o corpo de dentro: as pernas, a cabeça e a cara de cada momento.
+   * A perna da esquerda nasce em `x` negativo: `rotation.z = lado * a` ABRE para fora.
+   */
+  private posarAcrobacia(nome: AcrobaciaDoCapy, t: number): void {
+    const [fe, fd, te, td] = this.patas;
+    for (const p of this.patas) p.rotation.set(0, 0, 0);
+    this.corpo.position.set(0, 0, 0);
+    this.corpo.rotation.set(0, 0, 0);
+    this.cabeca.rotation.set(0, 0, 0);
+    let olho = 1;
+    if (nome === 'voando') {
+      // as quatro patas abertas e remando no ar, a cabeça olhando para todo lado
+      const rema = Math.sin(t * 22);
+      fe.rotation.set(-1.2 + rema * .5, 0, -.7); fd.rotation.set(-1.2 - rema * .5, 0, .7);
+      te.rotation.set(.9 - rema * .45, 0, -.6); td.rotation.set(.9 + rema * .45, 0, .6);
+      this.corpo.rotation.x = -.15;
+      this.cabeca.rotation.set(-.25 + Math.sin(t * 9) * .12, Math.sin(t * 7) * .35, 0);
+      olho = 1.35;
+      for (let i = 0; i < 2; i++) this.orelhas[i].rotation.z = (i ? 1 : -1) * (.3 + .5 + Math.sin(t * 30) * .2);
+    } else if (nome === 'enterrado') {
+      // de cabeça na neve: só as pernas de trás para fora, pedalando, e o traseiro rebolando
+      const pedala = Math.sin(t * 13);
+      te.rotation.set(.4 + pedala * .9, 0, -.25); td.rotation.set(.4 - pedala * .9, 0, .25);
+      fe.rotation.x = -.6; fd.rotation.x = -.6;
+      this.corpo.rotation.z = Math.sin(t * 7.5) * .16;
+      olho = .15;
+    } else if (nome === 'sacudindo') {
+      // a sacudida de bicho molhado: o corpo vai e volta, a cabeça mais, as orelhas batendo
+      const k = Math.min(1, t / .15) * Math.max(0, Math.min(1, (1.25 - t) / .3));
+      const vai = Math.sin(t * 34);
+      this.corpo.rotation.z = vai * .3 * k;
+      this.cabeca.rotation.z = -vai * .55 * k;
+      this.corpo.position.y = Math.abs(vai) * .012 * k;
+      for (const p of this.patas) p.rotation.z = -vai * .2 * k;
+      for (let i = 0; i < 2; i++) this.orelhas[i].rotation.z = (i ? 1 : -1) * (.3 + vai * .6 * k);
+      olho = .15 + (1 - k) * .85;
+    } else {
+      // tudo bem: sentado de peito estufado, a pata da direita lá no alto, a cabeça de lado
+      const sobe = Math.min(1, t / .35), mola = 1 + Math.sin(Math.min(1, t / .5) * Math.PI) * .12;
+      this.corpo.rotation.x = -.32 * sobe;
+      this.corpo.position.y = -.024 * sobe;
+      te.rotation.x = .75 * sobe; td.rotation.x = .75 * sobe;
+      fd.rotation.set(-2.5 * sobe * mola + Math.sin(t * 6) * .12 * sobe, 0, .25 * sobe);
+      this.cabeca.rotation.set(-.1, .12, .22 * sobe);
+      for (let i = 0; i < 2; i++) this.orelhas[i].rotation.z = (i ? 1 : -1) * .38;
+      olho = .55;
+    }
+    for (const o of this.olhos) o.scale.set(Math.max(1, olho), olho, Math.max(1, olho));
+    // o oculos sai torto do susto (no voo, sobe na testa: os olhos arregalados aparecem) e volta no "tudo bem"
+    const torto = nome === 'tudoBem' ? Math.max(0, 1 - t / .4) : 1;
+    this.oculos.rotation.z = .28 * torto;
+    this.oculos.position.set(0, nome === 'voando' ? .06 : .012 * torto, 0);
   }
 }

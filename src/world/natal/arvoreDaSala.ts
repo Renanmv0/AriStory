@@ -238,7 +238,7 @@ function geoBengala(): THREE.BufferGeometry {
 }
 
 /** o sininho: a boca aberta, o ombro e o badalo, com a argola em cima */
-function geoSino(): THREE.BufferGeometry {
+export function geoSino(): THREE.BufferGeometry {
   const perfil = [[0, 0.62], [0.2, 0.6], [0.32, 0.46], [0.36, 0.15], [0.44, -0.2], [0.62, -0.46], [0.66, -0.52], [0.6, -0.54], [0.4, -0.4], [0.3, -0.1], [0.26, 0.3], [0, 0.4]];
   const corpo = new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r, y)), 12);
   const badalo = new THREE.SphereGeometry(0.16, 8, 6);
