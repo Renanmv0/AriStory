@@ -606,7 +606,7 @@ export function montarGuerraDeNeve(w: WorldBuilder, elenco: ElencoDaGuerra, esta
       g.bump('natal.guerra.vitorias');
       const quem = ultimo ? nomeDe(g, ultimo.id) : g.playerName();
       const sobrou = p.vivosDo('nos').length;
-      await g.say([sobrou > 1 ? `Fim de jogo! Ainda tem ${sobrou} de pé do lado de lá… vitória do time de ${g.playerName()} e ${g.companionName()}!` : `Fim de jogo! ${quem} é o último de pé — vitória do time de ${g.playerName()} e ${g.companionName()}!`], 'Gina');
+      await g.say([sobrou > 1 ? `Fim de jogo! Ainda tem ${sobrou} de pé no time de vocês… vitória do time de ${g.playerName()} e ${g.companionName()}!` : `Fim de jogo! ${quem} é o último de pé — vitória do time de ${g.playerName()} e ${g.companionName()}!`], 'Gina');
       const nossoQueFala = [...times.nos].sort((x, y) => CAPITAES.indexOf(x) - CAPITAES.indexOf(y))[0];
       await g.say([FESTA[nossoQueFala]], NOMES[nossoQueFala]);
       await g.say([PERDEU_PRA_DUPLA[capitaoDeles()]], NOMES[capitaoDeles()]);

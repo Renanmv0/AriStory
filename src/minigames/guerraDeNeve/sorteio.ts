@@ -6,9 +6,9 @@
  *
  * O sorteio mexe muito no jogo: as coelhinhas são alvo pequeno e difícil, o
  * Rocco e a Tia Liz são alvo grande (e ela é devagar para sair do caminho).
- * Medido em 200 partidas por composição, com quem joga prestando atenção: 34%
- * de vitórias com o Rocco e a Tia Liz do nosso lado, 79% com a Luna e a
- * Estrella. Para todo sorteio ser justo, a MIRA se acerta em silêncio: o time
+ * Medido com quem joga prestando atenção (160 partidas por escalação, no
+ * `scripts/guerraDeNeve.mjs`): ~33% de vitórias com o Rocco e a Tia Liz do nosso
+ * lado, ~82% com a Luna e a Estrella. Para todo sorteio ser justo, a MIRA se acerta em silêncio: o time
  * que saiu favorecido erra um pouco mais, e o outro um pouco menos — quem
  * joga não muda, só os cérebros. Os números saem do `scripts/guerraDeNeve.mjs`.
  */

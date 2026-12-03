@@ -232,7 +232,7 @@ pensando em ser uma guerra no estilo de time contra time, então nós estaríamo
 personagens, contra outro time, quem for acertado vai para a arquibancada assistir, o time que tiver o último vivo
 ganha! é complexo mesmo".
 
-**As regras** (os times e os detalhes são escolhas minhas, à espera do Renan):
+**As regras** (os detalhes são escolhas minhas; os times sorteados, pedido do Renan):
 
 - **Quem convida é a Gina**, a árbitra (ela já trazia o apito "por via das dúvidas"): no dia de Natal ela fica
   na boca do campinho de frisbee (o vão do alambrado oeste); na guerra, apita de pé na risca do meio, na lateral.
@@ -253,7 +253,7 @@ ganha! é complexo mesmo".
   não se arrastar.
 - **Se quem você controla é acertado** e o par ainda está em pé, o controle passa para ele ("Agora é com você!") e o
   T fica travado. **Se os dois saem**, eles sentam juntos na arquibancada do time (a tela escurece um instante) e
-  torcem pelo Flynn e pela Luna até o fim.
+  torcem pelos dois do time até o fim.
 - **Gestos novos**: as coelhinhas abaixam dobrando no quadril e arremessam por cima do ombro (sem os pompons
   durante a guerra); a Tia Liz se agacha com a pata na neve e joga com o braço inteiro.
 - **No fim**: o apito, quem ganhou, a memória **"Guerra de neve no campinho"** (na primeira vitória) e a revanche.
@@ -315,7 +315,9 @@ nós ganharmos, ganhamos um kit de roupa completo de boneco de neve, faça o mod
   tricô vermelho com o floco branco) e o **cachecol de boneco de neve** (listrado, com nó, as duas pontas e a
   franja). O modelo mora em `world/natal/bonecoDeNeve.ts`; as fichas em `world/itens.ts`
   (`KIT_DE_BONECO_DE_NEVE`, dentro das `TODAS_AS_FANTASIAS`: aparece no filtro 🎃 e não vai ao ateliê).
-  Testado por `FANTASIA=neve node scripts/fantasias.mjs`.
+  Testado por `FANTASIA=neve node scripts/fantasias.mjs`. O peso, medido na mesma vista da sala com o kit nos
+  dois: +68 desenhos e +64 mil triângulos — na linha das fantasias do Halloween (a de abóbora +62 e +41 mil, a
+  de pirata +90 e +68 mil); cada peça já passa pela `fundir()`, e o que sobra são as cópias por braço e perna.
 
 ## 6. Depois (perguntas ao Renan)
 
