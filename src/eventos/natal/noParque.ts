@@ -27,6 +27,8 @@ import { diaDeNatalNoParque } from '../Natal';
 import { montarNeveNoParque, type PecasDaNeve } from './neveNoParque';
 import { montarBolinhasDeNeve } from './bolinhasDeNeve';
 import { GINA_NO_CAMPINHO, montarGuerraDeNeve, type EstadoDaGuerra } from './guerraDeNeve';
+import { zoomDaConversa } from '../halloween/conversaComZoom';
+import { circuloEncosta } from '../../world/collision';
 import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
 
 /*
@@ -217,6 +219,16 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   flynn.correr(true);
   rocco.correr(true);
   let aF = 0, aR = -1.2, tempo = 0;
+  /** o show da árvore de perto: onde o Flynn e o Rocco ficam assistindo (a corrida parada) */
+  let assistindo: { flynn: V2; rocco: V2 } | null = null;
+  /** a corrida volta de onde cada um parou */
+  const voltarACorrer = (): void => {
+    assistindo = null;
+    aF = Math.atan2(flynn.group.position.z - C.z, flynn.group.position.x - C.x) - 0.5;
+    aR = Math.atan2(rocco.group.position.z - C.z, rocco.group.position.x - C.x) - 0.5;
+    flynn.correr(true);
+    rocco.correr(true);
+  };
 
   // as irmãs dançando na praça da roda, e o Gatito de jurado
   const IRMAS: Array<[V2, () => CoelhaDaTorcida]> = [
@@ -284,8 +296,17 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     const vel = 2.3 / RAIO_DA_CORRIDA;
     aF += dt * vel * (1 + 0.12 * Math.sin(tempo * 0.31));
     aR += dt * vel * (1 + 0.12 * Math.sin(tempo * 0.31 + Math.PI));
-    flynn.seguir(C.x + Math.cos(aF + 0.5) * RAIO_DA_CORRIDA, C.z + Math.sin(aF + 0.5) * RAIO_DA_CORRIDA, 2.6);
-    rocco.seguir(C.x + Math.cos(aR + 0.5) * RAIO_DA_CORRIDA, C.z + Math.sin(aR + 0.5) * RAIO_DA_CORRIDA, 2.6);
+    if (assistindo) {
+      // o show da árvore: os dois param a corrida e vão assistir do lado da dupla
+      for (const [b, onde] of [[flynn, assistindo.flynn], [rocco, assistindo.rocco]] as const) {
+        const longe = Math.hypot(b.group.position.x - onde.x, b.group.position.z - onde.z);
+        if (longe > 0.15) b.seguir(onde.x, onde.z, 2.6);
+        else { b.correr(false); b.encarar(C.x, C.z); }
+      }
+    } else {
+      flynn.seguir(C.x + Math.cos(aF + 0.5) * RAIO_DA_CORRIDA, C.z + Math.sin(aF + 0.5) * RAIO_DA_CORRIDA, 2.6);
+      rocco.seguir(C.x + Math.cos(aR + 0.5) * RAIO_DA_CORRIDA, C.z + Math.sin(aR + 0.5) * RAIO_DA_CORRIDA, 2.6);
+    }
     // a dança das irmãs (a coreografia da festa da torcida, 10,8 s) e o jurado
     proximaDanca -= dt;
     if (proximaDanca <= 0) {
@@ -366,33 +387,120 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     [A, 'Hmm, de canela! Feliz Natal, Walter.'],
   ], () => walter.receberCarinho());
 
-  // ------------------------------------------------- a árvore: chegar perto, olhar até a estrela, e a memória
+  // ------------------------------------------------- a árvore DE PERTO: a câmera passeia em volta dela, de alguns
+  // ângulos, enquanto ela pisca (NATAL.md §5; pedido do Renan: "close de alguns angulos da arvore de natal no
+  // centro do parque, enquanto ela pisca"). Os planos moram em volta do tronco (ângulo, raio e altura), e a
+  // câmera anda de um a outro pelo arco, e nunca pela reta: a reta entre dois lados da árvore passa por dentro
+  // dela. Enquanto dura, o Flynn e o Rocco largam a corrida e vêm assistir ao lado da dupla (fora da pista, de
+  // costas para a câmera do plano aberto), e os planos de perto ficam longe desse lado.
   const MEMORIA = 'natal-2026-arvore-do-parque';
+  const zoom = zoomDaConversa(w);
+  interface Plano { a: number; r: number; y: number; alvo: THREE.Vector3; fov: number; nome: string }
+  const camAgora: Plano = { a: 0, r: 0, y: 0, alvo: new THREE.Vector3(), fov: 58, nome: '' };
+  let rumo: { de: Plano; ate: Plano; dura: number; t: number; fim: () => void } | null = null;
+  let passeando = false;
+  /** o gancho do teste: o plano que está na tela e o relógio do passeio mais depressa */
+  const ritmo = { vezes: 1 };
+  let chegou = 0;
+  w.root.userData.arvoreDePerto = { plano: () => (passeando ? camAgora.nome : null), chegou: () => chegou, ritmo };
+  const olho = new THREE.Vector3();
+  const aplicar = (g: GameAPI): void => {
+    olho.set(C.x + Math.sin(camAgora.a) * camAgora.r, camAgora.y, C.z + Math.cos(camAgora.a) * camAgora.r);
+    g.setCameraOmbro(olho, camAgora.alvo, camAgora.fov);
+  };
+  const copiar = (p: Plano): Plano => ({ ...p, alvo: p.alvo.clone() });
+  w.onUpdate((dt) => {
+    if (!passeando || !rumo) return;
+    rumo.t = Math.min(1, rumo.t + (dt * ritmo.vezes) / rumo.dura);
+    const s = THREE.MathUtils.smoothstep(rumo.t, 0, 1);
+    const { de: a, ate: b } = rumo;
+    camAgora.a = a.a + (b.a - a.a) * s;
+    camAgora.r = a.r + (b.r - a.r) * s;
+    camAgora.y = a.y + (b.y - a.y) * s;
+    camAgora.alvo.lerpVectors(a.alvo, b.alvo, s);
+    camAgora.fov = a.fov + (b.fov - a.fov) * s;
+    camAgora.nome = s < 0.5 ? a.nome : b.nome;
+    aplicar(g0);
+    if (rumo.t >= 1) {
+      chegou++;
+      const fim = rumo.fim;
+      rumo = null;
+      fim();
+    }
+  });
+  /** desliza até o plano, pelo arco em volta do tronco; o ângulo do plano é solto (+2π dá uma volta inteira) */
+  const ir = (ate: Plano, dura: number): Promise<void> => new Promise((fim) => {
+    rumo?.fim();
+    rumo = { de: copiar(camAgora), ate, dura, t: 0, fim };
+  });
+  /** um plano a `a` radianos do lado da câmera; `alvo` também em volta do tronco ([ângulo, raio, altura]) */
+  const plano = (nome: string, a: number, r: number, y: number, alvo: readonly [number, number, number], fov = 58): Plano => ({
+    nome, a, r, y, fov,
+    alvo: new THREE.Vector3(C.x + Math.sin(alvo[0]) * alvo[1], alvo[2], C.z + Math.cos(alvo[0]) * alvo[1]),
+  });
+  /** a tomada da isométrica, vista do tronco: o ângulo o mais perto possível de `perto` (o arco curto) */
+  const daIsometrica = (g: GameAPI, perto: number): Plano => {
+    const t = zoom.tomadaDaIsometrica(g);
+    let a = Math.atan2(t.de.x - C.x, t.de.z - C.z);
+    a += Math.round((perto - a) / (Math.PI * 2)) * Math.PI * 2;
+    return { nome: 'isometrica', a, r: Math.hypot(t.de.x - C.x, t.de.z - C.z), y: t.de.y, alvo: t.para.clone(), fov: 58 };
+  };
+  /** um lugar livre para cada um da dupla, fora da pista da corrida, olhando a árvore */
+  const lugarDaDupla = (a: number, raios: readonly number[] = [4.3, 4.6, 4.05, 4.9]): { x: number; z: number; f: number } | null => {
+    for (const r of raios) {
+      for (const da of [0, 0.12, -0.12, 0.24, -0.24]) {
+        const x = C.x + Math.sin(a + da) * r, z = C.z + Math.cos(a + da) * r;
+        const b = w.bounds;
+        if (x < b.minX + 0.5 || x > b.maxX - 0.5 || z < b.minZ + 0.5 || z > b.maxZ - 0.5) continue;
+        if (circuloEncosta(x, z, 0.42, w.colliders)) continue;
+        return { x, z, f: Math.atan2(C.x - x, C.z - z) };
+      }
+    }
+    return null;
+  };
   w.interact({
     id: 'natal:dia:arvore', x: C.x + 2.2, z: C.z + 2.4, radius: 1.6, label: 'Olhar a árvore de Natal', icon: '🎄',
     highlight: arvore.group,
     onInteract: async (g) => {
       g.lockPlayer(true);
-      const estrela = arvore.estrela.getWorldPosition(new THREE.Vector3());
-      const pe = new THREE.Vector3(C.x, 1.4, C.z);
-      const de0 = new THREE.Vector3(C.x + 5.2, 1.5, C.z + 5.2);
+      const p = g.playerPosition();
+      chegou = 0;
+      // o lado da árvore em que a dupla está: o plano aberto olha por cima dos ombros dos dois
+      const a0 = Math.atan2(p.x - C.x, p.z - C.z);
+      const iso = daIsometrica(g, a0);
+      Object.assign(camAgora, copiar(iso));
+      passeando = true;
+      aplicar(g);
+      const eu = lugarDaDupla(a0 - 0.2);
+      const par = lugarDaDupla(a0 + 0.2);
+      if (eu) g.releasePlayer(eu.x, eu.z, eu.f);
+      if (par) { g.releaseCompanion(par.x, par.z, par.f); g.holdCompanion(C.x, C.z); }
+      g.lockPlayer(true);
+      // o Flynn e o Rocco largam a corrida e vêm assistir logo atrás da dupla: no plano do meio a árvore tapa os quatro
+      if (!guerra.ativa) {
+        const f = lugarDaDupla(a0 + 0.1, [5.1, 5.4, 4.9]), r = lugarDaDupla(a0 - 0.1, [5.1, 5.4, 4.9]);
+        if (f && r) assistindo = { flynn: f, rocco: r };
+      }
+      arvore.espetaculo(true);
+      const graus = Math.PI / 180;
       try {
-        // a câmera sobe dos presentes até a estrela
-        let k = 0;
-        await new Promise<void>((pronto) => {
-          const passo = (dt: number): void => {
-            if (k >= 1) return;
-            k = Math.min(1, k + dt / 3.2);
-            const s = THREE.MathUtils.smoothstep(k, 0, 1);
-            g.setCameraOmbro(de0.clone().add(new THREE.Vector3(0, s * 1.6, 0)), pe.clone().lerp(estrela, s), 55);
-            if (k >= 1) pronto();
-          };
-          w.onUpdate(passo);
-        });
-        await conversa(g, [
-          [A, 'Olha o tamanho dela! Dá pra ver a estrela lá do portão.'],
-          [R, 'E a turma inteira aqui embaixo. Feliz Natal, bebito.'],
+        // 1. a árvore inteira, de cima dos ombros da dupla
+        await ir(plano('inteira', a0, 8.6, 7.0, [a0, 0, 3.0]), 1.9);
+        // 2. o pé: os presentes e a saia de pelúcia, por cima da beira do canteiro
+        await ir(plano('presentes', a0 + 70 * graus, 2.95, 0.85, [a0 + 70 * graus, 0.4, 0.95], 50), 2.6);
+        await ir(plano('presentes', a0 + 100 * graus, 2.9, 0.92, [a0 + 100 * graus, 0.3, 1.0], 50), 3.6);
+        // 3. o meio: as bolas, o festão e a espiral de luz, de pertinho, dando a volta
+        await ir(plano('meio', a0 + 163 * graus, 4.4, 2.9, [a0 + 163 * graus, 0, 2.7], 44), 2.2);
+        await ir(plano('meio', a0 + 193 * graus, 4.4, 3.4, [a0 + 193 * graus, 0, 3.2], 44), 4.2);
+        // 4. de baixo até a estrela
+        await ir(plano('estrela', a0 + 235 * graus, 4.6, 1.4, [a0 + 235 * graus, 0, 4.2], 50), 2.4);
+        await Promise.all([
+          ir(plano('estrela', a0 + 265 * graus, 4.4, 2.2, [a0 + 265 * graus, 0, 5.7], 44), 5.5),
+          conversa(g, [[A, 'Olha o tamanho dela! Dá pra ver a estrela lá do portão.']]),
         ]);
+        // 5. a volta inteira: a árvore toda outra vez, com a turma brincando em volta
+        await ir(plano('inteira', a0 + 360 * graus, 8.6, 7.0, [a0, 0, 3.0]), 3.0);
+        await conversa(g, [[R, 'E a turma inteira aqui embaixo. Feliz Natal, bebito.']]);
         if (!g.flag(MEMORIA)) {
           g.setFlag(MEMORIA);
           g.unlock({
@@ -400,8 +508,15 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
             note: 'No dia de Natal o parque amanheceu enfeitado, com uma árvore enorme no meio do cruzamento e a turma inteira espalhada brincando: corrida em volta da árvore, dança na praça da roda e chocolate quente na mesa de piquenique.',
           });
         }
+        await ir(daIsometrica(g, camAgora.a), 1.3);
       } finally {
+        rumo?.fim();
+        rumo = null;
+        passeando = false;
+        if (assistindo) voltarACorrer();
+        arvore.espetaculo(false);
         g.setCameraOmbro(null);
+        g.freeCompanion();
         g.lockPlayer(false);
       }
     },

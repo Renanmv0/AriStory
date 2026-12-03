@@ -251,8 +251,18 @@ tampar nada atrás da visão isométrica normal".
   posando e o Pietro fotografando com o leque abrindo; a Tia Liz servindo chocolate quente na mesa de piquenique
   (a garrafa térmica e as canecas); a Gina perto da bilheteria, a Josefina nos canteiros da praça, o Capy na beira
   do lago e o Walter com os biscoitos. O Mano, o Cookie, o Jean-Luc e a Estella, que já moram no parque, também
-  vestem o Natal. Cada um tem uma conversa curta, e a árvore tem "Olhar a árvore de Natal" (a câmera subindo até a
-  estrela) com a memória "Natal no Villa-Lobos".
+  vestem o Natal. Cada um tem uma conversa curta, e a árvore tem "Olhar a árvore de Natal" com a memória "Natal no Villa-Lobos".
+- **A árvore DE PERTO** (pedido do Renan, 2026-12-03: "close de alguns angulos da arvore de natal no centro do
+  parque, enquanto ela pisca"; os enfeites da beira e do parque NÃO têm close): o "Olhar a árvore de Natal" tira
+  a câmera da isométrica DESLIZANDO e dá uma volta inteira na árvore — a árvore inteira por cima dos ombros da
+  dupla, o pé (os presentes e a saia, rente ao canteiro), o meio (as bolas, o festão e a espiral de luz) e de
+  baixo até a estrela (a fala do Ari), e a árvore inteira outra vez (a do Renan), e volta deslizando. A câmera anda
+  pelo ARCO em volta do tronco (ângulo, raio e altura), nunca pela reta, que atravessaria a árvore; enquanto dura, o
+  Flynn e o Rocco largam a corrida e vêm ASSISTIR logo atrás da dupla (que vai para um lugar livre fora da
+  pista, de costas para a câmera do plano aberto), e a corrida volta de onde cada um parou; os planos de perto
+  ficam longe desse lado, e o do meio só gira por trás da árvore, onde ela tapa os quatro. Enquanto dura, as luzinhas fazem o SHOW
+  (`espetaculo(true)` da árvore: a cada 2,6 s um jogo — a corrida subindo depressa, o alterna-alterna, os
+  grupinhos correndo) e voltam ao pisca de sempre devagar. Teste: `scripts/natalArvore.mjs`.
 - **O resto do mundo vazio no dia**: o clube, o Mania, a estufa e a escola ficam sem a turma
   (`ausentarNaCena`, a mesma do Halloween, sem as plaquinhas de recado).
 - **Peso** (desenhos por quadro, na câmera de sempre): no cruzamento ~540 → ~1000; na mesa de piquenique ~1400 →

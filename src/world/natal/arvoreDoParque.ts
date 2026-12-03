@@ -83,6 +83,12 @@ export interface ArvoreDoParque {
   update(dt: number): void;
   /** onde a estrela está, no grupo (a câmera da memória olha para ela) */
   readonly estrela: THREE.Object3D;
+  /**
+   * O SHOW do pisca-pisca, enquanto a câmera passeia em volta (NATAL.md §5): as luzes trocam de jogo a cada
+   * 2,6 s (a corrida subindo depressa, o alterna-alterna, os grupinhos correndo) e o halo da estrela pulsa
+   * mais. Entra e sai devagar, misturado com o pisca de sempre.
+   */
+  espetaculo(ligado: boolean): void;
 }
 
 export function arvoreDeNatalDoParque(): ArvoreDoParque {
@@ -313,18 +319,33 @@ export function arvoreDeNatalDoParque(): ArvoreDoParque {
 
   g.scale.setScalar(ESCALA_DA_ARVORE);
   let t = 0;
+  let show = 0, querShow = 0;
   return {
     group: g,
     estrela,
+    espetaculo(ligado: boolean): void {
+      querShow = ligado ? 1 : 0;
+    },
     update(dt: number): void {
       t += dt;
+      show += Math.sign(querShow - show) * Math.min(Math.abs(querShow - show), dt * 1.5);
       estrela.rotation.y = Math.sin(t * 0.5) * 0.6;
-      halo.material.opacity = 0.75 + Math.sin(t * 2.2) * 0.15;
+      halo.material.opacity = 0.75 + Math.sin(t * 2.2) * (0.15 + 0.1 * show);
+      // o jogo do show: muda a cada 2,6 s
+      const jogo = Math.floor(t / 2.6) % 3;
+      const passo = Math.floor(t * 5);
       // a onda: as luzes acendem subindo pela espiral, cada uma da sua cor, e piscam um pouco
       for (let i = 0; i < NL; i++) {
         const onda = 0.55 + 0.45 * Math.sin(t * 2.4 - i * 0.35);
         const pisca = (i * 37 + Math.floor(t * 3)) % 23 === 0 ? 0.25 : 1;
-        luzes.setColorAt(i, tinta.copy(apagada).lerp(coresDasLuzes[i % coresDasLuzes.length], onda * pisca));
+        let k = onda * pisca;
+        if (show > 0) {
+          const doShow = jogo === 0 ? 0.5 + 0.5 * Math.sin(t * 7 - i * 0.6)
+            : jogo === 1 ? ((i + Math.floor(t * 2.5)) % 2 ? 1 : 0.12)
+            : ((i + passo) % 6 < 2 ? 1 : 0.2);
+          k += (doShow - k) * show;
+        }
+        luzes.setColorAt(i, tinta.copy(apagada).lerp(coresDasLuzes[i % coresDasLuzes.length], k));
       }
       luzes.instanceColor!.needsUpdate = true;
     },
