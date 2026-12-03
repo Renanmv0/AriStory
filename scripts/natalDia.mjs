@@ -211,7 +211,10 @@ async function terminar(fotoNome) {
   }
 }
 await usar('natal:dia:arvore');
-await p.waitForTimeout(3000);
+// a árvore de perto: a câmera passeia em volta dela antes da primeira fala (o passeio é medido no natalArvore.mjs);
+// o navegador do teste anda a poucos quadros, então o relógio do passeio vai mais depressa
+await p.evaluate(() => { window.jogo.current.world.root.userData.arvoreDePerto.ritmo.vezes = 6; });
+await p.waitForFunction(() => document.querySelector('.dialogue.show'), null, { timeout: 600000 });
 await terminar('20-olhar-a-arvore');
 ok(await p.evaluate(() => window.jogo.temMemoria('natal-2026-arvore-do-parque')), 'a memória "Natal no Villa-Lobos"');
 for (const id of ['tia-liz', 'irmas', 'noel']) {
