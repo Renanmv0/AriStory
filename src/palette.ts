@@ -3328,6 +3328,39 @@ export const PALETTE = {
   guirlandaDoPoste: 0x2c6a45,
   fitaDeBengala: 0xd83a43,
   /*
+   * A ÁRVORE DA SALA DO NATAL DOS DOIS (`world/natal/arvoreDaSala.ts`, montada na abertura do evento): o pinheiro
+   * de dentro de casa (um verde mais vivo que o do parque, sem neve), o cesto de vime, a fita de veludo, as bolas
+   * coloridas a mais, as pinhas, a bengala doce, o sininho, o fio e as lâmpadas do pisca (apagadas, em mel e nas
+   * quatro cores) e a estrela do topo apagada e acesa
+   */
+  arvoreDaSalaEscura: 0x22573b,
+  arvoreDaSalaClara: 0x3a7f50,
+  arvoreDaSalaPonta: 0x4f9864,
+  cestoDeVime: 0xd2a467,
+  cestoDeVimeEscuro: 0x9c6d3a,
+  fitaDeVeludo: 0xbd2a3a,
+  bolaMenta: 0x7fcfab,
+  bolaLilas: 0xb48fe3,
+  bolaTurquesa: 0x3fb3c0,
+  bolaCoral: 0xf38a63,
+  bolaVerde: 0x3f9a5d,
+  pinha: 0x8a5733,
+  pinhaClara: 0xb98352,
+  sininhoDourado: 0xe8b84a,
+  fioDoPiscaDaSala: 0x234a32,
+  luzDoPiscaApagada: 0x776549,
+  luzDoPiscaMel: 0xffdd8e,
+  luzDoPiscaVermelha: 0xff9a8c,
+  luzDoPiscaVerde: 0x91e2bf,
+  luzDoPiscaAmarela: 0xffdd85,
+  luzDoPiscaAzul: 0x9fcaff,
+  estrelaApagada: 0xae8252,
+  estrelaAcesa: 0xffefab,
+  caixaDePapelao: 0xc89a66,
+  caixaDePapelaoEscura: 0xa47a4c,
+  velaVermelha: 0xc9323f,
+  chamaDaVela: 0xffc35a,
+  /*
    * O PARQUE NEVADO NO DIA DE NATAL (`eventos/natal/neveNoParque.ts`, `world/texturasDeNeve.ts`): a neve do chão (um
    * degrau abaixo do branco: o desenho e o cintilar é que clareiam), a amontoada na beira dos caminhos e a que pousa
    * em cima das coisas (mais clara, que é recém-caída), o floco que cai, e o céu de inverno — branco-azulado, com o sol

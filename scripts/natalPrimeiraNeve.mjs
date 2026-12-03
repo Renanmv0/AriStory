@@ -2,11 +2,11 @@ import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
 
-const base=new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4268');
+const base=new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4173');
 if(!['localhost','127.0.0.1'].includes(base.hostname))throw Error('Use a prévia local.');
 const pasta=process.argv[2] || '/tmp/natal-neve';
 await mkdir(pasta,{recursive:true});
-const browser=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+const browser=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try {
   const p=await browser.newPage({viewport:{width:430,height:800},hasTouch:true});
   const erros=[];p.on('pageerror',e=>{erros.push(String(e));console.error(e);});

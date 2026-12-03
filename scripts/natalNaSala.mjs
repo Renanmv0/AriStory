@@ -1,10 +1,10 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
-const b=await chromium.launch({executablePath:process.env.CHROME_PATH || '/usr/bin/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+const b=await chromium.launch({executablePath:process.env.CHROME_PATH || '/opt/pw-browsers/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try{
 const p=await b.newPage({viewport:{width:430,height:790},hasTouch:true});
 const erros=[];p.on('pageerror',e=>erros.push(e.message));
-const base = new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4246');
+const base = new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4173');
 if (!['localhost', '127.0.0.1'].includes(base.hostname)) throw Error('Use o preview local.');
 const url = new URL('?cena=casa', base).href;
 await p.goto(url);
@@ -16,8 +16,15 @@ const existe=()=>p.evaluate(()=>!!window.jogo.current.world.root.getObjectByName
 assert.equal(await existe(),false);
 await p.evaluate(()=>{window.jogo.setFlag('sentinela-teste');});
 const normal=await p.evaluate(()=>localStorage.getItem('aristory.save.v1'));
-await p.goto(url+'&natal');await pronta();assert.equal(await existe(),true);
+await p.goto(url+'&natal');await pronta();
+await p.evaluate(()=>localStorage.removeItem('aristory.save.v1.natal-2026'));await p.reload();await pronta();
+assert.equal(await existe(),true);
 assert.equal(await p.evaluate(()=>window.jogo.flag('sentinela-teste')),false);
+// antes da montagem (a caixa de enfeites, scripts/natalMontagem.mjs) a árvore está vazia e não acende
+assert.equal(await p.evaluate(()=>window.jogo.current.world.interactables.find(i=>i.id==='natal:pinheiro').enabled),false);
+assert.ok(await p.evaluate(()=>window.jogo.current.world.interactables.some(i=>i.id==='natal:montar')));
+await p.evaluate(()=>window.jogo.setFlag('natal:2026:casa-montada'));await p.reload();await pronta();
+assert.ok(await p.evaluate(()=>!window.jogo.current.world.interactables.some(i=>i.id==='natal:montar')));
 async function abrir(){
  await p.waitForFunction(()=>window.jogo.current.world.interactables.find(i=>i.id==='natal:pinheiro')?.available);
  await p.locator('.prompt.show').filter({hasText:/árvore|Natal/}).waitFor();await p.locator('.action-btn').tap();

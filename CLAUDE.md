@@ -295,7 +295,11 @@ origem, antes de publicar em `main`.
 **O NATAL (2026) está no site só como TESTE, pelo `?natal`** (pedido do Renan, 2026-12-01, como o `?halloween`):
 `https://renanmv0.github.io/AriStory/?natal`. A chave é `NATAL_NO_JOGO = false` em `src/eventos/Natal.ts`; o
 `?natal` (`TESTE_DE_NATAL`) abre o especial num save à parte que nasce do zero (`aristory.save.v1.natal-2026`), sem
-a conta na nuvem, e sem ele o jogo é o de antes (conferido cena por cena: as mesmas malhas e interações). Foi feito
+a conta na nuvem, e sem ele o jogo é o de antes (conferido cena por cena: as mesmas malhas e interações). O especial
+COMEÇA NA SALA, pela CAIXA DE ENFEITES ("Montar o Natal juntos", `eventos/natal/naSala.ts`): a montagem sem falas
+dos dois enfeitando a casa (`eventos/natal/montagemDaCasa.ts`; a árvore detalhada com as pelúcias da turma em
+`world/natal/arvoreDaSala.ts`, as outras peças em `world/natal/enfeitesDaSala.ts`; NATAL.md §1.1), e depois a luz
+da árvore e a campainha do Papita na sala. Foi feito
 quase todo pelo ChatGPT (as peças em `src/eventos/natal/`, a ceia em `scenes/ceiaDeNatal.ts`); os pratos da Tia
 Liz na ceia (`eventos/natal/pratosDaTiaLiz.ts`) são daqui. Daqui também a NOITE DOS PRESENTES na ceia (o Noel de Papai Noel
 saindo da árvore com o saco, os presentes da turma da escola e o CADERNO DE FIGURINOS da Estella,
@@ -470,6 +474,7 @@ node scripts/forca.mjs   /tmp/fo    # a barra de forca: mais tempo, mais longe
 node scripts/menu.mjs    /tmp/menu  # o menu e o recomecar do zero
 node scripts/backup.mjs  /tmp/bk    # o backup do progresso no menu: copiar o código (igual ao save), o navegador apagando o save, restaurar com dois toques (o progresso volta e o de antes fica na cópia …antes), o código ruim recusado sem mexer no save, e o painel no celular
 node scripts/conta.mjs   /tmp/ct    # a conta na nuvem (docs/CONTA.md) com o banco falso (?contaFalsa): escondida sem a configuração do Firebase e nas páginas de teste, entrar, guardar sozinho, outro aparelho recebendo sem pergunta, vai e volta, os dois mudaram (a pergunta com os dois lados, o perdedor no anterior), a aba velha que não grava por cima, o Recomeçar e o save estragado sem apagar a conta, o navegador que apagou, sair e outra conta, e o celular
+node scripts/natalMontagem.mjs /tmp/nm # o gatilho do Natal (?natal, save do zero): o jogo abre na sala com a caixa de enfeites e a árvore só de galhos, o "Daqui a pouco" sem mudar nada, a montagem sem falas tomada por tomada (uma foto de cada: caixa, galhos, pisca, bolas, pelúcias, porta, mesa, janela, estrela e pronto, a árvore só ganhando peça), a flag e a memória "Enfeitando a casa", a luz da árvore, a campainha na sala e o Tatá, e recarregar com a casa montada. CEL=1 no celular em pé; VEZES=3 a pressa
 node scripts/natalPratosDaLiz.mjs /tmp/liz # os pratos da Tia Liz na ceia de Natal (?natal, só na branch do Natal): o pan de jamón e a tres leches pousados no tampo da mesa da família dela, na frente dela, ela viva; fotos de perto; a conversa da tres leches (a espátula leva o primeiro pedaço ao pratinho, medido, a flag e a memória "Bolo que chora"), a do pan de jamón, e recarregar com o pedaço no pratinho. CEL=1 no celular em pé
 node scripts/natalPresentes.mjs /tmp/np # a noite dos presentes na ceia (?natal&ate=presentes): o "Chamar o Papai Noel", a cadeira vazia, o Noel de Papai Noel saindo da árvore com o saco, os quatro lotes de presentes da escola e o caderno da Estella (uma foto por fala), as flags e a memória, os presentes pousados no tampo, o Noel de volta à cadeira, recarregar; o CADERNO (a tecla C, "Aqui agora", vestir o Natal no Mano na hora, guardado, Escape, De sempre) e o 📒 no celular. SO=cena|caderno|celular
 node scripts/natalMeiaNoite.mjs /tmp/mn # a noite de Natal dos dois (?natal&ate=presentes): o "Ir para casa esperar a meia-noite" na ceia só depois dos presentes, a sala de noite com o relógio em cima da TV, o sofá esperando, a cena (a conversa, o relógio até 23:59:50, os dez tiques até a meia-noite em ponto, os fogos medidos no ar, a dança na frente da árvore), a flag, a memória, o sofá de volta e a sala de sempre ao recarregar. CEL=1 no celular em pé

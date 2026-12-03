@@ -1,10 +1,11 @@
 import * as T from 'three';
+import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { caixaDeEncomenda } from '../../world/quintal';
 import { modeloDoVisitante } from '../../world/visitantesDaPortaria';
 import { FICHAS } from '../../minigames/portaria/personagens';
 import { NATAL_DO_ARI, NATAL_DO_RENAN, PECAS_DE_NATAL } from '../../world/figurinosDeNatal';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM } from '../Natal';
+import { casaMontada, NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM } from '../Natal';
 
 export const CAMPAINHA = 'natal:2026:ouviu-a-campainha';
 const ENTREGUE = 'natal:2026:recebeu-do-tata';
@@ -14,18 +15,14 @@ export function natalNoQuarto(w: WorldBuilder, xArmario:number, zArmario:number)
   const g=w.game;
   let tempo=0, tocou=g.flag(CAMPAINHA), ativa=true;
   w.aoDesmontar(()=>{ativa=false;});
+  // a campainha só toca depois da casa enfeitada (a montagem é o começo do Natal); em geral ela toca na própria sala,
+  // no fim da montagem (`tocarACampainha`) — aqui é a volta de quem saiu antes dela tocar
   w.onUpdate(dt=>{
-    if(tocou || g.emDialogo())return;
+    if(tocou || g.emDialogo() || !casaMontada(g))return;
     tempo+=dt;
     if(tempo<1)return;
     tocou=true;
-    void (async()=>{
-      await g.say('Por que você está olhando tanto pra porta?', 'Ari');
-      if(!ativa)return;
-      g.som('sino');g.setFlag(CAMPAINHA);
-      await g.say('Dlim-dom! A campainha tocou lá embaixo.', '🔔 Campainha');
-      if(ativa)await g.say('Chegou! Vem comigo atender na sala?', 'Renan');
-    })();
+    void tocarACampainha(g, ()=>ativa, 'quarto');
   });
 
   if(!g.flag(ENTREGUE) || g.flag(VESTIRAM))return;
@@ -51,11 +48,20 @@ export function natalNoQuarto(w: WorldBuilder, xArmario:number, zArmario:number)
         g.som('folhear');await g.escurecerTela(false);
         if(!ativa)return;
         await g.say('Você pediu uma estrelinha pra combinar com a minha presilha!', 'Ari');
-        if(ativa)await g.say('E dois chifrinhos pra eu enroscar no pisca-pisca enquanto você monta a árvore.', 'Renan');
+        if(ativa)await g.say('E dois chifrinhos, pra combinar comigo enroscado no pisca-pisca.', 'Renan');
       } finally {
         if(ativa){g.setCameraOmbro(null);g.freeCompanion();g.bloquearTroca(false);g.lockPlayer(false);}
       }
     }});
+}
+
+/** a campainha do Papita: no quarto (a fala de sempre) ou na sala, logo depois da montagem */
+export async function tocarACampainha(g: GameAPI, ativa: () => boolean, onde: 'quarto' | 'sala'): Promise<void> {
+  await g.say('Por que você está olhando tanto pra porta?', 'Ari');
+  if(!ativa())return;
+  g.som('sino');g.setFlag(CAMPAINHA);
+  await g.say(onde==='quarto'?'Dlim-dom! A campainha tocou lá embaixo.':'Dlim-dom! A campainha.', '🔔 Campainha');
+  if(ativa())await g.say(onde==='quarto'?'Chegou! Vem comigo atender na sala?':'Chegou! Vem comigo atender?', 'Renan');
 }
 
 export function entregaNaSala(w:WorldBuilder) {

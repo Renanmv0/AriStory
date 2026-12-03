@@ -5,6 +5,17 @@ export const NATAL_NO_JOGO = false;
 export const TESTE_DE_NATAL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('natal');
 
 export const ARVORE_ACESA = 'natal:2026:luzes-acesas';
+/**
+ * A CASA MONTADA (a abertura do evento, `eventos/natal/montagemDaCasa.ts`): a caixa de enfeites da sala é o gatilho
+ * do Natal — abri-la roda a montagem dos dois enfeitando a casa. Save de antes da montagem existir (que já ouviu a
+ * campainha ou já acendeu a árvore) conta como montado.
+ */
+export const CASA_MONTADA = 'natal:2026:casa-montada';
+export function casaMontada(g: Pick<GameAPI, 'flag'>): boolean {
+  // um save de antes da montagem que já passou de um passo dela (a campainha, a árvore acesa, os presentes do Tatá)
+  return [CASA_MONTADA, 'natal:2026:ouviu-a-campainha', 'natal:2026:recebeu-do-tata', 'natal:2026:vestiram-os-presentes', ARVORE_ACESA]
+    .some((f) => g.flag(f));
+}
 export const VESTIRAM = 'natal:2026:vestiram-os-presentes';
 export const CONVITE = 'natal:2026:convite-da-gina';
 
@@ -86,7 +97,7 @@ export function ceiaNoParque(g:GameAPI):boolean {
  */
 export function adiantarNatal(g: GameAPI, ate: string): boolean {
   if (!TESTE_DE_NATAL || (ate !== 'ceia' && ate !== 'presentes' && ate !== 'noite' && ate !== 'dia')) return false;
-  for (const f of [ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
+  for (const f of [CASA_MONTADA, ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
     PRESENTE_JOSEFINA, PRESENTE_NOEL, PRESENTE_CAPY, PRESENTE_WALTER, PRESENTE_JEAN_LUC, PRESENTE_GINA, PRESENTE_PELUSA]) g.setFlag(f);
   if (ate === 'presentes' || ate === 'noite' || ate === 'dia') g.setFlag(CEIA_SERVIDA);
   // `ate=noite`: a noite dos presentes já foi (o caderno dado) e a dupla voltou para casa esperar a meia-noite

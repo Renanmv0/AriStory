@@ -289,7 +289,11 @@ export const casa: SceneDef = {
       tela.material = ligada ? telaDeTvLigada() : toon(P.tvTelaApagada);
     };
 
-    montarNatalNaSala(w,JANELAS_DA_RUA[0].x,zPorta);
+    montarNatalNaSala(w, JANELAS_DA_RUA[0].x, zPorta, {
+      porta,
+      mesa: { x: MESA.x, z: MESA.z, topo: 0.772 },
+      janela: { x: JANELAS_DA_RUA[1].x, z: zPorta - ESPESSURA / 2 - 0.03, largura: JANELAS_DA_RUA[1].largura, y0: JANELAS_DA_RUA[1].y0, alto: JANELAS_DA_RUA[1].alto },
+    });
     entregaNaSala(w);
     // A NOITE DE NATAL DOS DOIS (`eventos/natal/meiaNoite.ts`): voltando da
     // ceia, a sala de noite e a meia-noite esperada no sofá. Fora dela, nada.

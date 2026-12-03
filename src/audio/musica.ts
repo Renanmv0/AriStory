@@ -164,6 +164,21 @@ export const CLIMAS: Record<string, Clima> = {
     palmas: true,
   },
   /**
+   * A MONTAGEM DE NATAL (a abertura do Natal, `eventos/natal/montagemDaCasa.ts`): os dois enfeitando a casa, sem
+   * fala — a música é que conta. Caixinha de música de dezembro: 104 bpm em fá, o giro I–IV–ii–V que volta para
+   * casa, o arpejo de caixinha correndo, a marimba cantando bastante e o chocalho de guizo no contratempo. Sem
+   * bumbo nem palmas: é aconchego, não festa.
+   */
+  'montagem-de-natal': {
+    bpm: 104,
+    tonica: 41, // fá
+    giro: [maj7(0), maj7(5), m7(2), dom7(7)],
+    melodia: 0.78,
+    chocalho: true,
+    escala: PENTA,
+    arpejo: true,
+  },
+  /**
    * A NOITE NA CLAREIRA (a etapa B do acampamento): uma canção de ninar de
    * caixinha — devagar, em fá, a marimba rara e sem chocalho. Ligada pela
    * cena quando anoitece e desligada quando o dia volta.

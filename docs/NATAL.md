@@ -9,6 +9,9 @@
 > - **Atalho de teste:** `?natal&ate=ceia` pula a história até a ceia pronta para começar (as flags do
 >   convite, da toalha, do globo e dos dez presentes), só no save de teste do Natal; `?natal&ate=presentes`
 >   também faz o brinde (a noite dos presentes à espera). `?provador=x,z` põe a turma do caderno em fila.
+> - **O gatilho (2026-12-03):** o Natal começa NA SALA, pela CAIXA DE ENFEITES (§1.1): "Montar o Natal juntos"
+>   roda a montagem sem falas dos dois enfeitando a casa, e só depois vêm a luz da árvore e a campainha.
+>   Teste: `scripts/natalMontagem.mjs` (`CEL=1` no celular).
 > - **Feito (2026-12-01):** a noite dos presentes (§2: o Noel de Papai Noel, os presentes da escola e o caderno)
 >   e o sistema de figurinos (§3). Testes: `scripts/natalPresentes.mjs` e `scripts/figurinos.mjs`.
 > - **Quem fez:** quase tudo pelo ChatGPT (`src/eventos/natal/`, a ceia em `src/scenes/ceiaDeNatal.ts`,
@@ -21,8 +24,9 @@
 
 ## 1. O que já existe (a história até a ceia)
 
-1. **A abertura:** a árvore da dupla na sala, as roupas de Natal entregues pelo Papita, a primeira neve na
-   janela e o convite da Gina para a ceia.
+1. **A abertura:** a caixa de enfeites e a montagem da casa (§1.1), a árvore acesa (dourada ou colorida), a
+   campainha na sala e as roupas de Natal entregues pelo Papita, a primeira neve na janela (o Pelusa e o
+   floco) e o convite da Gina para a ceia.
 2. **Os preparativos:** a toalha da ceia bordada com a Estella (boutique) e o globo de neve do Mano.
 3. **Os presentes:** um para cada um, em ordem — Cookie (bilheteria), Mano (a colher com alça), Estella (o
    porta-agulhas), Josefina (as plaquinhas e a rega), Noel (a coqueteleira), Capy (a boia-guirlanda),
@@ -33,7 +37,33 @@
    marcador para o Gatito, e nas mesas de trás as famílias — com os pratos da Tia Liz (pan de jamón e
    tres leches) e a conversa do bolo.
 
-São 16 memórias (`natal-2026-…`).
+São 17 memórias (`natal-2026-…`).
+
+### 1.1 A montagem da casa (FEITO, 2026-12-03)
+
+Pedido do Renan: "uma animação bonitinha com nós dois arrumando a casa juntos, uma pequena montagem de nós
+arrumando diferentes partes da casa no começo do evento" — sem falas, só a cutscene; tudo menos o presépio; a
+árvore "bem detalhada, com bolas coloridas, enfeites diferentes, e pequenas pelúcias de alguns personagens"; quem
+faz o quê ficou a meu critério.
+
+- **O gatilho:** num save do Natal que ainda não montou, o jogo abre na SALA (e não no quarto), com a caixa de
+  papelão no meio, a árvore só de galhos e um aviso ("Chegou dezembro…"). "Montar o Natal juntos" pergunta
+  ("Vamos montar!" / "Daqui a pouco"). Save de antes que já passou da campainha, da árvore acesa ou dos
+  presentes do Tatá conta como montado (`casaMontada`, em `eventos/Natal.ts`).
+- **A montagem** (`eventos/natal/montagemDaCasa.ts`, dez tomadas, cortes com a tela escurecendo, a música
+  `'montagem-de-natal'`): abrir a caixa juntos → o Ari arma os galhos com o Renan segurando o pisca embolado →
+  o Renan desembola e passa o pisca (o teste das cores) → as bolas e os enfeites → as pelúcias e o festão →
+  a guirlanda pregada na porta (dois martelinhos) → o centro de mesa e as três velas acesas → o pisca da janela
+  → o Ari no banquinho pondo a estrela, com o Renan segurando → os presentes embaixo, os dois comemorando.
+  Depois, "Que luz acender?", a memória "Enfeitando a casa" (📦) e a campainha tocando NA SALA (o Tatá).
+- **A árvore** (`world/natal/arvoreDaSala.ts`): cesto de vime, sete andares de galhos, o pisca em espiral, bolas
+  lisas e de veludo com brilho, faixas e tampinhas, gotas, pinhas, bengalas, sinos, laços, estrelinhas e flocos
+  (cada família um lote), a fita de veludo e os cordões de contas, as oito PELÚCIAS da turma
+  (`peluciasDaArvore.ts`), os quatro presentes e a estrela. Cada família entra por etapa com um pulinho, e no fim
+  o que ficou parado é fundido (`fundirParado`). As outras peças (a caixa, o pisca embolado, a guirlanda, o
+  centro de mesa, o pisca da janela e o banquinho) moram em `world/natal/enfeitesDaSala.ts`.
+- **Peso** (a sala montada na vista `?natal&ate=ceia&cena=casa`): de 323 desenhos e 73 mil triângulos (a árvore
+  antiga) para 443 e 225 mil — a árvore detalhada é quase toda a diferença (~150 mil triângulos em lotes).
 
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 

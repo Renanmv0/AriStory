@@ -2,11 +2,11 @@ import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
 
-const url=new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4251');
+const url=new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4173');
 if(!['localhost','127.0.0.1'].includes(url.hostname))throw Error('Use a prévia local.');
 const pasta=process.argv[2] || '/tmp/previa-papita';
 await mkdir(pasta,{recursive:true});
-const b=await chromium.launch({executablePath:'/usr/bin/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
+const b=await chromium.launch({executablePath:'/opt/pw-browsers/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try {
   const p=await b.newPage({viewport:{width:480,height:780},hasTouch:true});
   const erros=[];p.on('pageerror',e=>{erros.push(e.message);console.error(e.message);});
@@ -33,6 +33,10 @@ try {
   await p.evaluate(()=>window.jogo.setFlag('papita-save-controle'));
   const normal=await p.evaluate(()=>localStorage.getItem('aristory.save.v1'));
   await p.goto(new URL('?natal',url).href);await pronta();
+  // a casa já enfeitada (a montagem é do scripts/natalMontagem.mjs): a campainha toca com os dois no quarto
+  await p.evaluate(()=>{localStorage.removeItem('aristory.save.v1.natal-2026');});await p.reload();await pronta();
+  assert.equal(await p.evaluate(()=>window.jogo.current.def.id),'casa');
+  await p.evaluate(()=>window.jogo.setFlag('natal:2026:casa-montada'));await p.reload();await pronta();
   assert.equal(await p.evaluate(()=>window.jogo.current.def.id),'quarto');
   await falasAte('natal:2026:ouviu-a-campainha');
   await interagir('Voltar pra sala');

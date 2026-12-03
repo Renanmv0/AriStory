@@ -39,6 +39,13 @@ const PECAS = [
   // os pratos da Tia Liz na ceia de Natal (`?natal`, depois do presente do Pelusa)
   ['tres-leches-de-natal', 'ceia-de-natal', ['natal:2026:presente-pelusa'], 'natal'],
   ['pan-de-jamon', 'ceia-de-natal', ['natal:2026:presente-pelusa'], 'natal'],
+  // a sala do Ari no começo do Natal (`?natal`, save do zero: a caixa de enfeites ainda fechada), com a árvore,
+  // a guirlanda, o centro de mesa e o banquinho da estrela (escondidos, mas a caixa deles é medida igual)
+  ['arvore-da-sala', 'casa', [], 'natal'],
+  ['caixa-de-enfeites', 'casa', [], 'natal'],
+  ['guirlanda-da-porta', 'casa', [], 'natal'],
+  ['centro-de-mesa', 'casa', [], 'natal'],
+  ['banquinho-da-estrela', 'casa', [], 'natal'],
   ['carrinho-de-pocoes', 'villa-lobos', FESTA],
   ['cavalete-de-pocoes', 'villa-lobos', FESTA],
   ['canteiro-de-aboboras', 'villa-lobos', FESTA],

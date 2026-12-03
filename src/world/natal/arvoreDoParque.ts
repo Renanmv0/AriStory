@@ -34,7 +34,7 @@ const ANDARES: ReadonlyArray<readonly [number, number, number]> = [
 const TOPO = 4.94;
 
 /** um andar de galhos: o cone com a barra em pontas caídas (as pontas dos galhos) */
-function saiaDeGalhos(r: number, h: number, pontas: number, caida: number, semente: number): THREE.BufferGeometry {
+export function saiaDeGalhos(r: number, h: number, pontas: number, caida: number, semente: number): THREE.BufferGeometry {
   const N = pontas * 2;
   const geo = new THREE.ConeGeometry(r, h, N, 4, true);
   const pos = geo.getAttribute('position');
