@@ -105,7 +105,7 @@ campo de visão fechado e refeitas nos 58° do deslize; no celular em pé a câm
 abaixo, para a peça não ficar debaixo da caixa de fala), as falas (uma de cada) e para onde a dupla vai.
 
 - **Dezesseis enfeites**: as meias, a casinha de biscoito, o festão, os biscoitos com leite, os três bicos-de-papagaio
-  (o da janela emenda nos flocos), os flocos das duas janelas, a almofada, as quatro guirlandas, o centro de mesa e o
+  (cada um fica na flor até o fim), os flocos das duas janelas (os da frente só com a cortina aberta), a almofada, as quatro guirlandas, o centro de mesa e o
   pisca da janela — e a ÁRVORE, que pergunta que luz acender já de perto (a tomada sobe até a estrela enquanto a
   pergunta está na tela; o fim da montagem também chega nela assim).
 - **Dois jeitos de abrir**: TOCAR/CLICAR na peça (o `w.clicavel`; o lote juntado do `fundirComoFundo` é um clicável
@@ -114,8 +114,12 @@ abaixo, para a peça não ficar debaixo da caixa de fala), as falas (uma de cada
   0,45 a 0,7), nas que têm chão livre na frente. De pé no ponto de cada móvel de antes (a máquina, a pia, a TV, a
   mesa…), o prompt continua sendo o do móvel. A árvore só se clica com o mouse (`soMouse`): no celular o dedo em cima
   dela continua sendo o manche, e ela tem o E de sempre.
-- **A dupla não pula pela sala**: só quem está na linha da câmera vai para o lado (a `dupla` da ficha, fora do
-  quadro); quem tocou de longe fica onde está, e os dois viram para a peça.
+- **A dupla não pula pela sala**: só quem apareceria no quadro sai do lugar — a conta é a da profundidade na
+  câmera, com o raio de cada pedaço do corpo (a cabeça chibi é larga), até um pouco além da peça —, e vai para o
+  lugar LIVRE mais perto (fora dos colisores, com caminho livre até lá, no mesmo cômodo) que não aparece em nenhuma
+  tomada; sem nenhum, o lugar da `dupla` da ficha. Quem tocou de longe fica onde está, e os dois viram para a peça. O
+  `scripts/natalDePerto.mjs` confere isso de pé em cada ponto de interação da casa (`SO=lugares`, no computador e no
+  celular, onde a câmera recua e pega mais gente) e mede nas fotos que ninguém da dupla está no quadro.
 - O close só vale com a casa montada (os pontos e os toques ligam no `mostrar()`).
 
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
