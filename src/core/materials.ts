@@ -305,6 +305,23 @@ export function brilhoDeLuz(color: number, forca = 0.8): THREE.SpriteMaterial {
 }
 
 /**
+ * A MANCHA DE LUZ EM LOTE: a mancha de luz de cada lampadinha do pisca-pisca pintada na parede (ou no topo da mureta)
+ * atrás dela — o mesmo degradê redondo do halo, num `InstancedMesh` de quadradinhos, com a COR POR CÓPIA (branco
+ * aqui, e cada cópia tinge a sua). Somado ao que está atrás, sem gravar profundidade, empurrado para a frente da
+ * superfície como um decalque. Um só para o jogo inteiro (`world/natal/casaDeNatal.ts`).
+ */
+let manchaDeLote: THREE.MeshBasicMaterial | null = null;
+export function manchaDeLuzEmLote(): THREE.MeshBasicMaterial {
+  if (manchaDeLote) return manchaDeLote;
+  manchaDeLote = new THREE.MeshBasicMaterial({
+    color: 0xffffff, map: degradeDeLuz(), transparent: true, opacity: 1,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  aplicarDecal(manchaDeLote);
+  return manchaDeLote;
+}
+
+/**
  * O RASTRO DE LUZ: um risco que é forte numa ponta e some na outra — a
  * estrela cadente do céu da clareira. Um degradê de canvas no comprimento
  * (a cabeça em `u = 1`) e outro na largura (macio nas beiradas), somado ao

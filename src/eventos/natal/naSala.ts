@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { neveNaJanela } from './primeiraNeve';
 import { entregaNaSala, tocarACampainha, CAMPAINHA } from './encomenda';
 import { montagemDaCasa } from './montagemDaCasa';
+import { montarCasaEnfeitada, type CasaParaEnfeitar } from './casaEnfeitada';
 import { arvoreDaSala } from '../../world/natal/arvoreDaSala';
 import { caixaDeEnfeites, centroDeMesa, guirlandaDaPorta, piscaDaJanela } from '../../world/natal/enfeitesDaSala';
 import type { GameAPI } from '../../core/types';
@@ -18,6 +19,8 @@ export interface SalaDoNatal {
   mesa: { x: number; z: number; topo: number };
   /** a janela da rua do lado da árvore: o meio dela na face de dentro da parede */
   janela: { x: number; z: number; largura: number; y0: number; alto: number };
+  /** o resto da casa que ganha enfeite (as portas de dentro e o sofá: `casaEnfeitada.ts`) */
+  casa: CasaParaEnfeitar;
 }
 
 /*
@@ -56,9 +59,14 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
   pisca.etapa(montada ? 1 : 0);
   pisca.acender(montada ? 1 : 0);
 
+  // ------------------------------------------------- a casa inteira enfeitada (os piscas, as meias, a luz mais baixa)
+  const casa = montarCasaEnfeitada(w, sala.casa, montada);
+
   // ------------------------------------------------- as luzes da árvore
   const reduzir = matchMedia('(prefers-reduced-motion: reduce)');
   let acesa = g.flag(ARVORE_ACESA), colorida = g.flag(COLORIDA);
+  // o pisca da casa acende junto com a casa enfeitada: dourado até a árvore escolher, e depois a escolha dela
+  casa.acender(acesa ? colorida : false);
   neveNaJanela(w,xJanela,zJanela,()=>acesa);
   let tempo = acesa ? 1 : 0;
   const pintar = () => arvore.acender(reduzir.matches ? Math.min(1, tempo * 3) : tempo, colorida);
@@ -76,7 +84,7 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
     const primeira=!acesa;
     colorida=escolha===1;
     jogo.setFlag(COLORIDA,colorida); jogo.setFlag(ARVORE_ACESA);
-    acesa=true; tempo=0; pintar();
+    acesa=true; tempo=0; pintar(); casa.acender(colorida);
     interacao.label='Ver as luzes de Natal';
     jogo.som('clique');
     if(primeira){
@@ -100,7 +108,7 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
   let ativa = true;
   w.aoDesmontar(() => { ativa = false; });
   const montagem = montagemDaCasa(w, {
-    arvore, caixa, guirlanda, centro, pisca,
+    arvore, caixa, guirlanda, centro, pisca, noEscuroDoFim: () => casa.mostrar(),
     lugares: {
       arvore: { x, z },
       caixa: CAIXA,

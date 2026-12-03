@@ -299,7 +299,10 @@ a conta na nuvem, e sem ele o jogo é o de antes (conferido cena por cena: as me
 COMEÇA NA SALA, pela CAIXA DE ENFEITES ("Montar o Natal juntos", `eventos/natal/naSala.ts`): a montagem sem falas
 dos dois enfeitando a casa (`eventos/natal/montagemDaCasa.ts`; a árvore detalhada com as pelúcias da turma em
 `world/natal/arvoreDaSala.ts`, as outras peças em `world/natal/enfeitesDaSala.ts`; NATAL.md §1.1), e depois a luz
-da árvore e a campainha do Papita na sala. Foi feito
+da árvore e a campainha do Papita na sala. Depois da montagem, a CASA INTEIRA fica enfeitada, sem animação de pôr
+(pisca-piscas pelas paredes, pela fachada e pelas muretas, o festão da cozinha, as meias, os bicos-de-papagaio, a
+casinha de biscoito, a luz um pouco mais baixa; `eventos/natal/casaEnfeitada.ts`, peças em `world/natal/casaDeNatal.ts`;
+NATAL.md §1.2). Foi feito
 quase todo pelo ChatGPT (as peças em `src/eventos/natal/`, a ceia em `scenes/ceiaDeNatal.ts`); os pratos da Tia
 Liz na ceia (`eventos/natal/pratosDaTiaLiz.ts`) são daqui. Daqui também a NOITE DOS PRESENTES na ceia (o Noel de Papai Noel
 saindo da árvore com o saco, os presentes da turma da escola e o CADERNO DE FIGURINOS da Estella,

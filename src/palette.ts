@@ -3374,6 +3374,24 @@ export const PALETTE = {
   ceuDeNeve: 0xd9e4ee,
   luzDeNeve: 0xe3ecf6,
   solDeInverno: 0xfff3e4,
+  /*
+   * A CASA ENFEITADA (`world/natal/casaDeNatal.ts`, depois da montagem): as meias penduradas na prateleira (o pano
+   * vermelho e o verde, o punho de pelúcia e o bordado), o bico-de-papagaio no vaso de papel laminado (o miolo
+   * amarelinho), a casinha de biscoito da bancada (o glacê, o telhado de neve, as balas), o copo de leite, o floco de
+   * papel colado no vidro e a almofada de tricô do sofá
+   */
+  meiaDeNatalVermelha: 0xc4313f,
+  meiaDeNatalVerde: 0x2e7a4c,
+  punhoDaMeia: 0xfbf4e8,
+  bordadoDaMeia: 0xb3263a,
+  ganchoDourado: 0xd8a640,
+  mioloDoBicoDePapagaio: 0xe9c94a,
+  vasoLaminado: 0xdcae4c,
+  glaceDeBiscoito: 0xfffaf1,
+  pratoDeLouca: 0xf2ede4,
+  leiteNoCopo: 0xfbf8f1,
+  flocoDePapel: 0xfdfcf7,
+  almofadaDeTrico: 0xb92e3c,
   /* os enfeites da beira dos caminhos nevados (`world/natal/enfeitesDaBeira.ts`) */
   lanternaDeFerro: 0x27332e,
   luzDaVela: 0xffd38a,

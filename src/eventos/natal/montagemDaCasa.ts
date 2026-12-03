@@ -48,6 +48,8 @@ export interface PecasDaMontagem {
     /** o meio do pé da janela do pisca, e a altura do alto dela */
     janela: { x: number; z: number; y0: number; alto: number };
   };
+  /** o que a casa ganha sem animação de pôr (os pisca-piscas, as meias, a luz mais baixa): no escuro do fim */
+  noEscuroDoFim?: () => void;
 }
 
 export interface Montagem {
@@ -460,6 +462,7 @@ export function montagemDaCasa(w: WorldBuilder, pecas: PecasDaMontagem): Montage
         if (!viva) return;
         soltarTudo();
         caixa.group.visible = false;
+        pecas.noEscuroDoFim?.();
         nomeDaTomada = '';
         tomadaDaCamera++;
         // de volta à isométrica, os dois na frente da árvore pronta

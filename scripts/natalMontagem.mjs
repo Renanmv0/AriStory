@@ -41,6 +41,9 @@ try {
       montar: !!it('natal:montar')?.enabled,
       pinheiro: !!it('natal:pinheiro')?.enabled,
       guirlanda: !!guirlanda?.visible,
+      // a casa inteira enfeitada (os piscas, as meias, os vasos…) e a luz um pouco mais baixa
+      casa: !!w.root.getObjectByName('casa-enfeitada')?.visible,
+      luz: Math.round(window.jogo.hemi.intensity * 100) / 100,
       visiveis,
     };
   });
@@ -48,6 +51,7 @@ try {
   assert.ok(antes.caixa && antes.montar, 'a caixa de enfeites está na sala, com o gatilho');
   assert.equal(antes.pinheiro, false, 'sem montar, a árvore não acende');
   assert.equal(antes.guirlanda, false, 'a guirlanda ainda está na caixa');
+  assert.ok(!antes.casa && antes.luz >= 1.35, `a casa ainda sem os enfeites e com a luz de sempre (${JSON.stringify(antes)})`);
   const aviso = await p.locator('.toast').filter({ hasText: /caixa de enfeites/ }).first().waitFor({ timeout: 6000 }).then(() => true, () => false);
   console.log('o aviso da caixa', aviso ? 'apareceu' : 'não foi visto (a cena demorou a subir)');
   await p.screenshot({ path: `${dir}/0-antes.png` });
@@ -91,6 +95,7 @@ try {
   assert.ok(await p.evaluate(() => window.jogo.temMemoria('natal-2026-enfeitando-a-casa')), 'a memória da montagem');
   const depois = await estado();
   assert.ok(!depois.caixa && depois.guirlanda && depois.pinheiro, `a caixa guardada, a guirlanda na porta e a árvore de acender (${JSON.stringify(depois)})`);
+  assert.ok(depois.casa && depois.luz < 1.2, `a casa enfeitada no fim, com a luz mais baixa (${JSON.stringify(depois)})`);
   await p.getByRole('button', { name: '🎨 Colorida' }).click();
   await p.waitForFunction(() => window.jogo.temMemoria('natal-2026-primeiras-luzes'));
   await p.waitForTimeout(1600);
@@ -114,6 +119,7 @@ try {
   await p.waitForTimeout(1500);
   const recarga = await estado();
   assert.ok(!recarga.caixa && !recarga.montar && recarga.guirlanda && recarga.pinheiro, `recarregada (${JSON.stringify(recarga)})`);
+  assert.ok(recarga.casa && recarga.luz < 1.2, `recarregada com a casa enfeitada e a luz baixa (${JSON.stringify(recarga)})`);
   assert.equal(recarga.visiveis >= vistas[vistas.length - 1] * 0.2, true);
   await p.screenshot({ path: `${dir}/13-recarregada.png` });
   const peso = await p.evaluate(() => window.jogo.renderer.info.render);

@@ -12,6 +12,8 @@
 > - **O gatilho (2026-12-03):** o Natal começa NA SALA, pela CAIXA DE ENFEITES (§1.1): "Montar o Natal juntos"
 >   roda a montagem sem falas dos dois enfeitando a casa, e só depois vêm a luz da árvore e a campainha.
 >   Teste: `scripts/natalMontagem.mjs` (`CEL=1` no celular).
+>   Depois da montagem, a CASA INTEIRA fica enfeitada (§1.2: pisca-piscas pela casa, meias, bicos-de-papagaio,
+>   casinha de biscoito, flocos na janela) e a luz um pouco mais baixa.
 > - **Feito (2026-12-01):** a noite dos presentes (§2: o Noel de Papai Noel, os presentes da escola e o caderno)
 >   e o sistema de figurinos (§3). Testes: `scripts/natalPresentes.mjs` e `scripts/figurinos.mjs`.
 > - **Quem fez:** quase tudo pelo ChatGPT (`src/eventos/natal/`, a ceia em `src/scenes/ceiaDeNatal.ts`,
@@ -64,6 +66,32 @@ faz o quê ficou a meu critério.
   centro de mesa, o pisca da janela e o banquinho) moram em `world/natal/enfeitesDaSala.ts`.
 - **Peso** (a sala montada na vista `?natal&ate=ceia&cena=casa`): de 323 desenhos e 73 mil triângulos (a árvore
   antiga) para 443 e 225 mil — a árvore detalhada é quase toda a diferença (~150 mil triângulos em lotes).
+
+### 1.2 A casa inteira enfeitada (FEITO, 2026-12-03)
+
+Pedido do Renan: "a casa no geral parece um pouco vazia ainda, não precisa de animação de colocar pra tudo, mas
+adicione pisca-piscas pela casa e diminua só um pouco a luminosidade da casa e o que mais achar legal para preencher
+a casa com tema natalino". Sem animação de pôr: tudo aparece de uma vez no ESCURO do fim da montagem
+(`noEscuroDoFim`), e numa casa já montada está lá desde a entrada (`eventos/natal/casaEnfeitada.ts`; as peças em
+`world/natal/casaDeNatal.ts`):
+
+- **os pisca-piscas** (`piscaPelaCasa`, ~400 lâmpadas num lote só, com a mancha de luz de cada uma pintada na parede
+  atrás dela — `manchaDeLuzEmLote()` em `core/materials.ts` — e a corrida de cor): pelo alto da parede da esquerda e
+  da do fundo (parando nos vãos das portas), pela beirada de fora da fachada (o degrau em volta da porta), deitados
+  em cima das muretas, e enrolados no FESTÃO de pinheiro com laços e pinhas do armário da cozinha. A cor segue a
+  da árvore (`natal:2026:luzes-coloridas`): dourado até a escolha, depois a escolha;
+- **as três meias** na prateleira da sala (a do Ari com o A, a do Renan com o R e a pequena do Pelusa com a patinha);
+- **três bicos-de-papagaio** no vaso de papel laminado (perto da TV, no canto do fundo e do lado da porta da Rubi,
+  com colisor);
+- **a casinha de biscoito** na bancada (o telhado de glacê escorrendo, as balinhas, a janelinha acesa, a bengala) e
+  **os biscoitos com leite** na mesinha de centro;
+- **os flocos de papel** colados na janela da sala e na janela da rua sem pisca;
+- **a almofada de tricô** com o pinheirinho no meio do sofá, e **as guirlandas** nas portas da Rubi e do quarto do Ari;
+- **a luz da casa um pouco mais baixa e mais morna** (`LUZ_DA_CASA_DE_NATAL` pelo `g.ceuDaCena`: a luz ambiente de
+  1,4 para 1,14 e o sol de 1,0 para 0,8), para as luzinhas aparecerem. A noite de Natal (§4) escurece por cima dela.
+- **Peso** (`?natal&ate=ceia&cena=casa`, a vista de sempre): de 504 desenhos e 240 mil triângulos para 557 e 328
+  mil. O que fica parado é um fundo só (`fundirComoFundo`, a mesma imagem; sem juntar seriam 1180 desenhos) e o pisca
+  inteiro são quatro desenhos (o fio, as lâmpadas, os soquetes e as manchas), ~44 mil triângulos.
 
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 

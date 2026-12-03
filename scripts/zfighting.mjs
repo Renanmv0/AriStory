@@ -46,6 +46,13 @@ const PECAS = [
   ['guirlanda-da-porta', 'casa', [], 'natal'],
   ['centro-de-mesa', 'casa', [], 'natal'],
   ['banquinho-da-estrela', 'casa', [], 'natal'],
+  // a casa inteira enfeitada depois da montagem (`eventos/natal/casaEnfeitada.ts`; o save com a casa montada)
+  ['meia-de-natal', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['bico-de-papagaio', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['casinha-de-biscoito', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['biscoitos-e-leite', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['almofada-de-natal', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['festao-da-casa', 'casa', ['natal:2026:casa-montada'], 'natal'],
   ['carrinho-de-pocoes', 'villa-lobos', FESTA],
   ['cavalete-de-pocoes', 'villa-lobos', FESTA],
   ['canteiro-de-aboboras', 'villa-lobos', FESTA],

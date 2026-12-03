@@ -154,7 +154,7 @@ export const casa: SceneDef = {
     // ------------------------------------------------- porta do quarto do Ari
     // Centrada na linha da parede, pela mesma razão das outras: batente posto à
     // frente encosta na face da parede e as duas piscam.
-    w.add(fundir(w.place(interiorDoor(P.fabricBlue, 0.9, 2.1), x0, 0, zDoAri, Math.PI / 2)));
+    const portaDoAri = w.add(fundir(w.place(interiorDoor(P.fabricBlue, 0.9, 2.1), x0, 0, zDoAri, Math.PI / 2)));
     w.door({
       x: x0 + 0.85, z: zDoAri,
       to: 'quarto', entry: 'da-sala',
@@ -293,6 +293,13 @@ export const casa: SceneDef = {
       porta,
       mesa: { x: MESA.x, z: MESA.z, topo: 0.772 },
       janela: { x: JANELAS_DA_RUA[1].x, z: zPorta - ESPESSURA / 2 - 0.03, largura: JANELAS_DA_RUA[1].largura, y0: JANELAS_DA_RUA[1].y0, alto: JANELAS_DA_RUA[1].alto },
+      casa: {
+        portasDeDentro: [
+          { porta: portaQuarto, largura: 0.85, alto: 2.05 },
+          { porta: portaDoAri, largura: 0.9, alto: 2.1 },
+        ],
+        sofa: sofaObj,
+      },
     });
     entregaNaSala(w);
     // A NOITE DE NATAL DOS DOIS (`eventos/natal/meiaNoite.ts`): voltando da
