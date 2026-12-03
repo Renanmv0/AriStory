@@ -188,7 +188,7 @@ if (parte('fotos')) {
     await esperarFala();
     // no relógio do JOGO (o navegador do teste anda a poucos quadros): logo depois de chegar, e no fim da deriva
     const t0 = await dp(() => window.jogo.elapsed);
-    const ate = (s) => p.waitForFunction((t) => window.jogo.elapsed > t, t0 + s, { timeout: 90000 });
+    const ate = (s) => p.waitForFunction((t) => window.jogo.elapsed > t, t0 + s, { timeout: 300000 });
     await ate(0.4);
     await p.screenshot({ path: `${OUT}-${id}-a.png` });
     await ate(6.8);
