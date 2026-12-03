@@ -142,9 +142,21 @@ export function montagemDaCasa(w: WorldBuilder, pecas: PecasDaMontagem): Montage
   const filmar = (de: THREE.Vector3, ate: THREE.Vector3, para: THREE.Vector3, fov: number, dur: number): void => {
     const olho = new THREE.Vector3();
     const minha = ++tomadaDaCamera;
-    g.setCameraOmbro(de, para, fov);
+    // as tomadas são compostas deitadas (a tela do computador); no celular EM PÉ o quadro estreito cortava os dois
+    // pelas beiradas: lá a câmera recua um pouco e abre o campo até caber quase a mesma largura (como a homenagem
+    // da Gina e os encontros da estrada fazem)
+    const aspecto = innerWidth / innerHeight;
+    let recuo = 1, campo = fov;
+    if (aspecto < 1.2) {
+      recuo = 1.18;
+      const largura = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * 1.4 * 0.82 / (aspecto * recuo);
+      campo = Math.min(84, Math.max(fov, THREE.MathUtils.radToDeg(2 * Math.atan(largura))));
+    }
+    const afastar = (v: THREE.Vector3): THREE.Vector3 => (recuo === 1 ? v : v.clone().sub(para).multiplyScalar(recuo).add(para));
+    const de2 = afastar(de), ate2 = afastar(ate);
+    g.setCameraOmbro(de2, para, campo);
     // o deslize só vale enquanto a tomada é esta (a próxima, ou o fim, corta)
-    void animar(dur, (k) => { if (minha === tomadaDaCamera) g.setCameraOmbro(olho.lerpVectors(de, ate, THREE.MathUtils.smootherstep(k, 0, 1)), para, fov); });
+    void animar(dur, (k) => { if (minha === tomadaDaCamera) g.setCameraOmbro(olho.lerpVectors(de2, ate2, THREE.MathUtils.smootherstep(k, 0, 1)), para, campo); });
   };
   /** o piscar entre uma tomada e a outra: escurece, arruma, clareia */
   const corte = async (nome: string, arrumar: () => void): Promise<void> => {
@@ -200,7 +212,7 @@ export function montagemDaCasa(w: WorldBuilder, pecas: PecasDaMontagem): Montage
         // atrás da caixa, de frente para a câmera: as abas abrem para quem olha
         por('ari', C.x - 0.36, C.z - 0.6, C.x - 0.1, C.z);
         por('renan', C.x + 0.36, C.z - 0.6, C.x + 0.1, C.z);
-        filmar(V(C.x + 0.15, 1.7, C.z + 1.9), V(C.x + 0.1, 1.55, C.z + 1.65), V(C.x, 0.5, C.z - 0.2), 50, 4.2);
+        filmar(V(C.x + 0.12, 1.15, C.z + 2.25), V(C.x + 0.06, 1.08, C.z + 1.98), V(C.x, 0.72, C.z - 0.3), 50, 4.2);
       });
       pegar('ari');
       pegar('renan');
