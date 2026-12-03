@@ -133,8 +133,9 @@ if (parte('e')) {
   await p.waitForTimeout(400);
   e = await estado();
   assert.ok(!e.cam && !e.olhando && !e.travado, `a isométrica volta e a dupla anda (${JSON.stringify(e)})`);
-  // e quem estava na frente das meias foi para o lado (a câmera não vê as costas dele)
-  assert.ok(e.eu.z > -2.2, `quem tapava a câmera foi para fora do quadro (${JSON.stringify(e.eu)})`);
+  // e quem estava na frente das meias saiu do lugar, para um que a câmera não vê
+  const tapa = await dp((v) => window.jogo.current.world.root.userData.enfeitesDePerto.lugarPara('meias', v.x, v.z).tapava, e.eu);
+  assert.ok(!tapa && Math.hypot(e.eu.x + 1.85, e.eu.z + 3.0) > 0.3, `quem tapava a câmera foi para fora do quadro (${JSON.stringify(e.eu)})`);
 }
 
 // ---------------------------------------------- o clique de verdade, de longe, no lote juntado
