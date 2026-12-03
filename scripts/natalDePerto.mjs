@@ -3,6 +3,8 @@
  * — ou o E rente a ele — leva a câmera até ele, os dois comentam, e ela volta para a isométrica.
  *
  * O que este teste guarda:
+ * - LUGARES: de pé em qualquer ponto de interação da casa, quem tapa o close de uma peça vai para um lugar livre (fora dos
+ *   colisores, no mesmo cômodo) que não aparece no quadro;
  * - PRIORIDADE: o ponto de cada enfeite só ganha bem rente a ele — de pé no ponto de cada móvel de antes (a máquina,
  *   a pia, a TV, a mesa…), o prompt continua sendo o do móvel; e no ponto de cada enfeite, o dele;
  * - o E DE VERDADE: nas meias, o E abre o close, a câmera de cena entra, os dois falam, ela sai e a dupla anda de novo;
@@ -11,7 +13,7 @@
  * - no CELULAR: o dedo na almofada abre o close, e o dedo que começa em cima da árvore continua sendo o manche;
  * - as FOTOS de cada close (chegando e no fim da deriva), no computador e no celular (CEL=1).
  *
- * Uso: node scripts/natalDePerto.mjs /tmp/dp   (SO=prioridade|e|clique|dedo|fotos; IDS=meias,arvore nas fotos; CEL=1)
+ * Uso: node scripts/natalDePerto.mjs /tmp/dp   (SO=prioridade|lugares|e|clique|dedo|fotos; IDS=meias,arvore nas fotos; CEL=1)
  */
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
@@ -95,6 +97,25 @@ if (parte('prioridade')) {
   }
   console.log('pontos conferidos:', pontos.length);
   assert.deepEqual(errados, [], `de pé no ponto de cada um, o prompt é o dele: ${errados.join(', ')}`);
+}
+
+// ---------------------------------------------- quem tapa o close vai para um lugar livre fora do quadro
+if (parte('lugares')) {
+  const r = await dp(() => {
+    const h = window.jogo.current.world.root.userData.enfeitesDePerto;
+    const pts = window.jogo.current.world.interactables.filter((i) => i.available).map((i) => [i.x, i.z]);
+    const ruins = [];
+    let tapavam = 0;
+    for (const id of h.ids) for (const [x, z] of pts) {
+      const l = h.lugarPara(id, x, z);
+      if (l.tapava) tapavam++;
+      if (l.tapa) ruins.push(`${id} de (${x.toFixed(1)},${z.toFixed(1)}) → (${l.x.toFixed(2)},${l.z.toFixed(2)})`);
+    }
+    return { n: pts.length, tapavam, ruins };
+  });
+  console.log(`lugares: ${r.n} pontos de partida, ${r.tapavam} tapavam algum close`);
+  assert.ok(r.tapavam > 5, 'o teste começa de lugares que tapam');
+  assert.deepEqual(r.ruins, [], 'quem tapava foi para um lugar fora do quadro');
 }
 
 // ---------------------------------------------- o E de verdade, nas meias
@@ -193,6 +214,26 @@ if (parte('fotos')) {
     await p.screenshot({ path: `${OUT}-${id}-a.png` });
     await ate(6.8);
     await p.screenshot({ path: `${OUT}-${id}-b.png` });
+    // ninguém grande no quadro: a cabeça e o peito de cada um fora da tela, ou bem atrás da peça
+    const noQuadro = await dp((i) => {
+      const j = window.jogo, cam = j.cameraDeCena();
+      if (!cam) return ['sem câmera de cena'];
+      const c = j.current.world.root.userData.enfeitesDePerto.centro(i);
+      const V = cam.position.constructor;
+      const ate = cam.position.distanceTo(new V(...c));
+      const fora = [];
+      for (const [quem, pos] of [['eu', j.playerPosition()], ['par', j.companionPosition()]]) {
+        for (const y of [0.95, 1.4]) {
+          const v = new V(pos.x, y, pos.z).applyMatrix4(cam.matrixWorldInverse);
+          const fundo = -v.z;
+          if (fundo < 0.05 || fundo > ate + 1.2) continue;
+          const meia = fundo * Math.tan((cam.fov * Math.PI) / 360);
+          if (Math.abs(v.y) < meia && Math.abs(v.x) < meia * cam.aspect) fora.push(`${quem} y${y}`);
+        }
+      }
+      return fora;
+    }, id);
+    assert.deepEqual(noQuadro, [], `${id}: ninguém da dupla no quadro do close`);
     await ateOFim();
     await p.waitForTimeout(300);
   }

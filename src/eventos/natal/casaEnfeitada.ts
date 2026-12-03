@@ -227,10 +227,10 @@ export function montarCasaEnfeitada(w: WorldBuilder, casa: CasaParaEnfeitar, mon
     },
     {
       id: 'vaso-da-janela', label: 'Ver o bico-de-papagaio', icone: '🌺', centro: VASO(-5.5, 2.0), ponto: { x: -5.0, z: 1.55, raio: 0.55 },
-      chegada: pose([-4.4, 1.1, 2.4], [-5.5, 0.4, 2.0]), deriva: pose([-4.0, 1.45, 2.1], [-5.82, 1.55, 2.4]),
+      chegada: pose([-4.4, 1.1, 2.4], [-5.5, 0.4, 2.0]), deriva: pose([-4.65, 0.95, 2.3], [-5.5, 0.44, 2.0], 45),
       dupla: [{ x: -3.35, z: 2.35 }, { x: -3.65, z: 3.15 }],
       falas: () => [['eu', 'O bico-de-papagaio, a flor do Natal. O vermelho nem é a flor: são as folhas de cima.'],
-        ['par', 'E os flocos de papel na janela, logo acima dela.']],
+        ['par', 'E o vaso embrulhado de papel dourado e fita de veludo, que nem presente.']],
     },
     {
       id: 'flocos-da-sala', label: 'Ver os flocos de papel', icone: '❄️', centro: V(-5.82, 1.65, 2.4),
@@ -319,6 +319,18 @@ export function montarCasaEnfeitada(w: WorldBuilder, casa: CasaParaEnfeitar, mon
     centro: (id: string) => { const e = todosDePerto.find((x) => x.id === id); return e ? centroDe(e).toArray() : null; },
     ver: (id: string) => { const e = todosDePerto.find((x) => x.id === id); return e ? perto.ver(g, e) : null; },
     get olhando() { return perto.olhando; },
+    /** os lugares para onde a dupla vai, e se cada um ainda apareceria no quadro */
+    dupla: (id: string) => {
+      const e = todosDePerto.find((x) => x.id === id);
+      return e ? e.dupla.map((d) => ({ ...d, tapa: perto.tapa(e, d.x, d.z) })) : null;
+    },
+    /** quem estivesse em (x, z): tapa o close da peça? e para onde iria (e esse lugar tapa?) */
+    lugarPara: (id: string, x: number, z: number) => {
+      const e = todosDePerto.find((k) => k.id === id);
+      if (!e) return null;
+      const l = perto.lugarPara(e, x, z);
+      return { tapava: perto.tapa(e, x, z), ...l, tapa: perto.tapa(e, l.x, l.z) };
+    },
   };
 
   // ------------------------------------------------- mostrar e acender

@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import type { Interactable } from '../../world/Interactable';
 import type { WorldBuilder } from '../../world/WorldBuilder';
+import { circuloEncosta } from '../../world/collision';
 import { zoomDaConversa, type Tomada } from '../halloween/conversaComZoom';
 
 /*
@@ -42,7 +43,7 @@ export interface EnfeiteDePerto {
   disponivel?(): boolean;
   /** a distância de um ponto do mundo à peça, quando ela é comprida (o festão): sem isto, a distância ao `centro` */
   distancia?(p: THREE.Vector3): number;
-  /** para onde os dois vão se estiverem na frente da câmera (fora do quadro) */
+  /** perto de onde os dois vão se estiverem na frente da câmera (o lugar livre fora do quadro mais perto daqui) */
   dupla: readonly [{ x: number; z: number }, { x: number; z: number }];
   /** o que eles dizem (sem `miolo`) */
   falas?: (api: GameAPI) => readonly FalaDePerto[];
@@ -57,6 +58,10 @@ export interface OlharDePerto {
   registrar(e: EnfeiteDePerto): Interactable | null;
   /** a peça mais perto de um ponto do mundo (o clique num lote juntado) */
   maisPerto(p: THREE.Vector3, lista: readonly EnfeiteDePerto[]): EnfeiteDePerto | null;
+  /** quem está em (x, z) apareceria no quadro do close da peça (o teste confere os lugares da `dupla`) */
+  tapa(e: EnfeiteDePerto, x: number, z: number): boolean;
+  /** para onde vai quem estiver em (x, z) quando a peça é olhada (o teste confere que é livre e fora do quadro) */
+  lugarPara(e: EnfeiteDePerto, x: number, z: number): { x: number; z: number };
   /** tem um close no ar */
   readonly olhando: boolean;
 }
@@ -80,29 +85,80 @@ function noCampoDeSempre(p: Pose): Tomada {
 }
 
 /**
- * Alguém aparece no quadro da tomada ANTES da peça (entre ela e a câmera, ou do lado da câmera, grande na tela): a
- * cabeça, o peito ou o joelho dele cai dentro da tela e mais perto que a peça. No celular em pé a câmera recua, e
+ * Alguém aparece no quadro da tomada (na frente da peça, do lado dela ou do lado da câmera, grande na tela): a canela, o
+ * peito ou a cabeça dele cai dentro da tela (contando o raio de cada pedaço: a cabeça chibi é larga), numa
+ * profundidade até um pouco além da peça. Bem atrás dela é fundo, e não tapa nada. No celular em pé a câmera recua, e
  * quem estava ao lado dela entra no quadro.
  */
 const olho = new THREE.PerspectiveCamera(58, 1, 0.1, 100);
 const ponto = new THREE.Vector3();
+/** a altura e o raio de cada pedaço do corpo (a canela, o peito, a cabeça com o cabelo, que no chibi é larga) */
+const CORPO: readonly (readonly [number, number])[] = [[0.45, 0.22], [0.95, 0.26], [1.4, 0.4]];
+const ALEM_DA_PECA = 1.2;
 function naFrente(p: { x: number; z: number }, t: Tomada): boolean {
   olho.aspect = window.innerWidth / Math.max(1, window.innerHeight);
   olho.position.copy(t.de);
   olho.lookAt(t.para);
   olho.updateMatrixWorld();
-  olho.updateProjectionMatrix();
   const ate = t.de.distanceTo(t.para);
-  for (const y of [0.5, 1.0, 1.5]) {
-    ponto.set(p.x, y, p.z);
-    if (ponto.distanceTo(t.de) > ate) continue;
-    ponto.project(olho);
-    if (ponto.z < 1 && Math.abs(ponto.x) < 1.15 && Math.abs(ponto.y) < 1.15) return true;
+  for (const [y, raio] of CORPO) {
+    ponto.set(p.x, y, p.z).applyMatrix4(olho.matrixWorldInverse);
+    const fundura = -ponto.z;
+    if (fundura < 0.05 || fundura > ate + ALEM_DA_PECA) continue;
+    const meia = fundura * TAN_DE_SEMPRE;
+    if (Math.abs(ponto.y) < meia + raio && Math.abs(ponto.x) < meia * olho.aspect + raio) return true;
   }
   return false;
 }
 
+/** quem está em (x, z) aparece no quadro de alguma tomada da peça */
+function tapaAPeca(e: EnfeiteDePerto, x: number, z: number): boolean {
+  return [e.chegada, ...(e.deriva ? [e.deriva] : [])].some((p) => naFrente({ x, z }, noCampoDeSempre(p)));
+}
+
+const RAIO_DO_CORPO = 0.42;
+const ANEIS = [0.35, 0.7, 1.05, 1.4, 1.75, 2.1];
+
 export function olharDePerto(w: WorldBuilder): OlharDePerto {
+  /** dá para estar ali: fora de todo colisor e dos limites */
+  const cabe = (x: number, z: number): boolean => {
+    const b = w.bounds;
+    return x > b.minX + RAIO_DO_CORPO && x < b.maxX - RAIO_DO_CORPO && z > b.minZ + RAIO_DO_CORPO && z < b.maxZ - RAIO_DO_CORPO
+      && !circuloEncosta(x, z, RAIO_DO_CORPO, w.colliders);
+  };
+  /** dá para ir de um ponto ao outro sem atravessar parede nem móvel (o lugar novo é no mesmo cômodo) */
+  const caminhoLivre = (a: { x: number; z: number }, x: number, z: number): boolean => {
+    const passos = Math.ceil(Math.hypot(x - a.x, z - a.z) / 0.15);
+    for (let i = 1; i < passos; i++) {
+      const t = i / passos;
+      if (circuloEncosta(a.x + (x - a.x) * t, a.z + (z - a.z) * t, 0.15, w.colliders)) return false;
+    }
+    return true;
+  };
+  /**
+   * O lugar livre mais perto de `de` que não aparece no quadro da peça e não fica em cima do `outro`: em anéis cada vez
+   * maiores, com caminho livre até lá. Sem achar nenhum, `null`.
+   */
+  const lugarFora = (e: EnfeiteDePerto, de: { x: number; z: number }, outro: { x: number; z: number } | null) => {
+    for (const r of ANEIS) {
+      for (let i = 0; i < 16; i++) {
+        const a = (i / 16) * Math.PI * 2;
+        const x = de.x + Math.sin(a) * r, z = de.z + Math.cos(a) * r;
+        if (outro && Math.hypot(x - outro.x, z - outro.z) < 0.85) continue;
+        if (!cabe(x, z) || tapaAPeca(e, x, z) || !caminhoLivre(de, x, z)) continue;
+        return { x, z };
+      }
+    }
+    return null;
+  };
+  /** para onde vai quem tapa: perto de onde está, se der; se não, perto do lugar da ficha; e, sem nada, o da ficha */
+  const sair = (e: EnfeiteDePerto, agora: { x: number; z: number }, daFicha: { x: number; z: number }, outro: { x: number; z: number } | null) => {
+    if (!tapaAPeca(e, agora.x, agora.z)) return { x: agora.x, z: agora.z };
+    if (cabe(agora.x, agora.z)) { const l = lugarFora(e, agora, outro); if (l) return l; }
+    if (!tapaAPeca(e, daFicha.x, daFicha.z) && !(outro && Math.hypot(daFicha.x - outro.x, daFicha.z - outro.z) < 0.85)) return daFicha;
+    return lugarFora(e, daFicha, outro) ?? daFicha;
+  };
+
   const zoom = zoomDaConversa(w);
   let olhando = false;
   let vivo = true;
@@ -122,12 +178,11 @@ export function olharDePerto(w: WorldBuilder): OlharDePerto {
     const iso = zoom.tomadaDaIsometrica(api);
     // os dois viram para a peça; quem estiver entre ela e a câmera vai para o lado, fora do quadro (quem tocou de longe
     // fica onde está: sem pular pela sala)
-    const tomadas = [e.chegada, ...(e.deriva ? [e.deriva] : [])].map(noCampoDeSempre);
-    const tapa = (p: { x: number; z: number }) => tomadas.some((t) => naFrente(p, t));
     const [eu, par] = e.dupla;
     const euAgora = api.playerPosition(), parAgora = api.companionPosition();
-    const euFica = tapa(euAgora) ? eu : euAgora;
-    const parFica = tapa(parAgora) ? par : parAgora;
+    // quem não tapa fica parado; o par conta com o lugar de quem joga para não ficarem um em cima do outro
+    const euFica = sair(e, euAgora, eu, tapaAPeca(e, parAgora.x, parAgora.z) ? null : parAgora);
+    const parFica = sair(e, parAgora, par, euFica);
     api.releasePlayer(euFica.x, euFica.z, Math.atan2(c.x - euFica.x, c.z - euFica.z));
     api.releaseCompanion(parFica.x, parFica.z, Math.atan2(c.x - parFica.x, c.z - parFica.z));
     api.holdCompanion(c.x, c.z);
@@ -154,6 +209,8 @@ export function olharDePerto(w: WorldBuilder): OlharDePerto {
 
   return {
     ver,
+    tapa: tapaAPeca,
+    lugarPara: (e, x, z) => sair(e, { x, z }, e.dupla[0], null),
     registrar(e) {
       if (!e.ponto) return null;
       return w.interact({
