@@ -2,6 +2,8 @@
 // - o LEMBRETE no topo do diário (J / 📖) diz o próximo passo em cada ponto da fila, com o lugar, e continua depois
 //   da ceia até o dia 25 (some depois da árvore grande do parque);
 //   sem o `?natal` ele não existe;
+// - o CARTÃOZINHO do próximo passo no canto da tela: o mesmo texto, sem abrir o diário, escondido com o diário
+//   aberto e numa fala, e no celular fechando numa pílula e abrindo no toque, longe dos botões;
 // - os avisos da sala: a árvore apagada (quem vestiu as roupas e adiou a árvore) e o Pelusa esperando o floco
 //   (depois do álbum da Gina);
 // - os rótulos que dizem o que se vai fazer: a porta da boutique (o presente da Estella) e a guarita (o álbum);
@@ -71,16 +73,52 @@ try {
   async function fecharDiario() { await p.locator('.journal .close').click(); await p.waitForFunction(() => !document.querySelector('.journal.show')); }
   const lembrete = () => p.evaluate(() => { const l = document.querySelector('.journal .lembrete'); return l.hidden ? null : l.textContent; });
 
+  // o cartãozinho: o texto e se está à vista
+  const cartao = () => p.evaluate(() => { const c = document.querySelector('.proximo-passo'); return { show: c.classList.contains('show'), fechado: c.classList.contains('fechado'), texto: c.querySelector('.texto').textContent, opacidade: +getComputedStyle(c).opacity }; });
+  const umPouco = (ms = 700) => p.waitForTimeout(ms);
+
   // SEM o ?natal: o jogo de sempre, sem lembrete
   await p.goto(url.href); await pronta();
   const saveDeVerdade = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
   await abrirDiario();
   ok(await lembrete() === null, 'sem o ?natal, o diário não tem lembrete');
   await fecharDiario();
+  await umPouco();
+  ok(!(await cartao()).show, 'sem o ?natal, nenhum cartãozinho na tela');
 
   // COM o ?natal, num save do zero: a fila inteira
   await p.goto(new URL('?natal', url).href); await pronta();
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026')); await p.reload(); await pronta();
+  // O CARTÃOZINHO, logo no começo: o mesmo texto do diário, sem abrir nada
+  await umPouco();
+  {
+    const c = await cartao();
+    ok(c.show && c.texto.includes('caixa de enfeites'), `o cartãozinho na tela: "${c.texto}"`);
+    await abrirDiario();
+    await umPouco(300);
+    ok(!(await cartao()).show, '  escondido com o diário aberto');
+    await fecharDiario();
+    await p.evaluate(() => { window.jogo.say(['Só um teste.']); });
+    await p.locator('.dialogue.show').waitFor();
+    await umPouco(300);
+    ok(!(await cartao()).show, '  escondido durante uma fala');
+    await p.evaluate(() => document.querySelector('.dialogue.show')?.click());
+    await p.waitForFunction(() => !document.querySelector('.dialogue.show'));
+    await umPouco();
+    ok((await cartao()).show, '  e de volta depois dela');
+    // as teclas de ajuda somem e o cartão sobe para o canto
+    await p.evaluate(() => document.querySelector('.hints').classList.add('hide'));
+    await umPouco(500);
+    // longe dos botões: nada dele por baixo do menu nem dos botões de girar (no celular)
+    const caixas = await p.evaluate(() => {
+      const r = (q) => { const e = document.querySelector(q); if (!e) return null; const b = e.getBoundingClientRect(); return b.width && getComputedStyle(e).display !== 'none' ? b : null; };
+      return { c: r('.proximo-passo'), outros: ['.menu-btn', '.girar-btn.esq', '.girar-btn.dir'].map(r).filter(Boolean) };
+    });
+    const cruza = caixas.outros.some((o) => !(o.left >= caixas.c.right || o.right <= caixas.c.left || o.top >= caixas.c.bottom || o.bottom <= caixas.c.top));
+    ok(!cruza, `  o cartão não cruza o menu nem os botões de girar (${Math.round(caixas.c.left)},${Math.round(caixas.c.top)} ${Math.round(caixas.c.width)}×${Math.round(caixas.c.height)})`);
+    await foto('cartao-comeco');
+  }
+
   const vistos = [];
   for (const [flag, trecho] of FILA) {
     await abrirDiario();
@@ -100,7 +138,8 @@ try {
     ['natal:2026:noite-em-casa', 'sofá da sala'],
     ['natal:2026:meia-noite', null],
     ['natal:2026:dia-de-natal', 'árvore grande do cruzamento'],
-    ['natal-2026-arvore-do-parque', null],
+    ['natal-2026-arvore-do-parque', 'campinho de frisbee'],
+    ['natal-2026-guerra-no-campinho', null],
   ];
   for (const [flag, trecho] of DEPOIS) {
     await p.evaluate((f) => window.jogo.setFlag(f), flag);
@@ -110,6 +149,28 @@ try {
     else ok(texto === null, `com ${flag}: nenhum lembrete (${texto})`);
     if (flag.endsWith('chegada-do-capy') || flag.endsWith('dia-de-natal')) await foto(`diario-${flag.split(':').pop()}`);
     await fecharDiario();
+    await umPouco();
+    const c = await cartao();
+    if (trecho) ok(c.show && c.texto.includes(trecho), `  o cartãozinho igual: "${c.texto}"`);
+    else ok(!c.show, '  e nenhum cartãozinho');
+    if (flag.endsWith('ceia-servida')) {
+      await foto('cartao-ceia');
+      if (CEL) {
+        // no celular ele fecha numa pílula depois de 8 s à vista, e o toque abre de novo
+        await p.waitForFunction(() => document.querySelector('.proximo-passo').classList.contains('fechado'), null, { timeout: 20000 })
+          .then(() => ok(true, '  no celular, fechou sozinho numa pílula'), () => ok(false, '  no celular, fechou sozinho numa pílula'));
+        await foto('cartao-pilula');
+        await p.locator('.proximo-passo').tap();
+        await umPouco(300);
+        ok(!(await cartao()).fechado, '  e o toque abre de novo');
+      } else {
+        await p.locator('.proximo-passo').click();
+        ok((await cartao()).fechado, '  o clique fecha numa pílula');
+        await foto('cartao-pilula');
+        await p.locator('.proximo-passo').click();
+        ok(!(await cartao()).fechado, '  e abre de novo');
+      }
+    }
   }
 
   // O ATALHO `?natal&ate=`: ele marca a fila sem os passos de dentro de casa (a entrega do Tatá) — vale o mais adiantado

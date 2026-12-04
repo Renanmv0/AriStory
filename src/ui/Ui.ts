@@ -116,6 +116,13 @@ export class Ui {
   /** quem diz o lembrete do topo do diário (o próximo passo de um evento); `null` esconde o cartão */
   private lembrete: (() => LembreteDoDiario | null) | null = null;
   private readonly hints: HTMLDivElement;
+  /** o cartãozinho do próximo passo no canto da tela: o mesmo lembrete do diário, sem abrir nada */
+  private readonly proximoPasso: HTMLButtonElement;
+  private proximoPassoLidoEm = -Infinity;
+  private proximoPassoTexto = '';
+  /** no celular ele fecha sozinho numa pílula: o tempo (ms) que ainda fica aberto, contado só à vista */
+  private proximoPassoRestante = 0;
+  private proximoPassoUltimo = 0;
   private readonly veil: HTMLDivElement;
   /** a dica que flutua em cima da peça apontada (ver `core/Apontador.ts`) */
   private readonly dica: HTMLDivElement;
@@ -259,6 +266,7 @@ export class Ui {
         <div class="toque">arraste para andar · ✨ interagir</div>
         <div class="toque">☰ tem a lista de controles</div>
       </div>
+      <button class="proximo-passo" aria-label="próximo passo"><span class="icon"></span><span class="corpo"><b></b><span class="texto"></span></span><span class="seta">▸</span></button>
       <div class="carga"><div class="barra"></div><i class="zona"></i><i class="alvo"></i></div>
       <div class="placar"><b class="eu"></b><span class="nums"></span><b class="ele"></b></div>
       <div class="cesta-de-balas"><span class="icone">🎃</span><span class="bala">🍬</span><b class="nums">0</b><span class="meta">/25</span></div>
@@ -501,6 +509,13 @@ export class Ui {
     this.journalGrid = ui.querySelector('.journal .grid')!;
     this.lembreteDoDiario = ui.querySelector('.journal .lembrete')!;
     this.hints = ui.querySelector('.hints')!;
+    this.proximoPasso = ui.querySelector('.proximo-passo')!;
+    this.proximoPasso.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const fechar = !this.proximoPasso.classList.contains('fechado');
+      this.proximoPasso.classList.toggle('fechado', fechar);
+      if (!fechar) this.proximoPassoRestante = 8000;
+    });
     this.veil = ui.querySelector('.veil')!;
     this.dica = ui.querySelector('.dica-3d')!;
     this.escolhas = ui.querySelector('.escolhas')!;
@@ -1470,6 +1485,41 @@ export class Ui {
   definirLembrete(fn: (() => LembreteDoDiario | null) | null): void {
     this.lembrete = fn;
     if (this.journalOpen) this.desenharLembrete();
+  }
+
+  /**
+   * O CARTÃOZINHO do próximo passo, no canto de cima da tela (pedido do Renan, 2026-12-04: "um cartãozinho de
+   * próximo passo seria bom!"): lê o MESMO lembrete do diário (`definirLembrete`), no máximo a cada 0,4 s, e só
+   * aparece com o jogo livre (`livre`: sem fala, cutscene, painel nem troca de cena). Quando o passo muda ele dá um
+   * pulinho e abre; no celular fecha sozinho numa pílula depois de 8 s à vista, e um toque abre e fecha.
+   */
+  mostrarProximoPasso(livre: boolean): void {
+    const agora = performance.now();
+    if (agora - this.proximoPassoLidoEm > 400) {
+      this.proximoPassoLidoEm = agora;
+      const l = this.lembrete?.() ?? null;
+      const texto = l ? `${l.icone}\n${l.titulo}\n${l.texto}` : '';
+      if (texto !== this.proximoPassoTexto) {
+        this.proximoPassoTexto = texto;
+        if (l) {
+          this.proximoPasso.querySelector('.icon')!.textContent = l.icone;
+          this.proximoPasso.querySelector('b')!.textContent = l.titulo;
+          this.proximoPasso.querySelector('.texto')!.textContent = l.texto;
+          this.proximoPasso.classList.remove('fechado', 'novo');
+          void this.proximoPasso.offsetWidth; // recomeça o pulinho
+          this.proximoPasso.classList.add('novo');
+          this.proximoPassoRestante = 8000;
+        }
+      }
+    }
+    const mostra = livre && this.proximoPassoTexto !== '';
+    this.proximoPasso.classList.toggle('show', mostra);
+    const passou = agora - this.proximoPassoUltimo;
+    this.proximoPassoUltimo = agora;
+    if (mostra && document.body.classList.contains('touch-device') && !this.proximoPasso.classList.contains('fechado')) {
+      this.proximoPassoRestante -= Math.min(passou, 100);
+      if (this.proximoPassoRestante <= 0) this.proximoPasso.classList.add('fechado');
+    }
   }
 
   private desenharLembrete(): void {

@@ -351,6 +351,47 @@ html, body {
 body.touch-device .hints .teclado { display: none; }
 body.touch-device .hints .toque { display: block; }
 
+/* ------------------------------------------------- o cartãozinho do próximo passo
+   o lembrete do diário (o próximo passo de um evento) no canto de cima, sem abrir nada; desce para baixo das teclas
+   de ajuda enquanto elas estão à vista */
+.proximo-passo {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  display: flex;
+  gap: 9px;
+  align-items: flex-start;
+  max-width: 300px;
+  padding: 8px 12px 8px 9px;
+  border-radius: 14px;
+  background: var(--paper-warm);
+  border: 2px dashed rgba(196, 72, 88, 0.55);
+  box-shadow: 0 6px 18px rgba(53, 48, 74, 0.16);
+  font: inherit;
+  color: var(--ink);
+  text-align: left;
+  cursor: pointer;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition: opacity 0.25s ease, transform 0.25s ease, top 0.35s ease;
+}
+.proximo-passo.show { opacity: 1; transform: none; pointer-events: auto; }
+.proximo-passo.novo { animation: pop 0.32s ease backwards; }
+.proximo-passo .icon { font-size: 20px; line-height: 1.15; }
+.proximo-passo b { display: block; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
+.proximo-passo .texto { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; font-weight: 700; }
+.proximo-passo .seta { display: none; }
+.proximo-passo.fechado { align-items: center; padding: 5px 12px 5px 8px; border-radius: 999px; }
+.proximo-passo.fechado .icon { font-size: 17px; }
+.proximo-passo.fechado .texto { display: none; }
+.proximo-passo.fechado .seta { display: inline; font-weight: 800; color: var(--ink-soft); }
+.hints:not(.hide) ~ .proximo-passo { top: 104px; }
+/* no celular: longe dos botões de girar (canto de cima à direita), e fora do caminho dos avisos e do nome da cena */
+body.touch-device .proximo-passo { max-width: calc(100% - 128px); }
+body.touch-device .hints:not(.hide) ~ .proximo-passo { top: 62px; }
+body.touch-device #ui:has(.toasts .toast) .proximo-passo.show,
+body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; pointer-events: none; }
+
 /* --------------------------------------------------------------- diario */
 .journal {
   position: absolute;

@@ -317,11 +317,26 @@ A escolha dele: corrigir as falas e pôr um lembrete no diário.
   - "Esperar a meia-noite no sofá da sala de casa.";
   - "Dia de Natal! A turma está no Villa-Lobos, em volta da árvore grande do cruzamento."
 
+  Depois da árvore, o lembrete aponta a guerra de neve ("Guerra de neve: a Gina convida no campinho de frisbee…") e
+  some com a primeira vitória (`natal-2026-guerra-no-campinho`).
+- **O cartãozinho na tela** (pedido do Renan: "um cartãozinho de próximo passo seria bom!"): o MESMO lembrete fica no
+  canto de cima à esquerda, sem abrir o diário (`Ui.mostrarProximoPasso`, chamado pelo `Game.update` com o jogo
+  livre):
+  - some em fala, cutscene, painel e troca de cena;
+  - desce para baixo das teclas de ajuda enquanto elas aparecem;
+  - dá um pulinho quando o passo muda;
+  - um clique ou toque fecha numa pílula "🎄 Natal: próximo passo ▸" e abre de novo;
+  - no celular, fecha sozinho depois de 8 s à vista, não chega aos botões de girar e some enquanto há aviso no topo
+    ou o nome da cena.
+
+  O motor não sabe nada de Natal: é o mesmo gancho `definirLembrete`.
+
   E o "Ir para casa" da ceia ficou mais fácil de achar:
   - raio 1,5 (era 1,0) e prioridade 1 sobre o "Voltar ao parque";
   - um aviso uma vez por visita, quando ele liga: "A plaquinha da saída leva para casa: a meia-noite é de vocês dois."
 - Teste: `scripts/natalCaminho.mjs`, que confere:
   - o cartão em cada ponto da fila, sem ele fora do `?natal`, e depois da ceia até o dia 25;
+  - o cartãozinho na tela (o mesmo texto, escondido com o diário e numa fala, a pílula, longe dos botões);
   - os dois avisos da sala;
   - os dois rótulos;
   - o save de verdade intacto.
@@ -684,6 +699,34 @@ nós ganharmos, ganhamos um kit de roupa completo de boneco de neve, faça o mod
   Testado por `FANTASIA=neve node scripts/fantasias.mjs`. O peso, medido na mesma vista da sala com o kit nos
   dois: +68 desenhos e +64 mil triângulos — na linha das fantasias do Halloween (a de abóbora +62 e +41 mil, a
   de pirata +90 e +68 mil); cada peça já passa pela `fundir()`, e o que sobra são as cópias por braço e perna.
+
+### 5.4 O que fazer no dia 25 (o resumo, 2026-12-04)
+
+A lista que o Renan pediu, para não precisar varrer o código:
+
+**No Villa-Lobos** (`eventos/natal/noParque.ts`)
+- **"Olhar a árvore de Natal"**: a câmera dá a volta na árvore grande do cruzamento, com o show das luzinhas. A
+  memória é "Natal no Villa-Lobos".
+- **A turma de gorro e cachecol**, uma conversa curta com cada um:
+  - o Noel de Papai Noel;
+  - torcer na corrida do Flynn e do Rocco em volta da árvore;
+  - a dança das irmãs;
+  - o Gatito jurado;
+  - a sessão de fotos da Valentina e do Pietro;
+  - o chocolate quente da Tia Liz;
+  - a Josefina;
+  - o Capy;
+  - o biscoito do Walter.
+- **As bolinhas de neve** (§5.2): jogar no par (a memória é "Guerra de neve"), na Tia Liz ou na turma.
+- **A guerra de neve com a Gina** (§5.3): a primeira vitória dá a memória "Guerra de neve no campinho" e o kit de
+  boneco de neve; depois, revanches com times novos.
+- O Mano, o Cookie, o Jean-Luc e a Estella estão nos postos de sempre, com o look de Natal.
+
+**No resto da cidade**
+- O clube nevado (§1.7).
+- O caderno de figurinos (C / 📒).
+
+O lembrete do próximo passo (§1.6) aponta a árvore e depois a guerra de neve, e some com a primeira vitória.
 
 ## 6. Depois (perguntas ao Renan)
 

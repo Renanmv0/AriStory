@@ -13,13 +13,15 @@ const PRESENTES_DA_ESCOLA = 'natal:2026:presentes-da-escola'; // eventos/natal/n
 const NOITE_EM_CASA = 'natal:2026:noite-em-casa';             // eventos/natal/meiaNoite.ts
 const MEIA_NOITE = 'natal:2026:meia-noite';                   // eventos/natal/meiaNoite.ts
 const ARVORE_DO_PARQUE = 'natal-2026-arvore-do-parque';       // a memória de eventos/natal/noParque.ts
+const GUERRA_GANHA = 'natal-2026-guerra-no-campinho';         // a memória da 1ª vitória, eventos/natal/guerraDeNeve.ts
 
 /**
  * O PRÓXIMO PASSO DO NATAL, no topo do diário (J / 📖): o caminho até a ceia é uma fila de passos, e a fala que
  * aponta o próximo lugar só é dita uma vez — quem fechou rápido, recarregou ou voltou dias depois acha aqui para
  * onde ir (pedido do Renan, 2026-12-04: "está claro o caminho da missão de Natal até chegar na ceia?"). Cada linha
  * diz o QUE fazer e ONDE, e o caminho quando é preciso trocar de lugar de ônibus. Depois da ceia ele continua até
- * o dia 25 (o Renan: "depois da ceia, como vou para o dia 25 em si?") e some com a árvore grande do parque vista.
+ * o dia 25 (o Renan: "depois da ceia, como vou para o dia 25 em si?"): a árvore grande do parque e a guerra de neve,
+ * e some com a primeira vitória.
  */
 export function proximoPassoDoNatal(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
   if (!NATAL_NO_JOGO && !TESTE_DE_NATAL) return null;
@@ -50,8 +52,11 @@ const DEPOIS_DO_CONVITE: readonly (readonly [string, string])[] = [
 
 /** da ceia ao dia 25: '' é o fim do caminho (sem lembrete); null, a dupla ainda não chegou à ceia */
 function depoisDaCeia(g: Pick<GameAPI, 'flag'>): string | null {
-  if (g.flag(DIA_DE_NATAL)) return g.flag(ARVORE_DO_PARQUE) ? ''
-    : 'Dia de Natal! A turma está no Villa-Lobos, em volta da árvore grande do cruzamento.';
+  if (g.flag(DIA_DE_NATAL)) {
+    if (!g.flag(ARVORE_DO_PARQUE)) return 'Dia de Natal! A turma está no Villa-Lobos, em volta da árvore grande do cruzamento.';
+    return g.flag(GUERRA_GANHA) ? ''
+      : 'Guerra de neve: a Gina convida no campinho de frisbee. Ganhar a primeira dá um prêmio para os dois.';
+  }
   if (g.flag(MEIA_NOITE)) return '';
   if (g.flag(NOITE_EM_CASA)) return 'Esperar a meia-noite no sofá da sala de casa.';
   if (g.flag(PRESENTES_DA_ESCOLA)) return 'Ir para casa esperar a meia-noite: na saída da ceia, do lado da plaquinha do Villa-Lobos.';
