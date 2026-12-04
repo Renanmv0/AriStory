@@ -66,14 +66,14 @@ if (parte('olhar')) {
       fundo, luzDoFundo: lum(fundo), nevoa: lum(cena.fog?.color?.getHex?.() ?? null),
       sol: sol ? { forca: sol.intensity, dir: sol.position.clone().sub(sol.target.position).normalize().toArray() } : null,
       ambiente: amb ? amb.intensity : null,
-      lua: !!lua && lua.visible, pocas: pocas ? (pocas.count ?? pocas.children?.length ?? 1) : 0,
+      lua: !!lua && lua.visible, escuro: !!raiz.getObjectByName('escuro-da-noite'), pocas: pocas ? (pocas.count ?? pocas.children?.length ?? 1) : 0,
     };
   });
   console.log('a noite:', JSON.stringify(noite));
   ok(noite.luzDoFundo !== null && noite.luzDoFundo < 0.25, `o fundo é de noite (luminância ${noite.luzDoFundo?.toFixed(3)})`);
   ok(noite.nevoa !== null && noite.nevoa < 0.3, `a névoa é de noite (luminância ${noite.nevoa?.toFixed(3)})`);
-  ok(noite.sol && noite.sol.forca < 0.8, `o luar é fraco (${noite.sol?.forca})`);
-  ok(noite.sol && noite.sol.dir[2] > 0, 'o luar vem do lado da câmera (de +z)');
+  ok(noite.sol && noite.sol.dir[2] > 0, 'a luz da festa vem do lado da câmera (de +z), para a frente das mesas não ficar na sombra');
+  ok(noite.escuro, 'o escuro da noite em volta da festa (`escuro-da-noite`)');
   ok(!noite.lua, 'na isométrica o céu de cúpula fica escondido (a lua e as estrelas não caem no chão)');
   ok(noite.pocas >= 8, `as poças de luz no chão (${noite.pocas})`);
   // o peso da isométrica: a média de alguns quadros
@@ -84,6 +84,25 @@ if (parte('olhar')) {
   });
   console.log('peso da isométrica da ceia:', JSON.stringify(peso));
   await foto('01-iso');
+  // A FESTA CLARA E O ESCURO EM VOLTA, medidos na foto (o Renan, 2026-12-04: "a mesa e tudo ficou escuro no geral").
+  // A luminância média de um recorte em volta da mesa principal tem que ficar perto da do entardecer de antes
+  // (0,632 medido no commit 1bbf42e, no computador): a noite se lê pelo que está em volta, e não por escurecer a festa.
+  const brilho = await p.evaluate(async (src) => {
+    const cam = window.jogo.iso.camera, V = window.jogo.current.world.root.position.constructor;
+    const v = new V(0, 0.8, -1).project(cam);
+    const img = new Image(); img.src = src; await img.decode();
+    const c = document.createElement('canvas'); c.width = img.width; c.height = img.height;
+    const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+    const k = img.width / innerWidth;
+    // o recorte sempre dentro da foto (no celular em pé a mesa encosta na borda)
+    const lum = (x0, y0, w, h) => { x0 = Math.min(Math.max(0, x0), img.width - w); y0 = Math.min(Math.max(0, y0), img.height - h); const d = x.getImageData(x0, y0, w, h).data; let s = 0; for (let i = 0; i < d.length; i += 4) s += 0.2126 * d[i] + 0.7152 * d[i + 1] + 0.0722 * d[i + 2]; return s / (d.length / 4) / 255; };
+    const mx = (v.x + 1) / 2 * img.width, my = (1 - v.y) / 2 * img.height;
+    return { mesa: lum(Math.round(mx - 90 * k), Math.round(my - 60 * k), Math.round(180 * k), Math.round(120 * k)), canto: Math.min(lum(0, 0, Math.round(160 * k), Math.round(120 * k)), lum(0, img.height - Math.round(120 * k), Math.round(120 * k), Math.round(120 * k))) };
+  }, 'data:image/png;base64,' + (await p.screenshot()).toString('base64'));
+  console.log('a luz na foto:', JSON.stringify(brilho));
+  ok(brilho.mesa >= 0.44, `a mesa está clara (luminância ${brilho.mesa.toFixed(3)}; o entardecer de antes dava 0,632)`);
+  // no celular em pé o quadro é estreito e quase todo dentro da festa: o escuro em volta só se mede no computador
+  if (!CEL) ok(brilho.canto <= 0.4 && brilho.canto < brilho.mesa * 0.8, `em volta está de noite (a neve nos cantos da esquerda, ${brilho.canto.toFixed(3)})`);
   // girada e de longe (as teclas de giro e zoom da câmera isométrica)
   const tamanho = await p.evaluate(() => window.jogo.iso.currentViewSize);
   await p.evaluate((t) => window.jogo.iso.setViewSize(t * 1.7), tamanho); await p.waitForTimeout(1800);

@@ -3441,8 +3441,14 @@ export const PALETTE = {
   ceiaNoiteAlto: 0x0c1432,
   /** o horizonte e a névoa da ceia: um tico mais claro, o clarão da cidade atrás dos pinheiros */
   ceiaNoiteBaixo: 0x27365f,
-  /** a luz de fora, no escuro: azulada, para a neve ficar azul de noite e as luzinhas brilharem */
-  luzDaNoiteDaCeia: 0x6f7fc0,
+  /** a luz que enche a festa de noite (o hemisfério): um lavanda claro — a mesa e a turma bem lidas, e a noite fica
+   *  por conta do céu, da névoa e do escuro em volta (`sombraDaNoite`). A primeira versão (0x6f7fc0 × 0,78) deixou a
+   *  mesa escura demais (o Renan, 2026-12-04) */
+  luzDaNoiteDaCeia: 0xc4cbee,
+  /** a luz principal da ceia: a das luzinhas e lanternas, morna, vinda do lado da câmera (e não o luar frio) */
+  luzDaFestaDaCeia: 0xffdcb4,
+  /** o escuro da noite na neve, fora da festa */
+  escuroDaNoiteDaCeia: 0x101a3c,
   /** a luz morna das lanternas, das velas e das luzinhas, no chão de neve */
   luzDasLanternas: 0xffc27a,
   /** o vidro aceso da lanterna do caminho */

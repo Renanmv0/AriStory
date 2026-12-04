@@ -8,7 +8,7 @@ import { texturaDePlaca } from '../../world/moveisDaBoutique';
 import { bola,caixa,fio,peca,mesaLateral } from './mesaDaCeia';
 import { nevar } from './neve';
 import { PALETTE as P } from '../../palette';
-import { flat, luzNoChao } from '../../core/materials';
+import { flat, luzNoChao, sombraDaNoite } from '../../core/materials';
 import { CeuDaClareira, NOITE, type MomentoDoCeu } from '../../world/noite';
 
 const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
@@ -26,8 +26,8 @@ export function letreiroCeia(texto:string){
  * e as poças no chão (`pocas`). Nenhuma luz nova no motor.
  */
 export const NOITE_DA_CEIA: MomentoDoCeu = {
-  ...NOITE, alto: P.ceiaNoiteAlto, baixo: P.ceiaNoiteBaixo, ambiente: P.luzDaNoiteDaCeia, forcaAmbiente: .78,
-  sol: P.luarDaFesta, forcaSol: .55, dirSol: [13, 20, 11],
+  ...NOITE, alto: P.ceiaNoiteAlto, baixo: P.ceiaNoiteBaixo, ambiente: P.luzDaNoiteDaCeia, forcaAmbiente: 1.0,
+  sol: P.luzDaFestaDaCeia, forcaSol: 1.0, dirSol: [13, 20, 11],
 };
 /** O céu de meia-noite: a cúpula da clareira com a lua por cima da roda e as estrelas no céu inteiro. */
 function ceuDaNoite(w:WorldBuilder){
@@ -40,6 +40,13 @@ function ceuDaNoite(w:WorldBuilder){
  * AS POÇAS DE LUZ no chão de neve (e na toalha): a mancha morna debaixo de cada lanterna, de cada vela e ao longo dos
  * varais — um lote só (`luzNoChao` em instância), a força de cada uma na cor da cópia (a cor é somada).
  */
+/** O escuro da noite na neve: limpo no miolo da festa (a mesa em z≈−1) e escurecendo para fora, até o fim do chão. */
+function escuroEmVolta(w:WorldBuilder){
+  const geo=new T.PlaneGeometry(140,140);geo.rotateX(-Math.PI/2);
+  const m=new T.Mesh(geo,sombraDaNoite(P.escuroDaNoiteDaCeia,.7,8.5/70,17/70));
+  m.name='escuro-da-noite';m.position.set(0,.02,-1);m.renderOrder=1;m.userData.semSombra=true;
+  w.root.add(m);
+}
 function pocas(w:WorldBuilder,lista:[x:number,y:number,z:number,raio:number,forca:number][]){
   const geo=new T.PlaneGeometry(2,2);geo.rotateX(-Math.PI/2);
   const lote=new T.InstancedMesh(geo,luzNoChao(P.luzDasLanternas,1),lista.length);
@@ -149,7 +156,7 @@ export function clareira(w:WorldBuilder){
   // as velas da mesa principal (`mesaDaCeia.ts`): o halo na chama e a luz na toalha
   for(const x of [-2.85,1.89]){miudas.push(x,1.03,-.30);luzes.push([x,.85,-.30,.55,.40]);}
   halos(w,luzinhas);halos(w,miudas,.22);
-  pocas(w,luzes);
+  escuroEmVolta(w);pocas(w,luzes);
   // Pegadinhas do Pelusa levam do caminho de lanternas até a almofada.
   for(let i=0;i<14;i++){
     const t=i/13,x=.34+3.42*t+.10*Math.sin(i*2.1),z=5.7-5.25*t+.29*Math.sin(t*Math.PI*2);

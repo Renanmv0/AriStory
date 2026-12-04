@@ -187,7 +187,17 @@ para a dupla fazer. São três etapas, cada uma mostrada a ele antes da próxima
      morna na neve debaixo das lanternas, das árvores e dos varais, e na toalha debaixo das velas (um lote só de
      `luzNoChao`);
    - na chegada do Capy, o FAROL aceso: o halo nos dois faróis e o facho pintado na neve à frente da moto.
-   - Peso da isométrica: 1405 → 1408 desenhos e 875 → 888 mil triângulos.
+   - **A festa CLARA, a noite EM VOLTA** (o Renan, depois de ver a primeira versão: "tem algumas luzes, mas a mesa e
+     tudo ficou escuro no geral"). A primeira luz (ambiente `0x6f7fc0` × 0,78, luar × 0,55) deixava a mesa com ~40% da
+     luz do entardecer. Agora a noite se lê pelo que está em volta, e não por escurecer a festa:
+     - a luz da festa é clara e morna: o ambiente `P.luzDaNoiteDaCeia` (lavanda claro) × 1,0 e a luz principal
+       `P.luzDaFestaDaCeia` (a das luzinhas) × 1,0, do lado da câmera;
+     - o ESCURO EM VOLTA é pintado: `sombraDaNoite()` (`core/materials.ts`, o avesso da `luzNoChao`: limpo no miolo e
+       escurecendo para fora, misturado) num quadro só de chão, `escuro-da-noite`, limpo até 8,5 m da mesa e cheio
+       a 17 m;
+     - medido na foto da isométrica (o teste mede): a luminância em volta da mesa é 0,52 (o entardecer dava 0,63 e a
+       primeira noite ~0,3), e a neve nos cantos fica em 0,29.
+   - Peso da isométrica: 1405 → 1409 desenhos e 875 → 888 mil triângulos.
    - Teste: `scripts/natalCeiaViva.mjs` (`SO=olhar`, `CEL=1`).
 2. **A cerca e os enfeites na neve** — a cerca de mourão com o pisca correndo, o arco de entrada no caminho das
    lanternas (a moto passa por baixo), o trenó, as bengalas, as renas de luz e os bonecos de neve.

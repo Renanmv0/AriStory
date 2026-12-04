@@ -291,6 +291,39 @@ export function nevoa(color: number, forca = 0.25): THREE.MeshBasicMaterial {
   return mat;
 }
 
+/**
+ * O ESCURO DA NOITE EM VOLTA (a ceia de Natal): o avesso da `luzNoChao` — um
+ * quadro de chão que é transparente no MIOLO e vai escurecendo para fora,
+ * MISTURADO (não somado). Com a luz da cena clara, a festa fica bem lida e a
+ * neve longe dela fica de noite, sem luz nova. `miolo` é a fração do raio que
+ * fica limpa; o escuro cheio chega em `cheio` (frações do meio-lado do quadro).
+ */
+const escuros = new Map<string, THREE.MeshBasicMaterial>();
+export function sombraDaNoite(color: number, forca = 0.6, miolo = 0.14, cheio = 0.3): THREE.MeshBasicMaterial {
+  const key = `${color}|${forca}|${miolo}|${cheio}`;
+  const hit = escuros.get(key);
+  if (hit) return hit;
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(miolo, 'rgba(255,255,255,0)');
+    g.addColorStop((miolo + cheio) / 2, 'rgba(255,255,255,0.55)');
+    g.addColorStop(cheio, 'rgba(255,255,255,1)');
+    g.addColorStop(1, 'rgba(255,255,255,1)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+  }
+  const mat = new THREE.MeshBasicMaterial({
+    color, map: new THREE.CanvasTexture(canvas), transparent: true, opacity: forca, depthWrite: false,
+  });
+  escuros.set(key, mat);
+  return mat;
+}
+
 const brilhos = new Map<string, THREE.SpriteMaterial>();
 export function brilhoDeLuz(color: number, forca = 0.8): THREE.SpriteMaterial {
   const key = `${color}|${forca}`;
