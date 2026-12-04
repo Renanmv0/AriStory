@@ -375,6 +375,20 @@ body.touch-device .hints .toque { display: block; }
 }
 .journal h2 { margin: 0 0 4px; font-size: 26px; }
 .journal .sub { margin: 0 0 18px; color: var(--ink-soft); font-weight: 700; }
+.journal .lembrete {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  margin: 0 0 16px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--paper-warm);
+  border: 2px dashed rgba(196, 72, 88, 0.55);
+}
+.journal .lembrete[hidden] { display: none; }
+.journal .lembrete .icon { font-size: 26px; line-height: 1; }
+.journal .lembrete b { display: block; font-size: 13px; letter-spacing: 0.04em; text-transform: uppercase; color: var(--ink-soft); }
+.journal .lembrete p { margin: 3px 0 0; font-size: 15px; line-height: 1.4; font-weight: 700; }
 .journal .grid { display: grid; gap: 12px; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); }
 .memory {
   background: var(--paper-warm);

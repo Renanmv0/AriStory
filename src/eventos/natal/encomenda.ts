@@ -5,7 +5,7 @@ import { caixaDeEncomenda } from '../../world/quintal';
 import { modeloDoVisitante } from '../../world/visitantesDaPortaria';
 import { FICHAS } from '../../minigames/portaria/personagens';
 import { NATAL_DO_ARI, NATAL_DO_RENAN, PECAS_DE_NATAL } from '../../world/figurinosDeNatal';
-import { casaMontada, NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM } from '../Natal';
+import { ARVORE_ACESA, casaMontada, NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM } from '../Natal';
 
 export const CAMPAINHA = 'natal:2026:ouviu-a-campainha';
 const ENTREGUE = 'natal:2026:recebeu-do-tata';
@@ -49,6 +49,10 @@ export function natalNoQuarto(w: WorldBuilder, xArmario:number, zArmario:number)
         if(!ativa)return;
         await g.say('Você pediu uma estrelinha pra combinar com a minha presilha!', 'Ari');
         if(ativa)await g.say('E dois chifrinhos, pra combinar comigo enroscado no pisca-pisca.', 'Renan');
+        // o caminho: a cortina do Pelusa na sala só abre com a árvore acesa — quem adiou a árvore fica sabendo
+        if(ativa)await g.say(g.flag(ARVORE_ACESA)
+          ?'Bora voltar pra sala? O Pelusa sumiu daqui… aposto que está aprontando na cortina.'
+          :'Agora falta acender a árvore da sala! Bora?', g.companionName());
       } finally {
         if(ativa){g.setCameraOmbro(null);g.freeCompanion();g.bloquearTroca(false);g.lockPlayer(false);}
       }

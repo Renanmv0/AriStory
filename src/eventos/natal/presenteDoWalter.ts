@@ -185,7 +185,7 @@ export function montarPresenteDoWalter(w:WorldBuilder,mesa:{x:number;z:number},a
           g.setFlag(PRESENTE_WALTER);
           g.unlock({id:'natal-2026-presente-walter',title:'O último é do garçom',place:'Deque do Mania de Churrasco',icon:'🐾',
             note:'Walter estreou a bandeja de Natal levando os biscoitos da ceia nas costas. A patinha de abóbora era dele.'});
-          await g.say('Falta entregar o embrulho do lago. Se o Jean-Luc perguntar, é uma encomenda confidencial.', 'Ari');
+          await g.say('Falta entregar o embrulho no lago do Villa Lobos. Bora pegar o ônibus de volta pro parque? Se o Jean-Luc perguntar, é uma encomenda confidencial.', 'Ari');
           if(!viva)return;
         }
         w.root.attach(bandeja);const inicio=bandeja.position.clone(),giro=bandeja.quaternion.clone();

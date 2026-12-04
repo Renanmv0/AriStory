@@ -206,7 +206,7 @@ export function montarPresenteDoCapy(w:WorldBuilder, capy:Capy, cadeira:{x:numbe
         aoEntregar();
         g.unlock({id:'natal-2026-presente-capy',title:'Vistoria de Natal',place:'Piscina do clube',icon:'🛟',
           note:'A boia-guirlanda do Capy ganhou um laço '+(g.flag(DOURADO)?'dourado':'vermelho-cereja')+' e um apito de aprovação antes da primeira marolinha.'});
-        await g.say('Olhem o Walter de gravata lá no deque do restaurante. Ele ouviu o apito e já acha que alguém pediu sobremesa.', 'Capy');
+        await g.say('Olhem a bandeja do Walter na mesa do deque, do lado de fora do restaurante. É só chamar: ele ouviu o apito e já acha que alguém pediu sobremesa.', 'Capy');
       }finally{
         if(viva){capy.conferindoLaco=0;arrumar();g.setCameraOmbro(null);g.setPlayerVisible(true);g.setCompanionVisible(true);g.lockPlayer(false);}
       }

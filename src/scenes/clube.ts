@@ -2,7 +2,7 @@ import { montarAlbumDaGina } from '../eventos/natal/albumDaGina';
 import { montarPresenteDoWalter } from '../eventos/natal/presenteDoWalter';
 import { montarPresenteDoNoel } from '../eventos/natal/presenteDoNoel';
 import { montarPresenteDoCapy } from '../eventos/natal/presenteDoCapy';
-import { PRESENTE_CAPY, PRESENTE_NOEL, PRESENTE_WALTER, presenteNaGuarita, presenteNoRestaurante, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
+import { PRESENTE_CAPY, PRESENTE_GINA, PRESENTE_NOEL, PRESENTE_WALTER, presenteNaGuarita, presenteNoRestaurante, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -454,10 +454,14 @@ export const clube: SceneDef = {
     const falarComOPorteiro = w.interact({
       id: 'clube:portaria',
       x: ginaX, z: ginaZ + 1.9, radius: 2.2,
-      label: 'Falar com a Gina', icon: '🦒',
+      // no Natal, enquanto o álbum espera, o prompt já diz o que se vai fazer na guarita
+      label: albumDeNatal && !g.flag(PRESENTE_GINA) ? 'Entregar o álbum da Gina' : 'Falar com a Gina', icon: '🦒',
       highlight: gina.group,
       onInteract: async (api) => {
-        if (albumDeNatal && await albumDeNatal()) return;
+        if (albumDeNatal && await albumDeNatal()) {
+          if (api.flag(PRESENTE_GINA)) falarComOPorteiro.label = 'Falar com a Gina';
+          return;
+        }
         gina.receberCarinho();
         api.som('apito');
         /*

@@ -6,7 +6,7 @@ import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
 import { presenteDoMano } from '../eventos/natal/presenteDoMano';
 import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
 import { montarGloboDoMano } from '../eventos/natal/globoDoMano';
-import { estellaEsperaNaBoutique, SOBREMESA, PRESENTE_COOKIE } from '../eventos/Natal';
+import { estellaEsperaNaBoutique, SOBREMESA, PRESENTE_COOKIE, PRESENTE_ESTELLA, presenteNaBoutique } from '../eventos/Natal';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../palette';
@@ -2583,7 +2583,9 @@ export const villaLobos: SceneDef = {
     w.door({
       x: -34.9, z: -16.5, radius: 1.8,
       to: 'lojinha', entry: 'da-calcada',
-      label: estellaEsperaNaBoutique(g) ? 'Buscar a toalha na boutique' : 'Entrar na lojinha', icon: '👗',
+      label: estellaEsperaNaBoutique(g) ? 'Buscar a toalha na boutique'
+        : presenteNaBoutique(g) && !g.flag(PRESENTE_ESTELLA) ? 'Levar um presente pra Estella' : 'Entrar na lojinha',
+      icon: '👗',
     });
 
     const XADREZ = { x: ESTELLA.x - 0.15, z: ESTELLA.z - 2.2 };

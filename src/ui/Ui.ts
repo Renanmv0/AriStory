@@ -22,7 +22,11 @@ import { MesaDaPortaria, type PainelDaPortaria } from './mesaDaPortaria';
 import type { SecaoDoCardapio } from '../world/cardapioData';
 import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosData';
 import { PREMIOS_DA_ARENA, ehFantasia } from '../world/itens';
+
 import { PainelDoAtelie, type ConteudoDoAtelie } from './atelie';
+
+/** o cartão do topo do diário (`Ui.definirLembrete`) */
+export interface LembreteDoDiario { icone: string; titulo: string; texto: string }
 
 /** o que o filtro de cima da lista do guarda-roupa mostra: tudo, uma parte do corpo ou as fantasias */
 type FiltroDoArmario = SlotRoupa | 'tudo' | 'fantasias';
@@ -108,6 +112,9 @@ export class Ui {
   private readonly toasts: HTMLDivElement;
   private readonly journal: HTMLDivElement;
   private readonly journalGrid: HTMLDivElement;
+  private readonly lembreteDoDiario: HTMLDivElement;
+  /** quem diz o lembrete do topo do diário (o próximo passo de um evento); `null` esconde o cartão */
+  private lembrete: (() => LembreteDoDiario | null) | null = null;
   private readonly hints: HTMLDivElement;
   private readonly veil: HTMLDivElement;
   /** a dica que flutua em cima da peça apontada (ver `core/Apontador.ts`) */
@@ -271,6 +278,7 @@ export class Ui {
       <div class="journal"><div class="sheet">
         <h2>Diário de memórias</h2>
         <p class="sub">Os momentos que a gente já viveu — e os que ainda faltam.</p>
+        <div class="lembrete" hidden><span class="icon"></span><div><b></b><p></p></div></div>
         <div class="grid"></div>
         <button class="close">fechar</button>
       </div></div>
@@ -491,6 +499,7 @@ export class Ui {
     this.toasts = ui.querySelector('.toasts')!;
     this.journal = ui.querySelector('.journal')!;
     this.journalGrid = ui.querySelector('.journal .grid')!;
+    this.lembreteDoDiario = ui.querySelector('.journal .lembrete')!;
     this.hints = ui.querySelector('.hints')!;
     this.veil = ui.querySelector('.veil')!;
     this.dica = ui.querySelector('.dica-3d')!;
@@ -1454,6 +1463,24 @@ export class Ui {
     }
   }
 
+  /**
+   * O LEMBRETE do topo do diário: um cartão com o próximo passo de um evento (o caminho do Natal até a ceia), lido de
+   * novo a cada vez que o diário abre. Genérico: quem sabe o que dizer é quem liga (`main.ts`).
+   */
+  definirLembrete(fn: (() => LembreteDoDiario | null) | null): void {
+    this.lembrete = fn;
+    if (this.journalOpen) this.desenharLembrete();
+  }
+
+  private desenharLembrete(): void {
+    const l = this.lembrete?.() ?? null;
+    this.lembreteDoDiario.hidden = !l;
+    if (!l) return;
+    this.lembreteDoDiario.querySelector('.icon')!.textContent = l.icone;
+    this.lembreteDoDiario.querySelector('b')!.textContent = l.titulo;
+    this.lembreteDoDiario.querySelector('p')!.textContent = l.texto;
+  }
+
   get journalOpen(): boolean {
     return this.journal.classList.contains('show');
   }
@@ -1463,6 +1490,7 @@ export class Ui {
     if (this.journalOpen) this.closeJournal();
     else {
       this.closeMochila();
+      this.desenharLembrete();
       this.journal.classList.add('show');
     }
     this.marcarTelaAberta();

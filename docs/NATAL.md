@@ -274,6 +274,50 @@ para a dupla fazer. São três etapas, cada uma mostrada a ele antes da próxima
      dos colisores e o boneco ao recarregar); e o `scripts/zfighting.mjs` com
      `SO=barraquinha-de-natal,manta-no-tronco`.
 
+### 1.6 O caminho até a ceia, claro para quem joga (FEITO, 2026-12-04)
+
+O Renan perguntou: "Pense numa perspectiva de quem está jogando, está claro o caminho da missão de Natal até chegar
+na ceia?" São 19 passos em fila, cada um destravando o próximo. O que aponta o lugar seguinte é UMA fala no fim de
+cada passo, dita uma vez só. Cinco trechos não diziam para onde ir:
+- a cortina do Pelusa só abre com a árvore acesa, e quem tinha adiado a árvore travava sem saber por quê;
+- a estufa da Josefina não dizia que fica no clube;
+- o Walter "de gravata no deque" estava invisível;
+- o "embrulho do lago" não dizia Villa Lobos;
+- a volta para casa depois da Gina não tinha aviso nenhum.
+
+A escolha dele: corrigir as falas e pôr um lembrete no diário.
+
+- **As falas de caminho**: fecham o passo dizendo o lugar e, quando é longe, o ônibus. São minhas, sempre com
+  `g.companionName()`:
+  - depois de vestir as roupas, "Bora voltar pra sala? O Pelusa sumiu daqui…", ou "Agora falta acender a árvore da
+    sala!" se ela ainda estiver apagada (`encomenda.ts`);
+  - a mesinha do lado da sorveteria (Cookie);
+  - "A estufa da Josefina fica no clube. Bora pegar o ônibus no ponto do parque?" (depois da Estella);
+  - a bandeja do Walter na mesa do deque, do lado de fora do restaurante (Capy);
+  - "o lago do Villa Lobos… de volta pro parque" (Walter);
+  - "pegar o ônibus" até a guarita (Jean-Luc);
+  - "Bora voltar pra casa" (Gina).
+- **Os avisos da sala** (`primeiraNeve.ts`):
+  - "A árvore da sala ainda está apagada." para quem vestiu as roupas e adiou a árvore;
+  - "O Pelusa está esperando na janela da sala." depois do álbum da Gina (antes o aviso só existia com a cortina
+    fechada).
+- **Os rótulos**:
+  - a porta da boutique diz "Levar um presente pra Estella" na vez dela;
+  - a guarita diz "Entregar o álbum da Gina" na vez do álbum.
+- **O lembrete no diário** (J / 📖): um cartão "Natal: próximo passo" no topo, com o que fazer e onde. O texto sai de
+  `eventos/natal/proximoPasso.ts` (`proximoPassoDoNatal`, uma linha por passo, na ordem do `adiantarNatal`). O motor
+  só tem o gancho, que não sabe nada de Natal: `Ui.definirLembrete` / `Game.definirLembreteDoDiario`, ligado no
+  `main.ts`. Só aparece com o Natal no jogo ou no `?natal`, é lido de novo cada vez que o diário abre e some quando a
+  dupla chega à ceia.
+- Teste: `scripts/natalCaminho.mjs`, que confere:
+  - o cartão em cada ponto da fila, sem ele fora do `?natal` e sumindo na ceia;
+  - os dois avisos da sala;
+  - os dois rótulos;
+  - o save de verdade intacto.
+  `CEL=1` roda no celular.
+- Fica de fora o `?semBebito`: ele corta o jardim e, com ele, o correio do convite. É só um atalho de teste do
+  Bebito.
+
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 
 Três pedidos dele, costurados numa cena só, depois do brinde:

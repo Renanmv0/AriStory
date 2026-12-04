@@ -1,0 +1,47 @@
+import type { GameAPI } from '../../core/types';
+import type { LembreteDoDiario } from '../../ui/Ui';
+import {
+  ARVORE_ACESA, CEIA_SERVIDA, CHEGADA_DO_CAPY, CONVITE, NATAL_NO_JOGO, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA,
+  PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER,
+  PRIMEIRA_NEVE, SOBREMESA, TESTE_DE_NATAL, TOALHA, VESTIRAM, casaMontada,
+} from '../Natal';
+
+/** o Tatá já entregou os pacotinhos do Papita (`eventos/natal/encomenda.ts`) */
+const ENTREGUE = 'natal:2026:recebeu-do-tata';
+
+/**
+ * O PRÓXIMO PASSO DO NATAL, no topo do diário (J / 📖): o caminho até a ceia é uma fila de passos, e a fala que
+ * aponta o próximo lugar só é dita uma vez — quem fechou rápido, recarregou ou voltou dias depois acha aqui para
+ * onde ir (pedido do Renan, 2026-12-04: "está claro o caminho da missão de Natal até chegar na ceia?"). Cada linha
+ * diz o QUE fazer e ONDE, e o caminho quando é preciso trocar de lugar de ônibus. Some quando a dupla chega à ceia.
+ */
+export function proximoPassoDoNatal(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
+  if (!NATAL_NO_JOGO && !TESTE_DE_NATAL) return null;
+  if (g.flag(CHEGADA_DO_CAPY) || g.flag(CEIA_SERVIDA)) return null;
+  const texto = textoDoPasso(g);
+  return { icone: '🎄', titulo: 'Natal: próximo passo', texto };
+}
+
+function textoDoPasso(g: Pick<GameAPI, 'flag'>): string {
+  if (!casaMontada(g)) return 'Abrir a caixa de enfeites da sala e montar o Natal juntos.';
+  if (!g.flag(ENTREGUE)) return 'Receber o Papita Delivery na porta da sala.';
+  if (!g.flag(VESTIRAM)) return 'Abrir os pacotinhos do Papita no armário do quarto.';
+  if (!g.flag(ARVORE_ACESA)) return 'Acender a árvore da sala.';
+  if (!g.flag(CONVITE)) {
+    return g.flag(PRIMEIRA_NEVE) ? 'Seguir as pegadas na neve até o correio do portão do jardim.'
+      : 'Abrir a cortina da sala com o Pelusa.';
+  }
+  if (!g.flag(TOALHA)) return 'Buscar a toalha da ceia na boutique da Estella, no Villa Lobos.';
+  if (!g.flag(SOBREMESA)) return 'Ver a surpresa que o Mano guardou no gelo, na sorveteria do Villa Lobos.';
+  if (!g.flag(PRESENTE_COOKIE)) return 'Ver o que deixaram no guichê da bilheteria do Cookie, no Villa Lobos.';
+  if (!g.flag(PRESENTE_MANO)) return 'Ajustar a colher do Mano na mesinha do lado da sorveteria.';
+  if (!g.flag(PRESENTE_ESTELLA)) return 'Levar um presente para a Estella, na boutique do Villa Lobos.';
+  if (!g.flag(PRESENTE_JOSEFINA)) return 'Pintar as plaquinhas da Josefina na estufa do clube (o ônibus sai do ponto do Villa Lobos).';
+  if (!g.flag(PRESENTE_NOEL)) return 'Levar a hortelã da Josefina para o Noel, na barraca de sucos do clube.';
+  if (!g.flag(PRESENTE_CAPY)) return 'Preparar a boia do Capy, na cadeira de salva-vidas da piscina do clube.';
+  if (!g.flag(PRESENTE_WALTER)) return 'Preparar a bandeja do Walter na mesa do deque, do lado de fora do restaurante do clube.';
+  if (!g.flag(PRESENTE_JEAN_LUC)) return 'Levar o embrulho para o Jean-Luc, no lago do Villa Lobos (o ônibus sai do ponto do clube).';
+  if (!g.flag(PRESENTE_GINA)) return 'Entregar o álbum da Gina, na guarita do clube.';
+  if (!g.flag(PRESENTE_PELUSA)) return 'Fazer o floco de feltro do Pelusa, na janela da sala de casa.';
+  return 'Ir para a ceia: a mesa de piquenique do Villa Lobos.';
+}

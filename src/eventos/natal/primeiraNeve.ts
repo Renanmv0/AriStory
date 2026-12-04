@@ -6,7 +6,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { FACHADA } from '../../world/frenteDaCasa';
 import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE, PRESENTE_GINA, ARVORE_ACESA, PRIMEIRA_NEVE } from '../Natal';
+import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE, PRESENTE_GINA, PRESENTE_PELUSA, ARVORE_ACESA, PRIMEIRA_NEVE } from '../Natal';
 import { montarFlocoDoPelusa } from './flocoDoPelusa';
 import { conviteDaGina } from './conviteDaGina';
 import { nevar } from './neve';
@@ -89,7 +89,11 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
   w.add(w.place(fundir(banquinho),x+.47,0,z-.33));
   const floco=temPresente?montarFlocoDoPelusa(w,pelusa,x,z):null;
   const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let abriu=g.flag(JANELA), abertura=abriu?1:0, chamada=abriu, espera=0, ativa=true;
+  // o Pelusa esperando o floco (depois do álbum da Gina) chama de novo, mesmo com a cortina já aberta
+  const esperaOFloco=temPresente && !g.flag(PRESENTE_PELUSA);
+  let abriu=g.flag(JANELA), abertura=abriu?1:0, chamada=abriu&&!esperaOFloco, espera=0, ativa=true;
+  // quem vestiu as roupas e deixou a árvore para depois: a cortina só abre com ela acesa, e a sala avisa
+  let avisouDaArvore=g.flag(CONVITE), esperaDaArvore=0;
   function puxar(){
     const k=T.MathUtils.smoothstep(abertura,0,1);
     for(const {lado,pano} of panos){
@@ -127,11 +131,16 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
   w.onUpdate(dt=>{
     const ligada=acesa();
     olhar.enabled=ligada;janela.visible=ar.visible=ligada;pelusa.group.visible=ligada && noPeitoril;
-    if(!ligada)return;
+    if(!ligada){
+      if(!avisouDaArvore && !g.emDialogo() && (esperaDaArvore+=dt)>1.5){
+        avisouDaArvore=true;g.toast('A árvore da sala ainda está apagada.','🎄');
+      }
+      return;
+    }
     if(noPeitoril)pelusa.update(dt);
     floco?.atualizar(dt);
     if(!chamada && !g.emDialogo() && (espera+=dt)>1.5){
-      chamada=true;g.som('miado');g.toast('O Pelusa está espiando a cortina da sala.','🐾');
+      chamada=true;g.som('miado');g.toast(esperaOFloco?'O Pelusa está esperando na janela da sala.':'O Pelusa está espiando a cortina da sala.','🐾');
     }
     if(abriu && abertura<1){abertura=Math.min(1,abertura+dt/(reduz ? .10 : .86));puxar();}
   });

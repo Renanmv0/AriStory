@@ -1,5 +1,6 @@
 import { CAMPAINHA } from './eventos/natal/encomenda';
 import { NATAL_NO_JOGO, TESTE_DE_NATAL, adiantarNatal, casaMontada } from './eventos/Natal';
+import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
 import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
 import './ui/style.css';
@@ -79,6 +80,9 @@ const LICOES_EM_ORDEM = [
   const ate = new URLSearchParams(location.search).get('ate');
   if (ate) adiantarNatal(game, ate);
 }
+
+// o caminho do Natal até a ceia, no topo do diário (só com o Natal no jogo ou no `?natal`)
+if (NATAL_NO_JOGO || TESTE_DE_NATAL) game.definirLembreteDoDiario(() => proximoPassoDoNatal(game));
 
 // ?cena=villa-lobos&entrada=roda abre direto num ponto do cenario, util pra testar
 const params = new URLSearchParams(location.search);

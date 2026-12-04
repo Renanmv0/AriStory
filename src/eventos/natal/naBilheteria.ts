@@ -173,7 +173,7 @@ export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, gui
       await g.say('Eu sempre rasgo o canhotinho antes de entregar. O meu eu vou guardar inteiro. Até a parte do picote.', 'Cookie');
       if(!ativa)return true;
       g.setCameraOmbro(v(x+.32,1.72,z+1.15),v(x+.20,1.39,z),fov);
-      await g.say('Sobrou papel pra embrulhar os presentes de todo mundo! Essa primeira etiqueta é pro Mano. Vamos achar uma colher que caiba direitinho na nadadeira dele?', 'Renan');
+      await g.say('Sobrou papel pra embrulhar os presentes de todo mundo! Essa primeira etiqueta é pro Mano. Vamos achar uma colher que caiba direitinho na nadadeira dele? Tem uma mesinha do lado da sorveteria.', 'Renan');
       if(!ativa)return true;
       g.setFlag(PRESENTE_COOKIE);
       g.unlock({id:'natal-2026-presente-cookie',title:'Um bilhete para o bilheteiro',place:'Bilheteria do Villa Lobos',icon:'🎟️',

@@ -192,7 +192,7 @@ export function montarFiscalDaCeia(w:WorldBuilder,morador:JeanLuc,margem:{x:numb
         g.setFlag(PRESENTE_JEAN_LUC);
         g.unlock({id:'natal-2026-presente-jean-luc',title:'Fiscalizado com carinho',place:'Lago do Villa-Lobos',icon:'🏓',
           note:'Jean-Luc carimbou o próprio presente sem saber. Ari e Renan lhe deram uma capa bordada para a raquete.'});
-        await g.say('Tem uma foto nossa guardada pro álbum da Gina. Vamos passar na guarita do clube antes que ela encerre o turno?', 'Renan');
+        await g.say('Tem uma foto nossa guardada pro álbum da Gina. Vamos pegar o ônibus e passar na guarita do clube antes que ela encerre o turno?', 'Renan');
       }finally{
         if(viva){arrumar();morador.group.visible=visivel;g.setCameraOmbro(null);g.setPlayerVisible(true);g.setCompanionVisible(true);g.lockPlayer(false);}
       }

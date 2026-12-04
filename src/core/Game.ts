@@ -3,7 +3,7 @@ import { IsoCamera } from './IsoCamera';
 import { Input } from './Input';
 import { SaveState } from './SaveState';
 import { matrizSoQuandoMexe } from './matrizSoQuandoMexe';
-import { Ui } from '../ui/Ui';
+import { Ui, type LembreteDoDiario } from '../ui/Ui';
 import { Player } from '../entities/Player';
 import { Companion } from '../entities/Companion';
 import { Beijo } from '../entities/Beijo';
@@ -1120,6 +1120,14 @@ export class Game implements GameAPI {
 
   setPlayerVisible(visible: boolean): void {
     this.player.setVisible(visible);
+  }
+
+  /**
+   * O LEMBRETE do topo do diário (o próximo passo de um evento, `ui/Ui.ts`). Não é da cena: quem liga é o `main.ts`
+   * (o caminho do Natal, `eventos/natal/proximoPasso.ts`).
+   */
+  definirLembreteDoDiario(fn: (() => LembreteDoDiario | null) | null): void {
+    this.ui.definirLembrete(fn);
   }
 
   flag(key: string): boolean {
