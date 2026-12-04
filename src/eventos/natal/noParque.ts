@@ -142,7 +142,11 @@ function enfeiteDoPoste(): THREE.Group {
 
 export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal): void {
   const g0 = w.game;
-  if (!diaDeNatalNoParque(g0)) return;
+  // antes do dia 25, depois da primeira neve: só a neve (o chão, em cima das coisas, os flocos e o céu de inverno)
+  if (!diaDeNatalNoParque(g0)) {
+    montarNeveNoParque(w, { agua: pecas.agua, doParque: [...w.root.children], limpas: [pecas.mesaDePiquenique] });
+    return;
+  }
   const C = PRACA_DA_ARVORE;
   const A = ARI.name, R = RENAN.name;
   // o parque de sempre, antes de o Natal pôr qualquer coisa (é nele que a neve cai em cima)

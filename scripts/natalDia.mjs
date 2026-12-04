@@ -61,8 +61,17 @@ await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 await abrir('?natal&ate=noite&cena=villa-lobos');
 ok(await p.evaluate(() => !window.jogo.current.world.root.getObjectByName('arvore-de-natal-do-parque')), 'antes do dia 25, nada de árvore grande');
 ok(Object.keys(await quem()).length <= 3, 'e a turma não está no parque');
+// a neve cai desde a primeira neve do quintal (NATAL.md §5.1), e não só no dia 25: o chão, os flocos e o céu de
+// inverno já estão; os enfeites da beira, a árvore e a turma, não
+ok(await p.evaluate(() => { const r = window.jogo.current.world.root; const n = r.userData.neveDoParque; return !!n && n.trocados > 0 && n.nevados > 0 && !r.getObjectByName('enfeites-da-beira'); }),
+  'mas já nevou: o chão de neve, a neve em cima e os flocos, sem os enfeites da beira');
+await foto('00-nevado-antes-do-dia');
+// antes da PRIMEIRA NEVE (um save do Natal do zero), o parque de sempre
+await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
+await abrir('?natal&cena=villa-lobos');
 ok(await p.evaluate(() => { const r = window.jogo.current.world.root; return !r.userData.neveDoParque && !r.getObjectByName('flocos-de-neve') && !r.getObjectByName('enfeites-da-beira'); }),
-  'e nada de neve: nem chão, nem flocos, nem enfeites da beira');
+  'antes da primeira neve, nada de neve: nem chão, nem flocos, nem enfeites da beira');
+await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 
 // ------------------------------------------------------------ o dia
 await abrir('?natal&ate=dia&cena=villa-lobos');

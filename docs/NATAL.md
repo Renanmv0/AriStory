@@ -424,6 +424,12 @@ tampar nada atrás da visão isométrica normal".
 
 ### 5.1 O parque nevado (FEITO, 2026-12-02)
 
+**Desde 2026-12-04 a neve não espera o dia 25** (o Renan: "a casa, depois que vestimos as roupas de Natal, o jardim
+de fora fica cheio de neve, mas no Villa Lobos não tem neve; não faz sentido"). Ela cai no parque desde a PRIMEIRA
+NEVE, a mesma hora em que o quintal do Ari fica branco (o Pelusa abrindo a cortina): o chão, a neve em cima das
+coisas, os flocos e o céu de inverno (`jaNevou` em `eventos/Natal.ts`; o `montarNatalNoParque` monta só a neve antes
+do dia). A árvore grande, a turma brincando, os enfeites da beira, as bolinhas e a guerra de neve continuam do dia 25.
+
 Os pedidos do Renan: "queria que tivesse mais neve, já que todos vão estar vestidos para o frio, deixe a neve com
 uma textura bem feita e deixe nevando" e, olhando a primeira versão, "a rua ficou parecendo suja de neve, deixe a
 rua mais limpa, e umas decorações de natal nas junções grama-rua". Tudo é camada do dia

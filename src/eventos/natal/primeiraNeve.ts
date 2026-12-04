@@ -6,12 +6,12 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { FACHADA } from '../../world/frenteDaCasa';
 import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE, PRESENTE_GINA, ARVORE_ACESA } from '../Natal';
+import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE, PRESENTE_GINA, ARVORE_ACESA, PRIMEIRA_NEVE } from '../Natal';
 import { montarFlocoDoPelusa } from './flocoDoPelusa';
 import { conviteDaGina } from './conviteDaGina';
 import { nevar } from './neve';
 
-const JANELA = 'natal:2026:abriu-a-cortina';
+const JANELA = PRIMEIRA_NEVE;
 const MARFIM=0xffe8c4, PINHO=0x356651, CEREJA=0xac4150;
 function esfera(pai:T.Group,cor:number,x:number,y:number,z:number,l:number,a:number,f:number){
   const m=new T.Mesh(new T.SphereGeometry(1,12,9),toon(cor));
@@ -200,11 +200,17 @@ export function neveNoQuintal(w:WorldBuilder, porta:{x:number;z:number}, xCorrei
   w.add(fundir(jardim));
   const correio=w.interact({id:'natal:correio',x:xCorreio,z:zMuro-.73,radius:1.25,priority:1,icon:'✉️',
     label:g.flag(CONVITE)?'Reler o convite da Gina':'Pegar o convite da Gina',onInteract:async()=>{
-      if(!g.flag(CONVITE)){
+      const primeiraVez = !g.flag(CONVITE);
+      if(primeiraVez){
         g.som('folhear');g.setFlag(CONVITE);
         g.unlock({id:'natal-2026-convite',title:'Dois lugares na ceia',place:'Quintal do Ari',icon:'💌',note:conviteDaGina.legenda});
         correio.label='Reler o convite da Gina';
       }
       await g.lerCarta(conviteDaGina);
+      // a primeira leitura termina com os dois combinando o caminho (a boutique da Estella, e depois a ceia)
+      if(primeiraVez){
+        await g.say('Uma ceia de Natal no Villa Lobos, com a turma toda! E a Gina ainda deixou uma missão pra gente.', g.companionName());
+        await g.say('A toalha bordada da Estella! Então a gente tem que passar na boutique antes. Bora visitar a Estella?', g.playerName());
+      }
     }});
 }

@@ -4,13 +4,16 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { PALETTE as P } from '../../palette';
 import { FlocosDeNeve, NeveDoChao, NeveEmCima, type AbrigoDaNeve, type CoresDoLago, type JeitoDaNeve } from '../../core/shaders';
 import { neveFofa, polvilhoDeNeve } from '../../world/texturasDeNeve';
-import { diaDeNatalNoParque } from '../Natal';
+import { jaNevou } from '../Natal';
 
 /*
- * O PARQUE NEVADO NO DIA DE NATAL (pedido do Renan, 2026-12-02: "queria que
- * tivesse mais neve, já que todos vão estar vestidos para o frio, deixe a neve
- * com uma textura bem feita e deixe nevando"). É CAMADA, como o resto do dia:
- * o Villa-Lobos de sempre não muda uma linha, e sem o dia nada daqui monta.
+ * O PARQUE NEVADO (pedido do Renan, 2026-12-02: "queria que tivesse mais
+ * neve, já que todos vão estar vestidos para o frio, deixe a neve com uma
+ * textura bem feita e deixe nevando"). Nasceu para o dia de Natal; desde
+ * 2026-12-04 ela cai a partir da PRIMEIRA NEVE do quintal (`jaNevou`): o
+ * jardim do Ari nevado e o parque verde não faziam sentido. É CAMADA: o
+ * Villa-Lobos de sempre não muda uma linha, e antes da primeira neve nada
+ * daqui monta. A árvore grande, a turma e as bolinhas continuam só no dia 25.
  *
  *  - o CÉU DE INVERNO: branco-azulado, o sol fraco e frio, a névoa mais perto
  *    (o fundo do parque some no branco). É o céu de BASE da cena
@@ -45,9 +48,9 @@ export const CEU_DE_INVERNO: Partial<SceneAmbient> = {
   sunIntensity: 1.3,
 };
 
-/** o céu de base do parque hoje: o de inverno no dia de Natal, e nada por cima nos outros */
+/** o céu de base do parque hoje: o de inverno desde a primeira neve, e nada por cima antes */
 export function ceuDoDiaDeNatal(g: GameAPI): Partial<SceneAmbient> {
-  return diaDeNatalNoParque(g) ? CEU_DE_INVERNO : {};
+  return jaNevou(g) ? CEU_DE_INVERNO : {};
 }
 
 interface Troca {
@@ -100,6 +103,8 @@ const LIMPAS = new Set([
   'agua-do-lago', 'libelulas', 'varal-de-luzinhas',
   // a vida do lago: bicho na água e folha boiando não juntam neve
   'pato-do-lago', 'patinho', 'garca', 'tigre-dagua', 'ninfeias', 'taboal', 'tronco-do-lago',
+  // o presente do Cookie, dentro da cabine da bilheteria (antes do dia 25 a neve já cai, e ele mora lá desde o globo)
+  'prensa-do-cookie',
 ]);
 
 /**
@@ -114,7 +119,7 @@ const ENTERRADOS = new Set(['tufos-da-beira', 'pedrinhas-da-beira']);
 
 export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): NeveDoParque | null {
   const g = w.game;
-  if (!diaDeNatalNoParque(g)) return null;
+  if (!jaNevou(g)) return null;
   g.ceuDaCena(CEU_DE_INVERNO);
 
   // a areia do lago é do material da água: ela mesma pinta a beira de neve

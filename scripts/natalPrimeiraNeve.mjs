@@ -49,6 +49,14 @@ try {
   await usar('Pegar o convite da Gina');
   await p.locator('.memorias.show .close').waitFor();
   await foto('convite-da-gina');await p.locator('.memorias .close').click();
+  // na primeira leitura, os dois combinam de passar na boutique da Estella
+  const fala=async(trecho)=>{
+    await p.waitForFunction((t)=>document.querySelector('.dialogue.show .text')?.textContent.includes(t),trecho,{timeout:20000});
+    await p.waitForTimeout(900);
+  };
+  await fala('missão');await foto('depois-do-convite-1');await p.locator('.dialogue.show').click();
+  await fala('visitar a Estella');await foto('depois-do-convite-2');
+  await p.waitForFunction(()=>{const d=document.querySelector('.dialogue.show');if(!d)return true;d.click();return false;},null,{polling:300});
   await p.goto(quintal.href);await pronta();await usar('Reler o convite da Gina');
   await p.locator('.memorias.show .close').click();
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('aristory.save.v1.natal-2026')).memories.filter(m=>m.id==='natal-2026-convite').length),1);

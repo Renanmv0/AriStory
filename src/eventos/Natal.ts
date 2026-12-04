@@ -87,6 +87,17 @@ export const DIA_DE_NATAL = 'natal:2026:dia-de-natal';
 export function diaDeNatalNoParque(g: Pick<GameAPI, 'flag'>): boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(DIA_DE_NATAL);
 }
+/**
+ * A PRIMEIRA NEVE: o Pelusa abre a cortina da sala e a dupla vê o jardim branco (`eventos/natal/primeiraNeve.ts`).
+ * Dali em diante a cidade está nevada: o quintal do Ari e o Villa-Lobos (o chão, a neve em cima das coisas, os
+ * flocos e o céu de inverno, `eventos/natal/neveNoParque.ts`) — e não só no dia 25 (pedido do Renan, 2026-12-04:
+ * "a casa fica cheia de neve, mas no parque não tem"). O convite e o dia de Natal vêm depois dela (o atalho
+ * `?natal&ate=` não marca a cortina).
+ */
+export const PRIMEIRA_NEVE = 'natal:2026:abriu-a-cortina';
+export function jaNevou(g: Pick<GameAPI, 'flag'>): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && (g.flag(PRIMEIRA_NEVE) || g.flag(CONVITE) || g.flag(DIA_DE_NATAL));
+}
 export function ceiaNoParque(g:GameAPI):boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_PELUSA);
 }

@@ -107,7 +107,8 @@ export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, gui
   }
   function atualizar(){
     if(pecas || !g.flag(SOBREMESA))return;
-    pecas=prensa();w.add(w.place(pecas.raiz,x,1.077,z));sincronizar();
+    // o nome é o que a neve do parque procura: dentro da cabine não neva (`neveNoParque.ts`, LIMPAS)
+    pecas=prensa();pecas.raiz.name='prensa-do-cookie';w.add(w.place(pecas.raiz,x,1.077,z));sincronizar();
   }
   atualizar();
   w.onUpdate(dt=>{atualizar();mover?.(dt);});
