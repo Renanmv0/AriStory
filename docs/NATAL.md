@@ -307,10 +307,21 @@ A escolha dele: corrigir as falas e pôr um lembrete no diário.
 - **O lembrete no diário** (J / 📖): um cartão "Natal: próximo passo" no topo, com o que fazer e onde. O texto sai de
   `eventos/natal/proximoPasso.ts` (`proximoPassoDoNatal`, uma linha por passo, na ordem do `adiantarNatal`). O motor
   só tem o gancho, que não sabe nada de Natal: `Ui.definirLembrete` / `Game.definirLembreteDoDiario`, ligado no
-  `main.ts`. Só aparece com o Natal no jogo ou no `?natal`, é lido de novo cada vez que o diário abre e some quando a
-  dupla chega à ceia.
+  `main.ts`. Só aparece com o Natal no jogo ou no `?natal` e é lido de novo cada vez que o diário abre.
+- **Da ceia ao dia 25** (pedido do Renan, 2026-12-04: "depois da ceia, como vou para o dia 25 em si?"): o lembrete
+  não some mais na ceia, segue até o dia 25 e some depois de "Olhar a árvore de Natal" no parque (a memória
+  `natal-2026-arvore-do-parque`):
+  - "Servir o globo do Mano no meio da mesa da ceia.";
+  - "Chamar o Papai Noel: no meio da mesa da ceia." (o MESMO prompt, que troca de nome);
+  - "Ir para casa esperar a meia-noite: na saída da ceia, do lado da plaquinha do Villa-Lobos.";
+  - "Esperar a meia-noite no sofá da sala de casa.";
+  - "Dia de Natal! A turma está no Villa-Lobos, em volta da árvore grande do cruzamento."
+
+  E o "Ir para casa" da ceia ficou mais fácil de achar:
+  - raio 1,5 (era 1,0) e prioridade 1 sobre o "Voltar ao parque";
+  - um aviso uma vez por visita, quando ele liga: "A plaquinha da saída leva para casa: a meia-noite é de vocês dois."
 - Teste: `scripts/natalCaminho.mjs`, que confere:
-  - o cartão em cada ponto da fila, sem ele fora do `?natal` e sumindo na ceia;
+  - o cartão em cada ponto da fila, sem ele fora do `?natal`, e depois da ceia até o dia 25;
   - os dois avisos da sala;
   - os dois rótulos;
   - o save de verdade intacto.

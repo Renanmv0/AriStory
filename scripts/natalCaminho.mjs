@@ -1,5 +1,6 @@
 // O CAMINHO DO NATAL até a ceia, do ponto de vista de quem joga (docs/NATAL.md §1.6):
-// - o LEMBRETE no topo do diário (J / 📖) diz o próximo passo em cada ponto da fila, com o lugar, e some na ceia;
+// - o LEMBRETE no topo do diário (J / 📖) diz o próximo passo em cada ponto da fila, com o lugar, e continua depois
+//   da ceia até o dia 25 (some depois da árvore grande do parque);
 //   sem o `?natal` ele não existe;
 // - os avisos da sala: a árvore apagada (quem vestiu as roupas e adiou a árvore) e o Pelusa esperando o floco
 //   (depois do álbum da Gina);
@@ -91,11 +92,25 @@ try {
     await fecharDiario();
     if (flag) await p.evaluate((f) => window.jogo.setFlag(f), N + flag);
   }
-  // o lembrete lido de novo com o diário aberto, ao vivo: chegar à ceia apaga
-  await p.evaluate((f) => window.jogo.setFlag(f), N + 'chegada-do-capy');
-  await abrirDiario();
-  ok(await lembrete() === null, 'depois de chegar à ceia, o lembrete some');
-  await fecharDiario();
+  // DEPOIS DA CEIA o lembrete continua até o dia 25 ("depois da ceia, como vou para o dia 25 em si?")
+  const DEPOIS = [
+    ['natal:2026:chegada-do-capy', 'Servir o globo do Mano'],
+    ['natal:2026:ceia-servida', 'Chamar o Papai Noel'],
+    ['natal:2026:presentes-da-escola', 'plaquinha do Villa-Lobos'],
+    ['natal:2026:noite-em-casa', 'sofá da sala'],
+    ['natal:2026:meia-noite', null],
+    ['natal:2026:dia-de-natal', 'árvore grande do cruzamento'],
+    ['natal-2026-arvore-do-parque', null],
+  ];
+  for (const [flag, trecho] of DEPOIS) {
+    await p.evaluate((f) => window.jogo.setFlag(f), flag);
+    await abrirDiario();
+    const texto = await lembrete();
+    if (trecho) ok(texto?.includes(trecho), `com ${flag}: "${texto?.replace('Natal: próximo passo', '')}"`);
+    else ok(texto === null, `com ${flag}: nenhum lembrete (${texto})`);
+    if (flag.endsWith('chegada-do-capy') || flag.endsWith('dia-de-natal')) await foto(`diario-${flag.split(':').pop()}`);
+    await fecharDiario();
+  }
 
   // O ATALHO `?natal&ate=`: ele marca a fila sem os passos de dentro de casa (a entrega do Tatá) — vale o mais adiantado
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
@@ -105,7 +120,11 @@ try {
   await fecharDiario();
   await p.goto(new URL('?natal&ate=presentes&cena=villa-lobos', url).href); await pronta();
   await abrirDiario();
-  ok(await lembrete() === null, 'com ?natal&ate=presentes (a ceia já servida), nenhum lembrete');
+  ok((await lembrete())?.includes('Chamar o Papai Noel'), `com ?natal&ate=presentes (a ceia já servida), o Papai Noel: "${await lembrete()}"`);
+  await fecharDiario();
+  await p.goto(new URL('?natal&ate=dia&cena=villa-lobos', url).href); await pronta();
+  await abrirDiario();
+  ok((await lembrete())?.includes('árvore grande'), `com ?natal&ate=dia, o lembrete aponta a árvore do parque: "${await lembrete()}"`);
   await fecharDiario();
   await p.goto(new URL('?natal', url).href); await pronta();
 
