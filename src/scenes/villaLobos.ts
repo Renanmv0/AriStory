@@ -2580,13 +2580,16 @@ export const villaLobos: SceneDef = {
      * `−35,03`, a 23 cm da porta. Raio 1,8 pega de longe o suficiente para o
      * prompt aparecer antes de a dupla encostar na parede.
      */
-    w.door({
+    // no Natal o rótulo diz o que se vai fazer lá dentro, e muda na hora (o Mano manda ir à boutique sem sair do parque)
+    const rotuloDaLoja = (): string => estellaEsperaNaBoutique(g) ? 'Buscar a toalha na boutique'
+      : presenteNaBoutique(g) && !g.flag(PRESENTE_ESTELLA) ? 'Levar um presente pra Estella' : 'Entrar na lojinha';
+    const portaDaLoja = w.door({
       x: -34.9, z: -16.5, radius: 1.8,
       to: 'lojinha', entry: 'da-calcada',
-      label: estellaEsperaNaBoutique(g) ? 'Buscar a toalha na boutique'
-        : presenteNaBoutique(g) && !g.flag(PRESENTE_ESTELLA) ? 'Levar um presente pra Estella' : 'Entrar na lojinha',
+      label: rotuloDaLoja(),
       icon: '👗',
     });
+    w.onUpdate(() => { portaDaLoja.label = rotuloDaLoja(); });
 
     const XADREZ = { x: ESTELLA.x - 0.15, z: ESTELLA.z - 2.2 };
     w.add(w.place(mesinhaDeXadrez(), XADREZ.x, 0, XADREZ.z, -0.35));
