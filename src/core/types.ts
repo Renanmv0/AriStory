@@ -124,8 +124,11 @@ export interface SceneDef {
   name: string;
   subtitle?: string;
   ambient: SceneAmbient;
-  /** roupa dos dois nesta cena; 'banho' e sem camisa e de calcao (padrao 'normal') */
-  outfit?: 'normal' | 'banho';
+  /**
+   * roupa dos dois nesta cena; 'banho' e sem camisa e de calcao (padrao 'normal').
+   * Pode ser uma conta: o clube nevado do Natal veste a roupa de sempre.
+   */
+  outfit?: 'normal' | 'banho' | ((g: GameAPI) => 'normal' | 'banho');
   spawn: SpawnPoint;
   /** entradas nomeadas, usadas quando se chega por uma porta especifica */
   entries?: Record<string, SpawnPoint>;
@@ -1268,4 +1271,6 @@ export interface GameAPI {
   submergeCompanion(valor: number): void;
   /** troca a roupa dos dois: 'banho' e sem camisa e de calcao */
   setOutfit(traje: 'normal' | 'banho'): void;
+  /** troca a roupa de um só (quem joga ou quem acompanha), sem mexer na do outro */
+  vestirTraje(quem: 'jogador' | 'parceiro', traje: 'normal' | 'banho'): void;
 }

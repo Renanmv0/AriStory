@@ -9,7 +9,7 @@ import { fundirComoFundo } from '../../world/fundir';
 import { mug } from '../../world/furniture';
 import { novaTextura } from '../../world/texturasDeChao';
 import { arvoreDeNatalDoParque, RAIO_DO_CANTEIRO } from '../../world/natal/arvoreDoParque';
-import { fofo } from '../../world/natal/papaiNoel';
+import { enfeiteDoPoste } from '../../world/natal/enfeiteDoPoste';
 import { Noel } from '../../entities/bichos/Noel';
 import { Flynn } from '../../entities/bichos/Flynn';
 import { Rocco } from '../../entities/bichos/Rocco';
@@ -23,7 +23,7 @@ import { Josefina } from '../../entities/bichos/Josefina';
 import { Capy } from '../../entities/bichos/Capy';
 import { Walter } from '../../entities/bichos/Walter';
 import { CADERNO_DE_FIGURINOS, DE_SEMPRE, lookGuardado, trocarLook, turmaNaCena } from '../figurinos';
-import { diaDeNatalNoParque } from '../Natal';
+import { diaDeNatalNoParque, jaNevou } from '../Natal';
 import { montarNeveNoParque, type PecasDaNeve } from './neveNoParque';
 import { montarBolinhasDeNeve } from './bolinhasDeNeve';
 import { GINA_NO_CAMPINHO, montarGuerraDeNeve, type EstadoDaGuerra } from './guerraDeNeve';
@@ -107,46 +107,10 @@ function geometriaDaBengala(): THREE.BufferGeometry {
   return geo;
 }
 
-/** a guirlanda e a fita de bengala de UM poste (no referencial do pé dele) */
-function enfeiteDoPoste(): THREE.Group {
-  const g = new THREE.Group();
-  const verde = toon(P.guirlandaDoPoste);
-  const coroa = new THREE.Mesh(fofo(new THREE.TorusGeometry(0.2, 0.075, 8, 22), 0.025, 20, 3), verde);
-  coroa.rotation.x = Math.PI / 2;
-  coroa.position.y = 1.62;
-  g.add(coroa);
-  for (let i = 0; i < 6; i++) {
-    const a = (i / 6) * Math.PI * 2;
-    const bola = new THREE.Mesh(new THREE.SphereGeometry(0.035, 8, 6), toon(i % 2 ? P.bolaDourada : P.bolaVermelha));
-    bola.position.set(Math.cos(a) * 0.21, 1.66, Math.sin(a) * 0.21);
-    g.add(bola);
-  }
-  // o laço vermelho na frente da guirlanda (olhando a câmera)
-  const fita = toon(P.fitaDeBengala);
-  for (const lado of [-1, 1] as const) {
-    const volta = new THREE.Mesh(new THREE.TorusGeometry(0.06, 0.02, 6, 12), fita);
-    volta.position.set(0.17 + lado * 0.06, 1.56, 0.17);
-    volta.rotation.set(0, Math.PI / 4, lado * 0.5);
-    volta.scale.set(1, 0.7, 0.6);
-    g.add(volta);
-  }
-  // a fita enrolando a coluna, de cima a baixo, como uma bengala
-  const pontos: THREE.Vector3[] = [];
-  for (let i = 0; i <= 80; i++) {
-    const t = i / 80, a = t * Math.PI * 2 * 5;
-    pontos.push(new THREE.Vector3(Math.cos(a) * 0.088, 0.72 + t * 0.78, Math.sin(a) * 0.088));
-  }
-  g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pontos), 160, 0.014, 5, false), fita));
-  return g;
-}
-
 export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal): void {
   const g0 = w.game;
-  // antes do dia 25, depois da primeira neve: só a neve (o chão, em cima das coisas, os flocos e o céu de inverno)
-  if (!diaDeNatalNoParque(g0)) {
-    montarNeveNoParque(w, { agua: pecas.agua, doParque: [...w.root.children], limpas: [pecas.mesaDePiquenique] });
-    return;
-  }
+  // antes da primeira neve, nada (o parque de sempre)
+  if (!jaNevou(g0)) return;
   const C = PRACA_DA_ARVORE;
   const A = ARI.name, R = RENAN.name;
   // o parque de sempre, antes de o Natal pôr qualquer coisa (é nele que a neve cai em cima)
@@ -189,6 +153,17 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   lote.name = 'bengalas-do-caminho';
   w.add(lote);
   for (const grupo of perto) if (grupo.children.length) w.add(fundirComoFundo(grupo));
+
+  /*
+   * DESDE A PRIMEIRA NEVE (pedido do Renan: "andando dando os presentes antes da ceia, não tem a grande árvore de
+   * Natal no meio"): a árvore, os postes, as bengalas e os enfeites da beira já estão lá; a turma brincando de gorro
+   * e cachecol, as conversas, a árvore de perto, as bolinhas e a guerra de neve continuam só no dia 25.
+   */
+  if (!diaDeNatalNoParque(g0)) {
+    enfeitarABeira(w, pecas, bengalas);
+    montarNeveNoParque(w, { agua: pecas.agua, doParque, limpas: [pecas.mesaDePiquenique] });
+    return;
+  }
 
   // ------------------------------------------------- a turma
   const caderno = g0.flag(CADERNO_DE_FIGURINOS);
@@ -527,38 +502,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   });
 
   // ------------------------------------------------- os enfeites na beira dos caminhos (depois da turma: eles fogem de quem está lá)
-  if (pecas.beira) {
-    const longe = (x: number, z: number, folga: number): boolean =>
-      !w.colliders.some((c) => {
-        if (c.kind === 'circle') return Math.hypot(c.x - x, c.z - z) < c.r + folga;
-        const cs = Math.cos(c.rot), sn = Math.sin(c.rot);
-        const dx = x - c.x, dz = z - c.z;
-        const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
-        return Math.abs(lx) < c.hw + folga && Math.abs(lz) < c.hd + folga;
-      });
-    // as peças miúdas sem colisor (pedra, moita, placa, a turma): a caixa de cada uma, uma vez só
-    const caixa = new THREE.Box3(), tam = new THREE.Vector3(), meio = new THREE.Vector3();
-    const miudas: Array<{ x: number; z: number; r: number }> = [];
-    for (const o of w.root.children) {
-      if ((o as THREE.InstancedMesh).isInstancedMesh || o.name === 'bengalas-do-caminho') continue;
-      caixa.setFromObject(o);
-      if (caixa.isEmpty()) continue;
-      caixa.getSize(tam);
-      if (tam.y < 0.15 || Math.max(tam.x, tam.z) > 5) continue;
-      caixa.getCenter(meio);
-      miudas.push({ x: meio.x, z: meio.z, r: Math.max(tam.x, tam.z) / 2 });
-    }
-    const ocupadoNaBeira = (x: number, z: number): boolean =>
-      !longe(x, z, 0.55) ||
-      w.interactables.some((it) => Math.hypot(it.x - x, it.z - z) < 1.4) ||
-      bengalas.some((b) => Math.hypot(b.x - x, b.z - z) < 1) ||
-      miudas.some((m) => Math.hypot(m.x - x, m.z - z) < m.r + 0.45);
-    const enfeites = new EnfeitesDaBeira(lugaresNaBeira(pecas.beira, ocupadoNaBeira));
-    w.add(enfeites.grupo);
-    for (const e of enfeites.lugares) w.blockCircle(e.x, e.z, 0.2);
-    w.onUpdate((dt) => enfeites.update(dt));
-    w.root.userData.enfeitesDaBeira = enfeites;
-  }
+  enfeitarABeira(w, pecas, bengalas);
 
   // ------------------------------------------------- a neve (depois de tudo pronto: a camada acha o chão de cada um)
   montarNeveNoParque(w, { agua: pecas.agua, doParque, limpas: [pecas.mesaDePiquenique] });
@@ -576,4 +520,43 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   montarGuerraDeNeve(w, {
     gina, flynn, rocco, coelhas: irmas, noel, gatito, valentina, pietro, liz, josefina, capy, walter, deServico,
   }, guerra);
+}
+
+/**
+ * Os ENFEITES NA BEIRA dos caminhos: pinheirinhos, bicos-de-papagaio, lanternas e presentes, fugindo de colisor,
+ * de interação, das bengalas e de toda peça miúda que já está lá (no dia 25, da turma também — por isso vem depois
+ * dela).
+ */
+function enfeitarABeira(w: WorldBuilder, pecas: PecasDoParqueDeNatal, bengalas: readonly THREE.Vector3[]): void {
+  if (!pecas.beira) return;
+  const longe = (x: number, z: number, folga: number): boolean =>
+    !w.colliders.some((c) => {
+      if (c.kind === 'circle') return Math.hypot(c.x - x, c.z - z) < c.r + folga;
+      const cs = Math.cos(c.rot), sn = Math.sin(c.rot);
+      const dx = x - c.x, dz = z - c.z;
+      const lx = dx * cs - dz * sn, lz = dx * sn + dz * cs;
+      return Math.abs(lx) < c.hw + folga && Math.abs(lz) < c.hd + folga;
+    });
+  // as peças miúdas sem colisor (pedra, moita, placa, a turma): a caixa de cada uma, uma vez só
+  const caixa = new THREE.Box3(), tam = new THREE.Vector3(), meio = new THREE.Vector3();
+  const miudas: Array<{ x: number; z: number; r: number }> = [];
+  for (const o of w.root.children) {
+    if ((o as THREE.InstancedMesh).isInstancedMesh || o.name === 'bengalas-do-caminho') continue;
+    caixa.setFromObject(o);
+    if (caixa.isEmpty()) continue;
+    caixa.getSize(tam);
+    if (tam.y < 0.15 || Math.max(tam.x, tam.z) > 5) continue;
+    caixa.getCenter(meio);
+    miudas.push({ x: meio.x, z: meio.z, r: Math.max(tam.x, tam.z) / 2 });
+  }
+  const ocupadoNaBeira = (x: number, z: number): boolean =>
+    !longe(x, z, 0.55) ||
+    w.interactables.some((it) => Math.hypot(it.x - x, it.z - z) < 1.4) ||
+    bengalas.some((b) => Math.hypot(b.x - x, b.z - z) < 1) ||
+    miudas.some((m) => Math.hypot(m.x - x, m.z - z) < m.r + 0.45);
+  const enfeites = new EnfeitesDaBeira(lugaresNaBeira(pecas.beira, ocupadoNaBeira));
+  w.add(enfeites.grupo);
+  for (const e of enfeites.lugares) w.blockCircle(e.x, e.z, 0.2);
+  w.onUpdate((dt) => enfeites.update(dt));
+  w.root.userData.enfeitesDaBeira = enfeites;
 }

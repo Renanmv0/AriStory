@@ -318,12 +318,54 @@ A escolha dele: corrigir as falas e pôr um lembrete no diário.
 - Fica de fora o `?semBebito`: ele corta o jardim e, com ele, o correio do convite. É só um atalho de teste do
   Bebito.
 
+### 1.7 O clube no Natal (FEITO, 2026-12-04)
+
+O pedido do Renan: "tem uma hora que vamos ao clube dar presente da Josefina, mas o clube não está enfeitado para o
+Natal nem com neve, façam com que o clube fique lindo para o Natal". As escolhas dele: a piscina AQUECIDA com vapor,
+a roupa de sempre no clube (banho só dentro d'água) e todos os enfeites. Começa junto da neve do parque
+(`jaNevou(g)`, desde a primeira neve), só no `?natal`; sem ele, o clube é o de sempre, com as mesmas malhas.
+
+- **A neve** é a do parque, que virou genérica (`montarNeve` em `eventos/natal/neveNoParque.ts`, com `limpas`,
+  `soOAlto`, `enterrados`, `abrigos` e `trocasExtras`). O chão furado da piscina (`groundWithHoles`) ganhou a marca
+  `userData.chaoDaCena` no `WorldBuilder` para a neve achá-lo. O deque da piscina fica varrido (polvilho); a
+  piscina, as espreguiçadeiras e as mesas, limpas; a guarita, a barraca de sucos e o ponto de ônibus nevam só no
+  alto.
+- **A piscina aquecida** (`world/natal/vaporDaPiscina.ts`): fiapos de vapor num lote só, nascendo rente à água,
+  subindo e abrindo. A água continua a mesma, e dá para nadar.
+- **A roupa por pessoa**: o `outfit` do `SceneDef` pode ser uma função (`jaNevou ? 'normal' : 'banho'`), e o
+  `GameAPI` ganhou `vestirTraje(quem, traje)`. Quem entra na água vai para o banho debaixo do espirro e volta à
+  roupa ao sair; o outro fica como está.
+- **A árvore grande** (a do parque, 82%) no gramado ao lado do bebedouro, em `(18; 7,5)`. (O "chafariz" era um
+  bebedouro de 30 cm, pequeno demais para ser o canteiro dela.) Em volta, quatro bengalas gigantes, os presentes e
+  os bicos-de-papagaio no pé. A sombra dela não tapa nenhum ponto de conversa na câmera de sempre.
+- **O pisca-pisca dos prédios** (`world/natal/piscaDeFora.ts`, um fio num lote e as lâmpadas num `Pisca` só): o
+  beiral do Mania, a guarita da Gina (a de antes e a nova), a platibanda do vestiário, a cobertura da barraca de
+  sucos e o muro da rua. Uma guirlanda em cada pilastra do portão; arco em cima do vão, não (cortaria a cabeça de
+  quem passa).
+- **Os postes e os guarda-sóis**: o enfeite do poste do parque foi para o kit (`world/natal/enfeiteDoPoste.ts`) e
+  vai nos postes do clube; os guarda-sóis da beira da piscina viram o guarda-sol FECHADO de inverno
+  (`world/natal/guardaSolDeInverno.ts`: a lona em gomos presa pela tira, o chapéu de neve e o pisca enrolado).
+- **O gramado de inverno**: três bonecos de neve, as três renas de luz, os lampiões da ceia na faixa da frente e os
+  pinheirinhos, bicos-de-papagaio, lanternas e presentes ao longo da sebe e do muro, sempre fora do caminho e a
+  1,4 m ou mais de qualquer interação.
+- **O peso**: o que está parado vai para `fundirComoFundo`, um grupo por pedaço do mapa; o vapor, os piscas e os
+  enfeites miúdos são lotes próprios. Medido na entrada e no vestiário pelo teste.
+- Teste: `scripts/natalClube.mjs`.
+
+**O parque desde a primeira neve** (pedido do Renan: "andando dando os presentes antes da ceia, não tem a grande
+árvore de Natal no meio, por quê?"): a árvore grande do cruzamento (e o largo em volta dela), os postes enfeitados,
+as bengalas e os enfeites da beira passam a estar lá desde a primeira neve. A turma brincando de gorro, as
+conversas do dia, o "Olhar a árvore", as bolinhas e a guerra de neve continuam só no dia 25. O `natalDia.mjs`
+confere também o meio dos presentes: a árvore no lugar, sem tapar quem espera presente.
+
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 
 Três pedidos dele, costurados numa cena só, depois do brinde:
 
 **FEITO** (`eventos/natal/noiteDosPresentes.ts`): depois do brinde, a mesa do meio oferece "🎅 Chamar o
-Papai Noel". A roupa do Noel é `world/natal/papaiNoel.ts` (com o saco e o embrulho); os presentes, em
+Papai Noel". O Noel NÃO fica na mesa antes disso (pedido do Renan, 2026-12-04: "ele só devia aparecer
+quando chamássemos o Papai Noel"): a cadeira dele fica vazia a ceia inteira, e o pudim dele tem um bilhetinho no
+lugar da fala. A roupa do Noel é `world/natal/papaiNoel.ts` (com o saco e o embrulho); os presentes, em
 `world/natal/presentesDaTurma.ts`. Depois da noite os presentes ficam nas mesas (fundidos), o Noel fica de
 Papai Noel (o primeiro look guardado do caderno) e a memória é "O saco do Papai Noel".
 

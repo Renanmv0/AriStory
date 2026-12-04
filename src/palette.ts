@@ -3491,6 +3491,12 @@ export const PALETTE = {
   vaporDoChocolate: 0xf4efe8,
   mantaXadrez: 0xb33b3f,
   mantaXadrezListra: 0xf2e3c4,
+  /*
+   * O CLUBE NO NATAL (`eventos/natal/noClube.ts`): o vapor da piscina aquecida (somado à água, clareia), a lona do
+   * guarda-sol fechado e o fio verde dos piscas dos prédios
+   */
+  vaporDaPiscina: 0xdfeef4,
+  fioDoPiscaDeFora: 0x2f4a33,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

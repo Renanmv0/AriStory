@@ -233,6 +233,8 @@ export class WorldBuilder {
       new THREE.ShapeGeometry(forma),
       toon(opts.color, { decal: empilhado, mapa: opts.textura }),
     );
+    // a forma não é um `PlaneGeometry`: a marca diz a quem procura o chão (a neve do Natal) que ela é chão
+    mesh.userData.chaoDaCena = true;
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set(opts.x ?? 0, this.afundarChaoDeBase(opts.y), opts.z ?? 0);
     if (empilhado) return this.decalar(mesh);

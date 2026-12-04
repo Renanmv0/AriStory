@@ -54,6 +54,10 @@ export const ceiaDeNatal:SceneDef={
     // a turma de pé (o Cookie nos doces, o Tatá no chocolate, um Dogão na fogueira, a Gina no arco), que volta
     // inteira para a mesa na hora da foto (`turmaDePe.ts`, docs/NATAL.md §1.5)
     const dePe=turmaDePe(w,g,turma);
+    // o NOEL só aparece quando chamam o Papai Noel (pedido do Renan): até lá a cadeira dele fica vazia
+    // (ele está se arrumando atrás da árvore); depois da noite dos presentes, ele senta de Papai Noel
+    const noelNaMesa=()=>g.flag(PRESENTES_DA_ESCOLA);
+    if(!noelNaMesa())destaques.get('noel')!.group.visible=false;
     // e as coisas para a dupla fazer: a fogueira, o chocolate do Tatá, a foto no trenó e o boneco de neve
     coisasDaCeia(w,g,dePe);
     const {prato,vidro}=globoParaAMesa(g);w.add(prato);
@@ -261,7 +265,8 @@ export const ceiaDeNatal:SceneDef={
             const onda=Math.sin(5*Math.PI*t)*(1-t)**2;
             pudim.rotation.z=.08*onda;pudim.scale.set(1-.068*onda,1+.13*onda,1-.06*onda);
           });if(!viva)return;
-          await g.say('Este pudim balança mais que meu carrinho na lombada. Trouxe no colo. O suco foi de cinto.', 'Noel');
+          if(noelNaMesa())await g.say('Este pudim balança mais que meu carrinho na lombada. Trouxe no colo. O suco foi de cinto.', 'Noel');
+          else await g.say('Tem um bilhetinho espetado no pudim: «Este pudim balança mais que meu carrinho na lombada. Trouxe no colo. O suco foi de cinto. — Noel».', g.companionName());
         }
         if(i===2){pelusa.receberCarinho();await g.say('A gente contou os pães pelas orelhas e dividiu por dois. Deu certinho até o Flynn comer só uma orelha.', 'Luna');}
       });

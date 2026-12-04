@@ -145,6 +145,8 @@ export class Game implements GameAPI {
   private elapsed = 0;
   private shadowSpan = 0;
   private traje: 'normal' | 'banho' = 'normal';
+  /** o traje de cada corpo, quando os dois estão diferentes (no clube nevado, só quem está na água fica de banho) */
+  private readonly trajeDoCorpo = new Map<object, 'normal' | 'banho'>();
 
   private readonly moveDir = new THREE.Vector3();
   private readonly camAim = new THREE.Vector3();
@@ -473,7 +475,7 @@ export class Game implements GameAPI {
     this.setSaboreando(false);
     this.comendo = null;
     this.promptDeComer = false;
-    this.setOutfit(def.outfit ?? 'normal');
+    this.setOutfit((typeof def.outfit === 'function' ? def.outfit(this) : def.outfit) ?? 'normal');
     this.ui.hidePrompt();
     this.ui.sceneCard(def.name, def.subtitle);
     this.audio.setClima(id);
@@ -2559,7 +2561,8 @@ export class Game implements GameAPI {
     const doJogador = this.player.rig;
     this.player.swapRig(this.parceiro.rig);
     this.parceiro.swapRig(doJogador);
-    this.setOutfit(this.traje);
+    // cada corpo continua com o traje dele (quem estava na água segue de banho)
+    for (const rig of [this.player.rig, this.parceiro.rig]) rig.setOutfit(this.trajeDoCorpo.get(rig) ?? this.traje);
     this.maos.trocouCorpos(this.player, this.parceiro);
     this.audio.play('trocar');
     this.ui.toast(`Agora você é ${this.player.name}`, '🔁');
@@ -2738,7 +2741,15 @@ export class Game implements GameAPI {
   setOutfit(traje: 'normal' | 'banho'): void {
     this.player.rig.setOutfit(traje);
     this.parceiro.rig.setOutfit(traje);
+    this.trajeDoCorpo.set(this.player.rig, traje);
+    this.trajeDoCorpo.set(this.parceiro.rig, traje);
     this.traje = traje;
+  }
+
+  vestirTraje(quem: 'jogador' | 'parceiro', traje: 'normal' | 'banho'): void {
+    const rig = quem === 'jogador' ? this.player.rig : this.parceiro.rig;
+    rig.setOutfit(traje);
+    this.trajeDoCorpo.set(rig, traje);
   }
 
   releaseCompanion(x: number, z: number, facing = 0): void {

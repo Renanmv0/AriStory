@@ -118,7 +118,7 @@ if (!SO || SO === 'cena') {
   await p.waitForTimeout(800);
   await foto('00-antes');
   let m = await medir();
-  ok(!m.mesas && m.noelLook === 'de-sempre', 'antes da noite: nada nas mesas e o Noel de avental');
+  ok(!m.mesas && m.noelLook === 'de-sempre' && !m.noelVisivel, 'antes da noite: nada nas mesas, e a cadeira do Noel vazia (ele só aparece quando chamam o Papai Noel)');
   ok(m.flags.every((f) => !f), 'antes da noite: nenhuma flag da noite');
   console.log('   desenhos por quadro antes:', m.calls);
   await usar('Chamar o Papai Noel');

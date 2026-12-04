@@ -112,8 +112,9 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     // ------------------------------------------------- a cadeira vazia
     const cadeira = vista(assento.p.x, 0.9, assento.p.z, 0.55, 0.55, 2.0);
     camera(cadeira);
+    // a cadeira dele ficou vazia a noite inteira (ele só aparece agora, pela árvore)
     noel.group.visible = false;
-    await g.say('Ué… a cadeira do Noel ficou vazia. Ele estava aqui agorinha.', g.companionName());
+    await g.say('A cadeira do Noel ficou vazia a noite toda… Cadê ele?', g.companionName());
     if (!c.viva()) return;
 
     // ------------------------------------------------- ele volta pela árvore
@@ -400,7 +401,8 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     // o Noel volta para a cadeira (de Papai Noel, se a noite terminou); o que voou some
     if (c.viva()) {
       if (!terminou) trocarLook(noel, 'de-sempre');
-      noel.group.visible = true;
+      // sem a noite inteira, ele volta a se esconder (a cadeira fica vazia até chamarem de novo)
+      noel.group.visible = terminou;
       noel.sentarEm(assento.p.x, assento.p.z, assento.giro, assento.p.y);
       saco.removeFromParent();
       for (const o of soltos) o.removeFromParent();

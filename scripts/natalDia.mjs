@@ -59,18 +59,36 @@ const quem = () => p.evaluate((turma) => {
 await abrir('?natal&cena=quarto');
 await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 await abrir('?natal&ate=noite&cena=villa-lobos');
-ok(await p.evaluate(() => !window.jogo.current.world.root.getObjectByName('arvore-de-natal-do-parque')), 'antes do dia 25, nada de árvore grande');
+// desde a primeira neve (pedido do Renan: "andando dando os presentes antes da ceia, não tem a grande árvore de Natal
+// no meio"), o parque já está enfeitado: a árvore, os postes, as bengalas e os enfeites da beira; a turma, só no dia 25
+ok(await p.evaluate(() => { const r = window.jogo.current.world.root; return !!r.getObjectByName('arvore-de-natal-do-parque') && !!r.getObjectByName('bengalas-do-caminho'); }),
+  'antes do dia 25, já nevado: a árvore grande e as bengalas');
 ok(Object.keys(await quem()).length <= 3, 'e a turma não está no parque');
-// a neve cai desde a primeira neve do quintal (NATAL.md §5.1), e não só no dia 25: o chão, os flocos e o céu de
-// inverno já estão; os enfeites da beira, a árvore e a turma, não
-ok(await p.evaluate(() => { const r = window.jogo.current.world.root; const n = r.userData.neveDoParque; return !!n && n.trocados > 0 && n.nevados > 0 && !r.getObjectByName('enfeites-da-beira'); }),
-  'mas já nevou: o chão de neve, a neve em cima e os flocos, sem os enfeites da beira');
+ok(await p.evaluate(() => { const r = window.jogo.current.world.root; const n = r.userData.neveDoParque; return !!n && n.trocados > 0 && n.nevados > 0 && !!r.getObjectByName('enfeites-da-beira'); }),
+  'o chão de neve, a neve em cima, os flocos e os enfeites da beira');
+ok(await p.evaluate(() => !window.jogo.current.world.interactables.some((i) => i.id?.startsWith('natal:dia:arvore'))), 'o "Olhar a árvore" é só do dia 25');
+const sombraAntes = await sombraDaArvore();
+ok(sombraAntes.escondidos.length === 0, `antes do dia, a árvore não tapa nenhum dos ${sombraAntes.n} pontos na câmera de sempre${sombraAntes.escondidos.length ? ': ' + sombraAntes.escondidos.join('; ') : ''}`);
 await foto('00-nevado-antes-do-dia');
 // antes da PRIMEIRA NEVE (um save do Natal do zero), o parque de sempre
 await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 await abrir('?natal&cena=villa-lobos');
-ok(await p.evaluate(() => { const r = window.jogo.current.world.root; return !r.userData.neveDoParque && !r.getObjectByName('flocos-de-neve') && !r.getObjectByName('enfeites-da-beira'); }),
-  'antes da primeira neve, nada de neve: nem chão, nem flocos, nem enfeites da beira');
+ok(await p.evaluate(() => { const r = window.jogo.current.world.root; return !r.userData.neveDoParque && !r.getObjectByName('flocos-de-neve') && !r.getObjectByName('enfeites-da-beira') && !r.getObjectByName('arvore-de-natal-do-parque'); }),
+  'antes da primeira neve, nada de neve: nem chão, nem flocos, nem árvore, nem enfeites da beira');
+// NO MEIO DOS PRESENTES (o convite da Gina feito, ninguém presenteado ainda): a árvore já no cruzamento, e ela não
+// tapa ninguém que espera presente (a Estella, o Mano, o Cookie, o Jean-Luc…)
+await p.evaluate(() => {
+  for (const f of ['natal:2026:casa-montada', 'natal:2026:luzes-acesas', 'natal:2026:vestiram-os-presentes', 'natal:2026:convite-da-gina']) window.jogo.setFlag(f);
+});
+await abrir('?natal&cena=villa-lobos');
+ok(await p.evaluate(() => !!window.jogo.current.world.root.getObjectByName('arvore-de-natal-do-parque')), 'no meio dos presentes, a árvore grande já no cruzamento');
+{
+  const s = await sombraDaArvore();
+  ok(s.escondidos.length === 0, `e ela não tapa nenhum dos ${s.n} pontos (quem espera presente) na câmera de sempre${s.escondidos.length ? ': ' + s.escondidos.join('; ') : ''}`);
+  await p.evaluate(() => window.jogo.debugPlace(0, 18));
+  await p.waitForTimeout(1400);
+  await foto('00b-no-meio-dos-presentes');
+}
 await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 
 // ------------------------------------------------------------ o dia
@@ -141,7 +159,8 @@ const dist = Math.hypot(depois.x - arv.x, depois.z - arv.z);
 ok(dist > 2.6 && dist < 4.3, `na pista em volta do canteiro (a ${dist.toFixed(2)} m do centro)`);
 
 // a sombra da árvore na câmera de sempre: o raio de cada ponto até a câmera não entra nos andares
-const sombra = await p.evaluate(() => {
+const sombra = await sombraDaArvore();
+async function sombraDaArvore() { return p.evaluate(() => {
   const g = window.jogo, cam = g.iso.camera;
   const V = cam.position.constructor;
   const d = cam.getWorldDirection(new V()).multiplyScalar(-1);
@@ -163,7 +182,7 @@ const sombra = await p.evaluate(() => {
     }
   }
   return { escondidos, n: pontos.length, dir: [d.x, d.y, d.z].map((n) => n.toFixed(2)).join(',') };
-});
+}); }
 // (a corrida passa atrás da árvore de propósito: ela dá a volta nela)
 const escondidos = sombra.escondidos.filter((e) => !/^(flynn|rocco|Torcer)/.test(e));
 ok(escondidos.length === 0, `a árvore não tapa nenhum dos ${sombra.n} pontos na câmera de sempre${escondidos.length ? ': ' + escondidos.join('; ') : ''}`);

@@ -53,7 +53,7 @@ export function ceuDoDiaDeNatal(g: GameAPI): Partial<SceneAmbient> {
   return jaNevou(g) ? CEU_DE_INVERNO : {};
 }
 
-interface Troca {
+export interface Troca {
   jeito: JeitoDaNeve;
   cor: number;
   /** só o polvilho: mais (ou menos) neve que o caminho varrido */
@@ -96,8 +96,44 @@ export interface PecasDaNeve {
   limpas?: readonly THREE.Object3D[];
 }
 
+/**
+ * A NEVE DE QUALQUER CENA (desde 2026-12-04, para o clube nevar igual ao
+ * parque): o que era do Villa Lobos virou opção. O parque passa os nomes de
+ * sempre por `montarNeveNoParque`; outra cena passa os dela.
+ */
+export interface OpcoesDaNeveNaCena {
+  agua?: { trocarCores(cores: Partial<CoresDoLago>): void };
+  /** as peças que estavam no mundo antes do Natal montar: só elas ganham neve em cima */
+  doCenario?: readonly THREE.Object3D[];
+  /** as que ficam limpas, por referência ou pelo nome (`name` ou `userData.peca`) */
+  limpas?: Iterable<THREE.Object3D | string>;
+  /**
+   * as com coisa debaixo do telhado: só o alto delas neva (por referência ou pelo nome) — o que chega a 70 cm do
+   * topo da peça, ou, com `acima`, o que passa dessa altura no mundo (o prédio com uma placa ou uma caixa d'água
+   * mais alta que o telhado)
+   */
+  soOAlto?: Iterable<THREE.Object3D | string | { peca: THREE.Object3D; acima: number }>;
+  /** os lotes rentes ao chão que a neve enterra (pelo nome) */
+  enterrados?: Iterable<string>;
+  /** onde não neva (a barraca, um telhado fechado) */
+  abrigos?: AbrigoDaNeve[];
+  /** o chão próprio da cena: cor de sempre → o que ela vira (por cima da tabela comum) */
+  trocasExtras?: ReadonlyArray<readonly [number, Troca]>;
+}
+
+/** separa uma lista de peças e nomes em dois conjuntos */
+function porPecaOuNome(lista: Iterable<THREE.Object3D | string> | undefined): { pecas: Set<THREE.Object3D>; nomes: Set<string> } {
+  const pecas = new Set<THREE.Object3D>();
+  const nomes = new Set<string>();
+  for (const x of lista ?? []) {
+    if (typeof x === 'string') nomes.add(x);
+    else pecas.add(x);
+  }
+  return { pecas, nomes };
+}
+
 /** as peças que ninguém deixaria nevadas: onde se joga, onde se come, o que é gelo e o que mora dentro da barraca */
-const LIMPAS = new Set([
+const LIMPAS = [
   'barraca-iglu', 'canga', 'mesinha-dobravel', 'mochilas', 'mesinha-de-xadrez', 'mesa-de-sorveteria',
   'cesta-de-biscoitos', 'pedrinha-de-quicar', 'moedinha', 'borda-de-gelo', 'cristal-de-gelo', 'poste-de-gelo',
   'agua-do-lago', 'libelulas', 'varal-de-luzinhas',
@@ -105,29 +141,56 @@ const LIMPAS = new Set([
   'pato-do-lago', 'patinho', 'garca', 'tigre-dagua', 'ninfeias', 'taboal', 'tronco-do-lago',
   // o presente do Cookie, dentro da cabine da bilheteria (antes do dia 25 a neve já cai, e ele mora lá desde o globo)
   'prensa-do-cookie',
-]);
+];
 
 /**
  * Os prédios com gente e coisa DEBAIXO do telhado (o balcão do aluguel, a
  * vitrine da sorveteria, o assento da cabine da roda): neles só o ALTO neva —
  * a malha que chega a menos de 70 cm do topo da peça. O resto está coberto.
  */
-const SO_O_ALTO = new Set(['roda-gigante', 'bilheteria', 'sorveteria', 'loja-de-patins', 'loja-de-roupas', 'arquibancada']);
+const SO_O_ALTO = ['roda-gigante', 'bilheteria', 'sorveteria', 'loja-de-patins', 'loja-de-roupas', 'arquibancada'];
 
 /** os lotes rentes ao chão que a neve enterra (o capim e as pedrinhas da beira dos caminhos) */
-const ENTERRADOS = new Set(['tufos-da-beira', 'pedrinhas-da-beira']);
+const ENTERRADOS = ['tufos-da-beira', 'pedrinhas-da-beira'];
 
 export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): NeveDoParque | null {
+  // os flocos não caem dentro da barraca da clareira
+  const abrigos: AbrigoDaNeve[] = [];
+  const barraca = w.root.children.find((c) => c.userData.peca === 'barraca-iglu');
+  if (barraca) {
+    const caixa = new THREE.Box3().setFromObject(barraca);
+    const centro = caixa.getCenter(new THREE.Vector3());
+    const tam = caixa.getSize(new THREE.Vector3());
+    abrigos.push({ x: centro.x, z: centro.z, raio: Math.max(tam.x, tam.z) * 0.48, teto: caixa.max.y });
+  }
+  const pronta = montarNeve(w, {
+    agua: pecas.agua,
+    doCenario: pecas.doParque,
+    limpas: [...LIMPAS, ...(pecas.limpas ?? [])],
+    soOAlto: SO_O_ALTO,
+    enterrados: ENTERRADOS,
+    abrigos,
+  });
+  if (pronta) w.root.userData.neveDoParque = pronta;
+  return pronta;
+}
+
+export function montarNeve(w: WorldBuilder, o: OpcoesDaNeveNaCena = {}): NeveDoParque | null {
   const g = w.game;
   if (!jaNevou(g)) return null;
   g.ceuDaCena(CEU_DE_INVERNO);
 
   // a areia do lago é do material da água: ela mesma pinta a beira de neve
-  pecas.agua?.trocarCores({ areia: P.neveDoChao, areiaMolhada: P.neveMolhada });
+  o.agua?.trocarCores({ areia: P.neveDoChao, areiaMolhada: P.neveMolhada });
   // o capim baixo e as pedrinhas da beira ficaram por baixo da neve
-  w.root.traverse((o) => {
-    if (ENTERRADOS.has(o.name)) o.visible = false;
-  });
+  const enterrados = new Set(o.enterrados ?? []);
+  if (enterrados.size) {
+    w.root.traverse((x) => {
+      if (enterrados.has(x.name)) x.visible = false;
+    });
+  }
+  const trocas = new Map(TROCAS);
+  for (const [cor, troca] of o.trocasExtras ?? []) trocas.set(cor, troca);
 
   // ------------------------------------------------------------------ o chão
   const neve = new NeveDoChao({ desenho: neveFofa(7), lado: 7, polvilho: polvilhoDeNeve(5), ladoDoPolvilho: 5 });
@@ -137,10 +200,12 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
     if (!m.isMesh || (m as THREE.InstancedMesh).isInstancedMesh) continue;
     const mat = m.material as THREE.MeshToonMaterial;
     if (!mat || Array.isArray(mat) || !mat.isMeshToonMaterial || mat.onBeforeCompile !== SEM_SHADER) continue;
-    // só chão: o decalque (na fila de pintura) ou o chão de base (abaixo de zero)
-    const chao = m.renderOrder > 0 ? !mat.depthWrite : m.position.y < 0 && m.geometry.type === 'PlaneGeometry';
+    // só chão: o decalque (na fila de pintura) ou o chão de base (abaixo de zero; o `groundWithHoles` é forma, e se marca)
+    const chao = m.renderOrder > 0
+      ? !mat.depthWrite
+      : m.position.y < 0 && (m.geometry.type === 'PlaneGeometry' || m.userData.chaoDaCena === true);
     if (!chao) continue;
-    const troca = TROCAS.get(mat.color.getHex());
+    const troca = trocas.get(mat.color.getHex());
     if (!troca) continue;
     m.material = neve.material(mat, troca.jeito, troca.cor, troca.quanto ?? 0);
     m.userData.neve = troca.jeito;
@@ -150,22 +215,30 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
   // ------------------------------------------------------- a neve em cima
   const emCima = new NeveEmCima(P.neveEmCima);
   let nevados = 0;
-  const limpas = new Set(pecas.limpas ?? []);
-  for (const peca of pecas.doParque ?? []) {
-    if (limpas.has(peca) || peca.userData.bicho || peca.userData.pingpong) continue;
-    if (LIMPAS.has(peca.userData.peca) || LIMPAS.has(peca.name) || peca.name === 'nuvem') continue;
+  const limpas = porPecaOuNome(o.limpas);
+  const alturas = new Map<THREE.Object3D, number>();
+  const soOAlto = porPecaOuNome([...(o.soOAlto ?? [])].map((x) => {
+    if (typeof x === 'string' || x instanceof THREE.Object3D) return x;
+    alturas.set(x.peca, x.acima);
+    return x.peca;
+  }));
+  for (const peca of o.doCenario ?? []) {
+    if (limpas.pecas.has(peca) || peca.userData.bicho || peca.userData.pingpong) continue;
+    if (limpas.nomes.has(peca.userData.peca) || limpas.nomes.has(peca.name) || peca.name === 'nuvem') continue;
     if (peca.userData.neve) continue; // o chão que já virou neve
-    const topo = SO_O_ALTO.has(peca.userData.peca) ? new THREE.Box3().setFromObject(peca).max.y - 0.7 : -Infinity;
+    const soAlto = soOAlto.pecas.has(peca) || soOAlto.nomes.has(peca.userData.peca) || soOAlto.nomes.has(peca.name);
+    const topo = !soAlto ? -Infinity : alturas.get(peca) ?? new THREE.Box3().setFromObject(peca).max.y - 0.7;
     const caixa = new THREE.Box3();
-    peca.traverse((o) => {
-      const m = o as THREE.Mesh;
-      if (!m.isMesh || m.userData.neve || o.userData.bicho) return;
+    peca.traverse((x) => {
+      const m = x as THREE.Mesh;
+      if (!m.isMesh || m.userData.neve || x.userData.bicho) return;
+      if (limpas.pecas.has(x)) return;
       if (topo > -Infinity && caixa.setFromObject(m).max.y < topo) return;
       // o decalque de chão (na fila de pintura) e o chão de base ficam com a neve do chão
       const mat0 = m.material as THREE.Material;
       if (!Array.isArray(m.material) && m.renderOrder > 0 && !mat0.depthWrite) return;
       if (Array.isArray(m.material)) {
-        m.material = m.material.map((x) => emCima.cobrir(x) ?? x);
+        m.material = m.material.map((y) => emCima.cobrir(y) ?? y);
       } else {
         const c = emCima.cobrir(m.material);
         if (!c) return;
@@ -176,15 +249,7 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
   }
 
   // ------------------------------------------------------------- os flocos
-  const abrigos: AbrigoDaNeve[] = [];
-  const barraca = w.root.children.find((c) => c.userData.peca === 'barraca-iglu');
-  if (barraca) {
-    const caixa = new THREE.Box3().setFromObject(barraca);
-    const centro = caixa.getCenter(new THREE.Vector3());
-    const tam = caixa.getSize(new THREE.Vector3());
-    abrigos.push({ x: centro.x, z: centro.z, raio: Math.max(tam.x, tam.z) * 0.48, teto: caixa.max.y });
-  }
-  const flocos = new FlocosDeNeve(FLOCOS, CAIXA, abrigos);
+  const flocos = new FlocosDeNeve(FLOCOS, CAIXA, o.abrigos ?? []);
   flocos.cor = P.flocoDeNeve;
   w.root.add(flocos.malha);
 
@@ -198,6 +263,6 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
     flocos.dispose();
   });
   const pronta: NeveDoParque = { trocados, nevados, materiaisNevados: emCima.quantas, flocos };
-  w.root.userData.neveDoParque = pronta;
+  w.root.userData.neve = pronta;
   return pronta;
 }
