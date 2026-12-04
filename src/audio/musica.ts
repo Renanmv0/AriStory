@@ -104,6 +104,21 @@ export const CLIMAS: Record<string, Clima> = {
     escala: PENTA,
   },
   /**
+   * A VIAGEM DE CARRO (o Bebito Mobile): música de estrada, de janela aberta —
+   * a família do parque (maior, marimba, sétimas), mais andada (112), com o
+   * bumbo macio e o chocalho marcando a roda girando. Sem tensão nenhuma: o
+   * que avisa do perigo é a pista, não a música.
+   */
+  'viagem-de-carro': {
+    bpm: 112,
+    tonica: 41, // fá
+    giro: [maj7(0), maj6(5), m7(2), dom7(7)],
+    melodia: 0.86,
+    chocalho: true,
+    escala: PENTA,
+    bumbo: true,
+  },
+  /**
    * A DEFESA DA ESTUFA — pedido do Renan: "ainda fofa, mas com tensão". Ela
    * não é de cena nenhuma: a rodada do jardim liga ao começar e desliga no
    * fim (`g.trocarMusica`). É a MESMA família dos outros climas (marimba,
@@ -147,6 +162,21 @@ export const CLIMAS: Record<string, Clima> = {
     reto: true,
     bumbo: true,
     palmas: true,
+  },
+  /**
+   * A MONTAGEM DE NATAL (a abertura do Natal, `eventos/natal/montagemDaCasa.ts`): os dois enfeitando a casa, sem
+   * fala — a música é que conta. Caixinha de música de dezembro: 104 bpm em fá, o giro I–IV–ii–V que volta para
+   * casa, o arpejo de caixinha correndo, a marimba cantando bastante e o chocalho de guizo no contratempo. Sem
+   * bumbo nem palmas: é aconchego, não festa.
+   */
+  'montagem-de-natal': {
+    bpm: 104,
+    tonica: 41, // fá
+    giro: [maj7(0), maj7(5), m7(2), dom7(7)],
+    melodia: 0.78,
+    chocalho: true,
+    escala: PENTA,
+    arpejo: true,
   },
   /**
    * A NOITE NA CLAREIRA (a etapa B do acampamento): uma canção de ninar de

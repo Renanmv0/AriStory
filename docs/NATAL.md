@@ -1,0 +1,737 @@
+# O especial de Natal (2026)
+
+> **COMECE AQUI.**
+>
+> - **Onde se vê:** só no TESTE, `https://renanmv0.github.io/AriStory/?natal` (pedido do Renan,
+>   2026-12-01). A chave é `NATAL_NO_JOGO = false` em `src/eventos/Natal.ts`; o `?natal`
+>   (`TESTE_DE_NATAL`) usa um save à parte que nasce do zero (`aristory.save.v1.natal-2026`), sem a conta
+>   na nuvem. Sem o `?natal`, o jogo é o de antes (conferido cena por cena).
+> - **Atalho de teste:** `?natal&ate=ceia` pula a história até a ceia pronta para começar (as flags do
+>   convite, da toalha, do globo e dos dez presentes), só no save de teste do Natal; `?natal&ate=presentes`
+>   também faz o brinde (a noite dos presentes à espera). `?provador=x,z` põe a turma do caderno em fila.
+> - **O gatilho (2026-12-03):** o Natal começa NA SALA, pela CAIXA DE ENFEITES (§1.1): "Montar o Natal juntos"
+>   roda a montagem sem falas dos dois enfeitando a casa, e só depois vêm a luz da árvore e a campainha.
+>   Teste: `scripts/natalMontagem.mjs` (`CEL=1` no celular).
+>   Depois da montagem, a CASA INTEIRA fica enfeitada (§1.2: pisca-piscas pela casa, meias, bicos-de-papagaio,
+>   casinha de biscoito, flocos na janela) e a luz um pouco mais baixa. E cada enfeite se vê DE PERTO (§1.3): tocar
+  nele (ou o E rente a ele) leva a câmera até lá. Teste: `scripts/natalDePerto.mjs`.
+> - **A chegada do Capy (2026-12-03):** na primeira vez na ceia, o Capy chega de moto enfeitada, derrapa de lado e
+>   voa de cabeça num montinho de neve (§1.4). Teste: `scripts/natalChegadaDoCapy.mjs`.
+> - **Feito (2026-12-01):** a noite dos presentes (§2: o Noel de Papai Noel, os presentes da escola e o caderno)
+>   e o sistema de figurinos (§3). Testes: `scripts/natalPresentes.mjs` e `scripts/figurinos.mjs`.
+> - **Quem fez:** quase tudo pelo ChatGPT (`src/eventos/natal/`, a ceia em `src/scenes/ceiaDeNatal.ts`,
+>   os testes `scripts/natal*.mjs`); daqui: os pratos da Tia Liz e o arroz e as rabanadas da ceia, e a
+>   parte 2 abaixo.
+> - **Decisões do Renan:** o Natal fica no teste até ele escolher a data; imagem pode entrar no jogo (a
+>   foto da turma no álbum da Gina); "Faça do jeito que achar melhor. Só tenha certeza que tudo está bem
+>   polido, com animações boas, bonitas e detalhadas" (2026-12-01).
+> - **O que falta e depende dele:** ligar no jogo e até quando o parque fica enfeitado (§6).
+
+## 1. O que já existe (a história até a ceia)
+
+1. **A abertura:** a caixa de enfeites e a montagem da casa (§1.1), a árvore acesa (dourada ou colorida), a
+   campainha na sala e as roupas de Natal entregues pelo Papita, a primeira neve na janela (o Pelusa e o
+   floco) e o convite da Gina para a ceia.
+2. **Os preparativos:** a toalha da ceia bordada com a Estella (boutique) e o globo de neve do Mano.
+3. **Os presentes:** um para cada um, em ordem — Cookie (bilheteria), Mano (a colher com alça), Estella (o
+   porta-agulhas), Josefina (as plaquinhas e a rega), Noel (a coqueteleira), Capy (a boia-guirlanda),
+   Walter (a bandeja de biscoitos), Jean-Luc (a fiscalização no lago), Gina (o álbum da turma) e Pelusa (o
+   floco de feltro na janela).
+4. **A ceia no Villa-Lobos** (`ceia-de-natal`): a mesa grande com os pratos (rocambole, arroz natalino,
+   pudim, rabanadas, pãezinhos), o globo do Mano servido no meio, o brinde da dupla e a foto da turma, o
+   marcador para o Gatito, e nas mesas de trás as famílias — com os pratos da Tia Liz (pan de jamón e
+   tres leches) e a conversa do bolo.
+
+São 17 memórias (`natal-2026-…`).
+
+### 1.1 A montagem da casa (FEITO, 2026-12-03)
+
+Pedido do Renan: "uma animação bonitinha com nós dois arrumando a casa juntos, uma pequena montagem de nós
+arrumando diferentes partes da casa no começo do evento" — sem falas, só a cutscene; tudo menos o presépio; a
+árvore "bem detalhada, com bolas coloridas, enfeites diferentes, e pequenas pelúcias de alguns personagens"; quem
+faz o quê ficou a meu critério.
+
+- **O gatilho:** num save do Natal que ainda não montou, o jogo abre na SALA (e não no quarto), com a caixa de
+  papelão no meio, a árvore só de galhos e um aviso ("Chegou dezembro…"). "Montar o Natal juntos" pergunta
+  ("Vamos montar!" / "Daqui a pouco"). Save de antes que já passou da campainha, da árvore acesa ou dos
+  presentes do Tatá conta como montado (`casaMontada`, em `eventos/Natal.ts`).
+- **A montagem** (`eventos/natal/montagemDaCasa.ts`, dez tomadas, cortes com a tela escurecendo, a música
+  `'montagem-de-natal'`): abrir a caixa juntos → o Ari arma os galhos com o Renan segurando o pisca embolado →
+  o Renan desembola e passa o pisca (o teste das cores) → as bolas e os enfeites → as pelúcias e o festão →
+  a guirlanda pregada na porta (dois martelinhos) → o centro de mesa e as três velas acesas → o pisca da janela
+  → o Ari no banquinho pondo a estrela, com o Renan segurando → os presentes embaixo, os dois comemorando.
+  Depois, "Que luz acender?", a memória "Enfeitando a casa" (📦) e a campainha tocando NA SALA (o Tatá).
+- **A árvore** (`world/natal/arvoreDaSala.ts`): cesto de vime, sete andares de galhos, o pisca em espiral, bolas
+  lisas e de veludo com brilho, faixas e tampinhas, gotas, pinhas, bengalas, sinos, laços, estrelinhas e flocos
+  (cada família um lote), a fita de veludo e os cordões de contas, as oito PELÚCIAS da turma
+  (`peluciasDaArvore.ts`), os quatro presentes e a estrela. Cada família entra por etapa com um pulinho, e no fim
+  o que ficou parado é fundido (`fundirParado`). As outras peças (a caixa, o pisca embolado, a guirlanda, o
+  centro de mesa, o pisca da janela e o banquinho) moram em `world/natal/enfeitesDaSala.ts`.
+- **Peso** (a sala montada na vista `?natal&ate=ceia&cena=casa`): de 323 desenhos e 73 mil triângulos (a árvore
+  antiga) para 443 e 225 mil — a árvore detalhada é quase toda a diferença (~150 mil triângulos em lotes).
+
+### 1.2 A casa inteira enfeitada (FEITO, 2026-12-03)
+
+Pedido do Renan: "a casa no geral parece um pouco vazia ainda, não precisa de animação de colocar pra tudo, mas
+adicione pisca-piscas pela casa e diminua só um pouco a luminosidade da casa e o que mais achar legal para preencher
+a casa com tema natalino". Sem animação de pôr: tudo aparece de uma vez no ESCURO do fim da montagem
+(`noEscuroDoFim`), e numa casa já montada está lá desde a entrada (`eventos/natal/casaEnfeitada.ts`; as peças em
+`world/natal/casaDeNatal.ts`):
+
+- **os pisca-piscas** (`piscaPelaCasa`, ~400 lâmpadas num lote só, com a mancha de luz de cada uma pintada na parede
+  atrás dela — `manchaDeLuzEmLote()` em `core/materials.ts` — e a corrida de cor): pelo alto da parede da esquerda e
+  da do fundo (parando nos vãos das portas), pela beirada de fora da fachada (o degrau em volta da porta), deitados
+  em cima das muretas, e enrolados no FESTÃO de pinheiro com laços e pinhas do armário da cozinha. A cor segue a
+  da árvore (`natal:2026:luzes-coloridas`): dourado até a escolha, depois a escolha;
+- **as três meias** na prateleira da sala (a do Ari com o A, a do Renan com o R e a pequena do Pelusa com a patinha);
+- **três bicos-de-papagaio** no vaso de papel laminado (perto da TV, no canto do fundo e do lado da porta da Rubi,
+  com colisor);
+- **a casinha de biscoito** na bancada (o telhado de glacê escorrendo, as balinhas, a janelinha acesa, a bengala) e
+  **os biscoitos com leite** na mesinha de centro;
+- **os flocos de papel** colados na janela da sala e na janela da rua sem pisca;
+- **a almofada de tricô** com o pinheirinho no meio do sofá, e **as guirlandas** nas portas da Rubi e do quarto do Ari;
+- **a luz da casa um pouco mais baixa e mais morna** (`LUZ_DA_CASA_DE_NATAL` pelo `g.ceuDaCena`: a luz ambiente de
+  1,4 para 1,14 e o sol de 1,0 para 0,8), para as luzinhas aparecerem. A noite de Natal (§4) escurece por cima dela.
+- **Peso** (`?natal&ate=ceia&cena=casa`, a vista de sempre): de 504 desenhos e 240 mil triângulos para 557 e 328
+  mil. O que fica parado é um fundo só (`fundirComoFundo`, a mesma imagem; sem juntar seriam 1180 desenhos) e o pisca
+  inteiro são quatro desenhos (o fio, as lâmpadas, os soquetes e as manchas), ~44 mil triângulos.
+
+### 1.3 Os enfeites de perto (FEITO, 2026-12-03)
+
+Pedido do Renan: "quando interagíssemos com os enfeites, a câmera desse um close neles para poder vê-los no
+detalhe". O kit é `eventos/natal/olharDePerto.ts`, por cima do deslize da conversa com zoom do Halloween
+(`eventos/halloween/conversaComZoom.ts`): a câmera de perspectiva nasce no enquadramento da isométrica, desliza até a
+peça (1,25 s), vai chegando mais perto devagar enquanto os dois comentam (a `deriva`, 6,5 s) e volta (0,9 s), tudo no
+relógio do jogo. Cada peça é uma ficha (`EnfeiteDePerto`): a tomada de chegada e a de deriva (escolhidas pela foto num
+campo de visão fechado e refeitas nos 58° do deslize; no celular em pé a câmera recua até a peça caber e mira um tico
+abaixo, para a peça não ficar debaixo da caixa de fala), as falas (uma de cada) e para onde a dupla vai.
+
+- **Dezesseis enfeites**: as meias, a casinha de biscoito, o festão, os biscoitos com leite, os três bicos-de-papagaio
+  (cada um fica na flor até o fim), os flocos das duas janelas (os da frente só com a cortina aberta), a almofada, as quatro guirlandas, o centro de mesa e o
+  pisca da janela — e a ÁRVORE, que pergunta que luz acender já de perto (a tomada sobe até a estrela enquanto a
+  pergunta está na tela; o fim da montagem também chega nela assim).
+- **Dois jeitos de abrir**: TOCAR/CLICAR na peça (o `w.clicavel`; o lote juntado do `fundirComoFundo` é um clicável
+  só, e o ponto que o raio acertou diz qual peça é — `dicaNoPonto` no `ClicavelDef`, para a dica do mouse ficar em
+  cima da peça certa; o festão mede pela linha dele, não pelo meio) ou o E num ponto RENTE à peça (prioridade 1, raio
+  0,45 a 0,7), nas que têm chão livre na frente. De pé no ponto de cada móvel de antes (a máquina, a pia, a TV, a
+  mesa…), o prompt continua sendo o do móvel. A árvore só se clica com o mouse (`soMouse`): no celular o dedo em cima
+  dela continua sendo o manche, e ela tem o E de sempre.
+- **A dupla não pula pela sala**: só quem apareceria no quadro sai do lugar — a conta é a da profundidade na
+  câmera, com o raio de cada pedaço do corpo (a cabeça chibi é larga), até um pouco além da peça —, e vai para o
+  lugar LIVRE mais perto (fora dos colisores, com caminho livre até lá, no mesmo cômodo) que não aparece em nenhuma
+  tomada; sem nenhum, o lugar da `dupla` da ficha. Quem tocou de longe fica onde está, e os dois viram para a peça. O
+  `scripts/natalDePerto.mjs` confere isso de pé em cada ponto de interação da casa (`SO=lugares`, no computador e no
+  celular, onde a câmera recua e pega mais gente) e mede nas fotos que ninguém da dupla está no quadro.
+- O close só vale com a casa montada (os pontos e os toques ligam no `mostrar()`).
+
+### 1.4 A chegada do Capy de moto na ceia (FEITO, 2026-12-03)
+
+Ideia do Renan: "Antes das cutscenes da ceia, uma cutscene do Cap chegando na moto dele, a moto dele enfeitada para o
+Natal, e ele chegando a milhão com vários ângulos de câmera diferentes. Aí quando ele vai frear, estilo Akira, de lado,
+fazendo um drift, ele escorrega e sai voando e cai em um montinho de neve. Aí ele levanta e fala que tá tudo bem e é por
+isso que tem que usar capacete." E: "Deixe a moto bem bonita e enfeitada. A Josefina fica preocupada, o Flynn e o Rocco
+acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem feita e bem animada."
+
+- **Quando**: toca SOZINHA na primeira vez que a dupla entra na ceia (antes do globo do Mano), e também num save que
+  já passou da ceia sem ter visto. A flag é `CHEGADA_DO_CAPY` (`eventos/Natal.ts`); o `?natal&ate=presentes` (e os
+  atalhos depois dele) já a marcam, o `?natal&ate=ceia` não. Depois, "Rever a chegada do Capy" (ao lado da moto) passa
+  tudo de novo, sem memória nova. A memória é "De capacete, sempre" (🏍️).
+- **A cena** (`eventos/natal/chegadaDoCapy.ts`): o movimento inteiro é uma CONTA do relógio da cena — a moto, o
+  Capy, a neve que espirra e a câmera saem do tempo `C`, sem guardar nada de um quadro para o outro; o relógio anda a
+  30% na derrapagem (a câmera lenta) e para nas falas. Os planos: entre os dois, por cima dos ombros, o farol lá longe
+  na ALAMEDA de pinheiros (que só existe na cena); correndo junto, de lado; rente ao chão, passando pelas lanternas; a
+  derrapagem de lado em câmera lenta (a traseira começa a sair ainda na freada da reta, passando pelas lanternas —
+  ajuste do Renan, "começar a deslizar de lado um pouco antes" —, e a moto vira 90° e deita, a neve arada voa, a marca dos pneus vai aparecendo no
+  chão); o highside (ela tranca, levanta de uma vez e catapulta o Capy); o voo inteiro de longe (uma cambalhota e meia
+  com as patas remando); o POF de cabeça no montinho (a câmera treme, o buraco abre, os torrões voam); ele esperneando
+  lá dentro; as falas (a Josefina preocupada, o Flynn e o Rocco achando daora); ele sai num mortal de costas, cai de
+  pé, sacode a neve como bicho molhado e faz o "tudo bem" com a pata no alto, os óculos na testa; e as falas dele.
+- **A moto enfeitada** (`world/natal/motoDeNatal.ts`, por cima da `MotoDoCapy`, a da estrada e do clube):
+  pisca-pisca dando a volta nas carenagens e na rabeta (o kit `piscaPelaCasa` da casa), o festão no bico, a
+  guirlandinha no farol, os garfos de bengala doce, o presente amarrado com elástico no bagageiro, os flocos de papel
+  nas carenagens, o sininho no guidão e a antena com a bandeirinha listrada e a estrela, que balançam com a
+  velocidade; o Capy vai de capacete com o GORRO por cima, e depois o capacete fica em cima do banco. Tudo o que é
+  parado é uma malha só por material (`fundir`).
+- **O montinho** (`world/natal/montinhoDeNeve.ts`): uma cúpula fofa de grade polar (as normais lisas, o toon desenha a
+  neve), com duas caras: inteiro, e com a cratera onde ele entrou (o fundo pintado de azul de sombra) e os torrões em
+  volta.
+- **O Capy** ganhou as poses da queda (`Capy.acrobacia`: `voando`, `enterrado`, `sacudindo`, `tudoBem`) e o
+  `comCapacete` (as orelhas somem debaixo do capacete).
+- **Os sons**: `roncoDaMoto` (o motor passando, com o efeito Doppler; `n` par de longe, ímpar de perto),
+  `derrapagemNaNeve`, `apitoDeQueda` (o apito de desenho descendo) e `pofNaNeve` (`n` par o mergulho, ímpar a saída),
+  mais o `lancar`, a `freadaDoBebito`, a `sacudida` e o `apito` que já existiam.
+- **Depois**: a moto fica ESTACIONADA à esquerda da mesa principal, com o colisor, o montinho com o buraco e a marca da
+  derrapagem no chão.
+- **Peso** (a isométrica da ceia depois da chegada, medida com e sem a moto, o montinho e a marca): 1317 → 1375
+  desenhos e 739,9 → 783,3 mil triângulos no computador; 798 → 855 e 543,5 → 586,7 mil no celular em pé. A alameda
+  e o Capy que voa só existem enquanto a cena toca.
+- **Teste**: `scripts/natalChegadaDoCapy.mjs` (`CEL=1` no celular em pé). Os testes que entram na ceia sem querer ver a
+  chegada marcam a flag antes (`natalPratosDaLiz`, `natalToalha`, `figurinos`, `zfighting`).
+
+### 1.5 A ceia de noite e viva (FEITO, 2026-12-04)
+
+Pedido do Renan, olhando a ceia: "a ceia de natal normalmente se faz mais a noite, e o ambiente esta um lugar muito
+vazio em volta, sem nada, meio triste, pense em como deixar o ambiente em volta da ceia mais vivo, tanto com novos
+objetos, algo cercando lugar ou interações com mais personagens". Ele escolheu: NOITE de verdade; em volta, a cerca
+com pisca-pisca, barraquinhas de Natal, fogueira com bancos e enfeites na neve; e alguns da turma de pé, com coisas
+para a dupla fazer. São três etapas, cada uma mostrada a ele antes da próxima:
+
+1. **A noite (FEITO)** — `eventos/natal/clareiraDaCeia.ts`:
+   - a `NOITE_DA_CEIA`: a noite da clareira (`world/noite.ts`) com o luar fraco e vindo do lado da câmera, como na
+     festa de Halloween (de trás, a frente da mesa ficaria na sombra), no `ambient` da cena;
+   - o céu é a cúpula da clareira (`CeuDaClareira`: a lua, 340 estrelas piscando), que só aparece nas câmeras de cena
+     — na isométrica a lua e as estrelas da cúpula cairiam em cima do chão. Para isso o `GameAPI` ganhou
+     `emCameraDeCena()`;
+   - nenhuma luz nova: as lâmpadas dos varais, os vidros das lanternas e as chamas das velas viraram `flat`, já que de
+     noite o toon apagaria tudo; as duas árvores da festa ganharam uma espiral de luzinhas com halo; e há POÇAS de luz
+     morna na neve debaixo das lanternas, das árvores e dos varais, e na toalha debaixo das velas (um lote só de
+     `luzNoChao`);
+   - na chegada do Capy, o FAROL aceso: o halo nos dois faróis e o facho pintado na neve à frente da moto.
+   - **A festa CLARA, a noite EM VOLTA** (o Renan, depois de ver a primeira versão: "tem algumas luzes, mas a mesa e
+     tudo ficou escuro no geral"). A primeira luz (ambiente `0x6f7fc0` × 0,78, luar × 0,55) deixava a mesa com ~40% da
+     luz do entardecer. Agora a noite se lê pelo que está em volta, e não por escurecer a festa:
+     - a luz da festa é clara e morna: o ambiente `P.luzDaNoiteDaCeia` (lavanda claro) × 1,0 e a luz principal
+       `P.luzDaFestaDaCeia` (a das luzinhas) × 1,0, do lado da câmera;
+     - o ESCURO EM VOLTA é pintado: `sombraDaNoite()` (`core/materials.ts`, o avesso da `luzNoChao`: limpo no miolo e
+       escurecendo para fora, misturado) num quadro só de chão, `escuro-da-noite`, limpo até 8,5 m da mesa e cheio
+       a 17 m;
+     - medido na foto da isométrica (o teste mede): a luminância em volta da mesa é 0,52 (o entardecer dava 0,63 e a
+       primeira noite ~0,3), e a neve nos cantos fica em 0,29.
+   - Peso da isométrica: 1405 → 1409 desenhos e 875 → 888 mil triângulos.
+   - Teste: `scripts/natalCeiaViva.mjs` (`SO=olhar`, `CEL=1`).
+2. **A cerca e os enfeites na neve (FEITO)** — `world/natal/cercaDeNatal.ts`, `world/natal/enfeitesDaCeia.ts`,
+   montados em `cercaEEnfeites` (`eventos/natal/clareiraDaCeia.ts`):
+   - a CERCA de fazenda em volta da festa, logo fora de onde se anda (frente em z 6,8, lados em x ±8,6, fundo em
+     z −8,6, com a quina de trás à esquerda chanfrada por causa do pinheiro grande): mourões de tronco com a capinha
+     de neve, duas ripas tortinhas por vão com a neve fofa em cima, e o PISCA-PISCA caindo de mourão a mourão, as
+     quatro cores respirando devagar — tudo em lote (seis `InstancedMesh` e um fio para a cerca inteira; o que pisca
+     é a cor de cada cópia). Na quina, o mourão é um só para os dois lados;
+   - o ARCO DE ENTRADA no caminho das lanternas: os mourões em x ±1,9 e a viga em curva a 2,6 m (a moto do Capy passa
+     por baixo), com a neve, o festão de pinheiro em lote, os laços de veludo, o pisca e a placa "Feliz Natal!" de
+     duas faces (a de dentro aparece na câmera da chegada). Não é "Ceia da turma": essa placa já está no varal de trás;
+   - na neve escura de FORA: o TRENÓ de madeira pintada (as laterais em voluta extrudadas, os patins dourados que
+     enrolam na frente, a almofada, a manta e os presentes de laço), as duas BENGALAS doces gigantes (um tubo só, a
+     listra em espiral pintada num canvas), as duas RENAS DE LUZ (a escultura de fio aceso: o fio `flat` e o brilho
+     de cada lampadinha num lote; uma de pé, outra pastando, com o narizinho vermelho), os quatro LAMPIÕES de ferro
+     com a gaiola de vidro acesa, o halo e a poça na neve (um do lado do arco, um do lado do trenó — na etapa 3 ele saiu da frente do trenó, onde a dupla posa —, dois nas
+     quinas da frente) e dois
+     BONECOS DE NEVE (o da praça de gelo, `bonecoDeNeve()`);
+   - os enfeites são FUNDO: quatro grupos por pedaço do mapa (`fundirComoFundo`), cada um com a lista do que tem em
+     `userData.enfeites` (é o que o teste conta);
+   - as câmeras da chegada do Capy decidiram o lugar de cada enfeite da frente: à direita do arco, nada entre x 0,5
+     e 4,3 (por ali corre a câmera 'lado', olhando a moto — um lampião ao lado do arco cortava o quadro ao meio); à
+     esquerda, nada no corredor do 'voo' e do 'saindo' (o lampião e a bengala tapavam o Capy voando). Por isso os
+     lampiões do arco ficam a 4,4 m dele e as bengalas mais longe ainda; e a câmera 'lanterna' entrou para dentro da
+     cerca ((−2,6; 0,45; 6,3)) — de fora, a ripa ficava entre ela e a moto;
+   - Peso da isométrica: 1409 → 1479 desenhos e 888 → 969 mil triângulos (os dois bonecos e as renas são a maior
+     parte).
+   - Teste: `scripts/natalCeiaViva.mjs` (`SO=cerca`): as peças pelo nome, nenhum mourão dentro de onde se anda, o vão
+     do arco e o caminho da moto livres (a caixa de cada cópia dos lotes, e vértice por vértice nas malhas
+     juntadas), o pisca piscando, e as fotos (a dupla debaixo do arco, de perto de cada enfeite); e o
+     `scripts/zfighting.mjs` com `SO=` nas seis peças (com `SEM_FUNDIR=1` para os enfeites, que são fundo).
+3. **As barraquinhas, a fogueira e a turma de pé (FEITO)** — peças em `world/natal/barraquinhaDeNatal.ts` e
+   `world/natal/enfeitesDaCeia.ts` (`mantaNoTronco`), montadas em `feiraDaCeia` (`eventos/natal/clareiraDaCeia.ts`,
+   as posições em `FEIRA_DA_CEIA`); a turma em `eventos/natal/turmaDePe.ts`; o que fazer em
+   `eventos/natal/coisasDaCeia.ts`. Ao aprovar a etapa, o Renan pediu: **"na hora da foto todos devem estar na
+   mesa!"**
+   - as duas BARRAQUINHAS de feira, dentro da cerca, uma de cada lado da mesa: DOCES à direita (x 6,9) e CHOCOLATE
+     QUENTE à esquerda (x −6,9), quase de frente para a câmera (girada de frente para a mesa, ela só mostrava a
+     lateral). O balcão de tábuas com sarrafo, o telhadinho de duas águas com a neve fofa e as gotas, o lambrequim
+     recortado, o letreiro de canvas, a lâmpada com halo e o pisca (a classe `Pisca` da cerca) pela beira do telhado
+     e descendo os esteios. Na de doces, as cubas abertas de brigadeiro nas forminhas, o pão de mel com glacê e o
+     pote de bengalinhas, em lote; na de chocolate, o caldeirão de cobre no fogareiro, a concha, as canecas e os
+     marshmallows, e o VAPOR subindo (bolotas em lote). Cada uma passa pela `fundir()` (de fora, o pisca e o vapor),
+     com colisor e poça de luz;
+   - a FOGUEIRA na frente-direita: o `fogueiraDeChao()` do quintal (que já treme), sem os dois toquinhos dele, e três
+     TRONCOS em roda (o `troncoCaido()` da clareira, cada um de lado para o fogo), dois com a MANTA XADREZ dobrada
+     por cima (`mantaNoTronco()`: uma fita que dobra no tronco, o xadrez em canvas e a franja em lote);
+   - a TURMA DE PÉ, cada um um modelo vivo do tamanho de sentado, e o sentado dele fica na cadeira, só escondido
+     (`sentadoVisivel` em `convidadosDaCeia.ts`): o COOKIE atrás do balcão dos doces, em cima de um caixote (a 0,94
+     do tamanho dele, o balcão o tapava); o TATÁ, o entregador do Papita, no chocolate; um dos DOGÕES na fogueira, de
+     goleiro do fogo (o Capy não: a chegada dele termina na mesa, como antes); e a GINA de porteira, ao pé do arco por
+     dentro, à esquerda (sem a prancheta: a Gina não tem mão);
+   - **a FOTO**: o "📷 Reunir a turma" (o brinde) e a noite dos presentes passam pelo `comCamera(…, posar)` da cena,
+     que chama `naMesa(true)`: os de pé somem, os sentados voltam às cadeiras e a Gina volta ao lugar dela ao lado da
+     mesa; no fim, `naMesa(false)` devolve cada um ao posto. As duas ações põem a câmera de cena antes do primeiro
+     `await`, então na isométrica ninguém some na frente de ninguém;
+   - a CHEGADA DO CAPY também: enquanto ela toca, a turma toda espera na mesa (`turmaNaMesa` da
+     `chegadaDoCapy`, a troca no mesmo quadro em que a câmera de cena entra e em que ela sai). De pé no arco, a Gina
+     entrava grande na frente do plano do voo; assim os planos da chegada são os mesmos de antes da etapa 3;
+   - o que FAZER (as falas são daqui, com os nomes por `g.playerName()`/`g.companionName()`):
+     - **"Pegar um brigadeirinho"** com o Cookie: um `docinhoDoCookie` para cada um na mochila, uma vez por visita;
+     - **"Tomar um chocolate quente"** com o Tatá: os dois no balcão, ele enche duas canecas (uma vermelha, uma
+       verde, `canecaDeChocolate()`), as canecas na mão e a memória "Chocolate quente na ceia";
+     - **"Sentar perto do fogo"**: os dois no tronco da manta, a câmera de lado, as falas, a memória "Perto do fogo",
+       e o "Ficar mais um pouco?" até levantar;
+     - **"Tirar uma foto no trenó"**: os dois de pé na frente do trenó (sentados não cabiam), a Gina de fotógrafa, o
+       "Xiiis", o flash (`fotoFlash`) e a memória "Foto no trenó";
+     - **"Fazer um boneco de neve"**: as três bolas rolando e crescendo, empilhadas uma a uma, e o boneco fica de vez
+       na neve (a flag `natal:2026:boneco-da-ceia`), com a memória; depois, "Olhar o boneco de vocês";
+     - e "Falar com o Dogão" e "Falar com a Gina".
+   - Peso da isométrica (a média de dez quadros, na entrada): de 1479 desenhos e 969 mil triângulos (etapa 2) para 1610 e 1,016 milhão. As duas barraquinhas e os troncos com as mantas passam pela `fundir`; o que conta à parte são os três modelos vivos de pé (cada um é um bicho inteiro, que anima), o pisca e o vapor das barraquinhas e a fogueira, que tremem.
+   - Teste: `scripts/natalCeiaViva.mjs` (`SO=turma`: os postos, e TODOS NA MESA no brinde e em cada fala da noite dos
+     presentes, e de volta aos postos; o `natalChegadaDoCapy.mjs` confere a turma na mesa durante a chegada; `SO=fazer`: cada coisa jogada, as memórias, a mochila, o flash, os dois fora
+     dos colisores e o boneco ao recarregar); e o `scripts/zfighting.mjs` com
+     `SO=barraquinha-de-natal,manta-no-tronco`.
+
+### 1.6 O caminho até a ceia, claro para quem joga (FEITO, 2026-12-04)
+
+O Renan perguntou: "Pense numa perspectiva de quem está jogando, está claro o caminho da missão de Natal até chegar
+na ceia?" São 19 passos em fila, cada um destravando o próximo. O que aponta o lugar seguinte é UMA fala no fim de
+cada passo, dita uma vez só. Cinco trechos não diziam para onde ir:
+- a cortina do Pelusa só abre com a árvore acesa, e quem tinha adiado a árvore travava sem saber por quê;
+- a estufa da Josefina não dizia que fica no clube;
+- o Walter "de gravata no deque" estava invisível;
+- o "embrulho do lago" não dizia Villa Lobos;
+- a volta para casa depois da Gina não tinha aviso nenhum.
+
+A escolha dele: corrigir as falas e pôr um lembrete no diário.
+
+- **As falas de caminho**: fecham o passo dizendo o lugar e, quando é longe, o ônibus. São minhas, sempre com
+  `g.companionName()`:
+  - depois de vestir as roupas, "Bora voltar pra sala? O Pelusa sumiu daqui…", ou "Agora falta acender a árvore da
+    sala!" se ela ainda estiver apagada (`encomenda.ts`);
+  - a mesinha do lado da sorveteria (Cookie);
+  - "A estufa da Josefina fica no clube. Bora pegar o ônibus no ponto do parque?" (depois da Estella);
+  - a bandeja do Walter na mesa do deque, do lado de fora do restaurante (Capy);
+  - "o lago do Villa Lobos… de volta pro parque" (Walter);
+  - "pegar o ônibus" até a guarita (Jean-Luc);
+  - "Bora voltar pra casa" (Gina).
+- **Os avisos da sala** (`primeiraNeve.ts`):
+  - "A árvore da sala ainda está apagada." para quem vestiu as roupas e adiou a árvore;
+  - "O Pelusa está esperando na janela da sala." depois do álbum da Gina (antes o aviso só existia com a cortina
+    fechada).
+- **Os rótulos**:
+  - a porta da boutique diz "Levar um presente pra Estella" na vez dela;
+  - a guarita diz "Entregar o álbum da Gina" na vez do álbum.
+- **O lembrete no diário** (J / 📖): um cartão "Natal: próximo passo" no topo, com o que fazer e onde. O texto sai de
+  `eventos/natal/proximoPasso.ts` (`proximoPassoDoNatal`, uma linha por passo, na ordem do `adiantarNatal`). O motor
+  só tem o gancho, que não sabe nada de Natal: `Ui.definirLembrete` / `Game.definirLembreteDoDiario`, ligado no
+  `main.ts`. Só aparece com o Natal no jogo ou no `?natal` e é lido de novo cada vez que o diário abre.
+- **Da ceia ao dia 25** (pedido do Renan, 2026-12-04: "depois da ceia, como vou para o dia 25 em si?"): o lembrete
+  não some mais na ceia, segue até o dia 25 e some depois de "Olhar a árvore de Natal" no parque (a memória
+  `natal-2026-arvore-do-parque`):
+  - "Servir o globo do Mano no meio da mesa da ceia.";
+  - "Chamar o Papai Noel: no meio da mesa da ceia." (o MESMO prompt, que troca de nome);
+  - "Ir para casa esperar a meia-noite: na saída da ceia, do lado da plaquinha do Villa-Lobos.";
+  - "Esperar a meia-noite no sofá da sala de casa.";
+  - "Dia de Natal! A turma está no Villa-Lobos, em volta da árvore grande do cruzamento."
+
+  Depois da árvore, o lembrete aponta a guerra de neve ("Guerra de neve: a Gina convida no campinho de frisbee…") e
+  some com a primeira vitória (`natal-2026-guerra-no-campinho`).
+- **O cartãozinho na tela** (pedido do Renan: "um cartãozinho de próximo passo seria bom!"): o MESMO lembrete fica no
+  canto de cima à esquerda, sem abrir o diário (`Ui.mostrarProximoPasso`, chamado pelo `Game.update` com o jogo
+  livre):
+  - some em fala, cutscene, painel e troca de cena;
+  - desce para baixo das teclas de ajuda enquanto elas aparecem;
+  - dá um pulinho quando o passo muda;
+  - um clique ou toque fecha numa pílula "🎄 Natal: próximo passo ▸" e abre de novo;
+  - no celular, fecha sozinho depois de 8 s à vista, não chega aos botões de girar e some enquanto há aviso no topo
+    ou o nome da cena.
+
+  O motor não sabe nada de Natal: é o mesmo gancho `definirLembrete`.
+
+  E o "Ir para casa" da ceia ficou mais fácil de achar:
+  - raio 1,5 (era 1,0) e prioridade 1 sobre o "Voltar ao parque";
+  - um aviso uma vez por visita, quando ele liga: "A plaquinha da saída leva para casa: a meia-noite é de vocês dois."
+- Teste: `scripts/natalCaminho.mjs`, que confere:
+  - o cartão em cada ponto da fila, sem ele fora do `?natal`, e depois da ceia até o dia 25;
+  - o cartãozinho na tela (o mesmo texto, escondido com o diário e numa fala, a pílula, longe dos botões);
+  - os dois avisos da sala;
+  - os dois rótulos;
+  - o save de verdade intacto.
+  `CEL=1` roda no celular.
+- Fica de fora o `?semBebito`: ele corta o jardim e, com ele, o correio do convite. É só um atalho de teste do
+  Bebito.
+- **À vista na câmera de sempre** (pedido do Renan, 2026-12-04):
+  - **O Tatá do Papita** (`eventos/natal/encomenda.ts`) parava na soleira, atrás da parede da rua (2,4 m em volta da
+    porta), e só a ponta do boné aparecia. Agora ele entra pela porta e para em (0,3; 2,25), logo depois da ponta do
+    sofá, com a caixa no chão ao lado dele. O prompt só liga quando ele chega.
+    - Na conversa, a dupla fica plantada de frente para ele, e a câmera de cena olha do meio da sala para a porta.
+  - **A carta da Gina** (`primeiraNeve.ts`, `neveNoQuintal`) morava na face de dentro do pilar do portão, atrás do
+    muro. Agora o envelope está enfiado na boca de cartas, do lado da rua (o `painelDoPortao`), com o lacre para
+    cima.
+    - Até a primeira leitura, uma estrelinha dourada (`P.estrelaDoCorreio`) balança em cima do pilar.
+    - O prompt fica na calçada, na frente do pilar, e alcança também quem está do lado de dentro do muro.
+  - **A medida**: `scripts/visibilidade.mjs` (`fracaoVisivel`) compara os pixels que a peça ocupa sozinha com os que
+    somem da cena inteira quando ela some.
+    - Usam a medida o `natalDoPapita.mjs` (o Tatá 88%, a caixa 95%) e o `natalPrimeiraNeve.mjs` (o envelope 83–86%;
+      a ponta dentro da boca nunca se vê. A estrelinha 100%, do jardim, de longe e da calçada).
+
+### 1.7 O clube no Natal (FEITO, 2026-12-04)
+
+O pedido do Renan: "tem uma hora que vamos ao clube dar presente da Josefina, mas o clube não está enfeitado para o
+Natal nem com neve, façam com que o clube fique lindo para o Natal". As escolhas dele: a piscina AQUECIDA com vapor,
+a roupa de sempre no clube (banho só dentro d'água) e todos os enfeites. Começa junto da neve do parque
+(`jaNevou(g)`, desde a primeira neve), só no `?natal`; sem ele, o clube é o de sempre, com as mesmas malhas.
+
+- **A neve** é a do parque, que virou genérica (`montarNeve` em `eventos/natal/neveNoParque.ts`, com `limpas`,
+  `soOAlto`, `enterrados`, `abrigos` e `trocasExtras`). O chão furado da piscina (`groundWithHoles`) ganhou a marca
+  `userData.chaoDaCena` no `WorldBuilder` para a neve achá-lo. O deque da piscina fica varrido (polvilho); a
+  piscina, as espreguiçadeiras e as mesas, limpas; a guarita, a barraca de sucos e o ponto de ônibus nevam só no
+  alto.
+- **A piscina aquecida** (`world/natal/vaporDaPiscina.ts`): fiapos de vapor num lote só, nascendo rente à água,
+  subindo e abrindo. A água continua a mesma, e dá para nadar.
+- **A roupa por pessoa**: o `outfit` do `SceneDef` pode ser uma função (`jaNevou ? 'normal' : 'banho'`), e o
+  `GameAPI` ganhou `vestirTraje(quem, traje)`. Quem entra na água vai para o banho debaixo do espirro e volta à
+  roupa ao sair; o outro fica como está.
+- **A árvore grande** (a do parque, 82%) no gramado ao lado do bebedouro, em `(18; 7,5)`. (O "chafariz" era um
+  bebedouro de 30 cm, pequeno demais para ser o canteiro dela.) Em volta, quatro bengalas gigantes, os presentes e
+  os bicos-de-papagaio no pé. A sombra dela não tapa nenhum ponto de conversa na câmera de sempre.
+- **O pisca-pisca dos prédios** (`world/natal/piscaDeFora.ts`, um fio num lote e as lâmpadas num `Pisca` só): o
+  beiral do Mania, a guarita da Gina (a de antes e a nova), a platibanda do vestiário, a cobertura da barraca de
+  sucos e o muro da rua. Uma guirlanda em cada pilastra do portão; arco em cima do vão, não (cortaria a cabeça de
+  quem passa).
+- **Os postes e os guarda-sóis**: o enfeite do poste do parque foi para o kit (`world/natal/enfeiteDoPoste.ts`) e
+  vai nos postes do clube; os guarda-sóis da beira da piscina viram o guarda-sol FECHADO de inverno
+  (`world/natal/guardaSolDeInverno.ts`: a lona em gomos presa pela tira, o chapéu de neve e o pisca enrolado).
+- **O gramado de inverno**: três bonecos de neve, as três renas de luz, os lampiões da ceia na faixa da frente e os
+  pinheirinhos, bicos-de-papagaio, lanternas e presentes ao longo da sebe e do muro, sempre fora do caminho e a
+  1,4 m ou mais de qualquer interação.
+- **O peso**: o que está parado vai para `fundirComoFundo`, um grupo por pedaço do mapa; o vapor, os piscas e os
+  enfeites miúdos são lotes próprios. Medido na entrada e no vestiário pelo teste.
+- Teste: `scripts/natalClube.mjs`.
+
+**O parque desde a primeira neve** (pedido do Renan: "andando dando os presentes antes da ceia, não tem a grande
+árvore de Natal no meio, por quê?"): a árvore grande do cruzamento (e o largo em volta dela), os postes enfeitados,
+as bengalas e os enfeites da beira passam a estar lá desde a primeira neve. A turma brincando de gorro, as
+conversas do dia, o "Olhar a árvore", as bolinhas e a guerra de neve continuam só no dia 25. O `natalDia.mjs`
+confere também o meio dos presentes: a árvore no lugar, sem tapar quem espera presente.
+
+## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
+
+Três pedidos dele, costurados numa cena só, depois do brinde:
+
+**FEITO** (`eventos/natal/noiteDosPresentes.ts`): depois do brinde, a mesa do meio oferece "🎅 Chamar o
+Papai Noel". O Noel NÃO fica na mesa antes disso (pedido do Renan, 2026-12-04: "ele só devia aparecer
+quando chamássemos o Papai Noel"): a cadeira dele fica vazia a ceia inteira, e o pudim dele tem um bilhetinho no
+lugar da fala. A roupa do Noel é `world/natal/papaiNoel.ts` (com o saco e o embrulho); os presentes, em
+`world/natal/presentesDaTurma.ts`. Depois da noite os presentes ficam nas mesas (fundidos), o Noel fica de
+Papai Noel (o primeiro look guardado do caderno) e a memória é "O saco do Papai Noel".
+
+### 2.1 O Noel de Papai Noel
+
+O Noel (o peru do bar de sucos) some da mesa e volta pela árvore de Natal vestido de Papai Noel: o casaco
+vermelho de veludo com a barra de pelúcia, o cinto com a fivela dourada, o gorro, a barba branca por cima
+da papada vermelha — e o leque da cauda de peru aparecendo por trás. Traz o saco de presentes nas costas,
+chega com o "Ho ho ho!" e o sino.
+
+### 2.2 Os presentes da turma da escola (rápido)
+
+O saco é da dupla: os presentes da escola foram embrulhados por eles, e o Papai Noel entrega. Um de cada
+vez, sem conversa longa: o embrulho voa do saco até a mesa de quem ganha, a tampa salta, o presente sobe
+com brilho, a pessoa reage (um gesto) e diz UMA frase. A câmera pula de um para o outro.
+
+| quem | presente |
+|---|---|
+| Tia Liz | a colher de pau com o nome gravado |
+| Luna | o caderninho de capa de lua |
+| Sol | a fita de ginástica dourada, em espiral |
+| Estrella | a varinha de estrela com as fitinhas |
+| Flynn | a bola de basquete com o laço de Natal |
+| Valentina | os óculos escuros de estrela |
+| Pietro | as luvas brancas novas, com o P bordado |
+| Rocco | a munhequeira vermelha dos Dogões, "Bom jogo" |
+
+Para os gestos, os amigos da escola na ceia ficam vivos (não viram fundo), como a Tia Liz.
+
+### 2.3 O presente da Estella: o caderno de figurinos
+
+O último embrulho do saco é para a dupla, e é da Estella: o **Caderno de Figurinos**, um caderno de
+croquis com amostras de tecido. A Estella explica: agora vocês escolhem a roupa da turma. É o que liga o
+sistema de figurinos (parte 3). Memória e flag (`natal:2026:caderno-de-figurinos`).
+
+## 3. O sistema de figurinos da turma
+
+**FEITO.** O motor é `eventos/figurinos.ts` (a lista `FIGURINOS`, vestir e desfazer pela foto de antes, o
+save em flags); o look de Natal de cada um é uma ficha de encaixe em `world/natal/gorrosDaTurma.ts`
+(`ENCAIXES`: onde o gorro pousa, o que ele esconde, onde o cachecol dá a volta — o raio do cachecol é medido
+no corpo); a Valentina usa o guarda-roupa dela (`LOOK_DE_NATAL_DA_VALENTINA`). O painel é
+`ui/cadernoDeFigurinos.ts`. A cena entra no sistema com `figurinos: true` na `SceneDef` (o parque, o clube,
+a boutique, a casa, o quarto, a frente da casa, a escola e a ceia — a estufa e o Mania ficam de fora, por causa da
+rodada e do turno), e o caderno só ABRE nessas cenas (nas outras, um aviso). Quem virou fundo
+(`fundirComoFundo` marca `userData.fundo`) não se troca: na ceia, a turma da escola é fundo e só ACORDA (vira
+viva) durante a noite dos presentes — viva o tempo todo, custava ~390 desenhos por quadro. O Walter só aparece
+de roupa escolhida na ceia (o salão do Mania fica fora). As pontas do cachecol e o pompom do gorro balançam
+(o vento parado, e para trás e no passo quando o bicho anda). **Look novo** = uma entrada na
+lista do personagem em `FIGURINOS` (uma função que veste o bicho montado, como as fantasias do Halloween);
+o motor desfaz sozinho. O Rocco, a Tia Liz, o Pietro e o Pelusa ainda não têm fantasia de Halloween.
+
+**O detalhe a mais (2026-12-02)** — o pedido do Renan: "as roupinhas de natal dos personagens tivessem algo mais
+do que o chapeuzinho… os que só têm chapeuzinho, algum outro detalhe ou roupa natalina". Mora na mesma ficha
+(`ENCAIXES`): a **capinha de Papai Noel** (`capinha`: veludo vermelho, ou verde quando o cachecol é vinho e creme,
+barra de pelúcia, azevinho no peito, aberta na frente por onde caem as pontas do cachecol) em quem anda em pé — o
+Mano, o Jean-Luc, a Tia Liz, as três irmãs, o Flynn, o Rocco e o Pietro; o **pisca-pisca** (`pisca`: o fio com as
+luzinhas em quatro cores, piscando em duas turmas) JOGADO por cima do lombo de quem anda de quatro — a Estella, o
+Cookie, a Gina, o Capy e o Gatito —, ENROLADO no casco da Josefina (ela vira arvorezinha com o vasinho) e na borda
+da bandeja do Walter; e o **guizo** dourado no nó do cachecol do Pelusa e do Gatito. O Noel já tinha o Papai Noel
+inteiro, e a Valentina, os brincos. A forma não é chute: `medirEmVolta` mede o corpo em volta de um eixo (o raio em
+cada altura e em cada fatia de ângulo, sem a cabeça e sem o que o bicho carrega, como a raquete do Jean-Luc), e a
+capinha cai de linha em linha nunca mais estreita que a de cima. Como o resto, sai inteira com "De sempre".
+
+Com o caderno, a dupla escolhe a roupa que cada personagem usa no jogo de todo dia.
+
+- **O caderno é um painel próprio** (`ui/cadernoDeFigurinos.ts`), aberto pela tecla **C**, por um botão
+  📒 no celular e pelo menu ☰. Não pausa o jogo: escolhe-se a roupa e o personagem que está na cena troca
+  ali mesmo, com uma nuvenzinha de brilho. Primeiro "Aqui agora" (quem está na cena), depois "A turma".
+- **Os looks:** "De sempre"; "Natal" (gorro de veludo e cachecol de tricô, ajustados a cada um, na
+  família da touquinha da dupla); "Halloween" (as fantasias do Halloween, para quem tem uma que serve fora
+  da festa); "Papai Noel" só para o Noel; e a Valentina mostra os looks dela.
+- **Onde vale:** só nos lugares de todo dia — o parque, o clube, a escola, a boutique, a casa e o quarto,
+  e a ceia. Nunca dentro de veículo, na Portaria (lá o rosto é conferido com a
+  carteirinha), no turno do Mania nem na rodada do jardim.
+- **Tirar uma roupa desfaz exatamente o que ela fez** (as peças acrescentadas, o que ela escondeu, o que
+  ela trocou), e o teste confere o personagem igualzinho antes e depois.
+- **Guardado no save** em flags (`figurino:<etiqueta>:<look>`, uma por personagem), que passam pelo
+  backup e pela conta sem mudar o formato do save.
+- **Sem o caderno, nada muda**: o sistema não acrescenta nenhum objeto.
+
+## 4. A noite de Natal dos dois (FEITO, 2026-12-01)
+
+As respostas do Renan: **não trocam presentes**, **esperam dar meia-noite**, **sem tradição de família em
+especial**, e **na sala da casa do Ari**.
+
+- **A volta**: depois da noite dos presentes, o companheiro chama ("bora pra casa esperar a meia-noite?") e a
+  ceia ganha "🏠 Ir para casa esperar a meia-noite" (perto do portão). Ir grava `natal:2026:noite-em-casa` e
+  leva para a sala.
+- **A sala de noite** (`eventos/natal/meiaNoite.ts`, uma camada da casa como o Halloween): o céu, as janelas e
+  as claridades de noite (`anoitecerEmCasa`), o abajur aceso, a árvore piscando, a neve na janela e um RELÓGIO
+  em cima da TV, que chega marcando 23:52 e anda. O sofá vira "🕛 Esperar a meia-noite".
+- **A cena**: os dois no sofá (a árvore atrás), a conversa, o relógio correndo até 23:59:50, o "Dez segundos!",
+  os dez tiques do ponteiro, o sino da meia-noite, a árvore em festa (a onda de cores) e os FOGOS por cima do
+  muro da rua (`world/natal/fogos.ts`: o foguete com rastro, o estouro em esfera, o anel duplo), vistos pela
+  janela; e a DANÇA LENTA na frente da árvore, com a voltinha e os corações. Memória "Meia-noite na sala",
+  flag `natal:2026:meia-noite`. Depois, a sala volta a ser a de sempre.
+- **Atalho**: `?natal&ate=noite&cena=casa` (a sala de noite esperando). Teste: `scripts/natalMeiaNoite.mjs`.
+- As falas da noite são minhas (o Renan pode trocar por as dele).
+
+## 5. O dia de Natal no Villa-Lobos (FEITO, 2026-12-01)
+
+O pedido do Renan: "no dia seguinte… só deixar o parque enfeitado para podermos passear por ele, todo mundo estará
+em algum lugar do parque brincando… no meio do parque uma grande árvore de Natal detalhada, cuidado para ela não
+tampar nada atrás da visão isométrica normal".
+
+- **A virada**: depois da dança da meia-noite, os dois cochilam no sofá (a cortina de sono) e amanhece o dia 25
+  (`natal:2026:dia-de-natal`, `diaDeNatalNoParque(g)` em `eventos/Natal.ts`); o bom dia e o aviso de que o parque
+  amanheceu enfeitado. Atalho: `?natal&ate=dia&cena=villa-lobos`.
+- **A árvore** (`world/natal/arvoreDoParque.ts`, ~6 m): no meio do cruzamento dos caminhos, que vira uma praça
+  redonda (a cena abre um `largo` na mancha dos caminhos só no dia). O canteiro de tijolo com a beira de neve, a saia
+  de pano, seis andares de galho com as pontas em tufos (um lote) e a neve nas pontas (outro lote), o festão
+  dourado, as bolas com o brilho, 150 luzinhas numa espiral piscando em onda, a estrela lapidada girando com o halo,
+  e os presentes embaixo. **Sem tapar**: a câmera de sempre olha de `+X/+Z`; atrás da árvore só fica o gramado
+  entre os caminhos — o teste mede o raio de cada ponto de conversa e de cada personagem até a câmera, e nenhum
+  entra nos andares (só a corrida, que dá a volta nela de propósito).
+- **O parque enfeitado** (`eventos/natal/noParque.ts`): guirlanda com bolinhas e laço e a fita de bengala
+  enrolada em cada poste (juntados por pedaço do parque), e bengalas de doce na beira do caminho principal.
+- **A turma brincando**, de gorro e cachecol (ou a roupa que escolheram no caderno; o Noel de Papai Noel): o
+  Noel ao lado da árvore; o Flynn e o Rocco apostando corrida em volta dela, um passando o outro; a Luna, a Sol e
+  a Estrella dançando a coreografia da torcida na praça da roda, com o Gatito de jurado (six seven); a Valentina
+  posando e o Pietro fotografando com o leque abrindo; a Tia Liz servindo chocolate quente na mesa de piquenique
+  (a garrafa térmica e as canecas); a Gina perto da bilheteria, a Josefina nos canteiros da praça, o Capy na beira
+  do lago e o Walter com os biscoitos. O Mano, o Cookie, o Jean-Luc e a Estella, que já moram no parque, também
+  vestem o Natal. Cada um tem uma conversa curta, e a árvore tem "Olhar a árvore de Natal" com a memória "Natal no Villa-Lobos".
+- **A árvore DE PERTO** (pedido do Renan, 2026-12-03: "close de alguns angulos da arvore de natal no centro do
+  parque, enquanto ela pisca"; os enfeites da beira e do parque NÃO têm close): o "Olhar a árvore de Natal" tira
+  a câmera da isométrica DESLIZANDO e dá uma volta inteira na árvore — a árvore inteira por cima dos ombros da
+  dupla, o pé (os presentes e a saia, rente ao canteiro), o meio (as bolas, o festão e a espiral de luz) e de
+  baixo até a estrela (a fala do Ari), e a árvore inteira outra vez (a do Renan), e volta deslizando. A câmera anda
+  pelo ARCO em volta do tronco (ângulo, raio e altura), nunca pela reta, que atravessaria a árvore; enquanto dura, o
+  Flynn e o Rocco largam a corrida e vêm ASSISTIR logo atrás da dupla (que vai para um lugar livre fora da
+  pista, de costas para a câmera do plano aberto), e a corrida volta de onde cada um parou; os planos de perto
+  ficam longe desse lado, e o do meio só gira por trás da árvore, onde ela tapa os quatro. Enquanto dura, as luzinhas fazem o SHOW
+  (`espetaculo(true)` da árvore: a cada 2,6 s um jogo — a corrida subindo depressa, o alterna-alterna, os
+  grupinhos correndo) e voltam ao pisca de sempre devagar. Teste: `scripts/natalArvore.mjs`.
+- **O resto do mundo vazio no dia**: o clube, o Mania, a estufa e a escola ficam sem a turma
+  (`ausentarNaCena`, a mesma do Halloween, sem as plaquinhas de recado).
+- **Peso** (desenhos por quadro, na câmera de sempre): no cruzamento ~540 → ~1000; na mesa de piquenique ~1400 →
+  ~1960 (a turma inteira no parque, como na festa do Halloween). O cachecol foi juntado (3 malhas em vez de 14).
+  Medir no celular antes de ligar o Natal no jogo.
+- Teste: `scripts/natalDia.mjs`. As falas do dia são minhas (o Renan pode trocar).
+
+### 5.1 O parque nevado (FEITO, 2026-12-02)
+
+**Desde 2026-12-04 a neve não espera o dia 25** (o Renan: "a casa, depois que vestimos as roupas de Natal, o jardim
+de fora fica cheio de neve, mas no Villa Lobos não tem neve; não faz sentido"). Ela cai no parque desde a PRIMEIRA
+NEVE, a mesma hora em que o quintal do Ari fica branco (o Pelusa abrindo a cortina): o chão, a neve em cima das
+coisas, os flocos e o céu de inverno (`jaNevou` em `eventos/Natal.ts`; o `montarNatalNoParque` monta só a neve antes
+do dia). A árvore grande, a turma brincando, os enfeites da beira, as bolinhas e a guerra de neve continuam do dia 25.
+
+Os pedidos do Renan: "queria que tivesse mais neve, já que todos vão estar vestidos para o frio, deixe a neve com
+uma textura bem feita e deixe nevando" e, olhando a primeira versão, "a rua ficou parecendo suja de neve, deixe a
+rua mais limpa, e umas decorações de natal nas junções grama-rua". Tudo é camada do dia
+(`eventos/natal/neveNoParque.ts`): sem o dia 25 o parque não muda uma linha.
+
+- **O céu de inverno**: branco-azulado, o sol fraco e frio, a névoa mais perto. É o céu de BASE da cena
+  (`g.ceuDaCena`, novo no motor): a noite da clareira passa e o dia que volta é o de inverno.
+- **O chão** (`NeveDoChao` em `core/shaders.ts`, desenho em `world/texturasDeNeve.ts`): cada pedaço de chão troca
+  de material pelo que ele é — o gramado vira NEVE FOFA (dunas, marolas do vento, o grão e o cintilar na cor do
+  sol, lido em coordenada de mundo, sem costura); a beira de cascalho vira a neve AMONTOADA de quem varreu; o
+  asfalto e a pedrinha ficam VARRIDOS (só uns montinhos raros), e a trilha de terra mais polvilhada. A areia do
+  lago fica branca (a água pinta a própria beira); o capim e as pedrinhas da beira ficam enterrados.
+- **A neve em cima das coisas** (`NeveEmCima`): a copa das árvores, o assento dos bancos, os telhados, a tampa
+  das lixeiras, as moitas e o trapiche ficam brancos pela NORMAL no shader do toon — uma cópia de cada material
+  do parque (nunca o do cache), todas no mesmo programa, e nenhum desenho a mais. Ficam limpos: a turma, a mesa
+  de piquenique da Tia Liz, a mesa de ping pong, o xadrez, as mesinhas da sorveteria, a barraca e o gelo.
+- **Nevando** (`FlocosDeNeve`): 2600 flocos numa malha só, a conta toda no shader, numa janela em volta do que a
+  câmera olha — e sem nevar dentro da barraca.
+- **Os enfeites da beira** (`world/natal/enfeitesDaBeira.ts`): na neve, a 85 cm da beira dos caminhos, um a cada
+  ~2,2 m — o pinheirinho no vaso (as saias com neve, as bolinhas, o laço e a estrela), o bico-de-papagaio no vaso
+  dourado, a lanterna de ferro com a vela acesa (luz pintada, o halo tremulando) e o presente com a fita. Fogem
+  dos colisores, das peças miúdas, das bengalas e dos pontos de conversa; ~40 enfeites em 7 desenhos.
+  Nos prédios com coisa debaixo do telhado (bilheteria, sorveteria, loja de patins, boutique, roda, arquibancada)
+  só o ALTO neva — o balcão e a vitrine ficam limpos —, e a vida do lago (patos, garça, tigres-d'água,
+  vitórias-régias, taboa) também.
+- **Peso** (desenhos por quadro, medido contra o dia sem neve, `169e362`): no cruzamento 1011 → 1017, na mesa
+  de piquenique 887 → 893; no celular em pé 614 → 620 e 397 → 402. Triângulos +15 mil (os flocos e os enfeites).
+  O chão e a neve em cima só trocam material.
+
+### 5.2 As bolinhas de neve (FEITO, 2026-12-02)
+
+O pedido do Renan: "algumas coisas divertidas para não ser só visual, como poder pegar bolinhas de neve em qualquer
+lugar como neve e jogar". `eventos/natal/bolinhasDeNeve.ts`, montado no fim do parque nevado:
+
+- **Em qualquer lugar de neve** (fora dos caminhos varridos, da praça de pedrinha, da calçada da loja, da rua e da
+  água) aparece o botão **❄️ Fazer bolinha de neve** (o E, ou o botão no celular; a prioridade é a menor de todas,
+  então perto de uma conversa a conversa ganha). Quem joga ABAIXA (o gesto novo do rig, `g.abaixarParaPegar`), as
+  mãos vão ao chão, a neve espirra e ele levanta com a bolinha na mão.
+- **Com a bolinha, o mesmo botão joga**, e diz em quem: a mira é o corpo — quem estiver na frente, até 9,5 m (o
+  par ou alguém da turma), leva a bolinha, que persegue o alvo no ar (a corrida do Flynn não perdoa); sem ninguém,
+  ela cai uns passos adiante e espirra na neve. O arremesso é o de quicar pedrinha.
+- **Acertar o par é declarar guerra**: ele ri, abaixa, faz a dele, vira e devolve — uma vez em quatro ele erra de
+  raspão ("Era aviso!"). Na primeira devolução, a memória **"Guerra de neve"**.
+- **A turma** pula, solta o som dela (o apito da Gina, o latido do Walter…) e responde com uma fala curtinha
+  (as minhas, provisórias, até o Renan mandar as dele).
+- Tudo no relógio do jogo; os farelos de neve são um lote só (um desenho).
+
+### 5.3 A guerra de neve no campinho (FEITO, 2026-12-02)
+
+O pedido do Renan: "dentro do campo de frisbee, quando chegássemos lá, teria uma interação com um personagem. Ele
+perguntaria se quiséssemos brincar de guerra de bola de neve. Aí são formados alguns times, os outros personagens
+ficam na arquibancada vendo. Temos que acertar os outros do outro time. Quem é acertado perde. Tente fazer essa uma
+mecânica bem feita. Planeje e faça por partes." E o ajuste dele, depois da primeira versão (2 contra 2): "estava
+pensando em ser uma guerra no estilo de time contra time, então nós estaríamos em um time com mais alguns
+personagens, contra outro time, quem for acertado vai para a arquibancada assistir, o time que tiver o último vivo
+ganha! é complexo mesmo".
+
+**As regras** (os detalhes são escolhas minhas; os times sorteados, pedido do Renan):
+
+- **Quem convida é a Gina**, a árbitra (ela já trazia o apito "por via das dúvidas"): no dia de Natal ela fica
+  na boca do campinho de frisbee (o vão do alambrado oeste); na guerra, apita de pé na risca do meio, na lateral.
+- **Os times, 4 contra 4**: na primeira versão, fixos — **os dois + o Flynn + a Luna** contra **o Rocco + a Sol +
+  a Estrella + a Tia Liz**; desde 2026-12-03, **sorteados** a cada partida (ver abaixo).
+- **O campo** é o de frisbee com as linhas que ele já tem: a risca do meio divide, cada time no seu lado (o nosso
+  no lado da câmera, `x` de 18 a 25; o deles de 11 a 18). Ninguém passa da risca.
+- **Quem é acertado vai para a ARQUIBANCADA do seu time** (a de lá à esquerda, a de cá à direita, as duas no
+  fundo, viradas para a câmera) e assiste de lá — sentado num lugar vago, ou de pé na ponta —, torcendo quando o
+  time acerta. **O time com o último de pé ganha.** Uma rodada só; depois, a revanche (a conta do dia no "Mais
+  uma?").
+- **Fazer e jogar**: na neve do seu lado, o E (o ✨ no celular) abaixa e faz a bolinha (0,75 s — e, abaixado, não dá
+  para desviar); com ela, o E joga em quem estiver na frente (a mira antecipa quem corre). **A bolinha voa de verdade**
+  (balística: sobe, cai, e passa reto se o alvo sair do caminho) — desviar é andar para o lado quando ela vem.
+- **Cada um tem um jeito** (`JEITOS` em `cerebro.ts`): o Flynn rápido e certeiro, o Rocco esperto, a Luna atenta e
+  de longe, a Sol ligeira e de perto, a Estrella calma e de mira boa, a Tia Liz devagar mas de braço forte. Os do
+  mesmo time espalham a mira (ninguém fica sem marcação), e depois de 30 s todo mundo cansa um pouco, para a rodada
+  não se arrastar.
+- **Se quem você controla é acertado** e o par ainda está em pé, o controle passa para ele ("Agora é com você!") e o
+  T fica travado. **Se os dois saem**, eles sentam juntos na arquibancada do time (a tela escurece um instante) e
+  torcem pelos dois do time até o fim.
+- **Gestos novos**: as coelhinhas abaixam dobrando no quadril e arremessam por cima do ombro (sem os pompons
+  durante a guerra); a Tia Liz se agacha com a pata na neve e joga com o braço inteiro.
+- **No fim**: o apito, quem ganhou, a memória **"Guerra de neve no campinho"** (na primeira vitória) e a revanche.
+  "Chega por hoje": todo mundo volta para onde estava no parque.
+
+**Onde mora**: as regras sem gráfico em `minigames/guerraDeNeve/` (a partida, a bolinha, os cérebros, e a
+simulação que mede o balanço em `scripts/guerraDeNeve.mjs`); a cena em `eventos/natal/guerraDeNeve.ts` (o
+convite, as arquibancadas, os corpos de cada time, o botão, o placar, o fim e a volta); o teste na tela em
+`scripts/natalGuerra.mjs` (com a pressa `ajustes.vezes`). A câmera enquadra o campo com `g.enquadrar(17, 14.5,
+{ rente: true })`: a mira não sobe com o zoom aberto, e no celular em pé o campo fica no meio da tela.
+
+**O peso** (medido em 2026-12-02, no computador): a vista do campinho sem a guerra desenha ~610 objetos (290 mil
+triângulos); com a guerra, 1.219 (498 mil). A diferença não é cenário novo: são os 14 personagens juntos na tela
+(843 malhas somadas — o Flynn 93, o Rocco 92, a Tia Liz 84, a Gina 79…), que custam o mesmo em qualquer canto do
+parque. O próximo ganho sem perder nada é fundir os looks de Natal da turma (o gorro, o cachecol e os detalhes) dentro
+de cada bicho. As muretas (abaixo) somam 3 a 5 desenhos e ~20 mil triângulos à vista do campinho (medido ligando e
+desligando as quatro na mesma vista).
+
+**As muretas de neve** (2026-12-02, depois do "pode continuar polindo e adicionando mais mecânicas divertidas" do
+Renan — e o "pegar a bolinha no ar só faz sentido na queimada de verdade", então isso NÃO entra): duas muretas de
+cada lado (`BARRICADAS_DO_CAMPINHO`, 2 m × 40 cm × 95 cm), três fiadas de blocos de neve arredondados
+(`world/natal/barricadasDeNeve.ts`, um `InstancedMesh` só para as quatro, e os montinhos numa malha fundida).
+
+- **Abaixado atrás dela** (fazendo a bolinha) quem está de pé fica com 60% da altura: a bolinha de lá bate nos
+  blocos. **De pé, o peito passa da mureta** — esconder-se é só enquanto faz a bolinha. A bolinha do próprio time
+  passa por cima da mureta de casa.
+- **Cada bolinha que bate leva um bloco** (o de cima mais perto, que cai rolando), e **na quarta ela desmancha** —
+  os blocos que sobram desabam para o lado de onde veio a bolinha, o colisor sai e o caminho fica livre. Na
+  revanche elas voltam inteiras.
+- **Quem usa**: cada bicho tem a sua vontade de se abrigar (`JeitoNaGuerra.abrigo`: a Luna e a Estrella mais, o
+  Flynn e o Rocco menos), vai para trás de uma mureta livre do seu lado para fazer a bolinha, e metade das vezes
+  joga dali mesmo. O par da dupla também (encostado nela). Ninguém atravessa: os bichos são empurrados para fora e
+  dão a volta pela ponta; a dupla tem colisor.
+- **A Gina avisa uma vez** (no começo da primeira guerra com elas), e o balanço continua (em centenas de partidas
+  na simulação: quem presta atenção ganha ~73%, ~15 bolinhas feitas atrás das muretas por partida, ~6 batidas e
+  meia mureta desmanchada).
+
+**Os times sorteados e o kit de boneco de neve** (2026-12-03, pedido do Renan: "pode ser times aleatórios, se
+nós ganharmos, ganhamos um kit de roupa completo de boneco de neve, faça o modelo bem bonito e detalhado e fofo"):
+
+- **O sorteio** (`minigames/guerraDeNeve/sorteio.ts`): a dupla joga SEMPRE junta (são sempre dois em cena); dos
+  seis da turma (o Flynn, a Luna, o Rocco, a Sol, a Estrella e a Tia Liz), dois caem com ela e quatro vão para o
+  outro lado, a cada partida — e a revanche nunca repete os dois da anterior. A Gina anuncia, e a turma comenta
+  quando as irmãs caem separadas, quando o Flynn e o Rocco caem juntos (ou um contra o outro) e quando a Tia Liz
+  vem com a dupla. O placar e as falas do fim usam o capitão do time de lá ("Time do Rocco", "Time da Tia Liz"…),
+  e cada um vai para a arquibancada do time em que caiu (o Flynn, o Rocco e a Tia Liz de pé na ponta, as
+  coelhinhas sentadas).
+- **A mira acertada pelo sorteio**: sem nada, o sorteio pesava demais — as coelhinhas são alvo pequeno e o Rocco
+  e a Tia Liz alvo grande (e ela é devagar): 33% de vitórias com o Rocco e a Tia Liz do lado da dupla, 82% com a
+  Luna e a Estrella. Por isso o time que saiu favorecido erra um pouco mais e o outro um pouco menos
+  (`miraDoSorteio`, o multiplicador do erro de mira, de 0,8 a 1,6) — quem joga não muda, só os cérebros. Medido nas
+  quinze escalações: quem presta atenção ganha de 61% a 72% em todas (67% na média), quem não desvia ~52%.
+- **O prêmio**: na PRIMEIRA vitória, a Valentina (que torce da arquibancada) entrega o **kit de boneco de neve**,
+  seis peças, para o guarda-roupa dos dois (`g.ganharPeca`, em `save.premios`; ela já avisa no convite):
+  a **cartola de boneco de neve** (aba virada, fita vermelha, raminho de azevinho com as frutinhas, a cenoura de
+  reserva na fita e o montinho de neve no tampo), a **barriga de boneco de neve** (as duas bolas de neve
+  fofinhas, com sombra e brilho, os três botões de carvão e as mangas com o graveto de braço), a **calça de neve
+  fofinha** (com o floco azul), a **botinha de neve** (de pelúcia com os pompons), as **luvinhas de floco** (de
+  tricô vermelho com o floco branco) e o **cachecol de boneco de neve** (listrado, com nó, as duas pontas e a
+  franja). O modelo mora em `world/natal/bonecoDeNeve.ts`; as fichas em `world/itens.ts`
+  (`KIT_DE_BONECO_DE_NEVE`, dentro das `TODAS_AS_FANTASIAS`: aparece no filtro 🎃 e não vai ao ateliê).
+  Testado por `FANTASIA=neve node scripts/fantasias.mjs`. O peso, medido na mesma vista da sala com o kit nos
+  dois: +68 desenhos e +64 mil triângulos — na linha das fantasias do Halloween (a de abóbora +62 e +41 mil, a
+  de pirata +90 e +68 mil); cada peça já passa pela `fundir()`, e o que sobra são as cópias por braço e perna.
+
+### 5.4 O que fazer no dia 25 (o resumo, 2026-12-04)
+
+A lista que o Renan pediu, para não precisar varrer o código:
+
+**No Villa-Lobos** (`eventos/natal/noParque.ts`)
+- **"Olhar a árvore de Natal"**: a câmera dá a volta na árvore grande do cruzamento, com o show das luzinhas. A
+  memória é "Natal no Villa-Lobos".
+- **A turma de gorro e cachecol**, uma conversa curta com cada um:
+  - o Noel de Papai Noel;
+  - torcer na corrida do Flynn e do Rocco em volta da árvore;
+  - a dança das irmãs;
+  - o Gatito jurado;
+  - a sessão de fotos da Valentina e do Pietro;
+  - o chocolate quente da Tia Liz;
+  - a Josefina;
+  - o Capy;
+  - o biscoito do Walter.
+- **As bolinhas de neve** (§5.2): jogar no par (a memória é "Guerra de neve"), na Tia Liz ou na turma.
+- **A guerra de neve com a Gina** (§5.3): a primeira vitória dá a memória "Guerra de neve no campinho" e o kit de
+  boneco de neve; depois, revanches com times novos.
+- O Mano, o Cookie, o Jean-Luc e a Estella estão nos postos de sempre, com o look de Natal.
+
+**No resto da cidade**
+- O clube nevado (§1.7).
+- O caderno de figurinos (C / 📒).
+
+O lembrete do próximo passo (§1.6) aponta a árvore e depois a guerra de neve, e some com a primeira vitória.
+
+## 6. Depois (perguntas ao Renan)
+
+- **Ligar no jogo:** quando o Renan pedir para subir para o oficial (resposta dele, 2026-12-02).
+- **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica
+  no jogo antes do Natal estrear, a Estella pode dar o caderno na boutique.
+- **Até quando o parque fica enfeitado** depois do dia 25: até o Renan pedir para terminar (resposta dele,
+  2026-12-02) — hoje, para sempre no save de teste.

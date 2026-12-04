@@ -1,3 +1,9 @@
+import { montarAlbumDaGina } from '../eventos/natal/albumDaGina';
+import { montarPresenteDoWalter } from '../eventos/natal/presenteDoWalter';
+import { montarPresenteDoNoel } from '../eventos/natal/presenteDoNoel';
+import { montarPresenteDoCapy } from '../eventos/natal/presenteDoCapy';
+import { montarNatalNoClube } from '../eventos/natal/noClube';
+import { PRESENTE_CAPY, PRESENTE_GINA, PRESENTE_NOEL, PRESENTE_WALTER, jaNevou, presenteNaGuarita, presenteNoRestaurante, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -22,7 +28,12 @@ import {
 } from '../world/restauranteDoClube';
 import { fundir } from '../world/fundir';
 import { OnibusDaCidade } from '../world/onibusDaCidade';
+import {
+  DESCIDA_NO_CLUBE, FAIXA_DO_CLUBE, montarBebitoNoClube, montarEstacionamentoDoClube, naAreaDoEstacionamentoDoClube,
+} from '../eventos/bebitoMobile/noClube';
 import { Gina } from '../entities/bichos/Gina';
+import { GUARITA_DO_CLUBE, GuaritaDoClube } from '../world/guaritaDoClube';
+import { conversaDaGuaritaNova, convidarParaAPortaria, guaritaNovaNoClube, guaritaNovaPorVer, portariaLiberada } from '../eventos/portariaDoClube';
 import { Capy } from '../entities/bichos/Capy';
 import { Noel } from '../entities/bichos/Noel';
 import { Josefina } from '../entities/bichos/Josefina';
@@ -163,8 +174,8 @@ export const clube: SceneDef = {
   id: 'clube',
   name: 'Clube',
   subtitle: 'a piscina que a gente ainda não conhece',
-  // chegou no clube, já está de calção
-  outfit: 'banho',
+  // chegou no clube, já está de calção — menos no Natal nevado: aí é a roupa de sempre, e o banho só dentro d'água
+  outfit: (g) => (jaNevou(g) ? 'normal' : 'banho'),
   ambient: {
     sky: 0x9fdcff,
     fog: 0xd6f0ff,
@@ -180,9 +191,13 @@ export const clube: SceneDef = {
   // para dentro do clube (+X). Antes era o portão da cerca, no meio da borda
   // de baixo — a cerca saiu e o ônibus tomou o lugar dela.
   spawn: { x: EMBARQUE.x, z: EMBARQUE.z, facing: Math.PI / 2 },
+  figurinos: true,
   entries: {
     portaria: { x: EMBARQUE.x, z: EMBARQUE.z, facing: Math.PI / 2 },
+    // quem volta de um dia de trabalho na guarita nova sai na frente do balcão, olhando para ela
+    'da-guarita': { x: -19.35, z: 5.1, facing: Math.PI },
     beira: { x: 0, z: 3.5, facing: Math.PI },
+    'do-estacionamento': DESCIDA_NO_CLUBE,
     // quem volta do Mania de Churrasco sai pela porta de serviço, atrás do
     // prédio: um passo para fora dela, já de costas para a parede
     'dos-fundos-do-restaurante': { x: -14.6, z: -18.9, facing: Math.PI },
@@ -200,6 +215,22 @@ export const clube: SceneDef = {
     };
     const A = ARI.name;
     const R = RENAN.name;
+    /*
+     * O NATAL NO CLUBE (`eventos/natal/noClube.ts`, no fim do `build`): a neve cai
+     * em cima do clube de sempre, e não no que os presentes de Natal já trouxeram
+     * (`doNatal`); o que se usa fica limpo (`limpasNoNatal`) e os prédios com
+     * gente debaixo do telhado nevam só no alto (`soOAltoNoNatal`).
+     */
+    const doNatal = new Set<THREE.Object3D>();
+    const doNatalAqui = <T>(montar: () => T): T => {
+      const antes = new Set(w.root.children);
+      const feito = montar();
+      for (const c of w.root.children) if (!antes.has(c)) doNatal.add(c);
+      return feito;
+    };
+    const limpasNoNatal: THREE.Object3D[] = [];
+    const soOAltoNoNatal: Array<THREE.Object3D | { peca: THREE.Object3D; acima: number }> = [];
+    const guardaSois: Array<{ peca: THREE.Object3D; cor: number }> = [];
     const buraco = {
       x: PISCINA.x,
       z: PISCINA.z,
@@ -214,7 +245,7 @@ export const clube: SceneDef = {
     // tom nem custar uma malha a mais. Antes o clube era duas cores chapadas,
     // e de longe parecia papel colorido.
     w.groundWithHoles({
-      width: 160, depth: 160, color: P.grass, holes: [buraco],
+      width: 240, depth: 200, color: P.grass, holes: [buraco],
       textura: tapeteDeGrama(9),
     });
     // O furo do `groundWithHoles` é LOCAL à malha: ele acaba em
@@ -252,9 +283,13 @@ export const clube: SceneDef = {
     w.patch(RUA.calcada, RUA.z, RUA.larguraCalcada, RUA.comprimento, P.concrete, 0, 0.02, calcadaDePedrinha());
     w.patch(RUA.asfalto, RUA.z, RUA.larguraAsfalto, RUA.comprimento, P.asphalt, 0, 0.024, asfalto());
     for (let z = RUA.z - RUA.comprimento / 2 + 2; z <= RUA.z + RUA.comprimento / 2 - 2; z += 5) {
+      if (Math.abs(z - FAIXA_DO_CLUBE.z) < FAIXA_DO_CLUBE.largura / 2 + 1) continue;
       w.patch(RUA.asfalto, z, 0.22, 2, P.metalWhite, 0, 0.028);
     }
-    w.add(w.place(meioFio(RUA.comprimento), RUA.guia, 0, RUA.z));
+    for (const [a, b] of [[-RUA.comprimento / 2, FAIXA_DO_CLUBE.z - FAIXA_DO_CLUBE.largura / 2],
+      [FAIXA_DO_CLUBE.z + FAIXA_DO_CLUBE.largura / 2, RUA.comprimento / 2]]) {
+      w.add(w.place(meioFio(b - a), RUA.guia, 0, (a + b) / 2));
+    }
 
     // A GUIA NÃO TEM COLISÃO. Ela já foi parede com um vão na frente da parada,
     // e na prática só atrapalhava: um degrau de 14 cm parando a dupla no meio
@@ -296,10 +331,13 @@ export const clube: SceneDef = {
      * lados. Agora ele para na sebe, e a área jogável passa de 52×35 para
      * 62×45.
      *
-     * Na esquerda ele continua indo até a beira do asfalto (`-30`), senão
-     * ninguém alcança a porta do ônibus, que para do lado de fora do clube.
+     * A montagem do estacionamento amplia o lado oeste até o muro do lote.
+     * Assim se atravessa a rua a pé, sem parar no antigo limite do ônibus.
      */
     w.setBounds(-30, BORDA.fundo + 0.9, BORDA.leste - 0.9, BORDA.frente - 0.9);
+    const entradaDoEstacionamento = montarEstacionamentoDoClube(w, {
+      beira: RUA.asfalto - RUA.larguraAsfalto / 2, comprimento: RUA.comprimento,
+    });
 
     // --------------------------------------------------- o muro e o portão
     /**
@@ -361,18 +399,49 @@ export const clube: SceneDef = {
      * `+Z`, que é ao mesmo tempo o lado por onde a dupla chega e o lado de onde
      * a câmera vem — as duas coisas que uma peça de balcão precisa acertar.
      *
-     * ELA NÃO PODE ENCOSTAR NO MURO, e a primeira versão encostava. A folha
-     * aberta do portão é 3,4 m de grade a 2,3 de altura em `z = 3,5`: numa
-     * câmera de 34° ela joga uma faixa listrada por cima de tudo que estiver
-     * até 3,4 atrás dela, e a guarita apanhava a faixa inteira na cara. Aqui,
-     * quatro metros para dentro e com a frente em `z = 3,7`, a guarita fica NA
-     * FRENTE da folha em vez de atrás — quem passa a ser tapado é a grade, que
-     * é fundo de cena.
+     * ELA NÃO PODE ENCOSTAR NO MURO. A folha aberta do portão é 3,4 m de grade
+     * a 2,3 de altura em `z = 3,5`: numa câmera de 34° ela joga uma faixa
+     * listrada por cima de tudo que estiver até 3,4 atrás dela. A frente da
+     * guarita fica em `z = 3,7`, NA FRENTE da folha — quem é tapado é a grade.
+     *
+     * A GUARITA NOVA (`world/guaritaDoClube.ts`, 4,8 × 3,5) cresceu para os
+     * fundos e para o lado da piscina: a frente continua em `z = 3,7` e o lado
+     * do portão onde estava, e a Gina continua à mesma distância do balcão.
+     *
+     * A GUARITA NOVA SÓ VEM DEPOIS DO MANIA (pedido do Renan): até a dupla
+     * terminar a última noite da escala do Walter, fica a de antes
+     * (`guarita()`, 2,6 × 2,2, a Gina em `x = −20,6`); depois, a nova
+     * (`eventos/portariaDoClube.ts`, `guaritaNovaNoClube`).
      */
-    const GUARITA = { x: -20.6, z: 2.6, largura: 2.6, profundidade: 2.2 };
-    w.add(w.place(guarita(GUARITA.largura, GUARITA.profundidade), GUARITA.x, 0, GUARITA.z));
-    // a caixa engole o balcão, que avança 0,37 além da parede da frente
-    w.blockBox(GUARITA.x, GUARITA.z + 0.2, GUARITA.largura / 2 + 0.2, GUARITA.profundidade / 2 + 0.25);
+    const guaritaNova = guaritaNovaNoClube(g);
+    const GUARITA = guaritaNova
+      ? { x: -19.35, z: 3.7 - GUARITA_DO_CLUBE.meiaZ }
+      : { x: -20.6, z: 2.6 };
+    /** onde a Gina fica: 75 cm atrás da face da frente, nas duas */
+    let ginaX: number;
+    let ginaZ: number;
+    if (guaritaNova) {
+      const guarita = new GuaritaDoClube();
+      soOAltoNoNatal.push({ peca: w.add(fundir(w.place(guarita.group, GUARITA.x, 0, GUARITA.z))), acima: 3.2 });
+      w.onUpdate((dt) => guarita.update(dt));
+      // a caixa engole o balcão, que avança além da parede da frente
+      const { meiaX, meiaZ, balcao } = GUARITA_DO_CLUBE;
+      const z0 = GUARITA.z - meiaZ - 0.05;
+      const z1 = GUARITA.z + balcao.frente;
+      w.blockBox(GUARITA.x, (z0 + z1) / 2, meiaX + 0.05, (z1 - z0) / 2);
+      // a floreira da janela do lado da piscina sai 30 cm da parede, na altura do corpo
+      const { janelaDoLado: j } = GUARITA_DO_CLUBE;
+      w.blockBox(GUARITA.x + meiaX + j.sai / 2, GUARITA.z + j.z, j.sai / 2 + 0.02, j.meia);
+      ginaX = GUARITA.x + GUARITA_DO_CLUBE.gina.x;
+      ginaZ = GUARITA.z + GUARITA_DO_CLUBE.gina.z;
+    } else {
+      const ANTIGA = { largura: 2.6, profundidade: 2.2 };
+      soOAltoNoNatal.push(w.add(w.place(guarita(ANTIGA.largura, ANTIGA.profundidade), GUARITA.x, 0, GUARITA.z)));
+      // a caixa engole o balcão, que avança 0,37 além da parede da frente
+      w.blockBox(GUARITA.x, GUARITA.z + 0.2, ANTIGA.largura / 2 + 0.2, ANTIGA.profundidade / 2 + 0.25);
+      ginaX = GUARITA.x;
+      ginaZ = GUARITA.z + 0.35;
+    }
 
     /**
      * A GIRAFA PORTEIRA.
@@ -382,27 +451,62 @@ export const clube: SceneDef = {
      * de código nova: as doze tentativas de destino falham e ele a devolve para
      * `parado`, respirando e olhando a rua. Nada de `enabled = false`.
      *
-     * Ela nasce ADIANTADA em `z` dentro da guarita, e não no meio dela: o
+     * Ela fica 75 cm atrás da face da frente, e não no meio da guarita: o
      * pescoço se debruça 0,93 para a frente, e é essa soma que põe a cabeça em
      * cima do balcão — do lado de fora da parede E do lado de fora da sombra do
-     * telhado, que a 34° come tudo que fica mais de meio metro para dentro. Com
-     * o corpo no meio da casinha, a cabeça aparecia escura por uma fresta.
+     * telhado, que a 34° come tudo que fica mais de meio metro para dentro.
      */
     const gina = new Gina({
-      minX: GUARITA.x - 0.15, maxX: GUARITA.x + 0.15,
-      minZ: GUARITA.z + 0.2, maxZ: GUARITA.z + 0.5,
+      minX: ginaX - 0.15, maxX: ginaX + 0.15,
+      minZ: ginaZ - 0.15, maxZ: ginaZ + 0.15,
     });
     w.add(gina.group);
     gina.aoSoar = () => g.som('apito');
 
+    const albumDeNatal = presenteNaGuarita(g) ? doNatalAqui(() => montarAlbumDaGina(w, gina, new THREE.Vector3(
+      ginaX + .10, guaritaNova ? GUARITA_DO_CLUBE.balcao.topo : 1.42,
+      GUARITA.z + (guaritaNova ? GUARITA_DO_CLUBE.balcao.frente - .23 : 1.19),
+    ))) : null;
+
     const falarComOPorteiro = w.interact({
       id: 'clube:portaria',
-      x: GUARITA.x, z: GUARITA.z + 1.9, radius: 2.2,
-      label: 'Falar com a Gina', icon: '🦒',
+      x: ginaX, z: ginaZ + 1.9, radius: 2.2,
+      // no Natal, enquanto o álbum espera, o prompt já diz o que se vai fazer na guarita
+      label: albumDeNatal && !g.flag(PRESENTE_GINA) ? 'Entregar o álbum da Gina' : 'Falar com a Gina', icon: '🦒',
       highlight: gina.group,
       onInteract: async (api) => {
+        if (albumDeNatal && await albumDeNatal()) {
+          if (api.flag(PRESENTE_GINA)) falarComOPorteiro.label = 'Falar com a Gina';
+          return;
+        }
         gina.receberCarinho();
         api.som('apito');
+        /*
+         * A PRIMEIRA VEZ NA GUARITA NOVA desbloqueia a Portaria do Clube
+         * (`eventos/portariaDoClube.ts`). Quem ainda não conhecia a Gina ouve a
+         * apresentação de sempre antes; quem já conhecia vai direto para a
+         * reforma. Atrás da chave do minigame: sem ela, nada muda.
+         */
+        if (guaritaNovaPorVer(api)) {
+          if (!api.temMemoria('girafa-da-portaria')) {
+            await api.say(['Bom diaaa! Carteirinha na mão? …Brincadeira, pode entrar.'], 'Gina');
+            await api.say(['Sou a Gina, viu? Qualquer coisa é comigo.'], 'Gina');
+            api.unlock({
+              id: 'girafa-da-portaria',
+              title: 'A Gina da portaria',
+              place: 'Clube',
+              note: 'A porteira do clube: quepe, pescoço de três metros e apito no peito, mandando a gente aproveitar o dia.',
+              icon: '🦒',
+            });
+          }
+          await conversaDaGuaritaNova(api);
+          return;
+        }
+        // DEPOIS DO DESBLOQUEIO, a Gina convida para trabalhar (e quem só quer conversar ouve a conversa de sempre)
+        if (guaritaNova && portariaLiberada(api)) {
+          const r = await convidarParaAPortaria(api);
+          if (r !== 'conversar') return;
+        }
         // O NOME É DO ARI, e as falas são as mesmas de antes: o Renan pediu
         // para batizá-la sem mexer nelas. O nome entra por uma linha nova, dela
         // mesma se apresentando — trocar as falas por causa de um nome seria
@@ -439,10 +543,11 @@ export const clube: SceneDef = {
     });
 
     // ------------------------------------------------------------- piscina
-    w.add(w.place(poolShell(PISCINA.largura, PISCINA.profundidade, PISCINA.fundo), PISCINA.x, 0, PISCINA.z));
+    limpasNoNatal.push(w.add(w.place(poolShell(PISCINA.largura, PISCINA.profundidade, PISCINA.fundo), PISCINA.x, 0, PISCINA.z)));
     const agua = poolWater(PISCINA.largura, PISCINA.profundidade);
     agua.position.set(PISCINA.x, -0.12, PISCINA.z);
     w.root.add(agua);
+    limpasNoNatal.push(agua);
 
     // linhas de raia pintadas no fundo — decalque: colada no piso da piscina,
     // ela so nao briga com ele porque nao grava profundidade
@@ -458,18 +563,20 @@ export const clube: SceneDef = {
     }
 
     for (const x of [-5, 5]) {
-      w.add(w.place(poolLadder(), x, 0, PISCINA.z + PISCINA.profundidade / 2));
+      limpasNoNatal.push(w.add(w.place(poolLadder(), x, 0, PISCINA.z + PISCINA.profundidade / 2)));
     }
     const trampolim = w.add(
       w.place(divingBoard(), 0, 0, PISCINA.z - PISCINA.profundidade / 2 - 1.6),
     );
     w.blockBox(0, PISCINA.z - PISCINA.profundidade / 2 - 1.9, 0.4, 0.4);
+    limpasNoNatal.push(trampolim);
 
     // boias na agua
     const boias = [floatRing(P.frisbee), floatRing(0xffd85e), floatRing(0x6fd3f0)];
     boias.forEach((b, i) => {
       w.place(b, -4.5 + i * 4.6, -0.05, PISCINA.z - 1.6 + (i % 2) * 2.6);
       w.root.add(b);
+      limpasNoNatal.push(b);
     });
 
     /**
@@ -494,7 +601,7 @@ export const clube: SceneDef = {
      * fica. A área minúscula é a coleira, como na Gina.
      */
     const GUARDA = { x: 4.6, z: -9.8 };
-    w.add(w.place(cadeiraDeSalvaVidas(1.7), GUARDA.x, 0, GUARDA.z));
+    limpasNoNatal.push(w.add(w.place(cadeiraDeSalvaVidas(1.7), GUARDA.x, 0, GUARDA.z)));
     w.blockCircle(GUARDA.x, GUARDA.z, 0.95);
 
     const capy = new Capy({
@@ -510,6 +617,20 @@ export const clube: SceneDef = {
     w.add(capy.group);
     capy.aoSoar = () => g.som('apito');
 
+    const mesaDaCeia = { x: -13.6, z: -4.2 };
+    let bandejaDeNatal: ReturnType<typeof montarPresenteDoWalter> | undefined;
+    const prepararBandeja = () => {
+      if (!bandejaDeNatal && presenteNoRestaurante(g)) {
+        bandejaDeNatal = doNatalAqui(() => montarPresenteDoWalter(w, mesaDaCeia, MESA_DO_RESTAURANTE.tampo + .004));
+      }
+    };
+    prepararBandeja();
+    let boiaDeNatal: ReturnType<typeof montarPresenteDoCapy> | undefined;
+    const prepararBoiaDeNatal = () => {
+      if (!boiaDeNatal && presenteNaPiscina(g)) boiaDeNatal = doNatalAqui(() => montarPresenteDoCapy(w, capy, GUARDA, agua.position.y, prepararBandeja));
+    };
+    prepararBoiaDeNatal();
+
     const falarComOGuarda = w.interact({
       id: 'clube:salva-vidas',
       // o ponto fica no PÉ da cadeira, do lado da piscina: é de onde se fala
@@ -518,6 +639,11 @@ export const clube: SceneDef = {
       label: 'Falar com o Capy', icon: '🛟',
       highlight: capy.group,
       onInteract: async (api) => {
+        if (boiaDeNatal && !api.flag(PRESENTE_CAPY)) {
+          const acao = await api.ask('O Capy espiou a guirlanda lá do alto da cadeira.', ['🎁 Mostrar o presente', 'Conversar com o Capy']);
+          if (acao === 0) { await boiaDeNatal.trigger(api); return; }
+          if (acao !== 1) return;
+        }
         capy.receberCarinho();
         api.som('apito');
         const S = 'Capy';
@@ -560,16 +686,18 @@ export const clube: SceneDef = {
     const cores = [P.fabricBlue, P.fabricRed, 0x5cb04f, 0xffc94d];
     for (let i = 0; i < 6; i++) {
       const x = -7.5 + i * 3;
-      w.add(w.place(sunLounger(cores[i % cores.length]), x, 0, 5.4, Math.PI));
+      limpasNoNatal.push(w.add(w.place(sunLounger(cores[i % cores.length]), x, 0, 5.4, Math.PI)));
       w.blockBox(x, 5.4, 0.36, 0.85);
       if (i % 2 === 0) {
-        w.add(w.place(parasol(i % 4 === 0 ? P.fabricRed : 0x4a7fe0), x + 1.5, 0, 6.9));
+        const cor = i % 4 === 0 ? P.fabricRed : 0x4a7fe0;
+        guardaSois.push({ peca: w.add(w.place(parasol(cor), x + 1.5, 0, 6.9)), cor });
         w.blockCircle(x + 1.5, 6.9, 0.3);
       }
     }
     const espreguicadeira = w.add(w.place(sunLounger(P.rug), 10.5, 0, 2.2, -Math.PI / 2));
+    limpasNoNatal.push(espreguicadeira);
     w.blockBox(10.5, 2.2, 0.85, 0.36);
-    w.add(w.place(parasol(0xff8fb1), 11.6, 0, 3.6));
+    guardaSois.push({ peca: w.add(w.place(parasol(0xff8fb1), 11.6, 0, 3.6)), cor: 0xff8fb1 });
     w.blockCircle(11.6, 3.6, 0.3);
 
     // ------------------------------------------------------ apoio do clube
@@ -578,6 +706,7 @@ export const clube: SceneDef = {
 
     // balcão virado para +Z: de costas para a câmera ninguém via o bar
     const bar = w.add(w.place(kiosk(0x4ec1a8, { tipo: 'suco' }), -12.5, 0, 7.2, 0.35));
+    soOAltoNoNatal.push({ peca: bar, acima: 1.7 });
     w.blockBox(-12.5, 7.2, 1.4, 1, 0.35);
 
     // O vestiário foi para o FUNDO do deck (era `13, -9`), encostado no limite
@@ -632,10 +761,10 @@ export const clube: SceneDef = {
      */
     const DEITAR = { x: 13.8, z: -0.2, vao: 0.7 };
     for (const dz of [-DEITAR.vao, DEITAR.vao]) {
-      w.add(w.place(sunLounger(dz < 0 ? P.fabricBlue : 0xff8fb1), DEITAR.x, 0, DEITAR.z + dz, -Math.PI / 2));
+      limpasNoNatal.push(w.add(w.place(sunLounger(dz < 0 ? P.fabricBlue : 0xff8fb1), DEITAR.x, 0, DEITAR.z + dz, -Math.PI / 2)));
       w.blockBox(DEITAR.x, DEITAR.z + dz, 0.85, 0.36);
     }
-    w.add(w.place(mesinhaDeDeque(), 15.5, 0, DEITAR.z));
+    limpasNoNatal.push(w.add(w.place(mesinhaDeDeque(), 15.5, 0, DEITAR.z)));
     w.blockCircle(15.5, DEITAR.z, 0.42);
 
     /**
@@ -775,10 +904,10 @@ export const clube: SceneDef = {
     /** a mesa em que a dupla senta; as outras quatro são cenário */
     const MESA = { x: -16.5, z: -6.6 };
     for (const [x, z] of [
-      [-20.6, -8.6], [MESA.x, MESA.z], [-12.4, -8.6], [-18.6, -4.2], [-13.6, -4.2],
+      [-20.6, -8.6], [MESA.x, MESA.z], [-12.4, -8.6], [-18.6, -4.2], [mesaDaCeia.x, mesaDaCeia.z],
     ] as const) {
       // fundida: a madeira da mesa e das quatro cadeiras vira uma malha só
-      w.add(fundir(w.place(mesaDoRestaurante(), x, 0, z)));
+      limpasNoNatal.push(w.add(fundir(w.place(mesaDoRestaurante(), x, 0, z))));
       // o raio pega a mesa mais as quatro cadeiras; sobra 1,4 de vão entre uma
       // mesa e a vizinha, e o jogador tem 0,42 de raio
       w.blockCircle(x, z, 1.25);
@@ -1037,6 +1166,11 @@ export const clube: SceneDef = {
       label: 'Restaurante', icon: '🍽️',
       highlight: predio,
       onInteract: async (api) => {
+        if (bandejaDeNatal && !api.flag(PRESENTE_WALTER)) {
+          const escolha = await api.ask('A mesa de Natal do Walter está posta no deque.', ['🐾 Ir à mesa de Natal', 'Olhar o restaurante']);
+          if (escolha === 0) { await bandejaDeNatal.trigger(api); return; }
+          if (escolha !== 1) return;
+        }
         await conversa([
           [R, 'Eu tô com fome desde que a gente entrou na água.'],
           [A, 'Você tava com fome ANTES de entrar na água.'],
@@ -1076,7 +1210,7 @@ export const clube: SceneDef = {
     for (const [x, z] of [[12, -13], [20, -11], [21, -16]] as const) {
       // `mesaDePiquenique` já traz peça, colisor e o sentar de frente um para o
       // outro — do mesmo jeito que todo `banco()` já dá para sentar
-      w.mesaDePiquenique(x, z);
+      limpasNoNatal.push(w.mesaDePiquenique(x, z));
     }
     w.add(w.place(bin(), -9, 0, -5));
     w.blockCircle(-9, -5, 0.3);
@@ -1123,7 +1257,7 @@ export const clube: SceneDef = {
     // é exatamente a face do colisor do abrigo. Em `z = 12,8` ele continua
     // encostado no ônibus (que vai de 4,5 a 13,5) e libera o caminho.
     const ABRIGO = PARADA.z + 3.8;
-    w.add(w.place(busStop(), RUA.calcada, 0, ABRIGO, -Math.PI / 2));
+    soOAltoNoNatal.push({ peca: w.add(w.place(busStop(), RUA.calcada, 0, ABRIGO, -Math.PI / 2)), acima: 2.2 });
     w.blockBox(RUA.calcada + 0.7, ABRIGO, 0.4, 2.4);
     w.blockCircle(RUA.calcada - 0.5, ABRIGO - 2.65, 0.25); // o totem da parada
 
@@ -1248,12 +1382,13 @@ export const clube: SceneDef = {
      * estufa" e o ícone é uma porta comum, porque um cadeado no HUD contaria a
      * história antes de o jogador encostar nela. Quem clica é que descobre.
      */
-    const estufaAberta = (): boolean => g.flag('adubo-entregue');
+    const visitaDeNatal = presenteNaEstufa(g) && !g.flag('adubo-entregue');
+    const estufaAberta = (): boolean => g.flag('adubo-entregue') || visitaDeNatal;
 
     const entrarNaEstufa = w.door({
       x: ESTUFA.x, z: -20.9,
       to: 'estufa', entry: 'do-jardim',
-      label: 'Entrar na estufa', icon: '🪴',
+      label: visitaDeNatal ? 'Visitar as mudas de Natal' : 'Entrar na estufa', icon: '🪴',
       highlight: portaDaEstufa,
       radius: 1.8,
     });
@@ -1291,6 +1426,7 @@ export const clube: SceneDef = {
 
     /** Destranca a estufa com a cena já em pé, sem esperar uma recarga. */
     const destrancarAEstufa = (): void => {
+      entrarNaEstufa.label = 'Entrar na estufa';
       entrarNaEstufa.enabled = true;
       estufaTrancada.enabled = false;
     };
@@ -1614,9 +1750,9 @@ export const clube: SceneDef = {
     const bordaX = DECK.x + DECK.largura / 2 + 1.5;
     const bordaZ = DECK.profundidade / 2 + 1.5;
     for (const [x, z] of [
-      // as duas da esquerda atravessaram a rua: em `-25,5` elas nasciam dentro
-      // da calçada, e do outro lado do asfalto viram o fundo verde da parada
-      [-41, -8], [-41, 4],
+      // As duas da rua agora enquadram o fundo do estacionamento, sem nascer
+      // nas vagas nem tapar a passagem de pedestres do lado da câmera.
+      [-76.5, -8], [-76.5, 4],
       [bordaX, 4], [bordaX, -8], [bordaX, -20],
       [-9, -bordaZ + DECK.z], [11, -bordaZ + DECK.z], [26, -bordaZ + DECK.z],
       [-4, bordaZ + DECK.z], [18, bordaZ + DECK.z],
@@ -1633,6 +1769,7 @@ export const clube: SceneDef = {
       // nem na rua: ela atravessa o cenário inteiro, do outro lado do asfalto
       // até a faixa de grama que separa a calçada do piso do clube
       if (x > -38 && x < -23.5) continue;
+      if (naAreaDoEstacionamentoDoClube(x, z)) continue;
       w.add(w.place(i % 2 ? bush(w.range(0.7, 1.1)) : flowers(6, 1.1), x, 0, z));
     }
     for (let i = 0; i < 6; i++) {
@@ -1670,12 +1807,13 @@ export const clube: SceneDef = {
         }
         const destino = await api.ask('Pra onde a gente vai?', ['Parque', 'Escola do Gatito', 'Ficar no clube']);
         if (destino === 0) api.goTo('villa-lobos', 'clube');
-        else if (destino === 1) api.goTo('escola', 'da-rua');
+        else if (destino === 1) api.goTo('escola-patio', 'do-onibus'); // o ônibus para na rua da portaria
       },
     });
     w.onUpdate(() => {
       pegarOOnibus.label = g.flag('escola-aberta') ? 'Pegar o ônibus' : 'Pegar o ônibus pro parque';
     });
+    montarBebitoNoClube(w, entradaDoEstacionamento, pegarOOnibus);
 
     // -------------------------------------------------------------- respingos
     interface Respingo {
@@ -1703,6 +1841,19 @@ export const clube: SceneDef = {
     let molhadoJog = 0;
     let molhadoPar = 0;
     let jaNadou = false;
+    /*
+     * NO NATAL NEVADO a dupla anda de roupa pelo clube, e a piscina (aquecida)
+     * é que pede o banho: cada um troca ao entrar e ao sair, debaixo do espirro.
+     */
+    const nevado = jaNevou(g);
+    const traje: Record<'jogador' | 'parceiro', 'normal' | 'banho'> = { jogador: 'normal', parceiro: 'normal' };
+    const vestirPelaAgua = (quem: 'jogador' | 'parceiro', naAgua: boolean, x: number, z: number): void => {
+      const quer = naAgua ? 'banho' : 'normal';
+      if (traje[quem] === quer) return;
+      traje[quem] = quer;
+      g.vestirTraje(quem, quer);
+      espirrar(x, z, naAgua ? 8 : 5);
+    };
 
     w.onUpdate((dt, t) => {
       // ondulacao de superficie
@@ -1723,6 +1874,10 @@ export const clube: SceneDef = {
       molhadoPar += (alvoPar - molhadoPar) * Math.min(1, dt * 5);
       g.submergePlayer(molhadoJog);
       g.submergeCompanion(molhadoPar);
+      if (nevado) {
+        vestirPelaAgua('jogador', alvoJog === 1, pj.x, pj.z);
+        vestirPelaAgua('parceiro', alvoPar === 1, pp.x, pp.z);
+      }
 
       if (alvoJog === 1 && !jaNadou) {
         jaNadou = true;
@@ -1874,12 +2029,19 @@ export const clube: SceneDef = {
     w.add(noel.group);
     noel.aoSoar = () => g.som('gluglu');
 
+    const presenteDoNoel = presenteNaBarraca(g) ? doNatalAqui(() => montarPresenteDoNoel(w, noel, prepararBoiaDeNatal)) : null;
+
     const falarComONoel = w.interact({
       id: 'clube:noel',
       x: noel.x, z: noel.z, radius: 1.4,
       label: 'Falar com o Noel', icon: '🦃',
       highlight: noel.group,
       onInteract: async (api) => {
+        if (presenteDoNoel && !api.flag(PRESENTE_NOEL)) {
+          const opcao = await api.ask('O Noel já viu o presente em cima da mesinha.', ['🎁 Ver o presente', 'Conversar com o Noel']);
+          if (opcao === 0) { await presenteDoNoel.trigger(api); return; }
+          if (opcao !== 1) return;
+        }
         noel.receberCarinho();
         api.som('gluglu');
         const N = 'Noel';
@@ -2063,6 +2225,16 @@ export const clube: SceneDef = {
       },
     });
 
+    // o clube nevado e enfeitado, desde a primeira neve do `?natal` (sem ele, nada muda)
+    montarNatalNoClube(w, {
+      doNatal, limpas: limpasNoNatal, soOAlto: soOAltoNoNatal, guardaSois,
+      piscina: { ...PISCINA, agua: agua.position.y },
+      guarita: guaritaNova
+        ? { x: GUARITA.x, z: 3.96, meia: 2.66, y: 3.38 }
+        : { x: GUARITA.x, z: 3.86, meia: 1.44, y: 3.28 },
+      muro: { x: -25, trechos: [[-26.8, 2.3], [11.8, 21]], pilastras: [MURO.z - PILAR, MURO.z + PILAR], faceDasPilastras: MURO.x + MEIA_PILASTRA },
+    });
+
     /*
      * O ESPECIAL DE HALLOWEEN (`docs/HALLOWEEN.md`, §4.1): na fase `convite`
      * todo mundo foi se arrumar para a festa do parque. O clube continua
@@ -2076,7 +2248,7 @@ export const clube: SceneDef = {
         'clube:noel', 'clube:dar-as-sementes', 'clube:bar', 'clube:mesa-do-restaurante',
       ],
       recados: [
-        { recados: [RECADOS_DO_CLUBE.gina], autor: 'Gina', x: GUARITA.x + 2.0, z: GUARITA.z + 2.1, giro: Math.PI / 4 },
+        { recados: [RECADOS_DO_CLUBE.gina], autor: 'Gina', x: guaritaNova ? GUARITA.x + 2.7 : GUARITA.x + 2.0, z: guaritaNova ? GUARITA.z + 2.75 : GUARITA.z + 2.1, giro: Math.PI / 4 },
         { recados: [RECADOS_DO_CLUBE.capy], autor: 'Capy', x: GUARDA.x + 1.7, z: GUARDA.z - 0.9, giro: Math.PI / 4 },
         { recados: [RECADOS_DO_CLUBE.noel], autor: 'Noel', x: -13.9, z: 10.9, giro: Math.PI / 4 },
         { recados: [RECADOS_DO_CLUBE.josefina], autor: 'Josefina', x: JARDIM.caminho - 1.4, z: -13.75, giro: Math.PI / 4 },

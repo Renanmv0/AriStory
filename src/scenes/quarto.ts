@@ -1,7 +1,12 @@
+import { pelusaEspiaANeve } from '../eventos/Natal';
+import { natalNoQuarto } from '../eventos/natal/encomenda';
 import { montarHalloweenNoQuarto } from '../eventos/halloween/noQuarto';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import type { GameAPI, SceneDef } from '../core/types';
+import { presenteDisponivel, sonoDaSurpresa } from '../eventos/bebitoMobile/presente';
+import { bebitoMobileNestaPagina } from '../eventos/BebitoMobile';
+import { conteudoDoComputador, pedirNoPapita } from '../eventos/quintal';
 import {
   armario, bed, chair, claridadeDaJanela, desk, espelho, estanteDeLivros, haloDeLampada,
   muralDeMemorias, nightstand, pictureFrame, plantaDeEspada, pocaDeLuz, tapete, wallShelf,
@@ -93,6 +98,7 @@ export const quarto: SceneDef = {
   // um passo para dentro, não colado na passagem: entrando pela porta, o
   // parceiro nasce atrás e ficaria em cima da mureta
   spawn: { x: 0.9, z: 1.7, facing: Math.PI },
+  figurinos: true,
   entries: {
     'da-sala': { x: 0.9, z: 1.7, facing: Math.PI },
     // a volta do laboratório: a cena faz os dois saírem da tela (ver o fim do `build`)
@@ -101,6 +107,7 @@ export const quarto: SceneDef = {
 
   build(w) {
     const g0 = w.game;
+    natalNoQuarto(w, ARMARIO.x, ARMARIO.z);
 
     /** Vai e volta de falas, com o nome certo em cada balão. */
     const conversa = async (falas: Array<readonly [string, string]>): Promise<void> => {
@@ -214,7 +221,7 @@ export const quarto: SceneDef = {
     // A TELA DE VERDADE do computador, 1,5 cm à frente do plano azul do kit:
     // a área de trabalho com a pasta `AriStory_teste`, que é a porta do
     // laboratório. Filha da escrivaninha, então gira com ela.
-    const tela = telaDoComputador();
+    const tela = telaDoComputador(undefined, undefined, bebitoMobileNestaPagina());
     tela.grupo.position.set(0, 1.08, -0.125);
     escrivaninha.add(tela.grupo);
     ajustarSombras(escrivaninha);
@@ -386,9 +393,12 @@ export const quarto: SceneDef = {
       },
     });
 
+    const gatoNaSala=pelusaEspiaANeve(g0);
+    if(gatoNaSala){pelusa.group.visible=false;carinho.enabled=false;}
     // o prompt anda junto com ele — sem isto o balão fica onde ele estava
     // quando a cena foi montada, e o carinho vira um ponto morto no chão
     w.onUpdate((dt) => {
+      if(gatoNaSala)return;
       pelusa.update(dt);
       carinho.moveTo(pelusa.x, pelusa.z);
     });
@@ -473,6 +483,12 @@ export const quarto: SceneDef = {
       label: 'Deitar na cama', icon: '🛏️',
       highlight: cama,
       onInteract: async (g) => {
+        // a quest do presente (o Bebito Mobile): depois da lição 10 do Gatito, deitar aqui vira dormir
+        if (presenteDisponivel(g)) {
+          const dormir = await g.ask('Deitar um pouco?', ['Deitar', 'Agora não']);
+          if (dormir === 0) await sonoDaSurpresa(g, { deitar: deitarOsDois, levantar: levantarOsDois });
+          return;
+        }
         const quer = await g.ask('Deitar um pouco?', ['Deitar', 'Agora não']);
         if (quer !== 0) {
           await conversa([
@@ -538,8 +554,19 @@ export const quarto: SceneDef = {
           ]);
           g.setFlag('lab:pasta-vista');
         }
-        const abrir = await g.ask('Abrir a pasta AriStory_teste?', ['Abrir', 'Agora não']);
-        if (abrir !== 0) return;
+        /*
+         * A ÁREA DE TRABALHO (`docs/QUINTAL.md`): com a chave do Bebito Mobile,
+         * o computador abre a tela inteira, com a pasta do laboratório e o
+         * Papita Delivery (as compras do quintal). Sem a chave, o de sempre: a
+         * pergunta da pasta.
+         */
+        if (bebitoMobileNestaPagina()) {
+          const saida = await g.abrirComputador(conteudoDoComputador(g), (id) => pedirNoPapita(g, id));
+          if (saida?.tipo !== 'laboratorio') return;
+        } else {
+          const abrir = await g.ask('Abrir a pasta AriStory_teste?', ['Abrir', 'Agora não']);
+          if (abrir !== 0) return;
+        }
 
         // os dois em frente à tela, um de cada lado dela, olhando para ela; a
         // câmera atrás e acima, no meio dos dois — é o vão entre as duas

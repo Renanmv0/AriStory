@@ -42,6 +42,17 @@ import type { VozDaFala } from '../../core/types';
  * ombro, que é a parte que mais aparece nesse ângulo.
  */
 export class Mano extends Bicho {
+  override get membroDeEntrega(): THREE.Object3D { return this.asas[0]; }
+  private anguloDaColher: THREE.Vector2 | null = null;
+
+  posarComColher(inclinacao:number, abertura:number):void {
+    this.anguloDaColher ??= new THREE.Vector2();
+    this.anguloDaColher.set(inclinacao, abertura);
+    this.asas[0].rotation.set(inclinacao,0,abertura);
+  }
+
+  soltarColher():void { this.anguloDaColher=null; }
+
   /** a voz dele na caixa de fala: o nome e a cor da etiqueta (`vozes.ts`) */
   static readonly voz: VozDaFala = { nome: 'Mano', cor: P.falaMano };
 
@@ -317,11 +328,11 @@ export class Mano extends Bicho {
       this.cabeca.add(branco);
       this.olhos.push(branco);
       const pupila = new THREE.Mesh(new THREE.SphereGeometry(0.027, 8, 8), toon(P.pinguimCasaco));
-      pupila.position.set(lado * 0.061, 0.026, 0.138);
-      this.cabeca.add(pupila);
+      pupila.position.set(-lado * 0.004, -0.002, 0.034);
+      branco.add(pupila);
       const brilho = new THREE.Mesh(new THREE.SphereGeometry(0.011, 6, 6), toon(P.pinguimBarriga));
-      brilho.position.set(lado * 0.07, 0.04, 0.155);
-      this.cabeca.add(brilho);
+      brilho.position.set(-0.008, 0.014, 0.019);
+      pupila.add(brilho);
       // a bochecha rosada, que é metade da fofura e custa uma esfera achatada
       const bochecha = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), toon(P.pinguimBochecha));
       bochecha.scale.set(0.038, 0.026, 0.02);
@@ -407,6 +418,27 @@ export class Mano extends Bicho {
    * `setTimeout`: o relógio do bicho é o `dt` que ele já recebe, e um
    * `setTimeout` continuaria correndo com o jogo pausado.
    */
+  /**
+   * AO VOLANTE (a Kombi de sorvete, `world/kombiDoMano.ts`): pinguim não senta,
+   * então ele dirige EM PÉ, e o painel e a porta escondem os pés. As duas
+   * nadadeiras vêm para a frente e seguram o volante, mexendo um tico (quem
+   * dirige corrige a direção). A dança ganha disto: na conversa, ele larga o
+   * volante para dançar.
+   */
+  dirigindo = false;
+
+  /**
+   * O chapéu de casquinha aparece ou some. Na Kombi ele não cabe na cabine (são
+   * 45 cm acima da cabeça), e ao volante quem vai na cabeça é o quepe de papel
+   * de sorveteiro, que o veículo pendura em `apoioDoChapeu`.
+   */
+  mostrarChapeu(v: boolean): void {
+    this.chapeu.visible = v;
+  }
+  get apoioDoChapeu(): THREE.Group {
+    return this.cabeca;
+  }
+
   dancar(segundos = 2.4): void {
     this.dancando = Math.max(this.dancando, segundos);
   }
@@ -473,6 +505,10 @@ export class Mano extends Bicho {
     const bater = dancando ? (0.55 + Math.sin(this.fasa * 12) * 0.55) * mistura : 0;
     const abertoNoCarinho = carinho * 0.5;
     for (const [i, asa] of this.asas.entries()) {
+      if (i === 0 && this.anguloDaColher) {
+        asa.rotation.set(this.anguloDaColher.x,0,this.anguloDaColher.y);
+        continue;
+      }
       const lado = i === 0 ? -1 : 1;
       const balancoDoPasso = andando ? Math.sin(fase * 7) * 0.12 : 0;
       const alvo = lado * (0.14 + bater + abertoNoCarinho) + balancoDoPasso;
@@ -486,10 +522,13 @@ export class Mano extends Bicho {
        * ele dance — mas aí a bandeja já foi entregue, porque a cena só o faz
        * dançar depois de servir.
        */
-      const paraAFrente = this.comBandeja && !dancando ? -1.15 : 0;
+      const noVolante = this.dirigindo && !dancando;
+      const paraAFrente = this.comBandeja && !dancando ? -1.15 : noVolante ? -1.05 + Math.sin(fase * 1.3 + lado) * 0.05 : 0;
       asa.rotation.x += (paraAFrente - asa.rotation.x) * Math.min(1, dt * 8);
       if (this.comBandeja && !dancando) {
         asa.rotation.z += (lado * 0.32 - asa.rotation.z) * Math.min(1, dt * 8);
+      } else if (noVolante) {
+        asa.rotation.z += (lado * 0.2 - asa.rotation.z) * Math.min(1, dt * 8);
       }
     }
 
