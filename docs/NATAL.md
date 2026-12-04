@@ -168,6 +168,36 @@ acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem fei
 - **Teste**: `scripts/natalChegadaDoCapy.mjs` (`CEL=1` no celular em pé). Os testes que entram na ceia sem querer ver a
   chegada marcam a flag antes (`natalPratosDaLiz`, `natalToalha`, `figurinos`, `zfighting`).
 
+### 1.5 A ceia de noite e viva (EM ANDAMENTO, 2026-12-04)
+
+Pedido do Renan, olhando a ceia: "a ceia de natal normalmente se faz mais a noite, e o ambiente esta um lugar muito
+vazio em volta, sem nada, meio triste, pense em como deixar o ambiente em volta da ceia mais vivo, tanto com novos
+objetos, algo cercando lugar ou interações com mais personagens". Ele escolheu: NOITE de verdade; em volta, a cerca
+com pisca-pisca, barraquinhas de Natal, fogueira com bancos e enfeites na neve; e alguns da turma de pé, com coisas
+para a dupla fazer. São três etapas, cada uma mostrada a ele antes da próxima:
+
+1. **A noite (FEITO)** — `eventos/natal/clareiraDaCeia.ts`:
+   - a `NOITE_DA_CEIA`: a noite da clareira (`world/noite.ts`) com o luar fraco e vindo do lado da câmera, como na
+     festa de Halloween (de trás, a frente da mesa ficaria na sombra), no `ambient` da cena;
+   - o céu é a cúpula da clareira (`CeuDaClareira`: a lua, 340 estrelas piscando), que só aparece nas câmeras de cena
+     — na isométrica a lua e as estrelas da cúpula cairiam em cima do chão. Para isso o `GameAPI` ganhou
+     `emCameraDeCena()`;
+   - nenhuma luz nova: as lâmpadas dos varais, os vidros das lanternas e as chamas das velas viraram `flat`, já que de
+     noite o toon apagaria tudo; as duas árvores da festa ganharam uma espiral de luzinhas com halo; e há POÇAS de luz
+     morna na neve debaixo das lanternas, das árvores e dos varais, e na toalha debaixo das velas (um lote só de
+     `luzNoChao`);
+   - na chegada do Capy, o FAROL aceso: o halo nos dois faróis e o facho pintado na neve à frente da moto.
+   - Peso da isométrica: 1405 → 1408 desenhos e 875 → 888 mil triângulos.
+   - Teste: `scripts/natalCeiaViva.mjs` (`SO=olhar`, `CEL=1`).
+2. **A cerca e os enfeites na neve** — a cerca de mourão com o pisca correndo, o arco de entrada no caminho das
+   lanternas (a moto passa por baixo), o trenó, as bengalas, as renas de luz e os bonecos de neve.
+3. **As barraquinhas, a fogueira e a turma de pé**:
+   - o Cookie nos doces, com o brigadeirinho para a mochila;
+   - o Tatá no chocolate quente;
+   - o Capy secando na fogueira depois do tombo;
+   - a Gina no arco com a lista;
+   - e o que fazer: sentar na fogueira, a foto no trenó e o boneco de neve.
+
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 
 Três pedidos dele, costurados numa cena só, depois do brinde:
