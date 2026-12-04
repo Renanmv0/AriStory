@@ -2190,6 +2190,10 @@ export class Game implements GameAPI {
     return this.iso.angle;
   }
 
+  emCameraDeCena(): boolean {
+    return !!this.camOmbro || !!this.drone;
+  }
+
   pularJogador(altura?: number, duracao?: number): void {
     this.player.pular(altura, duracao);
   }

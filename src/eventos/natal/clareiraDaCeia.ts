@@ -7,6 +7,9 @@ import { estrela } from '../../world/uniformeDosGatitos';
 import { texturaDePlaca } from '../../world/moveisDaBoutique';
 import { bola,caixa,fio,peca,mesaLateral } from './mesaDaCeia';
 import { nevar } from './neve';
+import { PALETTE as P } from '../../palette';
+import { flat, luzNoChao } from '../../core/materials';
+import { CeuDaClareira, NOITE, type MomentoDoCeu } from '../../world/noite';
 
 const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
 export function letreiroCeia(texto:string){
@@ -16,25 +19,41 @@ export function letreiroCeia(texto:string){
   });
   const m=new T.Mesh(new T.PlaneGeometry(1.48,.333),new T.MeshBasicMaterial({map:t}));return m;
 }
-/** A luz do último sol fica baixa no horizonte, atrás da roda. */
-function entardecer(w:WorldBuilder){
-  const mat=new T.ShaderMaterial({
-    side:T.BackSide,depthWrite:false,depthTest:false,
-    uniforms:{alto:{value:new T.Color(0x374b78)},meio:{value:new T.Color(0x818cb1)},baixo:{value:new T.Color(0xeac1ad)}},
-    vertexShader:`varying vec3 direcao;
-      void main(){direcao=position;vec3 mundo=position+cameraPosition;
-      gl_Position=projectionMatrix*viewMatrix*vec4(mundo,1.0);}`,
-    fragmentShader:`uniform vec3 alto,meio,baixo;varying vec3 direcao;
-      void main(){float h=normalize(direcao).y;
-      vec3 cor=mix(baixo,meio,smoothstep(-.10,.20,h));
-      gl_FragColor=vec4(mix(cor,alto,smoothstep(.12,.76,h)),1.);
-      #include <colorspace_fragment>
-      }`,
-  });
-  const ceu=new T.Mesh(new T.SphereGeometry(95,32,18),mat);ceu.renderOrder=-50;ceu.frustumCulled=false;
-  w.root.add(ceu);w.aoDesmontar(()=>mat.dispose());
+/**
+ * A NOITE DA CEIA (pedido do Renan, 2026-12-04: "a ceia de natal normalmente se faz mais à noite"): a noite da
+ * clareira (`world/noite.ts`) com o luar vindo do lado da câmera, como na festa de Halloween — de trás, a frente da
+ * mesa e da turma ficaria na sombra. Quem ilumina é luz PINTADA: as lanternas, as velas e as luzinhas, com os halos
+ * e as poças no chão (`pocas`). Nenhuma luz nova no motor.
+ */
+export const NOITE_DA_CEIA: MomentoDoCeu = {
+  ...NOITE, alto: P.ceiaNoiteAlto, baixo: P.ceiaNoiteBaixo, ambiente: P.luzDaNoiteDaCeia, forcaAmbiente: .78,
+  sol: P.luarDaFesta, forcaSol: .55, dirSol: [13, 20, 11],
+};
+/** O céu de meia-noite: a cúpula da clareira com a lua por cima da roda e as estrelas no céu inteiro. */
+function ceuDaNoite(w:WorldBuilder){
+  const ceu=new CeuDaClareira(62,340);ceu.aplicar(NOITE_DA_CEIA);
+  ceu.group.name='ceu-da-ceia';ceu.group.position.set(0,0,-2);
+  // só nas tomadas de câmera de cena: a isométrica olha o chão, e a lua e as estrelas da cúpula cairiam em cima dele
+  w.add(ceu.group);w.onUpdate(dt=>{ceu.visivel=w.game.emCameraDeCena();ceu.update(dt);});
 }
-function halos(w:WorldBuilder,pontos:number[]){
+/**
+ * AS POÇAS DE LUZ no chão de neve (e na toalha): a mancha morna debaixo de cada lanterna, de cada vela e ao longo dos
+ * varais — um lote só (`luzNoChao` em instância), a força de cada uma na cor da cópia (a cor é somada).
+ */
+function pocas(w:WorldBuilder,lista:[x:number,y:number,z:number,raio:number,forca:number][]){
+  const geo=new T.PlaneGeometry(2,2);geo.rotateX(-Math.PI/2);
+  const lote=new T.InstancedMesh(geo,luzNoChao(P.luzDasLanternas,1),lista.length);
+  lote.name='pocas-de-luz-da-ceia';lote.renderOrder=2;lote.userData.semSombra=true;
+  const m=new T.Matrix4(),cor=new T.Color();
+  lista.forEach(([x,y,z,r,k],i)=>{m.makeScale(r,1,r).setPosition(x,y,z);lote.setMatrixAt(i,m);lote.setColorAt(i,cor.setScalar(k));});
+  lote.instanceMatrix.needsUpdate=true;lote.computeBoundingSphere();
+  w.root.add(lote);
+}
+/** uma lâmpada acesa: `flat`, para brilhar no escuro (o toon apaga de noite) */
+function lampada(p:T.Group,geo:T.BufferGeometry,cor:number,x:number,y:number,z:number){
+  const m=new T.Mesh(geo,flat(cor));m.position.set(x,y,z);p.add(m);return m;
+}
+function halos(w:WorldBuilder,pontos:number[],tamanho=.53){
   const tela=document.createElement('canvas');tela.width=tela.height=64;
   const c=tela.getContext('2d')!,grad=c.createRadialGradient(32,32,0,32,32,32);
   grad.addColorStop(0,'rgba(255,235,180,.88)');grad.addColorStop(.24,'rgba(255,203,132,.42)');
@@ -42,12 +61,14 @@ function halos(w:WorldBuilder,pontos:number[]){
   c.fillStyle=grad;c.fillRect(0,0,64,64);
   const mapa=new T.CanvasTexture(tela);mapa.colorSpace=T.SRGBColorSpace;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pontos,3));
-  const mat=new T.PointsMaterial({map:mapa,size:.53,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
+  const mat=new T.PointsMaterial({map:mapa,size:tamanho,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
   const luzes=new T.Points(geo,mat);luzes.renderOrder=2;w.root.add(luzes);
   w.aoDesmontar(()=>{geo.dispose();mapa.dispose();mat.dispose();});
 }
 export function clareira(w:WorldBuilder){
-  entardecer(w);const luzinhas:number[]=[];
+  ceuDaNoite(w);const luzinhas:number[]=[],miudas:number[]=[];
+  const luzes:[number,number,number,number,number][]=[];
+  const bulbo=new T.SphereGeometry(1,14,10);
   const decor=new T.Group();w.ground({width:130,depth:130,color:0xe6efff});w.setBounds(-8,-8,8,6.3);
   const roda=new FerrisWheel({cabins:16,rpm:.42});roda.group.scale.setScalar(.67);roda.group.position.set(-7,-.8,-22);
   w.add(roda.group);w.onUpdate(dt=>roda.update(dt));
@@ -69,7 +90,9 @@ export function clareira(w:WorldBuilder){
       if(i%2===1){
         luzinhas.push(x,y-.135,z+.05);
         caixa(decor,x,y-.056,z,.017,.115,.017,0x755f4c);
-        bola(decor,x,y-.135,z,.047,.076,.047,[0xffcd75,0xffdbb4,0xed9b8b][i%3]);
+        lampada(decor,bulbo,[0xffcd75,0xffdbb4,0xed9b8b][i%3],x,y-.135,z).scale.set(.047,.076,.047);
+        // a luz do varal no chão: larga e fraca (a lâmpada está a quase 4 m)
+        if(i%4===1)luzes.push([x,.012,z+.35,1.55,.20]);
       }
     }
     fio(decor,cabo,.015,0x785f47);
@@ -87,6 +110,15 @@ export function clareira(w:WorldBuilder){
       }
     }
     const e=estrela(.23,0xffd474);e.position.set(x,2.99,z);decor.add(e);
+    miudas.push(x,2.99,z+.03);
+    // o pisca da árvore: uma espiral de luzinhas acesas da saia até a estrela
+    for(let i=0;i<34;i++){
+      const k=i/33,y=.62+k*2.05,r=(1.08-k*.86)*.93,a=k*Math.PI*7.2+lado;
+      const px=x+r*Math.cos(a),pz=z+r*Math.sin(a);
+      lampada(decor,bulbo,[P.luzinhaQuente,P.luzinhaRosa,P.luzinhaAgua][i%3],px,y,pz).scale.setScalar(.032);
+      if(Math.sin(a)>-.35)miudas.push(px,y,pz);
+    }
+    luzes.push([x,.012,z,1.9,.30]);
   }
   // Pacotes com alças, fitas cruzadas e laços de duas voltas sob os pinheiros.
   for(const lado of [-1,1])for(let i=0;i<5;i++){
@@ -98,14 +130,6 @@ export function clareira(w:WorldBuilder){
     caixa(decor,x,h+.039,z,.409,.012,.048,0xebc890);
     for(const s of [-1,1])fio(decor,[v(x,h+.048,z),v(x+s*.061,h+.121,z),v(x+s*.092,h+.09,z+.012),v(x,h+.048,z)],.012,0xfad1a0);
   }
-  const estrelas=new T.BufferGeometry(), pontos=[];
-  for(let i=0;i<100;i++){
-    const a=i*2.39996,alt=3+((i*31)%76)*.27;
-    pontos.push(31*Math.cos(a),alt,-19-Math.abs(24*Math.sin(a)));
-  }
-  estrelas.setAttribute('position',new T.Float32BufferAttribute(pontos,3));
-  const brilho=new T.PointsMaterial({color:0xffe8c5,size:.07,fog:false});
-  w.root.add(new T.Points(estrelas,brilho));w.aoDesmontar(()=>{estrelas.dispose();brilho.dispose();});
   // As mesas dos convidados prolongam a ceia em volta da mesa principal.
   for(const z of [-3.3,-5.8])for(const x of [-2.95,2.95]){
     // na da frente à esquerda, os dois lugares na frente da Tia Liz ficam para
@@ -116,12 +140,16 @@ export function clareira(w:WorldBuilder){
     for(let i=0;i<4;i++){
       const z=3.4+i*.85,x=lado*(1.44+i*.10);
       peca(decor,new T.CylinderGeometry(.11,.15,.10,10),0x6a6157,x,.06,z);
-      caixa(decor,x,.23,z,.16,.24,.16,0xffda8d);luzinhas.push(x,.26,z+.08);
+      lampada(decor,new T.BoxGeometry(.15,.23,.15),P.vidroDaLanterna,x,.23,z);luzinhas.push(x,.26,z+.08);
+      luzes.push([x,.012,z,.95,.55]);
       peca(decor,new T.ConeGeometry(.18,.12,4),0x356257,x,.406,z).rotation.y=Math.PI/4;
       for(const a of [-1,1])for(const b of [-1,1])caixa(decor,x+a*.08,.23,z+b*.08,.013,.24,.013,0x6b584a);
     }
   }
-  halos(w,luzinhas);
+  // as velas da mesa principal (`mesaDaCeia.ts`): o halo na chama e a luz na toalha
+  for(const x of [-2.85,1.89]){miudas.push(x,1.03,-.30);luzes.push([x,.85,-.30,.55,.40]);}
+  halos(w,luzinhas);halos(w,miudas,.22);
+  pocas(w,luzes);
   // Pegadinhas do Pelusa levam do caminho de lanternas até a almofada.
   for(let i=0;i<14;i++){
     const t=i/13,x=.34+3.42*t+.10*Math.sin(i*2.1),z=5.7-5.25*t+.29*Math.sin(t*Math.PI*2);

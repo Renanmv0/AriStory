@@ -1,7 +1,8 @@
 import * as T from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import { flat, toon } from '../../core/materials';
+import { flat, luzNoChao, toon } from '../../core/materials';
+import { haloDeLampada } from '../../world/furniture';
 import { PALETTE as P } from '../../palette';
 import { MotoDoCapy } from '../../world/motoDoCapy';
 import { capaceteNoBanco, enfeitarAMotoDeNatal, gorroNoCapacete, type MotoDeNatal } from '../../world/natal/motoDeNatal';
@@ -330,6 +331,20 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     capy.apoioDoCapacete.add(gorroNoCapacete());
     andando.group.rotation.order = 'YXZ';
     w.add(andando.group);
+    // O FAROL ACESO (a ceia é de noite, NATAL.md §1.5): o halo nos dois faróis e o facho pintado na neve à frente —
+    // no chão, fora da moto, para não deitar junto com ela na derrapagem
+    for (const lado of [-1, 1]) {
+      const halo = haloDeLampada(.62, P.farolDaMoto, .85);
+      halo.position.set(lado * .21, 1.23, 1.16);
+      andando.group.add(halo);
+    }
+    const facho = new T.Mesh(new T.PlaneGeometry(1, 1), luzNoChao(P.farolDaMoto, .62));
+    facho.geometry.rotateX(-Math.PI / 2);
+    facho.scale.set(1.9, 1, 4.2);
+    facho.renderOrder = 2;
+    facho.userData.semSombra = true;
+    facho.name = 'facho-do-farol';
+    w.add(facho);
     const voo = new T.Group();
     voo.rotation.order = 'YXZ';
     w.add(voo);
@@ -359,6 +374,10 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       const anda = m.s - distAntes;
       distAntes = m.s;
       andando.update(dt, anda, false);
+      // o facho vai 2,6 m à frente da moto, no rumo dela, e apaga quando ela deita de vez
+      facho.position.set(m.x + Math.sin(m.yaw) * 2.6, .014, m.z + Math.cos(m.yaw) * 2.6);
+      facho.rotation.y = m.yaw;
+      facho.visible = C < C_SALTO;
       enfeites.update(dt, C < C4 ? Math.max(0, anda / Math.max(1e-4, dt)) : 0);
       // a marca na neve vai aparecendo atrás dela
       marcas.revelar(T.MathUtils.clamp((C - C_DESLIZA) / (C4 - C_DESLIZA), 0, 1));
@@ -506,6 +525,8 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       tocando = false;
       andando.group.removeFromParent();
       voo.removeFromParent();
+      facho.removeFromParent();
+      facho.geometry.dispose();
       enfeites.dispose();
       flocos.visible = false;
       alameda.visible = false;

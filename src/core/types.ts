@@ -1002,6 +1002,11 @@ export interface GameAPI {
   /** o giro atual da câmera, em radianos (ela gira de 45 em 45 graus) */
   anguloDaCamera(): number;
   /**
+   * se quem desenha agora é uma câmera de cena (`setCameraOmbro`, o drone), e não a isométrica — o céu de
+   * cúpula da ceia de Natal só aparece nelas (na isométrica a lua e as estrelas cairiam no chão).
+   */
+  emCameraDeCena(): boolean;
+  /**
    * UM PULINHO de quem é controlado: o corpo sobe e desce num arco curto,
    * sem sair do lugar no chão. É a carta Pulinho, do jardim, passando por cima
    * de um bicho pequeno.

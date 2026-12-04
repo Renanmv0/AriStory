@@ -3435,6 +3435,24 @@ export const PALETTE = {
   bonecoBota: 0xb7783f,
   bonecoBotaSola: 0x5a3a26,
   bonecoGalho: 0x7a5236,
+
+  // ---------------------------------------------- A CEIA DE NATAL DE NOITE (docs/NATAL.md §1.5)
+  /** o alto do céu da ceia: azul de meia-noite */
+  ceiaNoiteAlto: 0x0c1432,
+  /** o horizonte e a névoa da ceia: um tico mais claro, o clarão da cidade atrás dos pinheiros */
+  ceiaNoiteBaixo: 0x27365f,
+  /** a luz de fora, no escuro: azulada, para a neve ficar azul de noite e as luzinhas brilharem */
+  luzDaNoiteDaCeia: 0x6f7fc0,
+  /** a luz morna das lanternas, das velas e das luzinhas, no chão de neve */
+  luzDasLanternas: 0xffc27a,
+  /** o vidro aceso da lanterna do caminho */
+  vidroDaLanterna: 0xffe2a0,
+  /** as luzinhas das árvores da festa */
+  luzinhaQuente: 0xffd98c,
+  luzinhaRosa: 0xffb4a6,
+  luzinhaAgua: 0xbfeee4,
+  /** o farol da moto do Capy aceso no escuro */
+  farolDaMoto: 0xfff1cf,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

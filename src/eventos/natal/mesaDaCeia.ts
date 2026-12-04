@@ -1,6 +1,7 @@
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { toon } from '../../core/materials';
+import { flat, toon } from '../../core/materials';
+import { PALETTE as P } from '../../palette';
 import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
 import { biscoitoDaCeia } from './biscoitoDaCeia';
@@ -125,7 +126,8 @@ export function mesaPrincipal(w:WorldBuilder,floco:boolean){
   for(const x of [-2.85,1.89]){
     const z=-.30;aro(louca,x,.05,z,.055,.013,mel);
     peca(louca,new T.CylinderGeometry(.037,.04,.135,16),creme,x,.102,z);
-    bola(louca,x,.187,z,.014,.032,.014,0xffce6a);
+    // a chama acesa (`flat`: de noite o toon apagaria ela)
+    const chama=new T.Mesh(new T.SphereGeometry(1,14,10),flat(P.chamaDaVela));chama.position.set(x,.187,z);chama.scale.set(.014,.032,.014);louca.add(chama);
   }
   w.add(fundir(mesa));w.blockBox(0,0,l/2,d/2);
   w.aoDesmontar(()=>{mat.dispose();mapa.dispose();});

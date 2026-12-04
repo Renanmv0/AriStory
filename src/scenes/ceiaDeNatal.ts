@@ -5,7 +5,8 @@ import { estrela } from '../world/uniformeDosGatitos';
 import { CEIA_SERVIDA,CHEGADA_DO_CAPY,ceiaNoParque,FLOCO_NA_TOALHA } from '../eventos/Natal';
 import { chegadaDoCapy,PARADA } from '../eventos/natal/chegadaDoCapy';
 import { globoParaAMesa,saborDaCeia } from '../eventos/natal/globoDoMano';
-import { clareira,letreiroCeia } from '../eventos/natal/clareiraDaCeia';
+import { clareira,letreiroCeia,NOITE_DA_CEIA } from '../eventos/natal/clareiraDaCeia';
+import { luzDoMomento } from '../world/noite';
 import { bola,caixa,mesaPrincipal } from '../eventos/natal/mesaDaCeia';
 import { texturaDePlaca } from '../world/moveisDaBoutique';
 import { copoDoNoel,MORANGO } from '../eventos/natal/presenteDoNoel';
@@ -31,8 +32,8 @@ const suave=(t:number)=>T.MathUtils.smoothstep(t,0,1);
 
 export const ceiaDeNatal:SceneDef={
   id:'ceia-de-natal',name:'Ceia no Villa-Lobos',subtitle:'Dois lugares guardados',
-  ambient:{sky:0x475a80,fog:0xacbdd6,fogNear:50,fogFar:130,sunColor:0xffebcf,sunIntensity:1.50,
-    ambientColor:0xdce8ff,ambientIntensity:1.16,sunDir:[3,7,5]},
+  // de noite (docs/NATAL.md §1.5): o céu, a névoa e o luar da `NOITE_DA_CEIA`
+  ambient:{sky:NOITE_DA_CEIA.baixo,...luzDoMomento(NOITE_DA_CEIA),fogNear:50,fogFar:130},
   spawn:{x:0,z:2.5,facing:Math.PI},
   // o caderno de figurinos vale na ceia (o Noel de Papai Noel, e o que mais a dupla escolher)
   figurinos:true,
