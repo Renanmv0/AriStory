@@ -97,6 +97,18 @@ try {
   ok(await lembrete() === null, 'depois de chegar à ceia, o lembrete some');
   await fecharDiario();
 
+  // O ATALHO `?natal&ate=`: ele marca a fila sem os passos de dentro de casa (a entrega do Tatá) — vale o mais adiantado
+  await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
+  await p.goto(new URL('?natal&ate=ceia&cena=villa-lobos', url).href); await pronta();
+  await abrirDiario();
+  ok((await lembrete())?.includes('mesa de piquenique do Villa Lobos'), `com ?natal&ate=ceia, o lembrete aponta a ceia: "${await lembrete()}"`);
+  await fecharDiario();
+  await p.goto(new URL('?natal&ate=presentes&cena=villa-lobos', url).href); await pronta();
+  await abrirDiario();
+  ok(await lembrete() === null, 'com ?natal&ate=presentes (a ceia já servida), nenhum lembrete');
+  await fecharDiario();
+  await p.goto(new URL('?natal', url).href); await pronta();
+
   // O AVISO DA ÁRVORE APAGADA: vestiu as roupas e adiou a árvore
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026')); await p.reload(); await pronta();
   await p.evaluate((n) => { for (const f of ['casa-montada', 'ouviu-a-campainha', 'recebeu-do-tata', 'vestiram-os-presentes']) window.jogo.setFlag(n + f); }, N);

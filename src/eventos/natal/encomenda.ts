@@ -51,7 +51,7 @@ export function natalNoQuarto(w: WorldBuilder, xArmario:number, zArmario:number)
         if(ativa)await g.say('E dois chifrinhos, pra combinar comigo enroscado no pisca-pisca.', 'Renan');
         // o caminho: a cortina do Pelusa na sala só abre com a árvore acesa — quem adiou a árvore fica sabendo
         if(ativa)await g.say(g.flag(ARVORE_ACESA)
-          ?'Bora voltar pra sala? O Pelusa sumiu daqui… aposto que está aprontando na cortina.'
+          ?'Bora voltar pra sala? Aposto que o Pelusa está aprontando alguma coisa na cortina.'
           :'Agora falta acender a árvore da sala! Bora?', g.companionName());
       } finally {
         if(ativa){g.setCameraOmbro(null);g.freeCompanion();g.bloquearTroca(false);g.lockPlayer(false);}

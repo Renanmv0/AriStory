@@ -62,6 +62,9 @@ try {
     g.setCameraOmbro(origem.set(-.17,1.18,1.16),alvo.set(1.43,.83,-1.2),60);
   });
   await foto('casacos-de-tres-quartos');
+  // o caminho depois das roupas: a dupla diz para onde ir (a árvore apagada, ou o Pelusa na cortina)
+  await p.waitForFunction(()=>{const d=document.querySelector('.dialogue.show');if(d&&/acender a árvore da sala|aprontando alguma coisa na cortina/.test(d.textContent))return true;d?.click();return false;},null,{timeout:35000});
+  await foto('caminho-depois-das-roupas');
   await falasAte('natal:2026:vestiram-os-presentes');await p.reload();await pronta();
   const vestem=await p.evaluate(()=>['ari','renan'].map(id=>window.jogo.wearables(id).filter(Boolean).map(i=>i.id)));
   assert.ok(vestem[0].includes('natal-gorro-estrela')&&vestem[1].includes('natal-tiara-rena'));
