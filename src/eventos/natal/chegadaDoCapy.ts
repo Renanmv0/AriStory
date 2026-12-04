@@ -131,6 +131,9 @@ export interface CenaDaChegada {
   esconderOCapy(sim: boolean): void;
   viva(): boolean;
   reduz: boolean;
+  /** a turma toda na mesa enquanto a chegada toca (quem fica de pé na festa, `turmaDePe.ts`, volta à cadeira: os
+   *  planos da chegada são os de antes da etapa 3 da ceia viva, e a Gina do arco não tapa o voo); `false` desfaz */
+  turmaNaMesa?(sim: boolean): void;
 }
 
 export interface ChegadaDoCapy {
@@ -447,7 +450,12 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     const tocarSons = (): void => {
       SONS.forEach(([quando, som], i) => { if (i > somFeito && C >= quando) { somFeito = i; if (!c.reduz) g.som(som); } });
     };
-    const quadro = (dt: number): void => { tocarSons(); poseEm(dt); };
+    // a troca para a mesa no MESMO quadro em que a câmera de cena entra (na isométrica ninguém some)
+    let naMesa = false;
+    const quadro = (dt: number): void => {
+      tocarSons(); poseEm(dt);
+      if (!naMesa) { naMesa = true; c.turmaNaMesa?.(true); }
+    };
     passos.push(quadro);
     C = -.6;
     livre = 0;
@@ -536,6 +544,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       if (c.viva()) {
         depois(true);
         c.esconderOCapy(false);
+        if (naMesa) c.turmaNaMesa?.(false);
         const fim = postos.map((p) => [p.position.x, p.position.z, p.rotation.y] as const);
         g.releasePlayer(fim[0][0], fim[0][1], fim[0][2]);
         g.releaseCompanion(fim[1][0], fim[1][1], fim[1][2]);

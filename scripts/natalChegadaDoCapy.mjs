@@ -124,6 +124,9 @@ for (const [i, [em, plano, oque]] of PLANOS.entries()) {
   if (i === 8) ok(m.furado === true && m.capy && Math.hypot(m.capy[0] + 6.2, m.capy[2] - 2.5) < 1.4, `o montinho furado e o Capy dentro dele, pelo buraco do lado (${m.furado}, ${m.capy?.map((x) => x.toFixed(2))})`);
 }
 ok(m.dupla.every(Boolean), 'a dupla continua em cena');
+// a turma de pé da ceia viva (NATAL.md §1.5) volta à mesa enquanto a chegada toca: nenhum plano ganha gente nova
+const turmaNaMesa = () => p.evaluate(() => window.jogo.current.world.root.userData.turmaDePe?.naMesa() ?? null);
+ok(await turmaNaMesa() === true, 'durante a chegada, a turma toda na mesa (ninguém de pé nos planos)');
 
 // ------------------------------------------------------------ as falas
 await p.evaluate(`${H}.parar(null)`);
@@ -168,6 +171,7 @@ ok(m.flag && m.memoria, 'a flag e a memória "De capacete, sempre"');
 ok(m.estacionada && m.capaceteNoBanco && m.furado && m.marca, 'a moto estacionada (capacete no banco), o buraco no montinho e a marca no chão');
 ok(m.capyNaMesa === true && !m.andando, 'o Capy de volta à mesa, e a moto que anda saiu de cena');
 ok(!m.preso && !m.camera, 'a dupla solta e a isométrica de volta');
+ok(await turmaNaMesa() === false, 'depois da chegada, quem fica de pé volta ao posto');
 ok(m.rever === true, 'o "Rever a chegada do Capy" aparece');
 await foto('90-depois');
 const peso = await p.evaluate(() => window.jogo.renderer.info.render);

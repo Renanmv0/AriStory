@@ -11,6 +11,8 @@ import { bola,caixa,mesaPrincipal } from '../eventos/natal/mesaDaCeia';
 import { texturaDePlaca } from '../world/moveisDaBoutique';
 import { copoDoNoel,MORANGO } from '../eventos/natal/presenteDoNoel';
 import { convidados } from '../eventos/natal/convidadosDaCeia';
+import { turmaDePe } from '../eventos/natal/turmaDePe';
+import { coisasDaCeia } from '../eventos/natal/coisasDaCeia';
 import { panDeJamon,TresLechesDeNatal } from '../eventos/natal/pratosDaTiaLiz';
 import { fundir } from '../world/fundir';
 import type { TiaLiz } from '../entities/bichos/TiaLiz';
@@ -21,10 +23,13 @@ const MARCADOR='natal:2026:marcador-do-gatito';
 /** o primeiro pedaço da tres leches da Tia Liz já foi servido (fica no pratinho) */
 const TRES_LECHES_SERVIDA='natal:2026:tres-leches-servida';
 const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
-const vista=(x:number,y:number,z:number,dx:number,dy:number,dz:number)=>{
-  const alvo=v(x,y,z);return {alvo,de:alvo.clone().add(v(dx,dy,dz))};
+/** uma tomada da câmera de cena; `abre` alarga o campo de visão (1 = o de sempre) */
+const vista=(x:number,y:number,z:number,dx:number,dy:number,dz:number,abre=1):{alvo:T.Vector3;de:T.Vector3;abre?:number}=>{
+  const alvo=v(x,y,z);return {alvo,de:alvo.clone().add(v(dx,dy,dz)),abre};
 };
-const grupo=vista(0,1.03,-1.12,.38,2.72,10.45);
+// a FOTO DA TURMA: a câmera fica DENTRO do arco de entrada (a viga em z 6,8) e abre o campo para caber a mesma turma;
+// de fora (a 10,45 da mesa), o festão e o laço do arco tapavam a parte de baixo da foto
+const grupo=vista(0,1.03,-1.12,.27,1.94,7.45,10.82/7.72);
 const tchim=vista(0,1.23,1.32,-.09,.28,2.40);
 const anfitriao=vista(-.96,1.12,-1.03,-.16,.22,1.0);
 const doce=vista(0,1.17,-.04,.15,.42,1.32), pato=vista(.0,1.14,-1.04,.82,.4,.95);
@@ -45,7 +50,12 @@ export const ceiaDeNatal:SceneDef={
       return;
     }
     clareira(w);const pudim=mesaPrincipal(w,g.flag(FLOCO_NA_TOALHA));
-    const {destaques,walter,pelusa,lugares,acordar,esconder}=convidados(w);
+    const turma=convidados(w),{destaques,walter,pelusa,lugares,acordar,esconder}=turma;
+    // a turma de pé (o Cookie nos doces, o Tatá no chocolate, um Dogão na fogueira, a Gina no arco), que volta
+    // inteira para a mesa na hora da foto (`turmaDePe.ts`, docs/NATAL.md §1.5)
+    const dePe=turmaDePe(w,g,turma);
+    // e as coisas para a dupla fazer: a fogueira, o chocolate do Tatá, a foto no trenó e o boneco de neve
+    coisasDaCeia(w,g,dePe);
     const {prato,vidro}=globoParaAMesa(g);w.add(prato);
     const mesa=v(0,.846,0),partida=v(-.36,1.06,.87);
     const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -124,7 +134,7 @@ export const ceiaDeNatal:SceneDef={
     // quanto mais longe ela vai): em linha reta, da foto da turma até o Mano, ela
     // atravessava a cabeça de quem está de pé na frente da mesa
     const camera=(a:Vista,b=a,t=0,arco=0)=>g.setCameraOmbro(a.de.clone().lerp(b.de,t).add(v(0,arco*Math.sin(Math.PI*t),0)),a.alvo.clone().lerp(b.alvo,t),
-      T.MathUtils.radToDeg(2*Math.atan(Math.max(.34,.48*innerHeight/innerWidth))));
+      T.MathUtils.radToDeg(2*Math.atan(Math.max(.34,.48*innerHeight/innerWidth)*T.MathUtils.lerp(a.abre??1,b.abre??1,t))));
     const mover=(a:Vista,b:Vista,tempo=.68)=>{
       const arco=Math.min(.9,a.de.distanceTo(b.de)*.15);
       return animar(tempo,k=>camera(a,b,suave(k),arco));
@@ -176,6 +186,8 @@ export const ceiaDeNatal:SceneDef={
       const jogador=g.playerPosition().clone(),companheiro=g.companionPosition().clone(),giro=g.playerFacing();
       g.lockPlayer(true);
       if(posar){
+        // a FOTO: todo mundo na mesa (o pedido do Renan), com a câmera de cena já posta pela ação
+        dePe.naMesa(true);
         pertoParaBrindar();
         g.ridePlayer(postos[0],v(0,0,0),1,0);g.rideCompanion(postos[1],v(0,0,0),1,0);
         g.segurarNaCena(g.playerId(),copos[0]);g.segurarNaCena(g.companionId(),copos[1]);
@@ -183,6 +195,7 @@ export const ceiaDeNatal:SceneDef={
       try{await acao();}finally{
         if(viva){
           if(posar){
+            dePe.naMesa(false);
             g.segurarNaCena(g.playerId(),null);g.segurarNaCena(g.companionId(),null);
             g.releasePlayer(jogador.x,jogador.z,giro);g.releaseCompanion(companheiro.x,companheiro.z,giro);
           }
@@ -333,7 +346,7 @@ export const ceiaDeNatal:SceneDef={
     }});
     // A CHEGADA DO CAPY DE MOTO (`eventos/natal/chegadaDoCapy.ts`): toca sozinha na primeira vez, antes de tudo;
     // depois a moto fica estacionada, enfeitada, e dá para rever.
-    const chegada=chegadaDoCapy({g,w,destaques,acordar,esconderOCapy:sim=>esconder('capy',sim),viva:()=>viva,reduz});
+    const chegada=chegadaDoCapy({g,w,destaques,acordar,esconderOCapy:sim=>esconder('capy',sim),viva:()=>viva,reduz,turmaNaMesa:sim=>dePe.naMesa(sim)});
     const rever=w.interact({id:'natal:chegada-do-capy',x:PARADA.x+.95,z:PARADA.z+1.2,radius:.85,label:'Rever a chegada do Capy',icon:'🏍️',
       onInteract:async()=>{if(viva&&!chegada.tocando)await chegada.tocar();}});
     rever.enabled=g.flag(CHEGADA_DO_CAPY);

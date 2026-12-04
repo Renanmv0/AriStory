@@ -40,9 +40,11 @@ export function convidados(w:WorldBuilder){
   }
   const assentos=new Map<string,[number,number,number,number]>();
   const fundos=new Map<string,T.Object3D>();
+  /** a escala de cada convidado sentado: quem fica de pé (`turmaDePe.ts`) nasce do mesmo tamanho */
+  const escalas=new Map<string,number>();
   function colocar(id:string,x:number,z:number,y:number,altura:number,perto:boolean){
     const m=sentado(id,x,z,y,altura),grupo=m.group;
-    assentos.set(id,[x,z,y,altura]);
+    assentos.set(id,[x,z,y,altura]);escalas.set(id,grupo.scale.x);
     cadeira(x,z,y);w.blockCircle(x,z,.23);
     w.add(grupo);
     if(perto){destaques.set(id,m);w.onUpdate(dt=>m.update(dt));}
@@ -111,5 +113,15 @@ export function convidados(w:WorldBuilder){
   }
   /** esconde (ou mostra) um convidado de fundo (o Capy, enquanto chega de moto) */
   function esconder(id:string,sim:boolean){const f=fundos.get(id);if(f)f.visible=!sim;}
-  return {destaques,walter,pelusa,lugares,acordar,esconder};
+  /** quem fica de pé longe da cadeira (`turmaDePe.ts`): a cadeira dele fica vazia, e o modelo sentado só se esconde */
+  function sentadoVisivel(id:string,sim:boolean){
+    const vivo=destaques.get(id);if(vivo&&!fundos.has(id)){vivo.group.visible=sim;return;}
+    esconder(id,!sim);
+  }
+  /** o modelo sentado dele está à vista? (o gancho de teste da foto: todos na mesa) */
+  function sentadoAVista(id:string){
+    const vivo=destaques.get(id);if(vivo&&!fundos.has(id))return vivo.group.visible;
+    return !!fundos.get(id)?.visible;
+  }
+  return {destaques,walter,pelusa,gina,lugares,acordar,esconder,escalas,sentadoVisivel,sentadoAVista};
 }

@@ -3474,6 +3474,23 @@ export const PALETTE = {
   mantaDoTreno: 0x2f6b4f,
   renaDeLuz: 0xfff0c4,
   ferroDoLampiao: 0x2b3036,
+  /**
+   * as barraquinhas da ceia (a etapa 3, docs/NATAL.md §1.5): a madeira clara das tábuas, o telhadinho verde-pinheiro,
+   * o lambrequim creme, o letreiro, e o que se vende — o brigadeiro, o pão de mel, o chocolate quente e o cobre do
+   * caldeirão; e a manta xadrez dos troncos da fogueira
+   */
+  barraquinhaMadeira: 0xc79a6b,
+  barraquinhaMadeiraEscura: 0x8a5d3e,
+  barraquinhaTelhado: 0x2f5e46,
+  barraquinhaLambrequim: 0xf6ead3,
+  barraquinhaLetreiro: 0x8e2a33,
+  brigadeiro: 0x4a2a1d,
+  paoDeMel: 0x7a4527,
+  cobreDoCaldeirao: 0xc0703f,
+  canecaDeNatal: 0xf3ece0,
+  vaporDoChocolate: 0xf4efe8,
+  mantaXadrez: 0xb33b3f,
+  mantaXadrezListra: 0xf2e3c4,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

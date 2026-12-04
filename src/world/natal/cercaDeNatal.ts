@@ -40,7 +40,7 @@ const RIPAS = [0.36, 0.68];
 const CORES = [P.luzDoPiscaVermelha, P.luzDoPiscaVerde, P.luzDoPiscaAmarela, P.luzDoPiscaAzul];
 
 /** as lâmpadas e os halos de um pisca: dois lotes, a cor de cada cópia respirando */
-class Pisca {
+export class Pisca {
   readonly lampadas: THREE.InstancedMesh;
   readonly halos: THREE.InstancedMesh;
   private readonly cores = CORES.map((c) => new THREE.Color(c));

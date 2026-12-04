@@ -3,6 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../../palette';
 import { brilhoEmLote, flat, toon } from '../../core/materials';
 import { geoLaco } from './arvoreDaSala';
+import { texturaDePlaca } from '../moveisDaBoutique';
 
 /*
  * OS ENFEITES NA NEVE EM VOLTA DA CEIA (a etapa 2 da ceia viva, `docs/NATAL.md` §1.5; o Renan escolheu os "enfeites
@@ -394,5 +395,106 @@ export function lampiaoDaCeia(): THREE.Group {
   halo.renderOrder = 3;
   halo.userData.semSombra = true;
   g.add(halo);
+  return g;
+}
+
+// ===================================================================== a manta no tronco
+
+/** o xadrez da manta: o vermelho com as listras creme cruzadas e o fio verde no meio delas */
+function xadrezDaManta(): THREE.CanvasTexture {
+  const hex = (cor: number): string => '#' + cor.toString(16).padStart(6, '0');
+  const t = texturaDePlaca('manta-xadrez-da-ceia', 256, 256, (c, l, a) => {
+    c.fillStyle = hex(P.mantaXadrez);
+    c.fillRect(0, 0, l, a);
+    for (let i = 0; i < 4; i++) {
+      const p = i * 64 + 18;
+      c.globalAlpha = 0.55;
+      c.fillStyle = hex(P.mantaXadrezListra);
+      c.fillRect(p, 0, 16, a);
+      c.fillRect(0, p, l, 16);
+      c.globalAlpha = 0.75;
+      c.fillStyle = hex(P.mantaDoTreno);
+      c.fillRect(p + 6, 0, 4, a);
+      c.fillRect(0, p + 6, l, 4);
+      c.globalAlpha = 1;
+    }
+    // o cruzamento das listras fica mais claro, como no tecido de verdade
+    c.fillStyle = 'rgba(255,245,225,.35)';
+    for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) c.fillRect(i * 64 + 18, j * 64 + 18, 16, 16);
+  });
+  t.wrapS = t.wrapT = THREE.RepeatWrapping;
+  return t;
+}
+
+/**
+ * A MANTA XADREZ dobrada por cima de um tronco caído (`troncoCaido` de `world/acampamento.ts`, deitado no X): uma
+ * fita de pano que sobe por trás, passa por cima do tronco e cai mais comprida na frente (+Z), com uma ondinha de
+ * pano no comprimento. `raio` é o do tronco; base em y = 0, como a dele.
+ */
+export function mantaNoTronco(raio = 0.21, largura = 0.62): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'manta-no-tronco';
+  g.userData.peca = 'manta-no-tronco';
+  const c = raio * 0.92; // o eixo do tronco
+  const R = raio * 1.1 + 0.012;
+  // o caminho do pano, de trás para a frente: cai por trás, dá a volta por cima e cai na frente
+  const caminho: Array<[y: number, z: number, solto: number]> = [];
+  caminho.push([c - 0.06, -R - 0.004, 1]);
+  for (let i = 0; i <= 16; i++) {
+    const t = -Math.PI / 2 + (i / 16) * Math.PI;
+    caminho.push([c + Math.cos(t) * R, Math.sin(t) * R, Math.abs(Math.sin(t)) ** 3]);
+  }
+  for (let i = 1; i <= 4; i++) caminho.push([c - i * 0.06, R + 0.006 + i * 0.004, 1]);
+  // a fita: `n` colunas no X, uma fileira por ponto do caminho; o UV em metros (o xadrez não estica)
+  const n = 18;
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  let s = 0;
+  caminho.forEach(([y, z, solto], j) => {
+    if (j > 0) s += Math.hypot(y - caminho[j - 1][0], z - caminho[j - 1][1]);
+    for (let i = 0; i <= n; i++) {
+      const x = -largura / 2 + (i / n) * largura;
+      // a ondinha do pano: só onde ele está solto (nas pontas que caem), nada em cima do tronco
+      const onda = Math.sin(x * 21 + j * 0.4) * 0.012 * solto;
+      const fora = Math.hypot(y - c, z) > 0.001 ? 1 : 0;
+      const ny = (y - c) / Math.max(0.001, Math.hypot(y - c, z));
+      const nz = z / Math.max(0.001, Math.hypot(y - c, z));
+      pos.push(x, y + ny * onda * fora, z + nz * onda * fora);
+      uv.push(x / 0.5, s / 0.5);
+    }
+  });
+  for (let j = 0; j < caminho.length - 1; j++) {
+    for (let i = 0; i < n; i++) {
+      const a = j * (n + 1) + i;
+      const b = a + n + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  const manta = new THREE.Mesh(geo, toon(0xffffff, { mapa: xadrezDaManta(), doubleSide: true }));
+  g.add(manta);
+  // a franja nas duas pontas que caem: um lote de fiozinhos creme
+  const fio = new THREE.CylinderGeometry(0.004, 0.004, 0.05, 4);
+  fio.translate(0, -0.025, 0);
+  const pontas = [caminho[0], caminho[caminho.length - 1]];
+  const franja = new THREE.InstancedMesh(fio, toon(P.mantaXadrezListra), (n + 1) * 2);
+  const m = new THREE.Matrix4();
+  let k = 0;
+  for (const [y, z] of pontas) {
+    for (let i = 0; i <= n; i++) {
+      const x = -largura / 2 + (i / n) * largura;
+      m.makeRotationZ(Math.sin(i * 1.7) * 0.15).setPosition(x, y, z);
+      franja.setMatrixAt(k++, m);
+    }
+  }
+  franja.instanceMatrix.needsUpdate = true;
+  franja.computeBoundingSphere();
+  franja.name = 'franja-da-manta';
+  g.add(franja);
   return g;
 }

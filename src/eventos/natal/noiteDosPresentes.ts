@@ -26,7 +26,7 @@ import { CADERNO_DE_FIGURINOS, guardarLook, nuvemDeBrilho, trocarLook } from '..
 /** os presentes da escola já foram entregues (ficam nas mesas) */
 export const PRESENTES_DA_ESCOLA = 'natal:2026:presentes-da-escola';
 
-type Vista = { alvo: T.Vector3; de: T.Vector3 };
+type Vista = { alvo: T.Vector3; de: T.Vector3; abre?: number };
 interface Modelo { group: T.Group; gesticular(d: number): void; irPara(x: number, z: number, v?: number): Promise<void>; encarar(x: number, z: number): void }
 
 export interface CenaDaCeia {
@@ -34,7 +34,7 @@ export interface CenaDaCeia {
   w: WorldBuilder;
   destaques: Map<string, Modelo>;
   lugares: Map<string, T.Vector3>;
-  vista(x: number, y: number, z: number, dx: number, dy: number, dz: number): Vista;
+  vista(x: number, y: number, z: number, dx: number, dy: number, dz: number, abre?: number): Vista;
   camera(a: Vista, b?: Vista, t?: number, arco?: number): void;
   mover(a: Vista, b: Vista, tempo?: number): Promise<void>;
   animar(dur: number, pose: (k: number) => void): Promise<void>;

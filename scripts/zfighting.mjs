@@ -50,6 +50,9 @@ const PECAS = [
   ['bengala-gigante', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   ['rena-de-luz', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   ['lampiao-da-ceia', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  // a feirinha da ceia (a etapa 3): as duas barraquinhas, a manta dos troncos da fogueira e a caneca de chocolate
+  ['barraquinha-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['manta-no-tronco', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   // a sala do Ari no começo do Natal (`?natal`, save do zero: a caixa de enfeites ainda fechada), com a árvore,
   // a guirlanda, o centro de mesa e o banquinho da estrela (escondidos, mas a caixa deles é medida igual)
   ['arvore-da-sala', 'casa', [], 'natal'],

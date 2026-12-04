@@ -168,7 +168,7 @@ acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem fei
 - **Teste**: `scripts/natalChegadaDoCapy.mjs` (`CEL=1` no celular em pé). Os testes que entram na ceia sem querer ver a
   chegada marcam a flag antes (`natalPratosDaLiz`, `natalToalha`, `figurinos`, `zfighting`).
 
-### 1.5 A ceia de noite e viva (EM ANDAMENTO, 2026-12-04)
+### 1.5 A ceia de noite e viva (FEITO, 2026-12-04)
 
 Pedido do Renan, olhando a ceia: "a ceia de natal normalmente se faz mais a noite, e o ambiente esta um lugar muito
 vazio em volta, sem nada, meio triste, pense em como deixar o ambiente em volta da ceia mais vivo, tanto com novos
@@ -213,7 +213,8 @@ para a dupla fazer. São três etapas, cada uma mostrada a ele antes da próxima
      enrolam na frente, a almofada, a manta e os presentes de laço), as duas BENGALAS doces gigantes (um tubo só, a
      listra em espiral pintada num canvas), as duas RENAS DE LUZ (a escultura de fio aceso: o fio `flat` e o brilho
      de cada lampadinha num lote; uma de pé, outra pastando, com o narizinho vermelho), os quatro LAMPIÕES de ferro
-     com a gaiola de vidro acesa, o halo e a poça na neve (dois do lado do arco, dois nas quinas da frente) e dois
+     com a gaiola de vidro acesa, o halo e a poça na neve (um do lado do arco, um do lado do trenó — na etapa 3 ele saiu da frente do trenó, onde a dupla posa —, dois nas
+     quinas da frente) e dois
      BONECOS DE NEVE (o da praça de gelo, `bonecoDeNeve()`);
    - os enfeites são FUNDO: quatro grupos por pedaço do mapa (`fundirComoFundo`), cada um com a lista do que tem em
      `userData.enfeites` (é o que o teste conta);
@@ -228,12 +229,50 @@ para a dupla fazer. São três etapas, cada uma mostrada a ele antes da próxima
      do arco e o caminho da moto livres (a caixa de cada cópia dos lotes, e vértice por vértice nas malhas
      juntadas), o pisca piscando, e as fotos (a dupla debaixo do arco, de perto de cada enfeite); e o
      `scripts/zfighting.mjs` com `SO=` nas seis peças (com `SEM_FUNDIR=1` para os enfeites, que são fundo).
-3. **As barraquinhas, a fogueira e a turma de pé**:
-   - o Cookie nos doces, com o brigadeirinho para a mochila;
-   - o Tatá no chocolate quente;
-   - o Capy secando na fogueira depois do tombo;
-   - a Gina no arco com a lista;
-   - e o que fazer: sentar na fogueira, a foto no trenó e o boneco de neve.
+3. **As barraquinhas, a fogueira e a turma de pé (FEITO)** — peças em `world/natal/barraquinhaDeNatal.ts` e
+   `world/natal/enfeitesDaCeia.ts` (`mantaNoTronco`), montadas em `feiraDaCeia` (`eventos/natal/clareiraDaCeia.ts`,
+   as posições em `FEIRA_DA_CEIA`); a turma em `eventos/natal/turmaDePe.ts`; o que fazer em
+   `eventos/natal/coisasDaCeia.ts`. Ao aprovar a etapa, o Renan pediu: **"na hora da foto todos devem estar na
+   mesa!"**
+   - as duas BARRAQUINHAS de feira, dentro da cerca, uma de cada lado da mesa: DOCES à direita (x 6,9) e CHOCOLATE
+     QUENTE à esquerda (x −6,9), quase de frente para a câmera (girada de frente para a mesa, ela só mostrava a
+     lateral). O balcão de tábuas com sarrafo, o telhadinho de duas águas com a neve fofa e as gotas, o lambrequim
+     recortado, o letreiro de canvas, a lâmpada com halo e o pisca (a classe `Pisca` da cerca) pela beira do telhado
+     e descendo os esteios. Na de doces, as cubas abertas de brigadeiro nas forminhas, o pão de mel com glacê e o
+     pote de bengalinhas, em lote; na de chocolate, o caldeirão de cobre no fogareiro, a concha, as canecas e os
+     marshmallows, e o VAPOR subindo (bolotas em lote). Cada uma passa pela `fundir()` (de fora, o pisca e o vapor),
+     com colisor e poça de luz;
+   - a FOGUEIRA na frente-direita: o `fogueiraDeChao()` do quintal (que já treme), sem os dois toquinhos dele, e três
+     TRONCOS em roda (o `troncoCaido()` da clareira, cada um de lado para o fogo), dois com a MANTA XADREZ dobrada
+     por cima (`mantaNoTronco()`: uma fita que dobra no tronco, o xadrez em canvas e a franja em lote);
+   - a TURMA DE PÉ, cada um um modelo vivo do tamanho de sentado, e o sentado dele fica na cadeira, só escondido
+     (`sentadoVisivel` em `convidadosDaCeia.ts`): o COOKIE atrás do balcão dos doces, em cima de um caixote (a 0,94
+     do tamanho dele, o balcão o tapava); o TATÁ, o entregador do Papita, no chocolate; um dos DOGÕES na fogueira, de
+     goleiro do fogo (o Capy não: a chegada dele termina na mesa, como antes); e a GINA de porteira, ao pé do arco por
+     dentro, à esquerda (sem a prancheta: a Gina não tem mão);
+   - **a FOTO**: o "📷 Reunir a turma" (o brinde) e a noite dos presentes passam pelo `comCamera(…, posar)` da cena,
+     que chama `naMesa(true)`: os de pé somem, os sentados voltam às cadeiras e a Gina volta ao lugar dela ao lado da
+     mesa; no fim, `naMesa(false)` devolve cada um ao posto. As duas ações põem a câmera de cena antes do primeiro
+     `await`, então na isométrica ninguém some na frente de ninguém;
+   - a CHEGADA DO CAPY também: enquanto ela toca, a turma toda espera na mesa (`turmaNaMesa` da
+     `chegadaDoCapy`, a troca no mesmo quadro em que a câmera de cena entra e em que ela sai). De pé no arco, a Gina
+     entrava grande na frente do plano do voo; assim os planos da chegada são os mesmos de antes da etapa 3;
+   - o que FAZER (as falas são daqui, com os nomes por `g.playerName()`/`g.companionName()`):
+     - **"Pegar um brigadeirinho"** com o Cookie: um `docinhoDoCookie` para cada um na mochila, uma vez por visita;
+     - **"Tomar um chocolate quente"** com o Tatá: os dois no balcão, ele enche duas canecas (uma vermelha, uma
+       verde, `canecaDeChocolate()`), as canecas na mão e a memória "Chocolate quente na ceia";
+     - **"Sentar perto do fogo"**: os dois no tronco da manta, a câmera de lado, as falas, a memória "Perto do fogo",
+       e o "Ficar mais um pouco?" até levantar;
+     - **"Tirar uma foto no trenó"**: os dois de pé na frente do trenó (sentados não cabiam), a Gina de fotógrafa, o
+       "Xiiis", o flash (`fotoFlash`) e a memória "Foto no trenó";
+     - **"Fazer um boneco de neve"**: as três bolas rolando e crescendo, empilhadas uma a uma, e o boneco fica de vez
+       na neve (a flag `natal:2026:boneco-da-ceia`), com a memória; depois, "Olhar o boneco de vocês";
+     - e "Falar com o Dogão" e "Falar com a Gina".
+   - Peso da isométrica (a média de dez quadros, na entrada): de 1479 desenhos e 969 mil triângulos (etapa 2) para 1610 e 1,016 milhão. As duas barraquinhas e os troncos com as mantas passam pela `fundir`; o que conta à parte são os três modelos vivos de pé (cada um é um bicho inteiro, que anima), o pisca e o vapor das barraquinhas e a fogueira, que tremem.
+   - Teste: `scripts/natalCeiaViva.mjs` (`SO=turma`: os postos, e TODOS NA MESA no brinde e em cada fala da noite dos
+     presentes, e de volta aos postos; o `natalChegadaDoCapy.mjs` confere a turma na mesa durante a chegada; `SO=fazer`: cada coisa jogada, as memórias, a mochila, o flash, os dois fora
+     dos colisores e o boneco ao recarregar); e o `scripts/zfighting.mjs` com
+     `SO=barraquinha-de-natal,manta-no-tronco`.
 
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 

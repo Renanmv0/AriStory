@@ -12,7 +12,15 @@
  *   e as fotos — a dupla debaixo do arco na isométrica, o arco de dentro e de fora, o trenó, as renas, os bonecos e
  *   os lampiões.
  *
- * Uso: node scripts/natalCeiaViva.mjs /tmp/cv   (CEL=1 no celular em pé; SO=olhar|cerca roda uma parte)
+ * - TURMA (a etapa 3): o Cookie, o Tatá e o Dogão de pé nos postos (as cadeiras vazias) e a Gina no arco; e, na hora
+ *   da FOTO (o "📷 Reunir a turma" e a noite dos presentes), TODOS NA MESA — o pedido do Renan —, medido em cada
+ *   fala, e de volta aos postos depois.
+ *
+ * - FAZER (a etapa 3): o brigadeirinho do Cookie na mochila, o chocolate quente do Tatá, sentar perto do fogo
+ *   (ficar mais um pouco e levantar), a foto no trenó com o flash, e o boneco de neve passo a passo, ficando na neve
+ *   ao recarregar; as memórias, e os dois soltos fora dos colisores no fim de cada uma.
+ *
+ * Uso: node scripts/natalCeiaViva.mjs /tmp/cv   (CEL=1 no celular em pé; SO=olhar|cerca|turma|fazer roda uma parte)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -222,6 +230,213 @@ if (parte('cerca')) {
   await camera([-7.6, 1.6, 3.2], [-10.2, .9, -.9]); await foto('20-boneco-da-esquerda');
   await camera([7.4, 1.3, 3.6], [8.6, .7, 6.8]); await foto('21-quina-da-cerca');
   await camera(null); await quadros(3);
+}
+
+// ---------------------------------------------------------------- a etapa 3: a turma de pé e o que fazer
+/** chega no ponto da interação pelo rótulo e aperta o E */
+async function usar(label) {
+  await p.evaluate((label) => {
+    const g = window.jogo;
+    const it = g.current.world.interactables.find((i) => i.label === label && i.enabled !== false);
+    if (!it) throw Error(label + ' | ' + g.current.world.interactables.map((i) => i.label).join(', '));
+    g.debugPlace(it.x, it.z);
+  }, label);
+  await p.waitForFunction((label) => window.jogo.hot?.label === label && !window.jogo.transitioning && !document.querySelector('.dialogue.show'), label);
+  await p.evaluate(() => { window.__ultima = undefined; });
+  await p.keyboard.press('KeyE');
+  // no navegador de teste o quadro é lento: espera a interação COMEÇAR (uma fala, uma pergunta ou a dupla travada)
+  await p.waitForFunction(() => document.querySelector('.dialogue.show') || document.querySelector('.escolhas.show button') || window.jogo.player.locked, null, { polling: 100 });
+}
+/**
+ * joga uma interação até o fim: a cada fala nova chama `naFala(n, texto)` (que pode medir e fotografar) e passa;
+ * a cada pergunta escolhe pelo `escolha(pergunta)`, que devolve o texto do botão.
+ */
+async function ate(o) {
+  const vistas = [];
+  for (let volta = 0; volta < 400; volta++) {
+    const e = await p.waitForFunction(() => {
+      const bot = document.querySelector('.escolhas.show button');
+      if (bot) return { pergunta: (document.querySelector('.dialogue.show')?.textContent ?? '') + ' ' + (document.querySelector('.escolhas.show')?.textContent ?? '') };
+      const d = document.querySelector('.dialogue.show');
+      if (d && d.textContent !== window.__ultima) return { fala: d.textContent };
+      if (!d && !window.jogo.player.locked) return { fim: true };
+      return false;
+    }, null, { polling: 150 }).then((h) => h.jsonValue());
+    if (process.env.DEBUG) console.log('  ·', JSON.stringify(e).slice(0, 140));
+    if (e.fim) {
+      // entre a pergunta fechar e a cena travar a dupla há um instante solto: o fim só vale se continuar
+      await p.waitForTimeout(2500);
+      const ainda = await p.evaluate(() => !document.querySelector('.dialogue.show') && !document.querySelector('.escolhas.show button') && !window.jogo.player.locked);
+      if (ainda) return vistas;
+      continue;
+    }
+    if (e.pergunta !== undefined) {
+      const nome = o.escolha(e.pergunta);
+      await p.getByRole('button', { name: nome, exact: true }).click();
+      await p.waitForTimeout(300);
+      continue;
+    }
+    await p.waitForTimeout(700);
+    const texto = await p.evaluate(() => document.querySelector('.dialogue.show .text')?.textContent ?? '');
+    vistas.push(texto);
+    if (o.naFala) await o.naFala(vistas.length, texto);
+    await p.evaluate(() => { const d = document.querySelector('.dialogue.show'); window.__ultima = d?.textContent; d?.click(); });
+    await p.waitForTimeout(220);
+    await p.evaluate(() => { const d = document.querySelector('.dialogue.show'); if (d && d.textContent === window.__ultima) d.click(); });
+  }
+  throw Error('a interação não acabou');
+}
+/** chama `fn` de tempos em tempos SEM sobrepor (no navegador de teste uma chamada pode levar segundos); `parar()` espera a última */
+function espiar(fn, ms = 200) {
+  let vivo = true;
+  const laco = (async () => { while (vivo) { try { await fn(); } catch { /* a página pode estar ocupada */ } await new Promise((r) => setTimeout(r, ms)); } })();
+  return { parar: async () => { vivo = false; await laco; } };
+}
+const turma = () => p.evaluate(() => {
+  const t = window.jogo.current.world.root.userData.turmaDePe;
+  return { naMesa: t.naMesa(), dePe: t.dePe(), gina: t.gina() };
+});
+const perto = (a, b, tol = 0.05) => Math.abs(a.x - b.x) < tol && Math.abs(a.z - b.z) < tol;
+const GINA_NA_MESA = { x: -4.18, z: -1.38 }, GINA_NO_ARCO = { x: -2.45, z: 5.55 };
+/** de pé e nos postos: os modelos de pé à vista, as cadeiras deles vazias, a Gina no arco */
+function nosPostos(t, quando) {
+  ok(!t.naMesa && t.dePe.length === 3 && t.dePe.every((d) => d.visivel && !d.sentado),
+    `${quando}: o Cookie, o Tatá e o Dogão de pé nos postos, as cadeiras deles vazias (${JSON.stringify(t.dePe.map((d) => [d.id, d.visivel, d.sentado]))})`);
+  ok(perto(t.gina, GINA_NO_ARCO), `${quando}: a Gina no arco (${t.gina.x.toFixed(2)}, ${t.gina.z.toFixed(2)})`);
+}
+/** a FOTO: todos na mesa — o pedido do Renan */
+function todosNaMesa(t, quando) {
+  ok(t.naMesa && t.dePe.every((d) => !d.visivel && d.sentado),
+    `${quando}: TODOS NA MESA — os de pé escondidos e cada um sentado na cadeira dele (${JSON.stringify(t.dePe.map((d) => [d.id, d.visivel, d.sentado]))})`);
+  ok(perto(t.gina, GINA_NA_MESA), `${quando}: a Gina ao lado da mesa (${t.gina.x.toFixed(2)}, ${t.gina.z.toFixed(2)})`);
+}
+
+if (parte('turma')) {
+  await abrir(CEIA);
+  nosPostos(await turma(), 'ao chegar');
+  // a dupla perto da feira, a isométrica de sempre
+  await p.evaluate(() => window.jogo.debugPlace(4.6, 2.6, 0.8));
+  await foto('30-feira-iso');
+  await p.evaluate(() => window.jogo.debugPlace(0, 4.5, 3.1));
+  await foto('31-entrada-iso');
+  // o brinde: "📷 Reunir a turma"
+  await usar('Chamar o Papai Noel');
+  let medida = false;
+  await ate({
+    escolha: (q) => (q.includes('📷 Reunir a turma') && !medida ? '📷 Reunir a turma' : 'Ficar na festa'),
+    naFala: async (n) => {
+      if (n === 1) { todosNaMesa(await turma(), 'na foto do brinde'); medida = true; }
+      await foto(`32-brinde-${String(n).padStart(2, '0')}`);
+    },
+  });
+  ok(medida, 'o brinde foi jogado');
+  await p.waitForTimeout(400);
+  nosPostos(await turma(), 'depois do brinde');
+  await foto('33-depois-do-brinde');
+  // a noite dos presentes: a outra foto da turma
+  await usar('Chamar o Papai Noel');
+  let naNoite = 0;
+  await ate({
+    escolha: (q) => (q.includes('🎅 Chamar o Papai Noel') ? '🎅 Chamar o Papai Noel' : 'Ficar na festa'),
+    naFala: async (n) => {
+      const t = await turma();
+      if (t.naMesa && t.dePe.every((d) => !d.visivel && d.sentado) && perto(t.gina, GINA_NA_MESA)) naNoite++;
+      if (n === 1 || n % 3 === 0) await foto(`34-presentes-${String(n).padStart(2, '0')}`);
+    },
+  }).then((falas) => ok(naNoite === falas.length && falas.length > 3, `na noite dos presentes, todos na mesa em TODAS as ${falas.length} falas (${naNoite})`));
+  await p.waitForTimeout(400);
+  nosPostos(await turma(), 'depois dos presentes');
+}
+
+if (parte('fazer')) {
+  /** FAZER=doce,chocolate,fogo,treno,boneco roda só algumas */
+  const faz = (n) => !process.env.FAZER || process.env.FAZER.split(',').includes(n);
+  await abrir(CEIA);
+  const memoria = (id) => p.evaluate((id) => window.jogo.temMemoria(id), id);
+  const momento = () => p.evaluate(() => window.jogo.current.world.root.userData.coisasDaCeia.estado.momento);
+  const fora = () => p.evaluate(() => {
+    const g = window.jogo, w = g.current.world;
+    // dentro de um colisor (o círculo, ou a caixa girada no quadro dela), com folga de 0,3
+    const livre = (q) => !w.colliders.some((k) => {
+      if (k.kind === 'circle') return Math.hypot(q.x - k.x, q.z - k.z) < k.r + 0.3;
+      const dx = q.x - k.x, dz = q.z - k.z, c = Math.cos(k.rot ?? 0), s = Math.sin(k.rot ?? 0);
+      return Math.abs(dx * c - dz * s) < k.hw + 0.3 && Math.abs(dx * s + dz * c) < k.hd + 0.3;
+    });
+    return { jogador: livre(g.player.position), par: livre(g.parceiro.position), travado: g.player.locked };
+  });
+
+  if (faz('doce')) {
+  // o brigadeirinho do Cookie: um para cada um, na mochila
+  await usar('Pegar um brigadeirinho');
+  await ate({ escolha: () => 'Ficar', naFala: async (n) => { if (n === 1) await foto('40-cookie'); } });
+  await p.waitForTimeout(1200);
+  const doces = await p.evaluate(() => (localStorage.getItem('aristory.save.v1.natal-2026') ?? '').match(/docinho-cookie/g)?.length ?? 0);
+  ok(doces >= 2, `um brigadeirinho do Cookie para cada um, na mochila (${doces} no save)`);
+
+  }
+  if (faz('chocolate')) {
+  // o chocolate quente do Tatá
+  await usar('Tomar um chocolate quente');
+  await ate({ escolha: () => 'Ficar', naFala: async (n) => { await foto(`41-chocolate-${String(n).padStart(2, '0')}`); } });
+  ok(await memoria('natal-2026-chocolate-quente'), 'a memória "Chocolate quente" no quadro');
+  const depoisDoChocolate = await fora();
+  ok(depoisDoChocolate.jogador && depoisDoChocolate.par && !depoisDoChocolate.travado, `depois do chocolate, os dois soltos fora dos colisores (${JSON.stringify(depoisDoChocolate)})`);
+
+  }
+  if (faz('fogo')) {
+  // sentar perto do fogo: fica uma vez e levanta
+  await usar('Sentar perto do fogo');
+  let ficou = 0;
+  await ate({
+    escolha: (q) => (q.includes('Levantar') && ficou++ === 0 ? 'Ficar' : 'Levantar'),
+    naFala: async (n) => { if (n === 1) { ok((await momento()) === 'fogueira', 'sentados no tronco da fogueira'); await foto('42-fogueira'); } },
+  });
+  ok(ficou >= 2, 'o "Ficar mais um pouco" voltou depois de ficar');
+  ok(await memoria('natal-2026-perto-do-fogo'), 'a memória "Perto do fogo"');
+  const depoisDoFogo = await fora();
+  ok(depoisDoFogo.jogador && depoisDoFogo.par && !depoisDoFogo.travado, `levantando do tronco, fora dos colisores (${JSON.stringify(depoisDoFogo)})`);
+
+  }
+  if (faz('treno')) {
+  // a foto no trenó: o "Xiiis" e o flash
+  const flashAntes = await p.evaluate(() => window.jogo.audio.contagem.get('fotoFlash') ?? 0);
+  await usar('Tirar uma foto no trenó');
+  let viuFlash = false;
+  const espiaFlash = espiar(async () => { if ((await momento()) === 'treno:flash' && !viuFlash) { viuFlash = true; await foto('44-treno-flash'); } }, 100);
+  await ate({ escolha: () => 'Ficar', naFala: async (n) => { await foto(`43-treno-${String(n).padStart(2, '0')}`); } });
+  await espiaFlash.parar();
+  const flashDepois = await p.evaluate(() => window.jogo.audio.contagem.get('fotoFlash') ?? 0);
+  ok(flashDepois > flashAntes, `o flash da foto no trenó (fotoFlash ${flashAntes} → ${flashDepois})`);
+  ok(await memoria('natal-2026-foto-no-treno'), 'a memória "Foto no trenó"');
+  const depoisDoTreno = await fora();
+  ok(depoisDoTreno.jogador && depoisDoTreno.par && !depoisDoTreno.travado, `depois da foto, fora dos colisores (${JSON.stringify(depoisDoTreno)})`);
+
+  }
+  if (faz('boneco')) {
+  // o boneco de neve: as bolas rolando, empilhadas, e ele fica
+  ok(!(await p.evaluate(() => !!window.jogo.current.world.root.userData.coisasDaCeia.boneco())), 'antes, nenhum boneco da dupla');
+  await usar('Fazer um boneco de neve');
+  const passos = new Set();
+  const espiaBoneco = espiar(async () => {
+    const m = await momento();
+    if (m.startsWith('boneco:') && !passos.has(m)) { passos.add(m); await foto(`45-boneco-${m.split(':')[1]}`); }
+  }, 150);
+  await ate({ escolha: () => 'Ficar', naFala: async () => {} });
+  await espiaBoneco.parar();
+  ok(['boneco:base', 'boneco:meio', 'boneco:cabeca', 'boneco:pronto'].every((m) => passos.has(m)), `as bolas rolando e empilhando (${[...passos].join(', ')})`);
+  ok(await memoria('natal-2026-boneco-da-ceia'), 'a memória do boneco de neve da dupla');
+  await p.evaluate(() => window.jogo.debugPlace(4.2, 2.6, 0.8));
+  await foto('46-boneco-iso');
+  console.log('  (recarregando)');
+  await abrir(CEIA);
+  console.log('  (aberta)');
+  const ficouNaNeve = await p.evaluate(() => {
+    const raiz = window.jogo.current.world.root;
+    return { gancho: !!raiz.userData.coisasDaCeia.boneco(), peca: !!raiz.getObjectByName('boneco-da-ceia'),
+      rotulo: window.jogo.current.world.interactables.some((i) => i.label === 'Olhar o boneco de vocês') };
+  });
+  ok(ficouNaNeve.gancho && ficouNaNeve.peca && ficouNaNeve.rotulo, `recarregando, o boneco continua na neve (${JSON.stringify(ficouNaNeve)})`);
+  }
 }
 
 console.log(erros.length ? `erros no console:\n  ${erros.join('\n  ')}` : 'sem erros no console');

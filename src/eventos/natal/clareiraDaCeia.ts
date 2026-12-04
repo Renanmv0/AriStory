@@ -2,7 +2,10 @@ import * as T from 'three';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { fundir, fundirComoFundo } from '../../world/fundir';
 import { arcoDeEntrada, cercaDeNatal, type TrechoDeCerca } from '../../world/natal/cercaDeNatal';
-import { bengalaGigante, lampiaoDaCeia, renaDeLuz, trenoDeNatal } from '../../world/natal/enfeitesDaCeia';
+import { bengalaGigante, lampiaoDaCeia, mantaNoTronco, renaDeLuz, trenoDeNatal } from '../../world/natal/enfeitesDaCeia';
+import { BARRAQUINHA, BarraquinhaDeNatal } from '../../world/natal/barraquinhaDeNatal';
+import { animarFogueira, fogueiraDeChao } from '../../world/moveisDeUsar';
+import { troncoCaido } from '../../world/acampamento';
 import { bonecoDeNeve } from '../../world/pracaDeGelo';
 import { FerrisWheel } from '../../world/ferrisWheel';
 import { arvore } from '../../world/arvores';
@@ -72,8 +75,9 @@ function cercaEEnfeites(w:WorldBuilder,luzes:[number,number,number,number,number
   };
   // As câmeras da chegada do Capy mandam no lugar de cada um: à direita do arco, nada entre x 0,5 e 4,3 (é por onde
   // corre a 'lado', olhando a moto); à esquerda, nada no corredor do 'voo' e do 'saindo' (de x −1,7 em z 10 até o
-  // montinho em (−5; 3)) — o lampião e a bengala de lá tapavam o Capy voando.
-  const lampioes:[number,number][]=[[-4.4,7.3],[4.4,7.3],[-L-.55,F+.5],[L+.55,F+.5]];
+  // montinho em (−5; 3)) — o lampião e a bengala de lá tapavam o Capy voando. E o da esquerda fica do LADO do trenó:
+  // na frente dele (onde a dupla posa para a foto, `coisasDaCeia.ts`), ele cortava a foto ao meio.
+  const lampioes:[number,number][]=[[-6.1,7.05],[4.4,7.3],[-L-.55,F+.5],[L+.55,F+.5]];
   for(const [x,z] of lampioes)luzes.push([x,.012,z,1.35,.5]);
   regiao('enfeites-da-frente-esquerda',[
     [trenoDeNatal(),-5.4,8.5,-.62],[bengalaGigante(1.75),-6.95,7.4,-.2],
@@ -87,6 +91,57 @@ function cercaEEnfeites(w:WorldBuilder,luzes:[number,number,number,number,number
   regiao('enfeites-da-esquerda',[[bonecoDeNeve(.95),-10.2,-.9,1.1]]);
   // a luz fria das renas na neve, fraquinha
   luzes.push([9.8,.012,-1.7,1.1,.18],[10.3,.012,-3.5,1.1,.18]);
+}
+/**
+ * A FEIRINHA DA CEIA (a etapa 3, `docs/NATAL.md` §1.5): as duas barraquinhas de Natal e a fogueira com os troncos.
+ * Os lugares respeitam a câmera de sempre (a peça alta esconde ~1,5× a altura dela de chão atrás, na diagonal): a de
+ * doces à direita, longe da diagonal da Dona Preguiça e do Pelusa; a de chocolate à esquerda (o que ela tapa fica
+ * fora da festa); e as duas viradas para a mesa no máximo meia volta de rádio (de frente para +Z, a frente que a
+ * câmera vê). A fogueira fica na frente-direita, à direita do corredor da câmera 'lado' da chegada do Capy (x até
+ * 4,3), e os troncos em roda dela, abertos para o lado da câmera.
+ */
+export const FEIRA_DA_CEIA={
+  doces:{x:6.9,z:1.0,giro:.2},
+  chocolate:{x:-6.9,z:.2,giro:.45},
+  fogueira:{x:5.6,z:4.6},
+  /** os troncos de sentar: [x, z, giro]; o primeiro (o de trás-esquerda, de frente para a câmera) é o da dupla */
+  troncos:[[4.91,3.68,.6435,1.25],[4.48,4.88,-1.33,1.05],[6.23,3.65,-.585,1.05]] as [number,number,number,number][],
+  /** o lugar do boneco de neve que a dupla faz */
+  boneco:{x:4.9,z:1.6},
+} as const;
+/** um ponto no quadro de uma barraquinha (local → mundo) */
+export function naBarraquinha(qual:'doces'|'chocolate',x:number,z:number){
+  const b=FEIRA_DA_CEIA[qual],c=Math.cos(b.giro),s=Math.sin(b.giro);
+  return {x:b.x+x*c+z*s,z:b.z-x*s+z*c};
+}
+function feiraDaCeia(w:WorldBuilder,luzes:[number,number,number,number,number][]){
+  const pecas:BarraquinhaDeNatal[]=[];
+  for(const tipo of ['doces','chocolate'] as const){
+    const b=new BarraquinhaDeNatal(tipo),o=FEIRA_DA_CEIA[tipo];
+    b.group.position.set(o.x,0,o.z);b.group.rotation.y=o.giro;
+    w.add(fundir(b.group));pecas.push(b);
+    // o colisor: a barraca inteira, do esteio de trás até a frente do balcão
+    const meio=naBarraquinha(tipo,0,-.06);w.blockBox(meio.x,meio.z,BARRAQUINHA.largura/2+.08,.5,o.giro);
+    // a poça morna da lâmpada no chão na frente do balcão
+    const p=naBarraquinha(tipo,0,.75);luzes.push([p.x,.012,p.z,1.5,.42]);
+  }
+  w.onUpdate(dt=>{for(const b of pecas)b.update(dt);});
+  w.aoDesmontar(()=>{for(const b of pecas)b.dispose();});
+  // a fogueira: a do quintal (as línguas tremendo, as faíscas, o halo e a poça dela), com os troncos e as mantas
+  const f=FEIRA_DA_CEIA.fogueira,fogo=fogueiraDeChao();
+  // os dois toquinhos da fogueira do quintal saem: aqui quem senta é o tronco
+  fogo.children.filter(c=>Math.abs(Math.abs(c.position.x)-.88)<.01&&Math.abs(c.position.z)<.01).forEach(c=>c.removeFromParent());
+  fogo.position.set(f.x,0,f.z);w.add(fogo);w.blockCircle(f.x,f.z,.62);
+  w.onUpdate((_dt,t)=>animarFogueira(fogo,t));
+  luzes.push([f.x,.012,f.z,2.6,.32]);
+  const bancos=new T.Group();bancos.name='bancos-da-fogueira';
+  FEIRA_DA_CEIA.troncos.forEach(([x,z,giro,comprido],i)=>{
+    const banco=new T.Group();banco.position.set(x,0,z);banco.rotation.y=giro;
+    banco.add(troncoCaido(comprido,.2));
+    if(i!==2){const manta=mantaNoTronco(.2,.6);manta.position.x=i===0?.18:-.2;banco.add(manta);}
+    bancos.add(banco);w.blockBox(x,z,comprido/2+.02,.24,giro);
+  });
+  w.add(fundir(bancos));
 }
 /**
  * AS POÇAS DE LUZ no chão de neve (e na toalha): a mancha morna debaixo de cada lanterna, de cada vela e ao longo dos
@@ -201,7 +256,7 @@ export function clareira(w:WorldBuilder){
   // as velas da mesa principal (`mesaDaCeia.ts`): o halo na chama e a luz na toalha
   for(const x of [-2.85,1.89]){miudas.push(x,1.03,-.30);luzes.push([x,.85,-.30,.55,.40]);}
   halos(w,luzinhas);halos(w,miudas,.22);
-  cercaEEnfeites(w,luzes);
+  cercaEEnfeites(w,luzes);feiraDaCeia(w,luzes);
   escuroEmVolta(w);pocas(w,luzes);
   // Pegadinhas do Pelusa levam do caminho de lanternas até a almofada.
   for(let i=0;i<14;i++){
