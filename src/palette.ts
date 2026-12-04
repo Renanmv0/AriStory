@@ -3248,6 +3248,8 @@ export const PALETTE = {
   uvaPassa: 0x4b2a2c,
   tabuaDePao: 0xb98552,
   loucaDeNatal: 0xbf3d48,
+  /** a estrelinha que flutua em cima do pilar do correio enquanto o convite da Gina não foi lido (`eventos/natal/primeiraNeve.ts`) */
+  estrelaDoCorreio: 0xffcf5a,
   azevinho: 0x2f6e4b,
   /*
    * O ARROZ NATALINO E AS RABANADAS DA CEIA (`eventos/natal/pratosDaCeia.ts`): o arroz cozido, a ervilha, a árvore

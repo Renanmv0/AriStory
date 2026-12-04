@@ -1,5 +1,6 @@
 import * as T from 'three';
 import { toon } from '../../core/materials';
+import { PALETTE as P } from '../../palette';
 import { Pelusa } from '../../entities/bichos/Pelusa';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -156,6 +157,9 @@ export function quintalNevado(g:GameAPI){
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(JANELA);
 }
 
+/** meia espessura do pilar do portão (`MURO.ladoDoPilar / 2`): a face de fora, onde mora o painel com a boca de cartas */
+const MURO_FACE=.17;
+
 export function neveNoQuintal(w:WorldBuilder, porta:{x:number;z:number}, xCorreio:number,zMuro:number,altoMuro:number){
   const g=w.game;
   if(!quintalNevado(g))return;
@@ -196,24 +200,41 @@ export function neveNoQuintal(w:WorldBuilder, porta:{x:number;z:number}, xCorrei
     esfera(bota,0xa4b8b7,0,0,.047,.058,.008,.077);
     esfera(bota,0xa4b8b7,0,0,-.057,.045,.008,.033);jardim.add(bota);
   }
-  // A aba e o lacre voltados para o jardim, na face interna do pilar do correio.
-  const envelope=new T.Group(),papel=new T.Mesh(new T.BoxGeometry(.42,.29,.038),toon(MARFIM));
-  envelope.add(papel);
-  const aba=new T.Shape();aba.moveTo(-.2,.132);aba.lineTo(.2,.132);aba.lineTo(0,-.025);aba.closePath();
-  const dobra=new T.Mesh(new T.ShapeGeometry(aba),toon(0xedcb93,{doubleSide:true}));dobra.position.z=-.021;envelope.add(dobra);
-  esfera(envelope,CEREJA,0,-.026,-.036,.039,.037,.012);
-  envelope.position.set(xCorreio,1.26,zMuro-.20);envelope.rotation.z=-.10;jardim.add(envelope);
+  // O ENVELOPE NA BOCA DE CARTAS, do lado da RUA: ele já morou na face de dentro do pilar, e a câmera de sempre (que
+  // vem do lado da rua) via só o pilar e o muro na frente dele. Agora ele está enfiado na boca de cartas do
+  // painel do portão (`painelDoPortao`, a boca em y ≈ 0,92 na face de fora), quase deitado, com a aba e o lacre em
+  // cima — virados para a câmera. O papel atravessa a boca (não encosta face com face nela).
+  const envelope=new T.Group();envelope.name='convite-da-gina';
+  const papel=new T.Mesh(new T.BoxGeometry(.3,.016,.22),toon(MARFIM));envelope.add(papel);
+  const aba=new T.Shape();aba.moveTo(-.145,-.105);aba.lineTo(.145,-.105);aba.lineTo(0,.03);aba.closePath();
+  const dobra=new T.Mesh(new T.ShapeGeometry(aba).rotateX(-Math.PI/2),toon(0xedcb93));dobra.position.y=.0095;envelope.add(dobra);
+  esfera(envelope,CEREJA,0,.013,.025,.034,.012,.034);
+  envelope.position.set(xCorreio,.925,zMuro+MURO_FACE+.09);envelope.rotation.set(.16,.05,0);
+  w.add(envelope);
   const guirlanda=new T.Mesh(new T.TorusGeometry(.20,.056,9,28),toon(PINHO));
   guirlanda.position.set(porta.x,1.68,porta.z+.15);jardim.add(guirlanda);
   for(const lado of [-1,1])esfera(jardim,CEREJA,porta.x+.05*lado,1.48,porta.z+.17,.062,.042,.042);
   w.add(fundir(jardim));
-  const correio=w.interact({id:'natal:correio',x:xCorreio,z:zMuro-.73,radius:1.25,priority:1,icon:'✉️',
+  // A SINALIZAÇÃO: uma estrelinha dourada flutua em cima do pilar do correio, balançando, até o convite ser lido pela
+  // primeira vez — de longe, ela diz onde a carta está; depois some, e o envelope fica para o "Reler".
+  const sinal=estrela(.15,P.estrelaDoCorreio);sinal.geometry.translate(0,0,-.15*.125);sinal.material=toon(P.estrelaDoCorreio,{glow:.6});sinal.name='sinal-do-correio';
+  const altoDoSinal=1.6+.38;
+  sinal.position.set(xCorreio,altoDoSinal,zMuro);w.root.add(sinal);
+  sinal.visible=!g.flag(CONVITE);
+  w.onUpdate((_dt,t)=>{
+    if(!sinal.visible)return;
+    // balança virada para a câmera de sempre (a diagonal `+X/+Z`): girando inteira, ela sumia de perfil
+    sinal.position.y=altoDoSinal+.05*Math.sin(t*2.2);sinal.rotation.y=Math.PI/4+.55*Math.sin(t*1.6);
+    sinal.scale.setScalar(1+.08*Math.sin(t*4.4));
+  });
+  // o ponto fica na calçada, na frente do pilar, e o raio alcança também quem está do lado de dentro, rente ao muro
+  const correio=w.interact({id:'natal:correio',x:xCorreio,z:zMuro+.62,radius:1.4,priority:1,icon:'✉️',highlight:envelope,
     label:g.flag(CONVITE)?'Reler o convite da Gina':'Pegar o convite da Gina',onInteract:async()=>{
       const primeiraVez = !g.flag(CONVITE);
       if(primeiraVez){
         g.som('folhear');g.setFlag(CONVITE);
         g.unlock({id:'natal-2026-convite',title:'Dois lugares na ceia',place:'Quintal do Ari',icon:'💌',note:conviteDaGina.legenda});
-        correio.label='Reler o convite da Gina';
+        correio.label='Reler o convite da Gina';sinal.visible=false;
       }
       await g.lerCarta(conviteDaGina);
       // a primeira leitura termina com os dois combinando o caminho (a boutique da Estella, e depois a ceia)

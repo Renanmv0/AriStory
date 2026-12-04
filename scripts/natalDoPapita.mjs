@@ -1,6 +1,7 @@
 import {chromium} from 'playwright';
 import assert from 'node:assert/strict';
 import {mkdir} from 'node:fs/promises';
+import {fracaoVisivel} from './visibilidade.mjs';
 
 const url=new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4173');
 if(!['localhost','127.0.0.1'].includes(url.hostname))throw Error('Use a prévia local.');
@@ -41,6 +42,19 @@ try {
   await falasAte('natal:2026:ouviu-a-campainha');
   await interagir('Voltar pra sala');
   await p.waitForFunction(()=>window.jogo.current.def.id==='casa'&&!window.jogo.transitioning);
+  // O TATÁ À VISTA: ele entra pela porta e para onde a parede da rua (2,4 m em volta da porta) não tapa — antes ele
+  // parava na soleira e só a ponta do boné aparecia na câmera de sempre
+  await p.evaluate(()=>window.jogo.debugPlace(1.2,.85));
+  await foto('tata-entrando');
+  assert.ok(await p.evaluate(()=>!window.jogo.current.world.interactables.find(i=>i.id==='natal:entrega').enabled),'o prompt só liga com ele parado');
+  await p.waitForFunction(()=>window.jogo.current.world.interactables.find(i=>i.id==='natal:entrega').enabled,null,{timeout:30000});
+  await p.waitForTimeout(400);
+  await foto('tata-parado');
+  for(const [nome,minimo] of [['tata-do-papita',.85],['caixa-do-papita',.85]]){
+    const f=await fracaoVisivel(p,new Function('jogo',`return jogo.scene.getObjectByName('${nome}')`));
+    console.log(`  ${nome}: ${(f.fracao*100).toFixed(0)}% à vista (${f.vista}/${f.area} px)`);
+    assert.ok(f.area>200 && f.fracao>=minimo,`${nome} à vista na câmera de sempre`);
+  }
   await interagir('Receber o Papita Delivery');
   await p.locator('.dialogue.show').waitFor();
   await foto('entrega-do-tata');

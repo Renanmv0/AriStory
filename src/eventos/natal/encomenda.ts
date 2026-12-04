@@ -72,25 +72,45 @@ export function entregaNaSala(w:WorldBuilder) {
   const g=w.game;
   if((!NATAL_NO_JOGO && !TESTE_DE_NATAL) || !g.flag(CAMPAINHA) || g.flag(ENTREGUE))return;
   const tata=modeloDoVisitante('tata',FICHAS.tata.retrato);
-  const x=.83,z=3.28;
-  w.add(w.place(tata.group,x,0,z));tata.encarar(-1,2.5);
-  const caixa=w.add(w.place(caixaDeEncomenda(.9),x-.46,0,z-.20));
+  // ONDE ELE PARA: a parede da rua tem 2,4 m em volta da porta, e na câmera de sempre (de `+X/+Z`) ela come o chão até
+  // uns 2,5 m para dentro da sala — parado na soleira, só a ponta do boné dele aparecia. Ele entra uns passos e para
+  // logo depois da ponta do sofá, com a árvore (2,55; 2,52) para o lado e não na frente; a caixa fica no chão do lado
+  // dele, também fora da sombra da parede (medido no `scripts/natalDoPapita.mjs`).
+  const PARADA={x:.3,z:2.25}, SOLEIRA={x:0,z:4.1};
+  tata.group.name='tata-do-papita';
+  w.add(w.place(tata.group,SOLEIRA.x,0,SOLEIRA.z));
+  const caixa=w.add(w.place(caixaDeEncomenda(.9),PARADA.x+.4,0,PARADA.z-.4,.35));
+  caixa.name='caixa-do-papita';caixa.visible=false;
   let ativa=true;
   w.onUpdate(dt=>{if(tata.group.visible)tata.update(dt);});
   w.aoDesmontar(()=>{ativa=false;tata.dispose();});
-  const receber=w.interact({id:'natal:entrega',x:x-.87,z:z-.56,radius:1.95,priority:2,icon:'🥔',
+  const receber=w.interact({id:'natal:entrega',x:1.2,z:.85,radius:1.95,priority:2,icon:'🥔',
     label:'Receber o Papita Delivery',highlight:caixa,
     onInteract:async()=>{
-      // Olhando da sala para a soleira: o muro frontal fica atrás do entregador.
-      const olho=new T.Vector3(1.93,1.12,1.65);
-      tata.encarar(olho.x,olho.z);tata.gesticular(1.4);
-      g.setCameraOmbro(olho,new T.Vector3(.68,.55,3.22),54);g.som('caixa');
+      // A TOMADA: a dupla plantada do lado da sala, de frente para ele, e a câmera do meio da sala, por trás do sofá, olhando
+      // para a porta — o Tatá com a caixa e a porta da rua atrás dele de um lado, os dois do outro. (Do
+      // lado da TV o abajur de pé entrava na frente; da sala, a dupla ficava entre a câmera e ele.)
+      const olho=new T.Vector3(.65,2.05,-1.7);
+      const perto={x:1.2,z:2.15}, longe={x:1.45,z:1.35};
+      const virar=(p:{x:number;z:number})=>Math.atan2(PARADA.x-p.x,PARADA.z-p.z);
+      g.releasePlayer(perto.x,perto.z,virar(perto));g.releaseCompanion(longe.x,longe.z,virar(longe));
+      g.lockPlayer(true);g.holdCompanion(PARADA.x,PARADA.z);
+      tata.encarar((olho.x+perto.x)/2,(olho.z+perto.z)/2);tata.gesticular(1.4);
+      const lente=T.MathUtils.radToDeg(2*Math.atan(Math.max(.42,.3*innerHeight/innerWidth)));
+      g.setCameraOmbro(olho,new T.Vector3(.75,.8,2.1),lente);g.som('caixa');
       await g.say('Papita Delivery! Um pacote pro Ari, um pro Renan. Ah, é a mesma casa. Ganhei uma viagem!', 'Tatá');
       if(!ativa)return;
       await g.say('Fui eu que pedi. O seu tem uma estrela na etiqueta. Vamos abrir juntos no armário do quarto?', 'Renan');
       if(!ativa)return;
-      g.setCameraOmbro(null);g.setFlag(ENTREGUE);receber.enabled=false;caixa.visible=false;
+      g.setCameraOmbro(null);g.freeCompanion();g.lockPlayer(false);
+      g.setFlag(ENTREGUE);receber.enabled=false;caixa.visible=false;
       await tata.irPara(0,4.55,1.7);
       if(ativa)tata.group.visible=false;
     }});
+  // ele entra pela porta, põe a caixa no chão e espera virado para a sala; o prompt só liga com ele parado ali
+  receber.enabled=false;
+  void tata.irPara(PARADA.x,PARADA.z).then(()=>{
+    if(!ativa)return;
+    tata.encarar(1.6,.9);caixa.visible=true;g.som('caixa');receber.enabled=true;
+  });
 }

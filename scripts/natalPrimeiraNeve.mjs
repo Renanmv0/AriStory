@@ -1,6 +1,7 @@
 import { chromium } from 'playwright';
 import assert from 'node:assert/strict';
 import { mkdir } from 'node:fs/promises';
+import { fracaoVisivel } from './visibilidade.mjs';
 
 const base=new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4173');
 if(!['localhost','127.0.0.1'].includes(base.hostname))throw Error('Use a prévia local.');
@@ -46,6 +47,21 @@ try {
   await p.waitForFunction(()=>window.jogo.current.def.id==='frente-da-casa'&&!window.jogo.transitioning);
   await p.evaluate(()=>window.jogo.debugPlace(2.7,-.2));
   await p.waitForTimeout(500);await foto('pegadas-no-quintal');
+  // A CARTA À VISTA na câmera de sempre: o envelope enfiado na boca de cartas do lado da rua e a estrelinha em cima do
+  // pilar — de dentro do jardim e da calçada (antes ele morava na face de dentro do pilar, atrás do muro)
+  const medir=async(onde)=>{
+    // (o envelope tem a ponta de trás dentro da boca de cartas: ela conta na área dele sozinho e nunca se vê)
+    for(const [nome,minimo] of [['convite-da-gina',.75],['sinal-do-correio',.85]]){
+      const f=await fracaoVisivel(p,new Function('jogo',`return jogo.scene.getObjectByName('${nome}')`));
+      console.log(`  ${nome} (${onde}): ${(f.fracao*100).toFixed(0)}% à vista (${f.vista}/${f.area} px)`);
+      assert.ok(f.area>15 && f.fracao>=minimo,`${nome} à vista ${onde}`);
+    }
+  };
+  await medir('do jardim');
+  await p.evaluate(()=>window.jogo.debugPlace(1.2,-1.5));await p.waitForTimeout(400);await foto('correio-de-longe');await medir('de longe, no jardim');
+  await p.evaluate(()=>window.jogo.debugPlace(2.0,4.3));await p.waitForTimeout(400);await foto('correio-da-calcada');await medir('da calçada');
+  await p.evaluate(()=>window.jogo.debugPlace(2.7,2.4));await p.waitForTimeout(400);
+  assert.equal(await p.evaluate(()=>window.jogo.hot?.label),'Pegar o convite da Gina','o prompt alcança quem está do lado de dentro, rente ao muro');
   await usar('Pegar o convite da Gina');
   await p.locator('.memorias.show .close').waitFor();
   await foto('convite-da-gina');await p.locator('.memorias .close').click();
@@ -57,7 +73,10 @@ try {
   await fala('missão');await foto('depois-do-convite-1');await p.locator('.dialogue.show').click();
   await fala('visitar a Estella');await foto('depois-do-convite-2');
   await p.waitForFunction(()=>{const d=document.querySelector('.dialogue.show');if(!d)return true;d.click();return false;},null,{polling:300});
-  await p.goto(quintal.href);await pronta();await usar('Reler o convite da Gina');
+  await p.goto(quintal.href);await pronta();
+  assert.ok(await p.evaluate(()=>!window.jogo.scene.getObjectByName('sinal-do-correio').visible),'a estrelinha some depois de lido');
+  assert.ok(await p.evaluate(()=>window.jogo.scene.getObjectByName('convite-da-gina').visible),'o envelope fica para o reler');
+  await usar('Reler o convite da Gina');
   await p.locator('.memorias.show .close').click();
   assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('aristory.save.v1.natal-2026')).memories.filter(m=>m.id==='natal-2026-convite').length),1);
   await p.goto(new URL('?natal&cena=quarto',base).href);await pronta();

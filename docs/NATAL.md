@@ -317,6 +317,20 @@ A escolha dele: corrigir as falas e pôr um lembrete no diário.
   `CEL=1` roda no celular.
 - Fica de fora o `?semBebito`: ele corta o jardim e, com ele, o correio do convite. É só um atalho de teste do
   Bebito.
+- **À vista na câmera de sempre** (pedido do Renan, 2026-12-04):
+  - **O Tatá do Papita** (`eventos/natal/encomenda.ts`) parava na soleira, atrás da parede da rua (2,4 m em volta da
+    porta), e só a ponta do boné aparecia. Agora ele entra pela porta e para em (0,3; 2,25), logo depois da ponta do
+    sofá, com a caixa no chão ao lado dele. O prompt só liga quando ele chega.
+    - Na conversa, a dupla fica plantada de frente para ele, e a câmera de cena olha do meio da sala para a porta.
+  - **A carta da Gina** (`primeiraNeve.ts`, `neveNoQuintal`) morava na face de dentro do pilar do portão, atrás do
+    muro. Agora o envelope está enfiado na boca de cartas, do lado da rua (o `painelDoPortao`), com o lacre para
+    cima.
+    - Até a primeira leitura, uma estrelinha dourada (`P.estrelaDoCorreio`) balança em cima do pilar.
+    - O prompt fica na calçada, na frente do pilar, e alcança também quem está do lado de dentro do muro.
+  - **A medida**: `scripts/visibilidade.mjs` (`fracaoVisivel`) compara os pixels que a peça ocupa sozinha com os que
+    somem da cena inteira quando ela some.
+    - Usam a medida o `natalDoPapita.mjs` (o Tatá 88%, a caixa 95%) e o `natalPrimeiraNeve.mjs` (o envelope 83–86%;
+      a ponta dentro da boca nunca se vê. A estrelinha 100%, do jardim, de longe e da calçada).
 
 ### 1.7 O clube no Natal (FEITO, 2026-12-04)
 
