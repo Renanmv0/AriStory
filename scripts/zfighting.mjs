@@ -42,6 +42,14 @@ const PECAS = [
   // a chegada do Capy na ceia (`eventos/natal/chegadaDoCapy.ts`): a moto enfeitada estacionada e o montinho furado
   ['moto-do-capy', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   ['montinho-de-neve', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  // a cerca, o arco e os enfeites na neve em volta da ceia (NATAL.md §1.5, a etapa 2): os enfeites são fundo
+  // (`fundirComoFundo`), então só se medem com SEM_FUNDIR=1
+  ['cerca-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['arco-de-entrada', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['treno-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['bengala-gigante', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['rena-de-luz', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['lampiao-da-ceia', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   // a sala do Ari no começo do Natal (`?natal`, save do zero: a caixa de enfeites ainda fechada), com a árvore,
   // a guirlanda, o centro de mesa e o banquinho da estrela (escondidos, mas a caixa deles é medida igual)
   ['arvore-da-sala', 'casa', [], 'natal'],

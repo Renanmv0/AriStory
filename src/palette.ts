@@ -3459,6 +3459,21 @@ export const PALETTE = {
   luzinhaAgua: 0xbfeee4,
   /** o farol da moto do Capy aceso no escuro */
   farolDaMoto: 0xfff1cf,
+  /*
+   * A CERCA E OS ENFEITES NA NEVE DA CEIA (`world/natal/cercaDeNatal.ts` e `world/natal/enfeitesDaCeia.ts`, a etapa 2
+   * da ceia viva, NATAL.md §1.5): o tronco dos mourões e as ripas da cerca de fazenda, o laço de veludo do arco, o
+   * trenó de madeira pintado de vermelho com o friso dourado, a rena de fio aceso e o ferro do lampião
+   */
+  cercaDaCeia: 0x6e4a33,
+  cercaDaCeiaRipa: 0x91603f,
+  lacoDoArco: 0xc0283c,
+  trenoVermelho: 0xb5363d,
+  trenoVermelhoEscuro: 0x7e2430,
+  trenoDourado: 0xe2b65c,
+  trenoMadeira: 0x5d3d2a,
+  mantaDoTreno: 0x2f6b4f,
+  renaDeLuz: 0xfff0c4,
+  ferroDoLampiao: 0x2b3036,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

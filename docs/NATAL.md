@@ -199,8 +199,35 @@ para a dupla fazer. São três etapas, cada uma mostrada a ele antes da próxima
        primeira noite ~0,3), e a neve nos cantos fica em 0,29.
    - Peso da isométrica: 1405 → 1409 desenhos e 875 → 888 mil triângulos.
    - Teste: `scripts/natalCeiaViva.mjs` (`SO=olhar`, `CEL=1`).
-2. **A cerca e os enfeites na neve** — a cerca de mourão com o pisca correndo, o arco de entrada no caminho das
-   lanternas (a moto passa por baixo), o trenó, as bengalas, as renas de luz e os bonecos de neve.
+2. **A cerca e os enfeites na neve (FEITO)** — `world/natal/cercaDeNatal.ts`, `world/natal/enfeitesDaCeia.ts`,
+   montados em `cercaEEnfeites` (`eventos/natal/clareiraDaCeia.ts`):
+   - a CERCA de fazenda em volta da festa, logo fora de onde se anda (frente em z 6,8, lados em x ±8,6, fundo em
+     z −8,6, com a quina de trás à esquerda chanfrada por causa do pinheiro grande): mourões de tronco com a capinha
+     de neve, duas ripas tortinhas por vão com a neve fofa em cima, e o PISCA-PISCA caindo de mourão a mourão, as
+     quatro cores respirando devagar — tudo em lote (seis `InstancedMesh` e um fio para a cerca inteira; o que pisca
+     é a cor de cada cópia). Na quina, o mourão é um só para os dois lados;
+   - o ARCO DE ENTRADA no caminho das lanternas: os mourões em x ±1,9 e a viga em curva a 2,6 m (a moto do Capy passa
+     por baixo), com a neve, o festão de pinheiro em lote, os laços de veludo, o pisca e a placa "Feliz Natal!" de
+     duas faces (a de dentro aparece na câmera da chegada). Não é "Ceia da turma": essa placa já está no varal de trás;
+   - na neve escura de FORA: o TRENÓ de madeira pintada (as laterais em voluta extrudadas, os patins dourados que
+     enrolam na frente, a almofada, a manta e os presentes de laço), as duas BENGALAS doces gigantes (um tubo só, a
+     listra em espiral pintada num canvas), as duas RENAS DE LUZ (a escultura de fio aceso: o fio `flat` e o brilho
+     de cada lampadinha num lote; uma de pé, outra pastando, com o narizinho vermelho), os quatro LAMPIÕES de ferro
+     com a gaiola de vidro acesa, o halo e a poça na neve (dois do lado do arco, dois nas quinas da frente) e dois
+     BONECOS DE NEVE (o da praça de gelo, `bonecoDeNeve()`);
+   - os enfeites são FUNDO: quatro grupos por pedaço do mapa (`fundirComoFundo`), cada um com a lista do que tem em
+     `userData.enfeites` (é o que o teste conta);
+   - as câmeras da chegada do Capy decidiram o lugar de cada enfeite da frente: à direita do arco, nada entre x 0,5
+     e 4,3 (por ali corre a câmera 'lado', olhando a moto — um lampião ao lado do arco cortava o quadro ao meio); à
+     esquerda, nada no corredor do 'voo' e do 'saindo' (o lampião e a bengala tapavam o Capy voando). Por isso os
+     lampiões do arco ficam a 4,4 m dele e as bengalas mais longe ainda; e a câmera 'lanterna' entrou para dentro da
+     cerca ((−2,6; 0,45; 6,3)) — de fora, a ripa ficava entre ela e a moto;
+   - Peso da isométrica: 1409 → 1479 desenhos e 888 → 969 mil triângulos (os dois bonecos e as renas são a maior
+     parte).
+   - Teste: `scripts/natalCeiaViva.mjs` (`SO=cerca`): as peças pelo nome, nenhum mourão dentro de onde se anda, o vão
+     do arco e o caminho da moto livres (a caixa de cada cópia dos lotes, e vértice por vértice nas malhas
+     juntadas), o pisca piscando, e as fotos (a dupla debaixo do arco, de perto de cada enfeite); e o
+     `scripts/zfighting.mjs` com `SO=` nas seis peças (com `SEM_FUNDIR=1` para os enfeites, que são fundo).
 3. **As barraquinhas, a fogueira e a turma de pé**:
    - o Cookie nos doces, com o brigadeirinho para a mochila;
    - o Tatá no chocolate quente;

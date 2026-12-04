@@ -7,7 +7,12 @@
  *   isométrica de sempre (a do print do Renan), girada, de longe, e as tomadas de câmera de cena (a turma, o céu por
  *   cima da roda, as lanternas do caminho de perto).
  *
- * Uso: node scripts/natalCeiaViva.mjs /tmp/cv   (CEL=1 no celular em pé; SO=olhar roda uma parte)
+ * - CERCA (a etapa 2): a cerca, o arco e os enfeites na neve pelo nome; os mourões fora de onde se anda; o vão do
+ *   arco e o caminho da moto do Capy livres (raios de cima para baixo); o pisca piscando (a cor de uma lâmpada muda);
+ *   e as fotos — a dupla debaixo do arco na isométrica, o arco de dentro e de fora, o trenó, as renas, os bonecos e
+ *   os lampiões.
+ *
+ * Uso: node scripts/natalCeiaViva.mjs /tmp/cv   (CEL=1 no celular em pé; SO=olhar|cerca roda uma parte)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -118,6 +123,105 @@ if (parte('olhar')) {
   await camera([-2.2, 1.5, 2.4], [-0.6, 0.9, -1]); await foto('07-mesa-de-perto');
   await camera(null); await quadros(3);
   ok(await p.evaluate(() => window.jogo.current.world.root.getObjectByName('ceu-da-ceia')?.visible === false), 'de volta à isométrica, o céu se esconde de novo');
+}
+
+if (parte('cerca')) {
+  await abrir(CEIA);
+  const pecas = await p.evaluate(() => {
+    const raiz = window.jogo.current.world.root;
+    const enfeites = [];
+    raiz.traverse((o) => { if (Array.isArray(o.userData.enfeites)) enfeites.push(...o.userData.enfeites); });
+    const cerca = raiz.getObjectByName('cerca-de-natal');
+    // os mourões: o centro de cada cópia, e a distância até o retângulo de andar (x −8..8, z −8..6,3)
+    const mouroes = cerca?.getObjectByName('mouroes');
+    let perto = Infinity;
+    if (mouroes) {
+      const m = new mouroes.matrix.constructor(), V = raiz.position.constructor, pos = new V();
+      for (let i = 0; i < mouroes.count; i++) {
+        mouroes.getMatrixAt(i, m); pos.setFromMatrixPosition(m);
+        const dx = Math.max(-8 - pos.x, 0, pos.x - 8), dz = Math.max(-8 - pos.z, 0, pos.z - 6.3);
+        perto = Math.min(perto, Math.hypot(dx, dz));
+      }
+    }
+    return {
+      cerca: !!cerca, arco: !!raiz.getObjectByName('arco-de-entrada'), placa: (() => { let n = 0; raiz.getObjectByName('arco-de-entrada')?.traverse((c) => { if (c.material?.map && c.material.blending !== 2) n++; }); return n === 2; })(),
+      lampadas: cerca?.userData.lampadas ?? 0, mouroes: mouroes?.count ?? 0, perto, enfeites,
+    };
+  });
+  console.log('a cerca:', JSON.stringify(pecas));
+  ok(pecas.cerca && pecas.arco && pecas.placa, 'a cerca, o arco e a placa do arco na cena (com as duas faces)');
+  ok(pecas.mouroes > 30 && pecas.lampadas > 150, `os mourões (${pecas.mouroes}) e o pisca (${pecas.lampadas} lâmpadas)`);
+  ok(pecas.perto >= 0.48, `nenhum mourão dentro de onde se anda (o mais perto a ${pecas.perto.toFixed(2)} m do limite; o corpo tem 0,42)`);
+  for (const [nome, n] of [['treno-de-natal', 1], ['bengala-gigante', 2], ['rena-de-luz', 2], ['lampiao-da-ceia', 4], ['boneco-de-neve', 2]]) {
+    ok(pecas.enfeites.filter((e) => e === nome).length === n, `${n}× ${nome} na neve`);
+  }
+  // o vão do arco e o caminho da moto do Capy livres: a caixa de cada malha (e de cada cópia dos lotes) no mundo
+  const livre = await p.evaluate(() => {
+    const raiz = window.jogo.current.world.root;
+    raiz.updateMatrixWorld(true);
+    let Box3 = null, M4 = null;
+    raiz.traverse((o) => { if (!Box3 && o.geometry) { o.geometry.computeBoundingBox(); Box3 = o.geometry.boundingBox.constructor; M4 = o.matrixWorld.constructor; } });
+    const vao = new Box3().set(new raiz.position.constructor(-1.6, 0.06, 6.4), new raiz.position.constructor(1.6, 2.0, 7.2));
+    const rua = new Box3().set(new raiz.position.constructor(-0.7, 0.06, 7.4), new raiz.position.constructor(0.7, 2.4, 34));
+    const chao = (o) => /^(escuro-da-noite|pocas-de-luz-da-ceia)$/.test(o.name) || o.isPoints || o.material?.blending === 2;
+    const bate = [], caixa = new Box3(), m = new M4();
+    const ver = (o, b) => {
+      if (b.max.y < 0.06) return;
+      for (const [nome, alvo] of [['vão do arco', vao], ['caminho da moto', rua]]) if (b.intersectsBox(alvo)) bate.push(`${nome}: ${o.name || o.parent?.name || o.type} (${b.min.x.toFixed(1)}..${b.max.x.toFixed(1)}, y ${b.min.y.toFixed(1)}..${b.max.y.toFixed(1)}, z ${b.min.z.toFixed(1)}..${b.max.z.toFixed(1)})`);
+    };
+    // (a malha juntada tem a caixa do grupo inteiro: dela se olha vértice por vértice)
+    const ponto = new raiz.position.constructor();
+    const visivel = (o) => { for (let a = o; a; a = a.parent) if (!a.visible) return false; return true; };
+    raiz.traverse((o) => {
+      if (!o.isMesh || !visivel(o) || chao(o)) return;
+      o.geometry.computeBoundingBox();
+      if (o.isInstancedMesh) {
+        for (let i = 0; i < o.count; i++) { o.getMatrixAt(i, m); m.premultiply(o.matrixWorld); ver(o, caixa.copy(o.geometry.boundingBox).applyMatrix4(m)); }
+        return;
+      }
+      caixa.copy(o.geometry.boundingBox).applyMatrix4(o.matrixWorld);
+      if (!caixa.intersectsBox(vao) && !caixa.intersectsBox(rua)) return;
+      const pos = o.geometry.getAttribute('position');
+      caixa.makeEmpty();
+      for (let i = 0; i < pos.count; i++) {
+        ponto.fromBufferAttribute(pos, i).applyMatrix4(o.matrixWorld);
+        if (ponto.y > 0.06 && (vao.containsPoint(ponto) || rua.containsPoint(ponto))) caixa.expandByPoint(ponto);
+      }
+      if (!caixa.isEmpty()) ver(o, caixa);
+    });
+    return { bate };
+  });
+  ok(!livre.erro, livre.erro ?? 'os raios de cima para baixo');
+  ok(livre.bate?.length === 0, `o vão do arco (abaixo de 2 m) e o caminho da moto livres${livre.bate?.length ? ': ' + livre.bate.slice(0, 6).join('; ') : ''}`);
+  // o pisca pisca: a cor de uma lâmpada muda com o tempo
+  const cor = () => p.evaluate(() => {
+    const l = window.jogo.current.world.root.getObjectByName('pisca-da-cerca');
+    return Array.from(l.instanceColor.array.slice(0, 12)).map((x) => x.toFixed(3)).join(',');
+  });
+  // (no Chromium do teste os quadros são lentos: espera alguns de verdade)
+  const antes = await cor(); await quadros(8); await p.waitForTimeout(600); const depois = await cor();
+  ok(antes !== depois, 'o pisca da cerca pisca (a cor das lâmpadas muda)');
+  // as fotos: a dupla debaixo do arco, na isométrica de sempre, e de longe
+  await p.evaluate(() => window.jogo.debugPlace(0.3, 6.1, Math.PI)); await p.waitForTimeout(1500);
+  await foto('10-iso-no-arco');
+  await p.evaluate(() => window.jogo.debugPlace(-6.5, 5.8, Math.PI * .75)); await p.waitForTimeout(1500);
+  await foto('11-iso-no-canto');
+  const tamanho = await p.evaluate(() => window.jogo.iso.currentViewSize);
+  await p.evaluate((t) => window.jogo.iso.setViewSize(t * 2.2), tamanho); await p.waitForTimeout(1800);
+  await foto('12-iso-de-longe');
+  await p.evaluate((t) => { window.jogo.iso.setViewSize(t * 1.5); window.jogo.iso.rotate(1); }, tamanho); await p.waitForTimeout(1800);
+  await foto('13-iso-girada');
+  await p.evaluate((t) => { window.jogo.iso.setViewSize(t); window.jogo.iso.rotate(-1); }, tamanho); await p.waitForTimeout(1500);
+  // de perto, pelas câmeras de cena
+  await camera([0.5, 1.6, 12.5], [0, 1.6, 6.8]); await foto('14-arco-de-fora');
+  await camera([0.6, 1.5, 2.2], [0, 2.1, 6.8]); await foto('15-arco-de-dentro');
+  await camera([-3.4, 1.4, 11.2], [-5.4, .45, 8.5]); await foto('16-treno');
+  await camera([-1.6, 1.3, 9.6], [-3.3, 1, 7.45]); await foto('17-bengala-e-lampiao');
+  await camera([6.6, 1.5, 0.6], [10, .9, -2.6]); await foto('18-renas');
+  await camera([4.4, 1.3, 11.2], [6.3, .9, 8.5]); await foto('19-boneco');
+  await camera([-7.6, 1.6, 3.2], [-10.2, .9, -.9]); await foto('20-boneco-da-esquerda');
+  await camera([7.4, 1.3, 3.6], [8.6, .7, 6.8]); await foto('21-quina-da-cerca');
+  await camera(null); await quadros(3);
 }
 
 console.log(erros.length ? `erros no console:\n  ${erros.join('\n  ')}` : 'sem erros no console');

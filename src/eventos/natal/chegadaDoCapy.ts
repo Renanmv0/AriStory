@@ -262,8 +262,9 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       return { nome: 'lado', de: v(m.x + 3.3, 1.2, m.z - 3.9), para: naMoto.clone().add(v(0, .2, .6)), k: .3 };
     }
     if (C < 2.4) {
-      // 3. rente ao chão, ao lado da lanterna: ela passa raspando
-      return { nome: 'lanterna', de: v(-3.3, .45, 8.4), para: v(m.x, .85, m.z), k: .36 };
+      // 3. rente ao chão, ao lado da lanterna: ela passa raspando (de dentro da cerca da ceia: de fora, a ripa e o
+      //    lampião do arco ficavam entre a câmera e a moto)
+      return { nome: 'lanterna', de: v(-2.6, .45, 6.3), para: v(m.x, .85, m.z), k: .36 };
     }
     if (C < C4 + .06) {
       // 4. a derrapagem em câmera lenta, de frente e de lado, baixinho

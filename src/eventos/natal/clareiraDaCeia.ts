@@ -1,6 +1,9 @@
 import * as T from 'three';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import { fundir } from '../../world/fundir';
+import { fundir, fundirComoFundo } from '../../world/fundir';
+import { arcoDeEntrada, cercaDeNatal, type TrechoDeCerca } from '../../world/natal/cercaDeNatal';
+import { bengalaGigante, lampiaoDaCeia, renaDeLuz, trenoDeNatal } from '../../world/natal/enfeitesDaCeia';
+import { bonecoDeNeve } from '../../world/pracaDeGelo';
 import { FerrisWheel } from '../../world/ferrisWheel';
 import { arvore } from '../../world/arvores';
 import { estrela } from '../../world/uniformeDosGatitos';
@@ -36,10 +39,6 @@ function ceuDaNoite(w:WorldBuilder){
   // só nas tomadas de câmera de cena: a isométrica olha o chão, e a lua e as estrelas da cúpula cairiam em cima dele
   w.add(ceu.group);w.onUpdate(dt=>{ceu.visivel=w.game.emCameraDeCena();ceu.update(dt);});
 }
-/**
- * AS POÇAS DE LUZ no chão de neve (e na toalha): a mancha morna debaixo de cada lanterna, de cada vela e ao longo dos
- * varais — um lote só (`luzNoChao` em instância), a força de cada uma na cor da cópia (a cor é somada).
- */
 /** O escuro da noite na neve: limpo no miolo da festa (a mesa em z≈−1) e escurecendo para fora, até o fim do chão. */
 function escuroEmVolta(w:WorldBuilder){
   const geo=new T.PlaneGeometry(140,140);geo.rotateX(-Math.PI/2);
@@ -47,6 +46,52 @@ function escuroEmVolta(w:WorldBuilder){
   m.name='escuro-da-noite';m.position.set(0,.02,-1);m.renderOrder=1;m.userData.semSombra=true;
   w.root.add(m);
 }
+/**
+ * A CERCA, O ARCO E OS ENFEITES NA NEVE (a etapa 2 da ceia viva, NATAL.md §1.5): a cerca de fazenda com o pisca
+ * contornando a festa logo fora de onde se anda, o arco "Feliz Natal!" no caminho das lanternas (a moto do Capy passa
+ * por baixo dele) e, na neve escura entre a cerca e os pinheiros, o trenó, as bengalas, as renas de luz, os lampiões
+ * e os bonecos de neve. O que é enfeite é FUNDO: um grupo por pedaço do mapa, cada um juntado por material.
+ */
+export const CERCA_DA_CEIA={frente:6.8,lado:8.6,fundo:-8.6,meioDoArco:1.9,altoDoArco:2.6};
+function cercaEEnfeites(w:WorldBuilder,luzes:[number,number,number,number,number][]){
+  const {frente:F,lado:L,fundo:B,meioDoArco:A}=CERCA_DA_CEIA,chanfro=1.6;
+  // a quina de trás à esquerda é chanfrada: o pinheiro grande (−8,6; −9,5) fica fora da linha
+  const trechos:TrechoDeCerca[]=[[-L,F,-A-.22,F],[A+.22,F,L,F],[L,F,L,B],[L,B,-L+chanfro,B],[-L+chanfro,B,-L,B+chanfro],[-L,B+chanfro,-L,F]];
+  const cerca=cercaDeNatal(trechos,[0,-1]);w.add(cerca.group);
+  // a placa tem as duas faces: a de fora para quem chega, a de dentro para quem está na festa (e a câmera da chegada)
+  const placa=new T.Group(),frente=letreiroCeia('Feliz Natal!'),verso=letreiroCeia('Feliz Natal!');
+  frente.position.z=.012;verso.position.z=-.012;verso.rotation.y=Math.PI;placa.add(frente,verso);
+  const arco=arcoDeEntrada(A*2,CERCA_DA_CEIA.altoDoArco,placa);arco.group.position.set(0,0,F);w.add(arco.group);
+  w.onUpdate(dt=>{cerca.update(dt);arco.update(dt);});
+  w.aoDesmontar(()=>{cerca.dispose();arco.dispose();for(const m of [frente,verso]){m.material.dispose();m.geometry.dispose();}});
+  const regiao=(nome:string,pecas:[T.Object3D,number,number,number][])=>{
+    const r=new T.Group();r.name=nome;
+    for(const [p,x,z,giro] of pecas){p.position.set(x,0,z);p.rotation.y=giro;r.add(p);}
+    const nomes=pecas.map(([p])=>p.name||String(p.userData.peca));
+    w.add(fundirComoFundo(r));r.userData.enfeites=nomes;
+  };
+  // As câmeras da chegada do Capy mandam no lugar de cada um: à direita do arco, nada entre x 0,5 e 4,3 (é por onde
+  // corre a 'lado', olhando a moto); à esquerda, nada no corredor do 'voo' e do 'saindo' (de x −1,7 em z 10 até o
+  // montinho em (−5; 3)) — o lampião e a bengala de lá tapavam o Capy voando.
+  const lampioes:[number,number][]=[[-4.4,7.3],[4.4,7.3],[-L-.55,F+.5],[L+.55,F+.5]];
+  for(const [x,z] of lampioes)luzes.push([x,.012,z,1.35,.5]);
+  regiao('enfeites-da-frente-esquerda',[
+    [trenoDeNatal(),-5.4,8.5,-.62],[bengalaGigante(1.75),-6.95,7.4,-.2],
+    [lampiaoDaCeia(),...lampioes[0],0],[lampiaoDaCeia(),...lampioes[2],0],
+  ]);
+  regiao('enfeites-da-frente-direita',[
+    [bengalaGigante(1.6),5.25,7.6,Math.PI+.2],[lampiaoDaCeia(),...lampioes[1],0],[lampiaoDaCeia(),...lampioes[3],0],
+    [bonecoDeNeve(.9),6.3,8.5,.55],
+  ]);
+  regiao('enfeites-da-direita',[[renaDeLuz(),9.8,-1.7,Math.PI*.82],[renaDeLuz(true),10.3,-3.5,Math.PI*1.08]]);
+  regiao('enfeites-da-esquerda',[[bonecoDeNeve(.95),-10.2,-.9,1.1]]);
+  // a luz fria das renas na neve, fraquinha
+  luzes.push([9.8,.012,-1.7,1.1,.18],[10.3,.012,-3.5,1.1,.18]);
+}
+/**
+ * AS POÇAS DE LUZ no chão de neve (e na toalha): a mancha morna debaixo de cada lanterna, de cada vela e ao longo dos
+ * varais — um lote só (`luzNoChao` em instância), a força de cada uma na cor da cópia (a cor é somada).
+ */
 function pocas(w:WorldBuilder,lista:[x:number,y:number,z:number,raio:number,forca:number][]){
   const geo=new T.PlaneGeometry(2,2);geo.rotateX(-Math.PI/2);
   const lote=new T.InstancedMesh(geo,luzNoChao(P.luzDasLanternas,1),lista.length);
@@ -156,6 +201,7 @@ export function clareira(w:WorldBuilder){
   // as velas da mesa principal (`mesaDaCeia.ts`): o halo na chama e a luz na toalha
   for(const x of [-2.85,1.89]){miudas.push(x,1.03,-.30);luzes.push([x,.85,-.30,.55,.40]);}
   halos(w,luzinhas);halos(w,miudas,.22);
+  cercaEEnfeites(w,luzes);
   escuroEmVolta(w);pocas(w,luzes);
   // Pegadinhas do Pelusa levam do caminho de lanternas até a almofada.
   for(let i=0;i<14;i++){
