@@ -97,6 +97,11 @@ try {
   // COM o ?natal, num save do zero: a fila inteira
   await p.goto(new URL('?natal', url).href); await pronta();
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026')); await p.reload(); await pronta();
+  // do zero, o Natal abre no quarto, no pedido do Papita (`scripts/natalPedido.mjs`); feito o pedido, na sala
+  ok(await p.evaluate(() => window.jogo.current.def.id) === 'quarto', 'do zero, o Natal abre no quarto (o pedido do Papita no computador)');
+  await p.evaluate(() => window.jogo.setFlag('natal:2026:pedido-do-papita'));
+  await p.reload(); await pronta();
+  ok(await p.evaluate(() => window.jogo.current.def.id) === 'casa', '  e, feito o pedido, na sala com a caixa');
   // O CARTÃOZINHO, logo no começo: o mesmo texto do diário, sem abrir nada
   await umPouco();
   {

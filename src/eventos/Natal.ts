@@ -16,6 +16,15 @@ export function casaMontada(g: Pick<GameAPI, 'flag'>): boolean {
   return [CASA_MONTADA, 'natal:2026:ouviu-a-campainha', 'natal:2026:recebeu-do-tata', 'natal:2026:vestiram-os-presentes', ARVORE_ACESA]
     .some((f) => g.flag(f));
 }
+/**
+ * O PEDIDO DO PAPITA (a cena antes da caixa, `eventos/natal/pedidoDeNatal.ts`; pedido do Renan, 2026-12-05: "o Natal
+ * começa meio do nada"): os dois no computador do quarto escolhendo os enfeites, e o caixote chegando logo depois.
+ * É ele que põe a caixa de enfeites na sala. Save que já montou a casa conta como pedido feito.
+ */
+export const PEDIDO_DE_NATAL = 'natal:2026:pedido-do-papita';
+export function pedidoFeito(g: Pick<GameAPI, 'flag'>): boolean {
+  return g.flag(PEDIDO_DE_NATAL) || casaMontada(g);
+}
 export const VESTIRAM = 'natal:2026:vestiram-os-presentes';
 export const CONVITE = 'natal:2026:convite-da-gina';
 
@@ -113,14 +122,17 @@ export function ceiaNoParque(g:GameAPI):boolean {
 }
 
 /**
- * O ATALHO DE TESTE `?natal&ate=ceia` (só no save de teste do Natal): pula a
+ * O ATALHO DE TESTE `?natal&ate=ceia` (só no save de teste do Natal; `ate=caixa` é só o pedido do Papita): pula a
  * história até a ceia pronta para começar — a árvore, o convite, a toalha, o
  * globo e os dez presentes. Com `ate=presentes`, também o brinde já feito (a
  * noite dos presentes à espera); com `ate=noite`, até a sala de noite esperando a meia-noite.
  */
 export function adiantarNatal(g: GameAPI, ate: string): boolean {
-  if (!TESTE_DE_NATAL || (ate !== 'ceia' && ate !== 'presentes' && ate !== 'noite' && ate !== 'dia')) return false;
-  for (const f of [CASA_MONTADA, ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
+  if (!TESTE_DE_NATAL) return false;
+  // `ate=caixa`: só o pedido do Papita feito — o jogo abre na sala, com a caixa de enfeites esperando
+  if (ate === 'caixa') { g.setFlag(PEDIDO_DE_NATAL); return true; }
+  if ((ate !== 'ceia' && ate !== 'presentes' && ate !== 'noite' && ate !== 'dia')) return false;
+  for (const f of [PEDIDO_DE_NATAL, CASA_MONTADA, ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
     PRESENTE_JOSEFINA, PRESENTE_NOEL, PRESENTE_CAPY, PRESENTE_WALTER, PRESENTE_JEAN_LUC, PRESENTE_GINA, PRESENTE_PELUSA]) g.setFlag(f);
   if (ate === 'presentes' || ate === 'noite' || ate === 'dia') { g.setFlag(CEIA_SERVIDA); g.setFlag(CHEGADA_DO_CAPY); }
   // `ate=noite`: a noite dos presentes já foi (o caderno dado) e a dupla voltou para casa esperar a meia-noite

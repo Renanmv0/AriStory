@@ -7,7 +7,7 @@ import { arvoreDaSala } from '../../world/natal/arvoreDaSala';
 import { caixaDeEnfeites, centroDeMesa, guirlandaDaPorta, piscaDaJanela } from '../../world/natal/enfeitesDaSala';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, ARVORE_ACESA, CASA_MONTADA, casaMontada } from '../Natal';
+import { NATAL_NO_JOGO, TESTE_DE_NATAL, ARVORE_ACESA, CASA_MONTADA, PEDIDO_DE_NATAL, casaMontada } from '../Natal';
 
 const COLORIDA = 'natal:2026:luzes-coloridas';
 const MEMORIA = 'natal-2026-primeiras-luzes';
@@ -138,7 +138,8 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
     label:acesa?'Ver as luzes de Natal':'Acender a árvore',icon:'🎄',highlight:arv,
     onInteract:(jogo)=>casa.perto.ver(jogo,arvoreDePerto)});
   interacao.enabled = montada;
-  if (montada) return;
+  // a caixa só existe depois do pedido no computador do quarto (`pedidoDeNatal.ts`): é o caixote do Papita
+  if (montada || !g.flag(PEDIDO_DE_NATAL)) return;
 
   // ------------------------------------------------- o gatilho: a caixa de enfeites
   const CAIXA = { x: 1.75, z: 1.5 };
@@ -164,7 +165,7 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
   w.onUpdate((dt) => {
     if (aviso <= 0 || g.emDialogo() || !gatilho.enabled) return;
     aviso -= dt;
-    if (aviso <= 0) g.toast('Chegou dezembro: a caixa de enfeites está esperando na sala.', '🎄');
+    if (aviso <= 0) g.toast('O caixote do Papita chegou: a caixa de enfeites está esperando na sala.', '🎄');
   });
   const gatilho = w.interact({ id: 'natal:montar', x: CAIXA.x, z: CAIXA.z, radius: 1.6, priority: 2,
     icon: '🎄', label: 'Montar o Natal juntos', highlight: caixa.group,

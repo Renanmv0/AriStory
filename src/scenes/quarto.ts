@@ -1,5 +1,6 @@
 import { pelusaEspiaANeve } from '../eventos/Natal';
 import { natalNoQuarto } from '../eventos/natal/encomenda';
+import { pedidoDeNatalNoQuarto } from '../eventos/natal/pedidoDeNatal';
 import { montarHalloweenNoQuarto } from '../eventos/halloween/noQuarto';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
@@ -227,6 +228,8 @@ export const quarto: SceneDef = {
     ajustarSombras(escrivaninha);
     w.onUpdate((dt) => tela.tique(dt));
     w.aoDesmontar(() => tela.descartar());
+    // o começo do Natal: os dois escolhendo os enfeites no Papita Delivery, nesta tela (`eventos/natal/pedidoDeNatal.ts`)
+    pedidoDeNatalNoQuarto(w, { tela, cadeira: { x: x0 + 1.35, z: 2.0 } });
     const travessia = new Travessia(w);
     /** o meio da tela, no mundo: é para lá que os dois são sugados */
     const meioDaTela = (): THREE.Vector3 => {

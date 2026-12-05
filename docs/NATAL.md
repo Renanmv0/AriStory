@@ -9,7 +9,10 @@
 > - **Atalho de teste:** `?natal&ate=ceia` pula a história até a ceia pronta para começar (as flags do
 >   convite, da toalha, do globo e dos dez presentes), só no save de teste do Natal; `?natal&ate=presentes`
 >   também faz o brinde (a noite dos presentes à espera). `?provador=x,z` põe a turma do caderno em fila.
-> - **O gatilho (2026-12-03):** o Natal começa NA SALA, pela CAIXA DE ENFEITES (§1.1): "Montar o Natal juntos"
+> - **A abertura (2026-12-05):** o Natal começa NO QUARTO DO ARI, pelo PEDIDO DO PAPITA (§1.0): uma cutscene
+>   sozinha, os dois no computador escolhendo os enfeites ("Hmm… quero esse, esse e esse"), e a campainha do
+>   caixote. Teste: `scripts/natalPedido.mjs`. `?natal&ate=caixa` pula para a sala com a caixa esperando.
+> - **O gatilho (2026-12-03):** depois do pedido, o Natal segue NA SALA, pela CAIXA DE ENFEITES (§1.1): "Montar o Natal juntos"
 >   roda a montagem sem falas dos dois enfeitando a casa, e só depois vêm a luz da árvore e a campainha.
 >   Teste: `scripts/natalMontagem.mjs` (`CEL=1` no celular).
 >   Depois da montagem, a CASA INTEIRA fica enfeitada (§1.2: pisca-piscas pela casa, meias, bicos-de-papagaio,
@@ -26,12 +29,12 @@
 >   foto da turma no álbum da Gina); "Faça do jeito que achar melhor. Só tenha certeza que tudo está bem
 >   polido, com animações boas, bonitas e detalhadas" (2026-12-01).
 > - **O que falta e depende dele:** ligar no jogo e até quando o parque fica enfeitado (§6).
-> - **Próxima ideia anotada (2026-12-05):** uma cutscene no quarto do Ari, no computador pelo Papita Delivery,
->   ANTES da caixa de enfeites, para o Natal não começar do nada (§6). Ainda não feita.
+> - **A ideia do quarto (anotada em 2026-12-05):** a cutscene no quarto do Ari antes da caixa de enfeites. FEITA no
+>   mesmo dia (§1.0).
 
 ## 1. O que já existe (a história até a ceia)
 
-1. **A abertura:** a caixa de enfeites e a montagem da casa (§1.1), a árvore acesa (dourada ou colorida), a
+1. **A abertura:** o pedido do Papita no computador do quarto (§1.0), a caixa de enfeites e a montagem da casa (§1.1), a árvore acesa (dourada ou colorida), a
    campainha na sala e as roupas de Natal entregues pelo Papita, a primeira neve na janela (o Pelusa e o
    floco) e o convite da Gina para a ceia.
 2. **Os preparativos:** a toalha da ceia bordada com a Estella (boutique) e o globo de neve do Mano.
@@ -45,6 +48,38 @@
    tres leches) e a conversa do bolo.
 
 São 17 memórias (`natal-2026-…`).
+
+### 1.0 O pedido do Papita no quarto (FEITO, 2026-12-05)
+
+O pedido do Renan: "o Natal começa meio do nada. Como algo no quarto do Ari, onde estamos mexendo no computador,
+decidindo coisas pro Natal pelo Papita Delivery, numa cutscenezinha. Logo em seguida chega o caixote, aí começa
+igual já tá no jogo" — e, na hora de fazer: "não quero que realmente abra uma página no computador, só uma cena dos
+dois conversando com um deles no computador e falando tipo 'Hmm quero esse, esse e esse'".
+
+- **Onde e quando:** `?natal` do zero abre no QUARTO do Ari (`main.ts`: sem o pedido, `'quarto'`), e a cena roda
+  SOZINHA um segundo depois de o quarto aparecer (`eventos/natal/pedidoDeNatal.ts`, chamada pelo `scenes/quarto.ts`).
+  A flag é `PEDIDO_DE_NATAL` (`natal:2026:pedido-do-papita`); `pedidoFeito()` também vale para save que já montou a
+  casa. Sem o pedido a sala não tem a caixa (`naSala.ts`), e o lembrete diz "Escolher os enfeites de Natal no
+  computador do quarto do Ari".
+- **A cena:** o Ari SENTADO na cadeira da escrivaninha, com as mãos no teclado (a pose de quem dirige, que é por
+  pessoa: `poseNoCarro`), e o Renan de pé do lado da janela, montado numa âncora (solto, os colisores da escrivaninha
+  e da parede o empurravam para colado no Ari). Quem joga com o Renan (T antes) vê a mesma cena. Duas tomadas: a
+  TELA por cima do ombro do Ari e DE LADO, do canto da parede da frente (o Ari de três quartos e o Renan atrás, virando
+  para ele quando fala).
+- **A tela, e nenhuma janela:** o monitor 3D ganhou o estado `'papita-de-natal'` (`world/laboratorio/telaDoComputador.ts`):
+  a vitrine "Especial de Natal" do Papita, desenhada em canvas (oito cartões: pinheiro, pisca-pisca, bolinhas,
+  estrela, guirlanda, velas, meias e as pelúcias da turma), o carrinho contando, e a SETINHA do mouse indo de cartão
+  em cartão a cada fala e marcando o ✓; no fim, o botão "Pedir" e o "Pedido feito!". O painel da área de trabalho
+  (`ui/painelDoQuintal.ts`) não abre.
+- **As falas** (nossas; o Renan não deu texto): o Ari "Hmm… quero esse, esse e esse." (o pisca, as bolinhas e a
+  estrela), o Renan "Só três?", mais três, o Renan lembrando da árvore ("Vai pendurar as bolinhas onde, no
+  Pelusa?") e da turma em pelúcia (é ela que o Ari pendura na montagem, §1.1), o "Eu quero todos", o pedido, e o
+  Renan dizendo que vai pedir "uma coisinha" dele depois, de surpresa — é o pacotinho das fantasias que o Tatá
+  entrega depois da montagem ("Fui eu que pedi"). Aí a campainha ("Já?!"), a memória "O carrinho de Natal", e a
+  casa troca para a sala: a caixa de enfeites lá, com o aviso "O caixote do Papita chegou".
+- **Teste:** `scripts/natalPedido.mjs` (a cena fala por fala, o que a setinha marcou, as fotos de cada tomada, a
+  sala com a caixa, recarregar sem repetir, jogando com o Renan, sem o `?natal` o quarto de sempre; `CEL=1` no
+  celular). Os testes que começavam na sala (`natalMontagem.mjs`, `natalDoPapita.mjs`) usam `?natal&ate=caixa`.
 
 ### 1.1 A montagem da casa (FEITO, 2026-12-03)
 
@@ -764,12 +799,7 @@ recarregar no meio). Os `.wav` saem do `scripts/musica.mjs`.
 
 ## 6. Depois (perguntas ao Renan)
 
-- **ANOTADO PARA DEPOIS (pedido do Renan, 2026-12-05): uma cena ANTES da caixa de enfeites.** Hoje o Natal
-  "começa meio do nada", com a caixa já na sala. A ideia dele é uma cutscenezinha no QUARTO DO ARI: os dois no
-  computador, decidindo as coisas do Natal pelo Papita Delivery (o app da área de trabalho, `ui/painelDoQuintal.ts`).
-  Logo em seguida chega o caixote de enfeites, e daí começa igual ao que já está no jogo (§1.1). Ainda não foi
-  feita. Na hora de fazer, conferir com o Renan o que eles escolhem no app e se a cena abre o Natal sozinha (ao
-  entrar no `?natal`) ou por um gatilho no quarto.
+- **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.
 
 - **Ligar no jogo:** quando o Renan pedir para subir para o oficial (resposta dele, 2026-12-02).
 - **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica

@@ -1,5 +1,5 @@
 import { CAMPAINHA } from './eventos/natal/encomenda';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, adiantarNatal, casaMontada } from './eventos/Natal';
+import { NATAL_NO_JOGO, TESTE_DE_NATAL, adiantarNatal, casaMontada, pedidoFeito } from './eventos/Natal';
 import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
 import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
@@ -86,7 +86,11 @@ if (NATAL_NO_JOGO || TESTE_DE_NATAL) game.definirLembreteDoDiario(() => proximoP
 
 // ?cena=villa-lobos&entrada=roda abre direto num ponto do cenario, util pra testar
 const params = new URLSearchParams(location.search);
-const pedida = params.get('cena') ?? ((TESTE_DE_NATAL || NATAL_NO_JOGO) && !casaMontada(game) ? 'casa' : (TESTE_DE_NATAL || NATAL_NO_JOGO) && !game.flag(CAMPAINHA) ? 'quarto' : undefined);
+// o Natal começa no quarto (o pedido do Papita no computador), segue na sala (a caixa de enfeites) e volta ao quarto
+// até a campainha tocar
+const natal = TESTE_DE_NATAL || NATAL_NO_JOGO;
+const pedida = params.get('cena') ?? (natal && !pedidoFeito(game) ? 'quarto' : natal && !casaMontada(game) ? 'casa'
+  : natal && !game.flag(CAMPAINHA) ? 'quarto' : undefined);
 // ?cena=viagem-de-carro&viagem=ida,renan,7 abre a estrada direto: o sentido
 // (ida ou volta), quem dirige e a semente da rota. É depuração: no jogo quem
 // faz o pedido é a porta do carro (`eventos/bebitoMobile/partida.ts`).

@@ -3,7 +3,7 @@ import type { LembreteDoDiario } from '../../ui/Ui';
 import {
   ARVORE_ACESA, CEIA_SERVIDA, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, NATAL_NO_JOGO, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA,
   PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER,
-  PRIMEIRA_NEVE, SOBREMESA, TESTE_DE_NATAL, TOALHA, VESTIRAM, casaMontada,
+  PRIMEIRA_NEVE, SOBREMESA, TESTE_DE_NATAL, TOALHA, VESTIRAM, casaMontada, pedidoFeito,
 } from '../Natal';
 
 /** o Tatá já entregou os pacotinhos do Papita (`eventos/natal/encomenda.ts`) */
@@ -91,6 +91,7 @@ function depoisDaCeia(g: Pick<GameAPI, 'flag'>): string | null {
 function textoDoPasso(g: Pick<GameAPI, 'flag'>): string {
   for (const [flag, texto] of DEPOIS_DO_CONVITE) if (g.flag(flag)) return texto;
   // dentro de casa a ordem é mais solta: a árvore pode ser acesa antes ou depois dos pacotinhos do Papita
+  if (!pedidoFeito(g)) return 'Escolher os enfeites de Natal no computador do quarto do Ari.';
   if (!casaMontada(g)) return 'Abrir a caixa de enfeites da sala e montar o Natal juntos.';
   if (!g.flag(VESTIRAM)) {
     return g.flag(ENTREGUE) ? 'Abrir os pacotinhos do Papita no armário do quarto.' : 'Receber o Papita Delivery na porta da sala.';

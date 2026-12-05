@@ -35,7 +35,8 @@ try {
   const normal=await p.evaluate(()=>localStorage.getItem('aristory.save.v1'));
   await p.goto(new URL('?natal',url).href);await pronta();
   // a casa já enfeitada (a montagem é do scripts/natalMontagem.mjs): a campainha toca com os dois no quarto
-  await p.evaluate(()=>{localStorage.removeItem('aristory.save.v1.natal-2026');});await p.reload();await pronta();
+  // (`ate=caixa`: o pedido do Papita no quarto já feito — ele é do `scripts/natalPedido.mjs`)
+  await p.evaluate(()=>{localStorage.removeItem('aristory.save.v1.natal-2026');});await p.goto(new URL('?natal&ate=caixa',url).href);await pronta();
   assert.equal(await p.evaluate(()=>window.jogo.current.def.id),'casa');
   await p.evaluate(()=>window.jogo.setFlag('natal:2026:casa-montada'));await p.reload();await pronta();
   assert.equal(await p.evaluate(()=>window.jogo.current.def.id),'quarto');

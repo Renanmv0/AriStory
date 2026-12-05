@@ -23,7 +23,8 @@ try {
   await p.evaluate(() => { window.jogo.setFlag('sentinela-montagem'); });
   const normal = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
-  await p.goto(new URL('?natal', base).href);
+  // (`ate=caixa`: o pedido do Papita no quarto já feito — ele é do `scripts/natalPedido.mjs`)
+  await p.goto(new URL('?natal&ate=caixa', base).href);
   const pronta = () => p.waitForFunction(() => window.jogo?.current?.world && !window.jogo.transitioning);
   await pronta();
 
