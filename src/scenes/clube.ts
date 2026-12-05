@@ -3,7 +3,7 @@ import { montarPresenteDoWalter } from '../eventos/natal/presenteDoWalter';
 import { montarPresenteDoNoel } from '../eventos/natal/presenteDoNoel';
 import { montarPresenteDoCapy } from '../eventos/natal/presenteDoCapy';
 import { montarNatalNoClube } from '../eventos/natal/noClube';
-import { PRESENTE_CAPY, PRESENTE_GINA, PRESENTE_NOEL, PRESENTE_WALTER, jaNevou, presenteNaGuarita, presenteNoRestaurante, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
+import { PRESENTE_CAPY, PRESENTE_GINA, PRESENTE_NOEL, PRESENTE_WALTER, jaNevou, musicaDaNeve, presenteNaGuarita, presenteNoRestaurante, presenteNaPiscina, presenteNaBarraca, presenteNaEstufa } from '../eventos/Natal';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -176,6 +176,7 @@ export const clube: SceneDef = {
   subtitle: 'a piscina que a gente ainda não conhece',
   // chegou no clube, já está de calção — menos no Natal nevado: aí é a roupa de sempre, e o banho só dentro d'água
   outfit: (g) => (jaNevou(g) ? 'normal' : 'banho'),
+  musica: musicaDaNeve,
   ambient: {
     sky: 0x9fdcff,
     fog: 0xd6f0ff,

@@ -478,7 +478,7 @@ export class Game implements GameAPI {
     this.setOutfit((typeof def.outfit === 'function' ? def.outfit(this) : def.outfit) ?? 'normal');
     this.ui.hidePrompt();
     this.ui.sceneCard(def.name, def.subtitle);
-    this.audio.setClima(id);
+    this.audio.setClima(this.climaDaCena(def));
     // o mundo novo não tem as malhas esmaecidas do velho
     this.oclusao.esquecer();
     // a barra do modo de decorar é da cena que saiu
@@ -2164,7 +2164,13 @@ export class Game implements GameAPI {
   }
 
   trocarMusica(clima: string | null): void {
-    this.audio.setClima(clima ?? this.save.scene);
+    const cena = this.scenes[this.save.scene];
+    this.audio.setClima(clima ?? (cena ? this.climaDaCena(cena) : this.save.scene));
+  }
+
+  /** o clima de uma cena: a conta dela (`SceneDef.musica`, relida agora) ou o id */
+  private climaDaCena(def: SceneDef): string {
+    return def.musica?.(this) ?? def.id;
   }
 
   /** o clima da música tocando agora — o teste confere a troca por aqui */

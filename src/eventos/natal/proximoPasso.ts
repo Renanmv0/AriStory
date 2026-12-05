@@ -1,7 +1,7 @@
 import type { GameAPI } from '../../core/types';
 import type { LembreteDoDiario } from '../../ui/Ui';
 import {
-  ARVORE_ACESA, CEIA_SERVIDA, CHEGADA_DO_CAPY, CONVITE, DIA_DE_NATAL, NATAL_NO_JOGO, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA,
+  ARVORE_ACESA, CEIA_SERVIDA, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, NATAL_NO_JOGO, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA,
   PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER,
   PRIMEIRA_NEVE, SOBREMESA, TESTE_DE_NATAL, TOALHA, VESTIRAM, casaMontada,
 } from '../Natal';
@@ -14,20 +14,48 @@ const NOITE_EM_CASA = 'natal:2026:noite-em-casa';             // eventos/natal/m
 const MEIA_NOITE = 'natal:2026:meia-noite';                   // eventos/natal/meiaNoite.ts
 const ARVORE_DO_PARQUE = 'natal-2026-arvore-do-parque';       // a memória de eventos/natal/noParque.ts
 const GUERRA_GANHA = 'natal-2026-guerra-no-campinho';         // a memória da 1ª vitória, eventos/natal/guerraDeNeve.ts
+const BOLINHA_NO_PAR = 'natal-2026-guerra-de-neve';           // a memória da troca de bolinhas, eventos/natal/bolinhasDeNeve.ts
 
 /**
  * O PRÓXIMO PASSO DO NATAL, no topo do diário (J / 📖): o caminho até a ceia é uma fila de passos, e a fala que
  * aponta o próximo lugar só é dita uma vez — quem fechou rápido, recarregou ou voltou dias depois acha aqui para
  * onde ir (pedido do Renan, 2026-12-04: "está claro o caminho da missão de Natal até chegar na ceia?"). Cada linha
  * diz o QUE fazer e ONDE, e o caminho quando é preciso trocar de lugar de ônibus. Depois da ceia ele continua até
- * o dia 25 (o Renan: "depois da ceia, como vou para o dia 25 em si?"): a árvore grande do parque e a guerra de neve,
- * e some com a primeira vitória.
+ * o dia 25 (o Renan: "depois da ceia, como vou para o dia 25 em si?"), e no dia 25 vira uma listinha (`listaDoDia`).
  */
 export function proximoPassoDoNatal(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
   if (!NATAL_NO_JOGO && !TESTE_DE_NATAL) return null;
+  if (g.flag(DIA_DE_NATAL)) return listaDoDia(g);
   const texto = depoisDaCeia(g) ?? textoDoPasso(g);
   if (!texto) return null;
   return { icone: '🎄', titulo: 'Natal: próximo passo', texto };
+}
+
+/**
+ * O DIA 25 é uma LISTINHA, e não uma fila (pedido do Renan, 2026-12-05): quatro coisas para fazer no parque, cada
+ * uma com o ✓ quando feita, em qualquer ordem. O título conta ("Dia de Natal: 2 de 4"), o texto aponta a primeira
+ * que falta, e a lista some quando as quatro estão feitas.
+ */
+function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
+  const conversas = CONVERSAS_DO_DIA.filter((id) => g.flag(falouNoDia(id))).length;
+  const total = CONVERSAS_DO_DIA.length;
+  const itens: Array<{ texto: string; feito: boolean; dica: string }> = [
+    { texto: 'Olhar a árvore grande', feito: g.flag(ARVORE_DO_PARQUE),
+      dica: 'A turma está no Villa-Lobos, em volta da árvore grande do cruzamento: chegue perto e olhe a árvore.' },
+    { texto: `Feliz Natal para a turma (${conversas} de ${total})`, feito: conversas >= total,
+      dica: 'Dar feliz Natal para cada um da turma espalhada pelo parque: o Noel, a corrida, as irmãs, o Gatito, as fotos, a Tia Liz, a Josefina, o Capy e o Walter.' },
+    { texto: 'Bolinha de neve no par', feito: g.flag(BOLINHA_NO_PAR),
+      dica: 'Fazer uma bolinha em qualquer lugar com neve e jogar no par, que devolve!' },
+    { texto: 'Ganhar a guerra de neve', feito: g.flag(GUERRA_GANHA),
+      dica: 'Guerra de neve: a Gina convida no campinho de frisbee. Ganhar a primeira dá um prêmio para os dois.' },
+  ];
+  const feitos = itens.filter((i) => i.feito).length;
+  const falta = itens.find((i) => !i.feito);
+  if (!falta) return null;
+  return {
+    icone: '🎄', titulo: `Dia de Natal: ${feitos} de ${itens.length}`, texto: falta.dica,
+    itens: itens.map(({ texto, feito }) => ({ texto, feito })),
+  };
 }
 
 /**
@@ -50,13 +78,8 @@ const DEPOIS_DO_CONVITE: readonly (readonly [string, string])[] = [
   [CONVITE, 'Buscar a toalha da ceia na boutique da Estella, no Villa Lobos.'],
 ];
 
-/** da ceia ao dia 25: '' é o fim do caminho (sem lembrete); null, a dupla ainda não chegou à ceia */
+/** da ceia à meia-noite: '' é o fim do caminho (sem lembrete); null, a dupla ainda não chegou à ceia */
 function depoisDaCeia(g: Pick<GameAPI, 'flag'>): string | null {
-  if (g.flag(DIA_DE_NATAL)) {
-    if (!g.flag(ARVORE_DO_PARQUE)) return 'Dia de Natal! A turma está no Villa-Lobos, em volta da árvore grande do cruzamento.';
-    return g.flag(GUERRA_GANHA) ? ''
-      : 'Guerra de neve: a Gina convida no campinho de frisbee. Ganhar a primeira dá um prêmio para os dois.';
-  }
   if (g.flag(MEIA_NOITE)) return '';
   if (g.flag(NOITE_EM_CASA)) return 'Esperar a meia-noite no sofá da sala de casa.';
   if (g.flag(PRESENTES_DA_ESCOLA)) return 'Ir para casa esperar a meia-noite: na saída da ceia, do lado da plaquinha do Villa-Lobos.';

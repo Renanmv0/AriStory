@@ -83,6 +83,12 @@ export const CEIA_SERVIDA='natal:2026:ceia-servida';
 export const CHEGADA_DO_CAPY='natal:2026:chegada-do-capy';
 /** o dia 25: a dupla dormiu depois da meia-noite, e o Villa-Lobos amanheceu enfeitado, com a turma toda lá */
 export const DIA_DE_NATAL = 'natal:2026:dia-de-natal';
+/**
+ * As conversas soltas da turma no parque do dia 25 (`eventos/natal/noParque.ts`), por id: cada uma marca
+ * `falouNoDia(id)` ao terminar, e a listinha do próximo passo (`eventos/natal/proximoPasso.ts`) conta quantas faltam.
+ */
+export const CONVERSAS_DO_DIA = ['noel', 'corrida', 'irmas', 'gatito', 'fotos', 'tia-liz', 'josefina', 'capy', 'walter'] as const;
+export const falouNoDia = (id: string): string => `natal:dia:falou:${id}`;
 /** o parque é o do dia de Natal (enfeitado, a árvore grande, a turma brincando) */
 export function diaDeNatalNoParque(g: Pick<GameAPI, 'flag'>): boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(DIA_DE_NATAL);
@@ -97,6 +103,10 @@ export function diaDeNatalNoParque(g: Pick<GameAPI, 'flag'>): boolean {
 export const PRIMEIRA_NEVE = 'natal:2026:abriu-a-cortina';
 export function jaNevou(g: Pick<GameAPI, 'flag'>): boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && (g.flag(PRIMEIRA_NEVE) || g.flag(CONVITE) || g.flag(DIA_DE_NATAL));
+}
+/** a música de Natal onde está nevado (o Villa-Lobos e o clube, desde a primeira neve; `audio/musica.ts`) */
+export function musicaDaNeve(g: Pick<GameAPI, 'flag'>): string | undefined {
+  return jaNevou(g) ? 'natal-na-neve' : undefined;
 }
 export function ceiaNoParque(g:GameAPI):boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_PELUSA);

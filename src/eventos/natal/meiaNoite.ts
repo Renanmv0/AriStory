@@ -26,6 +26,11 @@ export const NOITE_EM_CASA = 'natal:2026:noite-em-casa';
 /** já deu meia-noite (a memória e a dança) */
 export const MEIA_NOITE = 'natal:2026:meia-noite';
 
+/** a música da sala na noite de Natal (de volta da ceia até amanhecer o dia 25; `audio/musica.ts`) */
+export function musicaDaNoiteEmCasa(g: Pick<GameAPI, 'flag'>): string | undefined {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(NOITE_EM_CASA) && !g.flag(DIA_DE_NATAL) ? 'noite-de-natal' : undefined;
+}
+
 export interface PecasDaSala {
   /** a âncora do sofá (os dois sentam nela) */
   assento: THREE.Object3D;
@@ -66,7 +71,21 @@ function angulos(segundos: number): { hora: number; minuto: number; segundo: num
 
 export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): NatalNaSalaDeNoite {
   const g0 = w.game;
-  if (!(NATAL_NO_JOGO || TESTE_DE_NATAL) || !g0.flag(NOITE_EM_CASA) || g0.flag(MEIA_NOITE)) return NADA;
+  if (!(NATAL_NO_JOGO || TESTE_DE_NATAL) || !g0.flag(NOITE_EM_CASA)) return NADA;
+  if (g0.flag(MEIA_NOITE)) {
+    // a página recarregou entre a dança e o amanhecer (a meia-noite marcada, o dia 25 não): sem isto o dia de
+    // Natal nunca chegava. Eles cochilaram no sofá, e a casa abre já de manhã, no dia 25
+    if (!g0.flag(DIA_DE_NATAL)) {
+      g0.setFlag(DIA_DE_NATAL);
+      let espera = 1.2;
+      w.onUpdate((dt) => {
+        if (espera < 0) return;
+        espera -= dt;
+        if (espera < 0) g0.toast('Vocês cochilaram no sofá depois da dança… Feliz Natal! A turma está no Villa-Lobos.', '🎄');
+      });
+    }
+    return NADA;
+  }
 
   // ------------------------------------------------- a sala de noite
   const noite = anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades });
@@ -311,6 +330,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
         await g.escurecerTela(true, 'sono');
         // por baixo da cortina: amanhece no dia de Natal
         g.setFlag(DIA_DE_NATAL);
+        g.trocarMusica(null); // a canção da noite dá lugar à música de sempre da casa
         noite.amanhecer();
         festa = 0;
         relogio.visible = false;

@@ -22,7 +22,7 @@ import { assoalhoDeMadeira } from '../world/texturasDeChao';
 import { granito, tramaDeTecido, veioDeMadeira } from '../world/texturasDeCasa';
 import { ARI, RENAN } from '../characters/cast';
 import { montarNatalNaSala } from '../eventos/natal/naSala';
-import { montarMeiaNoiteNaSala } from '../eventos/natal/meiaNoite';
+import { montarMeiaNoiteNaSala, musicaDaNoiteEmCasa } from '../eventos/natal/meiaNoite';
 import { montarHalloweenNaCasa } from '../eventos/halloween/naCasa';
 
 /**
@@ -41,6 +41,8 @@ export const casa: SceneDef = {
   id: 'casa',
   name: 'Casa do Ari',
   subtitle: 'domingo de manhã, café ainda quente',
+  // a noite de Natal, esperando a meia-noite: a canção de ninar de sininhos
+  musica: musicaDaNoiteEmCasa,
   ambient: {
     sky: 0xefe4d4,
     indoor: true,

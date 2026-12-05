@@ -129,6 +129,11 @@ export interface SceneDef {
    * Pode ser uma conta: o clube nevado do Natal veste a roupa de sempre.
    */
   outfit?: 'normal' | 'banho' | ((g: GameAPI) => 'normal' | 'banho');
+  /**
+   * o clima da música (`CLIMAS` em `audio/musica.ts`) quando ele não é o do id da cena: uma conta lida ao entrar e
+   * a cada `g.trocarMusica(null)` (o parque nevado do Natal toca a música de Natal). `undefined` é o clima do id.
+   */
+  musica?: (g: GameAPI) => string | undefined;
   spawn: SpawnPoint;
   /** entradas nomeadas, usadas quando se chega por uma porta especifica */
   entries?: Record<string, SpawnPoint>;
@@ -965,7 +970,7 @@ export interface GameAPI {
   pedidoDeAjudaDoPar(): boolean;
   /**
    * TROCA A MÚSICA por um clima de `CLIMAS` que não é de cena (a defesa da
-   * estufa). `null` volta para o clima da cena atual. A troca espera o
+   * estufa). `null` volta para o clima da cena atual (a conta `SceneDef.musica`, relida). A troca espera o
    * compasso fechar, como toda virada de clima.
    */
   trocarMusica(clima: string | null): void;

@@ -235,6 +235,17 @@ Medidos no `.wav`: o clique do radinho e o "puf" da chama saíam baixos
 demais (~0,03) — o filtro estreito do `chiado` come quase todo o ruído, e o
 volume dele precisa compensar.
 
+**O Natal** (docs/NATAL.md §5.5): três climas com duas chaves de dezembro — `sinos` (a melodia num sininho de
+celesta: a fundamental soa 1,1 s e o brilho é a 3ª e a 4ª harmônicas curtinhas, fora acima de 1 kHz) e `guizo` (o
+guizo de trenó no contratempo, no lugar do chocalho: dois chiados metálicos a 8,6 e 7 kHz quase juntos, e um "tlin"
+no 2 e no 4; medido no `.wav`, a mesma energia acima de 6 kHz que o chocalho do parque). `natal-na-neve` (o parque e
+o clube nevados, 100 bpm em sol), `ceia-de-natal` (pelo id da cena, 88 bpm em ré, o rhodes de sempre) e
+`noite-de-natal` (a sala esperando a meia-noite, 64 bpm em fá, arpejo de caixinha, sem percussão). Picos 0,29–0,33.
+
+**Clima pela conta da cena**: quando o clima não é o do id, a cena diz qual com `musica: (g) => clima | undefined`
+no `SceneDef` (como o `outfit`); o motor relê ao entrar e a cada `g.trocarMusica(null)` — a casa volta à música de
+sempre quando a meia-noite amanhece só por isso.
+
 **Tensão sem perder o fofo** (o pedido do Renan para a defesa da estufa): a
 marimba e os acordes com sétima continuam, e entram chaves opcionais no
 `Clima` — `reto` (sem suingue), `ostinato` (pizzicato em colcheias), `bumbo`

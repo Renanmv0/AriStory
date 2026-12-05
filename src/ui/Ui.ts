@@ -26,7 +26,24 @@ import { PREMIOS_DA_ARENA, ehFantasia } from '../world/itens';
 import { PainelDoAtelie, type ConteudoDoAtelie } from './atelie';
 
 /** o cartão do topo do diário (`Ui.definirLembrete`) */
-export interface LembreteDoDiario { icone: string; titulo: string; texto: string }
+export interface LembreteDoDiario {
+  icone: string;
+  titulo: string;
+  texto: string;
+  /** uma listinha com ✓ (o dia 25 do Natal: o que já foi feito e o que falta), embaixo do texto */
+  itens?: ReadonlyArray<{ texto: string; feito: boolean }>;
+}
+
+/** preenche a listinha do lembrete (uma linha por item, ✓ no que já foi feito) e esconde quando não tem */
+function preencherItens(lista: HTMLElement, l: LembreteDoDiario): void {
+  lista.replaceChildren(...(l.itens ?? []).map((i) => {
+    const li = document.createElement('span');
+    li.className = i.feito ? 'feito' : '';
+    li.textContent = `${i.feito ? '✓' : '•'} ${i.texto}`;
+    return li;
+  }));
+  lista.hidden = !l.itens?.length;
+}
 
 /** o que o filtro de cima da lista do guarda-roupa mostra: tudo, uma parte do corpo ou as fantasias */
 type FiltroDoArmario = SlotRoupa | 'tudo' | 'fantasias';
@@ -266,7 +283,7 @@ export class Ui {
         <div class="toque">arraste para andar · ✨ interagir</div>
         <div class="toque">☰ tem a lista de controles</div>
       </div>
-      <button class="proximo-passo" aria-label="próximo passo"><span class="icon"></span><span class="corpo"><b></b><span class="texto"></span></span><span class="seta">▸</span></button>
+      <button class="proximo-passo" aria-label="próximo passo"><span class="icon"></span><span class="corpo"><b></b><span class="texto"></span><span class="itens" hidden></span></span><span class="seta">▸</span></button>
       <div class="carga"><div class="barra"></div><i class="zona"></i><i class="alvo"></i></div>
       <div class="placar"><b class="eu"></b><span class="nums"></span><b class="ele"></b></div>
       <div class="cesta-de-balas"><span class="icone">🎃</span><span class="bala">🍬</span><b class="nums">0</b><span class="meta">/25</span></div>
@@ -286,7 +303,7 @@ export class Ui {
       <div class="journal"><div class="sheet">
         <h2>Diário de memórias</h2>
         <p class="sub">Os momentos que a gente já viveu — e os que ainda faltam.</p>
-        <div class="lembrete" hidden><span class="icon"></span><div><b></b><p></p></div></div>
+        <div class="lembrete" hidden><span class="icon"></span><div><b></b><p></p><span class="itens" hidden></span></div></div>
         <div class="grid"></div>
         <button class="close">fechar</button>
       </div></div>
@@ -1498,13 +1515,14 @@ export class Ui {
     if (agora - this.proximoPassoLidoEm > 400) {
       this.proximoPassoLidoEm = agora;
       const l = this.lembrete?.() ?? null;
-      const texto = l ? `${l.icone}\n${l.titulo}\n${l.texto}` : '';
+      const texto = l ? `${l.icone}\n${l.titulo}\n${l.texto}\n${(l.itens ?? []).map((i) => `${i.feito}${i.texto}`).join('|')}` : '';
       if (texto !== this.proximoPassoTexto) {
         this.proximoPassoTexto = texto;
         if (l) {
           this.proximoPasso.querySelector('.icon')!.textContent = l.icone;
           this.proximoPasso.querySelector('b')!.textContent = l.titulo;
           this.proximoPasso.querySelector('.texto')!.textContent = l.texto;
+          preencherItens(this.proximoPasso.querySelector('.itens')!, l);
           this.proximoPasso.classList.remove('fechado', 'novo');
           void this.proximoPasso.offsetWidth; // recomeça o pulinho
           this.proximoPasso.classList.add('novo');
@@ -1529,6 +1547,7 @@ export class Ui {
     this.lembreteDoDiario.querySelector('.icon')!.textContent = l.icone;
     this.lembreteDoDiario.querySelector('b')!.textContent = l.titulo;
     this.lembreteDoDiario.querySelector('p')!.textContent = l.texto;
+    preencherItens(this.lembreteDoDiario.querySelector('.itens')!, l);
   }
 
   get journalOpen(): boolean {

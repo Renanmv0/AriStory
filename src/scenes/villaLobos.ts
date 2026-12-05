@@ -1,5 +1,5 @@
 import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
-import { PRESENTE_JEAN_LUC, ceiaNoParque, jaNevou, presenteNoLago } from '../eventos/Natal';
+import { PRESENTE_JEAN_LUC, ceiaNoParque, jaNevou, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
 import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
 import { ceuDoDiaDeNatal } from '../eventos/natal/neveNoParque';
 import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
@@ -86,6 +86,8 @@ export const villaLobos: SceneDef = {
   id: 'villa-lobos',
   name: 'Parque Villa Lobos',
   subtitle: 'sábado de manhã, vento bom',
+  // nevado (o Natal, desde a primeira neve): a música de Natal
+  musica: musicaDaNeve,
   ambient: {
     sky: P.skyDay,
     // a camera fica a 60 unidades do alvo: a nevoa so pode comecar depois disso

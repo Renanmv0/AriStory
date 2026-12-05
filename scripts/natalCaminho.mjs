@@ -74,7 +74,15 @@ try {
   const lembrete = () => p.evaluate(() => { const l = document.querySelector('.journal .lembrete'); return l.hidden ? null : l.textContent; });
 
   // o cartãozinho: o texto e se está à vista
-  const cartao = () => p.evaluate(() => { const c = document.querySelector('.proximo-passo'); return { show: c.classList.contains('show'), fechado: c.classList.contains('fechado'), texto: c.querySelector('.texto').textContent, opacidade: +getComputedStyle(c).opacity }; });
+  const cartao = () => p.evaluate(() => {
+    const c = document.querySelector('.proximo-passo');
+    const itens = c.querySelector('.itens');
+    return {
+      show: c.classList.contains('show'), fechado: c.classList.contains('fechado'), titulo: c.querySelector('b').textContent,
+      texto: c.querySelector('.texto').textContent, opacidade: +getComputedStyle(c).opacity,
+      itens: itens.hidden ? [] : [...itens.children].map((i) => i.textContent), feitos: itens.querySelectorAll('.feito').length,
+    };
+  });
   const umPouco = (ms = 700) => p.waitForTimeout(ms);
 
   // SEM o ?natal: o jogo de sempre, sem lembrete
@@ -130,29 +138,42 @@ try {
     await fecharDiario();
     if (flag) await p.evaluate((f) => window.jogo.setFlag(f), N + flag);
   }
-  // DEPOIS DA CEIA o lembrete continua até o dia 25 ("depois da ceia, como vou para o dia 25 em si?")
+  // DEPOIS DA CEIA o lembrete continua até o dia 25 ("depois da ceia, como vou para o dia 25 em si?"), e no dia 25
+  // vira uma LISTINHA de quatro (a árvore, a turma, a bolinha no par e a guerra), com o ✓ no que já foi feito
+  const TURMA = ['noel', 'corrida', 'irmas', 'gatito', 'fotos', 'tia-liz', 'josefina', 'capy', 'walter'].map((id) => `natal:dia:falou:${id}`);
   const DEPOIS = [
     ['natal:2026:chegada-do-capy', 'Servir o globo do Mano'],
     ['natal:2026:ceia-servida', 'Chamar o Papai Noel'],
     ['natal:2026:presentes-da-escola', 'plaquinha do Villa-Lobos'],
     ['natal:2026:noite-em-casa', 'sofá da sala'],
     ['natal:2026:meia-noite', null],
-    ['natal:2026:dia-de-natal', 'árvore grande do cruzamento'],
-    ['natal-2026-arvore-do-parque', 'campinho de frisbee'],
+    ['natal:2026:dia-de-natal', 'árvore grande do cruzamento', 0],
+    ['natal-2026-arvore-do-parque', 'cada um da turma', 1],
+    [TURMA.slice(0, 4), 'cada um da turma', 1],
+    [TURMA.slice(4), 'jogar no par', 2],
+    ['natal-2026-guerra-de-neve', 'campinho de frisbee', 3],
     ['natal-2026-guerra-no-campinho', null],
   ];
-  for (const [flag, trecho] of DEPOIS) {
-    await p.evaluate((f) => window.jogo.setFlag(f), flag);
+  for (const [flags, trecho, feitos] of DEPOIS) {
+    const flag = Array.isArray(flags) ? `${flags.length} conversas` : flags;
+    await p.evaluate((fs) => { for (const f of [fs].flat()) window.jogo.setFlag(f); }, flags);
     await abrirDiario();
     const texto = await lembrete();
     if (trecho) ok(texto?.includes(trecho), `com ${flag}: "${texto?.replace('Natal: próximo passo', '')}"`);
     else ok(texto === null, `com ${flag}: nenhum lembrete (${texto})`);
-    if (flag.endsWith('chegada-do-capy') || flag.endsWith('dia-de-natal')) await foto(`diario-${flag.split(':').pop()}`);
+    if (flag.endsWith('chegada-do-capy') || flag.endsWith('dia-de-natal') || flag.endsWith('guerra-de-neve')) await foto(`diario-${flag.split(':').pop()}`);
     await fecharDiario();
     await umPouco();
     const c = await cartao();
     if (trecho) ok(c.show && c.texto.includes(trecho), `  o cartãozinho igual: "${c.texto}"`);
     else ok(!c.show, '  e nenhum cartãozinho');
+    if (feitos !== undefined) {
+      ok(c.titulo === `Dia de Natal: ${feitos} de 4` && c.itens.length === 4 && c.feitos === feitos,
+        `  a listinha: "${c.titulo}" · ${c.itens.join(' · ')}`);
+      if (flag === 'natal-2026-arvore-do-parque') ok(c.itens[1].includes('(0 de 9)'), '  a turma conta de 0 de 9');
+      if (flag === '4 conversas') ok(c.itens[1].includes('(4 de 9)'), `  e conta as conversas: ${c.itens[1]}`);
+      if (feitos === 0 || feitos === 3) await foto(`cartao-dia-${feitos}`);
+    } else if (trecho) ok(c.itens.length === 0, '  sem listinha antes do dia 25');
     if (flag.endsWith('ceia-servida')) {
       await foto('cartao-ceia');
       if (CEL) {

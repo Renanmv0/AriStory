@@ -67,6 +67,13 @@ export interface Clima {
    * fundo comprido no primeiro tempo, em vez do comping no contratempo.
    */
   arpejo?: boolean;
+  /*
+   * O NATAL (o parque nevado, a ceia e a noite na sala; docs/NATAL.md §6): duas chaves de dezembro.
+   */
+  /** a melodia num SININHO de celesta, e não na marimba: a fundamental mais comprida e o brilho da 3ª e da 4ª */
+  sinos?: boolean;
+  /** o GUIZO de trenó no contratempo (no lugar do chocalho): um chacoalhar metálico de dois tempinhos */
+  guizo?: boolean;
 }
 
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19];
@@ -177,6 +184,51 @@ export const CLIMAS: Record<string, Clima> = {
     chocalho: true,
     escala: PENTA,
     arpejo: true,
+  },
+  /**
+   * O NATAL NA NEVE (o Villa-Lobos e o clube nevados, desde a primeira neve: `musicaDaNeve`, `eventos/Natal.ts`):
+   * a família do parque vestida de dezembro — 100 bpm em sol, o giro I–vi–ii–V das canções de Natal, a melodia no
+   * sininho e o guizo de trenó no contratempo. Alegre, sem bumbo: é passeio.
+   */
+  'natal-na-neve': {
+    bpm: 100,
+    tonica: 43, // sol
+    giro: [maj7(0), m7(9), m7(2), dom7(7)],
+    melodia: 0.72,
+    chocalho: false,
+    escala: PENTA,
+    sinos: true,
+    guizo: true,
+  },
+  /**
+   * A CEIA DE NATAL (a cena `ceia-de-natal`, pelo id): o jantar quentinho de noite — 88 bpm em ré, I–iii–IV–V, o
+   * comping de rhodes no contratempo como na casa, a melodia no sininho cantando menos (é fundo de conversa) e o
+   * guizo bem de leve.
+   */
+  'ceia-de-natal': {
+    bpm: 88,
+    tonica: 38, // ré
+    giro: [maj7(0), m7(4), maj7(5), dom7(7)],
+    melodia: 0.55,
+    chocalho: false,
+    escala: PENTA,
+    sinos: true,
+    guizo: true,
+  },
+  /**
+   * A NOITE DE NATAL NA SALA (de volta da ceia, esperando a meia-noite: `musicaDaNoiteEmCasa`,
+   * `eventos/natal/meiaNoite.ts`): uma canção de ninar de sininhos — 64 bpm em fá, o arpejo de caixinha, a melodia
+   * rara no sininho e nada de percussão. Amanhecendo o dia 25, a casa volta à música de sempre.
+   */
+  'noite-de-natal': {
+    bpm: 64,
+    tonica: 41, // fá
+    giro: [maj7(0), m7(9), maj7(5), dom7(7)],
+    melodia: 0.4,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+    sinos: true,
   },
   /**
    * A NOITE NA CLAREIRA (a etapa B do acampamento): uma canção de ninar de
@@ -424,9 +476,10 @@ export class Musica {
       // registro da marimba: uma oitava e meia acima dos acordes, que é onde a
       // melodia canta sem virar apito. Mais alto que isto cansa em dois minutos.
       const base = c.tonica + 31;
-      this.marimba(nota(base + alvo), t);
+      const tocar = c.sinos ? this.sininho.bind(this) : this.marimba.bind(this);
+      tocar(nota(base + alvo), t);
       // oitava por cima só nas notas graves, senão o dobro já sai estridente
-      if (alvo <= 9 && this.sorte() < 0.22) this.marimba(nota(base + alvo + 12), t + 0.03, 0.4);
+      if (alvo <= 9 && this.sorte() < 0.22) tocar(nota(base + alvo + 12), t + 0.03, 0.4);
     }
 
     // ------------------------------------------- a tensão (a defesa da estufa)
@@ -461,6 +514,16 @@ export class Musica {
       }
     }
 
+    // ------------------------------------------------------- guizo de trenó
+    if (c.guizo && naBarra % 2 === 1) {
+      // o guizo chacoalha: dois chiados metálicos quase juntos (as bolinhas batendo), agudos e estreitos, mais
+      // forte no 2 e no 4; o tom alto e curtinho por cima é o "tlin" de metal
+      const forte = naBarra === 3 || naBarra === 7;
+      chiado(this.ctx, this.destino, { quando: t, dur: 0.08, vol: forte ? 0.03 : 0.018, freq: 8600, q: 2.4 });
+      chiado(this.ctx, this.destino, { quando: t + 0.032, dur: 0.07, vol: forte ? 0.02 : 0.012, freq: 7000, q: 2.4 });
+      if (forte) tom(this.ctx, this.destino, { freq: 5274, quando: t, dur: 0.05, vol: 0.006, tipo: 'sine' });
+    }
+
     // ------------------------------------------------------------ chocalho
     if (c.chocalho && naBarra % 2 === 1) {
       chiado(this.ctx, this.destino, {
@@ -470,6 +533,18 @@ export class Musica {
         freq: 6200,
         q: 0.8,
       });
+    }
+  }
+
+  /**
+   * Sininho de celesta (o Natal): a fundamental soa mais tempo que a da marimba (o sino que fica no ar), e o brilho
+   * é a 3ª e a 4ª harmônicas bem curtinhas — o "plim" de metal. Acima de ~1 kHz elas só apitam, e ficam de fora.
+   */
+  private sininho(freq: number, t: number, forca = 1): void {
+    tom(this.ctx, this.destino, { freq, quando: t, dur: 1.1, vol: 0.1 * forca, tipo: 'sine' });
+    if (freq < 1000) {
+      tom(this.ctx, this.destino, { freq: freq * 3, quando: t, dur: 0.16, vol: 0.022 * forca, tipo: 'sine' });
+      tom(this.ctx, this.destino, { freq: freq * 4, quando: t, dur: 0.07, vol: 0.012 * forca, tipo: 'sine' });
     }
   }
 

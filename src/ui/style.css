@@ -381,6 +381,13 @@ body.touch-device .hints .toque { display: block; }
 .proximo-passo b { display: block; font-size: 10.5px; letter-spacing: 0.05em; text-transform: uppercase; color: var(--ink-soft); }
 .proximo-passo .texto { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; font-weight: 700; }
 .proximo-passo .seta { display: none; }
+/* a listinha (o dia 25): uma linha por item, o feito em verde e riscado de leve */
+.proximo-passo .itens, .journal .lembrete .itens { display: block; margin-top: 5px; }
+.proximo-passo .itens[hidden], .journal .lembrete .itens[hidden] { display: none; }
+.proximo-passo .itens span, .journal .lembrete .itens span { display: block; font-size: 12.5px; line-height: 1.45; font-weight: 700; color: var(--ink-soft); }
+.proximo-passo .itens span.feito, .journal .lembrete .itens span.feito { color: #3d8a5a; text-decoration: line-through; text-decoration-color: rgba(61, 138, 90, 0.45); }
+.journal .lembrete .itens span { font-size: 14px; }
+.proximo-passo.fechado .itens { display: none; }
 .proximo-passo.fechado { align-items: center; padding: 5px 12px 5px 8px; border-radius: 999px; }
 .proximo-passo.fechado .icon { font-size: 17px; }
 .proximo-passo.fechado .texto { display: none; }

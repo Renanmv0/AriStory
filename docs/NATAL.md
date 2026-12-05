@@ -728,7 +728,39 @@ A lista que o Renan pediu, para não precisar varrer o código:
 - O clube nevado (§1.7).
 - O caderno de figurinos (C / 📒).
 
-O lembrete do próximo passo (§1.6) aponta a árvore e depois a guerra de neve, e some com a primeira vitória.
+No dia 25 o lembrete do próximo passo (§1.6) vira uma LISTINHA (§5.5).
+
+### 5.5 O acabamento do evento: o grupo A das sugestões (FEITO, 2026-12-05)
+
+Das sugestões de melhoria que o Renan pediu ("o que possamos fazer para melhorar o evento?"), ele escolheu
+começar pelos consertos:
+
+- **A meia-noite que não terminava.** A flag da meia-noite é marcada logo depois da dança, e a do dia 25 só debaixo
+  da cortina do sono. Se a página recarregasse entre as duas, a sala voltava de manhã sem o dia 25, e ele nunca
+  chegava. Agora, montando a sala com a meia-noite e sem o dia 25 (`montarMeiaNoiteNaSala`), o jogo marca o dia
+  25 e avisa: "Vocês cochilaram no sofá depois da dança… Feliz Natal! A turma está no Villa-Lobos."
+- **A listinha do dia 25** (`listaDoDia` em `eventos/natal/proximoPasso.ts`). O lembrete do diário e o cartãozinho
+  mostram "Dia de Natal: N de 4", com um ✓ em cada coisa feita:
+  - olhar a árvore grande;
+  - feliz Natal para a turma, que conta as nove conversas do parque. Cada conversa marca
+    `natal:dia:falou:<id>`; os ids estão em `CONVERSAS_DO_DIA`, `eventos/Natal.ts`;
+  - bolinha de neve no par;
+  - ganhar a guerra de neve.
+
+  O texto aponta a primeira que falta, e a lista some com as quatro feitas. O `LembreteDoDiario` (`ui/Ui.ts`)
+  ganhou `itens`, genérico.
+- **A música de Natal** (`audio/musica.ts`). São três climas novos, com duas chaves novas: `sinos` (a melodia num
+  sininho de celesta, no lugar da marimba) e `guizo` (o guizo de trenó no contratempo).
+  - `natal-na-neve`: o Villa-Lobos e o clube nevados, desde a primeira neve (`musicaDaNeve`).
+  - `ceia-de-natal`: a ceia, pelo id da cena.
+  - `noite-de-natal`: a sala de volta da ceia, até amanhecer (`musicaDaNoiteEmCasa`).
+
+  A cena escolhe o clima por uma conta nova do `SceneDef`, `musica: (g) => clima | undefined` (como o `outfit`).
+  O motor relê essa conta ao entrar e a cada `g.trocarMusica(null)`; é assim que a casa volta à música de sempre
+  quando amanhece.
+
+Testes: `scripts/natalCaminho.mjs` (a listinha) e `scripts/natalMeiaNoite.mjs` (a música de cada lugar e o
+recarregar no meio). Os `.wav` saem do `scripts/musica.mjs`.
 
 ## 6. Depois (perguntas ao Renan)
 

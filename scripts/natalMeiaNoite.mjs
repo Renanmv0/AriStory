@@ -41,6 +41,7 @@ const foto = async (nome) => {
   await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))));
   await p.screenshot({ path: `${OUT}/${nome}.png` });
 };
+const clima = () => p.evaluate(() => window.jogo.climaDaMusica);
 const rotulos = () => p.evaluate(() => window.jogo.current.world.interactables.filter((i) => i.enabled !== false).map((i) => i.label));
 async function usar(label) {
   await p.evaluate((label) => {
@@ -70,6 +71,7 @@ await abrir('?natal&cena=quarto');
 await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 await abrir('?natal&ate=presentes&cena=ceia-de-natal');
 ok(!(await rotulos()).includes('Ir para casa esperar a meia-noite'), 'antes da noite dos presentes, a ceia não manda para casa');
+ok((await clima()) === 'ceia-de-natal', `a ceia toca a música dela (${await clima()})`);
 await p.evaluate(() => { window.jogo.setFlag('natal:2026:presentes-da-escola'); });
 const apareceu = await p.waitForFunction(() => window.jogo.current.world.interactables.some((i) => i.label === 'Ir para casa esperar a meia-noite' && i.enabled !== false), null, { timeout: 20000 }).then(() => true, () => false);
 ok(apareceu, 'depois dela, o "Ir para casa esperar a meia-noite"');
@@ -78,6 +80,7 @@ await escolher('🏠 Ir para casa');
 await p.waitForFunction(() => window.jogo.current?.def.id === 'casa' && !window.jogo.transitioning);
 await p.waitForTimeout(1500);
 ok(await p.evaluate(() => window.jogo.flag('natal:2026:noite-em-casa')), 'chegou em casa com a flag da noite');
+ok((await clima()) === 'noite-de-natal', `a sala de noite toca a canção de ninar de sininhos (${await clima()})`);
 
 // ------------------------------------------------------------ a sala de noite
 const h0 = await hora();
@@ -135,10 +138,30 @@ ok(await p.evaluate(() => window.jogo.flag('natal:2026:dia-de-natal')), 'amanhec
 ok(await p.evaluate(() => !window.jogo.current.world.root.getObjectByName('relogio-da-sala')?.visible), 'de manhã o relógio da noite sumiu');
 ok((await rotulos()).includes('Sentar no sofá'), 'o sofá volta a ser sofá');
 ok(await p.evaluate(() => !window.jogo.player.locked), 'a dupla anda de novo');
+ok((await clima()) === 'casa', `de manhã, a música de sempre da casa (${await clima()})`);
 await foto('90-depois');
 await abrir('?natal&cena=casa');
 ok(await p.evaluate(() => !window.jogo.current.world.root.getObjectByName('relogio-da-sala')), 'recarregando, a sala é a de sempre');
 ok(!(await rotulos()).includes('Esperar a meia-noite'), 'e o sofá não espera de novo');
+
+// ------------------------------------------------------------ recarregou no meio: entre a dança e o amanhecer
+// (a meia-noite marcada e o dia 25 não): a casa abre já no dia 25, com o aviso, e o parque é o do Natal
+await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
+await abrir('?natal&ate=noite&cena=casa');
+await p.evaluate(() => window.jogo.setFlag('natal:2026:meia-noite'));
+ok(!(await p.evaluate(() => window.jogo.flag('natal:2026:dia-de-natal'))), 'a meia-noite marcada sem o dia 25 (a página caiu antes do amanhecer)');
+await abrir('?natal&cena=casa');
+ok(await p.evaluate(() => window.jogo.flag('natal:2026:dia-de-natal')), 'recarregando, o dia 25 chega sozinho');
+const avisou = await p.waitForFunction(() => [...document.querySelectorAll('.toasts .toast')].some((t) => t.textContent.includes('cochilaram no sofá')), null, { timeout: 15000 }).then(() => true, () => false);
+ok(avisou, '  com o aviso de que eles cochilaram no sofá');
+ok(!(await p.evaluate(() => window.jogo.current.world.root.getObjectByName('relogio-da-sala'))), '  e a sala já de manhã');
+ok((await clima()) === 'casa', `  com a música de sempre da casa (${await clima()})`);
+await abrir('?natal&cena=villa-lobos');
+ok((await clima()) === 'natal-na-neve', `o Villa-Lobos nevado toca a música de Natal (${await clima()})`);
+await abrir('?natal&cena=clube');
+ok((await clima()) === 'natal-na-neve', `e o clube nevado também (${await clima()})`);
+await abrir('?cena=villa-lobos');
+ok((await clima()) === 'villa-lobos', `sem o ?natal, o parque de sempre (${await clima()})`);
 
 ok(erros.length === 0, `nenhum erro de página${erros.length ? ': ' + erros.join(' | ') : ''}`);
 await browser.close();

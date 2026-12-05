@@ -23,7 +23,7 @@ import { Josefina } from '../../entities/bichos/Josefina';
 import { Capy } from '../../entities/bichos/Capy';
 import { Walter } from '../../entities/bichos/Walter';
 import { CADERNO_DE_FIGURINOS, DE_SEMPRE, lookGuardado, trocarLook, turmaNaCena } from '../figurinos';
-import { diaDeNatalNoParque, jaNevou } from '../Natal';
+import { diaDeNatalNoParque, falouNoDia, jaNevou } from '../Natal';
 import { montarNeveNoParque, type PecasDaNeve } from './neveNoParque';
 import { montarBolinhasDeNeve } from './bolinhasDeNeve';
 import { GINA_NO_CAMPINHO, montarGuerraDeNeve, type EstadoDaGuerra } from './guerraDeNeve';
@@ -319,6 +319,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
       onInteract: async (g) => {
         gesto?.();
         await conversa(g, falas(g));
+        g.setFlag(falouNoDia(id));
       },
     });
     // na guerra de neve a turma está no campinho e na arquibancada: a conversa solta espera
