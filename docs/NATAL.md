@@ -26,6 +26,8 @@
 >   foto da turma no álbum da Gina); "Faça do jeito que achar melhor. Só tenha certeza que tudo está bem
 >   polido, com animações boas, bonitas e detalhadas" (2026-12-01).
 > - **O que falta e depende dele:** ligar no jogo e até quando o parque fica enfeitado (§6).
+> - **Próxima ideia anotada (2026-12-05):** uma cutscene no quarto do Ari, no computador pelo Papita Delivery,
+>   ANTES da caixa de enfeites, para o Natal não começar do nada (§6). Ainda não feita.
 
 ## 1. O que já existe (a história até a ceia)
 
@@ -729,6 +731,13 @@ A lista que o Renan pediu, para não precisar varrer o código:
 O lembrete do próximo passo (§1.6) aponta a árvore e depois a guerra de neve, e some com a primeira vitória.
 
 ## 6. Depois (perguntas ao Renan)
+
+- **ANOTADO PARA DEPOIS (pedido do Renan, 2026-12-05): uma cena ANTES da caixa de enfeites.** Hoje o Natal
+  "começa meio do nada", com a caixa já na sala. A ideia dele é uma cutscenezinha no QUARTO DO ARI: os dois no
+  computador, decidindo as coisas do Natal pelo Papita Delivery (o app da área de trabalho, `ui/painelDoQuintal.ts`).
+  Logo em seguida chega o caixote de enfeites, e daí começa igual ao que já está no jogo (§1.1). Ainda não foi
+  feita. Na hora de fazer, conferir com o Renan o que eles escolhem no app e se a cena abre o Natal sozinha (ao
+  entrar no `?natal`) ou por um gatilho no quarto.
 
 - **Ligar no jogo:** quando o Renan pedir para subir para o oficial (resposta dele, 2026-12-02).
 - **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica
