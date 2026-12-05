@@ -42,7 +42,7 @@ function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
   const itens: Array<{ texto: string; feito: boolean; dica: string }> = [
     { texto: 'Olhar a árvore grande', feito: g.flag(ARVORE_DO_PARQUE),
       dica: 'A turma está no Villa-Lobos, em volta da árvore grande do cruzamento: chegue perto e olhe a árvore.' },
-    { texto: `Feliz Natal para a turma (${conversas} de ${total})`, feito: conversas >= total,
+    { texto: `Feliz Natal à turma (${conversas} de ${total})`, feito: conversas >= total,
       dica: 'Dar feliz Natal para cada um da turma espalhada pelo parque: o Noel, a corrida, as irmãs, o Gatito, as fotos, a Tia Liz, a Josefina, o Capy e o Walter.' },
     { texto: 'Bolinha de neve no par', feito: g.flag(BOLINHA_NO_PAR),
       dica: 'Fazer uma bolinha em qualquer lugar com neve e jogar no par, que devolve!' },

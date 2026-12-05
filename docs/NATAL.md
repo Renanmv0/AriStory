@@ -742,7 +742,7 @@ começar pelos consertos:
 - **A listinha do dia 25** (`listaDoDia` em `eventos/natal/proximoPasso.ts`). O lembrete do diário e o cartãozinho
   mostram "Dia de Natal: N de 4", com um ✓ em cada coisa feita:
   - olhar a árvore grande;
-  - feliz Natal para a turma, que conta as nove conversas do parque. Cada conversa marca
+  - feliz Natal à turma, que conta as nove conversas do parque. Cada conversa marca
     `natal:dia:falou:<id>`; os ids estão em `CONVERSAS_DO_DIA`, `eventos/Natal.ts`;
   - bolinha de neve no par;
   - ganhar a guerra de neve.
