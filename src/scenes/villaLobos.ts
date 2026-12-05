@@ -1,3 +1,12 @@
+import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
+import { PRESENTE_JEAN_LUC, ceiaNoParque, jaNevou, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
+import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
+import { ceuDoDiaDeNatal } from '../eventos/natal/neveNoParque';
+import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
+import { presenteDoMano } from '../eventos/natal/presenteDoMano';
+import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
+import { montarGloboDoMano } from '../eventos/natal/globoDoMano';
+import { estellaEsperaNaBoutique, SOBREMESA, PRESENTE_COOKIE, PRESENTE_ESTELLA, presenteNaBoutique } from '../eventos/Natal';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../palette';
@@ -8,6 +17,8 @@ import { Cookie } from '../entities/bichos/Cookie';
 import { lojaDeRoupas } from '../world/lojaDeRoupas';
 import { fundir } from '../world/fundir';
 import { OnibusDaCidade } from '../world/onibusDaCidade';
+import { bebitoMobileNestaPagina } from '../eventos/BebitoMobile';
+import { DESCIDA_NO_PARQUE, montarBebitoNoParque, montarEstacionamento } from '../eventos/bebitoMobile/noParque';
 import { mesaDeSorveteria, sorveteriaDoMano, SORVETERIA_DO_MANO } from '../world/sorveteriaDoMano';
 import { bonecoDeNeve, bordaDeGelo, cristalDeGelo, posteDeGelo } from '../world/pracaDeGelo';
 import { Frisbee } from '../entities/Frisbee';
@@ -35,7 +46,7 @@ import type { Bicho } from '../entities/bichos/Bicho';
 import type { SomNome } from '../audio/efeitos';
 import { INSCRITOS, retratoDoGrupo } from '../world/adversariosData';
 import { CAMPEAO_DO_QUADRO } from '../ui/Ui';
-import { flat } from '../core/materials';
+import { flat, toon } from '../core/materials';
 import { Estella } from '../entities/bichos/Estella';
 import { Estrella, Luna, Sol } from '../entities/bichos/CoelhaDaTorcida';
 import {
@@ -75,6 +86,8 @@ export const villaLobos: SceneDef = {
   id: 'villa-lobos',
   name: 'Parque Villa Lobos',
   subtitle: 'sábado de manhã, vento bom',
+  // nevado (o Natal, desde a primeira neve): a música de Natal
+  musica: musicaDaNeve,
   ambient: {
     sky: P.skyDay,
     // a camera fica a 60 unidades do alvo: a nevoa so pode comecar depois disso
@@ -88,8 +101,10 @@ export const villaLobos: SceneDef = {
     sunDir: [16, 22, 10],
   },
   spawn: { x: 0, z: 26, facing: Math.PI },
+  figurinos: true,
   entries: {
     portao: { x: 0, z: 26, facing: Math.PI },
+    'da-ceia': {x:-8.6,z:20.3,facing:Math.PI},
     roda: { x: 0, z: -17, facing: 0 },
     // logo depois do vão, já de frente para o parque: descer do ônibus é ter o
     // caminho aberto, sem contornar o abrigo
@@ -98,6 +113,8 @@ export const villaLobos: SceneDef = {
     'da-lojinha': { x: -33.6, z: -16.5, facing: Math.PI / 2 },
     // voltando da Casinha da Abóbora (Halloween): na frente do portão laranja, de costas para ele
     'do-portao-laranja': { x: -11.3, z: -25.6, facing: Math.PI / 4 },
+    // descendo do Bebito Mobile, na passagem do estacionamento, do outro lado da rua
+    'do-carro': DESCIDA_NO_PARQUE,
   },
 
   build(w) {
@@ -217,6 +234,8 @@ export const villaLobos: SceneDef = {
       capsula(LOJA.x + 1.6, 9, 30.4, 9, 2.25), // o transversal: da trilha da loja ao vão da cerca
       capsula(LOJA.x + 1.6, 4.6, LOJA.x + 1.6, 9, 1.5), // a trilha da loja
       caixaRedonda(28.8, 13, 4.8, 3, 0.8), // a boca do vão da cerca, para a rua
+      // no DIA DE NATAL o cruzamento abre numa praça redonda, com a árvore grande no meio (`eventos/natal/noParque.ts`)
+      ...(jaNevou(g) ? [largo(PRACA_DA_ARVORE.x, PRACA_DA_ARVORE.z, PRACA_DA_ARVORE.raio)] : []),
     ), 2610);
     const ruidoDaBeira = ruidoLiso(2611);
     const comCascalho: Distancia = (x, z) => caminho(x, z) - 0.3 - (ruidoDaBeira(x * 1.7, z * 1.7) - 0.5) * 0.24;
@@ -230,13 +249,15 @@ export const villaLobos: SceneDef = {
     pintarCom(w.patch(0, 0, 1, 1, P.asphalt, 0, 0.012, asfalto()), mancha(caminho, CAIXA_DOS_CAMINHOS));
     w.disc(0, -16.5, 8.6, P.sand, 0.014); // borda da praça
     w.disc(0, -16.5, 8, P.concrete, 0.016, calcadaDePedrinha()); // praça
+    // a beira que tem capim (e, no dia de Natal, os enfeites): fora da praça, das calçadas e do vão
+    const naCalcadaDaLoja = (x: number, z: number): boolean =>
+      Math.abs(x - LOJA.x - 0.4) < 5.3 && Math.abs(z - LOJA.z - 0.2) < 3.5;
+    const beiraLivre = (x: number, z: number): boolean =>
+      Math.hypot(x, z + 16.5) > 9.1 && !naCalcadaDaLoja(x, z) && x < 31.6;
     {
-      // o capim e as pedrinhas da beira, fora da praça, das calçadas e do vão
+      // o capim e as pedrinhas da beira
       const ventoDaBeira = new Vento({ forca: 0.09, altura: 0.22, direcao: [0.86, 0.5] });
-      const naCalcadaDaLoja = (x: number, z: number): boolean =>
-        Math.abs(x - LOJA.x - 0.4) < 5.3 && Math.abs(z - LOJA.z - 0.2) < 3.5;
-      const beira = new BeiraDoCaminho(caminho, CAIXA_DOS_CAMINHOS, ventoDaBeira, (x, z) =>
-        Math.hypot(x, z + 16.5) > 9.1 && !naCalcadaDaLoja(x, z) && x < 31.6);
+      const beira = new BeiraDoCaminho(caminho, CAIXA_DOS_CAMINHOS, ventoDaBeira, beiraLivre);
       w.add(beira.grupo);
       beira.grupo.userData.beira = { tufos: beira.tufos, pedrinhas: beira.pedrinhas };
       w.onUpdate((dt) => ventoDaBeira.tique(dt));
@@ -1462,6 +1483,18 @@ export const villaLobos: SceneDef = {
     const PIQUENIQUE = { x: -8.6, z: 18.4 };
     const mesa = w.add(w.place(picnicTable(), PIQUENIQUE.x, 0, PIQUENIQUE.z, 0.3));
     w.blockBox(PIQUENIQUE.x, PIQUENIQUE.z, 1, 0.9, 0.3);
+    if(ceiaNoParque(g)){
+      const indicacao=letreiroCeia('Ceia de Natal');
+      const suporte=new THREE.Group();
+      const estaca=new THREE.Mesh(new THREE.CylinderGeometry(.037,.048,1.07,12),toon(0x906c4b));
+      estaca.position.y=.535;suporte.add(estaca,indicacao);indicacao.position.set(0,1.01,.052);
+      for(const lado of [-1,1]){
+        const fita=new THREE.Mesh(new THREE.SphereGeometry(.065,12,8),toon(0xba4c54));
+        fita.scale.set(1.2,.66,.53);fita.rotation.z=lado*.38;fita.position.set(lado*.056,.78,.061);suporte.add(fita);
+      }
+      w.add(w.place(suporte,PIQUENIQUE.x+1.40,0,PIQUENIQUE.z+.32,.28));
+      w.aoDesmontar(()=>indicacao.material.dispose());
+    }
 
     /**
      * A MESA POSTA DA FESTA DO CAMPEÃO.
@@ -1727,12 +1760,18 @@ export const villaLobos: SceneDef = {
       QUADRO.x, 0, QUADRO.z, -0.06));
     w.blockBox(QUADRO.x, QUADRO.z, 1.05, 0.2);
 
+    const fiscalDaCeia = presenteNoLago(g) ? montarFiscalDaCeia(w, jeanLuc, JEANLUC_MARGEM) : null;
     const falarComOPato = w.interact({
       id: 'parque:jean-luc',
       x: JEANLUC_POSTO.x, z: JEANLUC_POSTO.z, radius: 1.5, priority: -1,
       label: 'Falar com o Jean-Luc', icon: '🦆',
       highlight: jeanLuc.group,
       onInteract: async (api) => {
+        if (fiscalDaCeia && !api.flag(PRESENTE_JEAN_LUC)) {
+          const assunto = await api.ask('Tem um embrulho esperando fiscalização na margem.', ['🎁 Ver o embrulho', 'Conversar com o Jean-Luc']);
+          if (assunto === 0) { await fiscalDaCeia.trigger(api); return; }
+          if (assunto !== 1) return;
+        }
         jeanLuc.receberCarinho();
         jeanLuc.comemorar(2.2);
         api.som('pato');
@@ -2166,6 +2205,8 @@ export const villaLobos: SceneDef = {
     mano.group.rotation.y = 0;
     w.add(mano.group);
     mano.aoSoar = () => g.som('pinguim');
+    montarGloboDoMano(w, SORVETERIA, mano, () => deServico('mano'));
+    presenteDoMano(w, SORVETERIA, mano, () => deServico('mano'));
 
     /**
      * O POSTO DE CIMA — onde o Mano fica enquanto a dupla está na roda gigante.
@@ -2541,11 +2582,16 @@ export const villaLobos: SceneDef = {
      * `−35,03`, a 23 cm da porta. Raio 1,8 pega de longe o suficiente para o
      * prompt aparecer antes de a dupla encostar na parede.
      */
-    w.door({
+    // no Natal o rótulo diz o que se vai fazer lá dentro, e muda na hora (o Mano manda ir à boutique sem sair do parque)
+    const rotuloDaLoja = (): string => estellaEsperaNaBoutique(g) ? 'Buscar a toalha na boutique'
+      : presenteNaBoutique(g) && !g.flag(PRESENTE_ESTELLA) ? 'Levar um presente pra Estella' : 'Entrar na lojinha';
+    const portaDaLoja = w.door({
       x: -34.9, z: -16.5, radius: 1.8,
       to: 'lojinha', entry: 'da-calcada',
-      label: 'Entrar na lojinha', icon: '👗',
+      label: rotuloDaLoja(),
+      icon: '👗',
     });
+    w.onUpdate(() => { portaDaLoja.label = rotuloDaLoja(); });
 
     const XADREZ = { x: ESTELLA.x - 0.15, z: ESTELLA.z - 2.2 };
     w.add(w.place(mesinhaDeXadrez(), XADREZ.x, 0, XADREZ.z, -0.35));
@@ -2593,6 +2639,10 @@ export const villaLobos: SceneDef = {
         estella.encarar(eu.x, eu.z);
         estella.receberCarinho();
         api.som('balido');
+        if (estellaEsperaNaBoutique(api)) {
+          await api.say('A Gina mandou vocês? Entrem, cariños! Vou atender vocês no balcão.', E);
+          return;
+        }
         if (!api.flag('estella-conhecida')) {
           api.setFlag('estella-conhecida');
           await conversa([
@@ -3202,7 +3252,7 @@ export const villaLobos: SceneDef = {
        * Tudo anda no RELÓGIO DO JOGO (as `animacoes` do `w.onUpdate`), e não
        * no `g.wait`: num celular lento o céu e a câmera chegam juntos.
        */
-      const DIA = momentoDoDia(villaLobos.ambient);
+      const DIA = momentoDoDia({ ...villaLobos.ambient, ...ceuDoDiaDeNatal(g) });
       const FILA_DA_NOITE = [DIA, TARDE_DOURADA, POR_DO_SOL, CREPUSCULO, NOITE];
       const FILA_DA_MANHA = [AURORA, MANHA_CEDO, DIA];
       const agora = misturarMomentos(DIA, DIA, 0, momentoEmBranco());
@@ -4879,20 +4929,25 @@ export const villaLobos: SceneDef = {
         }
         const destino = await api.ask('Pra onde a gente vai?', ['Clube', 'Escola do Gatito', 'Ficar no parque']);
         if (destino === 0) api.goTo('clube', 'portaria');
-        else if (destino === 1) api.goTo('escola', 'da-rua');
+        else if (destino === 1) api.goTo('escola-patio', 'do-onibus'); // o ônibus para na rua da portaria
       },
     });
     w.onUpdate(() => {
       pegarOOnibus.label = g.flag('escola-aberta') ? 'Pegar o ônibus' : 'Pegar o ônibus pro clube';
     });
 
-    w.door({
+    // (com o Bebito Mobile no jogo, quem volta do parque chega pela calçada da frente da casa)
+    const voltarPraCasa = w.door({
       x: 0, z: 27,
-      to: 'casa', entry: 'da-rua',
+      to: bebitoMobileNestaPagina() ? 'frente-da-casa' : 'casa', entry: 'da-rua',
       label: 'Voltar pra casa', icon: '🏠',
       highlight: portao,
       radius: 2.2,
     });
+    // o estacionamento do outro lado da rua do ônibus, e o carro nele quando eles vieram de carro
+    // (`eventos/bebitoMobile/noParque.ts`; só com a chave do Bebito Mobile)
+    const entradaDoEstacionamento = montarEstacionamento(w);
+    montarBebitoNoParque(w, { voltarPraCasa, entrada: entradaDoEstacionamento });
 
     // ------------------------------------------------------------- frisbee
     const disco = new Frisbee(P.frisbee);
@@ -5342,7 +5397,8 @@ export const villaLobos: SceneDef = {
       const eu = g.playerPosition();
       const ele = g.companionPosition();
       const olhar = g.playerFacing();
-      const dentro = naQuadra(eu.x, eu.z, 0.4);
+      // a guerra de neve do Natal (`eventos/natal/guerraDeNeve.ts`) toma a quadra: sem disco enquanto ela durar
+      const dentro = naQuadra(eu.x, eu.z, 0.4) && !w.root.userData.guerraDeNeve?.emJogo?.();
 
       if (dentro && fase === 'fora') entrarNaQuadra();
       else if (!dentro && fase !== 'fora') sairDaQuadra();
@@ -7295,9 +7351,14 @@ export const villaLobos: SceneDef = {
       // do suporte de raquetes o jogo oferecia "arrumar o piquenique" e da
       // mesa de verdade não oferecia nada.
       x: PIQUENIQUE.x, z: PIQUENIQUE.z + 1.6, radius: 2.2,
-      label: 'Arrumar o piquenique', icon: '🧺',
+      label: ceiaNoParque(g)?'Ir para a ceia de Natal':'Arrumar o piquenique', icon: ceiaNoParque(g)?'🎄':'🧺',
       highlight: mesa,
       onInteract: async (api) => {
+        if(ceiaNoParque(api)){
+          const escolha=await api.ask('Seguir as luzinhas até a mesa da turma?', ['🎄 Ir para a ceia','Arrumar o piquenique','Agora não']);
+          if(escolha===0){api.goTo('ceia-de-natal');return;}
+          if(escolha!==1)return;
+        }
         await conversa([
           [R, 'A toalha xadrez de sempre.'],
           [A, 'E o pão de queijo já frio.'],
@@ -7359,6 +7420,10 @@ export const villaLobos: SceneDef = {
         cookie.encarar(eu.x, eu.z);
         api.lockPlayer(true);
         try {
+          if (verEmbrulho && api.flag(SOBREMESA) && !api.flag(PRESENTE_COOKIE) && !deServico('cookie')) {
+            const escolha = await api.ask('Vieram ver o que o Jean-Luc deixou no guichê?', ['🎁 Ver a máquina', '🎟️ Falar dos bilhetes'], C);
+            if (escolha === 0 && await verEmbrulho()) return;
+          }
           if (!api.flag('cookie-apresentado')) {
             api.setFlag('cookie-apresentado');
             await conversa([
@@ -7499,12 +7564,13 @@ export const villaLobos: SceneDef = {
      * o Cookie: quem anda até o guichê tem que descobrir alguma coisa ali, e
      * não bater numa parede muda.
      */
-    w.interact({
+    const guiche = w.interact({
       id: 'parque:bilheteria',
       x: BILHETERIA.x, z: BILHETERIA.z + 2.1, radius: 2.0,
       label: 'Guichê', icon: '🎟️',
       highlight: bilheteria,
       onInteract: async (api) => {
+        if (verEmbrulho && await verEmbrulho()) return;
         await conversa([
           [A, 'Não tem ninguém na janelinha.'],
           [R, 'Tem sim. Olha do lado.'],
@@ -7512,6 +7578,8 @@ export const villaLobos: SceneDef = {
         api.toast('Quem vende é o Cookie, do lado da cabine', '🐘');
       },
     });
+
+    const verEmbrulho = natalNaBilheteria(w, BILHETERIA, guiche, () => deServico('cookie'), cookie, sim => { cookieConversando = sim; });
 
     // ---------------------------------------------------- a roda gigante
     let voltaAtual: { resolve: () => void; de: number; voltas: number } | null = null;
@@ -7788,5 +7856,9 @@ export const villaLobos: SceneDef = {
       clareira: CLAREIRA,
       ausentes: [mano, cookie, estella, jeanLuc, luna, sol, estrella],
     });
+
+    // O DIA DE NATAL (`docs/NATAL.md`, §5): o parque enfeitado, a árvore grande no cruzamento e a turma
+    // inteira brincando. Sem o Natal (ou antes do dia 25), nada.
+    montarNatalNoParque(w, { mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua, beira: { caminho, caixa: CAIXA_DOS_CAMINHOS, livre: beiraLivre } });
   },
 };

@@ -1,0 +1,143 @@
+import type { GameAPI } from '../core/types';
+
+// A data de lançamento será escolhida pelo Renan. O calendário do aparelho não ativa o especial.
+export const NATAL_NO_JOGO = false;
+export const TESTE_DE_NATAL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('natal');
+
+export const ARVORE_ACESA = 'natal:2026:luzes-acesas';
+/**
+ * A CASA MONTADA (a abertura do evento, `eventos/natal/montagemDaCasa.ts`): a caixa de enfeites da sala é o gatilho
+ * do Natal — abri-la roda a montagem dos dois enfeitando a casa. Save de antes da montagem existir (que já ouviu a
+ * campainha ou já acendeu a árvore) conta como montado.
+ */
+export const CASA_MONTADA = 'natal:2026:casa-montada';
+export function casaMontada(g: Pick<GameAPI, 'flag'>): boolean {
+  // um save de antes da montagem que já passou de um passo dela (a campainha, a árvore acesa, os presentes do Tatá)
+  return [CASA_MONTADA, 'natal:2026:ouviu-a-campainha', 'natal:2026:recebeu-do-tata', 'natal:2026:vestiram-os-presentes', ARVORE_ACESA]
+    .some((f) => g.flag(f));
+}
+/**
+ * O PEDIDO DO PAPITA (a cena antes da caixa, `eventos/natal/pedidoDeNatal.ts`; pedido do Renan, 2026-12-05: "o Natal
+ * começa meio do nada"): os dois no computador do quarto escolhendo os enfeites, e o caixote chegando logo depois.
+ * É ele que põe a caixa de enfeites na sala. Save que já montou a casa conta como pedido feito.
+ */
+export const PEDIDO_DE_NATAL = 'natal:2026:pedido-do-papita';
+export function pedidoFeito(g: Pick<GameAPI, 'flag'>): boolean {
+  return g.flag(PEDIDO_DE_NATAL) || casaMontada(g);
+}
+export const VESTIRAM = 'natal:2026:vestiram-os-presentes';
+export const CONVITE = 'natal:2026:convite-da-gina';
+
+export function pelusaEspiaANeve(g:GameAPI):boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(VESTIRAM) && g.flag(ARVORE_ACESA) && (!g.flag(CONVITE) || (g.flag(PRESENTE_GINA) && !g.flag(PRESENTE_PELUSA)));
+}
+
+export const TOALHA = 'natal:2026:toalha-da-ceia';
+export const FLOCO_NA_TOALHA = 'natal:2026:floco-na-toalha';
+
+export function estellaEsperaNaBoutique(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(CONVITE) && !g.flag(TOALHA);
+}
+
+export const SOBREMESA = 'natal:2026:globo-do-mano';
+export const MAQUINA_ABERTA = 'natal:2026:maquina-desembrulhada';
+export const PRESENTE_COOKIE = 'natal:2026:presente-cookie';
+export const PRESENTE_MANO = 'natal:2026:presente-mano';
+export const PRESENTE_ESTELLA = 'natal:2026:presente-estella';
+
+export function presenteNaBoutique(g:GameAPI):boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_MANO);
+}
+
+export const PRESENTE_JOSEFINA = 'natal:2026:presente-josefina';
+
+export function presenteNaEstufa(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_ESTELLA);
+}
+
+export const PRESENTE_NOEL = 'natal:2026:presente-noel';
+
+export function presenteNaBarraca(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_JOSEFINA);
+}
+
+export const PRESENTE_CAPY = 'natal:2026:presente-capy';
+
+export function presenteNaPiscina(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_NOEL);
+}
+
+export const PRESENTE_WALTER = 'natal:2026:presente-walter';
+
+export function presenteNoRestaurante(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_CAPY);
+}
+
+export const PRESENTE_JEAN_LUC = 'natal:2026:presente-jean-luc';
+
+export function presenteNoLago(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_WALTER);
+}
+
+export const PRESENTE_GINA = 'natal:2026:presente-gina';
+
+export function presenteNaGuarita(g: GameAPI): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_JEAN_LUC);
+}
+
+export const PRESENTE_PELUSA = 'natal:2026:presente-pelusa';
+
+export const CEIA_SERVIDA='natal:2026:ceia-servida';
+/** o Capy já chegou de moto na ceia (e foi parar de cabeça no montinho de neve, `eventos/natal/chegadaDoCapy.ts`) */
+export const CHEGADA_DO_CAPY='natal:2026:chegada-do-capy';
+/** o dia 25: a dupla dormiu depois da meia-noite, e o Villa-Lobos amanheceu enfeitado, com a turma toda lá */
+export const DIA_DE_NATAL = 'natal:2026:dia-de-natal';
+/**
+ * As conversas soltas da turma no parque do dia 25 (`eventos/natal/noParque.ts`), por id: cada uma marca
+ * `falouNoDia(id)` ao terminar, e a listinha do próximo passo (`eventos/natal/proximoPasso.ts`) conta quantas faltam.
+ */
+export const CONVERSAS_DO_DIA = ['noel', 'corrida', 'irmas', 'gatito', 'fotos', 'tia-liz', 'josefina', 'capy', 'walter'] as const;
+export const falouNoDia = (id: string): string => `natal:dia:falou:${id}`;
+/** o parque é o do dia de Natal (enfeitado, a árvore grande, a turma brincando) */
+export function diaDeNatalNoParque(g: Pick<GameAPI, 'flag'>): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(DIA_DE_NATAL);
+}
+/**
+ * A PRIMEIRA NEVE: o Pelusa abre a cortina da sala e a dupla vê o jardim branco (`eventos/natal/primeiraNeve.ts`).
+ * Dali em diante a cidade está nevada: o quintal do Ari e o Villa-Lobos (o chão, a neve em cima das coisas, os
+ * flocos e o céu de inverno, `eventos/natal/neveNoParque.ts`) — e não só no dia 25 (pedido do Renan, 2026-12-04:
+ * "a casa fica cheia de neve, mas no parque não tem"). O convite e o dia de Natal vêm depois dela (o atalho
+ * `?natal&ate=` não marca a cortina).
+ */
+export const PRIMEIRA_NEVE = 'natal:2026:abriu-a-cortina';
+export function jaNevou(g: Pick<GameAPI, 'flag'>): boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && (g.flag(PRIMEIRA_NEVE) || g.flag(CONVITE) || g.flag(DIA_DE_NATAL));
+}
+/** a música de Natal onde está nevado (o Villa-Lobos e o clube, desde a primeira neve; `audio/musica.ts`) */
+export function musicaDaNeve(g: Pick<GameAPI, 'flag'>): string | undefined {
+  return jaNevou(g) ? 'natal-na-neve' : undefined;
+}
+export function ceiaNoParque(g:GameAPI):boolean {
+  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(PRESENTE_PELUSA);
+}
+
+/**
+ * O ATALHO DE TESTE `?natal&ate=ceia` (só no save de teste do Natal; `ate=caixa` é só o pedido do Papita): pula a
+ * história até a ceia pronta para começar — a árvore, o convite, a toalha, o
+ * globo e os dez presentes. Com `ate=presentes`, também o brinde já feito (a
+ * noite dos presentes à espera); com `ate=noite`, até a sala de noite esperando a meia-noite.
+ */
+export function adiantarNatal(g: GameAPI, ate: string): boolean {
+  if (!TESTE_DE_NATAL) return false;
+  // `ate=caixa`: só o pedido do Papita feito — o jogo abre na sala, com a caixa de enfeites esperando
+  if (ate === 'caixa') { g.setFlag(PEDIDO_DE_NATAL); return true; }
+  if ((ate !== 'ceia' && ate !== 'presentes' && ate !== 'noite' && ate !== 'dia')) return false;
+  for (const f of [PEDIDO_DE_NATAL, CASA_MONTADA, ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
+    PRESENTE_JOSEFINA, PRESENTE_NOEL, PRESENTE_CAPY, PRESENTE_WALTER, PRESENTE_JEAN_LUC, PRESENTE_GINA, PRESENTE_PELUSA]) g.setFlag(f);
+  if (ate === 'presentes' || ate === 'noite' || ate === 'dia') { g.setFlag(CEIA_SERVIDA); g.setFlag(CHEGADA_DO_CAPY); }
+  // `ate=noite`: a noite dos presentes já foi (o caderno dado) e a dupla voltou para casa esperar a meia-noite
+  if (ate === 'noite' || ate === 'dia') for (const f of ['natal:2026:presentes-da-escola', 'natal:2026:caderno-de-figurinos', 'figurino:noel:papai-noel', 'natal:2026:noite-em-casa']) g.setFlag(f);
+  // `ate=dia`: já deu meia-noite e amanheceu o dia 25 (o parque enfeitado)
+  if (ate === 'dia') for (const f of ['natal:2026:meia-noite', DIA_DE_NATAL]) g.setFlag(f);
+  return true;
+}
