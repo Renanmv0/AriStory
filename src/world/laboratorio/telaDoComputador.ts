@@ -27,6 +27,8 @@ export interface TelaDoComputador {
   descartar(): void;
   /** as compras de Natal no Papita Delivery (o estado `'papita-de-natal'`, a cena do quarto antes da caixa de enfeites) */
   readonly compras: ComprasNaTela;
+  /** a notificação de Natal do Papita piscando na área de trabalho (o gatilho do Natal, antes do pedido) */
+  aviso: boolean;
 }
 
 /**
@@ -85,6 +87,57 @@ function papita(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   ctx.textAlign = 'center';
   ctx.fillText('Papita Delivery', x + 17, y + 40);
   ctx.textAlign = 'start';
+}
+
+/**
+ * A NOTIFICAÇÃO DE NATAL do Papita (o gatilho do Natal, `eventos/natal/pedidoDeNatal.ts`): o balãozinho no canto da
+ * área de trabalho, quicando de leve, e a bolinha vermelha no ícone do app — o que chama a dupla até o computador.
+ */
+function notificacaoDeNatal(ctx: CanvasRenderingContext2D, tempo: number, comPapita: boolean): void {
+  const pulo = Math.max(0, Math.sin(tempo * 5)) * 3;
+  const x = 130, y = 96 - pulo, larg = 180, alt = 52;
+  ctx.fillStyle = 'rgba(20, 16, 40, 0.28)';
+  ctx.beginPath();
+  ctx.roundRect(x + 2, y + 3, larg, alt, 8);
+  ctx.fill();
+  ctx.fillStyle = '#fffaf0';
+  ctx.beginPath();
+  ctx.roundRect(x, y, larg, alt, 8);
+  ctx.fill();
+  ctx.fillStyle = css(P.papitaAmarelo);
+  ctx.beginPath();
+  ctx.roundRect(x, y, larg, 17, [8, 8, 0, 0]);
+  ctx.fill();
+  // a batatinha pequena e o nome do app
+  ctx.fillStyle = '#c99358';
+  ctx.beginPath();
+  ctx.ellipse(x + 11, y + 8.5, 4.5, 5.5, -0.3, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#5a3a12';
+  ctx.font = `800 9px ${FONTE}`;
+  ctx.fillText('Papita Delivery', x + 21, y + 12);
+  ctx.textAlign = 'right';
+  ctx.font = `700 8px ${FONTE}`;
+  ctx.fillText('agora', x + larg - 8, y + 12);
+  ctx.textAlign = 'start';
+  ctx.fillStyle = '#b3242b';
+  ctx.font = `800 10.5px ${FONTE}`;
+  ctx.fillText('🎄 Chegou o Especial de Natal!', x + 8, y + 32);
+  ctx.fillStyle = '#4a4560';
+  ctx.font = `700 8px ${FONTE}`;
+  ctx.fillText('enfeites pra casa toda, entrega rapidinha', x + 8, y + 45);
+  // a bolinha vermelha no ícone do app, piscando
+  if (comPapita && Math.floor(tempo * 2) % 2 === 0) {
+    ctx.fillStyle = '#e23b3b';
+    ctx.beginPath();
+    ctx.arc(116, 13, 6, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = '#ffffff';
+    ctx.font = `800 8px ${FONTE}`;
+    ctx.textAlign = 'center';
+    ctx.fillText('1', 116, 16);
+    ctx.textAlign = 'start';
+  }
 }
 
 // ---------------------------------------------------------------- a vitrine de Natal do Papita
@@ -281,6 +334,7 @@ export function telaDoComputador(largura = 0.72, altura = 0.42, comPapita = fals
   let clique = 0;
   let pausa = 0;
   const fila: Array<{ x: number; y: number; feito: () => void }> = [];
+  let aviso = false;
 
   const desenhar = (): void => {
     if (!ctx) return;
@@ -315,6 +369,7 @@ export function telaDoComputador(largura = 0.72, altura = 0.42, comPapita = fals
       ctx.textAlign = 'right';
       ctx.fillText(new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }), LARG - 8, ALT - 5);
       ctx.textAlign = 'start';
+      if (aviso && estado === 'area-de-trabalho') notificacaoDeNatal(ctx, tempo, comPapita);
     }
     if (estado === 'papita-de-natal') {
       vitrineDeNatal(ctx, escolhidos, pedido, Math.floor(tempo * 2) % 2 === 0);
@@ -387,6 +442,8 @@ export function telaDoComputador(largura = 0.72, altura = 0.42, comPapita = fals
       get pedido() { return pedido; },
       get andando() { return fila.length > 0; },
     },
+    get aviso() { return aviso; },
+    set aviso(v: boolean) { aviso = v; acumulado = 1; },
     mudar(novo) {
       estado = novo;
       noEstado = 0;

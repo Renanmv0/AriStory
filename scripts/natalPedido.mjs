@@ -106,7 +106,33 @@ const cena = async (comoRenan) => {
     await p.evaluate(() => window.jogo.swapCharacters());
   }
   ok(await p.evaluate(() => !!window.jogo.current.world.root.userData.pedidoDeNatal), '  a cena do pedido está montada');
-  // a cena começa sozinha: a primeira fala
+  // o GATILHO: nada começa sozinho — o "plim" da notificação, e ela piscando no monitor
+  await p.waitForTimeout(2500);
+  const antes = await p.evaluate(() => {
+    const g = window.jogo, w = g.current.world, h = w.root.userData.pedidoDeNatal;
+    return { dialogo: !!document.querySelector('.dialogue.show'), camera: !!g.camOmbro, travado: g.player.locked,
+      aviso: h.tela.aviso, estado: h.tela.estado, toast: document.body.innerText.includes('notificação do Papita'),
+      gatilho: !!w.interactables.find((i) => i.id === 'natal:pedido')?.enabled };
+  });
+  ok(!antes.dialogo && !antes.camera && !antes.travado, `  a cena NÃO começa sozinha (${JSON.stringify(antes)})`);
+  ok(antes.aviso && antes.estado === 'area-de-trabalho' && antes.gatilho, '  a notificação do Papita piscando no monitor, e o prompt no computador');
+  ok(antes.toast, '  o aviso "Plim! Uma notificação do Papita…"');
+  // a dupla vai até o computador: o prompt é o do Natal (por cima do "Usar o computador")
+  // (de perto, a dupla longe do monitor: o balão da notificação e a bolinha no ícone)
+  await p.evaluate(() => {
+    const g = window.jogo, V = g.player.object.position.constructor;
+    g.debugPlace?.(0.6, 3.2, -Math.PI / 2);
+    g.setCameraOmbro(new V(-2.1, 1.35, 2.05), new V(-3.65, 1.08, 2.0), 40);
+  });
+  await p.waitForTimeout(700);
+  await foto('00-notificacao' + sufixo);
+  await p.evaluate(() => { window.jogo.setCameraOmbro(null); window.jogo.debugPlace?.(-2.0, 2.0, -Math.PI / 2); });
+  await p.waitForTimeout(400);
+  await p.waitForFunction(() => window.jogo.current.world.interactables.find((i) => i.id === 'natal:pedido')?.available, null, { timeout: 8000 });
+  const prompt = await p.evaluate(() => document.querySelector('.prompt')?.textContent ?? document.querySelector('[class*=prompt]')?.textContent ?? '');
+  ok(prompt.includes('Ver a notificação'), `  o prompt no computador: "${prompt.trim()}"`);
+  await foto('00-prompt' + sufixo);
+  if (CEL) await p.locator('.action-btn').tap(); else await p.keyboard.press('KeyE');
   let n = 0;
   for (const [quem, trecho, marcados, nomeFoto] of FALAS) {
     const f = await proximaFala();

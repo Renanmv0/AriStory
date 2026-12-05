@@ -91,7 +91,7 @@ function depoisDaCeia(g: Pick<GameAPI, 'flag'>): string | null {
 function textoDoPasso(g: Pick<GameAPI, 'flag'>): string {
   for (const [flag, texto] of DEPOIS_DO_CONVITE) if (g.flag(flag)) return texto;
   // dentro de casa a ordem é mais solta: a árvore pode ser acesa antes ou depois dos pacotinhos do Papita
-  if (!pedidoFeito(g)) return 'Escolher os enfeites de Natal no computador do quarto do Ari.';
+  if (!pedidoFeito(g)) return 'Ver a notificação do Papita no computador do quarto do Ari.';
   if (!casaMontada(g)) return 'Abrir a caixa de enfeites da sala e montar o Natal juntos.';
   if (!g.flag(VESTIRAM)) {
     return g.flag(ENTREGUE) ? 'Abrir os pacotinhos do Papita no armário do quarto.' : 'Receber o Papita Delivery na porta da sala.';

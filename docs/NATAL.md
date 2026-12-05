@@ -56,10 +56,16 @@ decidindo coisas pro Natal pelo Papita Delivery, numa cutscenezinha. Logo em seg
 igual já tá no jogo" — e, na hora de fazer: "não quero que realmente abra uma página no computador, só uma cena dos
 dois conversando com um deles no computador e falando tipo 'Hmm quero esse, esse e esse'".
 
-- **Onde e quando:** `?natal` do zero abre no QUARTO do Ari (`main.ts`: sem o pedido, `'quarto'`), e a cena roda
-  SOZINHA um segundo depois de o quarto aparecer (`eventos/natal/pedidoDeNatal.ts`, chamada pelo `scenes/quarto.ts`).
+- **Onde e quando:** `?natal` do zero abre no QUARTO do Ari (`main.ts`: sem o pedido, `'quarto'`), com o GATILHO
+  (pedido do Renan, 2026-12-05: "quero que tenha um gatilho como era no Halloween, pode ser interagir com o
+  computador"): um segundo depois de o quarto aparecer, o aviso "Plim! Uma notificação do Papita Delivery no
+  computador do quarto", e o monitor mostra a NOTIFICAÇÃO ("🎄 Chegou o Especial de Natal!", quicando no canto da área
+  de trabalho, com a bolinha vermelha no ícone do app — `tela.aviso`, `notificacaoDeNatal` em
+  `world/laboratorio/telaDoComputador.ts`). Nada começa sozinho: a cena roda quando a dupla vai ao computador e aperta
+  "🎄 Ver a notificação" (`natal:pedido`, prioridade acima do "Usar o computador" de sempre, que volta depois do
+  pedido) — `eventos/natal/pedidoDeNatal.ts`, chamada pelo `scenes/quarto.ts`.
   A flag é `PEDIDO_DE_NATAL` (`natal:2026:pedido-do-papita`); `pedidoFeito()` também vale para save que já montou a
-  casa. Sem o pedido a sala não tem a caixa (`naSala.ts`), e o lembrete diz "Escolher os enfeites de Natal no
+  casa. Sem o pedido a sala não tem a caixa (`naSala.ts`), e o lembrete diz "Ver a notificação do Papita no
   computador do quarto do Ari".
 - **A cena:** o Ari SENTADO na cadeira da escrivaninha, com as mãos no teclado (a pose de quem dirige, que é por
   pessoa: `poseNoCarro`), e o Renan de pé do lado da janela, montado numa âncora (solto, os colisores da escrivaninha

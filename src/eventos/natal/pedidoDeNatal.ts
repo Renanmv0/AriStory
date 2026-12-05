@@ -14,7 +14,8 @@ const MEMORIA = 'natal-2026-pedido-do-papita';
  * que realmente abra uma página no computador, só uma cena dos dois conversando com um deles no computador e falando
  * tipo 'Hmm quero esse, esse e esse'").
  *
- * O jogo do Natal abre no quarto do Ari e a cena roda sozinha: o Ari sentado na cadeira da escrivaninha, com as mãos
+ * O jogo do Natal abre no quarto do Ari, com a NOTIFICAÇÃO do Papita piscando no monitor (o gatilho, como a carta do
+ * Halloween: lá embaixo); a dupla vai ao computador, interage, e a cena roda sozinha: o Ari sentado na cadeira da escrivaninha, com as mãos
  * no teclado, e o Renan de pé do lado, olhando a tela (e virando para o Ari quando fala com ele). A tela do monitor (`telaDoComputador`, o estado
  * `'papita-de-natal'`) mostra a vitrine de Natal do Papita, e a setinha vai marcando o que o Ari escolhe — nenhuma
  * janela abre no jogo. Duas tomadas: a tela por cima do ombro do Ari (a vitrine e a setinha) e de lado, do canto da
@@ -188,16 +189,33 @@ export function pedidoDeNatalNoQuarto(w: WorldBuilder, quarto: { tela: TelaDoCom
     // (saiu no meio — o menu, recomeçar —: a cena morre com o quarto e a próxima abertura dele repete do começo)
   };
 
-  // começa sozinha, um instante depois de o quarto aparecer (o cartão do nome do lugar passa primeiro)
+  // ------------------------------------------------------------- o gatilho (como a carta do Halloween)
+  // a cena não começa sozinha: o computador do quarto apita uma notificação do Papita ("Chegou o Especial de
+  // Natal!", piscando no monitor, com a bolinha vermelha no ícone do app), e o Natal começa quando a dupla vai até
+  // ele e interage. O prompt fica por cima do "Usar o computador" de sempre (a prioridade maior) até o pedido feito.
+  tela.aviso = true;
+  const gatilho = w.interact({
+    id: 'natal:pedido',
+    x: cadeira.x + 0.15, z: cadeira.z, radius: 1.5,
+    label: 'Ver a notificação', icon: '🎄',
+    priority: 5,
+    onInteract: async (g) => {
+      if (pedidoFeito(g)) { gatilho.enabled = false; tela.aviso = false; return; }
+      gatilho.enabled = false;
+      tela.aviso = false;
+      await rodar(g);
+      // (saiu no meio: o quarto se desmonta e, na próxima vez, o gatilho volta)
+    },
+  });
+  // o "plim" da notificação, um instante depois de o quarto aparecer (o cartão do nome do lugar passa primeiro)
   let espera = 1.1;
-  let comecou = false;
+  let avisou = false;
   w.onUpdate((dt) => {
-    if (comecou) return;
+    if (avisou) return;
     espera -= dt;
     if (espera > 0 || g0.emDialogo()) return;
-    comecou = true;
-    // (o pedido pode ter sido marcado nesse meio-tempo: o atalho de teste, outra aba)
+    avisou = true;
     if (pedidoFeito(g0)) return;
-    void rodar(g0);
+    g0.toast('Plim! Uma notificação do Papita Delivery no computador do quarto.', '🎄');
   });
 }
