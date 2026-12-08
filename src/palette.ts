@@ -3498,6 +3498,15 @@ export const PALETTE = {
    * guarda-sol fechado e o fio verde dos piscas dos prédios
    */
   vaporDaPiscina: 0xdfeef4,
+  /**
+   * A VIDA NA NEVE (`eventos/natal/vidaNaNeve.ts`): o fundo da pegada (a sombra azul de dentro do buraco que o pé
+   * deixa), a borda dela (a neve empurrada para cima, mais clara que o chão), o bafo de quem respira no frio e o pó
+   * de neve que cai do galho.
+   */
+  pegadaFundo: 0xa6bdd5,
+  pegadaBorda: 0xffffff,
+  bafoDeFrio: 0xf3f7fb,
+  poDeNeve: 0xfbfdff,
   fioDoPiscaDeFora: 0x2f4a33,
 } as const;
 

@@ -1244,6 +1244,10 @@ export interface GameAPI {
   lavarNaCena(quem: 'jogador' | 'parceiro', pose: 'esponja' | 'mangueira' | null, alto?: number): void;
   /** o pulinho de comemoração de um dos dois (o mesmo de quando ganha memória) */
   comemorar(quem: 'jogador' | 'parceiro'): void;
+  /** o ponto mais alto da cabeça de um dos dois (com o cabelo e o chapéu), no mundo: onde pousa a neve do galho */
+  cocurutoDe(quem: 'jogador' | 'parceiro'): THREE.Vector3;
+  /** a sacudida de cabeça de quem levou neve do galho (o Natal, `eventos/natal/vidaNaNeve.ts`) */
+  sacudirNeve(quem: 'jogador' | 'parceiro'): void;
   /** a ponta da mão do lado da porta do passageiro, no mundo (o teste do toca aqui) */
   maoDaJanela(quem: 'jogador' | 'parceiro'): THREE.Vector3;
   /** o centro da cabeça de um dos dois, no mundo (o olho da câmera de dentro do carro) */

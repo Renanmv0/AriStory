@@ -2646,6 +2646,14 @@ export class Game implements GameAPI {
     (quem === 'jogador' ? this.player : this.parceiro).rig.cheer();
   }
 
+  cocurutoDe(quem: 'jogador' | 'parceiro'): THREE.Vector3 {
+    return (quem === 'jogador' ? this.player : this.parceiro).rig.cocurutoNoMundo(new THREE.Vector3());
+  }
+
+  sacudirNeve(quem: 'jogador' | 'parceiro'): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.sacudirNeve();
+  }
+
   maoDaJanela(quem: 'jogador' | 'parceiro'): THREE.Vector3 {
     return (quem === 'jogador' ? this.player : this.parceiro).rig.maoEsquerdaNoMundo(new THREE.Vector3());
   }

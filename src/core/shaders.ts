@@ -1923,3 +1923,278 @@ export class NeveEmCima {
     this.copias.clear();
   }
 }
+
+// ================================================================ a vida na neve
+
+/**
+ * AS PEGADAS NA NEVE (`eventos/natal/vidaNaNeve.ts`): quem anda na neve fofa
+ * deixa a marca, e ela some devagar, como os riscos dos patins no gelo.
+ *
+ * Um lote por jeito de pé (a sola da bota da dupla, a patinha da turma): duas
+ * malhas para o parque inteiro, numa fila que dá a volta (a pisada nova toma a
+ * vaga da mais velha). O material é o toon de sempre estendido — o degrau de
+ * luz e a SOMBRA RECEBIDA continuam do three (pegada na sombra da árvore fica
+ * na sombra) —, com o desenho no `map` e o quanto falta de cada uma calculado
+ * no shader pelo relógio: a pisada só sobe UMA vez (a vaga, o nascimento e a
+ * força), e nada é refeito por quadro.
+ *
+ * Vai por cima dos decalques do chão (transparente, sem gravar profundidade,
+ * com o empurrão do decalque) e por baixo de quem pisa.
+ */
+export class PegadasNaNeve {
+  readonly malha: THREE.InstancedMesh;
+  private readonly mat: THREE.MeshToonMaterial;
+  private readonly dados: THREE.InstancedBufferAttribute;
+  private readonly nascimentos: Float32Array;
+  private readonly uTempo = { value: 0 };
+  private proxima = 0;
+  private tempo = 0;
+  private readonly quantas: number;
+  private readonly dummy = new THREE.Object3D();
+
+  /**
+   * `largura` e `comprimento` são da pisada de escala 1, em metros; a pegada
+   * fica inteira por `segura` segundos e some nos `some` seguintes.
+   */
+  constructor(desenho: THREE.Texture, quantas: number, largura: number, comprimento: number, segura = 14, some = 22) {
+    this.quantas = quantas;
+    const geo = new THREE.PlaneGeometry(largura, comprimento);
+    // deitada no chão com o topo do desenho para +Z (a frente de quem pisa com giro 0)
+    geo.rotateX(-Math.PI / 2);
+    geo.rotateY(Math.PI);
+    const dados = new Float32Array(quantas * 2);
+    for (let i = 0; i < quantas; i++) dados[i * 2] = -1e4;
+    this.dados = new THREE.InstancedBufferAttribute(dados, 2);
+    geo.setAttribute('aPisada', this.dados);
+    this.nascimentos = new Float32Array(quantas).fill(-1e4);
+
+    const mat = toon(0xffffff, { mapa: desenho }).clone();
+    mat.transparent = true;
+    mat.depthWrite = false;
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = -2;
+    mat.polygonOffsetUnits = -8;
+    const uTempo = this.uTempo;
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTempo = uTempo;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>
+          attribute vec2 aPisada;
+          uniform float uTempo;
+          varying float vVida;`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          {
+            float idade = uTempo - aPisada.x;
+            vVida = aPisada.y * smoothstep(0.0, 0.12, idade) * (1.0 - smoothstep(${segura.toFixed(1)}, ${(segura + some).toFixed(1)}, idade));
+          }`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vVida;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          diffuseColor.a *= vVida;
+          if (diffuseColor.a < 0.01) discard;`);
+    };
+    mat.customProgramCacheKey = () => `pegadas:${segura}:${some}`;
+    this.mat = mat;
+    this.vidaInteira = segura + some;
+
+    const malha = new THREE.InstancedMesh(geo, mat, quantas);
+    // a vaga ainda sem pisada fica do tamanho zero
+    this.dummy.scale.setScalar(0);
+    this.dummy.updateMatrix();
+    for (let i = 0; i < quantas; i++) malha.setMatrixAt(i, this.dummy.matrix);
+    malha.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    malha.frustumCulled = false;
+    malha.receiveShadow = true;
+    malha.castShadow = false;
+    malha.renderOrder = 2;
+    malha.name = 'pegadas';
+    this.malha = malha;
+  }
+
+  private readonly vidaInteira: number;
+
+  /** uma pisada no chão em (x, z), virada para `giro`, de `escala` e com a `forca` (0 a 1) do chão */
+  pisar(x: number, z: number, giro: number, escala: number, forca: number, y = 0.02): void {
+    const i = this.proxima;
+    this.proxima = (i + 1) % this.quantas;
+    this.dummy.position.set(x, y, z);
+    this.dummy.rotation.set(0, giro, 0);
+    this.dummy.scale.setScalar(escala);
+    this.dummy.updateMatrix();
+    this.malha.setMatrixAt(i, this.dummy.matrix);
+    this.malha.instanceMatrix.needsUpdate = true;
+    this.dados.setXY(i, this.tempo, forca);
+    this.dados.needsUpdate = true;
+    this.nascimentos[i] = this.tempo;
+  }
+
+  /** quantas pegadas ainda se veem (o teste conta) */
+  get vivas(): number {
+    let n = 0;
+    for (const t of this.nascimentos) if (this.tempo - t < this.vidaInteira) n++;
+    return n;
+  }
+
+  tique(dt: number): void {
+    this.tempo += dt;
+    this.uTempo.value = this.tempo;
+  }
+
+  dispose(): void {
+    this.malha.geometry.dispose();
+    this.mat.dispose();
+  }
+}
+
+/**
+ * O BAFO E O PÓ DE NEVE (`eventos/natal/vidaNaNeve.ts`): bolinhas macias que
+ * nascem num ponto, saem andando com uma velocidade que o ar freia, sobem (o
+ * bafo quente) ou caem (o pó do galho) e desbotam. Uma malha só para a cena
+ * inteira, numa fila que dá a volta; cada bolinha sobe UMA vez (origem,
+ * velocidade, nascimento, vida, tamanho, gravidade e opacidade) e o caminho
+ * todo é conta do shader — nada é refeito por quadro.
+ *
+ * Viradas para a câmera como os flocos (`FlocosDeNeve`), com a luz da cena:
+ * de dia brancas, à sombra do céu de inverno azuladas. O pó para no chão.
+ */
+export class NuvemDeParticulas {
+  readonly malha: THREE.Mesh;
+  private readonly mat: THREE.ShaderMaterial;
+  private readonly geo: THREE.InstancedBufferGeometry;
+  private readonly origem: THREE.InstancedBufferAttribute;
+  private readonly velocidade: THREE.InstancedBufferAttribute;
+  private readonly vida: THREE.InstancedBufferAttribute;
+  private readonly fins: Float32Array;
+  private proxima = 0;
+  private tempo = 0;
+  private readonly quantas: number;
+
+  constructor(quantas: number, cor: number) {
+    this.quantas = quantas;
+    const base = new THREE.PlaneGeometry(1, 1);
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.index = base.index;
+    geo.setAttribute('position', base.getAttribute('position'));
+    this.origem = new THREE.InstancedBufferAttribute(new Float32Array(quantas * 4), 4);
+    this.velocidade = new THREE.InstancedBufferAttribute(new Float32Array(quantas * 4), 4);
+    const vida = new Float32Array(quantas * 4);
+    for (let i = 0; i < quantas; i++) {
+      vida[i * 4] = -1e4;
+      vida[i * 4 + 1] = 1;
+    }
+    this.vida = new THREE.InstancedBufferAttribute(vida, 4);
+    for (const a of [this.origem, this.velocidade, this.vida]) a.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('aOrigem', this.origem);
+    geo.setAttribute('aVelocidade', this.velocidade);
+    geo.setAttribute('aVida', this.vida);
+    geo.instanceCount = quantas;
+    this.geo = geo;
+    this.fins = new Float32Array(quantas).fill(-1e4);
+
+    this.mat = new THREE.ShaderMaterial({
+      lights: true,
+      transparent: true,
+      depthWrite: false,
+      uniforms: THREE.UniformsUtils.merge([
+        THREE.UniformsLib.lights,
+        { uTempo: { value: 0 }, uCor: { value: new THREE.Color(cor) } },
+      ]),
+      vertexShader: /* glsl */ `
+        #include <common>
+        #include <lights_pars_begin>
+        attribute vec4 aOrigem;      // xyz e a semente
+        attribute vec4 aVelocidade;  // xyz e a gravidade
+        attribute vec4 aVida;        // nascimento, vida, tamanho, opacidade
+        uniform float uTempo;
+        varying vec2 vCanto;
+        varying float vAlfa;
+        varying float vSemente;
+        varying vec3 vLuz;
+        void main() {
+          float idade = uTempo - aVida.x;
+          float k = idade / aVida.y;
+          if (k < 0.0 || k > 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+          vec3 frente = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
+          vec3 direita = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+          vec3 cima = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+          // o ar freia a velocidade; a gravidade puxa (para cima o bafo, para baixo o pó)
+          float freio = (1.0 - exp(-2.4 * idade)) / 2.4;
+          vec3 p = aOrigem.xyz + aVelocidade.xyz * freio;
+          p.y += 0.5 * aVelocidade.w * idade * idade;
+          p.y = max(p.y, 0.04);
+          float tam = aVida.z * (0.45 + 0.8 * sqrt(k));
+          vAlfa = aVida.w * smoothstep(0.0, 0.1, k) * (1.0 - smoothstep(0.4, 1.0, k));
+          vSemente = aOrigem.w;
+          vCanto = position.xy;
+          p += (direita * position.x + cima * position.y) * tam;
+          vec3 luz = vec3(0.0);
+          #if NUM_HEMI_LIGHTS > 0
+            luz += hemisphereLights[0].skyColor * 0.8;
+          #endif
+          #if NUM_DIR_LIGHTS > 0
+            luz += directionalLights[0].color * 0.2;
+          #endif
+          vLuz = clamp(luz, vec3(0.2), vec3(1.15));
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uCor;
+        varying vec2 vCanto;
+        varying float vAlfa;
+        varying float vSemente;
+        varying vec3 vLuz;
+        void main() {
+          // uma bolota fofa: o raio ondula com o ângulo, cada uma do seu jeito
+          float ang = atan(vCanto.y, vCanto.x);
+          float r = length(vCanto) * 2.0 * (1.0 + 0.13 * sin(ang * 3.0 + vSemente * 40.0) + 0.07 * sin(ang * 5.0 - vSemente * 17.0));
+          float a = (1.0 - smoothstep(0.55, 1.0, r)) * vAlfa;
+          if (a < 0.01) discard;
+          // o miolo mais claro que a neve do chão, e a beirada um degrau azulado: é o que desenha a bolota em cima
+          // do branco (sem ela, bafo branco em chão branco some)
+          float beira = smoothstep(0.45, 0.85, r);
+          vec3 cor = mix(uCor * 1.12, uCor * vec3(0.78, 0.85, 0.94), beira);
+          gl_FragColor = vec4(cor * vLuz, a);
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    this.malha = new THREE.Mesh(geo, this.mat);
+    this.malha.frustumCulled = false;
+    this.malha.renderOrder = 4;
+    this.malha.name = 'nuvem-de-particulas';
+  }
+
+  /**
+   * Uma bolinha: nasce em `o`, sai com `v` (m/s), sob a `gravidade` (m/s²; positiva sobe), vive `vida` segundos,
+   * cresce até `tamanho` metros e chega à `opacidade`.
+   */
+  soltar(o: THREE.Vector3Like, v: THREE.Vector3Like, vida: number, tamanho: number, gravidade: number, opacidade: number): void {
+    const i = this.proxima;
+    this.proxima = (i + 1) % this.quantas;
+    this.origem.setXYZW(i, o.x, o.y, o.z, Math.random());
+    this.velocidade.setXYZW(i, v.x, v.y, v.z, gravidade);
+    this.vida.setXYZW(i, this.tempo, vida, tamanho, opacidade);
+    this.origem.needsUpdate = true;
+    this.velocidade.needsUpdate = true;
+    this.vida.needsUpdate = true;
+    this.fins[i] = this.tempo + vida;
+  }
+
+  /** quantas bolinhas estão no ar agora (o teste conta) */
+  get vivas(): number {
+    let n = 0;
+    for (const f of this.fins) if (f > this.tempo) n++;
+    return n;
+  }
+
+  tique(dt: number): void {
+    this.tempo += dt;
+    this.mat.uniforms.uTempo.value = this.tempo;
+  }
+
+  dispose(): void {
+    this.geo.dispose();
+    this.mat.dispose();
+  }
+}

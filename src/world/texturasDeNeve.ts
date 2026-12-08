@@ -22,6 +22,7 @@
  * e o verde é o passo de quem passeou cedo, que abre o caminho de novo.
  */
 import * as THREE from 'three';
+import { PALETTE as P } from '../palette';
 import { novaTextura, sorteio } from './texturasDeChao';
 
 type Desenho = (dx: number, dy: number) => void;
@@ -220,5 +221,81 @@ export function polvilhoDeNeve(lado = 5): THREE.CanvasTexture {
   }, 512);
   tex.colorSpace = THREE.NoColorSpace;
   polvilhos.set(chave, tex);
+  return tex;
+}
+
+// ================================================================ as pegadas
+
+/** o jeito da pegada: a sola da bota da dupla, ou a patinha da turma */
+export type JeitoDePegada = 'sapato' | 'patinha';
+
+const pegadas = new Map<JeitoDePegada, THREE.CanvasTexture>();
+const css = (cor: number, alfa = 1): string =>
+  `rgba(${(cor >> 16) & 255},${(cor >> 8) & 255},${cor & 255},${alfa})`;
+
+/**
+ * A PEGADA NA NEVE (`PegadasNaNeve`, `eventos/natal/vidaNaNeve.ts`): o desenho
+ * de UMA pisada, com transparência em volta. O topo do canvas é a frente do pé.
+ *
+ * Pegada em neve fofa se lê por duas coisas: o FUNDO azulado (a sombra dentro
+ * do buraco) e a BORDA mais clara que o chão (a neve que o pé empurrou para
+ * os lados). Tudo de borda macia — neve não corta reto. A sola da bota ganha
+ * os frisos do solado; a patinha é a almofada e os quatro dedinhos.
+ *
+ * O canvas começa coberto pela cor da borda num alfa quase zero: sem isso a
+ * borda filtrada puxaria o preto do transparente e a pegada ganharia contorno.
+ */
+export function pegadaNaNeve(jeito: JeitoDePegada): THREE.CanvasTexture {
+  const pronta = pegadas.get(jeito);
+  if (pronta) return pronta;
+  const larg = jeito === 'sapato' ? 64 : 128;
+  const alto = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = larg;
+  canvas.height = alto;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    ctx.fillStyle = css(P.pegadaBorda, 1 / 255);
+    ctx.fillRect(0, 0, larg, alto);
+    // as formas da pisada, em [cx, cy, rx, ry]: a sola é a frente, o arco estreito e o salto, emendados
+    const formas: [number, number, number, number][] = jeito === 'sapato'
+      ? [[32, 42, 20, 30], [32, 72, 12, 20], [32, 100, 15, 18]]
+      : [[64, 84, 27, 22], [30, 50, 11, 13], [52, 33, 11, 13], [76, 33, 11, 13], [98, 50, 11, 13]];
+    const pintar = (cor: string, cresce: number, desce: number, macio: number): void => {
+      ctx.save();
+      ctx.fillStyle = cor;
+      ctx.shadowColor = cor;
+      ctx.shadowBlur = macio;
+      for (const [cx, cy, rx, ry] of formas) {
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + desce, Math.max(1, rx + cresce), Math.max(1, ry + cresce), 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.restore();
+    };
+    // a borda empurrada (mais larga, clara), as paredes do buraco (azuladas, na sombra) e o fundo (mais claro:
+    // a luz bate no chão do buraco) — é o degradê de fora para dentro que dá a fundura
+    pintar(css(P.pegadaBorda, 0.7), 4, -1, 6);
+    pintar(css(P.pegadaFundo, 0.88), 0, 0, 4);
+    pintar(css(P.neveDoChao, 0.28), -6, 2, 6);
+    if (jeito === 'sapato') {
+      // os frisos do solado: riscos claros atravessados na frente e no salto
+      ctx.strokeStyle = css(P.pegadaFundo, 0.5);
+      ctx.lineWidth = 2.5;
+      ctx.lineCap = 'round';
+      for (const y of [24, 36, 48, 60, 96, 106]) {
+        const meia = y > 80 ? 9 : 13;
+        ctx.beginPath();
+        ctx.moveTo(32 - meia, y + 3);
+        ctx.lineTo(32, y - 2);
+        ctx.lineTo(32 + meia, y + 3);
+        ctx.stroke();
+      }
+    }
+  }
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = 4;
+  pegadas.set(jeito, tex);
   return tex;
 }

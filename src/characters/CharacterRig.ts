@@ -40,6 +40,8 @@ export const ARREMESSO = 0.62;
 export const SOLTA_DO_ARREMESSO = 0.55;
 /** a duração do abaixar para pegar neve, e o instante (fração) em que as mãos chegam ao chão */
 export const ABAIXAR = 0.75;
+/** quanto dura a sacudida de quem levou neve do galho na cabeça */
+const SACUDIDA = 0.8;
 export const MAOS_NO_CHAO = 0.5;
 const BRACO_SOLTO = 0.17;
 
@@ -166,6 +168,8 @@ export class CharacterRig {
 
   private phase = 0;
   private bounce = 0;
+  /** a sacudida de cabeça de quem levou neve do galho (`sacudirNeve`), em segundos que faltam */
+  private sacode = 0;
   private beijo = 0;
   /** -1 segura com o braco em -X, 1 com o de +X, 0 nao esta de maos dadas */
   private maos: -1 | 0 | 1 = 0;
@@ -1333,6 +1337,16 @@ export class CharacterRig {
   }
 
   /**
+   * A SACUDIDA DE QUEM LEVOU NEVE NA CABEÇA (o galho nevado do Natal,
+   * `eventos/natal/vidaNaNeve.ts`): a cabeça vai de um lado para o outro,
+   * rápida, como um cachorro saindo da água, e os ombros acompanham um tico.
+   * Por cima de qualquer pose de pé; dura `SACUDIDA` segundos.
+   */
+  sacudirNeve(): void {
+    this.sacode = SACUDIDA;
+  }
+
+  /**
    * O ARREMESSO DE LADO, o de quicar pedrinha: o braço direito vai para trás
    * e abre, o tronco gira junto, e o braço varre baixo e de lado para a
    * frente, soltando na altura do quadril. Dura `ARREMESSO` segundos; a cena
@@ -2131,6 +2145,28 @@ export class CharacterRig {
     this.abracando = abraca;
   }
 
+  /**
+   * O COCURUTO no mundo: o meio da cabeça em x e z, e o ponto mais alto dela
+   * em y — com o cabelo e o que estiver na cabeça (o chapéu, o gorro). É onde
+   * pousa a neve que cai do galho (`eventos/natal/vidaNaNeve.ts`): o cachinho
+   * do Ari sobe bem acima do crânio.
+   */
+  cocurutoNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
+    // só o que se vê: o chapéu guardado (escondido) e o que não está na cabeça agora não contam
+    this.head.updateWorldMatrix(true, true);
+    const caixa = new THREE.Box3();
+    const pedaco = new THREE.Box3();
+    this.head.traverseVisible((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.geometry) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      if (m.geometry.boundingBox) caixa.union(pedaco.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+    });
+    this.head.getWorldPosition(alvo);
+    alvo.y = caixa.isEmpty() ? alvo.y : caixa.max.y;
+    return alvo;
+  }
+
   /** onde está o centro da cabeça, no mundo (os corações do beijo deitado) */
   cabecaNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
     return this.head.getWorldPosition(alvo);
@@ -2451,6 +2487,15 @@ export class CharacterRig {
       this.armR.rotation.x = -s * 0.75;
       this.armL.rotation.z = -BRACO_SOLTO + s * 0.12;
       this.armR.rotation.z = BRACO_SOLTO - s * 0.12;
+    }
+
+    // a sacudida da neve na cabeça: só o giro em Y da cabeça (ninguém mais escreve nele) e um tico do tronco
+    if (this.sacode > 0) {
+      this.sacode = Math.max(0, this.sacode - dt);
+      const k = 1 - this.sacode / SACUDIDA;
+      const forca = Math.sin(k * Math.PI);
+      this.head.rotation.y = this.sacode > 0 ? Math.sin(k * Math.PI * 7) * 0.55 * forca : 0;
+      this.body.rotation.z = Math.sin(k * Math.PI * 7 + 0.6) * 0.05 * forca;
     }
 
     // a lavagem do ônibus: por cima de TUDO da pose de pé (até do tronco e da cabeça, escritos logo acima)

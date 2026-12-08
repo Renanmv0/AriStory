@@ -803,6 +803,36 @@ começar pelos consertos:
 Testes: `scripts/natalCaminho.mjs` (a listinha) e `scripts/natalMeiaNoite.mjs` (a música de cada lugar e o
 recarregar no meio). Os `.wav` saem do `scripts/musica.mjs`.
 
+### 5.6 A vida na neve: pegadas, bafo e neve do galho (FEITO, 2026-12-08)
+
+O Renan pediu "alguma coisa mais divertida… mais dinâmico e imersivo" e escolheu este pacote. São três coisinhas
+que fazem a neve do parque e do clube parecerem frias e pisadas. Moram em `eventos/natal/vidaNaNeve.ts`, chamado
+pela camada da neve (`montarNeve`): onde neva tem, e onde não neva nada disto existe.
+
+- **As pegadas.** Quem anda na neve fofa deixa a marca: a sola da bota da dupla e a patinha da turma (desenhadas
+  em canvas, `pegadaNaNeve` em `world/texturasDeNeve.ts`). Elas ficam inteiras uns 14 s e somem nos 22 seguintes,
+  como os riscos dos patins no gelo.
+  - O chão é perguntado por um raio para baixo, e a resposta fica guardada por quadradinho de 25 cm. A neve fofa
+    marca inteira e o polvilho grosso (a trilha de terra) marca pela metade. O caminho varrido, a água, o gelo e o
+    deque não marcam.
+  - O kit é a `PegadasNaNeve` (`core/shaders.ts`): o toon de sempre, com a sombra recebida, e um lote por jeito de
+    pé numa fila que dá a volta. O quanto falta de cada pegada é conta do shader.
+- **O bafo.** De 2 a 3,5 s sai uma fumacinha da boca de cada um, da dupla e da turma. Andando, sai mais seguida e
+  mais forte.
+  - A boca da dupla sai de `g.cabecaDe`. A do bicho sai da cabeça dele (`Bicho.cabecaDoBicho`), achada uma vez: o
+    Cookie solta pela tromba.
+  - O kit é a `NuvemDeParticulas`: bolotas viradas para a câmera, com a beirada um degrau azulada (bafo branco em
+    neve branca sumia). Uma malha só, a mesma do pó do galho.
+- **A neve do galho.** Passar rente a uma árvore, ou esbarrar num poste, derruba um punhado de pó de neve com o
+  "pof".
+  - O sorteio: três quartos das vezes, com 35 s de espera por galho e 6 s entre duas quedas no lugar inteiro.
+  - Em 40% das quedas a neve cai na cabeça de quem passou. O montinho pousa no cocuruto (`g.cocurutoDe`, com o
+    cabelo e o chapéu: o cachinho do Ari sobe bem acima do crânio) e fica um instante. Depois a pessoa se sacode
+    (`g.sacudirNeve`, a cabeça indo de um lado para o outro, com o "brrr") e o par dá o pulinho de rir.
+
+O peso é +3 desenhos por quadro (as duas malhas de pegada e a de bolinhas; os montinhos só enquanto caem) e +2 mil
+triângulos. Teste: `scripts/natalVidaNaNeve.mjs`.
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.

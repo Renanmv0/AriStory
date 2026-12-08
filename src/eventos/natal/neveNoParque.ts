@@ -5,6 +5,7 @@ import { PALETTE as P } from '../../palette';
 import { FlocosDeNeve, NeveDoChao, NeveEmCima, type AbrigoDaNeve, type CoresDoLago, type JeitoDaNeve } from '../../core/shaders';
 import { neveFofa, polvilhoDeNeve } from '../../world/texturasDeNeve';
 import { jaNevou } from '../Natal';
+import { montarVidaNaNeve } from './vidaNaNeve';
 
 /*
  * O PARQUE NEVADO (pedido do Renan, 2026-12-02: "queria que tivesse mais
@@ -209,6 +210,7 @@ export function montarNeve(w: WorldBuilder, o: OpcoesDaNeveNaCena = {}): NeveDoP
     if (!troca) continue;
     m.material = neve.material(mat, troca.jeito, troca.cor, troca.quanto ?? 0);
     m.userData.neve = troca.jeito;
+    m.userData.neveQuanto = troca.quanto ?? 0;
     trocados++;
   }
 
@@ -262,6 +264,9 @@ export function montarNeve(w: WorldBuilder, o: OpcoesDaNeveNaCena = {}): NeveDoP
     emCima.dispose();
     flocos.dispose();
   });
+  // as pegadas, o bafo e a neve que cai do galho (`vidaNaNeve.ts`)
+  w.root.userData.vidaNaNeve = montarVidaNaNeve(w);
+
   const pronta: NeveDoParque = { trocados, nevados, materiaisNevados: emCima.quantas, flocos };
   w.root.userData.neve = pronta;
   return pronta;
