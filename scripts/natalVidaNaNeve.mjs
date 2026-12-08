@@ -212,6 +212,8 @@ if (['chao', 'pegadas', 'bafo', 'galho', 'peso'].some(parte)) {
     const cab = await p.evaluate(() => { const c = window.jogo.cabecaDe('jogador'); return { x: c.x, y: c.y, z: c.z }; });
     await camera([cab.x + 3.2, cab.y + 1.4, cab.z + 3.6], [cab.x - 0.3, cab.y + 0.1, cab.z - 0.3], 46);
     await quadros(2);
+    // a passada solta de antes pode ter posto neve na cabeça de alguém: espera ela ser sacudida antes de contar
+    await p.waitForFunction(`${V}.montinho('jogador') === null && ${V}.montinho('parceiro') === null`, null, { timeout: 120000 });
     const naCabeca0 = (await estado()).naCabeca;
     await p.evaluate(`${V}.derrubar('jogador', true)`);
     await quadros(2);
