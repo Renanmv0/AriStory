@@ -231,7 +231,8 @@ if (['chao', 'pegadas', 'bafo', 'galho', 'peso'].some(parte)) {
     await quadros(2);
     await p.screenshot({ path: `${OUT}/galho-4-sacudindo.png` });
     e = await estado();
-    ok(e.naCabeca === naCabeca0 + 1, 'a neve caiu na cabeça uma vez e foi sacudida');
+    // >= : o par, seguindo quem joga até a árvore, também pode passar rente e levar a dele (o sorteio de verdade)
+    ok(e.naCabeca >= naCabeca0 + 1, `a neve caiu na cabeça e foi sacudida (${e.naCabeca - naCabeca0} vez(es))`);
     await p.evaluate(() => window.jogo.setCameraOmbro(null));
   }
 

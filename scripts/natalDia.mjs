@@ -152,7 +152,9 @@ ok((await cor()) !== c1, 'as luzinhas da árvore piscam');
 
 // a corrida andando
 const antes = (await quem()).flynn;
-await p.waitForTimeout(2500);
+// em quadros, e não em segundos: o relógio do jogo anda no máximo 1/20 s por quadro, e o navegador do teste é lento
+const q0 = await p.evaluate(() => window.jogo.renderer.info.render.frame);
+await p.waitForFunction((q) => window.jogo.renderer.info.render.frame >= q + 30, q0, { timeout: 120000 });
 const depois = (await quem()).flynn;
 ok(Math.hypot(depois.x - antes.x, depois.z - antes.z) > 0.3, 'o Flynn corre em volta da árvore');
 const dist = Math.hypot(depois.x - arv.x, depois.z - arv.z);
