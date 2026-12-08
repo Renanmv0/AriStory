@@ -40,7 +40,7 @@ p.setDefaultTimeout(240000);
 p.on('pageerror', (e) => erros.push(e.message));
 p.on('console', (m) => { if (m.type() === 'error' && !/fonts\.g|ERR_|net::/.test(m.text())) erros.push(m.text()); });
 
-await p.goto(`${BASE}/?natal&ate=dia&cena=villa-lobos&em=2.6,-4.6&olhar=1.57`);
+await p.goto(`${BASE}/?natal&semNeveDoGalho&ate=dia&cena=villa-lobos&em=2.6,-4.6&olhar=1.57`);
 await p.waitForFunction(() => window.jogo?.current?.world?.root?.userData?.guerraDeNeve && !window.jogo.transitioning);
 await p.waitForTimeout(1500);
 const G = 'window.jogo.current.world.root.userData.guerraDeNeve';

@@ -2124,6 +2124,8 @@ export class NuvemDeParticulas {
           p.y = max(p.y, 0.04);
           float tam = aVida.z * (0.45 + 0.8 * sqrt(k));
           vAlfa = aVida.w * smoothstep(0.0, 0.1, k) * (1.0 - smoothstep(0.4, 1.0, k));
+          // colada no olho de uma câmera de cena, some (como os flocos)
+          if (projectionMatrix[3][3] < 0.5) vAlfa *= smoothstep(0.45, 1.1, distance(p, cameraPosition));
           vSemente = aOrigem.w;
           vCanto = position.xy;
           p += (direita * position.x + cima * position.y) * tam;

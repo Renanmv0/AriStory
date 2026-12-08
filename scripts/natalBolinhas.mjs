@@ -31,7 +31,7 @@ p.setDefaultTimeout(180000);
 p.on('pageerror', (e) => erros.push(e.message));
 
 const ONDE = { x: -9, z: 26 };
-await p.goto(`${BASE}/?natal&ate=dia&cena=villa-lobos&em=${ONDE.x},${ONDE.z}`);
+await p.goto(`${BASE}/?natal&semNeveDoGalho&ate=dia&cena=villa-lobos&em=${ONDE.x},${ONDE.z}`);
 await p.waitForFunction(() => window.jogo?.current?.world?.root?.userData?.bolinhasDeNeve && !window.jogo.transitioning);
 await p.waitForTimeout(1500);
 

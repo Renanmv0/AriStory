@@ -822,10 +822,13 @@ pela camada da neve (`montarNeve`): onde neva tem, e onde não neva nada disto e
   - A boca da dupla sai de `g.cabecaDe`. A do bicho sai da cabeça dele (`Bicho.cabecaDoBicho`), achada uma vez: o
     Cookie solta pela tromba.
   - O kit é a `NuvemDeParticulas`: bolotas viradas para a câmera, com a beirada um degrau azulada (bafo branco em
-    neve branca sumia). Uma malha só, a mesma do pó do galho.
+    neve branca sumia). Uma malha só, a mesma do pó do galho. Colada no olho de uma câmera de cena ela some, e
+    montados (a cabine da roda, na primeira pessoa) os dois não soltam bafo.
 - **A neve do galho.** Passar rente a uma árvore, ou esbarrar num poste, derruba um punhado de pó de neve com o
   "pof".
-  - O sorteio: três quartos das vezes, com 35 s de espera por galho e 6 s entre duas quedas no lugar inteiro.
+  - Só cai em quem entra ANDANDO, solto (`g.andandoLivre`: sem cena travada, sem estar montado), e nunca numa fala.
+  - O sorteio: metade das vezes, com 60 s de espera por galho e 15 s entre duas quedas no lugar inteiro (é "às
+    vezes", e não a cada árvore). Os testes que medem pose desligam com `?semNeveDoGalho`.
   - Em 40% das quedas a neve cai na cabeça de quem passou. O montinho pousa no cocuruto (`g.cocurutoDe`, com o
     cabelo e o chapéu: o cachinho do Ari sobe bem acima do crânio) e fica um instante. Depois a pessoa se sacode
     (`g.sacudirNeve`, a cabeça indo de um lado para o outro, com o "brrr") e o par dá o pulinho de rir.

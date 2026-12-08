@@ -1246,6 +1246,13 @@ export interface GameAPI {
   comemorar(quem: 'jogador' | 'parceiro'): void;
   /** o ponto mais alto da cabeça de um dos dois (com o cabelo e o chapéu), no mundo: onde pousa a neve do galho */
   cocurutoDe(quem: 'jogador' | 'parceiro'): THREE.Vector3;
+  /**
+   * Um dos dois está ANDANDO SOLTO: quem joga não está travado por uma cena, e esta pessoa não está montada (banco,
+   * cabine, carro) nem com a cabeça escondida (a primeira pessoa). É quando a neve do galho pode cair nela.
+   */
+  andandoLivre(quem: 'jogador' | 'parceiro'): boolean;
+  /** esta pessoa está de pé no mundo, fora de montaria e com a cabeça à vista (pode estar numa cena travada): o bafo */
+  emCena(quem: 'jogador' | 'parceiro'): boolean;
   /** a sacudida de cabeça de quem levou neve do galho (o Natal, `eventos/natal/vidaNaNeve.ts`) */
   sacudirNeve(quem: 'jogador' | 'parceiro'): void;
   /** a ponta da mão do lado da porta do passageiro, no mundo (o teste do toca aqui) */

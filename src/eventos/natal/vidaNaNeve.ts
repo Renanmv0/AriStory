@@ -55,7 +55,8 @@ export interface VidaNaNeve {
   bafejar(quem: Quem | 'turma'): void;
   /** derruba a neve do galho mais perto de `quem`, na cabeça dele se `naCabeca` (o teste) */
   derrubar(quem: Quem, naCabeca: boolean): boolean;
-  readonly ritmo: { vezes: number };
+  /** `vezes` acelera o relógio; `sempreCai` tira o sorteio e as esperas da neve do galho (o teste) */
+  readonly ritmo: { vezes: number; sempreCai: boolean };
 }
 
 type Quem = 'jogador' | 'parceiro';
@@ -73,10 +74,10 @@ const BOCA_DA_DUPLA = { frente: 0.27, baixo: 0.07 };
 /** o montinho afunda isto no cabelo (o ponto mais alto é a ponta de um cachinho) */
 const AFUNDA = 0.06;
 /** o galho espera isto antes de derrubar de novo, e o parque inteiro espera isto entre duas quedas */
-const ESPERA_DO_GALHO = 35;
-const ESPERA_ENTRE_QUEDAS = 6;
+const ESPERA_DO_GALHO = 60;
+const ESPERA_ENTRE_QUEDAS = 15;
 /** a chance de passar rente e cair neve, e de cair na cabeça */
-const CHANCE_DE_CAIR = 0.75;
+const CHANCE_DE_CAIR = 0.5;
 const CHANCE_NA_CABECA = 0.4;
 /** o montinho: o tempo da queda do galho até a cabeça e o tempo em cima antes da sacudida */
 const QUEDA = 0.42;
@@ -124,11 +125,13 @@ export function montarVidaNaNeve(w: WorldBuilder): VidaNaNeve {
   const nuvem = new NuvemDeParticulas(260, P.bafoDeFrio);
   w.root.add(sapatos.malha, patinhas.malha, nuvem.malha);
 
-  const ritmo = { vezes: 1 };
+  const ritmo = { vezes: 1, sempreCai: false };
   let tempo = 0;
   let proximaQueda = 0;
   let quedas = 0;
   let naCabeca = 0;
+  /** os testes que medem pose desligam as quedas sorteadas (`?semNeveDoGalho`) */
+  const semQuedas = typeof location !== 'undefined' && new URLSearchParams(location.search).has('semNeveDoGalho');
   const bafos = { dupla: 0, turma: 0 };
 
   // ------------------------------------------------------------ o chão de neve
@@ -198,6 +201,7 @@ export function montarVidaNaNeve(w: WorldBuilder): VidaNaNeve {
     if (d > 1.2) {
       a.ultimo.copy(onde);
       a.andou = 0;
+      a.velocidade = 0;
       return;
     }
     a.velocidade += ((dt > 0 ? d / dt : 0) - a.velocidade) * Math.min(1, dt * 6);
@@ -373,8 +377,9 @@ export function montarVidaNaNeve(w: WorldBuilder): VidaNaNeve {
       vel.set(Math.cos(a) * (0.9 + Math.random() * 0.8), 0.5 + Math.random() * 0.6, Math.sin(a) * (0.9 + Math.random() * 0.8));
       nuvem.soltar(po, vel, 0.9 + Math.random() * 0.4, 0.1 + Math.random() * 0.1, -5, 0.9);
     }
-    // o outro acha graça
-    g.comemorar(quem === 'jogador' ? 'parceiro' : 'jogador');
+    // o outro acha graça (se estiver solto: numa cena, o pulinho brigaria com a pose dela)
+    const outro: Quem = quem === 'jogador' ? 'parceiro' : 'jogador';
+    if (g.andandoLivre(outro)) g.comemorar(outro);
   };
 
   // ------------------------------------------------------------ o quadro
@@ -417,16 +422,19 @@ export function montarVidaNaNeve(w: WorldBuilder): VidaNaNeve {
       const cabeca = g.cabecaDe(q);
       const dePe = cabeca.y > DE_PE[0] && cabeca.y < DE_PE[1];
       andar(a, dePe ? pes.set(cabeca.x, 0, cabeca.z) : null, dt);
-      respirarDupla(q, cabeca, a, dt);
+      // o bafo só de quem está no mundo (montado na cabine da roda, a câmera nasce na cabeça)
+      if (g.emCena('jogador') && g.emCena('parceiro')) respirarDupla(q, cabeca, a, dt);
 
-      // a neve do galho: entrar rente a um galho que está pronto
+      // a neve do galho: entrar ANDANDO (solto, sem cena e sem pulo de lugar) rente a um galho que está pronto
+      const solto = dePe && a.velocidade > 0.3 && g.andandoLivre(q) && !g.emDialogo() && !semQuedas;
       for (const gl of galhos) {
         const d = Math.hypot(cabeca.x - gl.x, cabeca.z - gl.z);
         const perto = dePe && d < (gl.poste ? 0.95 : gl.raio * 0.5 + 0.4);
         const entrou = perto && !gl.perto[q];
         gl.perto[q] = perto;
-        if (!entrou || tempo < gl.prontoEm || tempo < proximaQueda || g.emDialogo()) continue;
-        if (Math.random() > CHANCE_DE_CAIR) {
+        if (!entrou || !solto) continue;
+        if (!ritmo.sempreCai && (tempo < gl.prontoEm || tempo < proximaQueda)) continue;
+        if (!ritmo.sempreCai && Math.random() > CHANCE_DE_CAIR) {
           gl.prontoEm = tempo + 8;
           continue;
         }
@@ -451,7 +459,14 @@ export function montarVidaNaNeve(w: WorldBuilder): VidaNaNeve {
         } else {
           m.malha.position.copy(topo);
           m.malha.scale.set(1 + Math.sin(m.t * 30) * 0.04 * Math.max(0, 1 - m.t * 3), 1, 1);
-          if (m.t >= EM_CIMA) sacudir(q, topo);
+          if (m.t >= EM_CIMA) {
+            // numa cena que começou nesse meio-tempo, o montinho só escorrega (a sacudida brigaria com a pose)
+            if (g.andandoLivre(q)) sacudir(q, topo);
+            else {
+              m.fase = null;
+              m.malha.visible = false;
+            }
+          }
         }
       }
     }

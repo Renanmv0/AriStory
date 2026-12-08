@@ -2650,6 +2650,17 @@ export class Game implements GameAPI {
     return (quem === 'jogador' ? this.player : this.parceiro).rig.cocurutoNoMundo(new THREE.Vector3());
   }
 
+  andandoLivre(quem: 'jogador' | 'parceiro'): boolean {
+    if (this.player.locked) return false;
+    const e = quem === 'jogador' ? this.player : this.parceiro;
+    return !e.riding && e.rig.cabecaAVista;
+  }
+
+  emCena(quem: 'jogador' | 'parceiro'): boolean {
+    const e = quem === 'jogador' ? this.player : this.parceiro;
+    return !e.riding && e.rig.cabecaAVista;
+  }
+
   sacudirNeve(quem: 'jogador' | 'parceiro'): void {
     (quem === 'jogador' ? this.player : this.parceiro).rig.sacudirNeve();
   }

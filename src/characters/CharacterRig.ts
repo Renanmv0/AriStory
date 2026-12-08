@@ -1781,6 +1781,11 @@ export class CharacterRig {
     this.head.visible = sim;
   }
 
+  /** a cabeça está à vista (fora da primeira pessoa) */
+  get cabecaAVista(): boolean {
+    return this.head.visible;
+  }
+
   setNoCarro(pose: PoseNoCarro | null, volante = 0): void {
     const saiu = this.noCarro !== null && pose === null;
     this.noCarro = pose;

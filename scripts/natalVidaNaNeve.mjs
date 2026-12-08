@@ -161,15 +161,48 @@ if (['chao', 'pegadas', 'bafo', 'galho', 'peso'].some(parte)) {
     await p.evaluate(`${V}.ritmo.vezes = 8`);
     const arvores = await p.evaluate(() => window.jogo.current.world.root.children.filter((c) => c.userData.peca === 'arvore').map((c) => ({ x: c.position.x, z: c.position.z })).filter((a) => Math.abs(a.x) < 36 && Math.abs(a.z) < 26).slice(0, 12));
     const quedas0 = (await estado()).quedas;
+    // chega ANDANDO (um passo de 25 cm por quadro, na diagonal): pulo de lugar não derruba
     for (const a of arvores) {
-      await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 3, z + 3, Math.PI / 4), [a.x, a.z]);
-      await quadros(3);
-      await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 0.55, z + 0.55, Math.PI / 4), [a.x, a.z]);
-      await quadros(3);
+      for (let i = 0; i <= 10; i++) {
+        const k = 3 - i * 0.25;
+        await p.evaluate(([x, z]) => window.jogo.debugPlace(x, z, -3 * Math.PI / 4), [a.x + k * 0.72, a.z + k * 0.72]);
+        await quadros(1);
+      }
+      await quadros(2);
       if ((await estado()).quedas > quedas0) break;
     }
     let e = await estado();
-    ok(e.quedas > quedas0, `passar rente às árvores derruba a neve (${e.quedas - quedas0} queda)`);
+    ok(e.quedas > quedas0, `passar andando rente às árvores derruba a neve (${e.quedas - quedas0} queda)`);
+    // pulo de lugar (a cena que reposiciona) não derruba, nem sem sorteio e sem espera
+    await p.evaluate(`${V}.ritmo.sempreCai = true`);
+    const pulo0 = (await estado()).quedas;
+    for (const a of arvores.slice(-4)) {
+      await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 3, z + 3, Math.PI / 4), [a.x, a.z]);
+      await quadros(2);
+      await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 0.55, z + 0.55, Math.PI / 4), [a.x, a.z]);
+      await quadros(3);
+    }
+    ok((await estado()).quedas === pulo0, 'aparecer do lado da árvore (sem andar) não derruba');
+    // travado numa cena, também não
+    await p.evaluate(() => window.jogo.lockPlayer(true));
+    const travado0 = (await estado()).quedas;
+    const t = arvores[arvores.length - 1];
+    for (let i = 0; i <= 10; i++) {
+      const k = 3 - i * 0.25;
+      await p.evaluate(([x, z]) => window.jogo.debugPlace(x, z, -3 * Math.PI / 4), [t.x + k * 0.72, t.z + k * 0.72]);
+      await quadros(1);
+    }
+    ok((await estado()).quedas === travado0, 'travado numa cena, passar rente não derruba');
+    await p.evaluate(() => window.jogo.lockPlayer(false));
+    // e a prova de que a régua mede: solto, andando, sem sorteio, cai
+    const solto0 = (await estado()).quedas;
+    for (let i = 0; i <= 10; i++) {
+      const k = 3 - i * 0.25;
+      await p.evaluate(([x, z]) => window.jogo.debugPlace(x, z, -3 * Math.PI / 4), [t.x + k * 0.72, t.z + k * 0.72]);
+      await quadros(1);
+    }
+    ok((await estado()).quedas > solto0, 'solto, a mesma passada derruba');
+    await p.evaluate(`${V}.ritmo.sempreCai = false`);
     await p.evaluate(`${V}.ritmo.vezes = 1`);
 
     // na cabeça
