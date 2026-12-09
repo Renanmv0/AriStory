@@ -157,7 +157,7 @@ try {
     [TURMA.slice(0, 4), 'cada um da turma', 1],
     [TURMA.slice(4), 'jogar no par', 2],
     ['natal-2026-guerra-de-neve', 'campinho de frisbee', 3],
-    ['natal-2026-guerra-no-campinho', null],
+    ['natal-2026-guerra-no-campinho', 'a última noite de Natal é no sofá da sala'],   // o dia feito: a última noite em casa (fimDoNatal.ts)
   ];
   for (const [flags, trecho, feitos] of DEPOIS) {
     const flag = Array.isArray(flags) ? `${flags.length} conversas` : flags;
