@@ -7,7 +7,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { FACHADA } from '../../world/frenteDaCasa';
 import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM, CONVITE, PRESENTE_GINA, PRESENTE_PELUSA, ARVORE_ACESA, PRIMEIRA_NEVE } from '../Natal';
+import { VESTIRAM, CONVITE, PRESENTE_GINA, PRESENTE_PELUSA, ARVORE_ACESA, PRIMEIRA_NEVE, natalAtivo } from '../Natal';
 import { montarFlocoDoPelusa } from './flocoDoPelusa';
 import { conviteDaGina } from './conviteDaGina';
 import { nevar } from './neve';
@@ -154,7 +154,7 @@ export function janelaDaRuaAVista(g:GameAPI){
 }
 
 export function quintalNevado(g:GameAPI){
-  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(JANELA);
+  return natalAtivo(g) && g.flag(JANELA);
 }
 
 /** meia espessura do pilar do portão (`MURO.ladoDoPilar / 2`): a face de fora, onde mora o painel com a boca de cartas */

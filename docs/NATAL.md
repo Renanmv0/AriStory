@@ -28,7 +28,10 @@
 > - **Decisões do Renan:** o Natal fica no teste até ele escolher a data; imagem pode entrar no jogo (a
 >   foto da turma no álbum da Gina); "Faça do jeito que achar melhor. Só tenha certeza que tudo está bem
 >   polido, com animações boas, bonitas e detalhadas" (2026-12-01).
-> - **O que falta e depende dele:** ligar no jogo e até quando o parque fica enfeitado (§6).
+> - **O fim (2026-12-09):** feito o dia 25, a última noite em casa — a foto dos dois no sofá e o cartão com a
+>   mensagem do Renan —, e dormir no quarto acaba o Natal: o parque volta ao normal, a casa fica enfeitada (§5.7).
+>   Teste: `scripts/natalFinal.mjs` (`?natal&ate=noite25`, `?natal&ate=fim`).
+> - **O que falta e depende dele:** ligar no jogo (§6).
 > - **A ideia do quarto (anotada em 2026-12-05):** a cutscene no quarto do Ari antes da caixa de enfeites. FEITA no
 >   mesmo dia (§1.0).
 
@@ -836,6 +839,39 @@ pela camada da neve (`montarNeve`): onde neva tem, e onde não neva nada disto e
 O peso é +3 desenhos por quadro (as duas malhas de pegada e a de bolinhas; os montinhos só enquanto caem) e +2 mil
 triângulos. Teste: `scripts/natalVidaNaNeve.mjs`.
 
+### 5.7 O fim do Natal: a última noite e a foto dos dois (FEITO, 2026-12-09)
+
+O Renan pediu o final assim (2026-12-09): a mensagem do cartão é LITERAL — "Feliz Natal bebito, nosso primeiro
+natal juntos e o primeiro de muitos, te amo princeso 💗" —; "no final final mesmo pode ser uma foto de nós 2 com as
+roupas de natal e confortáveis em casa"; "depois que dormimos no dia 25, o parque voltaria ao normal"; e "ainda não
+passamos um Natal juntos" (por isso as falas da noite só lembram o dia do jogo, sem inventar tradição). Mora em
+`eventos/natal/fimDoNatal.ts`.
+
+- **O gatilho.** As quatro coisas da listinha do dia 25 feitas (`diaDeNatalCompleto`, em `proximoPasso.ts`). No
+  parque, quem acompanha chama uma vez ("Bora pra casa? A última noite de Natal é nossa, no sofá.",
+  `chamarPraCasaNoParque`); o lembrete do diário vira "Natal: a última noite".
+- **A casa de noite.** A sala e o quarto anoitecem (a mesma noite da meia-noite, `anoitecerEmCasa`) com a canção de
+  sininhos, e o sofá oferece "🎄 A última noite de Natal".
+- **A cena no sofá.** Por baixo da tela escura, os dois vestem a roupa de Natal do Papita SEM as botinas (em casa) e
+  ganham a MANTA NO COLO (`mantaNoColo` em `world/natal/enfeitesDaCeia.ts`: a manta xadrez da ceia, por cima das
+  pernas esticadas e dos pés, caindo na frente do sofá). Eles lembram do dia, o Renan apoia o celular na TV, "Três,
+  dois, um…", "Xiiis!", e a FOTO é a tela de verdade daquele quadro (`g.fotografarATela`, um `toDataURL` logo depois
+  do desenho), com o flash.
+- **O cartão.** Abre no quadro (`g.lerCarta`): o papel creme com filete e azevinho, a polaroid 4 por 3 (o recorte do
+  meio da tela; no celular em pé, a largura inteira) com a data, a mensagem do Renan na letra dele (a Kalam, a mesma
+  do Bebito book) e a neve caindo devagar. A foto NÃO vai para o save (é grande, e o save vai para a nuvem): ela vive
+  no cartão daquele momento.
+- **O fim.** Depois da foto, a cama do quarto vira "🌙 Dormir: o fim do Natal" (com a pergunta antes, porque não volta
+  atrás). Os dois deitam, "Boa noite, princeso.", o abajur apaga, e só por baixo da cortina do sono é marcado o fim
+  (`FIM_DO_NATAL`). Eles acordam no dia 26 com a roupa de antes da última noite, ganham a memória "Nosso primeiro
+  Natal" e o aviso "Fim do especial de Natal".
+- **Depois do fim.** Tudo que pergunta pelo Natal passa por `natalAtivo(g)` (`eventos/Natal.ts`): sem o fim, é a
+  chave de sempre; com ele, o Villa-Lobos, o clube, o quintal, a ceia, os presentes e os lembretes voltam ao jogo de
+  sempre. A CASA continua enfeitada (a árvore, os piscas e as meias: `casaMontada` não passa pela chave). As memórias
+  e os figurinos ganhos ficam.
+- **Atalhos de teste:** `?natal&ate=noite25` (o dia 25 feito, a última noite à espera) e `?natal&ate=fim` (o Natal
+  acabado). Teste: `scripts/natalFinal.mjs`.
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.
@@ -843,5 +879,8 @@ triângulos. Teste: `scripts/natalVidaNaNeve.mjs`.
 - **Ligar no jogo:** quando o Renan pedir para subir para o oficial (resposta dele, 2026-12-02).
 - **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica
   no jogo antes do Natal estrear, a Estella pode dar o caderno na boutique.
-- **Até quando o parque fica enfeitado** depois do dia 25: até o Renan pedir para terminar (resposta dele,
-  2026-12-02) — hoje, para sempre no save de teste.
+- **Até quando o parque fica enfeitado** depois do dia 25: RESPONDIDO (2026-12-09) — até os dois dormirem na
+  noite do dia 25 (§5.7). A casa continua enfeitada; se o Renan quiser, ela também pode desmontar (a perguntar).
+- **Perguntas abertas do fim (2026-12-09):** a casa desmonta os enfeites depois do fim, ou fica? Uma foto da TURMA
+  em volta da árvore grande antes de ir para casa? Um pôr do sol no parque? A foto dos dois pintada como memória no
+  quadro (a de verdade não vai para o save)?

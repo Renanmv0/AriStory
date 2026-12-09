@@ -23,6 +23,7 @@ import { granito, tramaDeTecido, veioDeMadeira } from '../world/texturasDeCasa';
 import { ARI, RENAN } from '../characters/cast';
 import { montarNatalNaSala } from '../eventos/natal/naSala';
 import { montarMeiaNoiteNaSala, musicaDaNoiteEmCasa } from '../eventos/natal/meiaNoite';
+import { montarUltimaNoiteNaSala, musicaDaUltimaNoite } from '../eventos/natal/fimDoNatal';
 import { montarHalloweenNaCasa } from '../eventos/halloween/naCasa';
 
 /**
@@ -42,7 +43,7 @@ export const casa: SceneDef = {
   name: 'Casa do Ari',
   subtitle: 'domingo de manhã, café ainda quente',
   // a noite de Natal, esperando a meia-noite: a canção de ninar de sininhos
-  musica: musicaDaNoiteEmCasa,
+  musica: (g) => musicaDaNoiteEmCasa(g) ?? musicaDaUltimaNoite(g),
   ambient: {
     sky: 0xefe4d4,
     indoor: true,
@@ -313,6 +314,15 @@ export const casa: SceneDef = {
       janelaDaRua: { x: JANELAS_DA_RUA[0].x, z: zPorta },
       pista: { x: 1.3, z: 1.75 },
     });
+    // O FIM DO NATAL (`eventos/natal/fimDoNatal.ts`): o dia 25 feito, a última
+    // noite no sofá, a foto dos dois e o cartão. Fora dela, nada.
+    const ultimaNoite = montarUltimaNoiteNaSala(w, {
+      assento,
+      janelas: [janela, paredeDaRua], claridades: [claridadeDoDia, ...claridadesDaRua],
+      paredeDaTv: { x: x0, z: 0.6 },
+      janelaDaRua: { x: JANELAS_DA_RUA[0].x, z: zPorta },
+      pista: { x: 1.3, z: 1.75 },
+    });
 
     // O ESPECIAL DE HALLOWEEN (`docs/HALLOWEEN.md`): uma camada por cima da
     // casa. Sem o `?halloween` na URL, ele não monta nada e o sofá é o de sempre.
@@ -332,6 +342,11 @@ export const casa: SceneDef = {
       label: 'Sentar no sofá', icon: '🛋️',
       highlight: sofaObj,
       onInteract: async (g) => {
+        if (ultimaNoite.esperaNoSofa()) {
+          const sentar = await g.ask('A última noite do Natal. Ficar juntinhos no sofá?', ['🎄 Ficar no sofá', 'Daqui a pouco']);
+          if (sentar === 0) await ultimaNoite.ultimaNoite(g);
+          return;
+        }
         if (meiaNoite.esperaAMeiaNoite()) {
           const esperar = await g.ask('Quase meia-noite. Esperar juntos no sofá?', ['🕛 Esperar a meia-noite', 'Daqui a pouco']);
           if (esperar === 0) await meiaNoite.esperarAMeiaNoite(g);

@@ -1,10 +1,7 @@
 import type { GameAPI } from '../../core/types';
 import type { LembreteDoDiario } from '../../ui/Ui';
-import {
-  ARVORE_ACESA, CEIA_SERVIDA, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, NATAL_NO_JOGO, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA,
-  PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER,
-  PRIMEIRA_NEVE, SOBREMESA, TESTE_DE_NATAL, TOALHA, VESTIRAM, casaMontada, pedidoFeito,
-} from '../Natal';
+import { FOTO_DOS_DOIS } from './fimDoNatal';
+import { ARVORE_ACESA, CEIA_SERVIDA, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA, PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER, PRIMEIRA_NEVE, SOBREMESA, TOALHA, VESTIRAM, casaMontada, pedidoFeito, natalAtivo } from '../Natal';
 
 /** o Tatá já entregou os pacotinhos do Papita (`eventos/natal/encomenda.ts`) */
 const ENTREGUE = 'natal:2026:recebeu-do-tata';
@@ -24,7 +21,7 @@ const BOLINHA_NO_PAR = 'natal-2026-guerra-de-neve';           // a memória da t
  * o dia 25 (o Renan: "depois da ceia, como vou para o dia 25 em si?"), e no dia 25 vira uma listinha (`listaDoDia`).
  */
 export function proximoPassoDoNatal(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
-  if (!NATAL_NO_JOGO && !TESTE_DE_NATAL) return null;
+  if (!natalAtivo(g)) return null;
   if (g.flag(DIA_DE_NATAL)) return listaDoDia(g);
   const texto = depoisDaCeia(g) ?? textoDoPasso(g);
   if (!texto) return null;
@@ -36,7 +33,7 @@ export function proximoPassoDoNatal(g: Pick<GameAPI, 'flag'>): LembreteDoDiario 
  * uma com o ✓ quando feita, em qualquer ordem. O título conta ("Dia de Natal: 2 de 4"), o texto aponta a primeira
  * que falta, e a lista some quando as quatro estão feitas.
  */
-function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
+function itensDoDia(g: Pick<GameAPI, 'flag'>): Array<{ texto: string; feito: boolean; dica: string }> {
   const conversas = CONVERSAS_DO_DIA.filter((id) => g.flag(falouNoDia(id))).length;
   const total = CONVERSAS_DO_DIA.length;
   const itens: Array<{ texto: string; feito: boolean; dica: string }> = [
@@ -49,9 +46,23 @@ function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
     { texto: 'Ganhar a guerra de neve', feito: g.flag(GUERRA_GANHA),
       dica: 'Guerra de neve: a Gina convida no campinho de frisbee. Ganhar a primeira dá um prêmio para os dois.' },
   ];
+  return itens;
+}
+
+/** as quatro coisas do dia 25 feitas: a noite de Natal em casa espera os dois (`fimDoNatal.ts`) */
+export function diaDeNatalCompleto(g: Pick<GameAPI, 'flag'>): boolean {
+  return itensDoDia(g).every((i) => i.feito);
+}
+
+function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
+  const itens = itensDoDia(g);
   const feitos = itens.filter((i) => i.feito).length;
   const falta = itens.find((i) => !i.feito);
-  if (!falta) return null;
+  if (!falta) {
+    // o dia feito: a última noite em casa, e depois da foto a cama do quarto
+    if (g.flag(FOTO_DOS_DOIS)) return { icone: '🌙', titulo: 'Natal: o fim', texto: 'Dormir na cama do quarto do Ari: o Natal acaba aqui.' };
+    return { icone: '🎄', titulo: 'Natal: a última noite', texto: 'Ir para casa: a última noite de Natal é no sofá da sala.' };
+  }
   return {
     icone: '🎄', titulo: `Dia de Natal: ${feitos} de ${itens.length}`, texto: falta.dica,
     itens: itens.map(({ texto, feito }) => ({ texto, feito })),

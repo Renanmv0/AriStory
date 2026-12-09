@@ -4,7 +4,7 @@ import { toon } from '../../core/materials';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { Cookie } from '../../entities/bichos/Cookie';
 import type { Interactable } from '../../world/Interactable';
-import { PRESENTE_MANO, MAQUINA_ABERTA, NATAL_NO_JOGO, PRESENTE_COOKIE, SOBREMESA, TESTE_DE_NATAL } from '../Natal';
+import { PRESENTE_MANO, MAQUINA_ABERTA, PRESENTE_COOKIE, SOBREMESA, natalAtivo } from '../Natal';
 
 const vinho=0xa73549, mel=0xe1af61, pinho=0x28584f, creme=0xf8e6c1;
 const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
@@ -90,7 +90,7 @@ function prensa(){
 
 export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, guiche:Interactable, ocupado:()=>boolean, cookie:Cookie, pausarCookie:(sim:boolean)=>void) {
   const g=w.game;
-  if(!NATAL_NO_JOGO && !TESTE_DE_NATAL)return null;
+  if(!natalAtivo(g))return null;
   let pecas:ReturnType<typeof prensa>|undefined;
   let ativa=true, emCena=false;
   let mover:((dt:number)=>void)|undefined;

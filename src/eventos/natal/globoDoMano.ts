@@ -6,7 +6,7 @@ import { estrela } from '../../world/uniformeDosGatitos';
 import type { GameAPI } from '../../core/types';
 import type { Mano } from '../../entities/bichos/Mano';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import { FLOCO_NA_TOALHA, NATAL_NO_JOGO, TESTE_DE_NATAL, TOALHA, SOBREMESA } from '../Natal';
+import { FLOCO_NA_TOALHA, TOALHA, SOBREMESA, natalAtivo } from '../Natal';
 
 const MARACUJA = 'natal:2026:calda-de-maracuja';
 const MANGA = 'natal:2026:calda-de-manga';
@@ -331,7 +331,7 @@ export function globoParaAMesa(g:GameAPI) {
 
 export function montarGloboDoMano(w:WorldBuilder, posto:{x:number;z:number}, mano:Mano, ocupado:()=>boolean) {
   const g=w.game;
-  if(!(NATAL_NO_JOGO || TESTE_DE_NATAL) || !g.flag(TOALHA)) return;
+  if(!natalAtivo(g) || !g.flag(TOALHA)) return;
   const floco=g.flag(FLOCO_NA_TOALHA);
   const {base,tampa,calda,colher,porcao,vidro,guarnicoes,esmalte}=carrinho(floco);
   const x=posto.x-.83, z=posto.z+1.96;

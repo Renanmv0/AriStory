@@ -846,6 +846,12 @@ export interface GameAPI {
    */
   lerCarta(carta: MemoriaPintada): Promise<void>;
   /**
+   * A FOTO DA TELA: o próximo quadro desenhado, como imagem (data URL JPEG), sem o HUD (que é HTML por cima).
+   * Lido logo depois do desenho, no mesmo quadro — o buffer do WebGL ainda está lá. Não grave no save: é grande.
+   * A foto da dupla no fim do Natal é a primeira (`eventos/natal/fimDoNatal.ts`).
+   */
+  fotografarATela(): Promise<string>;
+  /**
    * Abre o cardapio do restaurante em primeira pessoa (o acervo mora em
    * `world/cardapioData.ts`). Trava o movimento enquanto estiver aberto, e a
    * promessa so resolve quando ele FECHA — e o que deixa a cutscene da mesa

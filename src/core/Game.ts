@@ -796,6 +796,12 @@ export class Game implements GameAPI {
 
     if (this.pos?.ativo) this.pos.desenhar(camera, dt);
     else this.renderer.render(this.scene, camera);
+    // a foto da tela: lida AGORA, no mesmo quadro do desenho (sem `preserveDrawingBuffer` o buffer some depois)
+    if (this.pedidosDeFoto.length) {
+      let url = '';
+      try { url = this.renderer.domElement.toDataURL('image/jpeg', 0.92); } catch { url = ''; }
+      for (const pronta of this.pedidosDeFoto.splice(0)) pronta(url);
+    }
 
     // O boneco tem canvas proprio, dentro do painel; so gasta quadro quando o
     // painel esta aberto
@@ -2036,6 +2042,12 @@ export class Game implements GameAPI {
    */
   lerCarta(carta: MemoriaPintada): Promise<void> {
     return new Promise((fechou) => this.ui.abrirMemorias([carta], 0, fechou));
+  }
+
+  /** quem espera a foto do próximo quadro (`fotografarATela`) */
+  private pedidosDeFoto: Array<(url: string) => void> = [];
+  fotografarATela(): Promise<string> {
+    return new Promise((pronta) => this.pedidosDeFoto.push(pronta));
   }
 
   abrirMemoria(id: string): void {

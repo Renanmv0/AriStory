@@ -498,3 +498,84 @@ export function mantaNoTronco(raio = 0.21, largura = 0.62): THREE.Group {
   g.add(franja);
   return g;
 }
+
+/**
+ * A MANTA NO COLO (a última noite do Natal, `eventos/natal/fimDoNatal.ts`): a mesma manta xadrez da ceia, agora
+ * deitada sobre as pernas de quem está sentado no sofá — o pano começa no colo (`−Z`), passa por cima dos pés (no
+ * sofá as pernas ficam esticadas para a frente) e cai até perto do chão. Medidas no quadro do assento (a frente é
+ * `+Z`): `alto` é a altura em cima da ponta dos pés, `joelho` onde o pano faz a curva e `frente` onde a barra pousa.
+ */
+export function mantaNoColo(largura = 1.6, alto = 0.75, joelho = 0.44, frente = 0.64): THREE.Group {
+  const g = new THREE.Group();
+  g.name = 'manta-no-colo';
+  g.userData.peca = 'manta-no-colo';
+  const r = 0.08; // o raio da dobra na ponta dos pés
+  const caminho: Array<[y: number, z: number, solto: number]> = [];
+  // o colo: o pano assenta nas coxas e sobe devagar até a ponta dos pés (no sofá as pernas ficam esticadas, com os
+  // pés em pé na frente — a manta passa por cima deles, como uma tenda baixinha)
+  for (let i = 0; i <= 5; i++) {
+    const t = i / 5;
+    caminho.push([alto - 0.1 * (1 - t) ** 1.5, -0.14 + t * (joelho + 0.14), 0]);
+  }
+  // a dobra dos joelhos: um quarto de volta
+  for (let i = 1; i <= 6; i++) {
+    const a = (i / 6) * (Math.PI / 2);
+    caminho.push([alto - r + Math.cos(a) * r, joelho + Math.sin(a) * r, (i / 6) ** 2 * 0.5]);
+  }
+  // a queda: do joelho até a barra, abrindo para a frente por cima dos pés
+  const topo = alto - r, zTopo = joelho + r;
+  for (let i = 1; i <= 7; i++) {
+    const t = i / 7;
+    caminho.push([topo - t * (topo - 0.07), zTopo + (frente - zTopo) * t * t, 0.5 + t * 0.5]);
+  }
+  const n = 22;
+  const pos: number[] = [];
+  const uv: number[] = [];
+  const idx: number[] = [];
+  let s = 0;
+  caminho.forEach(([y, z, solto], j) => {
+    if (j > 0) s += Math.hypot(y - caminho[j - 1][0], z - caminho[j - 1][1]);
+    // a normal do pano: perpendicular à tangente do caminho, para fora
+    const [ya, za] = caminho[Math.max(0, j - 1)];
+    const [yb, zb] = caminho[Math.min(caminho.length - 1, j + 1)];
+    const ty = yb - ya, tz = zb - za, tl = Math.hypot(ty, tz) || 1;
+    const ny = tz / tl, nz = -ty / tl;
+    for (let i = 0; i <= n; i++) {
+      const x = -largura / 2 + (i / n) * largura;
+      // as dobrinhas do pano: no meio das duas pessoas ele afunda um pouco, e onde cai ondula
+      const vale = Math.exp(-((x / 0.14) ** 2)) * 0.035 * (1 - solto * 0.6);
+      const onda = Math.sin(x * 19 + j * 0.5) * 0.014 * solto;
+      pos.push(x, y + ny * (onda - vale), z + nz * (onda - vale));
+      uv.push(x / 0.5, s / 0.5);
+    }
+  });
+  for (let j = 0; j < caminho.length - 1; j++) {
+    for (let i = 0; i < n; i++) {
+      const a = j * (n + 1) + i;
+      const b = a + n + 1;
+      idx.push(a, b, a + 1, a + 1, b, b + 1);
+    }
+  }
+  const geo = new THREE.BufferGeometry();
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.setIndex(idx);
+  geo.computeVertexNormals();
+  g.add(new THREE.Mesh(geo, toon(0xffffff, { mapa: xadrezDaManta(), doubleSide: true })));
+  // a franja na barra que pousa na frente dos pés
+  const fio = new THREE.CylinderGeometry(0.004, 0.004, 0.05, 4);
+  fio.translate(0, -0.025, 0);
+  const franja = new THREE.InstancedMesh(fio, toon(P.mantaXadrezListra), n + 1);
+  const m = new THREE.Matrix4();
+  const [yb, zb] = caminho[caminho.length - 1];
+  for (let i = 0; i <= n; i++) {
+    const x = -largura / 2 + (i / n) * largura;
+    m.makeRotationZ(Math.sin(i * 1.7) * 0.15).setPosition(x, yb, zb);
+    franja.setMatrixAt(i, m);
+  }
+  franja.instanceMatrix.needsUpdate = true;
+  franja.computeBoundingSphere();
+  franja.name = 'franja-da-manta';
+  g.add(franja);
+  return g;
+}

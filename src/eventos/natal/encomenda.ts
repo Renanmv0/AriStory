@@ -5,13 +5,13 @@ import { caixaDeEncomenda } from '../../world/quintal';
 import { modeloDoVisitante } from '../../world/visitantesDaPortaria';
 import { FICHAS } from '../../minigames/portaria/personagens';
 import { NATAL_DO_ARI, NATAL_DO_RENAN, PECAS_DE_NATAL } from '../../world/figurinosDeNatal';
-import { ARVORE_ACESA, casaMontada, NATAL_NO_JOGO, TESTE_DE_NATAL, VESTIRAM } from '../Natal';
+import { ARVORE_ACESA, casaMontada, VESTIRAM, natalAtivo } from '../Natal';
 
 export const CAMPAINHA = 'natal:2026:ouviu-a-campainha';
 const ENTREGUE = 'natal:2026:recebeu-do-tata';
 
 export function natalNoQuarto(w: WorldBuilder, xArmario:number, zArmario:number) {
-  if (!NATAL_NO_JOGO && !TESTE_DE_NATAL) return;
+  if (!natalAtivo(w.game)) return;
   const g=w.game;
   let tempo=0, tocou=g.flag(CAMPAINHA), ativa=true;
   w.aoDesmontar(()=>{ativa=false;});
@@ -70,7 +70,7 @@ export async function tocarACampainha(g: GameAPI, ativa: () => boolean, onde: 'q
 
 export function entregaNaSala(w:WorldBuilder) {
   const g=w.game;
-  if((!NATAL_NO_JOGO && !TESTE_DE_NATAL) || !g.flag(CAMPAINHA) || g.flag(ENTREGUE))return;
+  if(!natalAtivo(g) || !g.flag(CAMPAINHA) || g.flag(ENTREGUE))return;
   const tata=modeloDoVisitante('tata',FICHAS.tata.retrato);
   // ONDE ELE PARA: a parede da rua tem 2,4 m em volta da porta, e na câmera de sempre (de `+X/+Z`) ela come o chão até
   // uns 2,5 m para dentro da sala — parado na soleira, só a ponta do boné dele aparecia. Ele entra uns passos e para

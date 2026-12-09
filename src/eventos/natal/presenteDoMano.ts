@@ -4,7 +4,7 @@ import { toon } from '../../core/materials';
 import { papelDaBilheteria } from './naBilheteria';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { Mano } from '../../entities/bichos/Mano';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, PRESENTE_COOKIE, PRESENTE_MANO } from '../Natal';
+import { PRESENTE_COOKIE, PRESENTE_MANO, natalAtivo } from '../Natal';
 import { saborDaCeia } from './globoDoMano';
 
 const AJUSTADA='natal:2026:alca-ajustada', CEREJA='natal:2026:alca-cereja';
@@ -72,7 +72,7 @@ function montarOficina(){
 }
 
 export function presenteDoMano(w:WorldBuilder,posto:{x:number;z:number},mano:Mano,ocupado:()=>boolean){
-  if(!TESTE_DE_NATAL&&!NATAL_NO_JOGO)return;
+  if(!natalAtivo(w.game))return;
   const g=w.game,x=posto.x+1.87,z=posto.z+2.30;
   const ajustar='Ajustar a colher do Mano', entregar='Dar a colher ao Mano', rever='Ver o Mano servir';
   let pecas:ReturnType<typeof montarOficina>|undefined;

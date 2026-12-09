@@ -2,6 +2,7 @@ import { pelusaEspiaANeve } from '../eventos/Natal';
 import { natalNoQuarto } from '../eventos/natal/encomenda';
 import { pedidoDeNatalNoQuarto } from '../eventos/natal/pedidoDeNatal';
 import { montarHalloweenNoQuarto } from '../eventos/halloween/noQuarto';
+import { montarFimDoNatalNoQuarto, musicaDaUltimaNoite } from '../eventos/natal/fimDoNatal';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import type { GameAPI, SceneDef } from '../core/types';
@@ -87,6 +88,8 @@ export const quarto: SceneDef = {
   id: 'quarto',
   name: 'Quarto do Ari',
   subtitle: 'a porta que fica sempre encostada',
+  // a última noite do Natal (`eventos/natal/fimDoNatal.ts`): a canção de sininhos da sala
+  musica: musicaDaUltimaNoite,
   ambient: {
     sky: 0xe2eef7,
     indoor: true,
@@ -659,6 +662,12 @@ export const quarto: SceneDef = {
     // de sono, o Pelusa está na boutique da Estella; depois da festa, o quarto
     // fica de noite e a cama é onde o evento acaba. Sem o `?halloween`, nada muda.
     montarHalloweenNoQuarto(w, {
+      pelusa, carinho, cama, deitarNaCama, deitarOsDois, levantarOsDois, ligarAbajur,
+      janelas: [janela], claridades: [claridadeDoDia],
+    });
+    // O FIM DO NATAL (`eventos/natal/fimDoNatal.ts`): depois da foto dos dois
+    // na sala, o quarto está de noite e a cama fecha o Natal.
+    montarFimDoNatalNoQuarto(w, {
       pelusa, carinho, cama, deitarNaCama, deitarOsDois, levantarOsDois, ligarAbajur,
       janelas: [janela], claridades: [claridadeDoDia],
     });
