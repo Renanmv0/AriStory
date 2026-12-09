@@ -83,7 +83,10 @@ async function falasAteOFim(prefixo, aoFalar = async () => {}) {
     }, null, { polling: 250 }).then((h) => h.jsonValue());
     if (r.fim) break;
     if (r.cartao) {
-      await p.waitForTimeout(1500);
+      // a foto assim que o véu acaba de entrar (a pintura corre a cada quadro)
+      await p.waitForFunction(() => getComputedStyle(document.querySelector('.memorias')).opacity === '1');
+      await p.waitForTimeout(400);
+      await foto(`${prefixo}-cartao`);
       cartao = await p.evaluate(() => {
         const cv = document.querySelector('.memorias .quadro');
         const c = cv.getContext('2d');
@@ -91,7 +94,7 @@ async function falasAteOFim(prefixo, aoFalar = async () => {}) {
         return { titulo: document.querySelector('.memorias h2')?.textContent ?? '', legenda: document.querySelector('.memorias .legenda')?.textContent ?? '',
           kalam: document.fonts.check('25px Kalam'), meio: [...px].slice(0, 3) };
       });
-      await foto(`${prefixo}-cartao`);
+      console.log(`   o cartão: aberto=${await p.evaluate(() => window.jogo.ui.memoriasOpen)}`);
       await p.keyboard.press('Escape');
       await p.waitForTimeout(400);
       continue;
