@@ -13,6 +13,7 @@ import type { PecasDoQuarto } from '../halloween/noQuarto';
 import type { PecasDaSala } from './meiaNoite';
 import { DIA_DE_NATAL, FIM_DO_NATAL, FOTO_DOS_DOIS, natalAtivo } from '../Natal';
 import { diaDeNatalCompleto } from './proximoPasso';
+import { guardarOsEnfeitesDeNatal } from '../quintal';
 
 /*
  * O FIM DO NATAL (`docs/NATAL.md` §5.7; as respostas do Renan, 2026-12-09).
@@ -26,8 +27,8 @@ import { diaDeNatalCompleto } from './proximoPasso';
  *    é a tela de verdade (`g.fotografarATela`), e abre num CARTÃO com a mensagem que ele escreveu, LITERAL.
  * 2. NO QUARTO, a cama fecha o Natal ("depois que dormimos no dia 25, o parque voltaria ao normal"): os dois
  *    deitam, o abajur apaga, e é só por baixo da cortina do sono que o fim é marcado (`FIM_DO_NATAL`). Eles acordam
- *    no dia 26 com a roupa de antes da última noite; a cidade volta a ser a de sem o Natal, e a casa continua
- *    enfeitada.
+ *    no dia 26 com a roupa de antes da última noite; a cidade e a casa voltam a ser as de sem o Natal, e os
+ *    enfeites da casa vão para o baú da garagem, para pôr no quintal (`world/natal/enfeitesDeNatalNoQuintal.ts`).
  *
  * A foto não vai para o save (é grande, e o save vai para a nuvem): ela vive no cartão daquele momento. O que fica
  * é a memória do diário.
@@ -499,6 +500,8 @@ export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto):
 
         // POR BAIXO DA CORTINA: o Natal acaba e amanhece o dia 26
         g.setFlag(FIM_DO_NATAL);
+        // a casa desmonta: os enfeites vão para o baú do quintal (`eventos/quintal.ts`)
+        guardarOsEnfeitesDeNatal(g);
         g.trocarMusica(null);
         noite.amanhecer();
         vestirARoupaDeAntes(g);
@@ -510,8 +513,9 @@ export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto):
         await conversa(g, [
           [A, 'Bom dia… Já é dia 26?'],
           [R, 'É. O parque já deve ter voltado ao normal.'],
-          [A, 'Mas a nossa árvore fica mais um pouquinho, né?'],
-          [R, 'Fica. Ela e a nossa foto.'],
+          [A, 'E a nossa árvore? Vai pra caixa?'],
+          [R, 'Vai pro quintal! Os enfeites tão todos no baú da garagem.'],
+          [A, 'Então o Natal fica mais um pouquinho lá fora.'],
         ]);
         pecas.levantarOsDois(g);
         pecas.deitarNaCama.enabled = true;
@@ -520,9 +524,11 @@ export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto):
           title: 'Nosso primeiro Natal',
           place: 'Casa do Ari',
           icon: '💗',
-          note: 'Na noite do dia 25, depois do parque, ficamos no sofá de roupa de Natal e manta, lembrando do dia, e tiramos uma foto nossa com a árvore atrás. Dormimos, e o Natal acabou devagarinho: no dia 26 o parque voltou a ser o de sempre, e a nossa árvore ficou mais um pouco.',
+          note: 'Na noite do dia 25, depois do parque, ficamos no sofá de roupa de Natal e manta, lembrando do dia, e tiramos uma foto nossa com a árvore atrás. Dormimos, e o Natal acabou devagarinho: no dia 26 o parque voltou a ser o de sempre, e os enfeites da casa foram para o quintal.',
         });
         g.toast('Fim do especial de Natal', '🎄');
+        await g.wait(2.2);
+        if (viva) g.toast('Os enfeites de Natal estão no baú da garagem, para o quintal', '🎁');
       } finally {
         if (viva) g.bloquearTroca(false);
       }

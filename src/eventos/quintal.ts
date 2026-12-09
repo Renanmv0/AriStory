@@ -3,6 +3,8 @@ import type { ConteudoDoBau, ConteudoDoComputador } from '../ui/painelDoQuintal'
 import { DECORACOES, decoracaoPorId, podeIrPara } from '../world/decoracoes';
 import { DECORACOES_DO_QUINTAL } from '../world/decoracoesDoQuintal';
 import type { EstiloDeCaminho } from '../world/caminhosDoQuintal';
+import { IDS_DE_NATAL_NO_QUINTAL } from '../world/natal/enfeitesDeNatalNoQuintal';
+import { FIM_DO_NATAL } from './Natal';
 
 /**
  * O QUINTAL DECORADO, a parte que não é cena (`docs/QUINTAL.md`): o Papita
@@ -126,4 +128,22 @@ export function plantarAArvoreDaCasa(g: GameAPI, onde: { x: number; z: number })
   const uid = lista.reduce((m, d) => Math.max(m, d.uid), 0) + 1;
   g.salvarDecoracoes([...lista, { uid, id: 'quintal-arvore-florida', posta: { x: onde.x, z: onde.z, giro: 0, cena: 'quintal' } }]);
   g.setFlag('quintal:arvore-da-casa');
+}
+
+/** os enfeites de Natal da casa já foram para o baú */
+export const ENFEITES_DE_NATAL_GUARDADOS = 'quintal:enfeites-de-natal';
+
+/**
+ * ACABADO O NATAL, a casa desmonta e os enfeites dela vão para o BAÚ da garagem, um de cada
+ * (`world/natal/enfeitesDeNatalNoQuintal.ts`; o pedido do Renan, 2026-12-09). Uma vez só; chamado no fim do Natal
+ * (`eventos/natal/fimDoNatal.ts`) e na frente da casa (o save que acabou o Natal antes disto existir).
+ * Devolve se guardou agora.
+ */
+export function guardarOsEnfeitesDeNatal(g: GameAPI): boolean {
+  if (!g.flag(FIM_DO_NATAL) || g.flag(ENFEITES_DE_NATAL_GUARDADOS)) return false;
+  const lista = g.decoracoes();
+  let uid = lista.reduce((m, d) => Math.max(m, d.uid), 0);
+  g.salvarDecoracoes([...lista, ...IDS_DE_NATAL_NO_QUINTAL.map((id) => ({ uid: ++uid, id, posta: null }))]);
+  g.setFlag(ENFEITES_DE_NATAL_GUARDADOS);
+  return true;
 }

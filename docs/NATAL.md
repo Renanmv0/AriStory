@@ -29,8 +29,9 @@
 >   foto da turma no álbum da Gina); "Faça do jeito que achar melhor. Só tenha certeza que tudo está bem
 >   polido, com animações boas, bonitas e detalhadas" (2026-12-01).
 > - **O fim (2026-12-09):** feito o dia 25, a última noite em casa — a foto dos dois no sofá e o cartão com a
->   mensagem do Renan —, e dormir no quarto acaba o Natal: o parque volta ao normal, a casa fica enfeitada (§5.7).
->   Teste: `scripts/natalFinal.mjs` (`?natal&ate=noite25`, `?natal&ate=fim`).
+>   mensagem do Renan —, e dormir no quarto acaba o Natal: o parque volta ao normal, e a casa também — os enfeites dela vão para o
+>   baú da garagem, para pôr no quintal (§5.7). A foto dos dois fica PINTADA no quadro de memórias.
+>   Teste: `scripts/natalFinal.mjs` (`?natal&ate=noite25`, `?natal&ate=fim`), `scripts/quintal.mjs` (`SO=natal`).
 > - **O que falta e depende dele:** ligar no jogo (§6).
 > - **A ideia do quarto (anotada em 2026-12-05):** a cutscene no quarto do Ari antes da caixa de enfeites. FEITA no
 >   mesmo dia (§1.0).
@@ -867,8 +868,21 @@ passamos um Natal juntos" (por isso as falas da noite só lembram o dia do jogo,
   Natal" e o aviso "Fim do especial de Natal".
 - **Depois do fim.** Tudo que pergunta pelo Natal passa por `natalAtivo(g)` (`eventos/Natal.ts`): sem o fim, é a
   chave de sempre; com ele, o Villa-Lobos, o clube, o quintal, a ceia, os presentes e os lembretes voltam ao jogo de
-  sempre. A CASA continua enfeitada (a árvore, os piscas e as meias: `casaMontada` não passa pela chave). As memórias
-  e os figurinos ganhos ficam.
+  sempre. A CASA também volta ao normal ("depois do fim de tudo a casa volta ao normal, mas as decorações de natal
+  aparecem como opções de decoração no jardim", o Renan, 2026-12-09): a sala só monta o Natal com `natalAtivo`
+  (`eventos/natal/naSala.ts`), e na manhã do dia 26 os enfeites da casa vão para o BAÚ DA GARAGEM, um de cada
+  (`guardarOsEnfeitesDeNatal`, `eventos/quintal.ts`; também na frente da casa, para o save que acabou antes). São oito
+  peças, não estão à venda no Papita (`naLoja: false`), de graça (escolha minha), e se põem pelas ferramentas de
+  sempre (`world/natal/enfeitesDeNatalNoQuintal.ts`): a árvore da sala, inteira e piscando colorida; o
+  bico-de-papagaio (rega-se); a casinha de biscoito e o centro de mesa com as velas acesas, em cima do muro; a meia e
+  a guirlanda, na parede; o pisca-pisca e o festão (com o pisca enrolado), de ponta a ponta. As memórias e os
+  figurinos ganhos ficam.
+- **A foto pintada no quadro** (pedido do Renan: "faça muito bem feito e detalhado e fofo"): a foto de verdade não
+  vai para o save, então a mesma cena vira uma MEMÓRIA PINTADA no quadro do quarto (`eventos/natal/nossaFotoDeNatal.ts`,
+  trava `FOTO_DOS_DOIS`): a sala de noite com o pisca, a janela com o luar e a neve, a árvore piscando, o sofá
+  vermelho, o Ari de touquinha encostado no ombro do Renan de galhinhos de rena, a manta xadrez com o Pelusa dormindo,
+  a caneca de chocolate fumegando, os biscoitos e o leite, a data no canto e o flash. O título e a legenda são meus
+  (a perguntar ao Renan).
 - **Atalhos de teste:** `?natal&ate=noite25` (o dia 25 feito, a última noite à espera) e `?natal&ate=fim` (o Natal
   acabado). Teste: `scripts/natalFinal.mjs`.
 
@@ -880,7 +894,8 @@ passamos um Natal juntos" (por isso as falas da noite só lembram o dia do jogo,
 - **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica
   no jogo antes do Natal estrear, a Estella pode dar o caderno na boutique.
 - **Até quando o parque fica enfeitado** depois do dia 25: RESPONDIDO (2026-12-09) — até os dois dormirem na
-  noite do dia 25 (§5.7). A casa continua enfeitada; se o Renan quiser, ela também pode desmontar (a perguntar).
-- **Perguntas abertas do fim (2026-12-09):** a casa desmonta os enfeites depois do fim, ou fica? Uma foto da TURMA
-  em volta da árvore grande antes de ir para casa? Um pôr do sol no parque? A foto dos dois pintada como memória no
-  quadro (a de verdade não vai para o save)?
+  noite do dia 25 (§5.7). A casa também desmonta, e os enfeites vão para o quintal (RESPONDIDO, 2026-12-09).
+- **Respostas do fim (2026-12-09):** a casa volta ao normal e os enfeites viram decoração do quintal (FEITO); a foto
+  dos dois pintada no quadro, "muito bem feito e detalhado e fofo" (FEITO); uma FOTO DA TURMA em volta da árvore
+  grande — "quando todos se juntarem para foto já vai ser de noite para vermos os pisca pisca", então sem pôr do sol
+  (A FAZER).

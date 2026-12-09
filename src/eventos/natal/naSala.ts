@@ -7,7 +7,7 @@ import { arvoreDaSala } from '../../world/natal/arvoreDaSala';
 import { caixaDeEnfeites, centroDeMesa, guirlandaDaPorta, piscaDaJanela } from '../../world/natal/enfeitesDaSala';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, ARVORE_ACESA, CASA_MONTADA, PEDIDO_DE_NATAL, casaMontada } from '../Natal';
+import { natalAtivo, ARVORE_ACESA, CASA_MONTADA, PEDIDO_DE_NATAL, casaMontada } from '../Natal';
 
 const COLORIDA = 'natal:2026:luzes-coloridas';
 const MEMORIA = 'natal-2026-primeiras-luzes';
@@ -29,7 +29,8 @@ export interface SalaDoNatal {
  * dos dois enfeitando a casa (`montagemDaCasa.ts`), depois a pergunta de que luz acender, e a campainha do Papita.
  */
 export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: number, sala: SalaDoNatal) {
-  if (!NATAL_NO_JOGO && !TESTE_DE_NATAL) return;
+  // acabado o Natal (`FIM_DO_NATAL`), a casa volta ao normal: os enfeites foram para o baú do quintal
+  if (!natalAtivo(w.game)) return;
   const g = w.game;
   const x = 2.55, z = 2.52;
   const montada = casaMontada(g);

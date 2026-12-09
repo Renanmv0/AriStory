@@ -233,6 +233,30 @@ projeto faz).
 - Peso: o quintal com os seis móveis e a hortênsia, 347 desenhos e 140 mil
   triângulos na vista de sempre.
 
+## Os enfeites de Natal da casa, depois do Natal (Renan, 2026-12-09)
+
+"Depois do fim de tudo a casa volta ao normal, mas as decorações de natal
+aparecem como opções de decoração no jardim." Ao acabar o Natal
+(`FIM_DO_NATAL`, `docs/NATAL.md` §5.7), a casa do Ari perde os enfeites e os
+oito vão para o BAÚ DA GARAGEM, uma vez só (`guardarOsEnfeitesDeNatal`,
+`eventos/quintal.ts`, a flag `quintal:enfeites-de-natal`; chamada no fim da
+última noite e ao abrir a frente da casa, para o save que acabou o Natal antes
+disto existir). As fichas moram em `world/natal/enfeitesDeNatalNoQuintal.ts`
+(`naLoja: false`, de graça: já eram dos dois) e são as MESMAS peças da casa:
+
+- **chão**: a árvore da sala montada e acesa (a mesma do Natal, com as
+  pelúcias), o bico-de-papagaio no vaso;
+- **parede**: a meia de Natal e a guirlanda;
+- **em cima** (do muro, da mesinha): a casinha de biscoito e o centro de mesa
+  com as velas acesas;
+- **de ponta a ponta**: o pisca-pisca e o festão com luzinhas.
+
+As luzes piscam (a `anima` da ficha); o festão e o centro de mesa usam
+`fundirComAnima`. Peso, os oito postos de uma vez na vista de sempre: 413
+desenhos e 319 mil triângulos (sem eles, 295 e 130 mil) — quase tudo é a
+árvore, que é o modelo detalhado da sala. Teste: `SO=natal node
+scripts/quintal.mjs`.
+
 ## 1. O que já existe (e se reaproveita inteiro)
 
 O sistema da estufa (skill `aristory-enfeite`) foi feito para ser de qualquer

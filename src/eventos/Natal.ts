@@ -8,8 +8,9 @@ export const TESTE_DE_NATAL = typeof location !== 'undefined' && new URLSearchPa
  * O FIM DO NATAL (`docs/NATAL.md` §5.7, a resposta do Renan, 2026-12-09: "depois que dormimos no dia 25, o parque
  * voltaria ao normal"): marcado só por baixo da cortina de sono da última noite (`eventos/natal/fimDoNatal.ts`). Dali
  * em diante o evento sai da cidade — a neve do parque, do clube e do quintal, a turma do dia 25, os presentes
- * espalhados, o lembrete do diário —, e cada cena volta a ser a de sem o Natal. A casa do Ari continua enfeitada
- * (`casaMontada`): ninguém desmonta a árvore no dia 26.
+ * espalhados, o lembrete do diário —, e cada cena volta a ser a de sem o Natal. A casa do Ari também volta ao normal
+ * ("depois do fim de tudo a casa volta ao normal", o Renan): os enfeites dela vão para o baú da garagem, para pôr no
+ * quintal (`guardarOsEnfeitesDeNatal`, `eventos/quintal.ts`).
  */
 export const FIM_DO_NATAL = 'natal:2026:fim';
 /** a foto dos dois no sofá, na última noite (`eventos/natal/fimDoNatal.ts`); destrava a memória pintada dela no quadro */

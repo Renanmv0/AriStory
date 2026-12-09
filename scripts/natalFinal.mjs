@@ -10,8 +10,9 @@
  *   flag e o lembrete "o fim", uma foto em cada fala;
  * - o FIM: a cama do quarto ("Dormir: o fim do Natal"), o "Ainda não" sem mudar nada, dormir, a flag do fim, a
  *   roupa de antes de volta, a memória, a manhã de dia e nenhum lembrete;
- * - o DEPOIS: o Villa-Lobos, o clube e o quintal sem neve e sem enfeite, com a música de sempre, e a casa ainda
- *   enfeitada; e o atalho `ate=fim` dando o mesmo.
+ * - o DEPOIS: o Villa-Lobos, o clube e o quintal sem neve e sem enfeite, com a música de sempre, a casa de volta ao
+ *   normal (nada de Natal na sala) e os enfeites dela no baú do quintal, um de cada; e o atalho `ate=fim` dando o
+ *   mesmo.
  *
  * Uso: node scripts/natalFinal.mjs /tmp/nf   (CEL=1 no celular em pé; SO=antes|parque|cena|fim|depois)
  */
@@ -218,6 +219,7 @@ if (roda('fim')) {
   const { falas } = await falasAteOFim('fim');
   falas.forEach((f) => console.log('   ' + f));
   ok(falas.some((f) => f.includes('Boa noite, princeso')), 'o boa noite');
+  ok(falas.some((f) => f.includes('Vai pro quintal')), 'de manhã, os enfeites vão para o baú do quintal');
   ok(await flag('natal:2026:fim'), 'a flag do fim do Natal');
   ok(await p.evaluate(() => window.jogo.temMemoria('natal-2026-nosso-primeiro-natal')), 'a memória "Nosso primeiro Natal"');
   const a = await roupa('ari'), r = await roupa('renan');
@@ -228,7 +230,7 @@ if (roda('fim')) {
   await foto('fim-90-manha');
 }
 
-// ------------------------------------------------------------ depois: a cidade sem o Natal, a casa enfeitada
+// ------------------------------------------------------------ depois: a cidade e a casa sem o Natal, os enfeites no baú
 async function depois(prefixo) {
   await abrir('?natal&cena=villa-lobos');
   ok(!(await nome('arvore-de-natal-do-parque')) && !(await nome('flocos-de-neve')) && !(await nome('enfeites-da-beira')), `${prefixo}: o Villa-Lobos sem árvore, sem neve e sem enfeite`);
@@ -238,8 +240,16 @@ async function depois(prefixo) {
   ok(!(await nome('pisca-do-clube')) && !(await nome('vapor-da-piscina')) && !(await nome('flocos-de-neve')), `${prefixo}: o clube de sempre`);
   await abrir('?natal&cena=frente-da-casa');
   ok(!(await nome('flocos-de-neve')), `${prefixo}: o quintal sem neve`);
+  const noBau = await p.evaluate(() => window.jogo.decoracoes().filter((d) => d.id.startsWith('quintal-natal-') && !d.posta).map((d) => d.id));
+  ok(noBau.length === 8, `${prefixo}: os 8 enfeites da casa no baú do quintal (${noBau.length})`);
   await abrir('?natal&cena=casa');
-  ok(await nome('luzes-de-natal'), `${prefixo}: a casa continua enfeitada (a árvore da sala)`);
+  const natalNaSala = await p.evaluate(() => {
+    const achados = [];
+    window.jogo.current.world.root.traverse((o) => { if (/natal|pinheiro|casa-enfeitada|guirlanda|meia-de-natal|bico-de-papagaio|casinha-de-biscoito/.test(o.name + ' ' + (o.userData?.peca ?? ''))) achados.push(o.name || o.userData.peca); });
+    const pontos = window.jogo.current.world.interactables.filter((i) => /natal|perto:/.test(i.id ?? '')).map((i) => i.id);
+    return { achados, pontos };
+  });
+  ok(natalNaSala.achados.length === 0 && natalNaSala.pontos.length === 0, `${prefixo}: a casa de volta ao normal, sem nada de Natal (${[...natalNaSala.achados, ...natalNaSala.pontos].join(', ') || 'nada'})`);
   ok((await clima()) === 'casa', `  de dia, com a música da casa (${await clima()})`);
   await foto(`${prefixo}-casa`);
 }

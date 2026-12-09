@@ -29,7 +29,7 @@ import { regadorDeJardim } from '../world/regador';
 import { Pelusa } from '../entities/bichos/Pelusa';
 import type { Interactable } from '../world/Interactable';
 import {
-  FLAG_SEM_HERA, abrirAEncomenda, caminhoAtivo, conteudoDoBau, encomendasACaminho, plantarAArvoreDaCasa, trocarHera, usarCaminho,
+  FLAG_SEM_HERA, abrirAEncomenda, caminhoAtivo, conteudoDoBau, encomendasACaminho, guardarOsEnfeitesDeNatal, plantarAArvoreDaCasa, trocarHera, usarCaminho,
 } from '../eventos/quintal';
 
 /**
@@ -280,6 +280,8 @@ export const frenteDaCasa: SceneDef = {
      * guarda e muda de lugar, como qualquer enfeite.
      */
     plantarAArvoreDaCasa(g, { x: 5.6, z: -2.8 });
+    // acabado o Natal, os enfeites da casa esperam no baú (`eventos/quintal.ts`)
+    guardarOsEnfeitesDeNatal(g);
 
     // o poste da calçada
     w.add(w.place(lamp(), 8.6, 0, CALCADA.z0 + 0.5));

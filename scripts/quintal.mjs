@@ -25,7 +25,10 @@
  * - SAVE: enfeite sem `cena` é da estufa, e o `aCaminho` sobrevive.
  *
  * Uso: node scripts/quintal.mjs /caminho/prefixo
- *      SO=escondido|computador|encomenda|colocar|arrumar|chao|alto|moveis|brincar|save roda uma parte
+ *      SO=escondido|computador|encomenda|colocar|arrumar|chao|alto|moveis|brincar|natal|save roda uma parte
+ *      (natal: acabado o Natal, os enfeites da casa no baú, um de cada — a árvore, o bico-de-papagaio, a casinha
+ *      de biscoito, a meia, a guirlanda, o pisca, o festão e o centro de mesa —, cada um no quintal, o pisca e a
+ *      árvore piscando, as fotos e o peso)
  *      (computador, encomenda, colocar e arrumar dependem uma da outra, em fila)
  *      CEL=1 roda no celular em pé
  */
@@ -964,6 +967,107 @@ if (roda('brincar')) {
     await page.waitForTimeout(1000);
     await page.screenshot({ path: `${OUT}-perto-${nome}.png` });
   }
+}
+
+// ============================================ os enfeites de Natal (o fim do Natal)
+if (roda('natal')) {
+  console.log('— os enfeites de Natal: acabado o Natal, do baú para o quintal');
+  await abrir('bebito&cena=quarto');
+  await page.evaluate(() => localStorage.removeItem('aristory.save.v1.bebito'));
+  await abrir('bebito&cena=frente-da-casa');
+  const natalNoBau = () => page.evaluate(() => window.jogo.decoracoes().filter((d) => d.id.startsWith('quintal-natal-') && !d.posta).map((d) => d.id));
+  confere((await natalNoBau()).length === 0, 'antes do fim do Natal, nenhum enfeite de Natal no baú');
+  await page.evaluate(() => window.jogo.setFlag('natal:2026:fim'));
+  await abrir('bebito&cena=frente-da-casa');
+  const noBau = await natalNoBau();
+  confere(noBau.length === 8, `acabado o Natal, os 8 enfeites da casa no baú (${noBau.join(', ')})`);
+  await abrir('bebito&cena=frente-da-casa');
+  confere((await natalNoBau()).length === 8, 'e recarregar não guarda de novo (uma de cada)');
+  const papita = await page.evaluate(() => window.jogo.decoracoes().length);
+  void papita;
+  await page.evaluate(() => window.jogo.debugPlace(-3.95, -4.0, Math.PI));
+  await disparar('frente:ferramentas');
+  await page.waitForSelector('.painel-do-quintal.show', { timeout: 6000 });
+  await page.waitForTimeout(500);
+  const noPainel = await page.locator('.painel-do-quintal').innerText();
+  confere(/Nossa árvore de Natal/.test(noPainel) && /Festão de Natal/.test(noPainel), 'o baú das ferramentas mostra os enfeites de Natal');
+  await page.screenshot({ path: `${OUT}-natal-bau.png` });
+  await page.keyboard.press('Escape');
+  await page.locator('.painel-do-quintal [data-acao="fechar"]').click().catch(() => {});
+  await page.waitForTimeout(300);
+  const mirar = (id, x, z, f) => page.evaluate(async ([id, x, z, f, chave]) => {
+    const d = eval(chave);
+    if (!d.decorando) d.colocar(id);
+    window.jogo.debugPlace(x, z, f);
+    await new Promise((r) => setTimeout(r, 450));
+    return { motivo: document.querySelector('.posicionador .nao-pode')?.textContent?.trim() ?? null };
+  }, [id, x, z, f, decorador]);
+  const clicar = (botao) => page.evaluate(async (b) => {
+    document.querySelector(`.posicionador [data-botao="${b}"]`)?.click();
+    await new Promise((r) => setTimeout(r, 250));
+  }, botao);
+  const salvo = (id) => page.evaluate((id) => window.jogo.decoracoes().find((d) => d.id === id && d.posta)?.posta ?? null, id);
+  const decorando = () => page.evaluate(`${decorador}.decorando`);
+  const res = [];
+  // no chão (quem joga fica do lado, olhando para o lugar), na parede, em cima do muro
+  for (const [id, x, z, f] of [
+    ['quintal-natal-arvore', 1.0, 0.4, Math.PI], ['quintal-natal-bico-de-papagaio', -1.4, 0.6, Math.PI],
+    ['quintal-natal-meia', 6.3, -3.6, Math.PI], ['quintal-natal-guirlanda', 0.9, -3.6, Math.PI],
+    ['quintal-natal-casinha-de-biscoito', 4.0, 2.0, 0], ['quintal-natal-centro-de-mesa', 5.4, 2.0, 0],
+  ]) {
+    const m = await mirar(id, x, z, f);
+    await clicar('colocar');
+    const p = await salvo(id);
+    if (await decorando()) await clicar('cancelar');
+    res.push({ id, ficou: !!p, encaixe: p?.encaixe ?? 'chao', motivo: m.motivo });
+  }
+  // de ponta a ponta: o pisca do beiral ao pilar, o festão de um pilar ao outro
+  for (const [id, a, b] of [
+    ['quintal-natal-pisca', [3.6, -3.2, Math.PI], [2.8, 1.8, 0]],
+    ['quintal-natal-festao', [6.2, -3.2, Math.PI], [6.0, 1.8, 0]],
+  ]) {
+    await mirar(id, ...a);
+    await clicar('colocar');
+    const m = await mirar(id, ...b);
+    await clicar('colocar');
+    const p = await salvo(id);
+    if (await decorando()) await clicar('cancelar');
+    res.push({ id, ficou: !!p?.ate, encaixe: p?.encaixe, motivo: m.motivo });
+  }
+  const nao = res.filter((k) => !k.ficou);
+  confere(nao.length === 0, `os enfeites de Natal no quintal: ${res.length - nao.length} de ${res.length}${nao.length ? ' — ' + JSON.stringify(nao) : ''}`);
+  console.log('       ' + res.map((k) => `${k.id.replace('quintal-natal-', '')}@${k.encaixe}`).join(' · '));
+  // vivos: as luzes da árvore e o pisca mudam de cor com o tempo
+  const cores = () => page.evaluate(() => {
+    const r = {};
+    window.jogo.current.world.root.traverse((o) => {
+      if (o.isInstancedMesh && o.instanceColor && (o.name === 'luzes-da-casa' || o.parent?.name === 'pinheiro-de-natal' || o.name.includes('luz'))) {
+        const k = o.name || 'x';
+        r[k] = (r[k] ?? 0) + Array.from(o.instanceColor.array.slice(0, 60)).reduce((a, b) => a + b, 0);
+      }
+    });
+    return r;
+  });
+  const c1 = await cores();
+  await page.waitForTimeout(900);
+  const c2 = await cores();
+  const mudou = Object.keys(c1).filter((k) => Math.abs(c1[k] - (c2[k] ?? 0)) > 1e-4);
+  confere(mudou.length >= 1, `as luzes piscam no quintal (${mudou.join(', ') || 'nenhuma mudou'})`);
+  for (const [nome, x, z, f, zoom] of [
+    ['natal-quintal', 2.0, 1.6, Math.PI / 4, 13], ['natal-arvore', 2.2, 1.6, Math.PI * 0.8, 4.2],
+    ['natal-fachada', 3.0, -2.2, Math.PI * 0.85, 6], ['natal-muro', 4.8, 4.4, Math.PI, 5], ['natal-bico', -0.6, 1.8, Math.PI * 0.8, 3.6],
+  ]) {
+    await page.evaluate(([x, z, f, zoom]) => { window.jogo.debugPlace(x, z, f); window.jogo.setZoom(zoom); }, [x, z, f, zoom]);
+    await page.waitForTimeout(1100);
+    await page.screenshot({ path: `${OUT}-${nome}.png` });
+  }
+  await page.evaluate(() => { window.jogo.debugPlace(2.0, 1.6, Math.PI / 4); window.jogo.setZoom(13); });
+  await page.waitForTimeout(900);
+  const pn = await peso();
+  console.log(`       peso da vista com os 8 enfeites de Natal: ${pn.calls} desenhos / ${pn.tris} triângulos`);
+  await abrir('bebito&cena=frente-da-casa');
+  const postas = await page.evaluate(() => window.jogo.decoracoes().filter((d) => d.id.startsWith('quintal-natal-') && d.posta?.cena === 'quintal').length);
+  confere(postas === 8 && await page.evaluate(`${decorador}.noChao`) >= 8, `recarregando, os ${postas} enfeites de Natal voltam`);
 }
 
 // ======================================================================== save
