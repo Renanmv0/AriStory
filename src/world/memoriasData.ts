@@ -1,4 +1,5 @@
 import { conviteDaGina } from '../eventos/natal/conviteDaGina';
+import { nossaFotoDeNatal } from '../eventos/natal/nossaFotoDeNatal';
 /**
  * As memorias penduradas no quadro do quarto do Ari.
  *
@@ -2412,4 +2413,6 @@ export const MEMORIAS: readonly MemoriaPintada[] = [
     pintar: rainhaEReiDaFesta,
   },
   conviteDaGina,
+  // ganha jogando: a foto dos dois no sofá, na última noite do Natal (`eventos/natal/fimDoNatal.ts`)
+  nossaFotoDeNatal,
 ];

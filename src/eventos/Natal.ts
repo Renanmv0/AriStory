@@ -12,6 +12,8 @@ export const TESTE_DE_NATAL = typeof location !== 'undefined' && new URLSearchPa
  * (`casaMontada`): ninguém desmonta a árvore no dia 26.
  */
 export const FIM_DO_NATAL = 'natal:2026:fim';
+/** a foto dos dois no sofá, na última noite (`eventos/natal/fimDoNatal.ts`); destrava a memória pintada dela no quadro */
+export const FOTO_DOS_DOIS = 'natal:2026:foto-dos-dois';
 /** o especial está valendo AGORA: ligado (no jogo ou no `?natal`) e ainda não acabou */
 export function natalAtivo(g: Pick<GameAPI, 'flag'>): boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && !g.flag(FIM_DO_NATAL);
@@ -163,6 +165,6 @@ export function adiantarNatal(g: GameAPI, ate: string): boolean {
     for (const f of ['natal-2026-arvore-do-parque', 'natal-2026-guerra-de-neve', 'natal-2026-guerra-no-campinho']) g.setFlag(f);
     for (const id of CONVERSAS_DO_DIA) g.setFlag(falouNoDia(id));
   }
-  if (depois('fim')) for (const f of ['natal:2026:foto-dos-dois', FIM_DO_NATAL]) g.setFlag(f);
+  if (depois('fim')) for (const f of [FOTO_DOS_DOIS, FIM_DO_NATAL]) g.setFlag(f);
   return true;
 }

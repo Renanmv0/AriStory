@@ -11,7 +11,7 @@ import { mantaNoColo } from '../../world/natal/enfeitesDaCeia';
 import { anoitecerEmCasa, type NoiteEmCasa } from '../halloween/casaDeNoite';
 import type { PecasDoQuarto } from '../halloween/noQuarto';
 import type { PecasDaSala } from './meiaNoite';
-import { DIA_DE_NATAL, FIM_DO_NATAL, natalAtivo } from '../Natal';
+import { DIA_DE_NATAL, FIM_DO_NATAL, FOTO_DOS_DOIS, natalAtivo } from '../Natal';
 import { diaDeNatalCompleto } from './proximoPasso';
 
 /*
@@ -35,8 +35,8 @@ import { diaDeNatalCompleto } from './proximoPasso';
  * As falas da noite são minhas (o Renan e o Ari ainda não passaram um Natal juntos); a mensagem do cartão é dele.
  */
 
-/** a foto dos dois já foi tirada (a sala de noite espera os dois irem dormir) */
-export const FOTO_DOS_DOIS = 'natal:2026:foto-dos-dois';
+/** a foto dos dois já foi tirada (a sala de noite espera os dois irem dormir) — mora em `Natal.ts` */
+export { FOTO_DOS_DOIS };
 /** a mensagem do cartão, escrita pelo Renan (2026-12-09) — vai LITERAL, quem quer que esteja jogando */
 export const MENSAGEM_DO_RENAN = 'Feliz Natal bebito, nosso primeiro natal juntos e o primeiro de muitos, te amo princeso 💗';
 /** a memória do fim */
@@ -415,6 +415,8 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
         await g.lerCarta(cartaoDeNatal(estado.foto));
         if (!viva) return;
         g.setFlag(FOTO_DOS_DOIS);
+        // a foto pintada entra no quadro do quarto (`eventos/natal/nossaFotoDeNatal.ts`, a trava é esta flag)
+        g.toast('A nossa foto foi para o quadro de memórias', '🖼️');
 
         filmar(NO_SOFA);
         await animar(0.9);
