@@ -315,8 +315,13 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
     }
   });
   const filmar = (t: Tomada, deUmaVez = false): void => {
-    alvo = t;
-    if (!camera || deUmaVez) camera = { de: t[0].clone(), para: t[1].clone() };
+    // na tela em pé (o celular) a abertura de lado é estreita: a câmera recua na mesma linha até os dois caberem
+    // lado a lado (na tela deitada, a tomada como está)
+    const tela = typeof window !== 'undefined' ? window.innerWidth / Math.max(1, window.innerHeight) : 1.4;
+    const recuo = Math.max(1, 0.97 / tela);
+    const de = t[1].clone().add(t[0].clone().sub(t[1]).multiplyScalar(recuo));
+    alvo = [de, t[1]];
+    if (!camera || deUmaVez) camera = { de: de.clone(), para: t[1].clone() };
   };
 
   const S = pecas.assento.position;
