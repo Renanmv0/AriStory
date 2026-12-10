@@ -99,8 +99,7 @@ if (roda('parque')) {
   ok(cx.length === 6, `seis caixas (${cx.map((c) => c.nome).join(', ')})`);
   ok((await pontos()).length === 6, 'seis pontos de "Abrir o presentinho"');
   ok(await p.evaluate(() => window.jogo.flag('natal:2026:presentinhos:dica')), 'o aviso de que existem veio (uma vez só)');
-  // nada encostando: nenhum colisor dentro de 0,5 m da caixa (fora o dela), e longe das outras conversas
-  const enc = await p.evaluate(() => {
+  const encostadas = () => p.evaluate(() => {
     const w = window.jogo.current.world, r = [];
     for (const it of w.interactables.filter((i) => i.id?.startsWith('natal:presentinho:'))) {
       for (const c of w.colliders) {
@@ -121,7 +120,8 @@ if (roda('parque')) {
     }
     return r;
   });
-  ok(enc.length === 0, `nenhuma caixa encostada nem em cima de outra conversa${enc.length ? ' — ' + enc.join('; ') : ''}`);
+  const enc = await encostadas();
+  ok(enc.length === 0, `na ceia, nenhuma caixa encostada nem em cima de outra conversa${enc.length ? ' — ' + enc.join('; ') : ''}`);
   // a câmera de sempre, de longe, com a dupla do lado de cada uma
   for (const c of cx) {
     await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 1.4, z + 1.2, Math.PI * 1.25), [c.x, c.z]);
@@ -141,6 +141,24 @@ if (roda('parque')) {
   });
   console.log(`   peso perto de uma caixa: ${peso.sem} → ${peso.com} desenhos (+${peso.com - peso.sem}), +${peso.tri} triângulos`);
   ok(peso.com - peso.sem <= 30, 'uma caixa custa poucos desenhos');
+  // no dia 25 (a turma no parque) e de noite na foto (o tripé e a turma na árvore): ainda livres, e na neve fofa
+  for (const ate of ['dia', 'foto']) {
+    await zerar(SAVE_NATAL);
+    await abrir(`?natal&ate=${ate}&cena=villa-lobos`);
+    const e2 = await encostadas();
+    ok((await caixas()).length === 6 && e2.length === 0, `ate=${ate}: as seis, nenhuma encostada nem perto de conversa${e2.length ? ' — ' + e2.join('; ') : ''}`);
+    const neve = await p.evaluate(() => {
+      const v = window.jogo.current.world.root.userData.vidaNaNeve;
+      return v ? window.jogo.current.world.interactables.filter((i) => i.id?.startsWith('natal:presentinho:')).map((i) => [i.id.split(':')[2], v.neveEm(i.x, i.z)]) : null;
+    });
+    if (neve) ok(neve.every(([, n]) => n === 1), `ate=${ate}: todas na neve fofa, nenhuma no caminho varrido (${neve.map(([n, v]) => `${n}:${v}`).join(' ')})`);
+    if (ate === 'foto') {
+      // nenhuma caixa no quadro da foto da turma (a tomada da lente olha a árvore pela alameda)
+      // a lente fica na alameda (x perto de 0, z de 9 a 30) e olha a praça da árvore (raio ~4,6 em volta de 0, 8,8)
+      const perto = await p.evaluate(() => window.jogo.current.world.interactables.filter((i) => i.id?.startsWith('natal:presentinho:') && (Math.hypot(i.x, i.z - 8.8) < 9 || (Math.abs(i.x) < 7 && i.z > 8.8 && i.z < 31))).map((i) => i.id));
+      ok(perto.length === 0, `nenhuma caixa perto da árvore e da alameda da foto${perto.length ? ' — ' + perto.join(', ') : ''}`);
+    }
+  }
 }
 
 // ============================================================ abrir
@@ -192,6 +210,12 @@ if (roda('fim')) {
   ok((await noBau()).length === 6, 'e recarregar não guarda de novo');
   await abrir('?natal&cena=villa-lobos');
   ok((await caixas()).length === 0, 'o parque sem caixa nenhuma depois do Natal');
+  // um save que acabou o Natal ANTES de os presentinhos existirem (os enfeites da casa já guardados)
+  await zerar(SAVE_NATAL);
+  await abrir('?natal&cena=quarto');
+  await p.evaluate(() => { window.jogo.setFlag('natal:2026:fim'); window.jogo.setFlag('quintal:enfeites-de-natal'); });
+  await abrir('?natal&cena=frente-da-casa');
+  ok((await noBau()).length === 6, `um save que acabou o Natal antes deles também recebe as seis (${(await noBau()).length})`);
 }
 
 // ============================================================ quintal
@@ -274,11 +298,41 @@ if (roda('quintal')) {
     }
   }
   await p.evaluate(() => window.jogo.setCameraOmbro(null));
+  // o que mexe continua mexendo DEPOIS da fundir (as peças postas): o queixo, o carrossel, a roda, a neve, a estrela
+  const pose = () => p.evaluate((chave) => {
+    const r = {};
+    for (const k of eval(chave).pecas()) {
+      const id = k.ficha.id.replace('quintal-presente-', '');
+      const o = (nome) => k.peca.getObjectByName(nome);
+      if (o('queixo')) r[id + ':queixo'] = o('queixo').rotation.x;
+      if (o('carrossel')) r[id + ':carrossel'] = o('carrossel').rotation.y;
+      if (o('roda-do-globo')) r[id + ':roda'] = o('roda-do-globo').rotation.z;
+      if (o('neve-do-globo')) { const nv = o('neve-do-globo'), m = nv.matrix.clone(); nv.getMatrixAt(0, m); r[id + ':floco'] = m.elements[13]; }
+      if (o('estrela-de-papel')) r[id + ':estrela'] = o('estrela-de-papel').rotation.y;
+    }
+    return r;
+  }, decorador);
+  const p1 = await pose();
+  await p.waitForTimeout(2500);
+  const p2 = await pose();
+  const esperados = ['globo-casinha:floco', 'globo-roda:roda', 'globo-roda:floco', 'quebra-nozes-soldado:queixo', 'quebra-nozes-rei:queixo', 'piramide:carrossel', 'estrela:estrela'];
+  const parados = esperados.filter((k) => !(k in p1) || p1[k] === p2[k]);
+  // o queixo abre em pulsos: se não mexeu nesta janela, mais uma
+  if (parados.some((k) => k.endsWith('queixo'))) { await p.waitForTimeout(4000); const p3 = await pose(); for (const k of [...parados]) if (k.endsWith('queixo') && p3[k] !== p2[k]) parados.splice(parados.indexOf(k), 1); }
+  ok(parados.length === 0, `postas e fundidas, todas se mexem (${esperados.length - parados.length} de ${esperados.length})${parados.length ? ' — paradas: ' + parados.join(', ') : ''}`);
   await p.evaluate(() => { window.jogo.focusCamera(null); window.jogo.setZoom(7); });
   await p.waitForTimeout(1200);
   await foto('quintal-todas');
-  const peso = await p.evaluate(async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return { ...window.jogo.renderer.info.render }; });
-  console.log(`   peso no quintal (as seis postas, vista de cima): ${peso.calls} desenhos, ${peso.triangles} triângulos`);
+  const peso = await p.evaluate(async (chave) => {
+    const medir = async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return { ...window.jogo.renderer.info.render }; };
+    const pecas = eval(chave).pecas().filter((k) => k.ficha.id.startsWith('quintal-presente-')).map((k) => k.peca);
+    const com = await medir();
+    for (const o of pecas) o.visible = false;
+    const sem = await medir();
+    for (const o of pecas) o.visible = true;
+    return { com, sem };
+  }, decorador);
+  console.log(`   peso no quintal (vista de longe): sem as seis ${peso.sem.calls} desenhos e ${peso.sem.triangles} triângulos; com elas ${peso.com.calls} (+${peso.com.calls - peso.sem.calls}) e ${peso.com.triangles} (+${peso.com.triangles - peso.sem.triangles})`);
 }
 
 ok(erros.length === 0, `sem erro de página${erros.length ? ' — ' + erros.slice(0, 3).join(' | ') : ''}`);

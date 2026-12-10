@@ -935,7 +935,8 @@ real: as 30 moedas são **R$ 30** na carteira do casal. Mora em `eventos/natal/p
 `world/natal/presentinhoDoParque.ts` e as decorações, `world/natal/decoracoesDeNatal.ts`.
 
 - **As seis caixas** ficam na neve, longe das conversas, do campinho, da alameda da foto e de trás das peças altas: na
-  beira do lago (perto do trapiche), entre a pista de patins e a roda, na frente da boutique, perto do ponto de ônibus,
+  beira do lago (perto do trapiche), entre a pista de patins e a roda, na frente da boutique, entre a praça de gelo e o
+  ponto de ônibus,
   no caminho da clareira e atrás do Cookie. São maiores que os presentes de enfeite da beira (46 cm) e de PAPEL
   ESTAMPADO em canvas (listras de bengala, bolinhas, corações, flocos, estrelas, xadrez), com a fita de cetim, o laço de
   duas alças e pontas em V, a etiqueta de pinheirinho, neve na tampa e o BRILHO (o halo dourado pulsando e quatro
@@ -966,8 +967,12 @@ real: as 30 moedas são **R$ 30** na carteira do casal. Mora em `eventos/natal/p
     girando;
   - a **ESTRELA DE PAPEL** pendurada (encaixe `pendurado`: no beiral ou no pergolado), de 25 pontas com as pontinhas
     vermelhas e a luz por dentro, girando devagar.
-- **Peso:** uma caixa custa +24 desenhos e ~2 mil triângulos na vista dela; no quintal, as seis postas dão 422
-  desenhos na vista de cima.
+- **Peso:** a caixa passa pela `fundir()` (a tampa e o laço são grupos com nome): +15 desenhos e ~2 mil triângulos na
+  vista dela (antes da junção, +24). No quintal, as seis postas: 244 → 422 desenhos e +113 mil triângulos na vista de
+  longe (o decorador já as funde, e o que mexe continua mexendo — medido no teste).
+- **Se der erro no meio** da abertura, a dupla não fica presa: a câmera, o parceiro e o controle voltam num `finally`.
+- **Um save que acabou o Natal antes disto existir** também recebe as seis no baú (`guardarOsEnfeitesDeNatal` chama
+  `decoracoesDosPresentinhosFechados` antes da trava dos enfeites da casa).
 - **Teste:** `scripts/natalPresentinhos.mjs` (`SO=sem|parque|abrir|fim|quintal`).
 
 ## 6. Depois (perguntas ao Renan)

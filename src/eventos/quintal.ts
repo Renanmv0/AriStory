@@ -141,12 +141,14 @@ export const ENFEITES_DE_NATAL_GUARDADOS = 'quintal:enfeites-de-natal';
  * Devolve se guardou agora.
  */
 export function guardarOsEnfeitesDeNatal(g: GameAPI): boolean {
-  if (!g.flag(FIM_DO_NATAL) || g.flag(ENFEITES_DE_NATAL_GUARDADOS)) return false;
+  if (!g.flag(FIM_DO_NATAL)) return false;
+  // o que ficou fechado nos presentinhos do parque vai para o baú (sem os reais); fora da trava dos enfeites da casa,
+  // para valer também num save que acabou o Natal antes de os presentinhos existirem (cada caixa tem a sua flag)
+  decoracoesDosPresentinhosFechados(g);
+  if (g.flag(ENFEITES_DE_NATAL_GUARDADOS)) return false;
   const lista = g.decoracoes();
   let uid = lista.reduce((m, d) => Math.max(m, d.uid), 0);
   g.salvarDecoracoes([...lista, ...IDS_DE_NATAL_NO_QUINTAL.map((id) => ({ uid: ++uid, id, posta: null }))]);
-  // e o que ficou fechado nos presentinhos do parque vai junto (sem os reais)
-  decoracoesDosPresentinhosFechados(g);
   g.setFlag(ENFEITES_DE_NATAL_GUARDADOS);
   return true;
 }

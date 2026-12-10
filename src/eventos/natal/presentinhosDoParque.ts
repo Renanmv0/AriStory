@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { circuloEncosta } from '../../world/collision';
+import { fundir } from '../../world/fundir';
 import { decoracaoPorId } from '../../world/decoracoes';
 import { PresentinhoDoParque, TOPO_DO_PRESENTINHO, type PapelDoPresentinho } from '../../world/natal/presentinhoDoParque';
 
@@ -39,8 +40,8 @@ export const PRESENTINHOS: readonly Presentinho[] = [
   { n: 1, x: -10.6, z: 13.8, papel: 'listras', decoracao: 'quintal-presente-estrela', fala: 'Uma estrela de papel para pendurar! Já sei onde ela vai ficar no quintal.' },
   { n: 2, x: -16.5, z: -11.5, papel: 'bolinhas', decoracao: 'quintal-presente-globo-roda', fala: 'É a roda gigante daqui, dentro de um globo de neve! E ela gira!' },
   { n: 3, x: -27.5, z: -11.0, papel: 'coracoes', decoracao: 'quintal-presente-quebra-nozes-rei', fala: 'O rei dos quebra-nozes, de coroa e capa. Que chique!' },
-  { n: 4, x: 29.5, z: 13.0, papel: 'flocos', decoracao: 'quintal-presente-quebra-nozes-soldado', fala: 'Um quebra-nozes! Olha o bigodão dele, e ele mexe a boca!' },
-  { n: 5, x: -32.0, z: 3.5, papel: 'estrelas', decoracao: 'quintal-presente-globo-casinha', fala: 'Um globo de neve com uma casinha dentro. Parece a nossa!' },
+  { n: 4, x: 28.0, z: 17.0, papel: 'flocos', decoracao: 'quintal-presente-quebra-nozes-soldado', fala: 'Um quebra-nozes! Olha o bigodão dele, e ele mexe a boca!' },
+  { n: 5, x: -32.0, z: 3.5, papel: 'estrelas', decoracao: 'quintal-presente-globo-casinha', fala: 'Um globo de neve com uma casinha dentro, de janelinha acesa!' },
   { n: 6, x: 20.5, z: -24.0, papel: 'xadrez', decoracao: 'quintal-presente-piramide', fala: 'Uma pirâmide de Natal! As velinhas fazem o carrossel girar.' },
 ];
 
@@ -112,7 +113,8 @@ export function montarPresentinhos(w: WorldBuilder): void {
     caixa.group.position.set(p.x, 0, p.z);
     // a frente (o laço e a etiqueta) virada para a câmera de sempre, um pouco torta
     caixa.group.rotation.y = 0.25 + (p.n % 3) * 0.3;
-    w.add(caixa.group);
+    // a caixa numa malha por material; a tampa e o laço são grupos com nome (voam e balançam), o brilho é lote
+    w.add(fundir(caixa.group));
     w.blockCircle(p.x, p.z, 0.3);
     const colisor = w.colliders[w.colliders.length - 1];
     const vivo = (dt: number): void => caixa.update(dt);
@@ -180,67 +182,73 @@ export function montarPresentinhos(w: WorldBuilder): void {
           camera.para.lerpVectors(de.para, ate.para, k);
           g.setCameraOmbro(camera.de, camera.para, lente());
         });
-        g.setCameraOmbro(camera.de, camera.para, lente());
-        await deslizar(iso(), perto, 0.8);
-
-        // a tampa voa
-        g.som('estouro');
-        await durante(0.75, (u) => caixa.abrir(u));
-
-        // a decoração sobe de dentro da caixa, já se mexendo
+        // o que roda a cada quadro e precisa sair dele no fim, aconteça o que acontecer
         const suporte = new THREE.Group();
-        suporte.position.set(p.x, TOPO_DO_PRESENTINHO - 0.2, p.z);
-        suporte.rotation.y = giro;
-        const peca = ficha ? ficha.monta() : new THREE.Group();
-        const medida = new THREE.Box3().setFromObject(peca);
-        // a base da peça no fundo do suporte (a estrela pendurada tem a origem no gancho, em cima)
-        peca.position.y = medida.isEmpty() ? 0 : -medida.min.y;
-        suporte.add(peca);
-        suporte.scale.setScalar(0.001);
-        w.add(suporte);
-        let tPeca = 0;
-        const animarPeca = (dt: number): void => { tPeca += dt; ficha?.anima?.(peca, tPeca); };
-        quadro.push(animarPeca);
-        g.som('surpresa');
-        g.comemorar('parceiro');
-        await durante(1.1, (u) => {
-          const k = suave(u);
-          // sobe com um pulinho no fim e dá uma volta inteira
-          suporte.position.y = TOPO_DO_PRESENTINHO - 0.2 + k * 0.32 + Math.sin(u * Math.PI) * 0.12;
-          suporte.scale.setScalar(Math.max(0.001, k * (1 + Math.sin(u * Math.PI) * 0.12)));
-          suporte.rotation.y = giro + (1 - k) * Math.PI * 2;
-        });
-        g.som('moeda');
-        g.toast(`${ficha?.nome ?? 'Decoração'} foi para o baú do quintal`, ficha?.icone ?? '🎁');
-        g.toast(`+R$ ${REAIS_DO_PRESENTINHO} · presentinho ${quantos} de ${PRESENTINHOS.length}`, '💰');
-        await g.say([p.fala], par);
-        if (quantos >= PRESENTINHOS.length && !g.flag(MEMORIA_DOS_PRESENTINHOS)) {
-          g.setFlag(MEMORIA_DOS_PRESENTINHOS);
-          await g.say(['Achamos os seis! O quintal vai ficar o mais enfeitado da rua.'], par);
-          g.unlock({
-            id: MEMORIA_DOS_PRESENTINHOS, title: 'Presentinhos na neve', place: 'Parque Villa Lobos', icon: '🎁',
-            note: 'Pelo parque nevado, seis caixinhas de papel estampado escondidas: dois globos de neve, dois quebra-nozes, uma pirâmide de velinhas e uma estrela de papel, tudo para enfeitar o quintal.',
+        let animarPeca: ((dt: number) => void) | null = null;
+        const tirar = (f: ((dt: number) => void) | null): void => { const i = f ? quadro.indexOf(f) : -1; if (i >= 0) quadro.splice(i, 1); };
+        try {
+          g.setCameraOmbro(camera.de, camera.para, lente());
+          await deslizar(iso(), perto, 0.8);
+
+          // a tampa voa
+          g.som('estouro');
+          await durante(0.75, (u) => caixa.abrir(u));
+
+          // a decoração sobe de dentro da caixa, já se mexendo
+          suporte.position.set(p.x, TOPO_DO_PRESENTINHO - 0.2, p.z);
+          suporte.rotation.y = giro;
+          const peca = ficha ? ficha.monta() : new THREE.Group();
+          const medida = new THREE.Box3().setFromObject(peca);
+          // a base da peça no fundo do suporte (a estrela pendurada tem a origem no gancho, em cima)
+          peca.position.y = medida.isEmpty() ? 0 : -medida.min.y;
+          suporte.add(peca);
+          suporte.scale.setScalar(0.001);
+          w.add(suporte);
+          let tPeca = 0;
+          animarPeca = (dt: number): void => { tPeca += dt; ficha?.anima?.(peca, tPeca); };
+          quadro.push(animarPeca);
+          g.som('surpresa');
+          g.comemorar('parceiro');
+          await durante(1.1, (u) => {
+            const k = suave(u);
+            // sobe com um pulinho no fim e dá uma volta inteira
+            suporte.position.y = TOPO_DO_PRESENTINHO - 0.2 + k * 0.32 + Math.sin(u * Math.PI) * 0.12;
+            suporte.scale.setScalar(Math.max(0.001, k * (1 + Math.sin(u * Math.PI) * 0.12)));
+            suporte.rotation.y = giro + (1 - k) * Math.PI * 2;
           });
+          g.som('moeda');
+          g.toast(`${ficha?.nome ?? 'Decoração'} foi para o baú do quintal`, ficha?.icone ?? '🎁');
+          g.toast(`+R$ ${REAIS_DO_PRESENTINHO} · presentinho ${quantos} de ${PRESENTINHOS.length}`, '💰');
+          await g.say([p.fala], par);
+          if (quantos >= PRESENTINHOS.length && !g.flag(MEMORIA_DOS_PRESENTINHOS)) {
+            g.setFlag(MEMORIA_DOS_PRESENTINHOS);
+            await g.say(['Achamos os seis! O quintal vai ficar o mais enfeitado da rua.'], par);
+            g.unlock({
+              id: MEMORIA_DOS_PRESENTINHOS, title: 'Presentinhos na neve', place: 'Parque Villa Lobos', icon: '🎁',
+              note: 'Pelo parque nevado, seis caixinhas de papel estampado escondidas: dois globos de neve, dois quebra-nozes, uma pirâmide de velinhas e uma estrela de papel, tudo para enfeitar o quintal.',
+            });
+          }
+
+          // a caixa e a decoração encolhem e somem (ela já está no baú)
+          g.som('brotar');
+          await durante(0.5, (u) => {
+            const k = 1 - suave(u);
+            suporte.scale.setScalar(Math.max(0.001, k));
+            caixa.group.scale.setScalar(Math.max(0.001, k));
+          });
+          await deslizar(perto, iso(), 0.7);
+        } finally {
+          // a caixa e a decoração saem do mundo (a decoração já está no baú), e a dupla fica livre
+          tirar(animarPeca);
+          tirar(vivo);
+          w.root.remove(suporte);
+          w.root.remove(caixa.group);
+          const k = w.colliders.indexOf(colisor);
+          if (k >= 0) w.colliders.splice(k, 1);
+          g.setCameraOmbro(null);
+          g.freeCompanion();
+          g.lockPlayer(false);
         }
-
-        // a caixa e a decoração encolhem e somem (ela já está no baú)
-        g.som('brotar');
-        await durante(0.5, (u) => {
-          const k = 1 - suave(u);
-          suporte.scale.setScalar(Math.max(0.001, k));
-          caixa.group.scale.setScalar(Math.max(0.001, k));
-        });
-        quadro.splice(quadro.indexOf(animarPeca), 1);
-        quadro.splice(quadro.indexOf(vivo), 1);
-        w.root.remove(suporte);
-        w.root.remove(caixa.group);
-        const k = w.colliders.indexOf(colisor);
-        if (k >= 0) w.colliders.splice(k, 1);
-
-        await deslizar(perto, iso(), 0.7);
-        g.setCameraOmbro(null);
-        g.freeCompanion();
-        g.lockPlayer(false);
       },
     });
   }
