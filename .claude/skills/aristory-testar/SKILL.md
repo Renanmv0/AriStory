@@ -142,7 +142,13 @@ ruído. Qualquer outro erro de console é erro de verdade.
   Só no computador: no celular o joystick e as dicas mudam de uma carga para
   outra.
 - **Painel de HTML com texto digitado** (a fala, a pergunta): o texto vem
-  letra a letra; espere ~2 s ou espere pelo texto inteiro antes de ler.
+  letra a letra; espere ~2 s ou espere pelo texto inteiro antes de ler. Numa cena
+  PESADA (o parque de noite com a turma inteira anda a ~1 quadro por segundo),
+  tempo fixo não basta e "o texto parou de crescer" também não (a máquina de
+  escrever é um `setInterval` que o quadro lento atrasa): espere
+  `window.jogo.ui.typing == null` — é o que o `natalFoto.mjs` faz. E dê um
+  `timeout` largo ao `waitForFunction` entre uma fala e outra: uma corrida de
+  3 s do relógio do jogo vira minutos ali.
 
 ## Checklist antes de fechar
 

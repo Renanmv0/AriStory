@@ -79,7 +79,7 @@ async function falasAteOFim(prefixo, aoFalar = async () => {}) {
       if (d && d.textContent !== window.__ultima) return { fala: true };
       if (!d && !window.jogo.player.locked && !window.jogo.transitioning) return { fim: true };
       return false;
-    }, null, { polling: 250 }).then((h) => h.jsonValue());
+    }, null, { polling: 250, timeout: 600000 }).then((h) => h.jsonValue());
     if (r.fim) break;
     if (r.cartao) {
       // a foto assim que o véu acaba de entrar (a pintura corre a cada quadro)
@@ -98,7 +98,9 @@ async function falasAteOFim(prefixo, aoFalar = async () => {}) {
       await p.waitForTimeout(400);
       continue;
     }
-    await p.waitForTimeout(700);
+    // a máquina de escrever: espera a fala terminar de escrever (a 1 quadro por segundo no navegador de teste)
+    await p.waitForFunction(() => window.jogo.ui.typing == null, null, { polling: 300, timeout: 120000 }).catch(() => {});
+    await p.waitForTimeout(300);
     const fala = await p.evaluate(() => ({ quem: document.querySelector('.dialogue.show .who')?.textContent ?? '', texto: document.querySelector('.dialogue.show .text')?.textContent ?? '' }));
     falas.push(`${fala.quem}: ${fala.texto}`);
     n++;

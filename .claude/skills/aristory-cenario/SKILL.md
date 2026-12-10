@@ -1170,3 +1170,20 @@ fazem uma coreografia no mundo e voltam:
 - **Começar depois de outra cena com câmera**: a chegada animada do Bebito ganhou `aoConcluir` (chamado depois de
   devolver a câmera e os controles); começando no `aoEstacionar`, as duas brigariam pela câmera.
 - **Objeto que passa de mão** (o rolo do tapete) mora FORA da junção da peça, com nome, e troca de pai com `attach`.
+
+## Foto de GRUPO com câmera de cena (a foto da turma na árvore, `eventos/natal/fotoNaArvore.ts`)
+
+- **Escolha o RUMO da foto pela planta, não pela isométrica**: do lado da câmera de sempre, um banco e um poste
+  ficavam entre a lente e a turma. Liste o que tem colisor em volta (postes, bancos, lixeiras) e escolha a direção em
+  que a linha da lente fica livre — ali a alameda, com os bancos dos lados e a roda gigante ATRÁS da árvore (a estrela
+  caiu no meio do aro).
+- **Meça cada um antes de arrumar** (`Box3` da altura e da largura): três fileiras em arco, os altos atrás e nas
+  pontas, a dupla bem no meio da da frente (a fileira escorrega até ela cair no rumo, mesmo com alguém sobrando numa
+  ponta). A lente recua até caber todo mundo e a estrela, e o celular em pé pede mais.
+- **"Um pouco mais de cima"** (o Renan): a lente a 2,6 m (o tripé com a coluna do meio esticada) e mirando um tico
+  abaixo dela — as fileiras de trás aparecem por cima das da frente, e o que é baixo na frente (banco, lixeira) sai
+  do caminho.
+- **Três tomadas**: a arrumação DE PERTO (a turma grande na tela, com a árvore atrás), por cima do ombro do tripé (o
+  tripé e o fotógrafo na frente, a turma lá atrás) e a da LENTE, que é a foto. A foto é a tela de verdade
+  (`g.fotografarATela`), e o cartão recorta 4 por 3 em volta da turma e da árvore.
+

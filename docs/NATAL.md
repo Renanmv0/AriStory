@@ -848,9 +848,9 @@ roupas de natal e confortáveis em casa"; "depois que dormimos no dia 25, o parq
 passamos um Natal juntos" (por isso as falas da noite só lembram o dia do jogo, sem inventar tradição). Mora em
 `eventos/natal/fimDoNatal.ts`.
 
-- **O gatilho.** As quatro coisas da listinha do dia 25 feitas (`diaDeNatalCompleto`, em `proximoPasso.ts`). No
-  parque, quem acompanha chama uma vez ("Bora pra casa? A última noite de Natal é nossa, no sofá.",
-  `chamarPraCasaNoParque`); o lembrete do diário vira "Natal: a última noite".
+- **O gatilho.** As quatro coisas da listinha do dia 25 feitas (`diaDeNatalCompleto`, em `proximoPasso.ts`) E a
+  FOTO DA TURMA na árvore tirada (§5.8, `fotoNaArvoreFeita`): no fim dela, quem acompanha chama ("Que dia… Bora pra
+  casa? A última noite de Natal é nossa, no sofá."), e o lembrete do diário vira "Natal: a última noite".
 - **A casa de noite.** A sala e o quarto anoitecem (a mesma noite da meia-noite, `anoitecerEmCasa`) com a canção de
   sininhos, e o sofá oferece "🎄 A última noite de Natal".
 - **A cena no sofá.** Por baixo da tela escura, os dois vestem a roupa de Natal do Papita SEM as botinas (em casa) e
@@ -886,6 +886,45 @@ passamos um Natal juntos" (por isso as falas da noite só lembram o dia do jogo,
 - **Atalhos de teste:** `?natal&ate=noite25` (o dia 25 feito, a última noite à espera) e `?natal&ate=fim` (o Natal
   acabado). Teste: `scripts/natalFinal.mjs`.
 
+### 5.8 A foto da turma na árvore grande, de noite (FEITO, 2026-12-10)
+
+O Renan pediu (2026-12-09): "Uma foto com todos juntos em volta da árvore seria muito fofo", e "quando todos se
+juntarem para foto já vai ser de noite para vermos os pisca pisca" (então, sem cena de pôr do sol). E, vendo a
+primeira versão, "gostaria que o ângulo da foto fosse tirado um pouco mais de cima" (2026-12-10). Mora em
+`eventos/natal/fotoNaArvore.ts`, montada pelo `noParque.ts`; a câmera no tripé é `world/natal/cameraNoTripe.ts`.
+
+- **A noite cai sozinha.** Com as quatro coisas da listinha feitas, assim que a dupla fica livre (fora da guerra), o
+  céu de inverno passa pelo crepúsculo até a noite em 6 s (`momentoNaFila`, `NOITE_NO_PARQUE`: o mesmo azul da ceia
+  com o luar), os postes acendem e a árvore fica só pisca-pisca. Recarregar com o dia feito já abre de noite. Quem
+  acompanha comenta ("Tudo feito!…", "Olha o céu… Já tá anoitecendo. E acenderam todos os pisca-piscas!", "A
+  Valentina tá chamando todo mundo pra árvore: uma foto da turma inteira!"), o lembrete vira "📸 Natal: a foto da
+  turma", e o TRIPÉ aparece na alameda, com a Valentina e o Pietro do lado.
+- **O tripé** (`cameraNoTripe`): a câmera antiga do Pietro (a da polaroid da limusine) num tripé de madeira de pernas
+  torneadas, com as braçadeiras e as ponteiras de latão, a COLUNA DO MEIO ESTICADA (dois gomos de latão: a lente a
+  2,6 m, a foto tirada um pouco de cima), o disparador de PERA de borracha pendurado no cabo, um laço vermelho com
+  azevinho numa perna e a luzinha do timer, que pisca cada vez mais depressa até o clique.
+- **A foto é tirada da ALAMEDA** (de `+Z` para a árvore): os bancos e os postes ficam dos lados, a linha da lente
+  fica livre, e a roda gigante acesa aparece atrás da árvore. A primeira versão, do lado da câmera isométrica, tinha um
+  banco e um poste na frente da turma.
+- **A arrumação.** Tela escura, e todo mundo vem: a turma do dia 25 e os moradores do parque (o Mano, o Cookie, a
+  Estella e o Jean-Luc quando já conhecido, pela trava da festa do campeão). Cada um é MEDIDO (altura e largura) e
+  vai para uma de três fileiras em arco na frente do canteiro: os mais altos atrás e nas pontas (a Gina e o Cookie),
+  os baixinhos na frente, e a dupla BEM NO MEIO da fileira da frente; o Pietro fica com a ponta. O tripé recua até
+  caber todo mundo e a estrela no quadro (o celular em pé pede mais). A Valentina arruma ("Todo mundo na frente da
+  árvore! Os mais altos atrás, os baixinhos na frente."; a Gina e o Cookie respondem; "Ari e Renan no meio, bem na
+  frente. É o primeiro Natal de vocês!") e vai para o lugar dela.
+- **O timer.** A tomada por cima do ombro do tripé; o Pietro: "Câmera no tripé, flash carregado… Timer de dez
+  segundos. Lá vou eu!", a luzinha pisca e ele CORRE para a ponta. A câmera desliza para a LENTE: "Todo mundo
+  pertinho… Olhem pra câmera!", o leque aberto, a pose da Valentina, o six seven do Gatito, os acenos, "Xiiis!" de
+  todo mundo, e a foto é a TELA DE VERDADE (`g.fotografarATela`) com o flash.
+- **O cartão.** Abre no quadro: o papel azul-noite com flocos e estrelinhas, a polaroid grande e torta com dois
+  pedaços de fita, "A turma toda 🎄" e "Villa-Lobos · 25/12/2026" na letra Kalam, e "Feliz Natal!" embaixo. Vira a
+  memória "A foto da turma" (o título, a legenda e as falas de depois são meus, a perguntar ao Renan). Depois o Noel
+  ("Ho, ho, ho! Essa vai pendurada no bar de sucos."), a Valentina ("E na capa da revista dos Gatitos. Feliz Natal,
+  turma!") e quem acompanha chama para casa (§5.7). Todo mundo volta para onde estava, e o tripé é guardado.
+- **Atalho de teste:** `?natal&ate=foto` (a listinha feita, a foto à espera; o `ate=noite25` já vem com a foto
+  tirada). Teste: `scripts/natalFoto.mjs` (`SO=noite|foto|depois`).
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.
@@ -898,4 +937,6 @@ passamos um Natal juntos" (por isso as falas da noite só lembram o dia do jogo,
 - **Respostas do fim (2026-12-09):** a casa volta ao normal e os enfeites viram decoração do quintal (FEITO); a foto
   dos dois pintada no quadro, "muito bem feito e detalhado e fofo" (FEITO); uma FOTO DA TURMA em volta da árvore
   grande — "quando todos se juntarem para foto já vai ser de noite para vermos os pisca pisca", então sem pôr do sol
-  (A FAZER).
+  (FEITO, §5.8, com a foto um pouco de cima, como ele pediu depois).
+- **A foto da turma no quadro?** Como a foto dos dois, ela poderia virar uma memória PINTADA no quadro do quarto (a
+  foto de verdade não vai para o save). A perguntar.

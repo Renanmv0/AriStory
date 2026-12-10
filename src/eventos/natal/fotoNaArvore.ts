@@ -107,8 +107,9 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
   w.root.userData.fotoNaArvore = estado;
 
   // ------------------------------------------------- de onde a foto é tirada
-  /** o rumo da foto, em volta do tronco: do lado da câmera de sempre (`+X/+Z`), para a isométrica ver a turma de frente */
-  const RUMO = Math.PI / 4;
+  // o rumo da foto, em volta do tronco. A foto é tirada de quem vem pela alameda (+Z): a linha da lente fica livre (os bancos e os postes ficam nos
+  // lados da alameda) e a roda gigante aparece atrás da árvore
+  const RUMO = 0;
   const sen = Math.sin(RUMO), cos = Math.cos(RUMO);
   /** um ponto a `r` do tronco, `dA` radianos ao lado do rumo da foto */
   const noArco = (r: number, dA = 0): V2 => ({ x: C.x + Math.sin(RUMO + dA) * r, z: C.z + Math.cos(RUMO + dA) * r });
@@ -156,8 +157,8 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
   /** a Valentina e o Pietro do lado do tripé, esperando a turma */
   const PIETRO_NO_TRIPE = (): V2 => {
     const t = tripe.group.position;
-    // um passo para trás do tripé e um para o lado: de frente para a árvore, com a câmera entre ele e o tronco
-    return { x: t.x + sen * 0.75 + cos * 0.55, z: t.z + cos * 0.75 - sen * 0.55 };
+    // do lado do tripé, um tico para trás (a mão no disparador): a tomada do tripé pega os dois
+    return { x: t.x + sen * 0.15 + cos * 0.62, z: t.z + cos * 0.15 - sen * 0.62 };
   };
   const VALENTINA_NO_TRIPE = (): V2 => {
     const t = tripe.group.position;
@@ -305,9 +306,15 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     const lugares = new Map<Bicho, V2>();
     const dupla: { arco: { meu: V2; dele: V2 } | null } = { arco: null };
     /** espalha uma fileira no arco dela, centrada no rumo da foto; nas fileiras de trás, meio passo de lado (cada um aparece no vão de dois da frente) */
-    const espalhar = (fila: Lugar[], r: number, meioPasso: number): void => {
+    const espalhar = (fila: Lugar[], r: number, meioPasso: number, centrarEm?: Lugar): void => {
       const total = fila.reduce((s, l) => s + larguraDe(l), 0);
       let s = -total / 2 + meioPasso;
+      // quem deve ficar bem no meio da foto (a dupla): a fileira escorrega até ele cair no rumo
+      if (centrarEm !== undefined) {
+        let antes = 0;
+        for (const l of fila) { if (l === centrarEm) break; antes += larguraDe(l); }
+        s = -(antes + larguraDe(centrarEm) / 2);
+      }
       for (const l of fila) {
         const w0 = larguraDe(l);
         const dA = (s + w0 / 2) / r;
@@ -324,7 +331,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     daFrente.splice(Math.floor(daFrente.length / 2), 0, DUPLA);
     // o Pietro: a ponta da fileira da frente (é para lá que ele corre depois de apertar o timer)
     daFrente.push(e.pietro);
-    espalhar(daFrente, FILEIRAS.frente, 0);
+    espalhar(daFrente, FILEIRAS.frente, 0, DUPLA);
     const lugarDoPietro = lugares.get(e.pietro)!;
     lugares.delete(e.pietro);
 
@@ -332,7 +339,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     const aspecto = typeof innerWidth === 'number' && innerHeight > 0 ? innerWidth / innerHeight : 16 / 9;
     const pontos: V2[] = [...lugares.values(), lugarDoPietro, ...(dupla.arco ? [dupla.arco.meu, dupla.arco.dele] : [])];
     const ALTO_DA_ESTRELA = 8.2;
-    const MIRA = 3.0;
+    const MIRA = 2.3; // um tico abaixo da lente: a foto olha a turma de cima
     let rTripe = TRIPE_PADRAO, fov = 46;
     for (let r = TRIPE_PADRAO; r <= 22; r += 0.5) {
       rTripe = r;
@@ -390,10 +397,14 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     estado.lugares.ari = doAri;
     estado.lugares.renan = doRenan;
 
-    // a tomada da arrumação: de trás do tripé, um pouco de cima e de lado, com o tripé e o Pietro no quadro
-    const meioDaTurma = new THREE.Vector3(...((): [number, number, number] => { const m = noArco(FILEIRAS.meio); return [m.x, 1.6, m.z]; })());
-    const deLado = noArco(rTripe + 3.2, 0.22);
-    const arrumando = { de: new THREE.Vector3(deLado.x, 3.4, deLado.z), para: meioDaTurma.clone().setY(2.2), fov: Math.min(72, fov + 6) };
+    // a tomada da arrumação: a turma de perto, um pouco de cima e de lado, com a árvore e a roda gigante atrás
+    const meioDaTurma = new THREE.Vector3(...((): [number, number, number] => { const m = noArco(FILEIRAS.meio); return [m.x, 1.4, m.z]; })());
+    const deLado = noArco(FILEIRAS.frente + 6.5, 0.12);
+    const arrumando = { de: new THREE.Vector3(deLado.x, 2.6, deLado.z), para: meioDaTurma, fov: aspecto < 1 ? 64 : 48 };
+    // a tomada do tripé: por cima do ombro da câmera, o tripé e o Pietro na frente e a turma lá atrás
+    const atrasDoTripe = noArco(rTripe + 2.4, -0.05);
+    const tripeAteATurma = new THREE.Vector3(tripe.group.position.x, 1.5, tripe.group.position.z).lerp(meioDaTurma, 0.35);
+    const doTripe = { de: new THREE.Vector3(atrasDoTripe.x, 2.95, atrasDoTripe.z), para: tripeAteATurma, fov: aspecto < 1 ? 66 : 50 };
     cortar(arrumando);
     await g.wait(0.3);
     await g.escurecerTela(false);
@@ -404,7 +415,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     const tem = (id: string): boolean => todos.some((b) => etiqueta(b) === id);
     await conversa([
       ['Valentina', 'Todo mundo na frente da árvore! Os mais altos atrás, os baixinhos na frente.'],
-      ...(tem('gina') ? [['Gina', 'Mais alta que eu não tem ninguém… vou pro cantinho de trás.'] as const] : []),
+      ...(tem('girafa') ? [['Gina', 'Mais alta que eu não tem ninguém… vou pro cantinho de trás.'] as const] : []),
       ...(tem('cookie') ? [['Cookie', 'E eu fico do outro lado, pra equilibrar a foto.'] as const] : []),
       ['Valentina', `${A} e ${R} no meio, bem na frente. É o primeiro Natal de vocês!`],
     ]);
@@ -414,6 +425,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
       e.valentina.group.position.set(lugarDaValentina.x, 0, lugarDaValentina.z);
       e.valentina.encarar(lente.x, lente.z);
     }
+    await ir(doTripe, 1.2);
     await conversa([['Pietro', 'Câmera no tripé, flash carregado… Timer de dez segundos. Lá vou eu!']]);
 
     // o timer: a luzinha pisca, e o Pietro corre para a ponta da frente
@@ -581,7 +593,7 @@ function estrela(ctx: CanvasRenderingContext2D, x: number, y: number, r: number,
 
 /**
  * O CARTÃO DA FOTO DA TURMA: o papel azul-noite com os flocos à mão e as estrelinhas, a POLAROID grande e torta (o
- * recorte deitado do meio da tela, que no celular em pé é a largura inteira) presa por dois pedaços de fita, e a
+ * recorte 4 por 3 fechado na turma e na árvore, que no celular em pé é a largura inteira) presa por dois pedaços de fita, e a
  * legenda escrita à mão na barra branca, com a neve caindo devagar por cima.
  */
 export function cartaoDaTurma(foto: string): MemoriaPintada {
@@ -617,9 +629,14 @@ export function cartaoDaTurma(foto: string): MemoriaPintada {
       ctx.fillStyle = '#0e1426';
       ctx.fillRect(-L / 2, -Aa / 2, L, Aa);
       if (img.complete && img.naturalWidth > 0) {
-        const lw = Math.min(img.naturalWidth, img.naturalHeight * (4 / 3));
+        const W = img.naturalWidth, H = img.naturalHeight;
+        // na tela deitada, o recorte fecha na turma e na árvore (da estrela ao pé da fileira da frente, que ficam
+        // no meio da tela, um pouco abaixo); no celular em pé, a largura inteira, no meio
+        const deitada = W >= H;
+        const lw = deitada ? Math.min(W * 0.66, H * (4 / 3)) : Math.min(W, H * (4 / 3));
         const lh = lw * 0.75;
-        ctx.drawImage(img, (img.naturalWidth - lw) / 2, (img.naturalHeight - lh) / 2, lw, lh, -L / 2, -Aa / 2, L, Aa);
+        const y0 = deitada ? THREE.MathUtils.clamp(H * 0.84 - lh, 0, H - lh) : (H - lh) / 2;
+        ctx.drawImage(img, (W - lw) / 2, y0, lw, lh, -L / 2, -Aa / 2, L, Aa);
       }
       // a legenda na barra branca, à mão
       ctx.fillStyle = '#8c2638';

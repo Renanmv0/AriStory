@@ -122,7 +122,7 @@ if (roda('antes')) {
   ok((await clima()) === 'casa', `a casa de dia, com a música dela (${await clima()})`);
 }
 
-// ------------------------------------------------------------ o parque: a quarta coisa feita chama para casa
+// ------------------------------------------------------------ o parque: a quarta coisa feita chama para a foto da turma (natalFoto.mjs)
 if (roda('parque')) {
   await limpo('?natal&ate=dia&cena=villa-lobos');
   await p.evaluate(() => {
@@ -131,12 +131,12 @@ if (roda('parque')) {
   });
   const q0 = await p.evaluate(() => window.jogo.renderer.info.render.frame);
   await p.waitForFunction((q) => window.jogo.renderer.info.render.frame >= q + 40, q0, { timeout: 150000 });
-  ok(!(await p.evaluate(() => !!document.querySelector('.dialogue.show'))), 'com três de quatro, ninguém chama para casa');
+  ok(!(await p.evaluate(() => !!document.querySelector('.dialogue.show'))), 'com três de quatro, ninguém chama');
   await p.evaluate(() => window.jogo.setFlag('natal-2026-guerra-no-campinho'));
   // 1,5 s de relógio do jogo com a dupla solta (o parque no navegador de teste anda a ~1 quadro por segundo)
   const chamou = await p.waitForFunction(() => document.querySelector('.dialogue.show .text')?.textContent?.includes('Tudo feito'), null, { timeout: 150000 }).then(() => true, () => false);
-  ok(chamou, 'com a quarta feita, quem acompanha chama para casa');
-  await foto('parque-bora-pra-casa');
+  ok(chamou, 'com a quarta feita, quem acompanha chama para a foto da turma');
+  await foto('parque-tudo-feito');
   for (let i = 0; i < 2; i++) { await p.evaluate(() => document.querySelector('.dialogue.show')?.click()); await p.waitForTimeout(500); }
   await abrir('?natal&cena=villa-lobos');
   const q1 = await p.evaluate(() => window.jogo.renderer.info.render.frame);

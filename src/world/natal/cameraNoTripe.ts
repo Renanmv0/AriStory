@@ -9,14 +9,18 @@ import { fundir } from '../fundir';
  * A CÂMERA DO PIETRO NO TRIPÉ (a foto da turma na árvore do parque, `docs/NATAL.md` §5.8): a câmera antiga dele (a
  * da sessão de fotos da limusine, `cameraAntiga`) em cima de um tripé de madeira de pernas torneadas, com as
  * braçadeiras e as ponteiras de latão, a cabeça de latão com a manivela, e um laço de fita vermelha com um raminho de
- * azevinho amarrado numa perna — é Natal. A luzinha do TIMER (`luz-do-timer`) pisca vermelha na frente da câmera,
+ * azevinho amarrado numa perna — é Natal. A coluna do meio está ESTICADA (a foto da turma é tirada um pouco de cima,
+ * pedido do Renan): dois gomos de latão com as travas, e o disparador de PERA de borracha pendurado no cabo até a
+ * altura da asa do Pietro. A luzinha do TIMER (`luz-do-timer`) pisca vermelha na frente da câmera,
  * cada vez mais depressa até o clique.
  *
  * Contrato do kit: a base em `y = 0`, a lente olhando para `+Z`, centrada na origem. A lente fica em `ALTURA_DA_LENTE`.
  */
 
 /** a altura da lente, do chão (a câmera de cena da foto sai daqui) */
-export const ALTURA_DA_LENTE = 1.42;
+export const ALTURA_DA_LENTE = 2.6;
+/** onde as pernas se encontram; dali para cima é a coluna do meio, esticada (a foto é tirada de cima) */
+const ALTO_DAS_PERNAS = 1.62;
 
 export interface CameraNoTripe {
   readonly group: THREE.Group;
@@ -104,12 +108,12 @@ export function cameraNoTripe(): CameraNoTripe {
   group.userData.peca = 'camera-no-tripe';
 
   // as três pernas abertas, encontrando-se na cabeça
-  const topo = ALTURA_DA_LENTE - 0.13;
-  const abertura = 0.36;
+  const topo = ALTO_DAS_PERNAS;
+  const abertura = 0.46;
   for (let i = 0; i < 3; i++) {
     const a = (i / 3) * Math.PI * 2 + Math.PI / 6;
     const pe = new THREE.Vector3(Math.sin(a) * abertura, 0, Math.cos(a) * abertura);
-    const cima = new THREE.Vector3(Math.sin(a) * 0.035, topo, Math.cos(a) * 0.035);
+    const cima = new THREE.Vector3(Math.sin(a) * 0.045, topo, Math.cos(a) * 0.045);
     const dir = cima.clone().sub(pe);
     const p = perna(dir.length());
     p.position.copy(pe);
@@ -124,20 +128,58 @@ export function cameraNoTripe(): CameraNoTripe {
       group.add(l);
     }
   }
+  // o colar de madeira onde as pernas se encontram, com a trava da coluna
+  const colar = new THREE.Mesh(new THREE.CylinderGeometry(0.075, 0.085, 0.09, 16), toon(P.woodDark));
+  colar.position.y = topo;
+  group.add(colar);
+  const trava = new THREE.Mesh(new THREE.CylinderGeometry(0.007, 0.007, 0.07, 8), toon(P.bolaDourada));
+  trava.rotation.z = Math.PI / 2;
+  trava.position.set(0.11, topo, 0);
+  group.add(trava);
+  const travaPunho = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), toon(P.woodDark));
+  travaPunho.position.set(0.15, topo, 0);
+  group.add(travaPunho);
+  // a coluna do meio esticada: dois gomos de latão, o de cima mais fino, com o anel entre eles
+  const cabeca = ALTURA_DA_LENTE - 0.13;
+  const meio = (topo + cabeca) / 2;
+  const gomoBaixo = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, meio - topo + 0.04, 12), toon(P.bolaDourada));
+  gomoBaixo.position.y = (topo + meio) / 2;
+  group.add(gomoBaixo);
+  const anel = new THREE.Mesh(new THREE.CylinderGeometry(0.038, 0.038, 0.035, 14), toon(P.woodDark));
+  anel.position.y = meio;
+  group.add(anel);
+  const gomoCima = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, cabeca - meio, 12), toon(P.bolaDourada));
+  gomoCima.position.y = (meio + cabeca) / 2;
+  group.add(gomoCima);
   // a cabeça de latão: o prato, a coluna e a manivela de lado
   const prato = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.07, 0.035, 16), toon(P.bolaDourada));
-  prato.position.y = topo;
+  prato.position.y = cabeca;
   group.add(prato);
   const coluna = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.035, 0.07, 12), toon(P.bolaDourada));
-  coluna.position.y = topo + 0.05;
+  coluna.position.y = cabeca + 0.05;
   group.add(coluna);
   const manivela = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.008, 0.11, 8), toon(P.woodDark));
   manivela.rotation.z = Math.PI / 2;
-  manivela.position.set(0.075, topo + 0.05, 0);
+  manivela.position.set(0.075, cabeca + 0.05, 0);
   group.add(manivela);
   const punho = new THREE.Mesh(new THREE.SphereGeometry(0.016, 10, 8), toon(P.woodDark));
-  punho.position.set(0.13, topo + 0.05, 0);
+  punho.position.set(0.13, cabeca + 0.05, 0);
   group.add(punho);
+  // o disparador de pera: o cabo sai do lado da câmera, faz uma barriga e desce até a pera de borracha
+  const cabo = new THREE.CatmullRomCurve3([
+    new THREE.Vector3(-0.1, ALTURA_DA_LENTE - 0.02, -0.02),
+    new THREE.Vector3(-0.2, ALTURA_DA_LENTE - 0.25, 0.02),
+    new THREE.Vector3(-0.2, 1.7, 0.1),
+    new THREE.Vector3(-0.16, 1.35, 0.16),
+    new THREE.Vector3(-0.15, 1.12, 0.18),
+  ]);
+  group.add(new THREE.Mesh(new THREE.TubeGeometry(cabo, 40, 0.006, 6, false), toon(P.woodDark)));
+  const pera = new THREE.Mesh(new THREE.LatheGeometry([
+    new THREE.Vector2(0, -0.075), new THREE.Vector2(0.024, -0.068), new THREE.Vector2(0.036, -0.045),
+    new THREE.Vector2(0.034, -0.02), new THREE.Vector2(0.02, 0), new THREE.Vector2(0.01, 0.012), new THREE.Vector2(0.009, 0.02),
+  ], 14), toon(P.bolaVermelha));
+  pera.position.set(-0.15, 1.12, 0.18);
+  group.add(pera);
   // a câmera antiga, de frente para `+Z`, com a lente na altura da lente
   const cam = cameraAntiga();
   cam.scale.setScalar(1.25);
