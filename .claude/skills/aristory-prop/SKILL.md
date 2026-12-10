@@ -1983,6 +1983,45 @@ enfeite), em `world/decoracoesDoQuintal.ts`:
   seixo ou tijolo pelo contorno (a serrilha do canteiro de terra é o tijolo
   de quina deitado em 0,6 rad).
 
+### As decorações dos presentinhos de Natal (`world/natal/decoracoesDeNatal.ts`)
+
+As que saem das caixas do parque nevado (NATAL.md §5.9) e vão para o baú do
+quintal: fichas do quintal com `naLoja: false` e `reais: 0`, todas
+`fundirComAnima: true` (o que mexe é grupo com NOME ou lote). O que serviu:
+
+- **Globo de neve**: a base é UM torno (`LatheGeometry` de perfil `[r, y]`)
+  com o veio de mogno, e os anéis de latão são toros SOLTOS em cima das
+  quinas do perfil (nada coplanar). O vidro é uma esfera transparente com
+  `renderOrder` 2, e o REFLEXO é pintado: pedaços de esfera brancos e
+  `flat` (meia-lua, pontinho, fio) um tiquinho por fora, `renderOrder` 3.
+  A neve dentro é um lote de 120 flocos em espiral, presos ao raio do vidro
+  na altura de cada um (`frustumCulled = false`). A plaquinha curva é um
+  pedaço de cilindro com o texto em canvas ESTICADO na vertical
+  (`ctx.scale`) para compensar o UV do arco. O interior é pequeno: aumente
+  a cena dentro (×1,5 na casinha) até encher o vidro na foto.
+- **Roda dentro do globo**: o mesmo truque da roda de verdade — o aro e os
+  raios num grupo que gira, as cabines FORA dele e reposicionadas.
+- **Quebra-nozes**: a casaca é UM torno com o perfil da cintura e do peito
+  (`raioDaCasaca(y)` dá o raio para encostar botão e alamar), e o QUEIXO é
+  um grupo com nome com a barba (lote) e os dentes de baixo, que a `anima`
+  abre em pulsos. Os olhos nascem FORA da cabeça (raio + 7 mm): dentro, a
+  foto mostrava a cara lisa.
+- **Pirâmide**: colunas nas QUINAS do hexágono e velas no meio das faces;
+  o carrossel é um grupo com nome que gira, as chamas um lote de 6. A poça
+  de luz de vela no gramado: fraca (`pocaDeLuz(0.75, …, 0.1)`), senão a
+  grama vira verde-limão.
+- **Estrela de papel** (`encaixe: 'pendurado'`, a origem no gancho): as 25
+  pontas são dois lotes (cone de base quadrada e triangular) com a pontinha
+  vermelha um fio mais grossa e por fora (o mesmo eixo, sem z-fighting).
+- **A caixa do parque** (`world/natal/presentinhoDoParque.ts`): o papel
+  estampado é canvas (`novaTextura`, uma por estilo), as fitas 4 mm mais
+  largas que a caixa, a TAMPA é um grupo com nome que voa (`abrir(u)`), e o
+  brilho é um halo + um lote de 4 estrelinhas.
+
+Fotos de perto com câmera de cena (`setCameraOmbro`, frente e costas) no
+`scripts/natalPresentinhos.mjs` (`SO=quintal`): a isométrica do quintal
+não chega perto o bastante para ver o queixo.
+
 ## A escola por fora (`world/escolaPorFora.ts`, `world/patioDaEscola.ts`)
 
 O prédio de tijolinho da foto do Renan ("escola chique dos Estados Unidos,

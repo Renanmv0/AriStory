@@ -31,6 +31,7 @@ import { zoomDaConversa } from '../halloween/conversaComZoom';
 import { circuloEncosta } from '../../world/collision';
 import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
 import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
+import { montarPresentinhos } from './presentinhosDoParque';
 
 /*
  * O DIA DE NATAL NO VILLA-LOBOS (`docs/NATAL.md`, §5; pedido do Renan: "no dia
@@ -156,6 +157,9 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   lote.name = 'bengalas-do-caminho';
   w.add(lote);
   for (const grupo of perto) if (grupo.children.length) w.add(fundirComoFundo(grupo));
+
+  // os presentinhos escondidos pelo parque (desde a primeira neve; abrir dá uma decoração do quintal e R$ 30)
+  montarPresentinhos(w);
 
   /*
    * DESDE A PRIMEIRA NEVE (pedido do Renan: "andando dando os presentes antes da ceia, não tem a grande árvore de

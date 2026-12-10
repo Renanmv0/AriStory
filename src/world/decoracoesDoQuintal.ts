@@ -25,6 +25,7 @@ import {
 } from './moveisDeUsar';
 import { canteiroDeCasca, canteiroDeTerra, deckDeMadeira, gramadoDeFlores, manchaDePedrisco, tapeteDeFora } from './pisosDoQuintal';
 import { ENFEITES_DE_NATAL_NO_QUINTAL } from './natal/enfeitesDeNatalNoQuintal';
+import { DECORACOES_DOS_PRESENTINHOS } from './natal/decoracoesDeNatal';
 
 /**
  * O CATÁLOGO DO PAPITA DELIVERY — o que se compra pelo computador do quarto do
@@ -671,6 +672,8 @@ export const DECORACOES_DO_QUINTAL: readonly FichaDoQuintal[] = ([
   },
   // --- os enfeites da casa no Natal, guardados no baú quando ele acaba (`world/natal/enfeitesDeNatalNoQuintal.ts`)
   ...ENFEITES_DE_NATAL_NO_QUINTAL,
+  // --- as decorações de Natal que saem dos presentinhos do Villa-Lobos (`world/natal/decoracoesDeNatal.ts`)
+  ...DECORACOES_DOS_PRESENTINHOS,
 ] as Array<Omit<FichaDoQuintal, 'girassois' | 'onda' | 'cenas'>>).map((f) => ({
   ...f, girassois: 0, onda: 0, cenas: ['quintal'] as const,
   regavel: f.categoria === 'plantas' || COM_PLANTA.has(f.id),

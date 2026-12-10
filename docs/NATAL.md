@@ -925,6 +925,51 @@ primeira versão, "gostaria que o ângulo da foto fosse tirado um pouco mais de 
 - **Atalho de teste:** `?natal&ate=foto` (a listinha feita, a foto à espera; o `ate=noite25` já vem com a foto
   tirada). Teste: `scripts/natalFoto.mjs` (`SO=noite|foto|depois`).
 
+### 5.9 Os presentinhos do parque e as decorações do quintal (FEITO, 2026-12-10)
+
+O Renan pediu (2026-12-10): "alguns presentinhos espalhados pelo mapa que quando interagíssemos com eles, alguma
+decoração apareceria e ganharíamos 30 moedas. E essas decorações vão para a lista de decorações que conseguimos colocar
+no quintal", com "globos de neve grandes, quebra-nozes", "modelos bem detalhados e bem feitos". A moeda do jogo é o
+real: as 30 moedas são **R$ 30** na carteira do casal. Mora em `eventos/natal/presentinhosDoParque.ts`, montado pelo
+`noParque.ts` desde a PRIMEIRA NEVE (junto da árvore grande e dos enfeites da beira) até o fim do Natal; a caixa é
+`world/natal/presentinhoDoParque.ts` e as decorações, `world/natal/decoracoesDeNatal.ts`.
+
+- **As seis caixas** ficam na neve, longe das conversas, do campinho, da alameda da foto e de trás das peças altas: na
+  beira do lago (perto do trapiche), entre a pista de patins e a roda, na frente da boutique, perto do ponto de ônibus,
+  no caminho da clareira e atrás do Cookie. São maiores que os presentes de enfeite da beira (46 cm) e de PAPEL
+  ESTAMPADO em canvas (listras de bengala, bolinhas, corações, flocos, estrelas, xadrez), com a fita de cetim, o laço de
+  duas alças e pontas em V, a etiqueta de pinheirinho, neve na tampa e o BRILHO (o halo dourado pulsando e quatro
+  estrelinhas girando em lote). Na primeira visita com neve, um aviso: "Tem presentinhos escondidos pelo parque nevado.
+  Achem os seis!".
+- **Abrir** ("Abrir o presentinho" 🎁): a dupla vai para trás da caixa (um de cada lado), a câmera de cena desliza num
+  arco até ela de três-quartos (do primeiro lado sem árvore nem poste no caminho — o zoom da isométrica não servia: a
+  zona da roda gigante manda nele), a tampa voa e cai torta na neve, e a DECORAÇÃO sobe de dentro da caixa girando, já
+  se mexendo. O toast "<nome> foi para o baú do quintal", "+R$ 30 · presentinho N de 6", e quem acompanha comenta (uma
+  fala por decoração, minha, a perguntar ao Renan). A caixa e a decoração encolhem e somem, e a isométrica volta.
+- **O que vale é gravado ANTES da animação** (a flag `natal:2026:presentinho:<n>`, a decoração no baú com `posta: null`
+  e os reais): fechar a página no meio não perde nada nem paga duas vezes.
+- **Os seis abertos:** "Achamos os seis! O quintal vai ficar o mais enfeitado da rua." e a memória "Presentinhos na
+  neve" (título e legenda meus, a perguntar).
+- **O que sobrar fechado no fim do Natal** vai para o baú do mesmo jeito, sem os reais (junto dos enfeites da casa, em
+  `guardarOsEnfeitesDeNatal`): ninguém perde decoração por não ter achado a caixa.
+- **As decorações** (`DECORACOES_DOS_PRESENTINHOS`, fichas do quintal fora da loja do Papita, `naLoja: false`):
+  - dois **GLOBOS DE NEVE GRANDES** (92 cm): a base de mogno torneada com o veio, os pezinhos e os anéis de latão, a
+    plaquinha curva ("Feliz Natal" e "Villa-Lobos"), a chave de dar corda girando atrás, o vidro com o reflexo pintado,
+    e a neve (120 flocos em lote) rodando dentro; num, a casinha vermelha de janelas acesas com os pinheiros, o boneco
+    de neve e o poste; no outro, a RODA GIGANTE do parque em miniatura, girando, com as cabines penduradas e as
+    lâmpadas;
+  - dois **QUEBRA-NOZES** (1,24 e 1,38 m): o soldado (barretina com penacho, alamares dourados, sabre) e o rei (coroa
+    de pontas com pérolas e joias, capa de veludo com gola de arminho, cetro), com a casaca torneada, as dragonas de
+    franja, o bigode, a barba em lote e o QUEIXO que abre e fecha;
+  - a **PIRÂMIDE DE NATAL** de seis colunas torneadas, com as velas acesas (a chama tremendo e o halo), a hélice de
+    pás de pinho em cima e o carrossel de três andares (pinheirinhos, casinha, bonecos de neve, soldadinhos, presentes)
+    girando;
+  - a **ESTRELA DE PAPEL** pendurada (encaixe `pendurado`: no beiral ou no pergolado), de 25 pontas com as pontinhas
+    vermelhas e a luz por dentro, girando devagar.
+- **Peso:** uma caixa custa +24 desenhos e ~2 mil triângulos na vista dela; no quintal, as seis postas dão 422
+  desenhos na vista de cima.
+- **Teste:** `scripts/natalPresentinhos.mjs` (`SO=sem|parque|abrir|fim|quintal`).
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.

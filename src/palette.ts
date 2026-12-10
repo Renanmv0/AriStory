@@ -3508,6 +3508,48 @@ export const PALETTE = {
   bafoDeFrio: 0xf3f7fb,
   poDeNeve: 0xfbfdff,
   fioDoPiscaDeFora: 0x2f4a33,
+  /*
+   * OS PRESENTINHOS DO VILLA-LOBOS E AS DECORAÇÕES DE NATAL QUE SAEM DELES (pedido do Renan, 2026-12-10;
+   * `eventos/natal/presentinhosDoParque.ts`, peças em `world/natal/decoracoesDeNatal.ts`).
+   *
+   * O papel dos presentinhos é pintado em canvas por cima de um branco (a cor vem do desenho). O globo de neve:
+   * o mogno envernizado da base, o dourado dos frisos e da plaquinha, o vidro azulado quase invisível e o brilho
+   * pintado nele, e a casinha vermelha de dentro. O quebra-nozes: a casaca vermelha (o soldado) e a azul-real (o
+   * rei), o preto da barretina e das botas, o branco da calça e da barba, o rosto de madeira pintada com a
+   * bochecha rosada e o olho azul, o ouro dos alamares, o arminho e a joia da coroa. A pirâmide de Natal: o pinho
+   * claro dos andares, a nogueira das colunas, o vermelho e o verde da pintura e a cera das velas. A estrela de
+   * papel: o papel creme aceso por dentro e a pontinha vermelha.
+   */
+  papelDePresente: 0xffffff,
+  globoMadeira: 0x5a3324,
+  globoOuro: 0xe2b65c,
+  globoVidro: 0xdcefff,
+  globoBrilho: 0xffffff,
+  casinhaDoGlobo: 0xc8453f,
+  telhaDoGlobo: 0x5b3a31,
+  janelaDoGlobo: 0xffd98c,
+  quebraNozesVermelho: 0xc0303b,
+  quebraNozesAzul: 0x2f4f9a,
+  quebraNozesPreto: 0x25232b,
+  quebraNozesBranco: 0xf6f1e6,
+  quebraNozesRosto: 0xf2d1b3,
+  quebraNozesBochecha: 0xe98d8c,
+  quebraNozesOlho: 0x3a6fc0,
+  quebraNozesBoca: 0x7a2430,
+  quebraNozesOuro: 0xe3b04b,
+  quebraNozesBarba: 0xfbf7ee,
+  quebraNozesMadeira: 0x7a4a2c,
+  quebraNozesPrata: 0xd5dbe3,
+  quebraNozesArminho: 0xfdfbf5,
+  quebraNozesJoiaVerde: 0x2f9a6a,
+  quebraNozesJoiaRubi: 0xc2263f,
+  piramidePinho: 0xdcb88c,
+  piramideNogueira: 0x8c5a3a,
+  piramideVermelho: 0xc23a44,
+  piramideVerde: 0x2f6b45,
+  velaDeCera: 0xfaf3e3,
+  estrelaDePapel: 0xfff1cc,
+  estrelaDePapelPonta: 0xd8404a,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

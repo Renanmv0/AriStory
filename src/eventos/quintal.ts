@@ -5,6 +5,7 @@ import { DECORACOES_DO_QUINTAL } from '../world/decoracoesDoQuintal';
 import type { EstiloDeCaminho } from '../world/caminhosDoQuintal';
 import { IDS_DE_NATAL_NO_QUINTAL } from '../world/natal/enfeitesDeNatalNoQuintal';
 import { FIM_DO_NATAL } from './Natal';
+import { decoracoesDosPresentinhosFechados } from './natal/presentinhosDoParque';
 
 /**
  * O QUINTAL DECORADO, a parte que não é cena (`docs/QUINTAL.md`): o Papita
@@ -144,6 +145,8 @@ export function guardarOsEnfeitesDeNatal(g: GameAPI): boolean {
   const lista = g.decoracoes();
   let uid = lista.reduce((m, d) => Math.max(m, d.uid), 0);
   g.salvarDecoracoes([...lista, ...IDS_DE_NATAL_NO_QUINTAL.map((id) => ({ uid: ++uid, id, posta: null }))]);
+  // e o que ficou fechado nos presentinhos do parque vai junto (sem os reais)
+  decoracoesDosPresentinhosFechados(g);
   g.setFlag(ENFEITES_DE_NATAL_GUARDADOS);
   return true;
 }
