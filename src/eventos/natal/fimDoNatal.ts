@@ -12,7 +12,7 @@ import { anoitecerEmCasa, type NoiteEmCasa } from '../halloween/casaDeNoite';
 import type { PecasDoQuarto } from '../halloween/noQuarto';
 import type { PecasDaSala } from './meiaNoite';
 import { DIA_DE_NATAL, FIM_DO_NATAL, FOTO_DOS_DOIS, natalAtivo } from '../Natal';
-import { diaDeNatalCompleto } from './proximoPasso';
+import { diaDeNatalCompleto, fotoNaArvoreFeita } from './proximoPasso';
 import { guardarOsEnfeitesDeNatal } from '../quintal';
 
 /*
@@ -340,7 +340,8 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
 
   return {
     estado,
-    esperaNoSofa: () => viva && !g0.flag(FOTO_DOS_DOIS),
+    // a última noite vem depois da foto da turma na árvore do parque (`fotoNaArvore.ts`)
+    esperaNoSofa: () => viva && !g0.flag(FOTO_DOS_DOIS) && fotoNaArvoreFeita(g0),
     async ultimaNoite(g: GameAPI): Promise<void> {
       const A = ARI.name, R = RENAN.name;
       const conversa = async (falas: Array<readonly [string, string]>): Promise<void> => {
@@ -537,27 +538,5 @@ export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto):
 }
 
 // ------------------------------------------------------------------ o parque
-
-/** o aviso do parque já foi dado (uma vez só) */
-const AVISO_DE_IR_PRA_CASA = 'natal:2026:bora-pra-casa';
-
-/**
- * NO PARQUE, quando a quarta coisa do dia 25 fica feita (a listinha toda com ✓), quem acompanha chama para casa — uma
- * vez só, e só com a dupla andando solta (depois da conversa da guerra ou da árvore, nunca no meio dela). Quem chega
- * ao parque com o dia já feito não ouve nada: o lembrete do diário já aponta a casa.
- */
-export function chamarPraCasaNoParque(w: WorldBuilder): void {
-  const g0 = w.game;
-  if (!natalAtivo(g0) || !g0.flag(DIA_DE_NATAL) || g0.flag(AVISO_DE_IR_PRA_CASA) || diaDeNatalCompleto(g0)) return;
-  let solto = 0;
-  let falou = false;
-  w.onUpdate((dt) => {
-    if (falou || !diaDeNatalCompleto(g0)) return;
-    solto = g0.emDialogo() || !g0.andandoLivre('jogador') ? 0 : solto + dt;
-    if (solto < 1.5) return;
-    falou = true;
-    g0.setFlag(AVISO_DE_IR_PRA_CASA);
-    const quem = g0.companionName();
-    void g0.say(['Tudo feito! A árvore, a turma, as bolinhas e a guerra…', 'Bora pra casa? A última noite de Natal é nossa, no sofá.'], quem);
-  });
-}
+// O chamado do parque (feitas as quatro coisas do dia 25) virou a FOTO DA TURMA na árvore, de noite
+// (`eventos/natal/fotoNaArvore.ts`): o "bora pra casa" é dito no fim dela.

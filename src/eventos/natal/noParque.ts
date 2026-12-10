@@ -30,6 +30,7 @@ import { GINA_NO_CAMPINHO, montarGuerraDeNeve, type EstadoDaGuerra } from './gue
 import { zoomDaConversa } from '../halloween/conversaComZoom';
 import { circuloEncosta } from '../../world/collision';
 import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
+import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
 
 /*
  * O DIA DE NATAL NO VILLA-LOBOS (`docs/NATAL.md`, §5; pedido do Renan: "no dia
@@ -69,6 +70,8 @@ export interface PecasDoParqueDeNatal {
   agua?: PecasDaNeve['agua'] & { fundura?(x: number, z: number): number };
   /** a beira dos caminhos (os enfeites na junção da neve com o caminho varrido) */
   beira?: BeiraDoParque;
+  /** os moradores do parque (o Mano, o Cookie, a Estella e o Jean-Luc) e a trava que os tira do posto: entram na foto da turma */
+  moradores?: { quem: readonly MoradorDoParque[]; trava: { festa: boolean } };
 }
 
 type V2 = { x: number; z: number };
@@ -345,7 +348,10 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     ['Gatito', 'Six, seven! Elas me pediram para ser o jurado. Nota dez para as três: é Natal.'],
     [A, 'Jurado mais justo do Villa-Lobos.'],
   ], () => gatito.sixSeven());
-  conversaCom('fotos', 'Ver a sessão de fotos', '📸', () => ({ x: (VALENTINA.x + PIETRO.x) / 2 + 0.5, z: (VALENTINA.z + PIETRO.z) / 2 + 0.6 }), () => [
+  // o ponto anda com os dois: de noite eles esperam a turma no tripé da foto (`fotoNaArvore.ts`)
+  conversaCom('fotos', 'Ver a sessão de fotos', '📸', () => ({
+    x: (valentina.group.position.x + pietro.group.position.x) / 2 + 0.5, z: (valentina.group.position.z + pietro.group.position.z) / 2 + 0.6,
+  }), () => [
     ['Valentina', 'Gorro de veludo e cachecol listrado: é o editorial de Natal da revista dos Gatitos.'],
     ['Pietro', 'Mais um sorriso, senhorita. A árvore no fundo, por favor.'],
   ], () => valentina.posar(3));
@@ -521,6 +527,18 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   montarGuerraDeNeve(w, {
     gina, flynn, rocco, coelhas: irmas, noel, gatito, valentina, pietro, liz, josefina, capy, walter, deServico,
   }, guerra);
+
+  // ------------------------------------------------- a noite e a foto da turma na árvore (NATAL.md §5.8)
+  montarFotoNaArvore(w, {
+    centro: C, turma: vivos, deServico, valentina, pietro, flynn, gatito, liz,
+    sessaoDeFotos: { valentina: VALENTINA, pietro: PIETRO },
+    moradores: pecas.moradores,
+    ocupado: guerra,
+    corrida: (ligada) => {
+      if (ligada) voltarACorrer();
+      else { flynn.correr(false); rocco.correr(false); assistindo = null; }
+    },
+  });
 }
 
 /**

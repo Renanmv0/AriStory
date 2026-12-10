@@ -422,7 +422,7 @@ function chapeleira(r: number, alto: number): THREE.Group {
 }
 
 /** a câmera de fotógrafo antiga: o corpo, o fole, a lente e o flash de prato */
-function cameraAntiga(): THREE.Group {
+export function cameraAntiga(): THREE.Group {
   const g = new THREE.Group();
   const preto = P.motoristaQuepe;
   g.add(new THREE.Mesh(quina(0.18, 0.15, 0.1, 0.02), toon(preto)));

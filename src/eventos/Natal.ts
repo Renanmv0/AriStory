@@ -15,6 +15,12 @@ export const TESTE_DE_NATAL = typeof location !== 'undefined' && new URLSearchPa
 export const FIM_DO_NATAL = 'natal:2026:fim';
 /** a foto dos dois no sofá, na última noite (`eventos/natal/fimDoNatal.ts`); destrava a memória pintada dela no quadro */
 export const FOTO_DOS_DOIS = 'natal:2026:foto-dos-dois';
+/**
+ * A FOTO DA TURMA na árvore grande do parque (`eventos/natal/fotoNaArvore.ts`, NATAL.md §5.8; o Renan: "uma foto com
+ * todos juntos em volta da árvore seria muito fofo… quando todos se juntarem para a foto já vai ser de noite para
+ * vermos os pisca-piscas"): feitas as quatro coisas do dia 25, anoitece no parque e a turma se junta na árvore.
+ */
+export const FOTO_NA_ARVORE = 'natal:2026:foto-na-arvore';
 /** o especial está valendo AGORA: ligado (no jogo ou no `?natal`) e ainda não acabou */
 export function natalAtivo(g: Pick<GameAPI, 'flag'>): boolean {
   return (NATAL_NO_JOGO || TESTE_DE_NATAL) && !g.flag(FIM_DO_NATAL);
@@ -142,13 +148,14 @@ export function ceiaNoParque(g:GameAPI):boolean {
  * história até a ceia pronta para começar — a árvore, o convite, a toalha, o
  * globo e os dez presentes. Com `ate=presentes`, também o brinde já feito (a
  * noite dos presentes à espera); com `ate=noite`, até a sala de noite esperando a meia-noite; `ate=dia`, o dia 25;
- * `ate=noite25`, o dia 25 feito e a última noite à espera; `ate=fim`, o Natal acabado.
+ * `ate=foto`, as quatro coisas do dia 25 feitas e a foto da turma à espera (de noite, no parque); `ate=noite25`, a foto
+ * tirada e a última noite à espera; `ate=fim`, o Natal acabado.
  */
 export function adiantarNatal(g: GameAPI, ate: string): boolean {
   if (!TESTE_DE_NATAL) return false;
   // `ate=caixa`: só o pedido do Papita feito — o jogo abre na sala, com a caixa de enfeites esperando
   if (ate === 'caixa') { g.setFlag(PEDIDO_DE_NATAL); return true; }
-  const ATES = ['ceia', 'presentes', 'noite', 'dia', 'noite25', 'fim'];
+  const ATES = ['ceia', 'presentes', 'noite', 'dia', 'foto', 'noite25', 'fim'];
   if (!ATES.includes(ate)) return false;
   const depois = (marco: string): boolean => ATES.indexOf(ate) >= ATES.indexOf(marco);
   for (const f of [PEDIDO_DE_NATAL, CASA_MONTADA, ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
@@ -160,12 +167,14 @@ export function adiantarNatal(g: GameAPI, ate: string): boolean {
   if (depois('noite')) for (const f of ['natal:2026:presentes-da-escola', 'natal:2026:caderno-de-figurinos', 'figurino:noel:papai-noel', 'natal:2026:noite-em-casa']) g.setFlag(f);
   // `ate=dia`: já deu meia-noite e amanheceu o dia 25 (o parque enfeitado)
   if (depois('dia')) for (const f of ['natal:2026:meia-noite', DIA_DE_NATAL]) g.setFlag(f);
-  // `ate=noite25`: as quatro coisas do dia 25 feitas (a listinha), e a última noite em casa à espera
-  // (`eventos/natal/fimDoNatal.ts`); `ate=fim`: a foto tirada e o Natal acabado (o dia 26)
-  if (depois('noite25')) {
+  // `ate=foto`: as quatro coisas do dia 25 feitas (a listinha), a noite no parque e a turma esperando na árvore
+  // (`eventos/natal/fotoNaArvore.ts`); `ate=noite25`: a foto da turma tirada e a última noite em casa à espera
+  // (`eventos/natal/fimDoNatal.ts`); `ate=fim`: a foto dos dois tirada e o Natal acabado (o dia 26)
+  if (depois('foto')) {
     for (const f of ['natal-2026-arvore-do-parque', 'natal-2026-guerra-de-neve', 'natal-2026-guerra-no-campinho']) g.setFlag(f);
     for (const id of CONVERSAS_DO_DIA) g.setFlag(falouNoDia(id));
   }
+  if (depois('noite25')) g.setFlag(FOTO_NA_ARVORE);
   if (depois('fim')) for (const f of [FOTO_DOS_DOIS, FIM_DO_NATAL]) g.setFlag(f);
   return true;
 }

@@ -1,6 +1,6 @@
 import type { GameAPI } from '../../core/types';
 import type { LembreteDoDiario } from '../../ui/Ui';
-import { ARVORE_ACESA, CEIA_SERVIDA, FOTO_DOS_DOIS, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA, PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER, PRIMEIRA_NEVE, SOBREMESA, TOALHA, VESTIRAM, casaMontada, pedidoFeito, natalAtivo } from '../Natal';
+import { ARVORE_ACESA, CEIA_SERVIDA, FOTO_DOS_DOIS, FOTO_NA_ARVORE, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA, PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER, PRIMEIRA_NEVE, SOBREMESA, TOALHA, VESTIRAM, casaMontada, pedidoFeito, natalAtivo } from '../Natal';
 
 /** o Tatá já entregou os pacotinhos do Papita (`eventos/natal/encomenda.ts`) */
 const ENTREGUE = 'natal:2026:recebeu-do-tata';
@@ -53,6 +53,14 @@ export function diaDeNatalCompleto(g: Pick<GameAPI, 'flag'>): boolean {
   return itensDoDia(g).every((i) => i.feito);
 }
 
+/**
+ * A FOTO DA TURMA na árvore já foi (ou não é mais pedida): a flag dela, ou um save de antes de ela existir que já
+ * ouviu o "bora pra casa" do parque ou já tirou a foto dos dois no sofá — esses seguem direto para a última noite.
+ */
+export function fotoNaArvoreFeita(g: Pick<GameAPI, 'flag'>): boolean {
+  return g.flag(FOTO_NA_ARVORE) || g.flag(FOTO_DOS_DOIS) || g.flag('natal:2026:bora-pra-casa');
+}
+
 function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
   const itens = itensDoDia(g);
   const feitos = itens.filter((i) => i.feito).length;
@@ -60,6 +68,9 @@ function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
   if (!falta) {
     // o dia feito: a última noite em casa, e depois da foto a cama do quarto
     if (g.flag(FOTO_DOS_DOIS)) return { icone: '🌙', titulo: 'Natal: o fim', texto: 'Dormir na cama do quarto do Ari: o Natal acaba aqui.' };
+    if (!fotoNaArvoreFeita(g)) {
+      return { icone: '📸', titulo: 'Natal: a foto da turma', texto: 'Anoiteceu no Villa-Lobos: a turma toda está se juntando em volta da árvore grande para uma foto de todos.' };
+    }
     return { icone: '🎄', titulo: 'Natal: a última noite', texto: 'Ir para casa: a última noite de Natal é no sofá da sala.' };
   }
   return {

@@ -1,7 +1,6 @@
 import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
 import { PRESENTE_JEAN_LUC, ceiaNoParque, jaNevou, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
 import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
-import { chamarPraCasaNoParque } from '../eventos/natal/fimDoNatal';
 import { ceuDoDiaDeNatal } from '../eventos/natal/neveNoParque';
 import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
 import { presenteDoMano } from '../eventos/natal/presenteDoMano';
@@ -7860,8 +7859,11 @@ export const villaLobos: SceneDef = {
 
     // O DIA DE NATAL (`docs/NATAL.md`, §5): o parque enfeitado, a árvore grande no cruzamento e a turma
     // inteira brincando. Sem o Natal (ou antes do dia 25), nada.
-    montarNatalNoParque(w, { mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua, beira: { caminho, caixa: CAIXA_DOS_CAMINHOS, livre: beiraLivre } });
-    // o dia 25 todo feito: quem acompanha chama para a última noite em casa (`eventos/natal/fimDoNatal.ts`)
-    chamarPraCasaNoParque(w);
+    // os quatro moradores do parque (o Mano, o Cookie, a Estella e o Jean-Luc) entram na foto da turma na árvore
+    // (`eventos/natal/fotoNaArvore.ts`) pelo mesmo jeito da festa do campeão: a trava `festa` e o posto de cada um
+    montarNatalNoParque(w, {
+      mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua, beira: { caminho, caixa: CAIXA_DOS_CAMINHOS, livre: beiraLivre },
+      moradores: { quem: Object.values(CHAMAVEIS), trava: naMesaDePing },
+    });
   },
 };
