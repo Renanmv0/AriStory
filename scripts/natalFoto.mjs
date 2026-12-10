@@ -61,7 +61,15 @@ async function usar(label) {
     window.jogo.debugPlace(it.x, it.z);
   }, label);
   await p.waitForFunction((label) => window.jogo.hot?.label === label && !window.jogo.transitioning, label);
-  await p.keyboard.press('KeyE');
+  // o E segurado por um quadro inteiro (o parque de noite anda a ~1 quadro por segundo no navegador de teste), e de
+  // novo se a cena ainda não pegou o jogador
+  for (let i = 0; i < 3; i++) {
+    await p.keyboard.down('KeyE');
+    await p.waitForTimeout(1500);
+    await p.keyboard.up('KeyE');
+    const pegou = await p.waitForFunction(() => window.jogo.player.locked || document.querySelector('.dialogue.show'), null, { timeout: 30000 }).then(() => true, () => false);
+    if (pegou) return;
+  }
 }
 async function escolher(nomeDoBotao) {
   await p.waitForFunction(() => document.querySelector('.escolhas.show button'));
@@ -133,14 +141,15 @@ if (roda('noite')) {
   await foto('noite-1-caindo');
   const falas = [];
   for (let i = 0; i < 3; i++) {
-    await p.waitForTimeout(900);
+    await p.waitForFunction(() => document.querySelector('.dialogue.show') && window.jogo.ui.typing == null, null, { polling: 300, timeout: 150000 }).catch(() => {});
+    await p.waitForTimeout(300);
     falas.push(await p.evaluate(() => document.querySelector('.dialogue.show .text')?.textContent ?? ''));
     await p.evaluate(() => document.querySelector('.dialogue.show')?.click());
   }
   console.log('   ' + falas.join(' | '));
   ok(falas.some((f) => f.includes('anoitecendo')), '  "já tá anoitecendo"');
   ok(falas.some((f) => f.includes('foto da turma')), '  e a Valentina chamando para a foto');
-  await p.waitForFunction(() => window.jogo.current.world.root.userData.fotoNaArvore.noite >= 1, null, { timeout: 150000 });
+  await p.waitForFunction(() => window.jogo.current.world.root.userData.fotoNaArvore.noite >= 1, null, { timeout: 600000 });
   const noite = await ceuEscuro();
   ok(noite < dia * 0.5, `a noite caiu (o céu de ${dia.toFixed(2)} para ${noite.toFixed(2)})`);
   ok(await p.evaluate(() => (window.jogo.current.world.root.getObjectByName('luzes-dos-postes')?.userData.luzes?.noite ?? 1) === 1), 'os postes acesos');
@@ -213,6 +222,25 @@ if (roda('foto')) {
   await foto('foto-9-depois');
   await abrir('?natal&cena=casa');
   ok((await rotulos()).includes('A última noite de Natal'), 'a sala oferece a última noite');
+}
+
+// ------------------------------------------------------------ o peso do tripé (na tela, de noite, com e sem ele)
+if (roda('peso')) {
+  await limpo('?natal&ate=foto&cena=villa-lobos');
+  const medir = async (visivel) => {
+    await p.evaluate((v) => { window.jogo.current.world.root.getObjectByName('camera-no-tripe').visible = v; }, visivel);
+    const q = await p.evaluate(() => window.jogo.renderer.info.render.frame);
+    await p.waitForFunction((q0) => window.jogo.renderer.info.render.frame >= q0 + 3, q, { timeout: 60000 });
+    return p.evaluate(() => ({ calls: window.jogo.renderer.info.render.calls, tri: window.jogo.renderer.info.render.triangles }));
+  };
+  // a dupla do lado do tripé, para ele estar na tela
+  await p.evaluate(() => { const t = window.jogo.current.world.root.getObjectByName('camera-no-tripe'); window.jogo.debugPlace?.(t.position.x + 1.5, t.position.z + 1.5); });
+  const sem = await medir(false), com = await medir(true);
+  console.log(`   sem o tripé: ${sem.calls} desenhos, ${sem.tri} triângulos; com: ${com.calls}, ${com.tri}`);
+  // o tripé é juntado por material (`fundir`): uma malha por cor, e cada uma desenha também na sombra
+  const malhas = await p.evaluate(() => { let n = 0; window.jogo.current.world.root.getObjectByName('camera-no-tripe').traverse((o) => { if (o.isMesh) n++; }); return n; });
+  ok(malhas <= 14, `o tripé juntado: ${malhas} malhas (+${com.calls - sem.calls} desenhos com a sombra, +${com.tri - sem.tri} triângulos)`);
+  await foto('peso-tripe');
 }
 
 // ------------------------------------------------------------ depois

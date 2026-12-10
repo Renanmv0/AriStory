@@ -158,7 +158,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
   const PIETRO_NO_TRIPE = (): V2 => {
     const t = tripe.group.position;
     // do lado do tripé, um tico para trás (a mão no disparador): a tomada do tripé pega os dois
-    return { x: t.x + sen * 0.15 + cos * 0.62, z: t.z + cos * 0.15 - sen * 0.62 };
+    return { x: t.x + sen * 0.15 - cos * 0.62, z: t.z + cos * 0.15 + sen * 0.62 };
   };
   const VALENTINA_NO_TRIPE = (): V2 => {
     const t = tripe.group.position;

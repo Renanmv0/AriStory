@@ -290,7 +290,7 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
     if (!rotulado) {
       rotulado = true;
       const sofa = w.interactables.find((i) => i.id === 'casa:sofa');
-      if (sofa && !g0.flag(FOTO_DOS_DOIS)) { sofa.label = 'A última noite de Natal'; sofa.icon = '🎄'; }
+      if (sofa && !g0.flag(FOTO_DOS_DOIS) && fotoNaArvoreFeita(g0)) { sofa.label = 'A última noite de Natal'; sofa.icon = '🎄'; }
     }
     for (let i = tarefas.length - 1; i >= 0; i--) {
       const ta = tarefas[i];

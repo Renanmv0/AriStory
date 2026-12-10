@@ -83,7 +83,13 @@ try {
       itens: itens.hidden ? [] : [...itens.children].map((i) => i.textContent), feitos: itens.querySelectorAll('.feito').length,
     };
   });
-  const umPouco = (ms = 700) => p.waitForTimeout(ms);
+  // o cartãozinho segue o diário e a fala a cada QUADRO: espera três quadros de verdade (a sala enfeitada e o parque
+  // nevado passam de 700 ms por quadro no navegador de teste) e mais um tico
+  const umPouco = async (ms = 700) => {
+    const q = await p.evaluate(() => window.jogo.renderer.info.render.frame);
+    await p.waitForFunction((q0) => window.jogo.renderer.info.render.frame >= q0 + 3, q, { timeout: 120000 }).catch(() => {});
+    await p.waitForTimeout(ms);
+  };
 
   // SEM o ?natal: o jogo de sempre, sem lembrete
   await p.goto(url.href); await pronta();
