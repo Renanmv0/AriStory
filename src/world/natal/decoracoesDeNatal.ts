@@ -62,7 +62,7 @@ function aro(g: THREE.Object3D, raio: number, tubo: number, mat: THREE.Material,
 }
 
 /** uma estrela de cinco pontas extrudada, com bisel (a estrelinha do topo, o broche da barretina) */
-function estrela(raio: number, grossura: number, mat: THREE.Material): THREE.Mesh {
+export function estrela(raio: number, grossura: number, mat: THREE.Material): THREE.Mesh {
   const forma = new THREE.Shape();
   for (let i = 0; i <= 10; i++) {
     const a = Math.PI / 2 + (i / 10) * Math.PI * 2;
@@ -78,7 +78,7 @@ function estrela(raio: number, grossura: number, mat: THREE.Material): THREE.Mes
 }
 
 /** o pinheirinho de miniatura: três saias de cone com a pontinha de neve em cada uma */
-function pinheirinho(alto: number, comNeve = true): THREE.Group {
+export function pinheirinho(alto: number, comNeve = true): THREE.Group {
   const g = new THREE.Group();
   const verde = toon(P.arvoreDaSalaEscura), claro = toon(P.arvoreDaSalaClara), neve = toon(P.neveNosGalhos);
   por(g, new THREE.CylinderGeometry(alto * 0.05, alto * 0.06, alto * 0.16, 8), toon(P.troncoDaArvoreGrande), 0, alto * 0.08, 0);
@@ -112,7 +112,7 @@ function bonequinhoDeNeve(alto: number): THREE.Group {
 }
 
 /** o presentinho de miniatura: a caixa, a fita em cruz e o lacinho */
-function presentinhoMini(lado: number, cor: number, fita: number = P.festaoDourado): THREE.Group {
+export function presentinhoMini(lado: number, cor: number, fita: number = P.festaoDourado): THREE.Group {
   const g = new THREE.Group();
   por(g, quina(lado, lado * 0.8, lado, lado * 0.06), toon(cor), 0, lado * 0.4, 0);
   const f = toon(fita);

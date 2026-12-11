@@ -3550,6 +3550,74 @@ export const PALETTE = {
   velaDeCera: 0xfaf3e3,
   estrelaDePapel: 0xfff1cc,
   estrelaDePapelPonta: 0xd8404a,
+  /*
+   * OS PRESENTES DOURADOS (`world/natal/decoracoesRaras.ts` e `world/natal/presenteDourado.ts`): os dois presentes
+   * mais raros do parque nevado e o que vem dentro deles.
+   *
+   * O CARROSSEL DE CAVALINHOS: o vermelho-cereja e o creme dos gomos da cobertura, o verde-garrafa da saia do
+   * estrado, o ouro dos frisos e das molduras, o latão torcido das barras, o espelho azulado com o brilho, o
+   * assoalho de madeira encerada, as lâmpadas da marquise (acesas e apagadas) e o festão. Os seis cavalinhos são
+   * pintados por cópia: a pelagem, a crina, a sela e a manta de cada um (branco de crina dourada, alazão,
+   * tordilho, palomino, preto de crina prateada e o rosado de crina rosa), e o casco escuro de todos.
+   * O TRENÓ: o vermelho laqueado e o mais escuro das sombras do entalhe, o ouro da filigrana e dos patins, o
+   * veludo verde capitonê do banco, o saco de estopa com o cordão, a manta xadrez, o ferro forjado do braço da
+   * lanterna e a luz dela, o azevinho e os guizos.
+   * A CAIXA DOURADA: o roxo-real do papel com o damasco dourado, o cetim de ouro do laço, o brilho e o confete.
+   */
+  pinturaDoLote: 0xffffff,
+  carrosselVermelho: 0xc8333f,
+  carrosselVermelhoEscuro: 0x8f1f2c,
+  carrosselCreme: 0xfaf0dc,
+  carrosselVerde: 0x2e6a4f,
+  carrosselOuro: 0xe9b44c,
+  carrosselOuroEscuro: 0xa8742a,
+  carrosselLatao: 0xd8a640,
+  carrosselEspelho: 0xa9cde4,
+  carrosselEspelhoBrilho: 0xf2faff,
+  carrosselAssoalho: 0xc08d58,
+  carrosselLampada: 0xfff1c2,
+  carrosselLampadaApagada: 0xd9b57a,
+  carrosselFestao: 0x2f7a4a,
+  cavaloBranco: 0xfaf6ee,
+  cavaloAlazao: 0xb06a3c,
+  cavaloTordilho: 0xc6cbd4,
+  cavaloPalomino: 0xe6c27c,
+  cavaloPreto: 0x3d3743,
+  cavaloRosado: 0xf2d3cb,
+  crinaDourada: 0xf2cf72,
+  crinaCreme: 0xf6e8c9,
+  crinaBranca: 0xfbfaf6,
+  crinaPrateada: 0xd6dbe5,
+  crinaRosa: 0xe58fae,
+  selaVermelha: 0xc8333f,
+  selaVerde: 0x2e7d56,
+  selaRoxa: 0x7a3f9a,
+  selaAzul: 0x2f5aa8,
+  selaTurquesa: 0x2aa3a0,
+  mantaAzul: 0x4a6fc2,
+  mantaCreme: 0xf4e6c4,
+  mantaRosa: 0xe07fa6,
+  mantaVermelha: 0xd2464f,
+  mantaDourada: 0xe7b34f,
+  mantaLilas: 0xb79ad8,
+  cascoDoCavalo: 0x3a2f36,
+  trenoLaca: 0xbd2a33,
+  trenoLacaEscura: 0x7e1822,
+  trenoOuro: 0xeab852,
+  trenoVeludo: 0x2b6a48,
+  trenoVeludoEscuro: 0x1d4a33,
+  sacoDeEstopa: 0xc9a476,
+  sacoCordao: 0x8a5a3a,
+  mantaXadrezVermelho: 0xb8323c,
+  mantaXadrezVerde: 0x2c5e43,
+  ferroForjado: 0x2b2930,
+  lanternaDoTreno: 0xffd27a,
+  azevinhoFolha: 0x2a6b3d,
+  azevinhoBaga: 0xd22a37,
+  presenteDouradoRoxo: 0x5a2c86,
+  presenteDouradoRoxoEscuro: 0x3c1c5c,
+  presenteDouradoOuro: 0xf2c14e,
+  presenteDouradoBrilho: 0xfff1b8,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;
