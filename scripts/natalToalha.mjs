@@ -31,7 +31,8 @@ try {
       g.debugPlace(it.x,it.z);
     },label);
     await p.waitForFunction(label=>window.jogo.hot?.label===label && !window.jogo.transitioning,label);
-    await p.locator('.action-btn').tap();
+    // no computador, o E; no celular, o botão de ação
+    if (process.env.TELA==='pc') await p.keyboard.press('KeyE'); else await p.locator('.action-btn').tap();
   }
   async function passarAte(texto) {
     await p.waitForFunction(t=>{

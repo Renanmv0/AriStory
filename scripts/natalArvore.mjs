@@ -147,6 +147,8 @@ const q8 = await noQuadro();
 ok(q8?.plano === 'inteira', `a volta termina na árvore inteira (${q8?.plano})`);
 await p.waitForTimeout(500);
 await foto('08-inteira-de-novo');
+// (sob carga, o primeiro clique só completa a máquina de escrever: espera ela terminar antes de fechar)
+await p.waitForFunction(() => window.jogo.ui?.typing == null, null, { timeout: 30000 }).catch(() => {});
 await p.locator('.dialogue.show').click();
 // de volta à isométrica
 await p.waitForFunction(() => !window.jogo.player.locked && !window.jogo.cameraDeCena());
