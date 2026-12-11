@@ -2022,6 +2022,45 @@ Fotos de perto com câmera de cena (`setCameraOmbro`, frente e costas) no
 `scripts/natalPresentinhos.mjs` (`SO=quintal`): a isométrica do quintal
 não chega perto o bastante para ver o queixo.
 
+### O carrossel, o trenó e a caixa dourada (`world/natal/decoracoesRaras.ts`, `world/natal/presenteDourado.ts`)
+
+As duas peças GRANDES dos presentes dourados (NATAL.md §5.10), pedidas "o
+mais detalhado e bonito que possa fazer": as mais detalhadas do jogo, e o
+molde para a próxima peça de vitrine. O que serviu:
+
+- **Desenho é pintado num ATLAS por peça** (`regiao`/`noAtlas`, um canvas
+  de 1024 com uma região por superfície: os medalhões e o espelho do
+  carrossel, a lateral, o xadrez e a estopa do trenó) e lido pelo UV de
+  cada geometria — um material só para tudo que é desenho, e nada colado
+  por cima (sem face coplanar). Silhueta é geometria.
+- **A lateral recortada é UM traçado** (`Trecho[]` + `tracar(pena, …)`):
+  o mesmo serve ao `THREE.Shape` da extrusão E ao canvas que pinta a
+  moldura e a filigrana dentro dela (o desenho cai certinho na peça).
+  Extrusão com bisel: o grupo 0 são as tampas (o UV é o x,y da forma), o
+  grupo 1 as paredes — alise só as paredes (`mergeVertices`).
+- **Bicho de tubo**: o cavalinho é um tubo de seção ELÍPTICA que muda ao
+  longo de uma curva (corpo, pescoço arqueado, cabeça, pernas dobradas);
+  os seis são lotes, um por material, com a pelagem por cópia.
+- **Capitonê de verdade** (`almofadaCapitone`): uma grade em losango de
+  botões, cada um afundando o estofado num sino gaussiano, e o vinco ligando
+  um botão ao outro — o toon desenha a covinha e o losango.
+- **Pano largado por cima** (a manta xadrez): uma folha só de face, então
+  ganha o AVESSO (a mesma folha invertida, 3 mm para dentro); sem ele, de
+  um ângulo rasante a manta sumia.
+- **Luz sem luz**: lâmpada é cor por cópia num lote `brilhoEmLote`
+  (preto = apagada), lanterna é `haloDeLampada` + vidro com `glow`, e
+  `pocaDeLuz` no chão.
+- **A caixa dourada**: o UV do papel lido na POSIÇÃO (`uvDoPapel`) — de 0 a
+  1 por face, a aba de 12 cm da tampa espremia três fileiras do damasco. O
+  laço é de FITA, e não de argola: cada alça é uma gota fechada varrida por
+  uma lâmina (`alcaDeFita`, material de dois lados), 21 em três andares. As
+  quatro paredes são grupos com nome com a dobradiça embaixo (caem como
+  pétalas com `quique`), e a cena diz onde a tampa pousa
+  (`pousarATampaEm`): atrás da peça, para não tapar a vitrine.
+- **Peça grande saindo da caixa**: a distância da câmera sai da MEDIDA da
+  peça e das duas lentes (no celular em pé, a largura manda), e o teste
+  confere que os oito cantos dela caem dentro do quadro.
+
 ## A escola por fora (`world/escolaPorFora.ts`, `world/patioDaEscola.ts`)
 
 O prédio de tijolinho da foto do Renan ("escola chique dos Estados Unidos,

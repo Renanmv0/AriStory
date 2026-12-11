@@ -387,6 +387,8 @@ export class PresenteDourado {
       g.add(l);
     }
     for (const l of [this.raios, this.faiscas]) l.renderOrder = 3;
+    // o confete só existe depois do estouro: antes, nem desenha
+    this.confete.visible = false;
     this.update(0);
   }
 
@@ -425,6 +427,7 @@ export class PresenteDourado {
   /** o estouro: o confete sobe e os raios explodem */
   estourar(): void {
     this.estouro = this.t;
+    this.confete.visible = true;
   }
 
   /** a aura apagando (1 acesa, 0 apagada) */

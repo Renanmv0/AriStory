@@ -975,6 +975,56 @@ real: as 30 moedas são **R$ 30** na carteira do casal. Mora em `eventos/natal/p
   `decoracoesDosPresentinhosFechados` antes da trava dos enfeites da casa).
 - **Teste:** `scripts/natalPresentinhos.mjs` (`SO=sem|parque|abrir|fim|quintal`).
 
+### 5.10 Os presentes dourados: o carrossel e o trenó (FEITO, 2026-12-11)
+
+O Renan pediu (2026-12-11): "faça o trenó e o carrossel de cavalinhos maiores e animação do presentinho deles são
+diferentes, como se fossem presentes de uma raridade maior. E novamente deixe os modelos deles extremamente detalhados
+e bonitos". Dois PRESENTES DOURADOS a mais no parque nevado, no mesmo `eventos/natal/presentinhosDoParque.ts`
+(`PRESENTES_DOURADOS`), com a caixa rara em `world/natal/presenteDourado.ts` e as duas peças em
+`world/natal/decoracoesRaras.ts` (`DECORACOES_RARAS`, fichas do quintal fora da loja, como as dos presentinhos).
+
+- **A caixa dourada** (66 cm, contra os 46 dos presentinhos): ROXO-REAL com o DAMASCO DE OURO pintado em canvas (a
+  treliça em losango, a chama com as volutas no meio de cada losango, as estrelinhas e as contas; o UV lido na posição,
+  para o ornamento sair do mesmo tamanho na parede e na aba da tampa), a fita de cetim larga, o LAÇO DE ROSETA de fita
+  de verdade (21 alças em gota, em três andares, de dois lados) com as duas pontas em V caindo pelas paredes, a
+  etiqueta de estrela no cordão, e uma AURA que os de papel não têm: os raios de luz girando devagar, a coluna de
+  faíscas subindo em espiral, as estrelinhas em volta do laço, o halo e a poça dourada. Duas, em campos abertos na
+  neve: entre a boutique e a roda gigante (o carrossel) e no campo da praça de gelo (o trenó). Na primeira visita com
+  neve, depois do aviso dos seis: "E dois presentes DOURADOS, maiores que os outros, brilhando na neve…".
+- **Abrir** ("Abrir o presente dourado" ✨) é outra cena: a dupla fica mais para trás e mais aberta (a peça tem quase
+  dois metros), a câmera desliza até a caixa, e ela TREME cada vez mais e PULA duas vezes (achata antes, estica no ar,
+  achata ao cair); ESTOURA: a tampa voa alto girando e pousa ATRÁS da peça (na frente, tapava a vitrine), as QUATRO
+  PAREDES caem para fora como pétalas, quicando, uma depois da outra, mostrando o FORRO dourado (o friso duplo, os
+  raios e a estrela), o confete sobe e cai na neve, os raios explodem. A peça sai do fundo pequenininha e cresce
+  girando uma volta e um quarto, passando um tiquinho do tamanho, enquanto a câmera recua até caber ela INTEIRA na
+  lente (a distância sai da medida da peça e das duas lentes: no celular em pé, é a largura que manda), e fica
+  FLUTUANDO, dando voltas devagar, já se mexendo, com a câmera girando um pouco em volta, até o fim da conversa. Depois
+  sobe girando e some (já está no baú), a caixa encolhe, a aura apaga e a isométrica volta.
+- **As mesmas regras dos presentinhos:** R$ 30 cada ("+R$ 30 · presente dourado N de 2"), a decoração no baú com
+  `posta: null`, tudo gravado ANTES da animação (a flag `natal:2026:presente-dourado:<n>`), o `finally` que solta a
+  dupla, e o que sobrar fechado no fim do Natal vai para o baú sem os reais — também num save que acabou o Natal antes
+  de os dourados existirem (cada um tem a sua flag). Os dois abertos: "Os dois dourados! Um carrossel e um trenó no
+  quintal… a rua inteira vai querer ver." e a memória "Os presentes dourados" (as falas e a memória são minhas,
+  provisórias, a perguntar ao Renan). A memória dos seis continua sendo só dos seis.
+- **O CARROSSEL DE CAVALINHOS** (1,64 m de roda, 1,69 m de alto): o estrado com a saia de painéis pintados, o
+  assoalho encerado, a coluna de espelhos, as seis barras de latão torcido, a marquise de medalhões, o babado
+  recortado, o festão com os laços e os guizos, a cobertura de doze gomos com a neve escorrendo e a estrela no topo.
+  Gira, e os SEIS CAVALINHOS (um tubo de seção elíptica ao longo de uma curva: o corpo, o pescoço arqueado, a cabeça, as
+  pernas dobradas) sobem e descem nas barras, cada um do seu jeito, com a pelagem, a crina, a sela e a manta por cópia;
+  as lâmpadas correm em volta, como num parque.
+- **O TRENÓ DO PAPAI NOEL** (1,8 m de comprido, 1,13 m de alto): as laterais de laca vermelha recortadas num
+  cisne, com a moldura e a filigrana de ouro pintadas e o friso de contas em relevo, os rolos com as volutas, os patins
+  de ouro enrolando na frente, o banco e o encosto de VELUDO VERDE CAPITONÊ (os botões de ouro afundando o estofado em
+  losango), a manta xadrez largada por cima da lateral com a franja, o saco de estopa cheio de presentes, o azevinho
+  com o laço, os guizos na correia que sacodem, as duas LANTERNAS de carruagem acesas que balançam e as faíscas de ouro
+  subindo dos patins.
+- **Peso:** a caixa dourada passa pela `fundir()` (a tampa, as quatro paredes e o laço são grupos com nome, e o confete só desenha depois do estouro): +25 desenhos e ~6 mil triângulos na vista dela.
+  No quintal, postas e fundidas pelo decorador: o carrossel +22 desenhos e ~85 mil triângulos, o trenó +27 desenhos e ~60 mil (o que mexe continua mexendo — medido no teste). São as duas peças mais detalhadas do jogo, de propósito
+  (o pedido foi bonito antes de leve): o que é desenho é PINTADO num atlas de canvas por peça (um material só), o que
+  se repete é lote (os seis cavalos são seis desenhos), e nada de luz de verdade.
+- **Teste:** `scripts/natalPresentinhos.mjs` (`SO=dourado` a abertura fase por fase, a peça inteira na lente, a tampa
+  atrás; `parque`, `fim` e `quintal` contam os dourados também).
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.

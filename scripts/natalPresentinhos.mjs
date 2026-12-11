@@ -156,6 +156,8 @@ if (roda('parque')) {
     await foto(`parque-${c.nome}`);
   }
   // o peso de um dourado: perto dele, com e sem
+  await p.evaluate(([x, z]) => window.jogo.debugPlace(x + 1.8, z - 1.2, -Math.PI * 0.5), [dd[0].x, dd[0].z]);
+  await p.waitForTimeout(900);
   const pesoDourado = await p.evaluate(async () => {
     const g = window.jogo, l = g.current.world.root.getObjectByName('presente-dourado-1');
     const medir = async () => { await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); return { ...g.renderer.info.render }; };
@@ -481,7 +483,12 @@ if (roda('quintal')) {
   const esperados = ['globo-casinha:floco', 'globo-roda:roda', 'globo-roda:floco', 'quebra-nozes-soldado:queixo', 'quebra-nozes-rei:queixo', 'piramide:carrossel', 'estrela:estrela'];
   const parados = esperados.filter((k) => !(k in p1) || p1[k] === p2[k]);
   // o queixo abre em pulsos: se não mexeu nesta janela, mais uma
-  if (parados.some((k) => k.endsWith('queixo'))) { await p.waitForTimeout(4000); const p3 = await pose(); for (const k of [...parados]) if (k.endsWith('queixo') && p3[k] !== p2[k]) parados.splice(parados.indexOf(k), 1); }
+  // (o queixo mexe 1 s a cada 4,2 s do relógio do jogo, e no navegador sem placa o relógio anda devagar: olha por mais tempo)
+  for (let i = 0; i < 50 && parados.some((k) => k.endsWith('queixo')); i++) {
+    await p.waitForTimeout(500);
+    const p3 = await pose();
+    for (const k of [...parados]) if (k.endsWith('queixo') && p3[k] !== p2[k]) parados.splice(parados.indexOf(k), 1);
+  }
   ok(parados.length === 0, `postas e fundidas, todas se mexem (${esperados.length - parados.length} de ${esperados.length})${parados.length ? ' — paradas: ' + parados.join(', ') : ''}`);
   await p.evaluate(() => { window.jogo.focusCamera(null); window.jogo.setZoom(7); });
   await p.waitForTimeout(1200);
