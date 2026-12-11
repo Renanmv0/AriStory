@@ -1018,7 +1018,7 @@ e bonitos". Dois PRESENTES DOURADOS a mais no parque nevado, no mesmo `eventos/n
   losango), a manta xadrez largada por cima da lateral com a franja, o saco de estopa cheio de presentes, o azevinho
   com o laço, os guizos na correia que sacodem, as duas LANTERNAS de carruagem acesas que balançam e as faíscas de ouro
   subindo dos patins.
-- **Peso:** a caixa dourada passa pela `fundir()` (a tampa, as quatro paredes e o laço são grupos com nome, e o confete só desenha depois do estouro): +25 desenhos e ~6 mil triângulos na vista dela.
+- **Peso:** a caixa dourada passa pela `fundir()` (a tampa, as quatro paredes e o laço são grupos com nome, e o confete só desenha depois do estouro): +25 desenhos e ~5,3 mil triângulos na vista dela.
   No quintal, postas e fundidas pelo decorador: o carrossel +22 desenhos e ~85 mil triângulos, o trenó +27 desenhos e ~60 mil (o que mexe continua mexendo — medido no teste). São as duas peças mais detalhadas do jogo, de propósito
   (o pedido foi bonito antes de leve): o que é desenho é PINTADO num atlas de canvas por peça (um material só), o que
   se repete é lote (os seis cavalos são seis desenhos), e nada de luz de verdade.

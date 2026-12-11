@@ -42,6 +42,8 @@ const PECAS = [
   // a chegada do Capy na ceia (`eventos/natal/chegadaDoCapy.ts`): a moto enfeitada estacionada e o montinho furado
   ['moto-do-capy', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   ['montinho-de-neve', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  // o presente dourado do parque nevado (NATAL.md §5.10): a fita, o forro e as fitas da tampa são caixa reta
+  ['presente-dourado', 'villa-lobos&ate=ceia', [], 'natal'],
   // a cerca, o arco e os enfeites na neve em volta da ceia (NATAL.md §1.5, a etapa 2): os enfeites são fundo
   // (`fundirComoFundo`), então só se medem com SEM_FUNDIR=1
   ['cerca-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],

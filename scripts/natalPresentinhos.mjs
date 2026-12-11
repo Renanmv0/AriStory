@@ -516,6 +516,16 @@ if (roda('quintal')) {
     g.salvarDecoracoes([...l, ...ids.map((id) => ({ uid: ++uid, id, posta: null }))]);
   }, IDS_RAROS);
   await abrir('?bebito&cena=frente-da-casa');
+  // o baú das ferramentas da garagem mostra as duas, com o retrato (é por ele que a dupla chega nelas)
+  await p.evaluate(() => window.jogo.debugPlace(-3.95, -4.0, Math.PI));
+  await p.evaluate(() => { void window.jogo.current.world.interactables.find((i) => i.id === 'frente:ferramentas').trigger(window.jogo); });
+  await p.waitForSelector('.painel-do-quintal.show', { timeout: 8000 }).catch(() => {});
+  await p.waitForTimeout(1200);
+  const noPainel = await p.evaluate((ids) => ids.map((id) => !!document.querySelector(`.painel-do-quintal [data-acao="colocar"][data-id="${id}"]`)), IDS_RAROS);
+  ok(noPainel.every(Boolean), `o baú das ferramentas oferece o carrossel e o trenó (${noPainel.join(', ')})`);
+  await foto('quintal-bau-das-grandes');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(400);
   const decorador = 'window.jogo.current.world.root.userData.decorador';
   const res = [];
   for (const [id, lugares] of [['quintal-presente-carrossel', [[0.2, 1.4], [-2.6, 1.4], [3.2, 1.4]]], ['quintal-presente-treno', [[3.2, 1.4], [-2.6, 1.4], [1.5, -1.5], [0.4, 1.4]]]]) {

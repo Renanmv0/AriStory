@@ -12,14 +12,15 @@ import { estrela } from './decoracoesDeNatal';
  * trenó e o carrossel (`world/natal/decoracoesRaras.ts`).
  *
  * Tem que se distinguir dos presentinhos de papel estampado (`presentinhoDoParque.ts`, 46 cm) de longe, na câmera de
- * sempre: é MAIOR (66 cm), ROXO-REAL com o DAMASCO DE OURO pintado (canvas), a fita de cetim dourada larga, o LAÇO DE
- * OITO ALÇAS em roseta com as pontas compridas caindo pelos lados, a etiqueta de estrela, e uma AURA que os outros
- * não têm: os RAIOS DE LUZ saindo pelas frestas e girando devagar, a coluna de faíscas subindo em espiral, as
- * estrelinhas em volta, o halo e a poça dourada no chão.
+ * sempre: é MAIOR (66 cm), ROXO-REAL com o DAMASCO DE OURO pintado (canvas, o UV lido na posição), a fita de cetim
+ * dourada larga, o LAÇO DE ROSETA de fita de verdade (21 alças em gota, em três andares) com as duas pontas em V
+ * caindo pelas paredes, a etiqueta de estrela, e uma AURA que os outros não têm: os RAIOS DE LUZ girando devagar, a
+ * coluna de faíscas subindo em espiral, as estrelinhas em volta, o halo e a poça dourada no chão.
  *
- * Abre de outro jeito: TREME, pula, e ESTOURA — a tampa voa alto girando, as QUATRO PAREDES caem para fora como
- * pétalas (cada uma num grupo com nome, a dobradiça embaixo), mostrando o forro dourado, o confete sobe e cai, e os
- * raios explodem. Quem dirige é a cena (`tremer`, `pose`, `abrir`, `estourar`, `apagarAura`); o `update` faz o resto.
+ * Abre de outro jeito: TREME, pula, e ESTOURA — a tampa voa alto girando e pousa onde a cena mandar (atrás da peça
+ * que sai, `pousarATampaEm`), as QUATRO PAREDES caem para fora como pétalas (cada uma num grupo com nome, a dobradiça
+ * embaixo), mostrando o forro dourado, o confete sobe e cai, e os raios explodem. Quem dirige é a cena (`tremer`,
+ * `pose`, `abrir`, `estourar`, `apagarAura`); o `update` faz o resto.
  */
 
 const hex = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
@@ -282,8 +283,8 @@ export class PresenteDourado {
       const f = new THREE.Mesh(new THREE.BoxGeometry(largura - 0.05, A - 0.06, 0.005), forro);
       f.position.set(0, A / 2 + 0.01, -T - 0.0015);
       dobradica.add(f);
-      // a fita subindo pelo meio da parede
-      const fita = new THREE.Mesh(new THREE.BoxGeometry(FITA, A - 0.004, 0.008), cetim);
+      // a fita subindo pelo meio da parede (4 mm mais estreita que a da tampa: as laterais das duas não dividem plano)
+      const fita = new THREE.Mesh(new THREE.BoxGeometry(FITA - 0.004, A - 0.004, 0.008), cetim);
       fita.position.set(0, A / 2, 0.002);
       dobradica.add(fita);
       this.paredes.push(dobradica);
@@ -296,8 +297,9 @@ export class PresenteDourado {
     const aba = new THREE.Mesh(uvDoPapel(quina(L + 0.04, ALTURA_DA_TAMPA, L + 0.04, 0.024), L), papel);
     aba.position.y = ALTURA_DA_TAMPA / 2;
     this.tampa.add(aba);
-    for (const [lx, lz] of [[L + 0.048, FITA], [FITA, L + 0.048]]) {
-      const f = new THREE.Mesh(new THREE.BoxGeometry(lx, ALTURA_DA_TAMPA + 0.006, lz), cetim);
+    // as duas fitas cruzando: a segunda 2 mm mais alta, para as duas não dividirem o mesmo plano no cruzamento
+    for (const [lx, lz, mais] of [[L + 0.048, FITA, 0], [FITA, L + 0.052, 0.002]]) {
+      const f = new THREE.Mesh(new THREE.BoxGeometry(lx, ALTURA_DA_TAMPA + 0.006 + mais * 2, lz), cetim);
       f.position.y = ALTURA_DA_TAMPA / 2;
       this.tampa.add(f);
     }
