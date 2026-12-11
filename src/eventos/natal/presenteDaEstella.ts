@@ -1,3 +1,4 @@
+import { RENAN } from '../../characters/cast';
 import { biscoitoDaCeia } from './biscoitoDaCeia';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
@@ -162,7 +163,7 @@ export function montarPortaAgulhas(w:WorldBuilder,terreo:T.Group,caixa:{x:number
         g.unlock({id:'natal-2026-presente-estella',title:'Um bolso para o caminho',place:'Boutique da Estella',icon:'🧵',
           note:'Ari e Renan presentearam a Estella com um porta-agulhas bordado e um bolso forrado para seu biscoito de '+(g.flag(CORACAO)?'goiabada.':'baunilha.')});
         await g.say('A Josefina ia gostar de um carinho assim também. Lá na estufa ela ainda escreve os nomes das mudinhas em pedacinhos de papel.', 'Estella');
-        if(ativa)await g.say('A estufa da Josefina fica no clube. Bora pegar o ônibus no ponto do parque?', g.companionName());
+        if(ativa)await g.say('A estufa da Josefina fica no clube. Bora pegar o ônibus no ponto do parque?', RENAN.name);
         if(ativa){estella.pararDeEncarar();liberarBalcao();}
       }finally{
         if(ativa){arrumar();g.setCameraOmbro(null);g.setPlayerVisible(true);g.setCompanionVisible(true);g.lockPlayer(false);}

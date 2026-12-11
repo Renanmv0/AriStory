@@ -1,3 +1,4 @@
+import { ARI } from '../../characters/cast';
 import * as T from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -278,8 +279,12 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       return { nome: C < C_IMPACTO ? 'voo' : 'pof', de: v(-1.7, 2.3, 10.1), para: v(-4.95, 1.55, 2.6), k: .36 };
     }
     if (C < C_SAI) return { nome: 'montinho', de: v(-4.3, 1.45, 4.75), para: v(-5.95, .95, 2.45), k: .3 };
-    if (C < C_SACODE) return { nome: 'saindo', de: v(-2.5, 2.0, 9.6), para: v(-5.3, 1.25, 3.3), k: .34 };
-    return { nome: C < C_TUDO_BEM ? 'sacudindo' : 'tudo-bem', de: v(POUSO.x + 1.0, 1.5, POUSO.z + 3.6), para: v(POUSO.x, .85, POUSO.z), k: .32 };
+    // (de dentro da cerca e mais perto: de fora, no celular em pé, o pinheirinho dos enfeites da frente tapava
+    //  metade da tela)
+    if (C < C_SACODE) return { nome: 'saindo', de: v(-3.85, 1.95, 6.55), para: v(-5.3, 1.7, 3.3), k: .5 };
+    // (também de dentro da cerca, que passa em z 6,8: de 3,6 m, um mourão dela ficava na frente do Capy no celular;
+    //  e de lado, com a lente mais aberta, para caber inteiro na tela deitada do computador)
+    return { nome: C < C_TUDO_BEM ? 'sacudindo' : 'tudo-bem', de: v(POUSO.x - 1.45, 1.45, 6.5), para: v(POUSO.x, .8, POUSO.z), k: .5 };
   };
 
   // ------------------------------------------------ o relógio
@@ -513,7 +518,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       if (!c.viva()) return;
       await dizer('Capy', 'Viram só? É por isso que tem que usar capacete. Sempre!', { ...deFrente, de: v(POUSO.x + .35, 1.45, POUSO.z + 2.3), para: v(POUSO.x, 1.1, POUSO.z), nome: 'capacete' });
       if (!c.viva()) return;
-      await dizer(g.playerName(), 'Dez pela chegada. Zero pela freada.',
+      await dizer(ARI.name, 'Dez pela chegada. Zero pela freada.',
         { nome: 'dupla', de: v(.3, 1.55, 5.25), para: v(1.33, 1.2, 1.78), k: .27 });
       if (!c.viva()) return;
       await dizer('Capy', 'A freada eu treino no ano que vem. Agora, cadê aquela rabanada?', deFrente);

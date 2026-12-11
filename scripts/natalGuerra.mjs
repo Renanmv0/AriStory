@@ -322,6 +322,8 @@ const kit = () => p.evaluate((ids) => { const j = window.jogo; const de = (q) =>
   return { flag: !!j.flag('natal:dia:guerra-kit-de-neve'), ari: de('ari'), renan: de('renan'), premios: ids.filter((id) => (j.save.premios ?? []).includes(id)).length }; }, KIT);
 const k1 = await kit();
 ok(k1.flag && k1.ari === 6 && k1.renan === 6 && k1.premios === 6, `ganhando, o kit de boneco de neve vai para o guarda-roupa dos dois (Ari ${k1.ari}/6, Renan ${k1.renan}/6, anotado ${k1.premios}/6)`);
+// a pergunta termina de escrever antes de ser lida (num navegador lento, saía só "Mais")
+await p.waitForFunction(() => window.jogo.ui?.typing == null, null, { timeout: 30000 }).catch(() => {});
 const pergunta = await p.evaluate(() => document.body.innerText);
 ok(/1 a 0/.test(pergunta), `"Mais uma?" com a conta do dia (${(pergunta.match(/Mais uma\?[^)]*\)/) ?? [''])[0]})`);
 

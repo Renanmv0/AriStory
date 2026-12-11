@@ -1,3 +1,4 @@
+import { RENAN } from '../../characters/cast';
 import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -171,7 +172,7 @@ export function montarPresentinhos(w: WorldBuilder): void {
         guardarNoBau(g, [p.decoracao]);
         g.ganhar(REAIS_DO_PRESENTINHO);
         const quantos = presentinhosAbertos(g);
-        const par = g.companionName();
+        const par = RENAN.name;
 
         g.lockPlayer(true);
         /*
@@ -317,7 +318,7 @@ export function montarPresentinhos(w: WorldBuilder): void {
         guardarNoBau(g, [p.decoracao]);
         g.ganhar(REAIS_DO_PRESENTINHO);
         const quantos = presentesDouradosAbertos(g);
-        const par = g.companionName();
+        const par = RENAN.name;
         g.lockPlayer(true);
 
         /*
@@ -508,22 +509,28 @@ export function montarPresentinhos(w: WorldBuilder): void {
     });
   }
 
-  // o aviso de que existem, uma vez só, na primeira visita com neve
-  let quando = 3.5;
-  if (!g0.flag(DICA) && presentinhosAbertos(g0) === 0) {
-    void esperar(quando).then(() => {
-      if (g0.flag(DICA)) return;
-      g0.setFlag(DICA);
-      g0.toast('Tem presentinhos escondidos pelo parque nevado. Achem os seis!', '🎁');
-    });
-    quando += 4;
-  }
-  // e o dos dourados (logo depois; num save que já viu o primeiro aviso, sozinho)
-  if (!g0.flag(DICA_DOS_DOURADOS) && douradosFechados.length === PRESENTES_DOURADOS.length) {
-    void esperar(quando).then(() => {
+  // o aviso de que existem, uma vez só, na primeira visita com neve. Só com a dupla andando solta e sem fala na tela:
+  // o aviso no alto da tela caía por cima das cenas (a da bilheteria, a virada da história)
+  const livre = async (s: number): Promise<void> => {
+    await esperar(s);
+    for (let i = 0; i < 2400 && (g0.emDialogo() || !g0.andandoLivre('jogador')); i++) await esperar(0.5);
+  };
+  void (async () => {
+    let quando = 3.5;
+    if (!g0.flag(DICA) && presentinhosAbertos(g0) === 0) {
+      await livre(quando);
+      if (!g0.flag(DICA)) {
+        g0.setFlag(DICA);
+        g0.toast('Tem presentinhos escondidos pelo parque nevado. Achem os seis!', '🎁');
+      }
+      quando = 4;
+    }
+    // e o dos dourados (logo depois; num save que já viu o primeiro aviso, sozinho)
+    if (!g0.flag(DICA_DOS_DOURADOS) && douradosFechados.length === PRESENTES_DOURADOS.length) {
+      await livre(quando);
       if (g0.flag(DICA_DOS_DOURADOS)) return;
       g0.setFlag(DICA_DOS_DOURADOS);
       g0.toast('E dois presentes DOURADOS, maiores que os outros, brilhando na neve…', '✨');
-    });
-  }
+    }
+  })();
 }

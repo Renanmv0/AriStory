@@ -1,3 +1,4 @@
+import { ARI, RENAN } from '../../characters/cast';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon } from '../../core/materials';
@@ -176,7 +177,7 @@ export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, gui
     if(emCena)return true;
     emCena=true;
     const {pacote,maquina,bilhete,alavanca,tira,lista}=pecas;
-    const P=g.playerName(), C=g.companionName();
+    const P=ARI.name, C=RENAN.name;
     const deQuemJoga=g.playerPosition().clone(), deQuemAcompanha=g.companionPosition().clone();
     const giroJoga=g.playerFacing(), giroAcompanha=g.companionFacing();
     let montados=false;

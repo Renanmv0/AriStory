@@ -1,3 +1,4 @@
+import { RENAN } from '../../characters/cast';
 import * as THREE from 'three';
 import { neveNaJanela } from './primeiraNeve';
 import { entregaNaSala, tocarACampainha, CAMPAINHA } from './encomenda';
@@ -132,7 +133,7 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
     if(primeira){
       jogo.unlock({id:MEMORIA,title:'As primeiras luzes',place:'Casa do Ari',icon:'🎄',
         note:'Ari e Renan acenderam juntos a árvore da sala. A estrela lá no alto foi a última a acordar.'});
-      await jogo.say('Olha lá em cima… A estrela esperou a gente.',jogo.companionName());
+      await jogo.say('Olha lá em cima… A estrela esperou a gente.',RENAN.name);
     }
   };
   const interacao=w.interact({id:'natal:pinheiro',x,z,radius:1.75,

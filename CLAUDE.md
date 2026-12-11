@@ -454,6 +454,11 @@ arquivo dele, não no código.
 - Parâmetro com cor da paleta precisa de anotação: `cor: number = P.wood`.
 - **São sempre dois em cena.** Cutscene que carrega um tem que carregar o outro,
   e diálogo que cita nome usa `g.companionName()` — o jogador troca com `T`.
+  **Exceção: as cenas e conversas do NATAL** (decisão do Renan, 2026-12-11: "durante as cenas e conversas, o
+  principal é o Ari sempre"): o rótulo de quem fala é FIXO, `ARI.name` e `RENAN.name` (`characters/cast`), seja
+  quem for que o jogador controla — só o rótulo; o corpo de cada um continua seguindo quem joga e quem acompanha.
+  Não volte para `g.playerName()`/`g.companionName()` nas falas de `src/eventos/natal/` e da ceia. O que é
+  JOGO (a bolinha e a guerra de neve: quem acerta, quem leva) continua por quem joga.
 - **Nada de rato no jogo.** O Ari tem fobia de rato de verdade: nenhum
   rato, camundongo ou ratazana — nem bicho, nem praga, nem fantasia, nem
   enfeite, nem desenho. (Golfinho e barata também não entram, decisão do

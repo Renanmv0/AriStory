@@ -253,7 +253,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
         'Tudo feito! A árvore, a turma, as bolinhas e a guerra…',
         'Olha o céu… Já tá anoitecendo. E acenderam todos os pisca-piscas!',
         'A Valentina tá chamando todo mundo pra árvore: uma foto da turma inteira!',
-      ], g0.companionName());
+      ], RENAN.name);
     }
   });
 
@@ -467,7 +467,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     flashDaFoto(P.flashDaFoto).opacity = 1;
     await esperar(1.0);
     g.soltarCoracoes(2);
-    await conversa([[g.companionName(), 'Deixa eu ver como ficou!']]);
+    await conversa([[RENAN.name, 'Deixa eu ver como ficou!']]);
 
     // o cartão: a polaroid da turma
     estado.fase = 'cartao';
@@ -488,7 +488,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     await conversa([
       ['Noel', 'Ho, ho, ho! Essa vai pendurada no bar de sucos.'],
       ['Valentina', 'E na capa da revista dos Gatitos. Feliz Natal, turma!'],
-      [g.companionName(), 'Que dia… Bora pra casa? A última noite de Natal é nossa, no sofá.'],
+      [RENAN.name, 'Que dia… Bora pra casa? A última noite de Natal é nossa, no sofá.'],
     ]);
 
     // todo mundo de volta para onde estava (a Valentina e o Pietro, para a sessão de fotos de sempre)

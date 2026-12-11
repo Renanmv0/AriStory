@@ -7,6 +7,7 @@ import { ARI, RENAN } from '../../characters/cast';
 import { relogioDeParede } from '../../world/furniture';
 import { FogosNaRua } from '../../world/natal/fogos';
 import { anoitecerEmCasa } from '../halloween/casaDeNoite';
+import { lenteEmPe } from './lenteEmPe';
 import { DIA_DE_NATAL, NATAL_NO_JOGO, TESTE_DE_NATAL } from '../Natal';
 
 /*
@@ -189,10 +190,13 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
       const k = Math.min(1, dt * 2.2);
       camera.de.lerp(alvo[0], k);
       camera.para.lerp(alvo[1], k);
-      g0.setCameraOmbro(camera.de, camera.para, 50);
+      // no celular em pé, a lente abre e a câmera recua um tico (de perto, os rostos saíam cortados nas beiradas)
+      const l = lenteEmPe(camera.de, camera.para, 50, 1.12, olhoEmPe);
+      g0.setCameraOmbro(l.de, camera.para, l.fov);
     }
   });
 
+  const olhoEmPe = new THREE.Vector3();
   const filmar = (t: Tomada, deUmaVez = false): void => {
     alvo = t;
     if (!camera || deUmaVez) camera = { de: t[0].clone(), para: t[1].clone() };
@@ -209,6 +213,11 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
   const pista = new THREE.Object3D();
   pista.position.set(PI_.x, 0, PI_.z);
   w.root.add(pista);
+  // o ângulo da tomada da dança, medido numa volta inteira (`scripts/natalMeiaNoite.mjs` e foto): no abraço os
+  // rostos se encostam, e de quase todo lado um some atrás da cabeça do outro. Em 2,0 rad a cabeça do Renan tapava o
+  // rosto do Ari; de três-quartos pelo outro lado (4,15) o rosto do Ari aparece de perfil, ao lado da do Renan, com a
+  // árvore na beirada e o sofá atrás
+  const DANCA = 4.15;
   const NA_DANCA = (a: number): Tomada => [
     v(PI_.x - Math.cos(a) * 2.2, 2.5, PI_.z - Math.sin(a) * 2.2),
     v(PI_.x, 1.0, PI_.z),
@@ -282,7 +291,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
         g.ridePlayer(pista, v(-0.3, 0, 0), 1, Math.PI / 2);
         g.rideCompanion(pista, v(0.3, 0, 0), 1, -Math.PI / 2);
         g.dancaLenta(Rn);
-        filmar(NA_DANCA(2.0), true);
+        filmar(NA_DANCA(DANCA), true);
         await g.escurecerTela(false);
         let giro = 0;
         await animar(9, (k) => {
@@ -291,7 +300,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
           // no abraço os rostos se encostam: de perfil puro só se vê cabelo, e na linha dos dois um some
           // atrás do outro. A tomada que mostra o rosto de quem está atrás, por cima do ombro, é a de
           // cima e de três-quartos (medida: `scripts/natalMeiaNoite.mjs`), com a árvore do lado
-          filmar(NA_DANCA(2.0 - pista.rotation.y + Math.sin(giro * 0.3) * 0.22));
+          filmar(NA_DANCA(DANCA - pista.rotation.y + Math.sin(giro * 0.3) * 0.22));
         });
         if (!viva) return;
         await conversa([

@@ -1,3 +1,4 @@
+import { ARI, RENAN } from '../characters/cast';
 import * as T from 'three';
 import type { SceneDef } from '../core/types';
 import { toon } from '../core/materials';
@@ -275,7 +276,7 @@ export const ceiaDeNatal:SceneDef={
             pudim.rotation.z=.08*onda;pudim.scale.set(1-.068*onda,1+.13*onda,1-.06*onda);
           });if(!viva)return;
           if(noelNaMesa())await g.say('Este pudim balança mais que meu carrinho na lombada. Trouxe no colo. O suco foi de cinto.', 'Noel');
-          else await g.say('Tem um bilhetinho espetado no pudim: «Este pudim balança mais que meu carrinho na lombada. Trouxe no colo. O suco foi de cinto. — Noel».', g.companionName());
+          else await g.say('Tem um bilhetinho espetado no pudim: «Este pudim balança mais que meu carrinho na lombada. Trouxe no colo. O suco foi de cinto. — Noel».', RENAN.name);
         }
         if(i===2){pelusa.receberCarinho();await g.say('A gente contou os pães pelas orelhas e dividiu por dois. Deu certinho até o Flynn comer só uma orelha.', 'Luna');}
       });
@@ -338,7 +339,7 @@ export const ceiaDeNatal:SceneDef={
             await g.say('Olha o buraco que ficou. O leite continua lá no fundo, esperando o próximo pedaço.','Tia Liz');if(!viva)return;
           }
           await mover(sobreOBolo(),comALiz,.8);if(!viva)return;
-          await g.say('Tá molhadinho do jeito certo, Tia Liz. Dá pra sentir os três leites!',g.playerName());if(!viva)return;
+          await g.say('Tá molhadinho do jeito certo, Tia Liz. Dá pra sentir os três leites!',ARI.name);if(!viva)return;
           bichoDaLiz?.maosNaCintura(2);
           await g.say('Pode repetir, ¿oíste? Na minha cozinha ninguém come um pedaço só.','Tia Liz');if(!viva)return;
           if(primeira){
@@ -350,7 +351,7 @@ export const ceiaDeNatal:SceneDef={
           await g.say('E este é o pan de jamón. Natal venezuelano tem cheiro disso, desde quando eu era pequenininha.','Tia Liz');if(!viva)return;
           await mover(comALiz,sobreOPao(),.9);if(!viva)return;
           await g.say('A massa é enrolada com presunto, azeitona e uva-passa. Por cima, ovo com papelón, pra casca ficar brilhando.','Tia Liz');if(!viva)return;
-          await g.say('Uva-passa no pão de presunto?',g.companionName());if(!viva)return;
+          await g.say('Uva-passa no pão de presunto?',RENAN.name);if(!viva)return;
           await g.say('¡Claro! Sem a passa não é pan de jamón. Mas pode tirar do seu pedaço, que eu finjo que não vi.','Tia Liz');if(!viva)return;
           await mover(sobreOPao(),comALiz,.8);if(!viva)return;
           bichoDaLiz?.acenar(1.4);

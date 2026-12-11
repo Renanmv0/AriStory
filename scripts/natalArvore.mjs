@@ -134,6 +134,8 @@ for (const [i, nome] of PLANOS.entries()) {
 ok(show > antesDoShow * 2 + 20, `as luzinhas fazem o show (${show} saltos; no pisca de sempre, ${antesDoShow})`);
 // a primeira fala, olhando a estrela
 await p.locator('.dialogue.show').waitFor();
+// a fala termina de escrever antes de ser lida (num navegador lento, a leitura pegava "Olha" pela metade)
+await p.waitForFunction(() => window.jogo.ui?.typing == null, null, { timeout: 30000 }).catch(() => {});
 ok(/tamanho dela/.test(await p.locator('.dialogue.show').innerText()), 'a fala da estrela');
 await chegou(7);
 await foto('07-estrela-no-alto');

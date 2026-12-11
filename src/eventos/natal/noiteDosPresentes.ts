@@ -1,3 +1,4 @@
+import { ARI, RENAN } from '../../characters/cast';
 import * as T from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -114,7 +115,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     camera(cadeira);
     // a cadeira dele ficou vazia a noite inteira (ele só aparece agora, pela árvore)
     noel.group.visible = false;
-    await g.say('A cadeira do Noel ficou vazia a noite toda… Cadê ele?', g.companionName());
+    await g.say('A cadeira do Noel ficou vazia a noite toda… Cadê ele?', RENAN.name);
     if (!c.viva()) return;
 
     // ------------------------------------------------- ele volta pela árvore
@@ -175,7 +176,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     noel.receberCarinho();
     await g.say('Ho, ho, ho! O Papai Noel do bar de sucos chegou. O saco é de vocês dois: eu só faço a voz e carrego!', 'Noel');
     if (!c.viva()) return;
-    await g.say('Noel?! Você ficou a cara do Papai Noel. Até a barba!', g.playerName());
+    await g.say('Noel?! Você ficou a cara do Papai Noel. Até a barba!', ARI.name);
     if (!c.viva()) return;
     await g.say('A barba é de pelúcia. A papada é minha mesmo. Vamos aos embrulhos, que a turma da escola está de olho!', 'Noel');
     if (!c.viva()) return;
@@ -380,7 +381,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     if (!c.viva()) return;
     await mover(naEstella, presente, 0.9);
     if (!c.viva()) return;
-    await g.say('Estella… é lindo! A gente vai deixar a turma inteira chique.', g.playerName());
+    await g.say('Estella… é lindo! A gente vai deixar a turma inteira chique.', ARI.name);
     if (!c.viva()) return;
     await mover(presente, palco, 0.9);
     if (!c.viva()) return;
@@ -396,7 +397,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
       note: 'O Noel saiu de trás da árvore vestido de Papai Noel e entregou os presentes da turma da escola. No fundo do saco, o caderno de figurinos da Estella.',
     });
     g.toast('📒 Caderno de figurinos: a tecla C (ou o 📒) escolhe a roupa da turma', '📒');
-    await g.say('E agora… bora pra casa esperar a meia-noite? Só nós dois.', g.companionName());
+    await g.say('E agora… bora pra casa esperar a meia-noite? Só nós dois.', RENAN.name);
   } finally {
     // o Noel volta para a cadeira (de Papai Noel, se a noite terminou); o que voou some
     if (c.viva()) {

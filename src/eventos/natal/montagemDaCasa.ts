@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { lenteEmPe } from './lenteEmPe';
 import { flat, toon } from '../../core/materials';
 import type { GameAPI } from '../../core/types';
 import { PALETTE as P } from '../../palette';
@@ -145,17 +146,9 @@ export function montagemDaCasa(w: WorldBuilder, pecas: PecasDaMontagem): Montage
     const olho = new THREE.Vector3();
     const minha = ++tomadaDaCamera;
     // as tomadas são compostas deitadas (a tela do computador); no celular EM PÉ o quadro estreito cortava os dois
-    // pelas beiradas: lá a câmera recua um pouco e abre o campo até caber quase a mesma largura (como a homenagem
-    // da Gina e os encontros da estrada fazem)
-    const aspecto = innerWidth / innerHeight;
-    let recuo = 1, campo = fov;
-    if (aspecto < 1.2) {
-      recuo = 1.18;
-      const largura = Math.tan(THREE.MathUtils.degToRad(fov / 2)) * 1.4 * 0.82 / (aspecto * recuo);
-      campo = Math.min(84, Math.max(fov, THREE.MathUtils.radToDeg(2 * Math.atan(largura))));
-    }
-    const afastar = (v: THREE.Vector3): THREE.Vector3 => (recuo === 1 ? v : v.clone().sub(para).multiplyScalar(recuo).add(para));
-    const de2 = afastar(de), ate2 = afastar(ate);
+    // pelas beiradas: lá a câmera recua um pouco e abre o campo até caber a largura inteira (`lenteEmPe`)
+    const { de: de2, fov: campo } = lenteEmPe(de, para, fov);
+    const ate2 = lenteEmPe(ate, para, fov).de;
     g.setCameraOmbro(de2, para, campo);
     // o deslize só vale enquanto a tomada é esta (a próxima, ou o fim, corta)
     void animar(dur, (k) => { if (minha === tomadaDaCamera) g.setCameraOmbro(olho.lerpVectors(de2, ate2, THREE.MathUtils.smootherstep(k, 0, 1)), para, campo); });
@@ -212,8 +205,10 @@ export function montagemDaCasa(w: WorldBuilder, pecas: PecasDaMontagem): Montage
       const C = lugares.caixa;
       await corte('caixa', () => {
         // atrás da caixa, de frente para a câmera: as abas abrem para quem olha
-        por('ari', C.x - 0.36, C.z - 0.6, C.x - 0.1, C.z);
-        por('renan', C.x + 0.36, C.z - 0.6, C.x + 0.1, C.z);
+        // cada um olhando reto para o SEU lado da caixa: virados para o meio, ao se abaixar para pegar as duas
+        // cabeças se batiam e a cabeleira do Ari tapava o rosto do Renan
+        por('ari', C.x - 0.46, C.z - 0.6, C.x - 0.4, C.z);
+        por('renan', C.x + 0.46, C.z - 0.6, C.x + 0.4, C.z);
         filmar(V(C.x + 0.12, 1.15, C.z + 2.25), V(C.x + 0.06, 1.08, C.z + 1.98), V(C.x, 0.72, C.z - 0.3), 50, 4.2);
       });
       pegar('ari');
@@ -365,9 +360,12 @@ export function montagemDaCasa(w: WorldBuilder, pecas: PecasDaMontagem): Montage
     async () => {
       const J = lugares.janela;
       await corte('janela', () => {
-        por('ari', J.x - 0.42, J.z - 0.62, J.x - 0.42, J.z);
-        por('renan', J.x + 0.42, J.z - 0.62, J.x + 0.42, J.z);
-        filmar(V(J.x + 2.0, 1.45, J.z - 2.05), V(J.x + 1.8, 1.4, J.z - 1.8), V(J.x, J.y0 + J.alto * 0.55, J.z - 0.2), 50, 4.8);
+        // cada um numa ponta da janela, e a câmera ALTA e um pouco de lado, olhando por cima das cabeças: a árvore
+        // da sala está bem na frente desta janela, e de frente (ou na altura dos olhos) ela tapava metade da tela e as
+        // cabeças tapavam o vidro; daqui a janela aparece inteira, com as cortinas, e a árvore só na beirada de baixo
+        por('ari', J.x - 0.62, J.z - 0.62, J.x - 0.62, J.z);
+        por('renan', J.x + 0.62, J.z - 0.62, J.x + 0.62, J.z);
+        filmar(V(J.x - 0.75, 2.9, J.z - 2.7), V(J.x - 0.65, 2.85, J.z - 2.5), V(J.x, J.y0 + J.alto * 0.5, J.z - 0.05), 50, 4.8);
       });
       await animar(2.8, (k) => {
         pisca.etapa(k);

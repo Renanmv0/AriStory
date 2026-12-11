@@ -335,9 +335,9 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   };
   const de = (b: Bicho, dx = 0.6, dz = 0.6) => (): V2 => ({ x: b.group.position.x + dx, z: b.group.position.z + dz });
 
-  conversaCom('noel', 'Feliz Natal, Papai Noel!', '🎅', de(noel), (g) => [
+  conversaCom('noel', 'Feliz Natal, Papai Noel!', '🎅', de(noel), () => [
     ['Noel', 'Ho, ho, ho! O Papai Noel do bar de sucos tirou o dia de folga… mas não tirou o gorro.'],
-    [g.companionName(), 'Nem a barba!'],
+    [RENAN.name, 'Nem a barba!'],
   ], () => noel.receberCarinho());
   conversaCom('corrida', 'Torcer na corrida', '🏃', () => ({ x: C.x + 3.6, z: C.z + 2.6 }), () => [
     ['Flynn', 'Volta número quarenta! O Rocco jura que tá na frente, mas eu tô uma volta inteira na frente dele.'],
@@ -359,9 +359,9 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     ['Valentina', 'Gorro de veludo e cachecol listrado: é o editorial de Natal da revista dos Gatitos.'],
     ['Pietro', 'Mais um sorriso, senhorita. A árvore no fundo, por favor.'],
   ], () => valentina.posar(3));
-  conversaCom('tia-liz', 'Tomar chocolate quente', '☕', de(liz, 0.5, 0.7), (g) => [
+  conversaCom('tia-liz', 'Tomar chocolate quente', '☕', de(liz, 0.5, 0.7), () => [
     ['Tia Liz', '¡Feliz Navidad, mis niños! Chocolate quente com canela, do jeito da minha avó. Peguem uma caneca!'],
-    [g.playerName(), 'Tá quentinho e com gosto de Natal. Obrigado, Tia Liz!'],
+    [ARI.name, 'Tá quentinho e com gosto de Natal. Obrigado, Tia Liz!'],
   ], () => liz.acenar(1.8));
   // a Gina não tem conversa solta: na boca do campinho, ela convida para a guerra de neve (`guerraDeNeve.ts`)
   conversaCom('josefina', 'Feliz Natal, Josefina!', '🌻', de(josefina), () => [

@@ -1532,7 +1532,9 @@ export class Ui {
         }
       }
     }
-    const mostra = livre && this.proximoPassoTexto !== '';
+    // com placar na tela (a guerra de neve, o ping pong) ele some: no celular os dois disputavam o topo, e o placar
+    // tapava o texto do cartão
+    const mostra = livre && this.proximoPassoTexto !== '' && !this.placar.classList.contains('show') && !this.turno.classList.contains('show');
     this.proximoPasso.classList.toggle('show', mostra);
     const passou = agora - this.proximoPassoUltimo;
     this.proximoPassoUltimo = agora;

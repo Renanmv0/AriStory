@@ -1,3 +1,4 @@
+import { RENAN } from '../../characters/cast';
 import * as T from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -52,7 +53,7 @@ export function natalNoQuarto(w: WorldBuilder, xArmario:number, zArmario:number)
         // o caminho: a cortina do Pelusa na sala só abre com a árvore acesa — quem adiou a árvore fica sabendo
         if(ativa)await g.say(g.flag(ARVORE_ACESA)
           ?'Bora voltar pra sala? Aposto que o Pelusa está aprontando alguma coisa na cortina.'
-          :'Agora falta acender a árvore da sala! Bora?', g.companionName());
+          :'Agora falta acender a árvore da sala! Bora?', RENAN.name);
       } finally {
         if(ativa){g.setCameraOmbro(null);g.freeCompanion();g.bloquearTroca(false);g.lockPlayer(false);}
       }

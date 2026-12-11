@@ -268,6 +268,12 @@ html, body {
   min-height: 2.9em;
   white-space: pre-wrap;
 }
+/*
+ * a vaga do "clique / E": um espaço invisível no fim da última linha, da largura da etiqueta. Sem ele, fala de
+ * três linhas no celular corria por baixo dela ("…no Pelusa?" sumia); com ele, a última palavra quebra antes, e
+ * só ganha uma linha a mais a fala que já ia até a borda.
+ */
+.dialogue .text::after { content: ''; display: inline-block; width: 100px; height: 1px; }
 /* sem nome (fala de narrador) a caixa não precisa do espaço da etiqueta */
 .dialogue .who[style*='none'] + .text { margin-top: 2px; }
 .dialogue .next {

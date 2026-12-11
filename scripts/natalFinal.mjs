@@ -101,6 +101,8 @@ async function falasAteOFim(prefixo, aoFalar = async () => {}) {
       continue;
     }
     await p.waitForTimeout(700);
+    // a fala termina de escrever antes de ser lida (num navegador lento, o "Xiiis!" saía pela metade)
+    await p.waitForFunction(() => window.jogo.ui?.typing == null, null, { timeout: 30000 }).catch(() => {});
     const fala = await p.evaluate(() => ({ quem: document.querySelector('.dialogue.show .who')?.textContent ?? '', texto: document.querySelector('.dialogue.show .text')?.textContent ?? '' }));
     falas.push(`${fala.quem}: ${fala.texto}`);
     n++;

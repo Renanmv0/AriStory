@@ -595,7 +595,7 @@ export class Game implements GameAPI {
       this.ui.cadernoOpen ||
       this.transitioning;
     this.input.blocked = busy || this.player.locked;
-    this.ui.mostrarProximoPasso(!busy && !this.player.locked);
+    this.ui.mostrarProximoPasso(!busy && !this.player.locked && !this.cameraDeCena());
 
     // com a apostila ou o Bebito book abertos, J e I não abrem nada por cima do livro
     const livroAberto = this.ui.apostilaOpen || this.ui.bebitoOpen;

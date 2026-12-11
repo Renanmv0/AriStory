@@ -8,7 +8,7 @@ const pasta = process.argv[2] || '/tmp/natal-toalha';
 await mkdir(pasta,{recursive:true});
 const browser = await chromium.launch({executablePath:process.env.CHROME_PATH??'/opt/pw-browsers/chromium',args:['--use-gl=angle','--use-angle=swiftshader','--enable-unsafe-swiftshader','--disable-dev-shm-usage']});
 try {
-  const p = await browser.newPage({viewport:{width:430,height:800},hasTouch:true});
+  const p = await browser.newPage(process.env.TELA==='pc'?{viewport:{width:1280,height:760}}:{viewport:{width:430,height:800},hasTouch:true});
   const erros=[]; p.on('pageerror', e=>{erros.push(String(e)); console.error(e);});
   async function abrir(query) {
     await p.goto(new URL(query,base).href,{waitUntil:'domcontentloaded'});

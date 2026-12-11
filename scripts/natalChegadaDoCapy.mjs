@@ -140,6 +140,9 @@ while (await p.evaluate(`${H}.tocando()`)) {
     const plano = await p.evaluate(`${H}.plano()`);
     ditas.push(quem);
     await p.waitForTimeout(600);
+    // a fala termina de escrever antes do clique (num navegador lento, o primeiro clique só completava o texto, e a
+    // mesma fala era contada duas vezes)
+    await p.waitForFunction(() => window.jogo.ui?.typing == null, null, { timeout: 30000 }).catch(() => {});
     await foto(`f${ditas.length}-${plano}`);
     await d.click();
     await p.waitForTimeout(300);

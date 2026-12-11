@@ -1,3 +1,4 @@
+import { ARI, RENAN } from '../../characters/cast';
 import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import type { Interactable } from '../../world/Interactable';
@@ -167,7 +168,7 @@ export function olharDePerto(w: WorldBuilder): OlharDePerto {
   const dizer = async (api: GameAPI, falas: readonly FalaDePerto[]): Promise<void> => {
     for (const [quem, texto] of falas) {
       if (!vivo) return;
-      await api.say(texto, quem === 'eu' ? api.playerName() : api.companionName());
+      await api.say(texto, quem === 'eu' ? ARI.name : RENAN.name);
     }
   };
 

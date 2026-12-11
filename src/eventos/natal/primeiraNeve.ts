@@ -1,3 +1,4 @@
+import { ARI, RENAN } from '../../characters/cast';
 import * as T from 'three';
 import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
@@ -239,8 +240,8 @@ export function neveNoQuintal(w:WorldBuilder, porta:{x:number;z:number}, xCorrei
       await g.lerCarta(conviteDaGina);
       // a primeira leitura termina com os dois combinando o caminho (a boutique da Estella, e depois a ceia)
       if(primeiraVez){
-        await g.say('Uma ceia de Natal no Villa Lobos, com a turma toda! E a Gina ainda deixou uma missão pra gente.', g.companionName());
-        await g.say('A toalha bordada da Estella! Então a gente tem que passar na boutique antes. Bora visitar a Estella?', g.playerName());
+        await g.say('Uma ceia de Natal no Villa Lobos, com a turma toda! E a Gina ainda deixou uma missão pra gente.', RENAN.name);
+        await g.say('A toalha bordada da Estella! Então a gente tem que passar na boutique antes. Bora visitar a Estella?', ARI.name);
       }
     }});
 }

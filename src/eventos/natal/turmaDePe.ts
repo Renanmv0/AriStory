@@ -107,7 +107,7 @@ export function turmaDePe(w: WorldBuilder, g: GameAPI, c: ConvidadosDaCeia) {
       return;
     }
     await g.say(['Oi, bebitos… Eu fiquei com a barraquinha dos doces. É a melhor barraquinha: dá pra provar tudo.'], 'Cookie');
-    await g.say([`Cookie, esses brigadeiros têm forminha de Natal!`], g.companionName());
+    await g.say([`Cookie, esses brigadeiros têm forminha de Natal!`], RENAN.name);
     await g.say(['Vermelha, dourada e verde. Escolhi uma por uma. Um pra cada um, que é o tamanho certo de felicidade.'], 'Cookie');
     const doAri = g.storeItem(ITENS.docinhoDoCookie, ARI.id);
     const doRenan = g.storeItem(ITENS.docinhoDoCookie, RENAN.id);
@@ -132,7 +132,7 @@ export function turmaDePe(w: WorldBuilder, g: GameAPI, c: ConvidadosDaCeia) {
   // a GINA: a portaria da festa, recebendo quem chega pelo arco
   conversa(GINA_NO_ARCO.x + 0.55, GINA_NO_ARCO.z - 0.85, 'Falar com a Gina', '🦒', 'gina', async () => {
     c.gina.encarar(g.playerPosition().x, g.playerPosition().z);
-    await g.say([`Nome na lista? ${g.playerName()} e ${g.companionName()}… riscados desde a primeira hora. Os primeiros a chegar!`], 'Gina');
+    await g.say([`Nome na lista? ${ARI.name} e ${RENAN.name}… riscados desde a primeira hora. Os primeiros a chegar!`], 'Gina');
     await g.say(['Fiquei aqui no arco de porteira, por costume. Um apito pra quem chega, e um "Feliz Natal" pra quem passa.'], 'Gina');
     await g.say(['Na hora da foto eu corro pra mesa, viu? Pescoço comprido sempre fica atrás. Tradição.'], 'Gina');
     c.gina.pararDeEncarar();

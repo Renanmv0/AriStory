@@ -1,3 +1,4 @@
+import { ARI, RENAN } from '../../characters/cast';
 import * as T from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -11,7 +12,7 @@ import type { Gina } from '../../entities/bichos/Gina';
 
 /*
  * AS COISAS PARA A DUPLA FAZER NA CEIA (a etapa 3 da ceia viva, `docs/NATAL.md` §1.5; o Renan pediu "coisas para
- * fazer"). Falas minhas — ninguém deu o texto —, os dois sempre em cena, o nome do outro por `g.companionName()`:
+ * fazer"). Falas minhas — ninguém deu o texto —, os dois sempre em cena, as falas de quem joga sempre no Ari e as do par no Renan:
  *
  *  - SENTAR NA FOGUEIRA: os dois no tronco da manta, lado a lado, de frente para o fogo e para a câmera;
  *  - o CHOCOLATE QUENTE do Tatá: ele enche duas canecas, os dois tomam ali no balcão;
@@ -101,9 +102,9 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
       camera(v(fogo.x + 1.35, 1.25, fogo.z + 1.55), v(tx, 0.62, tz));
       try {
         await esperar(0.5);
-        await g.say(['Até a neve aqui perto já virou água. Senta mais pra cá.'], g.companionName());
-        await g.say(['Mãos pro fogo, pé pro fogo… e o ombro em você.'], g.playerName());
-        await g.say(['O Dogão disse que é goleiro da fogueira. Ele não deixa apagar nem quando boceja.'], g.companionName());
+        await g.say(['Até a neve aqui perto já virou água. Senta mais pra cá.'], RENAN.name);
+        await g.say(['Mãos pro fogo, pé pro fogo… e o ombro em você.'], ARI.name);
+        await g.say(['O Dogão disse que é goleiro da fogueira. Ele não deixa apagar nem quando boceja.'], RENAN.name);
         if (!g.flag('natal:2026:perto-do-fogo')) {
           g.setFlag('natal:2026:perto-do-fogo');
           g.unlock({ id: 'natal-2026-perto-do-fogo', title: 'Perto do fogo', place: 'Ceia no Villa-Lobos', icon: '🔥',
@@ -132,20 +133,22 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
     onInteract: async () => {
       const a = ancora(choco.x, 0, choco.z, choco.giro);
       // os dois de frente para o balcão (o −Z da barraca)
-      const eu = v(-0.5, 0, BARRAQUINHA.frente + 0.52), ele = v(0.62, 0, BARRAQUINHA.frente + 0.52);
+      const eu = v(-0.6, 0, BARRAQUINHA.frente + 0.52), ele = v(0.72, 0, BARRAQUINHA.frente + 0.52);
       montar(a, eu, ele, Math.PI);
       estado.momento = 'chocolate';
       const local = (x: number, y: number, z: number): T.Vector3 => {
         const p = naBarraquinha('chocolate', x, z);
         return v(p.x, y, p.z);
       };
-      // o pedido: por cima dos ombros dos dois, o Tatá no meio do quadro (de perto, a cabeça de um tapava tudo)
-      camera(local(0.06, 2.45, 2.95), local(0.06, 0.95, 0.1));
+      // o pedido: por cima dos ombros dos dois, o Tatá no meio do quadro (de perto, a cabeça de um tapava tudo; e
+      // na altura de 2,45 as duas cabeças ainda escondiam o Tatá baixinho atrás do balcão: mais alto e com a dupla
+      // um palmo mais aberta, ele aparece inteiro entre os dois)
+      camera(local(0.06, 3.0, 2.75), local(0.06, 0.95, 0.1));
       const canecas = [canecaDeChocolate(P.lacoDoArco), canecaDeChocolate(P.presenteVerde)];
       try {
         dePe.tata.gesticular(1.2);
         await g.say(['Chocolate! Quente! Dois?'], 'Tatá');
-        await g.say(['Dois, Tatá. Com marshmallow, por favor.'], g.playerName());
+        await g.say(['Dois, Tatá. Com marshmallow, por favor.'], ARI.name);
         g.som('despejar');
         dePe.tata.gesticular(1.4);
         await esperar(0.9);
@@ -160,9 +163,9 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
         camera(local(0.06, 1.5, 3.05), local(0.06, 1.0, 0.8));
         estado.momento = 'chocolate:canecas';
         await esperar(0.6);
-        await g.say(['Hmm… tem canela. E o marshmallow derretendo em cima.'], g.companionName());
+        await g.say(['Hmm… tem canela. E o marshmallow derretendo em cima.'], RENAN.name);
         await g.say(['Avaliação: cinco estrelas. Sem pressa. Hoje é Natal.'], 'Tatá');
-        await g.say(['O Tatá sem pressa? Agora sim é Natal.'], g.playerName());
+        await g.say(['O Tatá sem pressa? Agora sim é Natal.'], ARI.name);
         if (!g.flag('natal:2026:chocolate-quente')) {
           g.setFlag('natal:2026:chocolate-quente');
           g.unlock({ id: 'natal-2026-chocolate-quente', title: 'Chocolate quente na ceia', place: 'Ceia no Villa-Lobos', icon: '☕',
@@ -205,20 +208,22 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
   w.interact({
     id: 'natal:ceia:treno', x: -5.0, z: 5.95, radius: 1.0, label: 'Tirar uma foto no trenó', icon: '📸',
     onInteract: async () => {
-      // os dois em pé na frente do encosto do trenó (do lado da cerca), de frente para quem fotografa
+      // os dois em pé, um de cada lado do trenó, de frente para quem fotografa (lado a lado na frente do encosto,
+      // os dois tapavam o trenó inteiro); e a câmera mais alta e mais perto, por cima da cerca: na altura de antes
+      // as ripas e o pisca da cerca passavam na frente das pernas dos dois
       const a = ancora(TRENO.x, 0, TRENO.z, TRENO.giro);
-      montar(a, v(0.52, 0, -1.22), v(-0.52, 0, -1.22), Math.PI);
+      montar(a, v(0.82, 0, -0.8), v(-0.82, 0, -0.8), Math.PI);
       estado.momento = 'treno';
-      const p = noTreno(0.05, -4.05);
-      const de = v(p.x, 2.3, p.z);
-      const alvoP = noTreno(0, -0.75);
-      const para = v(alvoP.x, 0.72, alvoP.z);
+      const p = noTreno(0.05, -3.45);
+      const de = v(p.x, 2.85, p.z);
+      const alvoP = noTreno(0, -0.55);
+      const para = v(alvoP.x, 0.78, alvoP.z);
       camera(de, para);
       dePe.gina.encarar(alvoP.x, alvoP.z);
       try {
         await g.say(['Deixa que eu tiro! Pescoço comprido é tripé de nascença.'], 'Gina');
         await g.say(['Mais pertinho… isso. Um, dois, três…'], 'Gina');
-        await g.say(['Xiiis!'], `${g.playerName()} e ${g.companionName()}`);
+        await g.say(['Xiiis!'], `${ARI.name} e ${RENAN.name}`);
         g.som('fotoFlash');
         await esperar(0.38);
         const dir = para.clone().sub(de).normalize();
@@ -266,9 +271,9 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
     label: pronto ? 'Olhar o boneco de vocês' : 'Fazer um boneco de neve', icon: '⛄',
     onInteract: async () => {
       if (pronto) {
-        await g.say(['Ele tá de pé ainda! O melhor boneco da ceia.'], g.companionName());
-        await g.say(['O único boneco da ceia.'], g.playerName());
-        await g.say(['Por isso mesmo.'], g.companionName());
+        await g.say(['Ele tá de pé ainda! O melhor boneco da ceia.'], RENAN.name);
+        await g.say(['O único boneco da ceia.'], ARI.name);
+        await g.say(['Por isso mesmo.'], RENAN.name);
         return;
       }
       const a = ancora(B.x, 0, B.z, giroDoBoneco);
@@ -277,7 +282,9 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
       a.updateMatrixWorld(true);
       const noA = (x: number, y: number, z: number): T.Vector3 => a.localToWorld(v(x, y, z));
       estado.momento = 'boneco';
-      camera(noA(0.35, 1.45, 3.1), noA(0, 0.62, 0.1));
+      // (de 1,45 m e a 3 m, quem se abaixa para rolar a base enchia o canto do quadro com a cabeça; e mais para trás,
+      // no celular em pé, o tronco da fogueira entrava na frente)
+      camera(noA(0.6, 2.05, 3.4), noA(0, 0.55, 0.1));
       const bolas = [0, 1, 2].map(() => {
         const m = new T.Mesh(bolaGeo, toon(P.neveFofa));
         m.visible = false;
@@ -311,7 +318,7 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
         });
       };
       try {
-        await g.say(['Neve fofa desse jeito? Tem que virar boneco.'], g.companionName());
+        await g.say(['Neve fofa desse jeito? Tem que virar boneco.'], RENAN.name);
         // a base: quem joga rola
         g.abaixarParaPegar('jogador');
         g.som('pofNaNeve');
@@ -324,14 +331,14 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
         await rolar(bolas[1], [0.6, 0.15], [0.42, 0.02], 0.22, 1.5);
         await erguer(bolas[1], v(0.03, 0.71, -0.02), 0.6);
         g.som('pofNaNeve');
-        await g.say(['Segura que eu faço a cabeça!'], g.playerName());
+        await g.say(['Segura que eu faço a cabeça!'], ARI.name);
         // a cabeça
         g.abaixarParaPegar('jogador');
         estado.momento = 'boneco:cabeca';
         await rolar(bolas[2], [-0.5, 0.3], [-0.38, 0.12], 0.17, 1.1);
         await erguer(bolas[2], v(-0.02, 1.05, 0.01), 0.55);
         g.som('pofNaNeve');
-        await g.say(['Agora ele precisa de cara. Galho de braço, cenoura de nariz… e essa cartola eu peguei emprestada do Cookie.'], g.companionName());
+        await g.say(['Agora ele precisa de cara. Galho de braço, cenoura de nariz… e essa cartola eu peguei emprestada do Cookie.'], RENAN.name);
         // pronto: o boneco do kit no lugar das três bolas (a cara, os braços de galho, a cartola e o cachecol)
         for (const b of bolas) b.visible = false;
         botarBoneco();
@@ -341,8 +348,8 @@ export function coisasDaCeia(w: WorldBuilder, g: GameAPI, dePe: DePeNaCeia) {
         g.soltarCoracoes();
         estado.momento = 'boneco:pronto';
         await esperar(0.7);
-        await g.say(['Ficou a sua cara.'], g.playerName());
-        await g.say(['Ficou a NOSSA cara.'], g.companionName());
+        await g.say(['Ficou a sua cara.'], ARI.name);
+        await g.say(['Ficou a NOSSA cara.'], RENAN.name);
         g.unlock({ id: 'natal-2026-boneco-da-ceia', title: 'Um boneco só nosso', place: 'Ceia no Villa-Lobos', icon: '⛄',
           note: 'Três bolas de neve roladas a quatro mãos, do lado da fogueira. Ele ficou lá, de cartola, olhando a ceia.' });
       } finally {

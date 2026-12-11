@@ -1,3 +1,4 @@
+import { RENAN } from '../../characters/cast';
 import * as T from 'three';
 import { toon } from '../../core/materials';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -204,7 +205,7 @@ export function prepararToalhaDaCeia(w:WorldBuilder, piso:T.Group, caixa:{x:numb
       await g.say('Prontinho, laço dado. E o Mano pediu que vocês passem na sorveteria. Parece que ele guardou uma coisa no gelo.', 'Estella');
       if(!ativa)return;
       // a semente da decisão da bilheteria (docs/NATAL.md §1.8): reparar, sem decidir nada ainda
-      await g.say('Primeiro o convite da Gina, agora a toalha da Estella… esse Natal tá cheio de gente cuidando da gente.', g.companionName());
+      await g.say('Primeiro o convite da Gina, agora a toalha da Estella… esse Natal tá cheio de gente cuidando da gente.', RENAN.name);
       if(!ativa)return;
       g.setFlag(FLOCO_NA_TOALHA,floco); g.setFlag(TOALHA);
       g.unlock({id:'natal-2026-toalha',title:'O último ponto da toalha',place:'Boutique da Estella',icon:'🧵',

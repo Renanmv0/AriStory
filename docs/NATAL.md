@@ -32,6 +32,17 @@
 >   mensagem do Renan —, e dormir no quarto acaba o Natal: o parque volta ao normal, e a casa também — os enfeites dela vão para o
 >   baú da garagem, para pôr no quintal (§5.7). A foto dos dois fica PINTADA no quadro de memórias.
 >   Teste: `scripts/natalFinal.mjs` (`?natal&ate=noite25`, `?natal&ate=fim`), `scripts/quintal.mjs` (`SO=natal`).
+> - **Quem fala é sempre o Ari (2026-12-11, decisão do Renan):** "durante as cenas e conversas, o principal é o Ari
+>   sempre". As falas de Natal têm o rótulo FIXO (`ARI.name` / `RENAN.name`), mesmo com o T trocado; só o rótulo — os
+>   corpos seguem quem joga. Não use `g.playerName()`/`g.companionName()` nas falas daqui (ver Invariantes no
+>   `CLAUDE.md`). A bolinha e a guerra de neve, que são jogo, seguem quem joga.
+> - **Auditoria de câmera e texto (2026-12-11):** todos os `scripts/natal*.mjs` rodados no celular em pé e no
+>   computador, foto por foto. Acertados: a vaga do "clique / E" no fim da fala (`.dialogue .text::after`, o texto
+>   não passa mais por baixo dele no celular), o cartãozinho do próximo passo escondido com câmera de cena (a
+>   abertura dos presentinhos) e com placar na tela (a guerra de neve), os avisos dos presentinhos esperando a dupla
+>   ficar livre, a lente do celular em pé na meia-noite (`eventos/natal/lenteEmPe.ts`, também na montagem), a tomada
+>   da dança (o rosto do Ari aparece), a da caixa e a da janela na montagem, a saída e a sacudida do Capy (de dentro
+>   da cerca), e o chocolate, o trenó e o boneco da ceia viva.
 > - **O que falta e depende dele:** ligar no jogo (§6).
 > - **A ideia do quarto (anotada em 2026-12-05):** a cutscene no quarto do Ari antes da caixa de enfeites. FEITA no
 >   mesmo dia (§1.0).

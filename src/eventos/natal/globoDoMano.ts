@@ -1,3 +1,4 @@
+import { ARI } from '../../characters/cast';
 import * as T from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon } from '../../core/materials';
@@ -413,7 +414,7 @@ export function montarGloboDoMano(w:WorldBuilder, posto:{x:number;z:number}, man
         await g.say('Globo de neve pronto! Eu levo pra ceia, de nadadeira em nadadeira. E vão ver o Cookie na bilheteria. Pedi papel de presente e o Jean-Luc mandou embrulhar a máquina de bilhete.', 'Mano');
         if(!ativa)return;
         // a semente da decisão da bilheteria (docs/NATAL.md §1.8)
-        await g.say('Ele fez até a gente de pinguim de chocolate… e a gente só chegou e ganhou. De novo.', g.playerName());
+        await g.say('Ele fez até a gente de pinguim de chocolate… e a gente só chegou e ganhou. De novo.', ARI.name);
         if(!ativa)return;
         g.setFlag(MANGA,escolhido.nome==='manga'); g.setFlag(MARACUJA,escolhido.nome==='maracujá'); g.setFlag(SOBREMESA);
         g.unlock({id:'natal-2026-globo',title:'Neve de colher',place:'Sorveteria do Mano',icon:'🍨',

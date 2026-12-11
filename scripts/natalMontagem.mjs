@@ -106,6 +106,9 @@ try {
   for (let i = 0; i < 6 && !(await p.evaluate(() => window.jogo.flag('natal:2026:ouviu-a-campainha') && !document.querySelector('.dialogue.show'))); i++) {
     await p.locator('.dialogue.show').waitFor({ timeout: 60000 }); // a câmera volta da árvore antes, no relógio do jogo
     await p.waitForTimeout(700);
+    // a fala termina de escrever antes do clique (num navegador lento, cada clique só completava o texto e o laço
+    // acabava antes das falas)
+    await p.waitForFunction(() => window.jogo.ui?.typing == null, null, { timeout: 30000 }).catch(() => {});
     falasDaCampainha.push(await p.locator('.dialogue.show').innerText());
     await p.locator('.dialogue.show').click();
     await p.waitForTimeout(500);
