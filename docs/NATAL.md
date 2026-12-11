@@ -454,11 +454,11 @@ tirar as cenas que já foram feitas, pode mudar as falas caso precise". Antes, a
 no meio da cena do Cookie, com a dupla escondida e a câmera na máquina. Nenhuma cena saiu; o que mudou:
 
 - **A semente, antes** (uma fala cada, sem decidir nada): no fim da toalha da Estella, quem acompanha repara que o
-  Natal está cheio de gente cuidando deles (o Papita, o convite da Gina, a toalha); no fim do globo do Mano, quem joga
+  Natal está cheio de gente cuidando deles (o convite da Gina, a toalha; as roupas do Papita não, foi o Renan que pediu); no fim do globo do Mano, quem joga
   repara que os dois só chegam e ganham.
 - **A virada, na bilheteria** (`eventos/natal/naBilheteria.ts`): desembrulhada a máquina, a câmera sai do guichê e
   mostra OS DOIS de frente um para o outro na frente da cabine, com o Cookie na janela. A conversa lembra o que
-  ganharam (as roupas do Papita, o convite da Gina, a toalha da Estella, o globo do Mano, até a máquina embrulhada
+  ganharam (o convite da Gina, a toalha da Estella, o globo do Mano, até a máquina embrulhada
   pelo Jean-Luc), e vem a pergunta de verdade: "Um presente para cada um da turma?". "Pensar mais um pouco" deixa
   para depois (o guichê fica "Pensar nos presentes").
 - **A LISTA**: decidido, o Cookie oferece a máquina ("imprime até lista"), ela solta uma tira de papel de bilhete (a boca

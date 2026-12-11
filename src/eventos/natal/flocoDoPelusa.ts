@@ -144,7 +144,7 @@ export function montarFlocoDoPelusa(w:WorldBuilder,pelusa:Pelusa,x:number,z:numb
         // o último nome da lista de presentes (docs/NATAL.md §1.8)
         await g.say('Pronto: o último nome da lista. Dez presentes, um de cada vez.', g.playerName());if(!viva)return true;
         await g.say('E o Pelusa nem sabia que estava nela.', g.companionName());if(!viva)return true;
-        g.toast('Lista de presentes: todo mundo ganhou!', '📜');
+        g.toast('Lista de presentes: os dez nomes riscados!', '📜');
         await g.say('O Mano mandou avisar que já está todo mundo no Villa-Lobos. Vamos até a mesa de piquenique? Ele guardou dois lugares.', 'Renan');
       }
       return true;

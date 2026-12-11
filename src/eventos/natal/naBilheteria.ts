@@ -225,7 +225,7 @@ export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, gui
         osDois();cookieOlhando(DUPLA.x,DUPLA.z);
         await g.say('Até a máquina do Cookie ganhou presente. O Jean-Luc embrulhou uma máquina!', C);
         if(!ativa)return true;
-        await g.say('Para pra pensar… desde que o Natal começou, a gente só ganha. A roupa do Papita, o convite da Gina, a toalha da Estella, o globo do Mano…', P);
+        await g.say('Para pra pensar… desde que o Natal começou, a gente só ganha. O convite da Gina, a toalha da Estella, o globo do Mano…', P);
         if(!ativa)return true;
         await g.say('E o Cookie, que entrega um bilhete pra gente toda vez que a gente sobe na roda. Ele nunca ganhou nenhum.', C);
         if(!ativa)return true;
