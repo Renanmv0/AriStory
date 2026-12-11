@@ -32,6 +32,8 @@ export interface LembreteDoDiario {
   texto: string;
   /** uma listinha com ✓ (o dia 25 do Natal: o que já foi feito e o que falta), embaixo do texto */
   itens?: ReadonlyArray<{ texto: string; feito: boolean }>;
+  /** a listinha só no diário: o cartãozinho do canto mostra o título e o texto (a lista de presentes do Natal, comprida) */
+  itensSoNoDiario?: boolean;
 }
 
 /** preenche a listinha do lembrete (uma linha por item, ✓ no que já foi feito) e esconde quando não tem */
@@ -1522,7 +1524,7 @@ export class Ui {
           this.proximoPasso.querySelector('.icon')!.textContent = l.icone;
           this.proximoPasso.querySelector('b')!.textContent = l.titulo;
           this.proximoPasso.querySelector('.texto')!.textContent = l.texto;
-          preencherItens(this.proximoPasso.querySelector('.itens')!, l);
+          preencherItens(this.proximoPasso.querySelector('.itens')!, l.itensSoNoDiario ? { ...l, itens: undefined } : l);
           this.proximoPasso.classList.remove('fechado', 'novo');
           void this.proximoPasso.offsetWidth; // recomeça o pulinho
           this.proximoPasso.classList.add('novo');

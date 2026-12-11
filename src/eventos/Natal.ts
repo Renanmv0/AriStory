@@ -63,6 +63,11 @@ export function estellaEsperaNaBoutique(g: GameAPI): boolean {
 
 export const SOBREMESA = 'natal:2026:globo-do-mano';
 export const MAQUINA_ABERTA = 'natal:2026:maquina-desembrulhada';
+/**
+ * A NOSSA VEZ (docs/NATAL.md §1.8): na bilheteria do Cookie, os dois decidem dar um presente para cada um da turma, e
+ * a máquina imprime a lista. Save de antes desta flag que já deu o presente do Cookie conta como decidido.
+ */
+export const A_NOSSA_VEZ = 'natal:2026:a-nossa-vez';
 export const PRESENTE_COOKIE = 'natal:2026:presente-cookie';
 export const PRESENTE_MANO = 'natal:2026:presente-mano';
 export const PRESENTE_ESTELLA = 'natal:2026:presente-estella';
@@ -158,7 +163,7 @@ export function adiantarNatal(g: GameAPI, ate: string): boolean {
   const ATES = ['ceia', 'presentes', 'noite', 'dia', 'foto', 'noite25', 'fim'];
   if (!ATES.includes(ate)) return false;
   const depois = (marco: string): boolean => ATES.indexOf(ate) >= ATES.indexOf(marco);
-  for (const f of [PEDIDO_DE_NATAL, CASA_MONTADA, ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
+  for (const f of [PEDIDO_DE_NATAL, CASA_MONTADA, ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, A_NOSSA_VEZ, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
     PRESENTE_JOSEFINA, PRESENTE_NOEL, PRESENTE_CAPY, PRESENTE_WALTER, PRESENTE_JEAN_LUC, PRESENTE_GINA, PRESENTE_PELUSA,
     // a campainha e a entrega do Tatá (de `eventos/natal/encomenda.ts`): sem elas a campainha tocava no quarto
     'natal:2026:ouviu-a-campainha', 'natal:2026:recebeu-do-tata']) g.setFlag(f);
@@ -177,4 +182,9 @@ export function adiantarNatal(g: GameAPI, ate: string): boolean {
   if (depois('noite25')) g.setFlag(FOTO_NA_ARVORE);
   if (depois('fim')) for (const f of [FOTO_DOS_DOIS, FIM_DO_NATAL]) g.setFlag(f);
   return true;
+}
+
+/** a dupla já decidiu dar presentes à turma (a flag da bilheteria, ou um save de antes dela já no presente do Cookie) */
+export function decidiramDarPresentes(g: { flag(id: string): boolean }): boolean {
+  return g.flag(A_NOSSA_VEZ) || g.flag(PRESENTE_COOKIE);
 }

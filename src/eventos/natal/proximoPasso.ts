@@ -1,6 +1,7 @@
 import type { GameAPI } from '../../core/types';
 import type { LembreteDoDiario } from '../../ui/Ui';
-import { ARVORE_ACESA, CEIA_SERVIDA, FOTO_DOS_DOIS, FOTO_NA_ARVORE, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA, PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER, PRIMEIRA_NEVE, SOBREMESA, TOALHA, VESTIRAM, casaMontada, pedidoFeito, natalAtivo } from '../Natal';
+import { ARVORE_ACESA, CEIA_SERVIDA, FOTO_DOS_DOIS, FOTO_NA_ARVORE, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA, PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER, PRIMEIRA_NEVE, SOBREMESA, TOALHA, VESTIRAM, casaMontada, pedidoFeito, natalAtivo, A_NOSSA_VEZ, decidiramDarPresentes } from '../Natal';
+import { LISTA_DE_PRESENTES } from './listaDePresentes';
 
 /** o Tatá já entregou os pacotinhos do Papita (`eventos/natal/encomenda.ts`) */
 const ENTREGUE = 'natal:2026:recebeu-do-tata';
@@ -24,6 +25,16 @@ export function proximoPassoDoNatal(g: Pick<GameAPI, 'flag'>): LembreteDoDiario 
   if (g.flag(DIA_DE_NATAL)) return listaDoDia(g);
   const texto = depoisDaCeia(g) ?? textoDoPasso(g);
   if (!texto) return null;
+  // da decisão na bilheteria até o último presente, o passo é a LISTA DE PRESENTES (docs/NATAL.md §1.8): a conta no
+  // título, o próximo presente no texto, e a lista inteira com o ✓ só no diário (dez linhas no cartãozinho do canto
+  // chegavam aos botões no celular)
+  if (decidiramDarPresentes(g) && !g.flag(PRESENTE_PELUSA) && depoisDaCeia(g) === null) {
+    const dados = LISTA_DE_PRESENTES.filter((p) => g.flag(p.flag)).length;
+    return {
+      icone: '📜', titulo: `Lista de presentes: ${dados} de ${LISTA_DE_PRESENTES.length}`, texto,
+      itens: LISTA_DE_PRESENTES.map((p) => ({ texto: p.nome, feito: g.flag(p.flag) })), itensSoNoDiario: true,
+    };
+  }
   return { icone: '🎄', titulo: 'Natal: próximo passo', texto };
 }
 
@@ -94,6 +105,7 @@ const DEPOIS_DO_CONVITE: readonly (readonly [string, string])[] = [
   [PRESENTE_ESTELLA, 'Pintar as plaquinhas da Josefina na estufa do clube (o ônibus sai do ponto do Villa Lobos).'],
   [PRESENTE_MANO, 'Levar um presente para a Estella, na boutique do Villa Lobos.'],
   [PRESENTE_COOKIE, 'Ajustar a colher do Mano na mesinha do lado da sorveteria.'],
+  [A_NOSSA_VEZ, 'O primeiro nome da lista: o bilhete do Cookie, na máquina do guichê da bilheteria.'],
   [SOBREMESA, 'Ver o que deixaram no guichê da bilheteria do Cookie, no Villa Lobos.'],
   [TOALHA, 'Ver a surpresa que o Mano guardou no gelo, na sorveteria do Villa Lobos.'],
   [CONVITE, 'Buscar a toalha da ceia na boutique da Estella, no Villa Lobos.'],

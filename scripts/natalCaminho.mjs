@@ -30,7 +30,8 @@ const FILA = [
   ['convite-da-gina', 'correio do portão'],
   ['toalha-da-ceia', 'boutique da Estella, no Villa Lobos'],
   ['globo-do-mano', 'sorveteria do Villa Lobos'],
-  ['presente-cookie', 'bilheteria do Cookie'],
+  ['a-nossa-vez', 'bilheteria do Cookie'],
+  ['presente-cookie', 'bilhete do Cookie'],
   ['presente-mano', 'mesinha do lado da sorveteria'],
   ['presente-estella', 'presente para a Estella'],
   ['presente-josefina', 'estufa do clube'],
@@ -139,15 +140,35 @@ try {
   }
 
   const vistos = [];
+  // da decisão na bilheteria ao último presente (docs/NATAL.md §1.8), o passo é a LISTA DE PRESENTES: a conta no
+  // título, os dez nomes com o ✓ no diário, e só a conta no cartãozinho do canto
+  let naLista = false, dados = 0;
   for (const [flag, trecho] of FILA) {
     await abrirDiario();
     const texto = await lembrete();
-    ok(texto?.includes('Natal: próximo passo') && texto.includes(trecho), `antes de ${flag ?? 'a ceia'}: "${texto?.replace('Natal: próximo passo', '')}"`);
+    const titulo = naLista && flag !== null ? `Lista de presentes: ${dados} de 10` : 'Natal: próximo passo';
+    ok(texto?.includes(titulo) && texto.includes(trecho), `antes de ${flag ?? 'a ceia'}: "${texto?.replace(titulo, `[${titulo}] `)}"`);
+    if (naLista && flag !== null) {
+      const itens = await p.evaluate(() => [...document.querySelectorAll('.journal .lembrete .itens span')].map((i) => [i.textContent, i.classList.contains('feito')]));
+      ok(itens.length === 10 && itens.filter((i) => i[1]).length === dados && itens[0][0].includes('Cookie') && itens[9][0].includes('Pelusa'),
+        `  a lista no diário: ${itens.map(([t, f]) => (f ? '✓' : '·') + t.slice(2)).join(' ')}`);
+      if (flag === 'presente-cookie' || flag === 'presente-josefina') await foto(`diario-lista-${flag}`);
+    }
     ok(!vistos.includes(texto), '  o texto mudou desde o passo anterior');
     vistos.push(texto);
     if (flag === 'presente-josefina' || flag === null) await foto(`diario-${flag ?? 'ceia'}`);
     await fecharDiario();
     if (flag) await p.evaluate((f) => window.jogo.setFlag(f), N + flag);
+    if (flag === 'a-nossa-vez') {
+      naLista = true;
+      // o cartãozinho do canto: a conta no título e o próximo passo, sem as dez linhas
+      await umPouco();
+      const c = await cartao();
+      ok(c.show && c.titulo === 'Lista de presentes: 0 de 10' && c.texto.includes('bilhete do Cookie') && c.itens.length === 0,
+        `  o cartãozinho com a lista: "${c.titulo}" / "${c.texto}" / ${c.itens.length} linhas`);
+      await foto('cartao-lista');
+    }
+    if (flag?.startsWith('presente-')) dados++;
   }
   // DEPOIS DA CEIA o lembrete continua até o dia 25 ("depois da ceia, como vou para o dia 25 em si?"), e no dia 25
   // vira uma LISTINHA de quatro (a árvore, a turma, a bolinha no par e a guerra), com o ✓ no que já foi feito

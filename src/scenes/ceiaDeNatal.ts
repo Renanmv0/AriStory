@@ -222,7 +222,7 @@ export const ceiaDeNatal:SceneDef={
         const presentes=servido&&!g.flag(PRESENTES_DA_ESCOLA);
         const opcoes=servido?['📷 Reunir a turma','Ficar na festa']:['❄️ Servir o globo','Ficar na festa'];
         if(presentes)opcoes.unshift('🎅 Chamar o Papai Noel');
-        const escolha=await g.ask(presentes?'O saco de presentes da escola está escondido atrás da árvore. Quem vai entregar?':servido?'A turma cabe em mais uma foto?':'O Mano guardou o meio da mesa para vocês.',opcoes);
+        const escolha=await g.ask(presentes?'O último da lista: o saco de presentes da turma da escola, escondido atrás da árvore. Quem vai entregar?':servido?'A turma cabe em mais uma foto?':'O Mano guardou o meio da mesa para vocês.',opcoes);
         if(!viva)return;
         if(presentes&&escolha===0){
           await comCamera(async()=>{await noiteDosPresentes(cenaDaCeia);},true);
@@ -253,6 +253,9 @@ export const ceiaDeNatal:SceneDef={
             for(const m of destaques.values())m.gesticular(1.25);
             await g.say('Olha só quem coube na mesa que a gente pôs. Feliz Natal, turma!', 'Ari');if(!viva)return;
             if(!servido){
+              // o fecho da lista de presentes (docs/NATAL.md §1.8): a mesa inteira ganhou
+              destaques.get('mano')?.gesticular(1.1);
+              await g.say('E um brinde pros dois que deram presente pra mesa inteira! Até a minha colher nova veio pra ceia.', 'Mano');if(!viva)return;
               servido=true;g.setFlag(CEIA_SERVIDA);ceia.label=rotuloDaCeia();
               g.unlock({id:'natal-2026-ceia-da-turma',title:'Cabia todo mundo',place:'Ceia no Villa-Lobos',icon:'🎄',
                 note:'A dupla serviu o globo do Mano sobre a toalha da Estella. Até o fiscal de duas colheres apareceu para o brinde.'});

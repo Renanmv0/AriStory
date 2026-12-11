@@ -4,7 +4,8 @@ import { toon } from '../../core/materials';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { Cookie } from '../../entities/bichos/Cookie';
 import type { Interactable } from '../../world/Interactable';
-import { PRESENTE_MANO, MAQUINA_ABERTA, PRESENTE_COOKIE, SOBREMESA, natalAtivo } from '../Natal';
+import { PRESENTE_MANO, MAQUINA_ABERTA, PRESENTE_COOKIE, SOBREMESA, A_NOSSA_VEZ, natalAtivo } from '../Natal';
+import { carregarAsLetras, listaNaTela } from './listaDePresentes';
 
 const vinho=0xa73549, mel=0xe1af61, pinho=0x28584f, creme=0xf8e6c1;
 const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
@@ -49,6 +50,45 @@ export function papelDaBilheteria(tipo:Papel){
   const tex=new T.CanvasTexture(tela);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
   return new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});
 }
+/**
+ * A TIRA DA LISTA saindo da máquina (docs/NATAL.md §1.8): papel de bilhete com o cabeçalho impresso e as dez linhas
+ * rabiscadas à mão, alternando o azul do Ari e o roxo do Renan. De perto ela só precisa LER como lista; quem lê os
+ * nomes é a lista na tela (`listaDePresentes.ts`).
+ */
+function papelDaLista(){
+  const tela=document.createElement('canvas');tela.width=128;tela.height=448;
+  const c=tela.getContext('2d')!;
+  c.fillStyle='#fff3d6';c.fillRect(0,0,128,448);
+  c.strokeStyle='#276553';c.lineWidth=3;c.strokeRect(6,6,116,436);
+  c.fillStyle='#9d3d4d';c.fillRect(20,20,88,9);c.fillRect(30,34,68,6);
+  c.strokeStyle='#bb924c';c.setLineDash([4,3]);c.lineWidth=1.5;c.beginPath();c.moveTo(14,50);c.lineTo(114,50);c.stroke();c.setLineDash([]);
+  for(let i=0;i<10;i++){
+    const y=72+i*33;
+    c.strokeStyle='#276553';c.lineWidth=1.6;c.strokeRect(16,y-9,10,10);
+    c.strokeStyle=i%2?'#71368d':'#284c9c';c.lineWidth=2.4;c.beginPath();c.moveTo(34,y-2);
+    for(let k=1;k<=14;k++)c.lineTo(34+k*(28+((i*7)%5)*4)/7,y-2+Math.sin(k*1.9+i)*3.2);
+    c.stroke();
+  }
+  c.strokeStyle='#284c9c';c.lineWidth=2.4;c.beginPath();c.moveTo(20,420);for(let k=1;k<=10;k++)c.lineTo(20+k*4,420+Math.sin(k*2.2)*4);c.stroke();
+  c.strokeStyle='#71368d';c.beginPath();c.moveTo(70,420);for(let k=1;k<=10;k++)c.lineTo(70+k*4,420+Math.sin(k*1.7)*4);c.stroke();
+  const tex=new T.CanvasTexture(tela);tex.colorSpace=T.SRGBColorSpace;tex.anisotropy=4;
+  return new T.MeshBasicMaterial({map:tex,side:T.DoubleSide});
+}
+/** quantas fatias a tira dobrada tem, da boca à ponta (a impressão revela uma fatia por vez) */
+const FATIAS_DA_LISTA=32;
+function tiraDobrada(){
+  const caminho=new T.CatmullRomCurve3([v(0,.165,.17),v(0,.12,.185),v(0,.045,.205),v(0,.012,.219),v(0,-.02,.226),v(0,-.09,.229),v(0,-.19,.23)]);
+  const pos:number[]=[],uv:number[]=[],idx:number[]=[];
+  for(let i=0;i<=FATIAS_DA_LISTA;i++){
+    const u=i/FATIAS_DA_LISTA,p=caminho.getPointAt(u);
+    pos.push(-.06,p.y,p.z,.06,p.y,p.z);uv.push(0,1-u,1,1-u);
+    if(i<FATIAS_DA_LISTA){const a=i*2;idx.push(a,a+2,a+1,a+1,a+2,a+3);}
+  }
+  const geo=new T.BufferGeometry();
+  geo.setAttribute('position',new T.Float32BufferAttribute(pos,3));geo.setAttribute('uv',new T.Float32BufferAttribute(uv,2));
+  geo.setIndex(idx);geo.computeVertexNormals();
+  return geo;
+}
 function prensa(){
   const raiz=new T.Group(), maquina=new T.Group(), pacote=new T.Group(), alavanca=new T.Group();
   const estampa=papelDaBilheteria('embrulho'), dedicacao=papelDaBilheteria('cookie'), etiqueta=papelDaBilheteria('mano');
@@ -82,9 +122,15 @@ function prensa(){
   const bilhete=new T.Mesh(new T.PlaneGeometry(.438,.219),dedicacao);
   const tira=new T.Mesh(new T.PlaneGeometry(.295,.1475),etiqueta);
   tira.position.set(.35,.003,.09);tira.rotation.set(-Math.PI/2,0,-.24);
-  raiz.add(bilhete,tira);
-  return {raiz,maquina,pacote,alavanca,bilhete,tira,soltar(){
-    for(const mat of [estampa,dedicacao,etiqueta]){mat.map?.dispose();mat.dispose();}
+  // a lista sai pela mesma boca do bilhete; a borda de cima da tira mora na boca e ela cresce para a ponta
+  // a boca fica a 4 cm da borda do balcão: a tira sai, dobra na quina do tampo e fica pendurada na frente dele, como
+  // o papel de verdade. Ela já nasce dobrada no caminho, e a impressão revela o papel da boca para a ponta.
+  const papelLista=papelDaLista();
+  const lista=new T.Mesh(tiraDobrada(),papelLista);
+  lista.visible=false;
+  raiz.add(bilhete,tira,lista);
+  return {raiz,maquina,pacote,alavanca,bilhete,tira,lista,soltar(){
+    for(const mat of [estampa,dedicacao,etiqueta,papelLista]){mat.map?.dispose();mat.dispose();}
   }};
 }
 
@@ -98,18 +144,23 @@ export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, gui
   const x=local.x-.035,z=local.z+1.174;
   function sincronizar(){
     if(!pecas)return;
-    const aberta=g.flag(MAQUINA_ABERTA), entregue=g.flag(PRESENTE_COOKIE);
+    const aberta=g.flag(MAQUINA_ABERTA), entregue=g.flag(PRESENTE_COOKIE), decidido=g.flag(A_NOSSA_VEZ);
     pecas.pacote.visible=!aberta;pecas.maquina.visible=aberta;
     pecas.tira.visible=pecas.bilhete.visible=entregue;
     pecas.bilhete.position.set(.425,.48,-.097);pecas.bilhete.rotation.set(0,0,-.06);
-    guiche.label=entregue?'Ver a dedicatória do Cookie':aberta?'Imprimir o presente do Cookie':'Desatar o laço do guichê';
-    guiche.icon=entregue?'🎟️':'🎁';
+    guiche.label=entregue?'Ver a dedicatória do Cookie':decidido?'Imprimir o presente do Cookie':aberta?'Pensar nos presentes':'Desatar o laço do guichê';
+    guiche.icon=entregue?'🎟️':decidido?'📜':'🎁';
   }
   function atualizar(){
     if(pecas || !g.flag(SOBREMESA))return;
     // o nome é o que a neve do parque procura: dentro da cabine não neva (`neveNoParque.ts`, LIMPAS)
     pecas=prensa();pecas.raiz.name='prensa-do-cookie';w.add(w.place(pecas.raiz,x,1.077,z));sincronizar();
   }
+  // A VIRADA (docs/NATAL.md §1.8): os dois em pé na frente da cabine, de três quartos, meio virados um para o outro e
+  // meio para a câmera (de perfil puro, na régua chibi, só se vê cabelo), com o Cookie na janela atrás
+  const DUPLA={x:x,z:z+1.42};
+  const lugar=(dx:number)=>{const o=new T.Object3D();o.position.set(DUPLA.x+dx,0,DUPLA.z);w.root.add(o);return o;};
+  const lugarDeQuemJoga=lugar(-.40), lugarDeQuemAcompanha=lugar(.40);
   atualizar();
   w.onUpdate(dt=>{atualizar();mover?.(dt);});
   w.aoDesmontar(()=>{ativa=false;mover=undefined;pecas?.soltar();});
@@ -124,11 +175,32 @@ export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, gui
     if(!pecas || ocupado())return false;
     if(emCena)return true;
     emCena=true;
-    const {pacote,maquina,bilhete,alavanca,tira}=pecas;
+    const {pacote,maquina,bilhete,alavanca,tira,lista}=pecas;
+    const P=g.playerName(), C=g.companionName();
+    const deQuemJoga=g.playerPosition().clone(), deQuemAcompanha=g.companionPosition().clone();
+    const giroJoga=g.playerFacing(), giroAcompanha=g.companionFacing();
+    let montados=false;
     g.lockPlayer(true);g.setPlayerVisible(false);g.setCompanionVisible(false);
     const fov=T.MathUtils.radToDeg(2*Math.atan(Math.max(.42,.51*innerHeight/innerWidth)));
-    g.setCameraOmbro(v(x+.10,1.74,z+1.47),v(x,1.39,z),fov);
+    /** de perto, a máquina no guichê (os dois somem: a câmera fica onde eles estariam) */
+    const naMaquina=()=>{g.setPlayerVisible(false);g.setCompanionVisible(false);g.setCameraOmbro(v(x+.10,1.74,z+1.47),v(x,1.39,z),fov);};
+    /** os dois na frente da cabine, de três quartos, e a câmera de frente para eles com a janela do Cookie atrás */
+    const osDois=()=>{
+      if(!montados){
+        montados=true;
+        g.ridePlayer(lugarDeQuemJoga,v(0,0,0),1,Math.PI/4);
+        g.rideCompanion(lugarDeQuemAcompanha,v(0,0,0),1,-Math.PI/4);
+      }
+      g.setPlayerVisible(true);g.setCompanionVisible(true);
+      const fovDosDois=T.MathUtils.radToDeg(2*Math.atan(Math.max(.36,.62*innerHeight/innerWidth)));
+      g.setCameraOmbro(v(DUPLA.x+.25,1.38,DUPLA.z+2.35),v(DUPLA.x,1.02,DUPLA.z-.35),fovDosDois);
+    };
     let mostrandoCookie=false;
+    const cookieOlhando=(ax:number,az:number)=>{
+      if(!mostrandoCookie){mostrandoCookie=true;pausarCookie(true);cookie.entrarEmServico();}
+      cookie.encarar(ax,az);
+    };
+    naMaquina();
     try{
       if(g.flag(PRESENTE_COOKIE)){
         await g.say(g.flag(PRESENTE_MANO) ? 'O Mano me mostrou a colher nova. Contou que agora consegue servir até quando a nadadeira tá gelada!' : 'Deixei o meu aqui na janela. Levem a etiqueta até a mesinha ao lado da sorveteria. Dá para montar lá a colher do Mano.', 'Cookie');
@@ -148,7 +220,51 @@ export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, gui
         if(!ativa)return true;
         g.setFlag(MAQUINA_ABERTA);sincronizar();
       }
-      await g.say('A gente sempre sai daqui segurando alguma coisa que os outros deram. E se, neste Natal, fosse a nossa vez?', 'Ari');
+      if(!g.flag(A_NOSSA_VEZ)){
+        // ------------------------------------------------ A VIRADA: a nossa vez
+        osDois();cookieOlhando(DUPLA.x,DUPLA.z);
+        await g.say('Até a máquina do Cookie ganhou presente. O Jean-Luc embrulhou uma máquina!', C);
+        if(!ativa)return true;
+        await g.say('Para pra pensar… desde que o Natal começou, a gente só ganha. A roupa do Papita, o convite da Gina, a toalha da Estella, o globo do Mano…', P);
+        if(!ativa)return true;
+        await g.say('E o Cookie, que entrega um bilhete pra gente toda vez que a gente sobe na roda. Ele nunca ganhou nenhum.', C);
+        if(!ativa)return true;
+        await g.say('A gente sempre sai daqui segurando alguma coisa que os outros deram. E se, neste Natal, fosse a nossa vez?', P);
+        if(!ativa || await g.ask('Dar um presente para cada um da turma?', ['🎁 Um pra cada um!','Pensar mais um pouco'])!==0 || !ativa)return true;
+        g.soltarCoracoes(1);g.som('sino');
+        await g.say('Um pra cada um! Mas presente pensado, do jeitinho de cada um. Nada de qualquer coisa.', C);
+        if(!ativa)return true;
+        await g.say('Então a gente precisa de uma lista. Com todo mundo, sem esquecer ninguém.', P);
+        if(!ativa)return true;
+        await g.say('Essa máquina imprime bilhete, etiqueta… O Jean-Luc jura que imprime até lista. Querem testar?', 'Cookie');
+        if(!ativa)return true;
+        // a máquina imprime a tira da lista: a manivela girando e o papel saindo pela boca, deitando no balcão
+        naMaquina();
+        lista.geometry.setDrawRange(0,0);lista.visible=true;g.som('clique');
+        await animar(1.7,t=>{
+          alavanca.rotation.x=t*Math.PI*6;
+          lista.geometry.setDrawRange(0,6*Math.round(FATIAS_DA_LISTA*t));
+        });
+        if(!ativa)return true;
+        g.som('sino');
+        await carregarAsLetras();
+        if(!ativa)return true;
+        await g.lerCarta(listaNaTela());
+        if(!ativa)return true;
+        g.setFlag(A_NOSSA_VEZ);
+        g.unlock({id:'natal-2026-a-nossa-vez',title:'A nossa vez',place:'Bilheteria do Villa Lobos',icon:'📜',
+          note:'Desde o começo do Natal, Ari e Renan só ganhavam. Na bilheteria do Cookie, decidiram dar um presente para cada um da turma, e a máquina de bilhetes imprimiu a lista.'});
+        lista.visible=false;sincronizar();
+        osDois();cookieOlhando(DUPLA.x,DUPLA.z);
+        await g.say('Dez nomes, e ainda a turma da escola. Um de cada vez, até a ceia.', C);
+        if(!ativa)return true;
+        await g.say('E o primeiro nome da lista está bem aqui na janela.', P);
+        if(!ativa)return true;
+        naMaquina();
+      }else{
+        await g.say('O primeiro nome da lista está bem aqui na janela.', P);
+        if(!ativa)return true;
+      }
       if(!ativa || await g.ask('O Cookie já entregou tantos bilhetes. Vamos fazer um só dele?', ['🎟️ Girar a manivela','Guardar para depois'])!==0 || !ativa)return true;
       bilhete.visible=true;g.som('clique');
       await animar(1.12,t=>{
@@ -167,24 +283,27 @@ export function natalNaBilheteria(w:WorldBuilder, local:{x:number;z:number}, gui
       });
       if(!ativa)return true;
       tira.visible=true;g.som('sino');
-      mostrandoCookie=true;pausarCookie(true);
-      cookie.entrarEmServico();cookie.encarar(cookie.x+.06,cookie.z+2.2);cookie.receberCarinho();
+      cookieOlhando(cookie.x+.06,cookie.z+2.2);cookie.receberCarinho();
       g.setCameraOmbro(v(cookie.x+.06,1.47,cookie.z+2.48),v(cookie.x,.94,cookie.z),fov);
       await g.say('Eu sempre rasgo o canhotinho antes de entregar. O meu eu vou guardar inteiro. Até a parte do picote.', 'Cookie');
       if(!ativa)return true;
       g.setCameraOmbro(v(x+.32,1.72,z+1.15),v(x+.20,1.39,z),fov);
-      await g.say('Sobrou papel pra embrulhar os presentes de todo mundo! Essa primeira etiqueta é pro Mano.', 'Renan');
+      await g.say('Primeiro nome riscado da lista! E sobrou papel pra embrulhar os outros nove. A próxima etiqueta é a do Mano.', C);
       if(!ativa)return true;
-      await g.say('Vamos achar uma colher que caiba direitinho na nadadeira dele? Tem uma mesinha do lado da sorveteria.', 'Renan');
+      await g.say('Vamos achar uma colher que caiba direitinho na nadadeira dele? Tem uma mesinha do lado da sorveteria.', C);
       if(!ativa)return true;
       g.setFlag(PRESENTE_COOKIE);
       g.unlock({id:'natal-2026-presente-cookie',title:'Um bilhete para o bilheteiro',place:'Bilheteria do Villa Lobos',icon:'🎟️',
-        note:'Ari e Renan deram ao Cookie um bilhete só dele. Ele pendurou a dedicatória na janela. A primeira etiqueta dos próximos presentes leva o nome do Mano.'});
+        note:'Ari e Renan deram ao Cookie um bilhete só dele, o primeiro nome da lista de presentes. Ele pendurou a dedicatória na janela. A próxima etiqueta leva o nome do Mano.'});
       return true;
     }finally{
       emCena=false;mover=undefined;
-      if(ativa){if(mostrandoCookie){cookie.pararDeEncarar();pausarCookie(false);}
-        sincronizar();g.setCameraOmbro(null);g.setPlayerVisible(true);g.setCompanionVisible(true);g.lockPlayer(false);}
+      if(ativa){
+        if(mostrandoCookie){cookie.pararDeEncarar();pausarCookie(false);}
+        lista.visible=false;sincronizar();g.setCameraOmbro(null);
+        if(montados){g.releasePlayer(deQuemJoga.x,deQuemJoga.z,giroJoga);g.releaseCompanion(deQuemAcompanha.x,deQuemAcompanha.z,giroAcompanha);}
+        g.setPlayerVisible(true);g.setCompanionVisible(true);g.lockPlayer(false);
+      }
     }
   };
 }

@@ -412,6 +412,9 @@ export function montarGloboDoMano(w:WorldBuilder, posto:{x:number;z:number}, man
         enquadrar(false); mano.dancar(breve ? .32 : 1.65); g.som('pinguim');
         await g.say('Globo de neve pronto! Eu levo pra ceia, de nadadeira em nadadeira. E vão ver o Cookie na bilheteria. Pedi papel de presente e o Jean-Luc mandou embrulhar a máquina de bilhete.', 'Mano');
         if(!ativa)return;
+        // a semente da decisão da bilheteria (docs/NATAL.md §1.8)
+        await g.say('Ele fez até a gente de pinguim de chocolate… e a gente só chegou e ganhou. De novo.', g.playerName());
+        if(!ativa)return;
         g.setFlag(MANGA,escolhido.nome==='manga'); g.setFlag(MARACUJA,escolhido.nome==='maracujá'); g.setFlag(SOBREMESA);
         g.unlock({id:'natal-2026-globo',title:'Neve de colher',place:'Sorveteria do Mano',icon:'🍨',
           note:'O Mano fez Ari e Renan de pinguins de chocolate. A árvore levou '+(floco?'o floco':'a estrela')+' da toalha da Estella e a dupla terminou o globo com calda de '+escolhido.nome+'.'});

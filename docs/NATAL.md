@@ -42,7 +42,9 @@
    campainha na sala e as roupas de Natal entregues pelo Papita, a primeira neve na janela (o Pelusa e o
    floco) e o convite da Gina para a ceia.
 2. **Os preparativos:** a toalha da ceia bordada com a Estella (boutique) e o globo de neve do Mano.
-3. **Os presentes:** um para cada um, em ordem — Cookie (bilheteria), Mano (a colher com alça), Estella (o
+3. **A nossa vez** (§1.8): na bilheteria do Cookie, os dois percebem que desde o começo do Natal só ganharam
+   coisas e DECIDEM dar um presente para cada um da turma; a máquina de bilhetes imprime a LISTA DE PRESENTES.
+   **Os presentes:** um para cada um, em ordem — Cookie (bilheteria), Mano (a colher com alça), Estella (o
    porta-agulhas), Josefina (as plaquinhas e a rega), Noel (a coqueteleira), Capy (a boia-guirlanda),
    Walter (a bandeja de biscoitos), Jean-Luc (a fiscalização no lago), Gina (o álbum da turma) e Pelusa (o
    floco de feltro na janela).
@@ -51,7 +53,7 @@
    marcador para o Gatito, e nas mesas de trás as famílias — com os pratos da Tia Liz (pan de jamón e
    tres leches) e a conversa do bolo.
 
-São 17 memórias (`natal-2026-…`).
+São 18 memórias (`natal-2026-…`), contando "A nossa vez" (§1.8).
 
 ### 1.0 O pedido do Papita no quarto (FEITO, 2026-12-05)
 
@@ -444,6 +446,41 @@ a roupa de sempre no clube (banho só dentro d'água) e todos os enfeites. Come�
 as bengalas e os enfeites da beira passam a estar lá desde a primeira neve. A turma brincando de gorro, as
 conversas do dia, o "Olhar a árvore", as bolinhas e a guerra de neve continuam só no dia 25. O `natalDia.mjs`
 confere também o meio dos presentes: a árvore no lugar, sem tapar quem espera presente.
+
+### 1.8 A nossa vez: a decisão de dar presentes (FEITO, 2026-12-11)
+
+O pedido: "gostaria que o momento pesasse mais, como é uma mudança na história, planeje bem e melhore a narrativa sem
+tirar as cenas que já foram feitas, pode mudar as falas caso precise". Antes, a virada era UMA fala do Ari e um botão
+no meio da cena do Cookie, com a dupla escondida e a câmera na máquina. Nenhuma cena saiu; o que mudou:
+
+- **A semente, antes** (uma fala cada, sem decidir nada): no fim da toalha da Estella, quem acompanha repara que o
+  Natal está cheio de gente cuidando deles (o Papita, o convite da Gina, a toalha); no fim do globo do Mano, quem joga
+  repara que os dois só chegam e ganham.
+- **A virada, na bilheteria** (`eventos/natal/naBilheteria.ts`): desembrulhada a máquina, a câmera sai do guichê e
+  mostra OS DOIS de frente um para o outro na frente da cabine, com o Cookie na janela. A conversa lembra o que
+  ganharam (as roupas do Papita, o convite da Gina, a toalha da Estella, o globo do Mano, até a máquina embrulhada
+  pelo Jean-Luc), e vem a pergunta de verdade: "Um presente para cada um da turma?". "Pensar mais um pouco" deixa
+  para depois (o guichê fica "Pensar nos presentes").
+- **A LISTA**: decidido, o Cookie oferece a máquina ("imprime até lista"), ela solta uma tira de papel de bilhete (a boca
+  fica a 4 cm da borda do balcão: a tira já nasce dobrada na quina do tampo e pendurada na frente dele, e a impressão
+  revela o papel da boca para a ponta, `tiraDobrada`), e
+  a lista abre na tela (`g.lerCarta`, pintada em `eventos/natal/listaDePresentes.ts`): papel de bilhete picotado, o
+  cabeçalho do Villa Lobos, e os NOMES aparecendo um por um, cada um na letra de um dos dois, alternando (a do Ari é
+  a Caveat azul, a do Renan a Kalam roxa, as mesmas do Bebito book) — só os nomes, sem os presentes: cada presente
+  é escolhido ou descoberto na parada dele. Na última linha, "e a turma da escola: o saco da ceia". As duas
+  assinaturas embaixo. A memória nova é "A nossa vez".
+- **O primeiro nome é o Cookie**: a cena segue para o bilhete dele, como antes ("O primeiro nome da lista está bem
+  aqui na janela").
+- **A lista viva**: da decisão até o Pelusa, o próximo passo vira "Lista de presentes: N de 10" (📜), com o próximo
+  presente no texto. O diário mostra a lista inteira com o ✓ em quem já ganhou; o cartãozinho do canto, só a conta
+  (dez linhas chegavam aos botões no celular).
+- **O fecho**: no floco do Pelusa os dois riscam o último nome; no primeiro brinde da ceia, o Mano brinda aos dois
+  que deram presente para a mesa inteira; e a noite dos presentes pergunta pelo "último da lista: o saco da turma da
+  escola".
+- **Saves antigos**: quem já deu o presente do Cookie conta como decidido (`decidiramDarPresentes`), e os atalhos
+  `?natal&ate=` marcam a flag nova (`natal:2026:a-nossa-vez`). As falas novas são minhas, provisórias.
+- Teste: `scripts/natalToalha.mjs` (a decisão, recusar e voltar, a lista e o Cookie) e `scripts/natalCaminho.mjs` (a
+  lista no diário e a conta no cartãozinho).
 
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 

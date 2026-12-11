@@ -141,6 +141,10 @@ export function montarFlocoDoPelusa(w:WorldBuilder,pelusa:Pelusa,x:number,z:numb
         g.setFlag(PRESENTE_PELUSA);
         g.unlock({id:'natal-2026-presente-pelusa',title:'A neve que ele pegou',place:'Janela da sala do Ari',icon:'🐾',
           note:'O primeiro floco ficou do outro lado do vidro. Este é de feltro, bordado por Ari e Renan, e dormiu debaixo da pata do Pelusa.'});
+        // o último nome da lista de presentes (docs/NATAL.md §1.8)
+        await g.say('Pronto: o último nome da lista. Dez presentes, um de cada vez.', g.playerName());if(!viva)return true;
+        await g.say('E o Pelusa nem sabia que estava nela.', g.companionName());if(!viva)return true;
+        g.toast('Lista de presentes: todo mundo ganhou!', '📜');
         await g.say('O Mano mandou avisar que já está todo mundo no Villa-Lobos. Vamos até a mesa de piquenique? Ele guardou dois lugares.', 'Renan');
       }
       return true;

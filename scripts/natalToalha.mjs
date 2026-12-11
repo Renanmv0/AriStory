@@ -103,11 +103,37 @@ try {
       await passarAte('O Jean-Luc perguntou'); await foto('maquina-embrulhada');
       await escolher('Deixar para depois');
       await usar('Falar com o Cookie'); await escolher('🎁 Ver a máquina');
-      await escolher('🎀 Puxar a fita dourada'); await escolher('Guardar para depois');
+      await escolher('🎀 Puxar a fita dourada');
+      // A VIRADA (docs/NATAL.md §1.8): os dois na frente da cabine, a conversa e a decisão de verdade
+      await passarAte('Até a máquina do Cookie'); await foto('a-virada-os-dois');
+      assert.ok(await p.evaluate(()=>window.jogo.player.object.visible && window.jogo.companionObject.visible),'os dois à vista na virada');
+      await passarAte('fosse a nossa vez'); await foto('a-nossa-vez');
+      await escolher('Pensar mais um pouco');
+      await p.waitForFunction(()=>!window.jogo.camOmbro && !window.jogo.player.locked);
+      assert.equal(await p.evaluate(()=>window.jogo.flag('natal:2026:a-nossa-vez')),false);
+      assert.ok(await p.evaluate(()=>window.jogo.player.object.visible && window.jogo.companionObject.visible),'pensar depois devolve os dois');
       await abrir('?natal&cena=villa-lobos');
-      await usar(imprimir); await escolher('🎟️ Girar a manivela');
+      await usar('Pensar nos presentes'); await escolher('🎁 Um pra cada um!');
+      await passarAte('imprime até lista');
+      await p.evaluate(()=>document.querySelector('.dialogue.show')?.click()); await p.waitForTimeout(900); await foto('lista-saindo');
+      // a lista na tela: os nomes escritos um por um, alternando a letra dos dois
+      await p.waitForFunction(()=>{ if(document.querySelector('.memorias.show'))return true; document.querySelector('.dialogue.show')?.click(); return false; },null,{timeout:120000});
+      await p.waitForFunction(()=>getComputedStyle(document.querySelector('.memorias')).opacity==='1');
+      await p.waitForTimeout(1500); await foto('lista-escrevendo');
+      await p.waitForTimeout(6500); await foto('lista-na-tela');
+      assert.equal(await p.evaluate(()=>document.fonts.check('31px Caveat') && document.fonts.check('23px Kalam')),true,'as duas letras carregadas');
+      assert.equal(await p.evaluate(()=>window.jogo.flag('natal:2026:a-nossa-vez')),false,'a decisão só vale com a lista lida');
+      await p.keyboard.press('Escape');
+      await passarAte('primeiro nome da lista'); await foto('primeiro-nome');
+      await escolher('Guardar para depois');
+      await p.waitForFunction(()=>!window.jogo.camOmbro && !window.jogo.player.locked);
+      assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:a-nossa-vez')));
+      assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('aristory.save.v1.natal-2026')).memories.filter(m=>m.id==='natal-2026-a-nossa-vez').length),1);
+      await abrir('?natal&cena=villa-lobos');
+      await usar(imprimir); await passarAte('O primeiro nome'); await escolher('🎟️ Girar a manivela');
       await passarAte('Para o Cookie'); await foto('bilhete-do-cookie');
       await passarAte('Eu sempre rasgo'); await foto('cookie-de-natal');
+      await passarAte('Primeiro nome riscado'); await foto('primeiro-riscado');
       await passarAte('mesinha do lado da sorveteria'); await foto('caminho-da-mesinha');
       await p.waitForFunction(flag=>{document.querySelector('.dialogue.show')?.click();return window.jogo.flag(flag);},entregue);
       await abrir('?natal&cena=villa-lobos'); await usar('Ver a dedicatória do Cookie');
@@ -173,12 +199,13 @@ try {
       await escolher('🐾 Uma patinha');await escolher('Guardar para depois');await abrir('?natal&cena=casa');
       await usar('Dar o floco ao Pelusa');await escolher('🐾 Mostrar o presente');await escolher('🎀 Balançar o floco');
       await passarAte('Pegou!');await foto('pelusa-pegou-o-floco');
+      await passarAte('o último nome da lista');await foto('ultimo-nome-da-lista');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-pelusa')));
       await p.evaluate(()=>window.jogo.setFlag('natal:2026:chegada-do-capy')); // a chegada do Capy tem teste próprio
       await abrir('?natal&cena=villa-lobos');await usar('Ir para a ceia de Natal');await escolher('🎄 Ir para a ceia');
       await p.waitForFunction(()=>window.jogo.current.def.id==='ceia-de-natal'&&!window.jogo.transitioning);
-      await usar('Levar o globo até a mesa');await escolher('❄️ Servir o globo');await passarAte('Feliz Natal');await foto('brinde-da-turma');
+      await usar('Levar o globo até a mesa');await escolher('❄️ Servir o globo');await passarAte('Feliz Natal');await foto('brinde-da-turma');await passarAte('mesa inteira');await foto('brinde-da-lista');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:ceia-servida')));
       assert.ok(await p.evaluate(()=>!window.jogo.player.riding && !window.jogo.parceiro.riding && !window.jogo.naMaoDaCena.size));
