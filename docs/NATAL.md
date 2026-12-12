@@ -626,6 +626,12 @@ especial**, e **na sala da casa do Ari**.
 - **A sala de noite** (`eventos/natal/meiaNoite.ts`, uma camada da casa como o Halloween): o céu, as janelas e
   as claridades de noite (`anoitecerEmCasa`), o abajur aceso, a árvore piscando, a neve na janela e um RELÓGIO
   em cima da TV, que chega marcando 23:52 e anda. O sofá vira "🕛 Esperar a meia-noite".
+- **A luz quente da noite** (`eventos/natal/luzDeNatalDeNoite.ts`, 2026-12-12, pedido do Renan de olhar a
+  iluminação): nas duas noites em casa (a da meia-noite e a última, do dia 25) a árvore acesa pinta o chão de
+  dourado em volta dela e clareia o ar (um halo largo e fraco), as velas do centro de mesa esquentam o tampo e o
+  chão embaixo da mesa (tremulando), e a poça do abajur alcança mais longe. É luz PINTADA (`pocaDeLuz`,
+  `haloDeLampada`), sem luz de verdade: +6 desenhos por quadro e nenhum shader recompilado. A sala monta a
+  camada apagada (`naSala.ts`) e quem acende é a noite (`luzDeNatalNaSala`); ela apaga junto com o amanhecer.
 - **A cena**: os dois no sofá (a árvore atrás), a conversa, o relógio correndo até 23:59:50, o "Dez segundos!",
   os dez tiques do ponteiro, o sino da meia-noite, a árvore em festa (a onda de cores) e os FOGOS por cima do
   muro da rua (`world/natal/fogos.ts`: o foguete com rastro, o estouro em esfera, o anel duplo), vistos pela

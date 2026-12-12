@@ -9,6 +9,7 @@ import { fichaDoItem } from '../../world/itens';
 import { NATAL_DO_ARI, NATAL_DO_RENAN } from '../../world/figurinosDeNatal';
 import { mantaNoColo } from '../../world/natal/enfeitesDaCeia';
 import { anoitecerEmCasa, type NoiteEmCasa } from '../halloween/casaDeNoite';
+import { luzDeNatalNaSala } from './luzDeNatalDeNoite';
 import type { PecasDoQuarto } from '../halloween/noQuarto';
 import type { PecasDaSala } from './meiaNoite';
 import { DIA_DE_NATAL, FIM_DO_NATAL, FOTO_DOS_DOIS, natalAtivo } from '../Natal';
@@ -255,6 +256,7 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
 
   // a casa de noite: o luar na janela, a árvore piscando e o abajur (a mesma noite da meia-noite)
   anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades });
+  luzDeNatalNaSala(w, true);
   const estado = { foto: '', flash: false, manta: false };
   w.root.userData.ultimaNoite = estado;   // para o teste (`scripts/natalFinal.mjs`)
   if (g0.flag(FOTO_DOS_DOIS)) {

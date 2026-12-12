@@ -304,6 +304,7 @@ export const casa: SceneDef = {
         ],
         sofa: sofaObj,
       },
+      pocaDoAbajur: poca,
     });
     entregaNaSala(w);
     // O SACO DA TURMA DA ESCOLA (`eventos/natal/sacoDaEscola.ts`): do floco do Pelusa até a primeira ida à ceia, do

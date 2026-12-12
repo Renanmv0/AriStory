@@ -5,6 +5,7 @@ import { entregaNaSala, tocarACampainha, CAMPAINHA } from './encomenda';
 import { montagemDaCasa } from './montagemDaCasa';
 import { montarCasaEnfeitada, pose, type CasaParaEnfeitar } from './casaEnfeitada';
 import { arvoreDaSala } from '../../world/natal/arvoreDaSala';
+import { montarLuzDeNatalDeNoite } from './luzDeNatalDeNoite';
 import { caixaDeEnfeites, centroDeMesa, guirlandaDaPorta, piscaDaJanela } from '../../world/natal/enfeitesDaSala';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -22,6 +23,8 @@ export interface SalaDoNatal {
   janela: { x: number; z: number; largura: number; y0: number; alto: number };
   /** o resto da casa que ganha enfeite (as portas de dentro e o sofá: `casaEnfeitada.ts`) */
   casa: CasaParaEnfeitar;
+  /** a poça do abajur de pé: nas noites de Natal ela alcança mais longe (`luzDeNatalDeNoite.ts`) */
+  pocaDoAbajur?: THREE.Object3D;
 }
 
 /*
@@ -53,6 +56,11 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
   const centro = centroDeMesa();
   w.add(w.place(centro.group, sala.mesa.x + 0.42, sala.mesa.topo, sala.mesa.z, Math.PI / 2));
   w.aoDesmontar(() => centro.dispose());
+  // a luz quente das noites de Natal (a árvore, as velas e o abajur pintando o chão): apagada até a noite pedir,
+  // e quem acende é a noite (`meiaNoite.ts`, `fimDoNatal.ts`), que acha a camada por aqui
+  w.root.userData.luzDeNatalDeNoite = montarLuzDeNatalDeNoite(w, {
+    arvore: { x, z }, velas: { x: sala.mesa.x + 0.42, y: sala.mesa.topo, z: sala.mesa.z }, pocaDoAbajur: sala.pocaDoAbajur,
+  });
   const pisca = piscaDaJanela(sala.janela.largura, sala.janela.alto);
   w.add(w.place(pisca.group, sala.janela.x, sala.janela.y0, sala.janela.z, Math.PI));
   w.aoDesmontar(() => pisca.dispose());

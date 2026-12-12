@@ -7,6 +7,7 @@ import { ARI, RENAN } from '../../characters/cast';
 import { relogioDeParede } from '../../world/furniture';
 import { FogosNaRua } from '../../world/natal/fogos';
 import { anoitecerEmCasa } from '../halloween/casaDeNoite';
+import { luzDeNatalNaSala } from './luzDeNatalDeNoite';
 import { lenteEmPe } from './lenteEmPe';
 import { DIA_DE_NATAL, NATAL_NO_JOGO, TESTE_DE_NATAL } from '../Natal';
 
@@ -90,6 +91,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
 
   // ------------------------------------------------- a sala de noite
   const noite = anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades });
+  luzDeNatalNaSala(w, true);
 
   // ------------------------------------------------- o relógio em cima da TV
   // o de parede do kit, com os ponteiros achados pela ordem (as duas últimas
@@ -342,6 +344,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
         g.setFlag(DIA_DE_NATAL);
         g.trocarMusica(null); // a canção da noite dá lugar à música de sempre da casa
         noite.amanhecer();
+        luzDeNatalNaSala(w, false);
         festa = 0;
         relogio.visible = false;
         fogos.group.visible = false;
