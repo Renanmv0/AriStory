@@ -1034,7 +1034,8 @@ export const nossaFotoDeNatal: MemoriaPintada = {
   id: 'nosso-primeiro-natal',
   titulo: 'Nosso primeiro Natal',
   lugar: 'Sofá da sala, na noite do dia 25',
-  legenda: 'De roupa de Natal, de manta e de Pelusa no colo. O primeiro de muitos.',
+  // (sem "o primeiro de muitos": a frase é do cartão do Renan, e é lá que ela tem que chegar inteira)
+  legenda: 'De roupa de Natal, de manta e de Pelusa no colo, com a árvore piscando atrás.',
   proporcao: 3 / 4,
   trava: FOTO_DOS_DOIS,
   pintar: pintarNossaFotoDeNatal,

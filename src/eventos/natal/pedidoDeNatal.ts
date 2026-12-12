@@ -22,8 +22,9 @@ const MEMORIA = 'natal-2026-pedido-do-papita';
  * parede da frente (o Ari de três quartos no teclado e o Renan atrás, do lado da janela, conversando). No fim, o pedido feito, a campainha, e a casa troca para a sala: a caixa de enfeites
  * está lá (`naSala.ts`), e dali em diante é a montagem de sempre.
  *
- * O Renan fala que vai pedir "uma coisinha" dele depois, de surpresa — é o pacotinho das fantasias que o Tatá
- * entrega no fim da montagem (`encomenda.ts`: "Fui eu que pedi").
+ * O Renan fala que vai pedir "uma coisinha" dele depois, de surpresa. Não é o pacotinho de roupas que o Tatá entrega
+ * no fim da montagem (`encomenda.ts`: "Fui eu que pedi… essa é só a roupa"): é o CARTÃO da última noite
+ * (`fimDoNatal.ts`), que fecha a promessa no fim do Natal.
  */
 export function pedidoDeNatalNoQuarto(w: WorldBuilder, quarto: { tela: TelaDoComputador; cadeira: { x: number; z: number } }): void {
   if (!NATAL_NO_JOGO && !TESTE_DE_NATAL) return;

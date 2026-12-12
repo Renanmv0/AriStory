@@ -17,8 +17,8 @@ export const LISTA_DE_PRESENTES: ReadonlyArray<{ readonly nome: string; readonly
   { nome: 'Noel', flag: PRESENTE_NOEL },
   { nome: 'Capy', flag: PRESENTE_CAPY },
   { nome: 'Walter', flag: PRESENTE_WALTER },
-  { nome: 'Jean-Luc', flag: PRESENTE_JEAN_LUC },
   { nome: 'Gina', flag: PRESENTE_GINA },
+  { nome: 'Jean-Luc', flag: PRESENTE_JEAN_LUC },
   { nome: 'Pelusa', flag: PRESENTE_PELUSA },
 ];
 

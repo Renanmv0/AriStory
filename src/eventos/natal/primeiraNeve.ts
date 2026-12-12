@@ -8,7 +8,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { FACHADA } from '../../world/frenteDaCasa';
 import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
-import { VESTIRAM, CONVITE, PRESENTE_GINA, PRESENTE_PELUSA, ARVORE_ACESA, PRIMEIRA_NEVE, natalAtivo } from '../Natal';
+import { VESTIRAM, CONVITE, PRESENTE_PELUSA, ARVORE_ACESA, PRIMEIRA_NEVE, listaAteOPelusa, natalAtivo } from '../Natal';
 import { montarFlocoDoPelusa } from './flocoDoPelusa';
 import { conviteDaGina } from './conviteDaGina';
 import { nevar } from './neve';
@@ -77,7 +77,7 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
     }
     janela.add(fundir(pano));return {lado,pano};
   });
-  const temPresente=g.flag(PRESENTE_GINA);
+  const temPresente=listaAteOPelusa(g);
   const noPeitoril=!g.flag(CONVITE)||temPresente;
   const pelusa=new Pelusa({minX:x-.75,maxX:x+.75,minZ:z-.5,maxZ:z});
   pelusa.sentarEm(x+.43,z-.30,temPresente?-2.66:-1.34,.705);w.add(pelusa.group);
@@ -91,7 +91,7 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
   w.add(w.place(fundir(banquinho),x+.47,0,z-.33));
   const floco=temPresente?montarFlocoDoPelusa(w,pelusa,x,z):null;
   const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
-  // o Pelusa esperando o floco (depois do álbum da Gina) chama de novo, mesmo com a cortina já aberta
+  // o Pelusa esperando o floco (depois do Jean-Luc, o nono nome) chama de novo, mesmo com a cortina já aberta
   const esperaOFloco=temPresente && !g.flag(PRESENTE_PELUSA);
   let abriu=g.flag(JANELA), abertura=abriu?1:0, chamada=abriu&&!esperaOFloco, espera=0, ativa=true;
   // quem vestiu as roupas e deixou a árvore para depois: a cortina só abre com ela acesa, e a sala avisa
@@ -241,7 +241,10 @@ export function neveNoQuintal(w:WorldBuilder, porta:{x:number;z:number}, xCorrei
       // a primeira leitura termina com os dois combinando o caminho (a boutique da Estella, e depois a ceia)
       if(primeiraVez){
         await g.say('Uma ceia de Natal no Villa Lobos, com a turma toda! E a Gina ainda deixou uma missão pra gente.', RENAN.name);
-        await g.say('A toalha bordada da Estella! Então a gente tem que passar na boutique antes. Bora visitar a Estella?', ARI.name);
+        // a primeira semente da decisão da bilheteria (docs/NATAL.md §1.8): reparar, sem decidir nada ainda — as outras
+        // vêm na toalha da Estella e no globo do Mano
+        await g.say('A Gina lembrando da gente até no Natal… E a gente nem pensou em nada pra ela ainda.', ARI.name);
+        await g.say('A missão primeiro: a toalha bordada da Estella! Então a gente tem que passar na boutique antes. Bora visitar a Estella?', RENAN.name);
       }
     }});
 }

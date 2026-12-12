@@ -43,6 +43,10 @@
 >   ficar livre, a lente do celular em pé na meia-noite (`eventos/natal/lenteEmPe.ts`, também na montagem), a tomada
 >   da dança (o rosto do Ari aparece), a da caixa e a da janela na montagem, a saída e a sacudida do Capy (de dentro
 >   da cerca), e o chocolate, o trenó e o boneco da ceia viva.
+> - **Ajustes da história (2026-12-12):** a Gina antes do Jean-Luc (um ônibus a menos), a primeira semente da virada já
+>   no convite da Gina, o SACO da turma da escola enchido pelos dois depois do floco do Pelusa
+>   (`eventos/natal/sacoDaEscola.ts`), a surpresa do Renan sendo o cartão do fim (e não a roupa), "o primeiro de muitos"
+>   guardado só para o cartão, e os dois comentando o primeiro presentinho do parque. Ver §1.8.
 > - **O que falta e depende dele:** ligar no jogo (§6).
 > - **A ideia do quarto (anotada em 2026-12-05):** a cutscene no quarto do Ari antes da caixa de enfeites. FEITA no
 >   mesmo dia (§1.0).
@@ -57,8 +61,9 @@
    coisas e DECIDEM dar um presente para cada um da turma; a máquina de bilhetes imprime a LISTA DE PRESENTES.
    **Os presentes:** um para cada um, em ordem — Cookie (bilheteria), Mano (a colher com alça), Estella (o
    porta-agulhas), Josefina (as plaquinhas e a rega), Noel (a coqueteleira), Capy (a boia-guirlanda),
-   Walter (a bandeja de biscoitos), Jean-Luc (a fiscalização no lago), Gina (o álbum da turma) e Pelusa (o
-   floco de feltro na janela).
+   Walter (a bandeja de biscoitos), Gina (o álbum da turma), Jean-Luc (a fiscalização no lago) e Pelusa (o
+   floco de feltro na janela) — e, na mesma cena do Pelusa, o SACO da turma da escola (§1.8). A Gina vem antes
+   do Jean-Luc desde 2026-12-12 (ainda no clube, logo depois do Walter: um ônibus a menos).
 4. **A ceia no Villa-Lobos** (`ceia-de-natal`): a mesa grande com os pratos (rocambole, arroz natalino,
    pudim, rabanadas, pãezinhos), o globo do Mano servido no meio, o brinde da dupla e a foto da turma, o
    marcador para o Gatito, e nas mesas de trás as famílias — com os pratos da Tia Liz (pan de jamón e
@@ -354,9 +359,10 @@ A escolha dele: corrigir as falas e pôr um lembrete no diário.
   - a mesinha do lado da sorveteria (Cookie);
   - "A estufa da Josefina fica no clube. Bora pegar o ônibus no ponto do parque?" (depois da Estella);
   - a bandeja do Walter na mesa do deque, do lado de fora do restaurante (Capy);
-  - "o lago do Villa Lobos… de volta pro parque" (Walter);
-  - "pegar o ônibus" até a guarita (Jean-Luc);
-  - "Bora voltar pra casa" (Gina).
+  - a guarita do portão, "aqui pertinho", sem ônibus (Walter);
+  - "o embrulho do lago do Villa Lobos… de volta pro parque" (Gina);
+  - "Bora pra casa", para o floco do Pelusa (Jean-Luc).
+  (Até 2026-12-11 o Jean-Luc vinha antes da Gina: Walter → lago, Jean-Luc → guarita, Gina → casa.)
 - **Os avisos da sala** (`primeiraNeve.ts`):
   - "A árvore da sala ainda está apagada." para quem vestiu as roupas e adiou a árvore;
   - "O Pelusa está esperando na janela da sala." depois do álbum da Gina (antes o aviso só existia com a cortina
@@ -488,6 +494,30 @@ no meio da cena do Cookie, com a dupla escondida e a câmera na máquina. Nenhum
 - **O fecho**: no floco do Pelusa os dois riscam o último nome; no primeiro brinde da ceia, o Mano brinda aos dois
   que deram presente para a mesa inteira; e a noite dos presentes pergunta pelo "último da lista: o saco da turma da
   escola".
+- **Os ajustes da história** (2026-12-12, depois da avaliação "como o Ari jogando"; o Renan: "Pode começar fazer as
+  mudanças!"):
+  - **A ordem: a Gina antes do Jean-Luc.** Do Walter (deque do Mania) a dupla vai à guarita, ali do lado, e só então
+    pega o ônibus para o lago; do lago, para casa. Um ônibus a menos. Os portões são tolerantes a um save do meio da
+    ordem antiga (o Jean-Luc já dado e a Gina não): a guarita abre pelo Walter, o lago pela Gina, e o Pelusa só com os
+    dois (`listaAteOPelusa` em `Natal.ts`); o lembrete desse save manda à guarita.
+  - **A primeira semente, mais cedo:** lido o convite da Gina, o Ari repara que a Gina lembrou deles até no Natal "e a
+    gente nem pensou em nada pra ela ainda" (as outras duas continuam na toalha e no globo).
+  - **O saco da turma da escola** (`eventos/natal/sacoDaEscola.ts`): a lista prometia "o saco da ceia!", e a dupla
+    nunca enchia saco nenhum — o Noel chegava com ele "de vocês dois" sem quem jogava saber de onde. Agora, riscado o
+    Pelusa, a cena emenda: os dois do lado da árvore da sala, a pilha dos oito embrulhos no chão, cada um se abaixa e
+    joga um no saco, o Ari e o Renan dizem o que vai para quem, a corda fecha, e o Noel "passa para buscar" (ele quer
+    chegar de Papai Noel). Termina com o aviso do Mano para ir à ceia. O saco fica fechado na sala até a primeira
+    ida à ceia. Quem recarregar no meio acha o "Encher o saco da turma da escola" do lado do saco, e o lembrete aponta
+    para ele (flag `natal:2026:saco-da-escola`, marcada pelos atalhos `?natal&ate=`). Na ceia, o Noel diz que o saco é
+    "o que vocês encheram na sala".
+  - **A surpresa do Renan** (o "uma coisinha minha também… mas essa é surpresa" do pedido do Papita): a roupa que o
+    Tatá entrega não é mais a resposta ("Essa? Não… essa é só a roupa. A surpresa fica pro fim do Natal."). A surpresa
+    é o CARTÃO da última noite: antes de ele abrir, o Renan lembra da promessa do começo.
+  - **"O primeiro de muitos"** é a frase do cartão (literal, do Renan): saiu da dança da meia-noite (agora "E eu não
+    trocaria esse lugar por nenhum outro.") e da legenda da foto no quadro, para chegar inteira no cartão.
+  - **Os presentinhos do parque:** perto da primeira caixa (6,5 m) ou do primeiro dourado (9 m), os dois comentam o
+    que viram, e só depois vem o aviso no alto. Sem chegar perto, só o aviso no alto, como antes. Os atalhos do dia 25
+    (`?natal&ate=dia` em diante) já marcam os avisos dados.
 - **Saves antigos**: quem já deu o presente do Cookie conta como decidido (`decidiramDarPresentes`), e os atalhos
   `?natal&ate=` marcam a flag nova (`natal:2026:a-nossa-vez`). As falas novas são minhas, provisórias.
 - Teste: `scripts/natalToalha.mjs` (a decisão, recusar e voltar, a lista e o Cookie) e `scripts/natalCaminho.mjs` (a

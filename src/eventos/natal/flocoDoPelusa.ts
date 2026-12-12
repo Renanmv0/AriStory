@@ -5,6 +5,7 @@ import type { Pelusa } from '../../entities/bichos/Pelusa';
 import { fundir } from '../../world/fundir';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { PRESENTE_PELUSA } from '../Natal';
+import type { SacoDaEscola } from './sacoDaEscola';
 
 const BORDADO='natal:2026:floco-bordado', CORACAO='natal:2026:coracao-do-pelusa';
 const v=(x:number,y:number,z:number)=>new T.Vector3(x,y,z);
@@ -86,7 +87,18 @@ export function montarFlocoDoPelusa(w:WorldBuilder,pelusa:Pelusa,x:number,z:numb
   }
   guardar();
   const rotulo=()=>g.flag(PRESENTE_PELUSA)?'Brincar com o floco do Pelusa':g.flag(BORDADO)?'Dar o floco ao Pelusa':'Preparar o floco do Pelusa';
+  let encherOSaco=false;
   async function brincar(){
+    const r=await brincarComOFloco();
+    if(encherOSaco&&viva){
+      encherOSaco=false;
+      const saco=(w.root.userData.sacoDaEscola??null) as SacoDaEscola|null;
+      if(saco)await saco.encher(g);
+      else await g.say('O Mano mandou avisar que já está todo mundo no Villa-Lobos. Vamos até a mesa de piquenique? Ele guardou dois lugares.', RENAN.name);
+    }
+    return r;
+  }
+  async function brincarComOFloco(){
     const entregue=g.flag(PRESENTE_PELUSA);
     const inicio=await g.ask('O Pelusa voltou ao banquinho da janela.',[entregue?'🐾 Brincar de novo':g.flag(BORDADO)?'🐾 Mostrar o presente':'🧵 Preparar o presente','Olhar a neve','Agora não']);
     if(inicio===1)return false;
@@ -146,7 +158,9 @@ export function montarFlocoDoPelusa(w:WorldBuilder,pelusa:Pelusa,x:number,z:numb
         await g.say('Pronto: o último nome da lista. Dez presentes, um de cada vez.', ARI.name);if(!viva)return true;
         await g.say('E o Pelusa nem sabia que estava nela.', RENAN.name);if(!viva)return true;
         g.toast('Lista de presentes: os dez nomes riscados!', '📜');
-        await g.say('O Mano mandou avisar que já está todo mundo no Villa-Lobos. Vamos até a mesa de piquenique? Ele guardou dois lugares.', 'Renan');
+        // e a última linha da lista, a turma da escola: o saco, ali do lado da árvore (`sacoDaEscola.ts`), que termina
+        // com o aviso do Mano para ir à ceia
+        encherOSaco=true;
       }
       return true;
     }finally{

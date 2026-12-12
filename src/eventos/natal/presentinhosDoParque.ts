@@ -1,4 +1,4 @@
-import { RENAN } from '../../characters/cast';
+import { ARI, RENAN } from '../../characters/cast';
 import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -116,6 +116,9 @@ export function montarPresentinhos(w: WorldBuilder): void {
   const fechados = PRESENTINHOS.filter((p) => !g0.flag(flagDoPresentinho(p.n)));
   const douradosFechados = PRESENTES_DOURADOS.filter((p) => !g0.flag(flagDoPresenteDourado(p.n)));
   if (!fechados.length && !douradosFechados.length) return;
+
+  let viva = true;
+  w.aoDesmontar(() => { viva = false; });
 
   // ------------------------------------------------- o relógio do jogo
   let agora = 0;
@@ -509,27 +512,48 @@ export function montarPresentinhos(w: WorldBuilder): void {
     });
   }
 
-  // o aviso de que existem, uma vez só, na primeira visita com neve. Só com a dupla andando solta e sem fala na tela:
-  // o aviso no alto da tela caía por cima das cenas (a da bilheteria, a virada da história)
-  const livre = async (s: number): Promise<void> => {
-    await esperar(s);
-    for (let i = 0; i < 2400 && (g0.emDialogo() || !g0.andandoLivre('jogador')); i++) await esperar(0.5);
+  /*
+   * O AVISO de que existem, uma vez só, na primeira visita com neve. Quando a dupla chega perto de uma caixa, os DOIS
+   * reparam nela (uma fala de cada, o rótulo fixo do Natal) — só o aviso no alto da tela passava sem ser lido. Andando
+   * solta um tempo sem chegar perto de nenhuma, fica só o aviso no alto (uma fala do nada, no meio do caminho de outra
+   * coisa, atrapalhava). Sempre com a dupla solta e sem fala na tela (o aviso caía por cima das cenas: a bilheteria, a
+   * virada da história).
+   */
+  const perto = (lista: ReadonlyArray<{ x: number; z: number }>, raio: number): boolean => {
+    const eu = g0.playerPosition();
+    return lista.some((c) => Math.hypot(c.x - eu.x, c.z - eu.z) < raio);
+  };
+  /** espera a dupla solta; devolve true se foi por chegar perto (e não pelo tempo) */
+  const esperarAVez = async (lista: ReadonlyArray<{ x: number; z: number }>, raio: number, paciencia: number): Promise<boolean | null> => {
+    let solto = 0;
+    for (let i = 0; i < 4800; i++) {
+      await esperar(0.5);
+      if (!viva) return null;
+      if (g0.emDialogo() || !g0.andandoLivre('jogador')) continue;
+      if (perto(lista, raio)) return true;
+      if ((solto += 0.5) >= paciencia) return false;
+    }
+    return null;
+  };
+  const dizer = async (falas: ReadonlyArray<readonly [string, string]>): Promise<void> => {
+    for (const [quem, texto] of falas) { if (!viva) return; await g0.say([texto], quem); }
   };
   void (async () => {
-    let quando = 3.5;
     if (!g0.flag(DICA) && presentinhosAbertos(g0) === 0) {
-      await livre(quando);
-      if (!g0.flag(DICA)) {
-        g0.setFlag(DICA);
-        g0.toast('Tem presentinhos escondidos pelo parque nevado. Achem os seis!', '🎁');
-      }
-      quando = 4;
+      const viu = await esperarAVez(fechados, 6.5, 10);
+      if (viu === null || g0.flag(DICA)) return;
+      g0.setFlag(DICA);
+      if (viu) await dizer([[RENAN.name, 'Olha ali, uma caixinha de presente na neve! Será que é pra gente?'], [ARI.name, 'Se tem uma, tem mais. Bora procurar pelo parque!']]);
+      if (!viva) return;
+      g0.toast('Presentinhos escondidos pelo parque nevado: achem os seis!', '🎁');
     }
-    // e o dos dourados (logo depois; num save que já viu o primeiro aviso, sozinho)
+    // e o dos dourados (depois; num save que já viu o primeiro aviso, sozinho)
     if (!g0.flag(DICA_DOS_DOURADOS) && douradosFechados.length === PRESENTES_DOURADOS.length) {
-      await livre(quando);
-      if (g0.flag(DICA_DOS_DOURADOS)) return;
+      const viu = await esperarAVez(douradosFechados, 9, 6);
+      if (viu === null || g0.flag(DICA_DOS_DOURADOS)) return;
       g0.setFlag(DICA_DOS_DOURADOS);
+      if (viu) await dizer([[ARI.name, 'Aquela ali tá brilhando… é DOURADA!'], [RENAN.name, 'E bem maior que as outras. Aposto que tem mais uma dessas por aí.']]);
+      if (!viva) return;
       g0.toast('E dois presentes DOURADOS, maiores que os outros, brilhando na neve…', '✨');
     }
   })();

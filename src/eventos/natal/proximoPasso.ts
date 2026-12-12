@@ -1,6 +1,6 @@
 import type { GameAPI } from '../../core/types';
 import type { LembreteDoDiario } from '../../ui/Ui';
-import { ARVORE_ACESA, CEIA_SERVIDA, FOTO_DOS_DOIS, FOTO_NA_ARVORE, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA, PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER, PRIMEIRA_NEVE, SOBREMESA, TOALHA, VESTIRAM, casaMontada, pedidoFeito, natalAtivo, A_NOSSA_VEZ, decidiramDarPresentes } from '../Natal';
+import { ARVORE_ACESA, CEIA_SERVIDA, FOTO_DOS_DOIS, FOTO_NA_ARVORE, CHEGADA_DO_CAPY, CONVERSAS_DO_DIA, CONVITE, DIA_DE_NATAL, falouNoDia, PRESENTE_CAPY, PRESENTE_COOKIE, PRESENTE_ESTELLA, PRESENTE_GINA, PRESENTE_JEAN_LUC, PRESENTE_JOSEFINA, PRESENTE_MANO, PRESENTE_NOEL, PRESENTE_PELUSA, PRESENTE_WALTER, PRIMEIRA_NEVE, SACO_DA_ESCOLA, SOBREMESA, TOALHA, VESTIRAM, casaMontada, pedidoFeito, natalAtivo, A_NOSSA_VEZ, decidiramDarPresentes } from '../Natal';
 import { LISTA_DE_PRESENTES } from './listaDePresentes';
 
 /** o Tatá já entregou os pacotinhos do Papita (`eventos/natal/encomenda.ts`) */
@@ -95,10 +95,11 @@ function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
  * marca a fila sem os passos de dentro de casa, como a entrega do Tatá — o mais adiantado é que manda).
  */
 const DEPOIS_DO_CONVITE: readonly (readonly [string, string])[] = [
-  [PRESENTE_PELUSA, 'Ir para a ceia: a mesa de piquenique do Villa Lobos.'],
-  [PRESENTE_GINA, 'Fazer o floco de feltro do Pelusa, na janela da sala de casa.'],
-  [PRESENTE_JEAN_LUC, 'Entregar o álbum da Gina, na guarita do clube.'],
-  [PRESENTE_WALTER, 'Levar o embrulho para o Jean-Luc, no lago do Villa Lobos (o ônibus sai do ponto do clube).'],
+  [SACO_DA_ESCOLA, 'Ir para a ceia: a mesa de piquenique do Villa Lobos.'],
+  [PRESENTE_PELUSA, 'Encher o saco da turma da escola, do lado da árvore da sala de casa.'],
+  [PRESENTE_JEAN_LUC, 'Fazer o floco de feltro do Pelusa, na janela da sala de casa.'],
+  [PRESENTE_GINA, 'Levar o embrulho para o Jean-Luc, no lago do Villa Lobos (o ônibus sai do ponto do clube).'],
+  [PRESENTE_WALTER, 'Entregar o álbum da Gina, na guarita do portão do clube.'],
   [PRESENTE_CAPY, 'Preparar a bandeja do Walter na mesa do deque, do lado de fora do restaurante do clube.'],
   [PRESENTE_NOEL, 'Preparar a boia do Capy, na cadeira de salva-vidas da piscina do clube.'],
   [PRESENTE_JOSEFINA, 'Levar a hortelã da Josefina para o Noel, na barraca de sucos do clube.'],
@@ -122,6 +123,8 @@ function depoisDaCeia(g: Pick<GameAPI, 'flag'>): string | null {
 }
 
 function textoDoPasso(g: Pick<GameAPI, 'flag'>): string {
+  // um save do meio da ordem antiga (até 2026-12-11 o Jean-Luc vinha antes da Gina): o Jean-Luc já dado, falta a Gina
+  if (g.flag(PRESENTE_JEAN_LUC) && !g.flag(PRESENTE_GINA)) return 'Entregar o álbum da Gina, na guarita do portão do clube.';
   for (const [flag, texto] of DEPOIS_DO_CONVITE) if (g.flag(flag)) return texto;
   // dentro de casa a ordem é mais solta: a árvore pode ser acesa antes ou depois dos pacotinhos do Papita
   if (!pedidoFeito(g)) return 'Ver a notificação do Papita no computador do quarto do Ari.';

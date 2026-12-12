@@ -101,7 +101,13 @@ export function entregaNaSala(w:WorldBuilder) {
       g.setCameraOmbro(olho,new T.Vector3(.75,.8,2.1),lente);g.som('caixa');
       await g.say('Papita Delivery! Um pacote pro Ari, um pro Renan. Ah, é a mesma casa. Ganhei uma viagem!', 'Tatá');
       if(!ativa)return;
-      await g.say('Fui eu que pedi. O seu tem uma estrela na etiqueta. Vamos abrir juntos no armário do quarto?', 'Renan');
+      await g.say('Fui eu que pedi. O seu tem uma estrela na etiqueta.', 'Renan');
+      if(!ativa)return;
+      // a "coisinha" do pedido do Papita (`pedidoDeNatal.ts`) NÃO é a roupa: a surpresa do Renan é o cartão da última
+      // noite (`fimDoNatal.ts`), e a promessa atravessa o Natal inteiro
+      await g.say('Então era essa a surpresa?', 'Ari');
+      if(!ativa)return;
+      await g.say('Essa? Não… essa é só a roupa. A surpresa fica pro fim do Natal. Vamos abrir juntos no armário do quarto?', 'Renan');
       if(!ativa)return;
       g.setCameraOmbro(null);g.freeCompanion();g.lockPlayer(false);
       g.setFlag(ENTREGUE);receber.enabled=false;caixa.visible=false;

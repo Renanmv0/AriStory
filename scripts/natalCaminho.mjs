@@ -38,9 +38,10 @@ const FILA = [
   ['presente-noel', 'barraca de sucos do clube'],
   ['presente-capy', 'piscina do clube'],
   ['presente-walter', 'deque'],
+  ['presente-gina', 'guarita do portão do clube'],
   ['presente-jean-luc', 'lago do Villa Lobos'],
-  ['presente-gina', 'guarita do clube'],
   ['presente-pelusa', 'janela da sala'],
+  ['saco-da-escola', 'saco da turma da escola'],
   [null, 'mesa de piquenique do Villa Lobos'],
 ];
 
@@ -169,6 +170,8 @@ try {
       await foto('cartao-lista');
     }
     if (flag?.startsWith('presente-')) dados++;
+    // riscado o Pelusa, a lista acabou: o saco da turma da escola é um passo de sempre
+    if (flag === 'presente-pelusa') naLista = false;
   }
   // DEPOIS DA CEIA o lembrete continua até o dia 25 ("depois da ceia, como vou para o dia 25 em si?"), e no dia 25
   // vira uma LISTINHA de quatro (a árvore, a turma, a bolinha no par e a guerra), com o ✓ no que já foi feito
@@ -251,11 +254,24 @@ try {
   ok(!(await p.evaluate(() => window.avisos.some((t) => t.includes('Pelusa')))), '  e não chama o Pelusa (a cortina ainda não abre)');
   await foto('aviso-arvore');
 
-  // O PELUSA ESPERANDO O FLOCO: depois do álbum da Gina, a cortina já aberta
+  // UM SAVE DA ORDEM ANTIGA (até 2026-12-11 o Jean-Luc vinha antes da Gina): o Jean-Luc dado e a Gina não — o
+  // lembrete manda à guarita, a guarita oferece o álbum, e a sala ainda não chama o Pelusa
+  await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026')); await p.reload(); await pronta();
+  await p.evaluate((fila) => { for (const [f] of fila) { if (f === 'presente-gina') break; if (f) window.jogo.setFlag('natal:2026:' + f); } window.jogo.setFlag('natal:2026:presente-jean-luc'); window.jogo.setFlag('natal:2026:ouviu-a-campainha'); }, FILA);
+  await abrirDiario();
+  ok((await lembrete())?.includes('álbum da Gina'), `save antigo (Jean-Luc antes da Gina): o lembrete manda à guarita ("${await lembrete()}")`);
+  await fecharDiario();
+  await p.goto(new URL('?natal&cena=clube', url).href); await pronta();
+  ok((await p.evaluate(() => window.jogo.current.world.interactables.map((i) => i.label))).includes('Entregar o álbum da Gina'), '  e a guarita oferece o álbum');
+  await p.goto(new URL('?natal&cena=casa', url).href); await pronta();
+  await p.waitForTimeout(4000);
+  ok(!(await p.evaluate(() => window.avisos.some((t) => t.includes('Pelusa está esperando')))), '  e a sala ainda não chama o Pelusa');
+
+  // O PELUSA ESPERANDO O FLOCO: depois do Jean-Luc (o nono nome), a cortina já aberta
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026')); await p.reload(); await pronta();
   await p.evaluate((fila) => { for (const [f] of fila) if (f && f !== 'presente-pelusa') window.jogo.setFlag('natal:2026:' + f); window.jogo.setFlag('natal:2026:ouviu-a-campainha'); }, FILA);
   await p.goto(new URL('?natal&cena=casa', url).href); await pronta();
-  await p.waitForFunction(() => window.avisos.some((t) => t.includes('Pelusa está esperando na janela da sala')), null, { timeout: 60000 }).then(() => ok(true, 'depois da Gina, a sala avisa que o Pelusa espera na janela'), () => ok(false, 'depois da Gina, a sala avisa que o Pelusa espera na janela'));
+  await p.waitForFunction(() => window.avisos.some((t) => t.includes('Pelusa está esperando na janela da sala')), null, { timeout: 60000 }).then(() => ok(true, 'depois do Jean-Luc, a sala avisa que o Pelusa espera na janela'), () => ok(false, 'depois do Jean-Luc, a sala avisa que o Pelusa espera na janela'));
   ok(!(await p.evaluate(() => window.avisos.some((t) => t.includes('árvore')))), '  e nada da árvore apagada');
 
   // OS RÓTULOS: a porta da boutique na vez da Estella, a guarita na vez da Gina

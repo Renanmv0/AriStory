@@ -51,7 +51,17 @@ export const VESTIRAM = 'natal:2026:vestiram-os-presentes';
 export const CONVITE = 'natal:2026:convite-da-gina';
 
 export function pelusaEspiaANeve(g:GameAPI):boolean {
-  return natalAtivo(g) && g.flag(VESTIRAM) && g.flag(ARVORE_ACESA) && (!g.flag(CONVITE) || (g.flag(PRESENTE_GINA) && !g.flag(PRESENTE_PELUSA)));
+  return natalAtivo(g) && g.flag(VESTIRAM) && g.flag(ARVORE_ACESA) && (!g.flag(CONVITE) || (listaAteOPelusa(g) && !g.flag(PRESENTE_PELUSA)));
+}
+
+/**
+ * Os nove primeiros nomes da lista dados: o Pelusa (o último) espera o floco na janela da sala. São a Gina e o
+ * Jean-Luc os dois últimos antes dele — nesta ordem desde 2026-12-12 (a Gina na guarita, ainda no clube, logo depois do
+ * Walter; e o Jean-Luc no lago, no parque, a caminho de casa: um ônibus a menos). Um save do meio da ordem antiga (o
+ * Jean-Luc já dado e a Gina não) só chega ao Pelusa depois da Gina, por isso os DOIS.
+ */
+export function listaAteOPelusa(g: Pick<GameAPI, 'flag'>): boolean {
+  return g.flag(PRESENTE_GINA) && g.flag(PRESENTE_JEAN_LUC);
 }
 
 export const TOALHA = 'natal:2026:toalha-da-ceia';
@@ -102,17 +112,24 @@ export function presenteNoRestaurante(g: GameAPI): boolean {
 
 export const PRESENTE_JEAN_LUC = 'natal:2026:presente-jean-luc';
 
+/** o Jean-Luc, no lago: depois da Gina (até 2026-12-11 era antes dela; ver `listaAteOPelusa`) */
 export function presenteNoLago(g: GameAPI): boolean {
-  return natalAtivo(g) && g.flag(PRESENTE_WALTER);
+  return natalAtivo(g) && g.flag(PRESENTE_GINA);
 }
 
 export const PRESENTE_GINA = 'natal:2026:presente-gina';
 
+/** a Gina, na guarita: logo depois do Walter, ainda no clube (um save da ordem antiga, com o Jean-Luc já dado, também) */
 export function presenteNaGuarita(g: GameAPI): boolean {
-  return natalAtivo(g) && g.flag(PRESENTE_JEAN_LUC);
+  return natalAtivo(g) && g.flag(PRESENTE_WALTER);
 }
 
 export const PRESENTE_PELUSA = 'natal:2026:presente-pelusa';
+/**
+ * O saco da turma da escola cheio (`eventos/natal/sacoDaEscola.ts`): o último item da lista, logo depois do floco do
+ * Pelusa, ao lado da árvore da sala. É o saco que o Noel traz de Papai Noel na ceia.
+ */
+export const SACO_DA_ESCOLA = 'natal:2026:saco-da-escola';
 
 export const CEIA_SERVIDA='natal:2026:ceia-servida';
 /** o Capy já chegou de moto na ceia (e foi parar de cabeça no montinho de neve, `eventos/natal/chegadaDoCapy.ts`) */
@@ -164,14 +181,16 @@ export function adiantarNatal(g: GameAPI, ate: string): boolean {
   if (!ATES.includes(ate)) return false;
   const depois = (marco: string): boolean => ATES.indexOf(ate) >= ATES.indexOf(marco);
   for (const f of [PEDIDO_DE_NATAL, CASA_MONTADA, ARVORE_ACESA, VESTIRAM, CONVITE, TOALHA, SOBREMESA, MAQUINA_ABERTA, A_NOSSA_VEZ, PRESENTE_COOKIE, PRESENTE_MANO, PRESENTE_ESTELLA,
-    PRESENTE_JOSEFINA, PRESENTE_NOEL, PRESENTE_CAPY, PRESENTE_WALTER, PRESENTE_JEAN_LUC, PRESENTE_GINA, PRESENTE_PELUSA,
+    PRESENTE_JOSEFINA, PRESENTE_NOEL, PRESENTE_CAPY, PRESENTE_WALTER, PRESENTE_JEAN_LUC, PRESENTE_GINA, PRESENTE_PELUSA, SACO_DA_ESCOLA,
     // a campainha e a entrega do Tatá (de `eventos/natal/encomenda.ts`): sem elas a campainha tocava no quarto
     'natal:2026:ouviu-a-campainha', 'natal:2026:recebeu-do-tata']) g.setFlag(f);
   if (depois('presentes')) { g.setFlag(CEIA_SERVIDA); g.setFlag(CHEGADA_DO_CAPY); }
   // `ate=noite`: a noite dos presentes já foi (o caderno dado) e a dupla voltou para casa esperar a meia-noite
   if (depois('noite')) for (const f of ['natal:2026:presentes-da-escola', 'natal:2026:caderno-de-figurinos', 'figurino:noel:papai-noel', 'natal:2026:noite-em-casa']) g.setFlag(f);
   // `ate=dia`: já deu meia-noite e amanheceu o dia 25 (o parque enfeitado)
-  if (depois('dia')) for (const f of ['natal:2026:meia-noite', DIA_DE_NATAL]) g.setFlag(f);
+  // (e os avisos dos presentinhos do parque já dados: no dia 25 a dupla já passou pelo parque nevado, e a fala de quem
+  // repara numa caixa brigaria com as conversas da turma perto dela — `presentinhosDoParque.ts`)
+  if (depois('dia')) for (const f of ['natal:2026:meia-noite', DIA_DE_NATAL, 'natal:2026:presentinhos:dica', 'natal:2026:presentes-dourados:dica']) g.setFlag(f);
   // `ate=foto`: as quatro coisas do dia 25 feitas (a listinha), a noite no parque e a turma esperando na árvore
   // (`eventos/natal/fotoNaArvore.ts`); `ate=noite25`: a foto da turma tirada e a última noite em casa à espera
   // (`eventos/natal/fimDoNatal.ts`); `ate=fim`: a foto dos dois tirada e o Natal acabado (o dia 26)

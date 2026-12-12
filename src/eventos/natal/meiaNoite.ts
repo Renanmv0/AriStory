@@ -305,7 +305,8 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
         if (!viva) return;
         await conversa([
           [A, 'O nosso primeiro Natal na nossa sala.'],
-          [Rn, 'O primeiro de muitos.'],
+          // ("o primeiro de muitos" é a frase do cartão do Renan, na última noite: guardada para lá)
+          [Rn, 'E eu não trocaria esse lugar por nenhum outro.'],
         ]);
         if (!viva) return;
         await g.voltinhaNaDanca();

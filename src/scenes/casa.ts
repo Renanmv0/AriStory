@@ -22,6 +22,7 @@ import { assoalhoDeMadeira } from '../world/texturasDeChao';
 import { granito, tramaDeTecido, veioDeMadeira } from '../world/texturasDeCasa';
 import { ARI, RENAN } from '../characters/cast';
 import { montarNatalNaSala } from '../eventos/natal/naSala';
+import { montarSacoDaEscola } from '../eventos/natal/sacoDaEscola';
 import { montarMeiaNoiteNaSala, musicaDaNoiteEmCasa } from '../eventos/natal/meiaNoite';
 import { montarUltimaNoiteNaSala, musicaDaUltimaNoite } from '../eventos/natal/fimDoNatal';
 import { montarHalloweenNaCasa } from '../eventos/halloween/naCasa';
@@ -305,6 +306,9 @@ export const casa: SceneDef = {
       },
     });
     entregaNaSala(w);
+    // O SACO DA TURMA DA ESCOLA (`eventos/natal/sacoDaEscola.ts`): do floco do Pelusa até a primeira ida à ceia, do
+    // lado da árvore. O floco (`flocoDoPelusa.ts`) acha a cena por aqui, para emendar nela.
+    w.root.userData.sacoDaEscola = montarSacoDaEscola(w);
     // A NOITE DE NATAL DOS DOIS (`eventos/natal/meiaNoite.ts`): voltando da
     // ceia, a sala de noite e a meia-noite esperada no sofá. Fora dela, nada.
     const meiaNoite = montarMeiaNoiteNaSala(w, {

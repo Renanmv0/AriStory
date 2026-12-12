@@ -408,7 +408,14 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
         await animar(1.0);
         if (!viva) return;
         g.soltarCoracoes(2);
-        await conversa([[A, 'Deixa eu ver!']]);
+        // a surpresa prometida no pedido do Papita ("uma coisinha minha também… mas essa é surpresa"): não era a roupa
+        // (`encomenda.ts`), era o cartão
+        await conversa([
+          [A, 'Deixa eu ver!'],
+          [R, 'Pera, antes… lembra da surpresa que eu falei lá no começo, no pedido do Papita?'],
+          [A, 'Que não era a roupa!'],
+          [R, 'Que não era a roupa. É essa aqui.'],
+        ]);
         if (!viva) return;
 
         // o cartão: a foto e a mensagem do Renan, na letra dele (a fonte carregada antes de pintar)

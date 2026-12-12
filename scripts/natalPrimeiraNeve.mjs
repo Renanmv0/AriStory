@@ -71,6 +71,8 @@ try {
     await p.waitForTimeout(900);
   };
   await fala('missão');await foto('depois-do-convite-1');await p.locator('.dialogue.show').click();
+  // a primeira semente da bilheteria (docs/NATAL.md §1.8)
+  await fala('nem pensou em nada pra ela');await p.locator('.dialogue.show').click();
   await fala('visitar a Estella');await foto('depois-do-convite-2');
   await p.waitForFunction(()=>{const d=document.querySelector('.dialogue.show');if(!d)return true;d.click();return false;},null,{polling:300});
   await p.goto(quintal.href);await pronta();

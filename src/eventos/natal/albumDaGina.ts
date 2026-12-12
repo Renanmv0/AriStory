@@ -3,7 +3,7 @@ import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.j
 import type { Gina } from '../../entities/bichos/Gina';
 import { toon } from '../../core/materials';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import { PRESENTE_GINA } from '../Natal';
+import { PRESENTE_GINA, PRESENTE_JEAN_LUC } from '../Natal';
 import fotoDaTurma from './fotoDaTurma.webp?url';
 
 const ASSINADO = 'natal:2026:album-assinado';
@@ -177,7 +177,14 @@ export function montarAlbumDaGina(w:WorldBuilder, gina:Gina, lugar:T.Vector3) {
         g.setFlag(PRESENTE_GINA);
         g.unlock({id:'natal-2026-presente-gina',title:'Um lugar para a Gina',place:'Guarita do clube',icon:'📷',
           note:'O álbum da Gina ficou aberto na primeira foto da turma. Na outra página, uma dedicatória de Ari e Renan.'});
-        await g.say('Lembra do Pelusa tentando pegar a neve pelo vidro? Bora voltar pra casa e levar um floco de feltro pra janela da sala? Quero ver a cara dele.', 'Renan');
+        // o próximo é o Jean-Luc, no lago do parque (um save da ordem antiga, com ele já dado, vai direto ao Pelusa)
+        if(g.flag(PRESENTE_JEAN_LUC)){
+          await g.say('Lembra do Pelusa tentando pegar a neve pelo vidro? Bora voltar pra casa e levar um floco de feltro pra janela da sala? Quero ver a cara dele.', 'Renan');
+        }else{
+          await g.say('Agora falta o embrulho do lago do Villa Lobos. Bora pegar o ônibus de volta pro parque?', 'Ari');
+          if(!viva)return true;
+          await g.say('Se o Jean-Luc perguntar, é uma encomenda confidencial.', 'Ari');
+        }
       }
       return true;
     }finally{

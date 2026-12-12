@@ -174,7 +174,8 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     saco.scale.setScalar(1);
     if (!c.viva()) return;
     noel.receberCarinho();
-    await g.say('Ho, ho, ho! O Papai Noel do bar de sucos chegou. O saco é de vocês dois: eu só faço a voz e carrego!', 'Noel');
+    // o saco que a dupla encheu na sala (`sacoDaEscola.ts`) e que ele passou para buscar
+    await g.say('Ho, ho, ho! O Papai Noel do bar de sucos chegou, com o saco que vocês encheram na sala. Eu só faço a voz e carrego!', 'Noel');
     if (!c.viva()) return;
     await g.say('Noel?! Você ficou a cara do Papai Noel. Até a barba!', ARI.name);
     if (!c.viva()) return;
