@@ -84,3 +84,30 @@ export function montarLuzDeNatalDeNoite(w: WorldBuilder, onde: OndeALuzBate): Lu
 export function luzDeNatalNaSala(w: WorldBuilder, acesa: boolean): void {
   (w.root.userData.luzDeNatalDeNoite as LuzDeNatalDeNoite | undefined)?.ligar(acesa);
 }
+
+/**
+ * O QUARTO NA ÚLTIMA NOITE: o abajur da cabeceira só acendia a cúpula e o leque na parede atrás dele, e o quarto
+ * ficava no escuro azul. De noite ele pinta também o chão em volta do criado-mudo e o travesseiro do lado dele.
+ * As poças moram DENTRO do leque do abajur (`quarto.ts`): apagar o abajur (o clique, ou o boa-noite da cama)
+ * apaga junto, sem conta nenhuma. Quem chama é a noite do dia 25 (`fimDoNatal.ts`), e o quarto volta ao de
+ * sempre na troca de cena (ou no amanhecer do fim do Natal, pela função que ela devolve).
+ */
+export function luzDeNatalNoQuarto(w: WorldBuilder, cama: { x: number; z: number }): () => void {
+  const leque = w.root.getObjectByName('leque-do-abajur');
+  if (!leque) return () => {};
+  w.root.updateMatrixWorld(true);
+  const onde = leque.getWorldPosition(new THREE.Vector3());
+  const pocas: THREE.Object3D[] = [];
+  const pendurar = (poca: THREE.Object3D, x: number, y: number, z: number): void => {
+    // o leque está de pé e sem giro: a filha anda o que falta até o lugar dela, no mundo
+    poca.position.set(x - onde.x, y - onde.y, z - onde.z);
+    leque.add(poca);
+    pocas.push(poca);
+  };
+  // o chão: uma poça larga na frente do criado-mudo
+  pendurar(pocaDeLuz(1.55, P.luzDeAbajur, 0.38), onde.x, 0.007, onde.z + 0.55);
+  // o travesseiro do lado do abajur: fraca, e sem passar da beira da cama (a borda do degradê some antes dela)
+  pendurar(pocaDeLuz(0.5, P.luzDeAbajur, 0.22), cama.x + 0.25, 0.77, onde.z + 0.45);
+  // o amanhecer tira as duas: de dia, o abajur aceso no clique é o de sempre
+  return () => { for (const p of pocas) leque.remove(p); };
+}

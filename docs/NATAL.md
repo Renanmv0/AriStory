@@ -632,6 +632,9 @@ especial**, e **na sala da casa do Ari**.
   chão embaixo da mesa (tremulando), e a poça do abajur alcança mais longe. É luz PINTADA (`pocaDeLuz`,
   `haloDeLampada`), sem luz de verdade: +6 desenhos por quadro e nenhum shader recompilado. A sala monta a
   camada apagada (`naSala.ts`) e quem acende é a noite (`luzDeNatalNaSala`); ela apaga junto com o amanhecer.
+  Na última noite o QUARTO também (`luzDeNatalNoQuarto`): o abajur da cabeceira pinta o chão em volta do
+  criado-mudo e o travesseiro do lado dele. As duas poças moram dentro do leque do abajur (`quarto.ts`,
+  `leque-do-abajur`): apagar o abajur, no clique ou no boa-noite da cama, apaga junto. +2 desenhos.
 - **A cena**: os dois no sofá (a árvore atrás), a conversa, o relógio correndo até 23:59:50, o "Dez segundos!",
   os dez tiques do ponteiro, o sino da meia-noite, a árvore em festa (a onda de cores) e os FOGOS por cima do
   muro da rua (`world/natal/fogos.ts`: o foguete com rastro, o estouro em esfera, o anel duplo), vistos pela

@@ -9,7 +9,7 @@ import { fichaDoItem } from '../../world/itens';
 import { NATAL_DO_ARI, NATAL_DO_RENAN } from '../../world/figurinosDeNatal';
 import { mantaNoColo } from '../../world/natal/enfeitesDaCeia';
 import { anoitecerEmCasa, type NoiteEmCasa } from '../halloween/casaDeNoite';
-import { luzDeNatalNaSala } from './luzDeNatalDeNoite';
+import { luzDeNatalNaSala, luzDeNatalNoQuarto } from './luzDeNatalDeNoite';
 import type { PecasDoQuarto } from '../halloween/noQuarto';
 import type { PecasDaSala } from './meiaNoite';
 import { DIA_DE_NATAL, FIM_DO_NATAL, FOTO_DOS_DOIS, natalAtivo } from '../Natal';
@@ -471,6 +471,7 @@ export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto):
   // a casa inteira está de noite (o quarto também, antes da foto); a cama só fecha o Natal depois dela
   const noite: NoiteEmCasa = anoitecerEmCasa(w, pecas);
   pecas.ligarAbajur(true);
+  const tirarALuzDeNatal = luzDeNatalNoQuarto(w, { x: -2.2, z: -1.75 });
   if (!g0.flag(FOTO_DOS_DOIS)) return;
   const A = ARI.name, R = RENAN.name;
   pecas.deitarNaCama.enabled = false;
@@ -514,6 +515,7 @@ export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto):
         guardarOsEnfeitesDeNatal(g);
         g.trocarMusica(null);
         noite.amanhecer();
+        tirarALuzDeNatal();
         vestirARoupaDeAntes(g);
         await g.wait(1.6);
         await g.escurecerTela(false, 'sono');

@@ -262,6 +262,7 @@ export const quarto: SceneDef = {
     // chão. Ver `pocaDeLuz` e `claridadeDaJanela` no kit.
     const halo = w.add(w.place(haloDeLampada(0.75), -1.05, 0.76, -2.72));
     const leque = w.add(w.place(pocaDeLuz(0.75, P.luzDeAbajur, 0.4, true), -1.05, 0.95, z0 + 0.16));
+    leque.name = 'leque-do-abajur'; // a noite de Natal pendura nele a luz que vai mais longe (`luzDeNatalNoQuarto`)
     const claridadeDoDia = w.add(w.place(claridadeDaJanela(1.6, 1.2, 1.7), x0 + 0.15, 0, 1.0, Math.PI / 2));
 
     /*
