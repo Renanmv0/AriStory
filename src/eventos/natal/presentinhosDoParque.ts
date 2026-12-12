@@ -529,7 +529,8 @@ export function montarPresentinhos(w: WorldBuilder): void {
     for (let i = 0; i < 4800; i++) {
       await esperar(0.5);
       if (!viva) return null;
-      if (g0.emDialogo() || !g0.andandoLivre('jogador')) continue;
+      // (nem com um painel aberto, o diário ou a mochila: a fala abriria por cima dele)
+      if (g0.emDialogo() || !g0.andandoLivre('jogador') || document.body.classList.contains('tela-aberta')) continue;
       if (perto(lista, raio)) return true;
       if ((solto += 0.5) >= paciencia) return false;
     }
@@ -540,7 +541,7 @@ export function montarPresentinhos(w: WorldBuilder): void {
   };
   void (async () => {
     if (!g0.flag(DICA) && presentinhosAbertos(g0) === 0) {
-      const viu = await esperarAVez(fechados, 6.5, 10);
+      const viu = await esperarAVez(fechados, 6.5, 18);
       if (viu === null || g0.flag(DICA)) return;
       g0.setFlag(DICA);
       if (viu) await dizer([[RENAN.name, 'Olha ali, uma caixinha de presente na neve! Será que é pra gente?'], [ARI.name, 'Se tem uma, tem mais. Bora procurar pelo parque!']]);
@@ -549,7 +550,7 @@ export function montarPresentinhos(w: WorldBuilder): void {
     }
     // e o dos dourados (depois; num save que já viu o primeiro aviso, sozinho)
     if (!g0.flag(DICA_DOS_DOURADOS) && douradosFechados.length === PRESENTES_DOURADOS.length) {
-      const viu = await esperarAVez(douradosFechados, 9, 6);
+      const viu = await esperarAVez(douradosFechados, 7, 14);
       if (viu === null || g0.flag(DICA_DOS_DOURADOS)) return;
       g0.setFlag(DICA_DOS_DOURADOS);
       if (viu) await dizer([[ARI.name, 'Aquela ali tá brilhando… é DOURADA!'], [RENAN.name, 'E bem maior que as outras. Aposto que tem mais uma dessas por aí.']]);

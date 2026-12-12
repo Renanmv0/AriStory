@@ -4,6 +4,7 @@ import type { GameAPI } from '../../core/types';
 import { PALETTE as P } from '../../palette';
 import { embrulho, sacoDePresentes } from '../../world/natal/papaiNoel';
 import type { WorldBuilder } from '../../world/WorldBuilder';
+import { fundirComoFundo } from '../../world/fundir';
 import { CHEGADA_DO_CAPY, PRESENTE_PELUSA, SACO_DA_ESCOLA, natalAtivo } from '../Natal';
 import { lenteEmPe } from './lenteEmPe';
 
@@ -100,6 +101,9 @@ export function montarSacoDaEscola(w: WorldBuilder): SacoDaEscola | null {
     for (const e of pilha) e.visible = false;
     for (const e of espiando) e.visible = true;
     ponto.enabled = false;
+    // fechado, o saco não se mexe mais e ninguém o procura pelo nome (a boca já foi achada): uma malha por material,
+    // com a mesma imagem (a aniagem, a corda e os três embrulhos espiando eram ~30 desenhos por quadro)
+    fundirComoFundo(saco);
   };
 
   // a câmera: do meio da sala, de frente para os dois, com o saco na frente e a árvore atrás, do lado esquerdo
@@ -140,7 +144,7 @@ export function montarSacoDaEscola(w: WorldBuilder): SacoDaEscola | null {
       await g.escurecerTela(false);
       if (!viva) return;
       await dizer(g, [
-        [ARI.name, 'Pera… a lista tem mais uma linha. "E a turma da escola: o saco da ceia!"'],
+        [ARI.name, 'Pera… a lista tem mais uma linha. "Mais a turma da escola: o saco da ceia!"'],
         [RENAN.name, 'Os embrulhos já tão prontos, olha a pilha aqui. Bora encher o saco?'],
       ]);
       if (!viva) return;

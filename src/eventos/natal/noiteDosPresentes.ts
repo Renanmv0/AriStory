@@ -10,6 +10,7 @@ import { PALETTE as P } from '../../palette';
 import { embrulho, sacoDePresentes } from '../../world/natal/papaiNoel';
 import { PRESENTES_DA_TURMA, cadernoDeFigurinos } from '../../world/natal/presentesDaTurma';
 import { CADERNO_DE_FIGURINOS, guardarLook, nuvemDeBrilho, trocarLook } from '../figurinos';
+import { SACO_DA_ESCOLA } from '../Natal';
 
 /*
  * A NOITE DOS PRESENTES NA CEIA (`docs/NATAL.md`, §2): depois do brinde, o
@@ -174,8 +175,11 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     saco.scale.setScalar(1);
     if (!c.viva()) return;
     noel.receberCarinho();
-    // o saco que a dupla encheu na sala (`sacoDaEscola.ts`) e que ele passou para buscar
-    await g.say('Ho, ho, ho! O Papai Noel do bar de sucos chegou, com o saco que vocês encheram na sala. Eu só faço a voz e carrego!', 'Noel');
+    // o saco que a dupla encheu na sala (`sacoDaEscola.ts`) e que ele passou para buscar; num save que chegou à ceia
+    // antes do saco existir (até 2026-12-12), a fala de antes
+    await g.say(g.flag(SACO_DA_ESCOLA)
+      ? 'Ho, ho, ho! O Papai Noel do bar de sucos chegou, com o saco que vocês encheram na sala. Eu só faço a voz e carrego!'
+      : 'Ho, ho, ho! O Papai Noel do bar de sucos chegou. O saco é de vocês dois: eu só faço a voz e carrego!', 'Noel');
     if (!c.viva()) return;
     await g.say('Noel?! Você ficou a cara do Papai Noel. Até a barba!', ARI.name);
     if (!c.viva()) return;

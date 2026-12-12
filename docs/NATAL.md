@@ -509,13 +509,17 @@ no meio da cena do Cookie, com a dupla escondida e a câmera na máquina. Nenhum
     chegar de Papai Noel). Termina com o aviso do Mano para ir à ceia. O saco fica fechado na sala até a primeira
     ida à ceia. Quem recarregar no meio acha o "Encher o saco da turma da escola" do lado do saco, e o lembrete aponta
     para ele (flag `natal:2026:saco-da-escola`, marcada pelos atalhos `?natal&ate=`). Na ceia, o Noel diz que o saco é
-    "o que vocês encheram na sala".
+    "o que vocês encheram na sala" (num save que chegou à ceia antes do saco existir, a fala de antes, "de vocês
+    dois"; e depois da ceia o lembrete nunca volta ao saco). O saco é montado ESCONDIDO o Natal inteiro até a ceia
+    (sem colisor e sem ponto), porque o floco é dado com a sala já de pé: ele aparece por baixo da tela escura do
+    começo da cena. Fechado, ele é juntado como fundo (`fundirComoFundo`): 33 → 6 desenhos por quadro, com a mesma
+    imagem (3 pixels de diferença contra o `?semFundir`).
   - **A surpresa do Renan** (o "uma coisinha minha também… mas essa é surpresa" do pedido do Papita): a roupa que o
     Tatá entrega não é mais a resposta ("Essa? Não… essa é só a roupa. A surpresa fica pro fim do Natal."). A surpresa
     é o CARTÃO da última noite: antes de ele abrir, o Renan lembra da promessa do começo.
   - **"O primeiro de muitos"** é a frase do cartão (literal, do Renan): saiu da dança da meia-noite (agora "E eu não
     trocaria esse lugar por nenhum outro.") e da legenda da foto no quadro, para chegar inteira no cartão.
-  - **Os presentinhos do parque:** perto da primeira caixa (6,5 m) ou do primeiro dourado (9 m), os dois comentam o
+  - **Os presentinhos do parque:** perto da primeira caixa (6,5 m) ou do primeiro dourado (7 m), os dois comentam o
     que viram, e só depois vem o aviso no alto. Sem chegar perto, só o aviso no alto, como antes. Os atalhos do dia 25
     (`?natal&ate=dia` em diante) já marcam os avisos dados.
 - **Saves antigos**: quem já deu o presente do Cookie conta como decidido (`decidiramDarPresentes`), e os atalhos
