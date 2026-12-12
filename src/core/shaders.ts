@@ -1490,3 +1490,713 @@ export function cristalino(opacidade = 0.84, borda = 0.6): THREE.MeshToonMateria
   cristalinos.set(chave, mat);
   return mat;
 }
+
+// ================================================================ a neve do chão
+
+/** o jeito de uma superfície de neve: o chão fofo, o caminho polvilhado, a casca que pousou em cima das coisas */
+export type JeitoDaNeve = 'fofa' | 'polvilho' | 'casca';
+
+export interface OpcoesDaNeve {
+  /** o desenho da neve fofa (`neveFofa`, cor quase branca) e o azulejo dele em metros */
+  desenho: THREE.Texture;
+  lado: number;
+  /** quanto pousou no caminho varrido (`polvilhoDeNeve`, dado no vermelho) e o azulejo dele */
+  polvilho: THREE.Texture;
+  ladoDoPolvilho: number;
+}
+
+/**
+ * A NEVE DO PARQUE NO DIA DE NATAL (`eventos/natal/neveNoParque.ts`): toon
+ * estendido, como o gelo do rinque — o degrau de luz, a sombra recebida e a
+ * névoa continuam do three. Ela troca o material PRONTO de cada pedaço de chão
+ * (o gramado vira neve fofa; o asfalto e a pedrinha ficam polvilhados) e é
+ * também o material da neve que pousou em cima das coisas (a casca):
+ *
+ *  - o DESENHO é lido em coordenada de MUNDO (`xz`), e não pelo UV da malha:
+ *    o chão de base, as manchas de grama, a quadra e os largos têm cada um
+ *    o seu UV, e trocando só o `map` cada pedaço sairia com um grão de um
+ *    tamanho (a costura apareceria). Uma segunda leitura, larga e girada,
+ *    quebra a repetição de longe;
+ *  - o POLVILHO mistura a neve por cima da cor de sempre do caminho (o
+ *    asfalto, a pedrinha), na medida da máscara — o caminho continua lendo
+ *    como caminho, só que nevado;
+ *  - o CINTILAR é a faísca do gelo, mais miúda e mais farta (neve fresca
+ *    pisca mais que gelo raspado), na cor do sol e só onde ele bate.
+ *
+ * Nunca mexe no material do cache do `toon()`: cada um é uma CÓPIA, guardada
+ * por material de origem e jeito (as quinze manchas de grama dividem uma).
+ * O relógio é o `tique(dt)` da cena.
+ */
+export class NeveDoChao {
+  readonly uniforms = { uTempo: { value: 0 } };
+  private readonly fixos: Record<string, { value: unknown }>;
+  private readonly prontos = new Map<string, THREE.MeshToonMaterial>();
+
+  constructor(o: OpcoesDaNeve) {
+    this.fixos = {
+      uDesenho: { value: o.desenho },
+      uLado: { value: o.lado },
+      uPolvilho: { value: o.polvilho },
+      uLadoDoPolvilho: { value: o.ladoDoPolvilho },
+    };
+  }
+
+  /**
+   * O material de neve para um pedaço que hoje usa `base` (que não muda).
+   * `cor` é a cor da neve; `quanto` (só o polvilho) puxa a máscara para mais
+   * ou menos neve (0 é o caminho varrido de sempre, 0,3 é a trilha de terra).
+   */
+  material(base: THREE.MeshToonMaterial, jeito: JeitoDaNeve, cor: number, quanto = 0): THREE.MeshToonMaterial {
+    const chave = `${base.uuid}|${jeito}|${cor}|${quanto}`;
+    const pronto = this.prontos.get(chave);
+    if (pronto) return pronto;
+    const mat = base.clone();
+    if (jeito !== 'polvilho') {
+      // a neve cobre tudo: o desenho de baixo (a grama) não é lido
+      mat.map = null;
+      mat.vertexColors = false;
+      mat.color.setHex(0xffffff);
+    }
+    const u = this.uniforms;
+    const fixos = this.fixos;
+    const proprios = { uCorDaNeve: { value: new THREE.Color(cor) }, uQuanto: { value: quanto } };
+    // o `defines` existe no toon (o three põe o TOON ali), só não está nos tipos
+    const comDefines = mat as unknown as { defines?: Record<string, string> };
+    comDefines.defines = { ...(comDefines.defines ?? {}), ...(jeito === 'polvilho' ? { NEVE_POLVILHO: '' } : {}) };
+    mat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, u, fixos, proprios);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vChaoDaNeve;')
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vChaoDaNeve = (modelMatrix * vec4(transformed, 1.0)).xz;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec2 vChaoDaNeve;
+          uniform float uTempo;
+          uniform sampler2D uDesenho;
+          uniform float uLado;
+          uniform sampler2D uPolvilho;
+          uniform float uLadoDoPolvilho;
+          uniform vec3 uCorDaNeve;
+          uniform float uQuanto;
+          float neveSorte(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+          /* a faísca de um azulejo: um ponto com cruzinha, que acende e apaga no seu tempo */
+          float neveFaisca(vec2 p, float escala, float tempo, float semente, float pxNoMundo) {
+            vec2 c = p * escala;
+            vec2 id = floor(c);
+            vec2 f = fract(c) - 0.5;
+            float h = neveSorte(id + semente);
+            // um azulejo em sete: neve fresca pisca mais que gelo
+            if (neveSorte(id + semente + 7.7) < 0.86) return 0.0;
+            vec2 onde = (vec2(neveSorte(id + semente + 1.7), neveSorte(id + semente + 3.1)) - 0.5) * 0.6;
+            float vida = pow(max(0.0, sin(tempo * (0.8 + h * 1.6) + h * 6.2831)), 12.0);
+            vec2 q = (f - onde) / max(vida, 0.001);
+            float px = pxNoMundo * escala / max(vida, 0.001);
+            float miolo = 1.0 - smoothstep(0.05, 0.05 + px * 1.5, length(q));
+            float cruz = (1.0 - smoothstep(0.01, 0.01 + px, min(abs(q.x), abs(q.y)))) * (1.0 - smoothstep(0.06, 0.2, length(q)));
+            return max(miolo, cruz * 0.7) * step(0.0001, vida);
+          }`,
+        )
+        .replace(
+          '#include <lights_toon_pars_fragment>',
+          `#include <lights_toon_pars_fragment>
+          vec3 neveBrilho = vec3(0.0);
+          float neveFaiscas = 0.0;
+          void RE_Direct_Neve( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
+            RE_Direct_Toon( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+            // na cor da luz, e só onde ela chega: a sombra recebida já vem descontada
+            neveBrilho += directLight.color * neveFaiscas * 0.55;
+          }
+          #undef RE_Direct
+          #define RE_Direct RE_Direct_Neve`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          {
+            vec2 mundo = vChaoDaNeve;
+            float px = max(length(fwidth(mundo)) * 0.7071, 1e-4);
+            vec3 neve = texture2D(uDesenho, mundo / uLado).rgb;
+            // a leitura larga e girada: a repetição some de longe
+            vec3 larga = texture2D(uDesenho, vec2(mundo.y, -mundo.x) / (uLado * 3.7) + 0.31).rgb;
+            neve *= mix(vec3(1.0), larga * 1.06, 0.5);
+            float cobre = 1.0;
+            #ifdef NEVE_POLVILHO
+              vec2 m1 = texture2D(uPolvilho, mundo / uLadoDoPolvilho).rg;
+              float k2 = texture2D(uPolvilho, vec2(-mundo.y, mundo.x) / (uLadoDoPolvilho * 2.3) + 0.5).r;
+              // varrido (pedido do Renan: "a rua ficou parecendo suja de neve"): só os montinhos que
+              // caíram depois da vassoura, miúdos e espaçados — e, onde a máscara pede mais
+              // (a trilha de terra), a película rala por baixo deles
+              float fino = clamp(uQuanto * (0.6 + 0.8 * k2), 0.0, 1.0);
+              float grosso = smoothstep(0.86, 1.02, m1.r * 0.95 + k2 * 0.12 + uQuanto) * 0.9;
+              // o passo de quem passeou cedo abre a película fina (o verde da máscara); o montinho fica inteiro,
+              // senão o passo morde a beira dele e ele vira um anel, que lê como mancha
+              cobre = max(fino * (1.0 - m1.g * 0.85), grosso);
+              diffuseColor.rgb = mix(diffuseColor.rgb, uCorDaNeve * neve, cobre);
+            #else
+              diffuseColor.rgb *= uCorDaNeve * neve;
+            #endif
+            neveFaiscas = (neveFaisca(mundo, 7.0, uTempo, 0.0, px) + 0.7 * neveFaisca(mundo, 11.0, uTempo * 1.3, 5.1, px)) * cobre;
+          }`,
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          totalEmissiveRadiance += neveBrilho;`,
+        );
+    };
+    mat.customProgramCacheKey = () => `neve-${jeito}|${mat.map ? 'mapa' : ''}`;
+    mat.needsUpdate = true;
+    this.prontos.set(chave, mat);
+    return mat;
+  }
+
+  tique(dt: number): void {
+    this.uniforms.uTempo.value += dt;
+  }
+
+  dispose(): void {
+    for (const m of this.prontos.values()) m.dispose();
+    this.prontos.clear();
+  }
+}
+
+// ============================================================ os flocos caindo
+
+/** um cilindro onde não neva (dentro da barraca): `x`, `z`, raio e o teto */
+export interface AbrigoDaNeve {
+  x: number;
+  z: number;
+  raio: number;
+  teto: number;
+}
+
+/**
+ * OS FLOCOS CAINDO: uma malha só, de muitas cópias de um quadradinho que
+ * sempre olha para a câmera, e a conta INTEIRA de cada floco no shader (o
+ * processador não mexe em floco nenhum: só passa o relógio).
+ *
+ * Cada floco tem uma semente (onde nasce na caixa, a velocidade, o tamanho).
+ * A caixa é uma janela de `caixa` metros EM VOLTA DO QUE A CÂMERA OLHA: na
+ * isométrica, o ponto onde o olhar encontra o chão; na câmera de cena (de
+ * perto, em perspectiva), um pouco à frente do olho. O floco é posto no MUNDO
+ * e só a janela anda (o resto da divisão o leva para o outro lado da caixa),
+ * então a neve não "nada" junto com a câmera quando a dupla anda. Perto da
+ * beira da caixa, do chão, do teto e do olho, ele some aos poucos.
+ *
+ * A LUZ do floco vem da luz da cena (a do céu e a do sol, que o `luzDoCeu`
+ * muda): de dia ele é branco, de noite na clareira ele fica azulado e
+ * apagado, sem acender sozinho no escuro.
+ *
+ * `abrigos` (até quatro) são cilindros onde não neva — dentro da barraca.
+ */
+export class FlocosDeNeve {
+  readonly malha: THREE.Mesh;
+  private readonly mat: THREE.ShaderMaterial;
+  private readonly geo: THREE.InstancedBufferGeometry;
+
+  constructor(quantos: number, caixa: readonly [number, number, number], abrigos: readonly AbrigoDaNeve[] = [], semente = 2512) {
+    const base = new THREE.PlaneGeometry(1, 1);
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.index = base.index;
+    geo.setAttribute('position', base.getAttribute('position'));
+    const sementes = new Float32Array(quantos * 4);
+    let s = semente >>> 0;
+    const sorte = (): number => {
+      s = (Math.imul(s, 1664525) + 1013904223) >>> 0;
+      return s / 4294967296;
+    };
+    for (let i = 0; i < quantos * 4; i++) sementes[i] = sorte();
+    geo.setAttribute('aSemente', new THREE.InstancedBufferAttribute(sementes, 4));
+    geo.instanceCount = quantos;
+    this.geo = geo;
+
+    const fora = Array.from({ length: 4 }, (_, i) => {
+      const a = abrigos[i];
+      return a ? new THREE.Vector4(a.x, a.z, a.raio, a.teto) : new THREE.Vector4(0, 0, -1, 0);
+    });
+    this.mat = new THREE.ShaderMaterial({
+      lights: true,
+      transparent: true,
+      depthWrite: false,
+      uniforms: THREE.UniformsUtils.merge([
+        THREE.UniformsLib.lights,
+        {
+          uTempo: { value: 0 },
+          uCaixa: { value: new THREE.Vector3(...caixa) },
+          uVento: { value: new THREE.Vector2(0.32, 0.18) },
+          uCor: { value: new THREE.Color(0xffffff) },
+          uFora: { value: fora },
+        },
+      ]),
+      vertexShader: /* glsl */ `
+        #include <common>
+        #include <lights_pars_begin>
+        attribute vec4 aSemente;
+        uniform float uTempo;
+        uniform vec3 uCaixa;
+        uniform vec2 uVento;
+        uniform vec4 uFora[4];
+        varying vec2 vCanto;
+        varying float vAlfa;
+        varying vec3 vLuz;
+        void main() {
+          vec3 frente = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
+          vec3 direita = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+          vec3 cima = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+          bool orto = projectionMatrix[3][3] > 0.5;
+          // o centro da caixa: onde a isométrica olha o chão, ou um pouco à frente do olho
+          vec3 alvo = orto
+            ? cameraPosition + frente * (cameraPosition.y / max(-frente.y, 0.05))
+            : cameraPosition + frente * (uCaixa.x * 0.28);
+          float vel = mix(0.55, 1.05, aSemente.w);
+          float fase = aSemente.x * 37.0 + aSemente.z * 11.0;
+          vec3 p;
+          p.y = uCaixa.y - mod(aSemente.y * uCaixa.y + uTempo * vel, uCaixa.y);
+          vec2 balanco = vec2(sin(uTempo * (0.6 + aSemente.w * 0.7) + fase), cos(uTempo * (0.5 + aSemente.x * 0.6) + fase * 1.3)) * 0.32;
+          vec2 bruto = aSemente.xz * uCaixa.xz + uVento * uTempo + balanco;
+          vec2 rel = mod(bruto - alvo.xz + uCaixa.xz * 0.5, uCaixa.xz) - uCaixa.xz * 0.5;
+          p.xz = alvo.xz + rel;
+
+          // some aos poucos: na beira da caixa, rente ao chão, no teto e colado no olho
+          vec2 borda = abs(rel) / uCaixa.xz;
+          vAlfa = 1.0 - smoothstep(0.36, 0.5, max(borda.x, borda.y));
+          vAlfa *= smoothstep(0.0, 0.3, p.y) * (1.0 - smoothstep(uCaixa.y - 2.0, uCaixa.y, p.y));
+          if (!orto) vAlfa *= smoothstep(0.7, 1.8, distance(p, cameraPosition));
+          for (int i = 0; i < 4; i++) {
+            vec4 a = uFora[i];
+            if (a.z > 0.0 && p.y < a.w && distance(p.xz, a.xy) < a.z) vAlfa = 0.0;
+          }
+
+          float tam = mix(0.075, 0.15, fract(aSemente.w * 7.31)) * (orto ? 1.0 : 0.6);
+          vCanto = position.xy;
+          p += (direita * position.x + cima * position.y) * tam;
+
+          vec3 luz = vec3(0.0);
+          #if NUM_HEMI_LIGHTS > 0
+            luz += hemisphereLights[0].skyColor * 0.78;
+          #endif
+          #if NUM_DIR_LIGHTS > 0
+            luz += directionalLights[0].color * 0.16;
+          #endif
+          vLuz = clamp(luz, vec3(0.18), vec3(1.12));
+          gl_Position = vAlfa < 0.01 ? vec4(2.0, 2.0, 2.0, 1.0) : projectionMatrix * viewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uCor;
+        varying vec2 vCanto;
+        varying float vAlfa;
+        varying vec3 vLuz;
+        void main() {
+          float r = length(vCanto) * 2.0;
+          float a = (1.0 - smoothstep(0.35, 1.0, r)) * vAlfa;
+          if (a < 0.01) discard;
+          float miolo = 1.0 - smoothstep(0.0, 0.55, r);
+          gl_FragColor = vec4(uCor * vLuz * mix(0.9, 1.06, miolo), a * 0.95);
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    this.malha = new THREE.Mesh(geo, this.mat);
+    this.malha.name = 'flocos-de-neve';
+    this.malha.frustumCulled = false;
+    this.malha.renderOrder = 3;
+    this.malha.castShadow = false;
+    this.malha.receiveShadow = false;
+    this.malha.userData.semSombra = true;
+  }
+
+  /** a cor do floco (de dia, quase branco) */
+  set cor(hex: number) {
+    (this.mat.uniforms.uCor.value as THREE.Color).setHex(hex);
+  }
+
+  tique(dt: number): void {
+    this.mat.uniforms.uTempo.value += dt;
+  }
+
+  get tempo(): number {
+    return this.mat.uniforms.uTempo.value as number;
+  }
+
+  dispose(): void {
+    this.geo.dispose();
+    this.mat.dispose();
+  }
+}
+
+/**
+ * A NEVE EM CIMA DAS COISAS (o parque no dia de Natal): o que olha para o céu
+ * — a copa da árvore, o assento do banco, o telhado, o alto do poste — fica
+ * branco, e o que é de pé continua da cor dele. É conta da NORMAL no shader do
+ * toon, sem uma malha a mais: cada material do parque ganha uma CÓPIA com a
+ * neve (nunca o do cache do `toon()`, que outras cenas usam), e as cópias de
+ * mesmo jeito dividem o mesmo programa. A beira da neve é torta (um ruído em
+ * mundo) e a neve fina, nas encostas, deixa a cor de baixo aparecer.
+ *
+ * Fica de fora quem já tem shader próprio (a água, o gelo, o vento), o que é
+ * transparente e o que brilha.
+ */
+export class NeveEmCima {
+  private readonly copias = new Map<THREE.Material, THREE.MeshToonMaterial>();
+  private readonly uniforms = {
+    uCorDaNeveEmCima: { value: new THREE.Color() },
+    uForcaDaNeveEmCima: { value: 1 },
+  };
+  private readonly compilar: (shader: THREE.WebGLProgramParametersWithUniforms) => void;
+
+  constructor(cor: number) {
+    this.uniforms.uCorDaNeveEmCima.value.setHex(cor);
+    const u = this.uniforms;
+    this.compilar = (shader) => {
+      Object.assign(shader.uniforms, u);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec3 vNeveNoMundo;')
+        .replace(
+          '#include <project_vertex>',
+          `#include <project_vertex>
+          vec4 neveP = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            neveP = instanceMatrix * neveP;
+          #endif
+          vNeveNoMundo = (modelMatrix * neveP).xyz;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec3 vNeveNoMundo;
+          uniform vec3 uCorDaNeveEmCima;
+          uniform float uForcaDaNeveEmCima;
+          float neveEmCimaHash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+          float neveEmCimaRuido(vec2 p) {
+            vec2 i = floor(p); vec2 f = fract(p); f = f * f * (3.0 - 2.0 * f);
+            return mix(mix(neveEmCimaHash(i), neveEmCimaHash(i + vec2(1.0, 0.0)), f.x),
+                       mix(neveEmCimaHash(i + vec2(0.0, 1.0)), neveEmCimaHash(i + vec2(1.0, 1.0)), f.x), f.y);
+          }`,
+        )
+        .replace(
+          '#include <normal_fragment_maps>',
+          `#include <normal_fragment_maps>
+          {
+            // quanto a face olha para o céu (a normal no mundo)
+            float paraCima = inverseTransformDirection(normal, viewMatrix).y;
+            float r = neveEmCimaRuido(vNeveNoMundo.xz * 3.1 + vNeveNoMundo.y * 1.7) * 0.6
+                    + neveEmCimaRuido(vNeveNoMundo.xz * 9.0 - vNeveNoMundo.y * 4.0) * 0.4;
+            float neve = smoothstep(0.4, 0.64, paraCima + (r - 0.5) * 0.42) * uForcaDaNeveEmCima;
+            // a neve na encosta é mais fina e mais azulada (a sombra que ela mesma faz)
+            vec3 corDaNeve = mix(uCorDaNeveEmCima * vec3(0.86, 0.9, 0.97), uCorDaNeveEmCima, smoothstep(0.7, 0.95, paraCima));
+            diffuseColor.rgb = mix(diffuseColor.rgb, corDaNeve, neve);
+          }`,
+        );
+    };
+  }
+
+  /** a cópia nevada do material, ou `null` se ele fica como está */
+  cobrir(mat: THREE.Material): THREE.MeshToonMaterial | null {
+    const pronta = this.copias.get(mat);
+    if (pronta) return pronta;
+    const t = mat as THREE.MeshToonMaterial;
+    if (!t.isMeshToonMaterial) return null;
+    if (t.onBeforeCompile !== THREE.Material.prototype.onBeforeCompile) return null;
+    if (t.transparent || t.opacity < 1 || t.alphaTest > 0) return null;
+    if (t.emissiveIntensity > 0 && t.emissive.getHex() !== 0) return null;
+    const c = t.clone();
+    c.onBeforeCompile = this.compilar;
+    c.customProgramCacheKey = () => 'neve-em-cima';
+    this.copias.set(mat, c);
+    return c;
+  }
+
+  get quantas(): number {
+    return this.copias.size;
+  }
+
+  dispose(): void {
+    for (const c of this.copias.values()) c.dispose();
+    this.copias.clear();
+  }
+}
+
+// ================================================================ a vida na neve
+
+/**
+ * AS PEGADAS NA NEVE (`eventos/natal/vidaNaNeve.ts`): quem anda na neve fofa
+ * deixa a marca, e ela some devagar, como os riscos dos patins no gelo.
+ *
+ * Um lote por jeito de pé (a sola da bota da dupla, a patinha da turma): duas
+ * malhas para o parque inteiro, numa fila que dá a volta (a pisada nova toma a
+ * vaga da mais velha). O material é o toon de sempre estendido — o degrau de
+ * luz e a SOMBRA RECEBIDA continuam do three (pegada na sombra da árvore fica
+ * na sombra) —, com o desenho no `map` e o quanto falta de cada uma calculado
+ * no shader pelo relógio: a pisada só sobe UMA vez (a vaga, o nascimento e a
+ * força), e nada é refeito por quadro.
+ *
+ * Vai por cima dos decalques do chão (transparente, sem gravar profundidade,
+ * com o empurrão do decalque) e por baixo de quem pisa.
+ */
+export class PegadasNaNeve {
+  readonly malha: THREE.InstancedMesh;
+  private readonly mat: THREE.MeshToonMaterial;
+  private readonly dados: THREE.InstancedBufferAttribute;
+  private readonly nascimentos: Float32Array;
+  private readonly uTempo = { value: 0 };
+  private proxima = 0;
+  private tempo = 0;
+  private readonly quantas: number;
+  private readonly dummy = new THREE.Object3D();
+
+  /**
+   * `largura` e `comprimento` são da pisada de escala 1, em metros; a pegada
+   * fica inteira por `segura` segundos e some nos `some` seguintes.
+   */
+  constructor(desenho: THREE.Texture, quantas: number, largura: number, comprimento: number, segura = 14, some = 22) {
+    this.quantas = quantas;
+    const geo = new THREE.PlaneGeometry(largura, comprimento);
+    // deitada no chão com o topo do desenho para +Z (a frente de quem pisa com giro 0)
+    geo.rotateX(-Math.PI / 2);
+    geo.rotateY(Math.PI);
+    const dados = new Float32Array(quantas * 2);
+    for (let i = 0; i < quantas; i++) dados[i * 2] = -1e4;
+    this.dados = new THREE.InstancedBufferAttribute(dados, 2);
+    geo.setAttribute('aPisada', this.dados);
+    this.nascimentos = new Float32Array(quantas).fill(-1e4);
+
+    const mat = toon(0xffffff, { mapa: desenho }).clone();
+    mat.transparent = true;
+    mat.depthWrite = false;
+    mat.polygonOffset = true;
+    mat.polygonOffsetFactor = -2;
+    mat.polygonOffsetUnits = -8;
+    const uTempo = this.uTempo;
+    mat.onBeforeCompile = (shader) => {
+      shader.uniforms.uTempo = uTempo;
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', `#include <common>
+          attribute vec2 aPisada;
+          uniform float uTempo;
+          varying float vVida;`)
+        .replace('#include <begin_vertex>', `#include <begin_vertex>
+          {
+            float idade = uTempo - aPisada.x;
+            vVida = aPisada.y * smoothstep(0.0, 0.12, idade) * (1.0 - smoothstep(${segura.toFixed(1)}, ${(segura + some).toFixed(1)}, idade));
+          }`);
+      shader.fragmentShader = shader.fragmentShader
+        .replace('#include <common>', '#include <common>\nvarying float vVida;')
+        .replace('#include <map_fragment>', `#include <map_fragment>
+          diffuseColor.a *= vVida;
+          if (diffuseColor.a < 0.01) discard;`);
+    };
+    mat.customProgramCacheKey = () => `pegadas:${segura}:${some}`;
+    this.mat = mat;
+    this.vidaInteira = segura + some;
+
+    const malha = new THREE.InstancedMesh(geo, mat, quantas);
+    // a vaga ainda sem pisada fica do tamanho zero
+    this.dummy.scale.setScalar(0);
+    this.dummy.updateMatrix();
+    for (let i = 0; i < quantas; i++) malha.setMatrixAt(i, this.dummy.matrix);
+    malha.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+    malha.frustumCulled = false;
+    malha.receiveShadow = true;
+    malha.castShadow = false;
+    malha.renderOrder = 2;
+    malha.name = 'pegadas';
+    this.malha = malha;
+  }
+
+  private readonly vidaInteira: number;
+
+  /** uma pisada no chão em (x, z), virada para `giro`, de `escala` e com a `forca` (0 a 1) do chão */
+  pisar(x: number, z: number, giro: number, escala: number, forca: number, y = 0.02): void {
+    const i = this.proxima;
+    this.proxima = (i + 1) % this.quantas;
+    this.dummy.position.set(x, y, z);
+    this.dummy.rotation.set(0, giro, 0);
+    this.dummy.scale.setScalar(escala);
+    this.dummy.updateMatrix();
+    this.malha.setMatrixAt(i, this.dummy.matrix);
+    this.malha.instanceMatrix.needsUpdate = true;
+    this.dados.setXY(i, this.tempo, forca);
+    this.dados.needsUpdate = true;
+    this.nascimentos[i] = this.tempo;
+  }
+
+  /** quantas pegadas ainda se veem (o teste conta) */
+  get vivas(): number {
+    let n = 0;
+    for (const t of this.nascimentos) if (this.tempo - t < this.vidaInteira) n++;
+    return n;
+  }
+
+  tique(dt: number): void {
+    this.tempo += dt;
+    this.uTempo.value = this.tempo;
+  }
+
+  dispose(): void {
+    this.malha.geometry.dispose();
+    this.mat.dispose();
+  }
+}
+
+/**
+ * O BAFO E O PÓ DE NEVE (`eventos/natal/vidaNaNeve.ts`): bolinhas macias que
+ * nascem num ponto, saem andando com uma velocidade que o ar freia, sobem (o
+ * bafo quente) ou caem (o pó do galho) e desbotam. Uma malha só para a cena
+ * inteira, numa fila que dá a volta; cada bolinha sobe UMA vez (origem,
+ * velocidade, nascimento, vida, tamanho, gravidade e opacidade) e o caminho
+ * todo é conta do shader — nada é refeito por quadro.
+ *
+ * Viradas para a câmera como os flocos (`FlocosDeNeve`), com a luz da cena:
+ * de dia brancas, à sombra do céu de inverno azuladas. O pó para no chão.
+ */
+export class NuvemDeParticulas {
+  readonly malha: THREE.Mesh;
+  private readonly mat: THREE.ShaderMaterial;
+  private readonly geo: THREE.InstancedBufferGeometry;
+  private readonly origem: THREE.InstancedBufferAttribute;
+  private readonly velocidade: THREE.InstancedBufferAttribute;
+  private readonly vida: THREE.InstancedBufferAttribute;
+  private readonly fins: Float32Array;
+  private proxima = 0;
+  private tempo = 0;
+  private readonly quantas: number;
+
+  constructor(quantas: number, cor: number) {
+    this.quantas = quantas;
+    const base = new THREE.PlaneGeometry(1, 1);
+    const geo = new THREE.InstancedBufferGeometry();
+    geo.index = base.index;
+    geo.setAttribute('position', base.getAttribute('position'));
+    this.origem = new THREE.InstancedBufferAttribute(new Float32Array(quantas * 4), 4);
+    this.velocidade = new THREE.InstancedBufferAttribute(new Float32Array(quantas * 4), 4);
+    const vida = new Float32Array(quantas * 4);
+    for (let i = 0; i < quantas; i++) {
+      vida[i * 4] = -1e4;
+      vida[i * 4 + 1] = 1;
+    }
+    this.vida = new THREE.InstancedBufferAttribute(vida, 4);
+    for (const a of [this.origem, this.velocidade, this.vida]) a.setUsage(THREE.DynamicDrawUsage);
+    geo.setAttribute('aOrigem', this.origem);
+    geo.setAttribute('aVelocidade', this.velocidade);
+    geo.setAttribute('aVida', this.vida);
+    geo.instanceCount = quantas;
+    this.geo = geo;
+    this.fins = new Float32Array(quantas).fill(-1e4);
+
+    this.mat = new THREE.ShaderMaterial({
+      lights: true,
+      transparent: true,
+      depthWrite: false,
+      uniforms: THREE.UniformsUtils.merge([
+        THREE.UniformsLib.lights,
+        { uTempo: { value: 0 }, uCor: { value: new THREE.Color(cor) } },
+      ]),
+      vertexShader: /* glsl */ `
+        #include <common>
+        #include <lights_pars_begin>
+        attribute vec4 aOrigem;      // xyz e a semente
+        attribute vec4 aVelocidade;  // xyz e a gravidade
+        attribute vec4 aVida;        // nascimento, vida, tamanho, opacidade
+        uniform float uTempo;
+        varying vec2 vCanto;
+        varying float vAlfa;
+        varying float vSemente;
+        varying vec3 vLuz;
+        void main() {
+          float idade = uTempo - aVida.x;
+          float k = idade / aVida.y;
+          if (k < 0.0 || k > 1.0) { gl_Position = vec4(2.0, 2.0, 2.0, 1.0); return; }
+          vec3 frente = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
+          vec3 direita = vec3(viewMatrix[0][0], viewMatrix[1][0], viewMatrix[2][0]);
+          vec3 cima = vec3(viewMatrix[0][1], viewMatrix[1][1], viewMatrix[2][1]);
+          // o ar freia a velocidade; a gravidade puxa (para cima o bafo, para baixo o pó)
+          float freio = (1.0 - exp(-2.4 * idade)) / 2.4;
+          vec3 p = aOrigem.xyz + aVelocidade.xyz * freio;
+          p.y += 0.5 * aVelocidade.w * idade * idade;
+          p.y = max(p.y, 0.04);
+          float tam = aVida.z * (0.45 + 0.8 * sqrt(k));
+          vAlfa = aVida.w * smoothstep(0.0, 0.1, k) * (1.0 - smoothstep(0.4, 1.0, k));
+          // colada no olho de uma câmera de cena, some (como os flocos)
+          if (projectionMatrix[3][3] < 0.5) vAlfa *= smoothstep(0.45, 1.1, distance(p, cameraPosition));
+          vSemente = aOrigem.w;
+          vCanto = position.xy;
+          p += (direita * position.x + cima * position.y) * tam;
+          vec3 luz = vec3(0.0);
+          #if NUM_HEMI_LIGHTS > 0
+            luz += hemisphereLights[0].skyColor * 0.8;
+          #endif
+          #if NUM_DIR_LIGHTS > 0
+            luz += directionalLights[0].color * 0.2;
+          #endif
+          vLuz = clamp(luz, vec3(0.2), vec3(1.15));
+          gl_Position = projectionMatrix * viewMatrix * vec4(p, 1.0);
+        }
+      `,
+      fragmentShader: /* glsl */ `
+        uniform vec3 uCor;
+        varying vec2 vCanto;
+        varying float vAlfa;
+        varying float vSemente;
+        varying vec3 vLuz;
+        void main() {
+          // uma bolota fofa: o raio ondula com o ângulo, cada uma do seu jeito
+          float ang = atan(vCanto.y, vCanto.x);
+          float r = length(vCanto) * 2.0 * (1.0 + 0.13 * sin(ang * 3.0 + vSemente * 40.0) + 0.07 * sin(ang * 5.0 - vSemente * 17.0));
+          float a = (1.0 - smoothstep(0.55, 1.0, r)) * vAlfa;
+          if (a < 0.01) discard;
+          // o miolo mais claro que a neve do chão, e a beirada um degrau azulado: é o que desenha a bolota em cima
+          // do branco (sem ela, bafo branco em chão branco some)
+          float beira = smoothstep(0.45, 0.85, r);
+          vec3 cor = mix(uCor * 1.12, uCor * vec3(0.78, 0.85, 0.94), beira);
+          gl_FragColor = vec4(cor * vLuz, a);
+          #include <colorspace_fragment>
+        }
+      `,
+    });
+    this.malha = new THREE.Mesh(geo, this.mat);
+    this.malha.frustumCulled = false;
+    this.malha.renderOrder = 4;
+    this.malha.name = 'nuvem-de-particulas';
+  }
+
+  /**
+   * Uma bolinha: nasce em `o`, sai com `v` (m/s), sob a `gravidade` (m/s²; positiva sobe), vive `vida` segundos,
+   * cresce até `tamanho` metros e chega à `opacidade`.
+   */
+  soltar(o: THREE.Vector3Like, v: THREE.Vector3Like, vida: number, tamanho: number, gravidade: number, opacidade: number): void {
+    const i = this.proxima;
+    this.proxima = (i + 1) % this.quantas;
+    this.origem.setXYZW(i, o.x, o.y, o.z, Math.random());
+    this.velocidade.setXYZW(i, v.x, v.y, v.z, gravidade);
+    this.vida.setXYZW(i, this.tempo, vida, tamanho, opacidade);
+    this.origem.needsUpdate = true;
+    this.velocidade.needsUpdate = true;
+    this.vida.needsUpdate = true;
+    this.fins[i] = this.tempo + vida;
+  }
+
+  /** quantas bolinhas estão no ar agora (o teste conta) */
+  get vivas(): number {
+    let n = 0;
+    for (const f of this.fins) if (f > this.tempo) n++;
+    return n;
+  }
+
+  tique(dt: number): void {
+    this.tempo += dt;
+    this.mat.uniforms.uTempo.value = this.tempo;
+  }
+
+  dispose(): void {
+    this.geo.dispose();
+    this.mat.dispose();
+  }
+}

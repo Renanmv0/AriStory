@@ -130,7 +130,19 @@ export const DURA_DA_FESTA = 10.8;
 /** o lugar de cada uma na dança: a Estrella à esquerda da tela, a Luna no meio, a Sol à direita */
 export type PapelNaFesta = 'luna' | 'sol' | 'estrella';
 
+/**
+ * A BOLINHA DE NEVE (a guerra no campinho do Natal, `eventos/natal/guerraDeNeve.ts`):
+ * os tempos dos dois gestos, que a cena casa com os das regras. PEGAR: abaixa
+ * dobrando no quadril, as patas vão à neve (`PEGA`, quando a bolinha aparece
+ * na pata) e ela volta (`FAZER`). ARREMESSAR: o braço vai para trás e para o
+ * alto, passa por cima do ombro e solta na frente (`SOLTA`), e acompanha até
+ * o fim (`FIM`).
+ */
+export const BOLINHA_DA_COELHA = { PEGA: 0.42, FAZER: 0.75, SOLTA: 0.34, FIM: 0.62 } as const;
+
 export class CoelhaDaTorcida extends Bicho {
+  override get membroDeEntrega(): THREE.Object3D | null { return this.bracos[0] ?? null; }
+
   readonly ficha: FichaDeCoelha;
   private readonly corpo = new THREE.Group();
   private readonly cabeca = new THREE.Group();
@@ -164,6 +176,21 @@ export class CoelhaDaTorcida extends Bicho {
   /** o salto e a estrelinha: o relógio de cada um, negativo quando parado */
   private relogioDoSalto = -1;
   private relogioDaEstrelinha = -1;
+  /** a bolinha de neve: o relógio de cada gesto (-1 parado) */
+  private relogioDePegar = -1;
+  private relogioDoArremesso = -1;
+  /**
+   * ONDE A BOLINHA FICA: na pata do braço de arremesso (o de `+X`), no lugar
+   * do pompom — por isso, na guerra, os pompons saem (`semPompons`). A escala
+   * desfaz a do corpo: a bolinha da cena tem o tamanho do mundo.
+   */
+  readonly maoDaBola = new THREE.Object3D();
+  /**
+   * O RITMO DO PASSO: 1 é o passeio do piquenique. Correndo na guerra de neve
+   * ela anda quatro, cinco vezes mais depressa, e a perna no mesmo ritmo
+   * deslizava — a cena sobe isto enquanto ela corre.
+   */
+  ritmoDoPasso = 1;
   /** para que lado (do corpo dela) a estrelinha anda: 1 é o +X dela */
   private sentidoDaEstrelinha: 1 | -1 = 1;
   /** a altura do salto neste quadro (o teste lê) */
@@ -173,6 +200,11 @@ export class CoelhaDaTorcida extends Bicho {
   private papelNaFesta: PapelNaFesta = 'luna';
   private sentidoDaFesta: 1 | -1 = 1;
   private maiorGiroDaFesta = 0;
+
+  /** a cabeça (o conversível da Tia Liz pendura nela os óculos de sol da Luna) */
+  get cabecaDaCoelha(): THREE.Group {
+    return this.cabeca;
+  }
 
   constructor(area: AreaDoBicho, ficha: FichaDeCoelha) {
     super(area, {
@@ -286,6 +318,12 @@ export class CoelhaDaTorcida extends Bicho {
       this.corpo.add(braco);
       this.bracos.push(braco);
       this.pompons.push(pompom);
+      if (lado > 0) {
+        this.maoDaBola.name = 'mao-da-bola';
+        this.maoDaBola.position.y = -0.2;
+        this.maoDaBola.scale.setScalar(1 / this.ficha.escala);
+        braco.add(this.maoDaBola);
+      }
     }
 
     this.montarCabeca();
@@ -580,6 +618,23 @@ export class CoelhaDaTorcida extends Bicho {
   }
 
   // --------------------------------------------------------------- gestos
+
+  /** Abaixa e pega neve com as duas patas (`BOLINHA_DA_COELHA`): a cena põe a bolinha na `maoDaBola` no `PEGA`. */
+  pegarDoChao(): void {
+    this.relogioDoArremesso = -1;
+    this.relogioDePegar = 0;
+  }
+
+  /** O arremesso por cima do ombro: a bolinha sai no `SOLTA` (quem a solta é a cena). */
+  arremessar(): void {
+    this.relogioDePegar = -1;
+    this.relogioDoArremesso = 0;
+  }
+
+  /** Tira (e devolve) os dois pompons: na guerra de neve a pata é da bolinha. */
+  semPompons(sim: boolean): void {
+    for (const p of this.pompons) p.visible = !sim;
+  }
 
   /** Pula e sacode os pompons no alto. A cena chama e segue a vida. */
   torcer(segundos = 2.4): void {
@@ -876,7 +931,7 @@ export class CoelhaDaTorcida extends Bicho {
      * espessura dela — o quadril encosta na toalha e os pés ficam de ponta
      * para cima, como quem senta no chão.
      */
-    const passo = andando ? Math.sin(fase * 9) * 0.5 : 0;
+    const passo = andando ? Math.sin(fase * 9 * this.ritmoDoPasso) * 0.5 : 0;
     for (const [i, perna] of this.pernas.entries()) {
       const lado = i === 0 ? -1 : 1;
       const base = -Math.PI / 2 * senta + passo * lado * (1 - senta);
@@ -979,10 +1034,83 @@ export class CoelhaDaTorcida extends Bicho {
 
     // --------------------------------------------------- as acrobacias
     this.corpo.position.x = 0;
+    this.corpo.position.z = 0;
     this.corpo.rotation.z = 0;
+    this.corpo.rotation.x = 0;
     this.alturaAgora = 0;
     if (this.relogioDoSalto >= 0) this.poseDoSalto(this.relogioDoSalto);
     else if (this.relogioDaEstrelinha >= 0) this.poseDaEstrelinha(this.relogioDaEstrelinha);
+
+    // ------------------------------------------------- a bolinha de neve
+    if (this.relogioDePegar >= 0) {
+      this.relogioDePegar += dt;
+      if (this.relogioDePegar >= BOLINHA_DA_COELHA.FAZER) this.relogioDePegar = -1;
+      else this.poseDePegar(this.relogioDePegar);
+    }
+    if (this.relogioDoArremesso >= 0) {
+      this.relogioDoArremesso += dt;
+      if (this.relogioDoArremesso >= BOLINHA_DA_COELHA.FIM) {
+        this.relogioDoArremesso = -1;
+        // o braço deu a volta por cima: o ângulo volta para perto do zero, sem girar de volta
+        const b = this.bracos[1];
+        b.rotation.x = Math.atan2(Math.sin(b.rotation.x), Math.cos(b.rotation.x));
+      } else this.poseDoArremesso(this.relogioDoArremesso);
+    }
+  }
+
+  /**
+   * ABAIXAR PARA PEGAR NEVE, por cima da pose normal. Ela dobra no QUADRIL
+   * (`QUADRIL` acima do pé), e não no pé: o corpo gira em volta dele e as
+   * pernas giram de volta, ficando em pé no chão — dobrando no pé, ela
+   * tombava inteira para a frente como uma tábua.
+   */
+  private poseDePegar(t: number): void {
+    const J = CoelhaDaTorcida.janela;
+    const F = BOLINHA_DA_COELHA;
+    const k = J(t, 0, F.PEGA * 0.8) * (1 - J(t, F.PEGA + 0.08, F.FAZER));
+    const a = 0.85 * k;
+    const h = 0.2 * this.ficha.escala;
+    // o quadril parado: o corpo gira em volta dele, e desce um tico (os joelhos)
+    this.corpo.rotation.x = a;
+    this.corpo.position.y += h * (1 - Math.cos(a)) - 0.035 * k;
+    this.corpo.position.z = -h * Math.sin(a);
+    for (const perna of this.pernas) perna.rotation.x = -a - 0.25 * k;
+    // as duas patas na neve, na frente dos pés
+    for (const [i, braco] of this.bracos.entries()) {
+      const lado = i === 0 ? -1 : 1;
+      braco.rotation.x = -0.35 * k + braco.rotation.x * (1 - k);
+      braco.rotation.z = lado * 0.2 * k + braco.rotation.z * (1 - k);
+    }
+    this.cabeca.rotation.x += 0.15 * k;
+  }
+
+  /**
+   * O ARREMESSO por cima do ombro, com o braço de `+X` (o da `maoDaBola`):
+   * 0 até 0,24 o braço vai para trás e para o alto, o corpo torce e inclina
+   * para trás; até o `SOLTA` ele passa por cima da cabeça e solta na frente;
+   * depois acompanha para baixo e volta. O ângulo passa de π (o braço em pé):
+   * é a volta por cima, e não por baixo.
+   */
+  private poseDoArremesso(t: number): void {
+    const J = CoelhaDaTorcida.janela;
+    const F = BOLINHA_DA_COELHA;
+    const arma = J(t, 0, 0.24);
+    const passa = Math.min(1, Math.max(0, (t - 0.24) / (F.SOLTA - 0.24)));
+    const volta = J(t, F.SOLTA, F.FIM);
+    const ang = t < 0.24 ? -0.3 + (2.5 + 0.3) * arma
+      : t < F.SOLTA ? 2.5 + (5.0 - 2.5) * passa
+        : 5.0 + (2 * Math.PI - 0.3 - 5.0) * volta;
+    const b = this.bracos[1], o = this.bracos[0];
+    b.rotation.x = ang;
+    b.rotation.z = 0.25;
+    // o outro braço vai para a frente, de mira
+    const mira = arma * (1 - volta);
+    o.rotation.x = -1.1 * mira + o.rotation.x * (1 - mira);
+    // o corpo torce para trás armando, e vem junto no arremesso
+    const torce = arma * (1 - J(t, 0.24, F.SOLTA + 0.06));
+    this.corpo.rotation.y += -0.45 * torce + 0.25 * J(t, 0.26, F.SOLTA) * (1 - volta);
+    this.corpo.rotation.x = -0.12 * torce + 0.18 * J(t, 0.26, F.SOLTA) * (1 - volta);
+    this.cabeca.rotation.x += -0.1 * torce;
   }
 
   /** 0 a 1 entre `a` e `b`, suave nas duas pontas */

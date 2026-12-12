@@ -1,7 +1,9 @@
+import { PECAS_DE_NATAL } from './figurinosDeNatal';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import type { HoldPose, ItemDef } from '../core/types';
-import { biscoitoDaEstella, copoDeSuco, frisbee, iceCream, lancheDaMaquina, osso, type LancheDaMaquina } from './props';
+import { biscoitoDaEstella, copoDeSuco, docinhoDoCookie, frisbee, iceCream, lancheDaMaquina, osso, type LancheDaMaquina } from './props';
+import { miniArepa } from './cozinhaDeAcampamento';
 import { borrifadorDeJardim, esguichoDeMangueira, pistolaDagua, regadorDeJardim, type EstiloDeRegador } from './regador';
 import {
   bermudaListrada, bermudaDeBolinhas, bermudaHavaiana, bermudaDeAbacaxi, bermudaDeMelancia, bermudaDeOndinhas,
@@ -54,12 +56,17 @@ import {
 } from './fantasias';
 import { coroaDeRainha, coroaDeRei } from './coroasDoConcurso';
 import {
+  crachaDaPortaria, apitoDaPortaria, quepeDaPortaria, coleteDaPortaria, pulseiraVipDaPortaria,
+  camisaDaPortaria, mangaDaPortaria, calcaDaPortaria, cosDaPortaria, tenisDaPortaria,
+} from './roupasDaPortaria';
+import {
   chapeuDeAbobora, macacaoDeAbobora, mangaDeAbobora, meiaCalcaVerde, botinhaVerde, luvinhasVerdes, golaDeFolhas,
   tricornio, camisaDePirata, mangaDePirata, calcaBufante, botasDePirata, luvasDePirata, papagaio,
   orelhasDeGato, moletomDeGato, mangaDeGato, leggingPreta, patinhasDeGato, luvasDePatinha, raboDeGato,
   chapeuDePalhaAmassado, camisaXadrez, mangaXadrez, calcaDeRemendo, cintoDeCorda, botasGastas, luvasComPalha, bandanaDePoa,
   chapeuDeBruxo, tunicaDeBruxo, mangaDeBruxo, meiaListradaDeBruxo, botinhaDeBicoCurvo, vassoura, capaDeEstrelinhas,
 } from './fantasiasDaCaca';
+import { barrigaDeNeve, botinhaDeNeve, cachecolDeNeve, calcaDeNeve, cartolaDeNeve, luvinhasDeNeve, mangaDeNeve } from './natal/bonecoDeNeve';
 import { cestaDeAbobora, mapinhaEnrolado } from './halloween/boutique';
 import { CHAVE_DA_CACA, mapinhaDaEstella, pistasDaCaca } from './halloween/mapinha';
 
@@ -77,6 +84,7 @@ import { CHAVE_DA_CACA, mapinhaDaEstella, pistasDaCaca } from './halloween/mapin
 
 /** so para nao escrever a mesma string em quatro lugares */
 export const ITENS = {
+  ...PECAS_DE_NATAL,
   sorveteMorango: {
     id: 'sorvete-morango',
     nome: 'Sorvete de morango',
@@ -132,6 +140,35 @@ export const ITENS = {
     tipo: 'mao',
     nota: 'do Renan',
     holdPose: 'upright',
+  },
+  /**
+   * O BRIGADEIRINHO DO COOKIE: o docinho pequenininho que ele passa com a
+   * tromba quando cruza o Bebito de carrinho (`docs/CARRINHO-DO-COOKIE.md`).
+   * Um para cada um, como o biscoitinho da Estella.
+   */
+  /**
+   * A AREPITA DA TIA LIZ: a que ela passa pela janela do conversível na
+   * estrada, uma para cada um (`docs/CARROS-DA-ESCOLA.md` §2). É a mini arepa
+   * do budare da clareira, no tamanho de mão.
+   */
+  arepitaDaTiaLiz: {
+    id: 'arepita-tia-liz',
+    nome: 'Arepita da Tia Liz',
+    icone: '🫓',
+    tipo: 'mao',
+    nota: 'da Tia Liz · feita de manhã, ainda morninha',
+    holdPose: 'upright',
+    comivel: 'comer',
+    artigo: 'a',
+  },
+  docinhoDoCookie: {
+    id: 'docinho-cookie',
+    nome: 'Brigadeirinho do Cookie',
+    icone: '🍫',
+    tipo: 'mao',
+    nota: 'do Cookie · pequenininho, do jeito que ele gosta',
+    holdPose: 'upright',
+    comivel: 'comer',
   },
   /**
    * O BRINDE DA ESTELLA. Ela nao vende doce — ela DA, junto com a roupa, e foi
@@ -363,6 +400,59 @@ export const ITENS = {
     // O avental vai por cima e não mexe no que está embaixo
     nota: 'da Josefina, pelas vinte levas',
     extra: aventalDaJosefina,
+  },
+  /*
+   * Presentes da Gina pelas três estrelas de cada dia. São roupas permanentes
+   * dos dois, sem preço; a entrega usa `PREMIOS_DA_PORTARIA` lá embaixo.
+   */
+  crachaDaPortaria: {
+    id: 'cracha-da-portaria', nome: 'Crachá da portaria', icone: '🪪',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', amostra: P.portariaCreme,
+    nota: 'da Gina · dia 1 com três estrelas · cordão costurado, girafinha e três estrelinhas',
+    extra: crachaDaPortaria,
+  },
+  apitoDaPortaria: {
+    id: 'apito-da-portaria', nome: 'Apito dourado da Gina', icone: '📯',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', amostra: P.portariaOuro,
+    nota: 'da Gina · dia 2 com três estrelas · latão polido, cordão menta e coraçãozinho',
+    extra: apitoDaPortaria,
+  },
+  quepeDaPortaria: {
+    id: 'quepe-da-portaria', nome: 'Quepe da portaria', icone: '🧢',
+    tipo: 'vestivel', slot: 'cabeca', amostra: P.portariaVerde,
+    nota: 'da Gina · dia 3 com três estrelas · copa creme, aba verde e escudo esmaltado',
+    extra: quepeDaPortaria,
+  },
+  coleteDaPortaria: {
+    id: 'colete-da-portaria', nome: 'Colete refletivo da portaria', icone: '🦺',
+    tipo: 'vestivel', slot: 'tronco', cor: P.portariaCreme, corDetalhe: P.portariaCreme,
+    nota: 'da Gina · dia 4 com três estrelas · sarja verde, bolsos e faixas refletivas',
+    extra: coleteDaPortaria,
+  },
+  pulseiraVipDaPortaria: {
+    id: 'pulseira-vip-da-portaria', nome: 'Pulseira VIP do clube', icone: '🎟️',
+    tipo: 'vestivel', slot: 'maos', amostra: P.portariaMenta, praia: true,
+    nota: 'da Gina · dia 5 com três estrelas · no pulso esquerdo, com estrelinhas e coração',
+    extra: pulseiraVipDaPortaria,
+  },
+  camisaDaPortaria: {
+    id: 'camisa-da-portaria', nome: 'Camisa do uniforme da portaria', icone: '👔',
+    tipo: 'vestivel', slot: 'tronco', cor: P.portariaVerde, corDetalhe: P.portariaCreme,
+    nota: 'da Gina · dia 6 com três estrelas · gola creme, botões dourados e bordado nas costas',
+    extra: camisaDaPortaria, extraBraco: mangaDaPortaria,
+  },
+  calcaDaPortaria: {
+    id: 'calca-da-portaria', nome: 'Calça do uniforme da portaria', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas', cor: P.portariaVerdeEscuro, corDetalhe: P.portariaMenta,
+    nota: 'da Gina · dia 6 com três estrelas · bolso lateral, filetes e barra dobrada',
+    extra: calcaDaPortaria, extraQuadril: cosDaPortaria,
+  },
+  tenisDaPortaria: {
+    id: 'tenis-da-portaria', nome: 'Tênis do uniforme da portaria', icone: '👟',
+    tipo: 'vestivel', slot: 'pes', cor: P.portariaCreme, corDetalhe: P.portariaVerde,
+    substituiPe: true,
+    nota: 'da Gina · dia 6 com três estrelas · sola em camadas, cadarço menta e forrinho rosa',
+    extra: tenisDaPortaria,
   },
   /*
    * OS PRÊMIOS DA TEMPORADA DE TURNOS DO MANIA (`PREMIOS_DO_MANIA`, lá
@@ -1901,6 +1991,59 @@ export const ITENS = {
   },
 
   /* ====================================================================
+   *      O KIT DE BONECO DE NEVE (`world/natal/bonecoDeNeve.ts`)
+   * ====================================================================
+   * O prêmio da primeira vitória na guerra de neve do Natal (`docs/NATAL.md`
+   * §5.3), desenhado pela Valentina: as seis vagas do corpo, para os dois, pelo
+   * `g.ganharPeca` (`KIT_DE_BONECO_DE_NEVE`). Aparece no filtro 🎃 Fantasias e,
+   * como todo presente, não se pinta no ateliê.
+   */
+  cartolaDeNeve: {
+    id: 'cartola-de-boneco-de-neve', nome: 'Cartola de boneco de neve', icone: '🎩',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.bonecoCartola, corDetalhe: P.bonecoFita,
+    nota: 'da Valentina · a fita, o azevinho, a cenoura de reserva e a neve em cima',
+    extra: cartolaDeNeve,
+  },
+  barrigaDeNeve: {
+    id: 'barriga-de-boneco-de-neve', nome: 'Barriga de boneco de neve', icone: '⛄',
+    tipo: 'vestivel', slot: 'tronco',
+    // `cor` e `corDetalhe` pintam o tronco e a manga do rig de branco-neve, por baixo da casca
+    cor: P.bonecoNeve, corDetalhe: P.bonecoNeve,
+    nota: 'da Valentina · duas bolas de neve, três carvõezinhos e os galhinhos',
+    extra: barrigaDeNeve, extraBraco: mangaDeNeve,
+  },
+  calcaDeNeve: {
+    id: 'calca-de-neve', nome: 'Calça de neve fofinha', icone: '❄️',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.bonecoNeve, corDetalhe: P.bonecoFloco,
+    nota: 'da Valentina · com o floco bordado e a barra de pelúcia',
+    extra: calcaDeNeve,
+  },
+  botinhaDeNeve: {
+    id: 'botinha-de-neve', nome: 'Botinha de neve', icone: '🥾',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.bonecoBota, corDetalhe: P.bonecoBotaSola,
+    substituiPe: true,
+    nota: 'da Valentina · punho de pelúcia e dois pompons',
+    extra: botinhaDeNeve,
+  },
+  luvinhasDeNeve: {
+    id: 'luvinhas-de-floco', nome: 'Luvinhas de floco', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.bonecoLuva, corDetalhe: P.bonecoNeve,
+    nota: 'da Valentina · de tricô, com o floco de neve no dorso',
+    extra: luvinhasDeNeve,
+  },
+  cachecolDeNeve: {
+    id: 'cachecol-de-boneco-de-neve', nome: 'Cachecol de boneco de neve', icone: '🧣',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.bonecoCachecol, corDetalhe: P.bonecoCachecolListra,
+    nota: 'da Valentina · listrado, duas voltas e a franja',
+    extra: cachecolDeNeve,
+  },
+
+  /* ====================================================================
    *      AS FANTASIAS DA CAÇA (`world/fantasiasDaCaca.ts`)
    * ====================================================================
    * A etapa 5b do Halloween (`docs/HALLOWEEN.md`, §5.2): uma fantasia INTEIRA
@@ -2165,6 +2308,16 @@ export const PREMIOS_DO_MANIA: Readonly<Record<number, readonly ItemDef[]>> = {
   6: [ITENS.dolmaDeCozinheiro, ITENS.chapeuDeCozinheiro],
 };
 
+/** Os três pontos de cada dia dão peças permanentes para os DOIS guarda-roupas. */
+export const PREMIOS_DA_PORTARIA: Readonly<Record<number, readonly ItemDef[]>> = {
+  1: [ITENS.crachaDaPortaria],
+  2: [ITENS.apitoDaPortaria],
+  3: [ITENS.quepeDaPortaria],
+  4: [ITENS.coleteDaPortaria],
+  5: [ITENS.pulseiraVipDaPortaria],
+  6: [ITENS.camisaDaPortaria, ITENS.calcaDaPortaria, ITENS.tenisDaPortaria],
+};
+
 /**
  * A PEÇA É DO UNIFORME DO MANIA: a gravatinha do Walter ou qualquer prêmio
  * da temporada de turnos. É o que a Estella repara no turno 4 (gorjeta
@@ -2244,8 +2397,16 @@ export const FANTASIAS_DA_CACA: Readonly<Record<number, readonly ItemDef[]>> = {
 /** as coroas do concurso de fantasias (a 6d): a de rainha é do Ari, a de rei, do Renan */
 export const COROAS_DO_CONCURSO: readonly ItemDef[] = [ITENS.coroaDeRainha, ITENS.coroaDeRei];
 
-/** todas as fantasias do Halloween: as duas da Estella, as cinco da caça e as coroas do concurso */
-export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO];
+/** o kit de boneco de neve, o prêmio da primeira vitória na guerra de neve do Natal (`eventos/natal/guerraDeNeve.ts`) */
+export const KIT_DE_BONECO_DE_NEVE: readonly ItemDef[] = [
+  ITENS.cartolaDeNeve, ITENS.barrigaDeNeve, ITENS.calcaDeNeve, ITENS.botinhaDeNeve, ITENS.luvinhasDeNeve, ITENS.cachecolDeNeve,
+];
+
+/**
+ * todas as FANTASIAS (o filtro 🎃 do guarda-roupa): as duas da Estella, as
+ * cinco da caça e as coroas do concurso do Halloween, e o boneco de neve do Natal
+ */
+export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE];
 
 /** a peça é de FANTASIA de Halloween (o filtro 🎃 do guarda-roupa) */
 export function ehFantasia(id: string): boolean {
@@ -2438,6 +2599,9 @@ const MODELOS: Record<string, () => THREE.Object3D> = {
   'cesta-de-abobora': () => cestaDeAbobora(),
   'mapinha-da-estella': () => mapinhaEnrolado(),
   'biscoito-estella': () => biscoitoDaEstella(),
+  // (na mão ele vai maior que o de verdade: do tamanho real, some entre os dedos)
+  'docinho-cookie': () => { const d = docinhoDoCookie(); d.scale.setScalar(1.7); return d; },
+  'arepita-tia-liz': () => { const a = miniArepa(); a.scale.setScalar(3.6); a.rotation.x = 0.9; return a; },
   'lanche-biscoito': () => lancheDaMaquina('biscoito'),
   'lanche-chocolate': () => lancheDaMaquina('chocolate'),
   'lanche-suco': () => lancheDaMaquina('suco'),

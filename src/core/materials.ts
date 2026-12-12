@@ -273,6 +273,80 @@ export function luzNoChao(color: number, forca = 0.55): THREE.MeshBasicMaterial 
 }
 
 /**
+ * A LUZ QUENTE NUMA SUPERFÍCIE CLARA (a neve de noite): a `luzNoChao` SOMA, e na neve, que já é quase branca, a
+ * soma estoura em branco — a poça vira um clarão sem cor. Esta MULTIPLICA o que está embaixo pela cor, no mesmo
+ * degradê redondo: o meio fica tingido (a neve amarelada embaixo do poste) e a borda some no que já estava. Junto
+ * de uma `luzNoChao` fraca, a neve ganha a cor e o caminho escuro ganha o brilho.
+ */
+const tintasDeLuz = new Map<string, THREE.MeshBasicMaterial>();
+export function tintaDeLuz(color: number, forca = 0.6): THREE.MeshBasicMaterial {
+  const key = `${color}|${forca}`;
+  const hit = tintasDeLuz.get(key);
+  if (hit) return hit;
+  // a conta: cor·a·embaixo + embaixo·(1 − a) = embaixo · mix(1, cor, a) (a cor sai já multiplicada pelo alfa)
+  const mat = new THREE.MeshBasicMaterial({
+    color, map: degradeDeLuz(), transparent: true, opacity: forca, depthWrite: false, fog: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+    blendSrc: THREE.DstColorFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    premultipliedAlpha: true,
+  });
+  tintasDeLuz.set(key, mat);
+  return mat;
+}
+
+/** o degradê de CAIXA: um retângulo de quina redonda cheio no meio e macio na borda (a sombra de contato) */
+let texturaDeCaixa: THREE.CanvasTexture | null = null;
+function degradeDeCaixa(): THREE.CanvasTexture {
+  if (texturaDeCaixa) return texturaDeCaixa;
+  const N = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = N;
+  canvas.height = N;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // pixel a pixel (o `filter: blur` do canvas não existe em todo Safari): a distância até a caixa de dentro
+    const img = ctx.createImageData(N, N);
+    const meio = 0.5, raio = 0.18, macio = 0.42;
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const u = Math.abs((i + 0.5) / N * 2 - 1), v = Math.abs((j + 0.5) / N * 2 - 1);
+        const qx = Math.max(u - meio + raio, 0), qy = Math.max(v - meio + raio, 0);
+        const d = Math.hypot(qx, qy) - raio;
+        const t = Math.min(1, Math.max(0, d / macio));
+        const a = 1 - t * t * (3 - 2 * t);
+        const k = (j * N + i) * 4;
+        img.data[k] = img.data[k + 1] = img.data[k + 2] = 255;
+        img.data[k + 3] = Math.round(a * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  texturaDeCaixa = new THREE.CanvasTexture(canvas);
+  return texturaDeCaixa;
+}
+
+/**
+ * A SOMBRA DE CONTATO: o escurinho macio no chão embaixo de um móvel, que o põe EM CIMA do chão (sem ela, num
+ * salão claro, a arara e o balcão parecem boiar). A mesma conta da `tintaDeLuz` — multiplica o chão pela cor —,
+ * com o degradê de caixa: cheia embaixo do móvel e sumindo na borda. Para muitos de uma vez, ver
+ * `sombrasDeContato` (`world/furniture.ts`), que faz um lote só.
+ */
+const sombrasDeContato = new Map<string, THREE.MeshBasicMaterial>();
+export function sombraDeContato(color: number, forca = 0.45): THREE.MeshBasicMaterial {
+  const key = `${color}|${forca}`;
+  const hit = sombrasDeContato.get(key);
+  if (hit) return hit;
+  const mat = new THREE.MeshBasicMaterial({
+    color, map: degradeDeCaixa(), transparent: true, opacity: forca, depthWrite: false, fog: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+    blendSrc: THREE.DstColorFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    premultipliedAlpha: true,
+  });
+  sombrasDeContato.set(key, mat);
+  return mat;
+}
+
+/**
  * A NÉVOA RENTE AO CHÃO (a clareira da Casinha da Abóbora): o mesmo degradê
  * redondo da `luzNoChao`, mas MISTURADO, e não somado — névoa não acende o
  * que está embaixo, só embaça. Sem gravar profundidade, para os discos se
@@ -291,6 +365,39 @@ export function nevoa(color: number, forca = 0.25): THREE.MeshBasicMaterial {
   return mat;
 }
 
+/**
+ * O ESCURO DA NOITE EM VOLTA (a ceia de Natal): o avesso da `luzNoChao` — um
+ * quadro de chão que é transparente no MIOLO e vai escurecendo para fora,
+ * MISTURADO (não somado). Com a luz da cena clara, a festa fica bem lida e a
+ * neve longe dela fica de noite, sem luz nova. `miolo` é a fração do raio que
+ * fica limpa; o escuro cheio chega em `cheio` (frações do meio-lado do quadro).
+ */
+const escuros = new Map<string, THREE.MeshBasicMaterial>();
+export function sombraDaNoite(color: number, forca = 0.6, miolo = 0.14, cheio = 0.3): THREE.MeshBasicMaterial {
+  const key = `${color}|${forca}|${miolo}|${cheio}`;
+  const hit = escuros.get(key);
+  if (hit) return hit;
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    const g = ctx.createRadialGradient(128, 128, 0, 128, 128, 128);
+    g.addColorStop(0, 'rgba(255,255,255,0)');
+    g.addColorStop(miolo, 'rgba(255,255,255,0)');
+    g.addColorStop((miolo + cheio) / 2, 'rgba(255,255,255,0.55)');
+    g.addColorStop(cheio, 'rgba(255,255,255,1)');
+    g.addColorStop(1, 'rgba(255,255,255,1)');
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, 256, 256);
+  }
+  const mat = new THREE.MeshBasicMaterial({
+    color, map: new THREE.CanvasTexture(canvas), transparent: true, opacity: forca, depthWrite: false,
+  });
+  escuros.set(key, mat);
+  return mat;
+}
+
 const brilhos = new Map<string, THREE.SpriteMaterial>();
 export function brilhoDeLuz(color: number, forca = 0.8): THREE.SpriteMaterial {
   const key = `${color}|${forca}`;
@@ -302,6 +409,23 @@ export function brilhoDeLuz(color: number, forca = 0.8): THREE.SpriteMaterial {
   });
   brilhos.set(key, mat);
   return mat;
+}
+
+/**
+ * A MANCHA DE LUZ EM LOTE: a mancha de luz de cada lampadinha do pisca-pisca pintada na parede (ou no topo da mureta)
+ * atrás dela — o mesmo degradê redondo do halo, num `InstancedMesh` de quadradinhos, com a COR POR CÓPIA (branco
+ * aqui, e cada cópia tinge a sua). Somado ao que está atrás, sem gravar profundidade, empurrado para a frente da
+ * superfície como um decalque. Um só para o jogo inteiro (`world/natal/casaDeNatal.ts`).
+ */
+let manchaDeLote: THREE.MeshBasicMaterial | null = null;
+export function manchaDeLuzEmLote(): THREE.MeshBasicMaterial {
+  if (manchaDeLote) return manchaDeLote;
+  manchaDeLote = new THREE.MeshBasicMaterial({
+    color: 0xffffff, map: degradeDeLuz(), transparent: true, opacity: 1,
+    blending: THREE.AdditiveBlending, depthWrite: false,
+  });
+  aplicarDecal(manchaDeLote);
+  return manchaDeLote;
 }
 
 /**

@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { flat, toon } from '../core/materials';
+import { flat, tintaDeLuz, toon } from '../core/materials';
 import type { ItemDef } from '../core/types';
 import { PALETTE as P } from '../palette';
 import { acabar } from './acabamento';
@@ -317,6 +317,13 @@ export function lustreDeGlobos(alturaDoAro = 2.45, teto = 3.2, raioDaPoca = 1.7)
   const poca = pocaDeLuz(raioDaPoca, P.luzDeAbajur, 0.28);
   poca.position.y = 0.025;
   g.add(poca);
+  // no tapete e no assoalho claros a poça (que SOMA) quase some: a tinta (que multiplica) doura o chão embaixo
+  const tinta = new THREE.Mesh(new THREE.PlaneGeometry(raioDaPoca * 2, raioDaPoca * 2), tintaDeLuz(P.luzDeAbajur, 0.75));
+  tinta.rotation.x = -Math.PI / 2;
+  tinta.position.y = 0.024;
+  tinta.renderOrder = 1;
+  tinta.userData.semSombra = true;
+  g.add(tinta);
   return g;
 }
 
@@ -966,7 +973,7 @@ export function provadoresDaBoutique(quantas = 3, larg = 1.2): THREE.Group {
  *
  * Frente em `+Z` (de onde o cliente chega); a Estella fica do lado de `−Z`.
  */
-export function balcaoDaBoutique(largura = 2.4): THREE.Group {
+export function balcaoDaBoutique(largura = 2.4, paraCostura = false): THREE.Group {
   const g = new THREE.Group();
   g.userData.peca = 'balcao-da-loja';
   const L = largura;
@@ -1026,6 +1033,8 @@ export function balcaoDaBoutique(largura = 2.4): THREE.Group {
     const alca = new THREE.TorusGeometry(0.055, 0.006, 5, 14, Math.PI);
     por(g, alca, P.boutiqueVinho, xm - 0.06, 0.525 + 0.26, dz * 0.9);
   }
+
+  if (paraCostura) return acabar(g, [[P.boutiqueMarmore, marmore()], [P.boutiqueCarvalho, veioDeMadeira()]]);
 
   // ------------------------------------------ em cima do balcão
   const sobre = TOPO + 0.05;

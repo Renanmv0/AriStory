@@ -153,6 +153,19 @@ export abstract class Bicho {
   }
 
   /**
+   * A CABEÇA do bicho, para quem precisa saber onde ela anda (o bafo no frio do
+   * Natal, `eventos/natal/vidaNaNeve.ts`). Quase todo bicho guarda a dele num
+   * campo `cabeca`; quem não guarda devolve `null` e fica de fora.
+   */
+  get cabecaDoBicho(): THREE.Object3D | null {
+    const c = (this as unknown as { cabeca?: unknown }).cabeca;
+    return c instanceof THREE.Object3D ? c : null;
+  }
+
+  /** Membro que segura os papéis na portaria; a cena assume só durante o gesto. */
+  get membroDeEntrega(): THREE.Object3D | null { return null; }
+
+  /**
    * Monta o corpo. A subclasse chama isto no fim do proprio construtor — nao
    * daqui: um metodo abstrato chamado pelo construtor da base roda ANTES de os
    * campos da subclasse existirem, e as listas de malha sairiam vazias.

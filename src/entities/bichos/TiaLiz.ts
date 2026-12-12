@@ -153,6 +153,8 @@ function torreEiffel(alto: number, ouro: THREE.Material): THREE.Group {
 }
 
 export class TiaLiz extends Bicho {
+  override get membroDeEntrega(): THREE.Object3D | null { return this.bracos[0] ?? null; }
+
   /** a voz dela na caixa de fala: o nome e a cor da etiqueta (`vozes.ts`) */
   static readonly voz: VozDaFala = { nome: 'Tia Liz', cor: P.falaLiz };
 
@@ -195,6 +197,14 @@ export class TiaLiz extends Bicho {
   private olhar: THREE.Vector3 | null = null;
   private pesoDoOlhar = 0;
   private inclinacao = 0;
+  /** abaixada para pegar neve (0 a 1), e o que já chegou */
+  private curva = 0;
+  private curvaAgora = 0;
+  /**
+   * O RITMO DO PASSO: 1 é o da cantina. Na guerra de neve ela anda bem mais
+   * depressa, e a perna no mesmo ritmo deslizava — a cena sobe isto.
+   */
+  ritmoDoPasso = 1;
   private inclinacaoAgora = 0;
   private conchaNaMao = false;
   private inclinacaoDaConcha = 0;
@@ -261,6 +271,14 @@ export class TiaLiz extends Bicho {
    * IK de dois ossos fechada (ver `resolverBraco`) — e larga a pose de gesto
    * enquanto houver alvo. `null` devolve a pata ao corpo, sem estalo.
    */
+  /**
+   * SENTADA AO VOLANTE do conversível (`world/conversivelDaTiaLiz.ts`): as
+   * duas pernas vão para a frente, no assoalho. Nasce desligado, e fora do
+   * carro nada disto toca na Tia Liz da cantina; as patas no volante são o
+   * `maoPara` de sempre, com o alvo no referencial dela.
+   */
+  sentadaNoCarro = false;
+
   maoPara(lado: 0 | 1, alvo: THREE.Vector3 | null, local = false): void {
     this.alvoDaMao[lado] = alvo ? { p: alvo.clone(), local } : null;
   }
@@ -293,6 +311,16 @@ export class TiaLiz extends Bicho {
   /** o tronco inclina para a frente (rad, de 0 a ~0,35): debruçar sobre a bancada */
   inclinar(rad: number): void {
     this.inclinacao = rad;
+  }
+
+  /**
+   * ABAIXAR PARA PEGAR NEVE (0 a 1): ela dobra no QUADRIL, e não no pé, com
+   * as pernas abrindo um tico para a frente (a agachadinha) — sem isso a
+   * pata não chega perto da neve. As pernas continuam no lugar: o corpo
+   * gira em volta do quadril, que desce. A pata vai ao chão pelo `maoPara`.
+   */
+  curvar(k: number): void {
+    this.curva = THREE.MathUtils.clamp(k, 0, 1);
   }
 
   /** a concha de sopa na pata direita fora do gesto de mexer (servir a sopita) */
@@ -1069,11 +1097,16 @@ export class TiaLiz extends Bicho {
     this.concha.visible = mexe > 0.25 || this.conchaNaMao;
 
     // ------------------------------------------------------- pernas e passo
-    if (andando) this.passada += dt * 8;
+    if (andando) this.passada += dt * 8 * this.ritmoDoPasso;
+    this.curvaAgora += (this.curva - this.curvaAgora) * Math.min(1, dt * 9);
+    // abaixada: o tronco gira `dobra` no quadril e as pernas abrem `agacha` para a frente
+    const dobra = 1.15 * this.curvaAgora, agacha = 1.0 * this.curvaAgora;
     const passo = andando ? Math.sin(this.passada) : 0;
     for (const [i, perna] of this.pernas.entries()) {
       const lado = i === 0 ? -1 : 1;
-      perna.rotation.x += (passo * 0.45 * lado - perna.rotation.x) * Math.min(1, dt * 12);
+      perna.rotation.x += (passo * 0.45 * lado - (dobra + agacha) - perna.rotation.x) * Math.min(1, dt * 12);
+      // (só no carro: a perna gira para a frente — `rotation.x` negativo leva o pé para o `+Z` — e abre um tico)
+      if (this.sentadaNoCarro) { perna.rotation.x = -Math.PI / 2 + 0.08; perna.rotation.z = lado * 0.08; }
     }
     const respiro = Math.sin(t * 1.6) * 0.006;
     this.corpo.position.y = respiro + (andando ? Math.abs(Math.sin(this.passada)) * 0.015 : 0);
@@ -1082,7 +1115,16 @@ export class TiaLiz extends Bicho {
     this.corpo.rotation.z = Math.sin(t * 1.1) * 0.012 + mexe * Math.sin(t * 2.2) * 0.02;
     // debruçada sobre a bancada: o tronco inclina inteiro, a partir do pé
     this.inclinacaoAgora += (this.inclinacao - this.inclinacaoAgora) * Math.min(1, dt * 5);
-    this.corpo.rotation.x = this.inclinacaoAgora;
+    this.corpo.rotation.x = this.inclinacaoAgora + dobra;
+    /*
+     * o quadril (a `QUADRIL` do pé) fica onde as pernas agachadas o põem: o
+     * corpo, girado `dobra`, volta para que ele caia ali. Sem curva é zero.
+     */
+    if (this.curvaAgora > 1e-4) {
+      const H = 0.4 * ESCALA;
+      this.corpo.position.y += H * Math.cos(agacha) - H * Math.cos(dobra);
+      this.corpo.position.z = -H * Math.sin(agacha) - H * Math.sin(dobra);
+    } else this.corpo.position.z = 0;
 
     // ------------------------------------------------------------ os braços
     /**

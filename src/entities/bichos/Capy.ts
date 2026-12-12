@@ -1,8 +1,20 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { Bicho, type AreaDoBicho, type PoseDoBicho } from './Bicho';
 import type { VozDaFala } from '../../core/types';
+
+/** as poses da queda de moto na ceia de Natal */
+export type AcrobaciaDoCapy = 'voando' | 'enterrado' | 'sacudindo' | 'tudoBem';
+
+/** caixa de quina redonda (o mesmo `quina` do kit, sem puxar o kit da fachada) */
+const quinaRedonda = (l: number, a: number, p: number, r: number): THREE.BufferGeometry =>
+  new RoundedBoxGeometry(l, a, p, 1, Math.min(r, l / 2 - 0.001, a / 2 - 0.001, p / 2 - 0.001));
+/** junta pedacos de geometria de tipos diferentes (com e sem indice) numa so */
+const juntar = (geos: THREE.BufferGeometry[]): THREE.BufferGeometry =>
+  mergeGeometries(geos.map((g) => (g.index ? g.toNonIndexed() : g)))!;
 
 /**
  * O CAPY, a capivara salva-vidas da piscina do clube. O nome e do Renan.
@@ -33,6 +45,8 @@ import type { VozDaFala } from '../../core/types';
  * FUNCIONARIO. Sem ele o Capy seria um bicho que subiu numa cadeira.
  */
 export class Capy extends Bicho {
+  override get membroDeEntrega(): THREE.Object3D | null { return this.patas[0] ?? null; }
+
   /** a voz dele na caixa de fala: o nome e a cor da etiqueta (`vozes.ts`) */
   static readonly voz: VozDaFala = { nome: 'Capy', cor: P.falaCapy };
 
@@ -42,6 +56,21 @@ export class Capy extends Bicho {
   private readonly olhos: THREE.Mesh[] = [];
   private readonly patas: THREE.Group[] = [];
   private readonly oculos = new THREE.Group();
+  pilotando = false;
+  olharNaMoto = 0;
+  /** Peso da pose de examinar o laço na borda da piscina. */
+  conferindoLaco = 0;
+  /** de capacete (a moto): as orelhinhas ficam dentro dele */
+  comCapacete = false;
+  /**
+   * A POSE DIRIGIDA PELA CENA (a chegada de moto na ceia de Natal): o tempo `t`
+   * é o da cena, e não o do bicho, para a cena poder parar e pular para qualquer
+   * instante (o teste fotografa cada um). Fora dela, `null`.
+   */
+  acrobacia: { nome: AcrobaciaDoCapy; t: number } | null = null;
+  /** onde cada pata nasceu (a pose da moto muda o ombro de lugar) */
+  private readonly ombros: THREE.Vector3[] = [];
+  get apoioDoCapacete(): THREE.Group { return this.cabeca; }
 
   constructor(area: AreaDoBicho) {
     super(area, {
@@ -65,7 +94,6 @@ export class Capy extends Bicho {
   private montar(): void {
     const pelo = toon(P.capivaraPelo);
     const escuro = toon(P.capivaraEscuro);
-    const claro = toon(P.capivaraClaro);
     const vermelho = toon(P.salvaVidasVermelho);
 
     /**
@@ -102,6 +130,7 @@ export class Capy extends Bicho {
       perna.add(pata);
       this.corpo.add(perna);
       this.patas.push(perna);
+      this.ombros.push(perna.position.clone());
     }
 
     // --------------------------------------------------------------- cabeca
@@ -122,15 +151,39 @@ export class Capy extends Bicho {
      * reta da cabeca, sem afinar e sem arredondar. Focinho em cone vira
      * roedor pequeno; em esfera, vira urso.
      */
-    const focinho = new THREE.Mesh(new THREE.BoxGeometry(0.125, 0.09, 0.115), pelo);
+    // as quinas vao arredondadas (pedido do Renan), mas pouco: com raio grande
+    // o focinho vira bola e a capivara vira urso. O que le e a caixa reta.
+    const focinho = new THREE.Mesh(quinaRedonda(0.125, 0.09, 0.115, 0.018), pelo);
     focinho.position.set(0, -0.032, 0.145);
     this.cabeca.add(focinho);
-    const beico = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.045, 0.04), claro);
-    beico.position.set(0, -0.058, 0.19);
-    this.cabeca.add(beico);
-    const narina = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.028, 0.026), toon(P.capivaraFocinho));
+    // o nariz e um bloco so (o Renan preferiu assim, e nao duas narinas separadas), com as
+    // quinas arredondadas bem de leve
+    const narina = new THREE.Mesh(quinaRedonda(0.07, 0.028, 0.026, 0.006), toon(P.capivaraFocinho));
     narina.position.set(0, 0.002, 0.2);
     this.cabeca.add(narina);
+
+    /**
+     * A BOCA EM "Y" de capivara de desenho (escolha do Renan): um risquinho
+     * desce do nariz pela frente do focinho e abre em dois bracinhos curvos
+     * (o beico claro saiu: com a boca desenhada, ele lia como placa colada). Tudo traço fino da cor da
+     * narina, juntado numa malha so.
+     */
+    const riscos: THREE.BufferGeometry[] = [];
+    const risco = (x0: number, y0: number, x1: number, y1: number, z: number): void => {
+      const dx = x1 - x0, dy = y1 - y0;
+      const geo = new THREE.BoxGeometry(0.0075, Math.hypot(dx, dy) + 0.0065, 0.004);
+      geo.rotateZ(Math.atan2(-dx, dy));
+      geo.translate((x0 + x1) / 2, (y0 + y1) / 2, z);
+      riscos.push(geo);
+    };
+    risco(0, -0.013, 0, -0.038, 0.2045);                 // o cabinho, embaixo do nariz
+    for (const lado of [-1, 1] as const) {
+      risco(0, -0.038, lado * 0.012, -0.049, 0.2045);    // o bracinho desce...
+      risco(lado * 0.012, -0.049, lado * 0.025, -0.053, 0.2045); // ...e curva para fora
+    }
+    const boca = new THREE.Mesh(juntar(riscos), toon(P.capivaraFocinho));
+    boca.name = 'boca-do-capy';
+    this.cabeca.add(boca);
 
     for (const lado of [-1, 1] as const) {
       // OLHO NO ALTO: capivara enxerga com o resto do corpo dentro d'agua
@@ -161,14 +214,7 @@ export class Capy extends Bicho {
      * aparecerem. Bicho de oculos escuro nao consegue fazer cara de contente.
      */
     this.oculos.name = 'oculos-do-capy';
-    const lente = new THREE.Mesh(new THREE.BoxGeometry(0.17, 0.038, 0.028), toon(0x2b2a33));
-    lente.position.set(0, 0.064, 0.118);
-    this.oculos.add(lente);
-    for (const lado of [-1, 1] as const) {
-      const haste = new THREE.Mesh(new THREE.BoxGeometry(0.018, 0.014, 0.11), toon(0x2b2a33));
-      haste.position.set(lado * 0.09, 0.066, 0.06);
-      this.oculos.add(haste);
-    }
+    this.montarOculos();
     this.cabeca.add(this.oculos);
     this.corpo.add(this.cabeca);
 
@@ -213,6 +259,58 @@ export class Capy extends Bicho {
     this.group.add(this.corpo);
   }
 
+  /**
+   * O OCULOS ESCURO ESPORTIVO (pedido do Renan: "aqueles compridos, que
+   * continuam retos"): UMA lente so, que da a volta na cara como uma faixa — um
+   * pedaco de cilindro em elipse em volta do cranio, reto em cima e embaixo —
+   * e as hastes seguem RETAS dali ate a orelha. Por cima, a armacao branca de
+   * salva-vidas (um filete na beira de cima) e um reflexo espelhado azulado
+   * na metade de cima da lente, que e o que faz ela ler como lente de sol e
+   * nao como faixa preta.
+   */
+  private montarOculos(): void {
+    const Y = 0.066, AX = 0.142, AZ = 0.15, TETA = 1.12, ALTURA = 0.04;
+    // a lente: theta 0 do cilindro e a frente (+Z)
+    const lente = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, 1, ALTURA, 32, 1, true, -TETA, 2 * TETA),
+      toon(P.oculosEsportivoLente, { doubleSide: true }),
+    );
+    lente.scale.set(AX, 1, AZ);
+    lente.position.y = Y;
+    this.oculos.add(lente);
+    // o reflexo espelhado: uma faixa mais estreita, um fio por fora da lente
+    const reflexo = new THREE.Mesh(
+      new THREE.CylinderGeometry(1, 1, ALTURA * 0.3, 32, 1, true, -TETA * 0.9, 2 * TETA * 0.9),
+      toon(P.oculosEsportivoReflexo),
+    );
+    reflexo.scale.set(AX + 0.0025, 1, AZ + 0.0025);
+    reflexo.position.y = Y + ALTURA * 0.27;
+    this.oculos.add(reflexo);
+
+    // a armacao: o filete de cima, a ponte no meio e as hastes retas
+    const armacao: THREE.BufferGeometry[] = [];
+    // dois brilhos riscados na lente da esquerda, deitados na curva dela (do
+    // mesmo branco da armacao, entao vao na mesma malha)
+    for (const [teta, dy, largura] of [[-0.5, -0.004, 0.026], [-0.36, -0.002, 0.012]] as const) {
+      armacao.push(quinaRedonda(largura, 0.006, 0.003, 0.0015).rotateZ(0.55).rotateY(teta)
+        .translate((AX + 0.004) * Math.sin(teta), Y + dy, (AZ + 0.004) * Math.cos(teta)));
+    }
+    const filete = new THREE.CylinderGeometry(1, 1, 0.009, 32, 1, true, -TETA - 0.02, 2 * TETA + 0.04);
+    filete.scale(AX + 0.004, 1, AZ + 0.004);
+    filete.translate(0, Y + ALTURA / 2, 0);
+    armacao.push(filete);
+    const ponta = { x: AX * Math.sin(TETA), z: AZ * Math.cos(TETA) };
+    for (const lado of [-1, 1] as const) {
+      // a dobradica na ponta da lente e a haste seguindo reta para tras
+      armacao.push(quinaRedonda(0.014, ALTURA * 0.9, 0.022, 0.005).translate(lado * (ponta.x + 0.002), Y, ponta.z - 0.004));
+      const comprimento = 0.11;
+      armacao.push(quinaRedonda(0.011, 0.014, comprimento, 0.004)
+        .translate(lado * (ponta.x + 0.002), Y + 0.006, ponta.z - 0.012 - comprimento / 2));
+    }
+    const armado = new THREE.Mesh(juntar(armacao), toon(P.salvaVidasBranco));
+    this.oculos.add(armado);
+  }
+
   // ------------------------------------------------------------------ pose
 
   /**
@@ -221,6 +319,26 @@ export class Capy extends Bicho {
    * devagar. Bicho de guarda parado de cabeca fixa lê como estatua.
    */
   protected animar(dt: number, { andando, sentado, carinho, fase }: PoseDoBicho): void {
+    if (this.pilotando) {
+      this.corpo.position.y = Math.sin(fase * 1.5) * .003;
+      this.corpo.rotation.set(-.48, 0, 0);
+      this.cabeca.rotation.set(0, this.olharNaMoto, 0);
+      for (let i = 0; i < 4; i++) {
+        const frente = i < 2, lado = i % 2 ? 1 : -1;
+        this.patas[i].position.set(lado * (frente ? .13 : .18), frente ? .21 : .185, frente ? .23 : -.155);
+        this.patas[i].rotation.set(frente ? -1.65 : -1.1, 0, 0);
+      }
+      for (const orelha of this.orelhas) orelha.visible = false;
+      return;
+    }
+    // desceu da moto: os ombros voltam para o lugar, e as orelhas saem de dentro do capacete
+    for (let i = 0; i < 4; i++) this.patas[i].position.copy(this.ombros[i]);
+    for (const orelha of this.orelhas) orelha.visible = !this.comCapacete;
+    this.oculos.rotation.z = 0; this.oculos.position.set(0, 0, 0);
+    if (this.acrobacia) {
+      this.posarAcrobacia(this.acrobacia.nome, this.acrobacia.t);
+      return;
+    }
     if (andando) {
       const t = fase * 8;
       const passo = Math.sin(t) * 0.42;
@@ -262,6 +380,13 @@ export class Capy extends Bicho {
     this.cabeca.rotation.y += (varre * (1 - carinho) - this.cabeca.rotation.y) * Math.min(1, dt * 3);
     this.cabeca.rotation.x = -carinho * 0.2 + Math.sin(fase * 1.7) * 0.02;
 
+    if (this.conferindoLaco > 0) {
+      const peso = this.conferindoLaco;
+      this.cabeca.rotation.y = THREE.MathUtils.lerp(this.cabeca.rotation.y, -.26, peso);
+      this.cabeca.rotation.x = THREE.MathUtils.lerp(this.cabeca.rotation.x, .31, peso);
+      this.patas[0].rotation.x = -1.21 * peso;
+    }
+
     // orelhinha girando, e abrindo mais no carinho
     for (let i = 0; i < this.orelhas.length; i++) {
       const lado = i === 0 ? -1 : 1;
@@ -274,5 +399,65 @@ export class Capy extends Bicho {
     this.oculos.visible = carinho < 0.25;
     const abertura = 1 - carinho * 0.75;
     for (const olho of this.olhos) olho.scale.y = Math.max(0.15, abertura);
+  }
+
+  /**
+   * As poses da queda (a chegada de moto na ceia, `eventos/natal/chegadaDoCapy.ts`).
+   * A cena gira e leva o grupo inteiro (o voo, a cambalhota, o mergulho de cabeça);
+   * aqui é só o corpo de dentro: as pernas, a cabeça e a cara de cada momento.
+   * A perna da esquerda nasce em `x` negativo: `rotation.z = lado * a` ABRE para fora.
+   */
+  private posarAcrobacia(nome: AcrobaciaDoCapy, t: number): void {
+    const [fe, fd, te, td] = this.patas;
+    for (const p of this.patas) p.rotation.set(0, 0, 0);
+    this.corpo.position.set(0, 0, 0);
+    this.corpo.rotation.set(0, 0, 0);
+    this.cabeca.rotation.set(0, 0, 0);
+    let olho = 1;
+    if (nome === 'voando') {
+      // as quatro patas abertas e remando no ar, a cabeça olhando para todo lado
+      const rema = Math.sin(t * 22);
+      fe.rotation.set(-1.2 + rema * .5, 0, -.7); fd.rotation.set(-1.2 - rema * .5, 0, .7);
+      te.rotation.set(.9 - rema * .45, 0, -.6); td.rotation.set(.9 + rema * .45, 0, .6);
+      this.corpo.rotation.x = -.15;
+      this.cabeca.rotation.set(-.25 + Math.sin(t * 9) * .12, Math.sin(t * 7) * .35, 0);
+      olho = 1.35;
+      for (let i = 0; i < 2; i++) this.orelhas[i].rotation.z = (i ? 1 : -1) * (.3 + .5 + Math.sin(t * 30) * .2);
+    } else if (nome === 'enterrado') {
+      // de cabeça na neve: só as pernas de trás para fora, pedalando, e o traseiro rebolando
+      const pedala = Math.sin(t * 13);
+      te.rotation.set(.4 + pedala * .9, 0, -.25); td.rotation.set(.4 - pedala * .9, 0, .25);
+      fe.rotation.x = -.6; fd.rotation.x = -.6;
+      this.corpo.rotation.z = Math.sin(t * 7.5) * .16;
+      olho = .15;
+    } else if (nome === 'sacudindo') {
+      // a sacudida de bicho molhado: o corpo vai e volta, a cabeça mais, as orelhas batendo
+      const k = Math.min(1, t / .15) * Math.max(0, Math.min(1, (1.25 - t) / .3));
+      const vai = Math.sin(t * 34);
+      this.corpo.rotation.z = vai * .3 * k;
+      this.cabeca.rotation.z = -vai * .55 * k;
+      this.corpo.position.y = Math.abs(vai) * .012 * k;
+      for (const p of this.patas) p.rotation.z = -vai * .2 * k;
+      for (let i = 0; i < 2; i++) this.orelhas[i].rotation.z = (i ? 1 : -1) * (.3 + vai * .6 * k);
+      olho = .15 + (1 - k) * .85;
+    } else {
+      // tudo bem: sentado de peito estufado, a pata da direita lá no alto, a cabeça de lado
+      const sobe = Math.min(1, t / .35), mola = 1 + Math.sin(Math.min(1, t / .5) * Math.PI) * .12;
+      this.corpo.rotation.x = -.16 * sobe;
+      this.corpo.position.y = -.016 * sobe;
+      te.rotation.x = .5 * sobe; td.rotation.x = .5 * sobe;
+      fd.rotation.set(-2.3 * sobe * mola + Math.sin(t * 6) * .12 * sobe, 0, .6 * sobe);
+      // a cabeça de lado e um tico para baixo: o rosto para quem está olhando, e não para o céu
+      this.cabeca.rotation.set(.2 * sobe, .12, .24 * sobe);
+      for (let i = 0; i < 2; i++) this.orelhas[i].rotation.z = (i ? 1 : -1) * .38;
+      olho = .55;
+    }
+    for (const o of this.olhos) o.scale.set(Math.max(1, olho), olho, Math.max(1, olho));
+    // o oculos sai torto do susto (no voo, sobe na testa: os olhos arregalados aparecem) e volta no "tudo bem"
+    const torto = nome === 'tudoBem' ? Math.max(0, 1 - t / .4) : 1;
+    this.oculos.rotation.z = .28 * torto;
+    // no "tudo bem" ele deixa os óculos na testa (os olhos sorrindo aparecem)
+    this.oculos.position.set(0, nome === 'voando' ? .06 : nome === 'tudoBem' ? .045 : .012, 0);
+    this.oculos.visible = true;
   }
 }
