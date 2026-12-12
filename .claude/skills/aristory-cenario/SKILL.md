@@ -705,6 +705,8 @@ celular. Abajur e janela são LUZ PINTADA, somada ao que está embaixo
 | `haloDeLampada(tam)` | o brilho macio em volta da cúpula (sprite) |
 | `pocaDeLuz(raio, cor, forca, emPe?)` | o degradê redondo no chão — ou em pé, o leque na parede atrás do abajur |
 | `claridadeDaJanela(larg, alt, centro)` | o retângulo de luz do dia que a janela joga no chão, mais o feixe fraquinho; pendure no pé da parede com o mesmo giro da janela |
+| `tintaDeLuz(cor, forca)` (material, `core/materials.ts`) | a luz numa superfície CLARA (neve): MULTIPLICA o que está embaixo pela cor, no mesmo degradê. Na neve a soma estoura em branco e a poça vira clarão sem cor; a tinta amarela a neve, e uma `luzNoChao` fraca por cima dá o brilho no chão escuro. A noite da foto da turma usa as duas em lote (`eventos/natal/luzDaNoiteNoParque.ts`) |
+| a sala nas noites de Natal (`eventos/natal/luzDeNatalDeNoite.ts`) | o exemplo de interior: a árvore dourando o chão e o ar (poça + halo largo e fraco), as velas no tampo e no chão tremulando, o abajur alcançando mais longe; montada apagada, quem acende é a noite |
 
 Duas lições da boutique (segunda reforma):
 

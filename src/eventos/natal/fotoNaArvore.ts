@@ -15,6 +15,7 @@ import { FOTO_NA_ARVORE } from '../Natal';
 import { diaDeNatalCompleto } from './proximoPasso';
 import { CEU_DE_INVERNO } from './neveNoParque';
 import type { EstadoDaGuerra } from './guerraDeNeve';
+import { montarLuzDaNoiteNoParque } from './luzDaNoiteNoParque';
 import { CREPUSCULO, NOITE, luzDoMomento, momentoDoDia, momentoEmBranco, momentoNaFila, type MomentoDoCeu } from '../../world/noite';
 import { ALTURA_DA_LENTE, cameraNoTripe } from '../../world/natal/cameraNoTripe';
 import { RAIO_DO_CANTEIRO } from '../../world/natal/arvoreDoParque';
@@ -105,6 +106,9 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
   const A = ARI.name, R = RENAN.name;
   const estado: EstadoDaFoto = { noite: 0, tripe: false, fase: 'nada', foto: '', flash: false, lugares: {}, ritmo: { vezes: 1 } };
   w.root.userData.fotoNaArvore = estado;
+  // a luz quente que os postes, as lanternas da beira e a árvore pintam na neve de noite
+  const luzNaNeve = montarLuzDaNoiteNoParque(w, C);
+  w.root.userData.luzDaNoiteNoParque = luzNaNeve;
 
   // ------------------------------------------------- de onde a foto é tirada
   // o rumo da foto, em volta do tronco. A foto é tirada de quem vem pela alameda (+Z): a linha da lente fica livre (os bancos e os postes ficam nos
@@ -226,6 +230,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     estado.flash = flash.visible;
 
     // a noite
+    luzNaNeve.forca(estado.noite);
     if (ceu === 'noite') {
       if (dosPostes) dosPostes.noite = 1;
       // no primeiro quadro, e não no `build`: o motor põe o céu da cena depois de montá-la

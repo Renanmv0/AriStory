@@ -1012,6 +1012,13 @@ primeira versão, "gostaria que o ângulo da foto fosse tirado um pouco mais de 
   turma!") e quem acompanha chama para casa (§5.7). Todo mundo volta para onde estava, e o tripé é guardado.
 - **Atalho de teste:** `?natal&ate=foto` (a listinha feita, a foto à espera; o `ate=noite25` já vem com a foto
   tirada). Teste: `scripts/natalFoto.mjs` (`SO=noite|foto|depois`).
+- **A luz quente na neve** (`eventos/natal/luzDaNoiteNoParque.ts`, 2026-12-12, pedido do Renan de olhar a
+  iluminação): de noite a neve ficava clara e azulada por igual, e os postes, as lanternas da beira e a árvore não
+  clareavam nada. Agora cada um pinta a neve embaixo dele (o poste numa poça larga, a lanterna numa pequena e
+  tremulando, a árvore numa roda dourada em volta do pé), acompanhando a virada do céu. Na neve a luz que SOMA
+  (`luzNoChao`) estourava em branco; a nova `tintaDeLuz` (`core/materials.ts`) MULTIPLICA a neve pela cor (a neve
+  amarelada), e uma `luzNoChao` fraca por cima dá o brilho no caminho escuro. Seis lotes (`InstancedMesh`): +6
+  desenhos por quadro no máximo, só de noite. O `natalFoto.mjs` confere apagada de dia e acesa de noite.
 
 ### 5.9 Os presentinhos do parque e as decorações do quintal (FEITO, 2026-12-10)
 

@@ -134,6 +134,12 @@ if (roda('noite')) {
   const dia = await ceuEscuro();
   ok((await estadoDaFoto())?.noite === 0, 'no dia 25 pela metade, é dia');
   ok(!(await estadoDaFoto())?.tripe, '  e nenhum tripé');
+  const luzNaNeve = () => p.evaluate(() => {
+    const nomes = ['tinta-dos-postes-na-neve', 'luz-dos-postes-na-neve', 'tinta-das-lanternas-na-neve', 'luz-das-lanternas-na-neve', 'tinta-da-arvore-na-neve', 'luz-da-arvore-na-neve'];
+    const achadas = nomes.map((n) => window.jogo.current.world.root.getObjectByName(n)).filter(Boolean);
+    return { achadas: achadas.length, acesas: achadas.filter((m) => m.visible && m.material.opacity > 0.05).length, q: window.jogo.current.world.root.userData.luzDaNoiteNoParque?.quantas };
+  });
+  ok((await luzNaNeve()).acesas === 0, '  e nenhuma luz quente na neve (é dia)');
   ok(!(await rotulos()).includes('A foto da turma na árvore'), '  nem a foto');
   await QUATRO();
   const chamou = await p.waitForFunction(() => document.querySelector('.dialogue.show .text')?.textContent?.includes('Tudo feito'), null, { timeout: 150000 }).then(() => true, () => false);
@@ -155,6 +161,8 @@ if (roda('noite')) {
   ok(await p.evaluate(() => (window.jogo.current.world.root.getObjectByName('luzes-dos-postes')?.userData.luzes?.noite ?? 1) === 1), 'os postes acesos');
   const e = await estadoDaFoto();
   ok(e.tripe, 'o tripé armado');
+  const nn = await luzNaNeve();
+  ok(nn.acesas === 6 && nn.q?.postes > 5 && nn.q?.lanternas > 5, `a luz quente na neve acesa: os postes, as lanternas da beira e a árvore (${JSON.stringify(nn)})`);
   ok((await rotulos()).includes('A foto da turma na árvore'), 'o prompt da foto');
   const l = await lembrete();
   ok(l?.titulo === 'Natal: a foto da turma', `o lembrete aponta a foto (${l?.titulo})`);

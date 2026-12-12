@@ -273,6 +273,28 @@ export function luzNoChao(color: number, forca = 0.55): THREE.MeshBasicMaterial 
 }
 
 /**
+ * A LUZ QUENTE NUMA SUPERFÍCIE CLARA (a neve de noite): a `luzNoChao` SOMA, e na neve, que já é quase branca, a
+ * soma estoura em branco — a poça vira um clarão sem cor. Esta MULTIPLICA o que está embaixo pela cor, no mesmo
+ * degradê redondo: o meio fica tingido (a neve amarelada embaixo do poste) e a borda some no que já estava. Junto
+ * de uma `luzNoChao` fraca, a neve ganha a cor e o caminho escuro ganha o brilho.
+ */
+const tintasDeLuz = new Map<string, THREE.MeshBasicMaterial>();
+export function tintaDeLuz(color: number, forca = 0.6): THREE.MeshBasicMaterial {
+  const key = `${color}|${forca}`;
+  const hit = tintasDeLuz.get(key);
+  if (hit) return hit;
+  // a conta: cor·a·embaixo + embaixo·(1 − a) = embaixo · mix(1, cor, a) (a cor sai já multiplicada pelo alfa)
+  const mat = new THREE.MeshBasicMaterial({
+    color, map: degradeDeLuz(), transparent: true, opacity: forca, depthWrite: false, fog: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+    blendSrc: THREE.DstColorFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    premultipliedAlpha: true,
+  });
+  tintasDeLuz.set(key, mat);
+  return mat;
+}
+
+/**
  * A NÉVOA RENTE AO CHÃO (a clareira da Casinha da Abóbora): o mesmo degradê
  * redondo da `luzNoChao`, mas MISTURADO, e não somado — névoa não acende o
  * que está embaixo, só embaça. Sem gravar profundidade, para os discos se
