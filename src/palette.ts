@@ -82,6 +82,8 @@ export const PALETTE = {
   // a luz morna do abajur e a claridade que entra pela janela (so luz somada,
   // nunca superficie: ver `luzNoChao` e `claridade` em core/materials.ts)
   luzDeAbajur: 0xffc98a,
+  // a sombra de contato embaixo dos móveis (multiplicada no chão: um marrom quente, e não cinza, para o assoalho claro não ficar sujo)
+  sombraDeContato: 0x8a7466,
   cupula: 0xfff0cc,
   cupulaApagada: 0xe6ded0,
   // o computador do Ari: monitor e gabinete grafite, teclado branquinho de

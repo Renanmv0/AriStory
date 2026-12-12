@@ -342,6 +342,9 @@ exemplo de INTERIOR de comércio. O que serve para a próxima loja:
   meias-luas, extrudada para cima — o toon desenha cada canelura.
 - **Capitonê de verdade**: o pufe é torneado e cada botão afunda o tampo em
   volta dele (um sino nos vértices); o toon desenha a covinha.
+- **A luz que se vê no salão claro**: o lustre doura o tapete com a `tintaDeLuz` (que multiplica) além da poça
+  (que soma e quase some no rosa-claro), e cada móvel tem a SOMBRA DE CONTATO num lote por andar
+  (`sombrasDeContato`, ver "Luz que se vê" na skill de cenário).
 - **A escada rolante ANDA** (`world/escadaRolante.ts`, classe com `update`): os
   degraus são três `InstancedMesh` (piso, espelho, quina) reposicionados a
   cada quadro; no plano das pontas o espelho encolhe a zero e o degrau some

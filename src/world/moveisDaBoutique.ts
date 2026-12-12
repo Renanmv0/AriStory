@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { flat, toon } from '../core/materials';
+import { flat, tintaDeLuz, toon } from '../core/materials';
 import type { ItemDef } from '../core/types';
 import { PALETTE as P } from '../palette';
 import { acabar } from './acabamento';
@@ -317,6 +317,13 @@ export function lustreDeGlobos(alturaDoAro = 2.45, teto = 3.2, raioDaPoca = 1.7)
   const poca = pocaDeLuz(raioDaPoca, P.luzDeAbajur, 0.28);
   poca.position.y = 0.025;
   g.add(poca);
+  // no tapete e no assoalho claros a poça (que SOMA) quase some: a tinta (que multiplica) doura o chão embaixo
+  const tinta = new THREE.Mesh(new THREE.PlaneGeometry(raioDaPoca * 2, raioDaPoca * 2), tintaDeLuz(P.luzDeAbajur, 0.75));
+  tinta.rotation.x = -Math.PI / 2;
+  tinta.position.y = 0.024;
+  tinta.renderOrder = 1;
+  tinta.userData.semSombra = true;
+  g.add(tinta);
   return g;
 }
 

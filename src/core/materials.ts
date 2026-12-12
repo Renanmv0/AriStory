@@ -294,6 +294,58 @@ export function tintaDeLuz(color: number, forca = 0.6): THREE.MeshBasicMaterial 
   return mat;
 }
 
+/** o degradê de CAIXA: um retângulo de quina redonda cheio no meio e macio na borda (a sombra de contato) */
+let texturaDeCaixa: THREE.CanvasTexture | null = null;
+function degradeDeCaixa(): THREE.CanvasTexture {
+  if (texturaDeCaixa) return texturaDeCaixa;
+  const N = 128;
+  const canvas = document.createElement('canvas');
+  canvas.width = N;
+  canvas.height = N;
+  const ctx = canvas.getContext('2d');
+  if (ctx) {
+    // pixel a pixel (o `filter: blur` do canvas não existe em todo Safari): a distância até a caixa de dentro
+    const img = ctx.createImageData(N, N);
+    const meio = 0.5, raio = 0.18, macio = 0.42;
+    for (let j = 0; j < N; j++) {
+      for (let i = 0; i < N; i++) {
+        const u = Math.abs((i + 0.5) / N * 2 - 1), v = Math.abs((j + 0.5) / N * 2 - 1);
+        const qx = Math.max(u - meio + raio, 0), qy = Math.max(v - meio + raio, 0);
+        const d = Math.hypot(qx, qy) - raio;
+        const t = Math.min(1, Math.max(0, d / macio));
+        const a = 1 - t * t * (3 - 2 * t);
+        const k = (j * N + i) * 4;
+        img.data[k] = img.data[k + 1] = img.data[k + 2] = 255;
+        img.data[k + 3] = Math.round(a * 255);
+      }
+    }
+    ctx.putImageData(img, 0, 0);
+  }
+  texturaDeCaixa = new THREE.CanvasTexture(canvas);
+  return texturaDeCaixa;
+}
+
+/**
+ * A SOMBRA DE CONTATO: o escurinho macio no chão embaixo de um móvel, que o põe EM CIMA do chão (sem ela, num
+ * salão claro, a arara e o balcão parecem boiar). A mesma conta da `tintaDeLuz` — multiplica o chão pela cor —,
+ * com o degradê de caixa: cheia embaixo do móvel e sumindo na borda. Para muitos de uma vez, ver
+ * `sombrasDeContato` (`world/furniture.ts`), que faz um lote só.
+ */
+const sombrasDeContato = new Map<string, THREE.MeshBasicMaterial>();
+export function sombraDeContato(color: number, forca = 0.45): THREE.MeshBasicMaterial {
+  const key = `${color}|${forca}`;
+  const hit = sombrasDeContato.get(key);
+  if (hit) return hit;
+  const mat = new THREE.MeshBasicMaterial({
+    color, map: degradeDeCaixa(), transparent: true, opacity: forca, depthWrite: false, fog: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+    blendSrc: THREE.DstColorFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    premultipliedAlpha: true,
+  });
+  sombrasDeContato.set(key, mat);
+  return mat;
+}
+
 /**
  * A NÉVOA RENTE AO CHÃO (a clareira da Casinha da Abóbora): o mesmo degradê
  * redondo da `luzNoChao`, mas MISTURADO, e não somado — névoa não acende o

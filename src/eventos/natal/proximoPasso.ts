@@ -82,7 +82,7 @@ function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
     if (!fotoNaArvoreFeita(g)) {
       return { icone: '📸', titulo: 'Natal: a foto da turma', texto: 'Anoiteceu no Villa-Lobos: a turma toda está se juntando em volta da árvore grande para uma foto de todos.' };
     }
-    return { icone: '🎄', titulo: 'Natal: a última noite', texto: 'Ir para casa: a última noite de Natal é no sofá da sala.' };
+    return { icone: '🎄', titulo: 'Natal: a última noite', texto: 'A última noite de Natal é em casa, no sofá da sala.' };
   }
   return {
     icone: '🎄', titulo: `Dia de Natal: ${feitos} de ${itens.length}`, texto: falta.dica,
