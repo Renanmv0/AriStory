@@ -4,6 +4,9 @@
  *
  * - ela toca SOZINHA na primeira vez que a dupla chega à ceia: o Capy sentado some da mesa, a dupla fica de pé na
  *   frente da festa, presa, e a câmera é a da cena;
+ * - o PRELÚDIO (`preludioDaChegada.ts`), plano por plano: o bosque nevado, os dois drifts deitando a moto um
+ *   para cada lado, o grampo, o giro visto de cima com o rastro na neve, a empinada e a reta até a alameda — e o
+ *   bosque sumindo na emenda;
  * - plano por plano, com o relógio da cena parado para a foto (o gancho `parar`): o farol na alameda, a moto
  *   enfeitada correndo, a lanterna, a derrapagem de lado (a moto deitada e a neve espirrando), o voo (o Capy fora
  *   da moto, lá no alto), o mergulho (de cabeça no montinho, o montinho furado), a saída de costas, a sacudida e o
@@ -76,6 +79,9 @@ const medir = () => p.evaluate(() => {
     furado: furado?.visible ?? null,
     marca: marca?.visible ?? null,
     andando: !!andando, motoNaTela: naTela(andando), motoDeita: andando ? andando.rotation.z : null,
+    motoEmpina: andando ? andando.rotation.x : null,
+    bosque: raiz.getObjectByName('bosque-da-chegada')?.visible ?? null,
+    marcaDoPreludio: raiz.getObjectByName('marca-do-preludio')?.geometry?.drawRange?.count ?? null,
     capy: pos(capy), capyNaTela: naTela(capy),
     preso: g.player.locked, camera: !!g.camOmbro,
     dupla: [g.player.object.visible, g.parceiro.object.visible],
@@ -90,7 +96,7 @@ await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
 const saveDeVerdade = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
 // o relógio para logo no começo, antes da primeira foto
 await p.addInitScript(() => {
-  const t = setInterval(() => { const h = window.jogo?.current?.world?.root?.userData?.chegadaDoCapy; if (h) { h.parar(-.3); clearInterval(t); } }, 2);
+  const t = setInterval(() => { const h = window.jogo?.current?.world?.root?.userData?.chegadaDoCapy; if (h) { h.parar(h.marcos.C_INI + .05); clearInterval(t); } }, 2);
 });
 await abrir('?natal&ate=ceia&cena=ceia-de-natal');
 await p.waitForFunction(`${H}?.tocando()`);
@@ -100,6 +106,38 @@ ok(m.tocando, 'a chegada toca sozinha na primeira vez na ceia');
 ok(m.capyNaMesa === false, 'o Capy sentado sumiu da mesa (ele ainda está chegando)');
 ok(m.preso && m.camera, 'a dupla presa e a câmera da cena');
 ok(m.estacionada === false && m.furado === false && m.marca === false, 'nada do depois: nem moto estacionada, nem buraco, nem marca');
+
+/*
+ * O PRELÚDIO (`eventos/natal/preludioDaChegada.ts`): antes da alameda, o Capy atravessa o bosque nevado dando
+ * drifts — duas costuras entre pinheiros, o grampo em volta do pinheiro enfeitado, o giro de 360° no lugar, a
+ * empinada e a reta até a alameda. Ele emenda na cena de sempre em C = −0,6, onde o bosque some.
+ */
+const PRELUDIO = [
+  [K.C_INI + .05, 'bosque', 'o bosque nevado, a moto ainda escondida'],
+  [K.C_CAMINHO + .5, 'bosque', 'a moto aparecendo entre os pinheiros'],
+  [K.C_DRIFT_1, 'drift', 'o primeiro drift, deitada para um lado'],
+  [K.C_DRIFT_2, 'drift', 'o segundo, deitada para o outro'],
+  [K.C_GRAMPO + .5, 'grampo', 'entrando no grampo do pinheiro enfeitado'],
+  [K.C_APICE, 'grampo', 'o ápice do grampo, de lado'],
+  [K.C_GIRO + .5, 'giro', 'o giro no lugar, visto de cima'],
+  [K.C_GIRO + 1.1, 'giro', 'o giro, meia volta depois'],
+  [K.C_EMPINADA, 'empinada', 'a empinada saindo do giro'],
+  [K.C_EMPINADA + 1.2, 'perseguicao', 'atrás dela, a caminho da alameda'],
+  [K.C_EMENDA - .2, 'perseguicao', 'a reta que emenda na alameda'],
+];
+let deitas = [];
+for (const [i, [em, plano, oque]] of PRELUDIO.entries()) {
+  await pararEm(em);
+  m = await medir();
+  ok(m.plano === plano && m.bosque === true && m.motoNaTela, `${em.toFixed(2)}: ${oque} (plano ${m.plano}, bosque ${m.bosque}, moto no quadro ${m.motoNaTela})`);
+  await foto(`p${String(i).padStart(2, '0')}-${plano}`);
+  if (i === 2 || i === 3) deitas.push(m.motoDeita);
+  if (i === 6) ok(m.marcaDoPreludio > 0, `o rastro dos pneus desenhado na neve (${m.marcaDoPreludio} vértices)`);
+  if (i === 8) ok(m.motoEmpina < -.2, `a roda da frente no ar (${m.motoEmpina.toFixed(2)} rad)`);
+}
+ok(deitas.length === 2 && Math.abs(deitas[0]) > .4 && Math.abs(deitas[1]) > .4 && Math.sign(deitas[0]) !== Math.sign(deitas[1]),
+  `os dois drifts deitam a moto, um para cada lado (${deitas.map((d) => d.toFixed(2)).join(' e ')})`);
+ok(m.estacionada === false && m.furado === false && m.marca === false && m.capyNaMesa === false, 'no prelúdio, nada do depois e o Capy fora da mesa');
 
 const PLANOS = [
   [-.3, 'longe', 'o farol lá longe, na alameda'],
@@ -118,6 +156,7 @@ for (const [i, [em, plano, oque]] of PLANOS.entries()) {
   m = await medir();
   ok(m.plano === plano, `${em.toFixed(2)}: ${oque} (plano ${m.plano})`);
   await foto(`${String(i).padStart(2, '0')}-${plano}`);
+  if (i === 0) ok(m.bosque === false, 'da emenda em diante o bosque do prelúdio sumiu (a cena de sempre)');
   if (i === 2) ok(m.motoNaTela && m.capyNaTela, 'a moto e o Capy no quadro');
   if (i === 4) ok(m.motoDeita < -.7, `deitada na derrapagem (${m.motoDeita.toFixed(2)} rad)`);
   if (i === 7) ok(m.capy && m.capy[1] > 1.8 && m.capyNaTela, `o Capy no ar, no quadro (${m.capy?.[1].toFixed(2)} m)`);

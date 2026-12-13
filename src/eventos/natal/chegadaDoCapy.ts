@@ -12,6 +12,10 @@ import { arvore } from '../../world/arvores';
 import { fundirComoFundo } from '../../world/fundir';
 import { CHEGADA_DO_CAPY } from '../Natal';
 import type { ModeloDeVisitante } from '../../world/visitantesDaPortaria';
+import {
+  C_EMENDA, C_INI, MARCOS_DO_PRELUDIO, SEM_ESTILO, SONS_DO_PRELUDIO, escalaNoPreludio, estiloNoPreludio, flocosDoPreludio,
+  montarOBosque, planoNoPreludio, poseNoPreludio, type FlocoDaChegada,
+} from './preludioDaChegada';
 
 /*
  * A CHEGADA DO CAPY DE MOTO NA CEIA DE NATAL (ideia do Renan, 2026-12-03: "Antes das cutscenes da ceia, uma cutscene
@@ -33,6 +37,10 @@ import type { ModeloDeVisitante } from '../../world/visitantesDaPortaria';
  *    `PARADA`; lá ela tranca, levanta de uma vez (o "highside") e catapulta o Capy;
  *  - o voo: o Capy num pivô no meio do corpo, numa parábola, dando uma cambalhota e meia, até entrar de cabeça no
  *    montinho; ele esperneia lá dentro, sai num mortal de costas, cai de pé, sacode a neve e faz o "tudo bem".
+ *
+ * ANTES DISSO, O PRELÚDIO (`preludioDaChegada.ts`, pedido do Renan em 2026-12-13): o relógio começa em `C_INI`, com
+ * ele vindo pelo bosque atrás da ceia dando drifts, e emenda nesta cena em `C_EMENDA` (−0,6), na moto e na conta
+ * daqui. Nada do que vem depois da emenda mudou.
  */
 
 /** a velocidade do relógio da cena (o teste acelera) */
@@ -175,6 +183,8 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   }
   w.add(fundirComoFundo(alameda));
   alameda.visible = false;
+  // o bosque do prelúdio (os pinheiros, os lampiões, as marcas, o pó e a fumacinha): só enquanto o prelúdio toca
+  const bosque = montarOBosque(w);
   w.onUpdate((dt) => { if (estacionada.group.visible) enfeitesParados.update(dt, 0); });
   w.aoDesmontar(() => { enfeitesParados.dispose(); marcas.dispose(); });
   const colidir = (): void => {
@@ -192,15 +202,17 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   if (g.flag(CHEGADA_DO_CAPY)) colidir();
 
   // ------------------------------------------------ a neve que voa (um lote; cada floco é uma conta do tempo)
-  const N = 170;
+  // os flocos do prelúdio, com sorteio próprio (o sorteio da cena de sempre continua o mesmo, floco por floco)
+  let sementeDoPreludio = 23;
+  const flocosDoComeco = flocosDoPreludio(() => { sementeDoPreludio = (sementeDoPreludio * 16807) % 2147483647; return sementeDoPreludio / 2147483647; });
+  const N = 170 + flocosDoComeco.length;
   const flocos = new T.InstancedMesh(new T.IcosahedronGeometry(.045, 1), flat(P.neveFofa), N);
   flocos.name = 'neve-da-chegada';
   flocos.frustumCulled = false;
   flocos.visible = false;
   w.add(flocos);
   w.aoDesmontar(() => flocos.geometry.dispose());
-  interface Floco { t0: number; p: T.Vector3; vel: T.Vector3; vida: number; s: number }
-  const lista: Floco[] = [];
+  const lista: FlocoDaChegada[] = [];
   let semente = 7;
   const rnd = (): number => { semente = (semente * 16807) % 2147483647; return semente / 2147483647; };
   const boca = montinho.boca.clone().add(v(MONTINHO.x, 0, MONTINHO.z));
@@ -229,13 +241,14 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     lista.push({ t0: C_SACODE + .05 + rnd() * 1.0, p: pivoDePe.clone().add(v(lado * .35, (rnd() - .3) * .5, (rnd() - .5) * .6)),
       vel: v(lado * (1.6 + rnd() * 2), .6 + rnd() * 1.2, (rnd() - .5) * 1.4), vida: .4 + rnd() * .2, s: .5 + rnd() * .5 });
   }
+  lista.push(...flocosDoComeco);
   const M = new T.Matrix4(), q = new T.Quaternion(), um = v(1, 1, 1), zero = new T.Matrix4().makeScale(0, 0, 0);
   const pos = new T.Vector3();
   const neveEm = (C: number): void => {
     let algum = false;
     lista.forEach((f, i) => {
       const a = C - f.t0;
-      if (a < 0 || a > f.vida) { flocos.setMatrixAt(i, zero); return; }
+      if (a < 0 || a > f.vida || (f.ate !== undefined && C >= f.ate)) { flocos.setMatrixAt(i, zero); return; }
       algum = true;
       pos.copy(f.p).addScaledVector(f.vel, a);
       pos.y = Math.max(.03, pos.y - 4.9 * a * a);
@@ -255,6 +268,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     g.setCameraOmbro(de, p.para, lente(p.k));
   };
   const planoEm = (C: number, m: PoseDaMoto): Plano => {
+    if (C < C_EMENDA) return planoNoPreludio(C, poseNoPreludio(C));
     const naMoto = v(m.x, .85, m.z);
     if (C < 1.5) {
       // 1. entre os dois, por cima dos ombros: o farol lá longe, na alameda de pinheiros
@@ -288,10 +302,10 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   };
 
   // ------------------------------------------------ o relógio
-  let C = -.6, livre = 0, rodando = false, parada: number | null = null, ate = 0;
+  let C = C_INI, livre = 0, rodando = false, parada: number | null = null, ate = 0;
   let tocando = false, plano = '', fala = '';
   const passos: Array<(dt: number) => void> = [];
-  const escala = (k: number): number => 1 - .7 * suave((k - 2.2) / .12) * (1 - suave((k - C_SALTO - .1) / .3));
+  const escala = (k: number): number => (1 - .7 * suave((k - 2.2) / .12) * (1 - suave((k - C_SALTO - .1) / .3))) * escalaNoPreludio(k);
   w.onUpdate((dtReal) => {
     const dt = dtReal * ritmoDaChegada.vezes;
     livre += dt;
@@ -322,6 +336,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   };
   /** os sons, na hora em que o relógio passa por eles */
   const SONS: Array<[number, Parameters<GameAPI['som']>[0]]> = [
+    ...SONS_DO_PRELUDIO.map(([quando, som]) => [quando, som] as [number, Parameters<GameAPI['som']>[0]]),
     [-.35, 'roncoDaMoto'], [1.95, 'roncoDaMoto'], [C_DESLIZA - .04, 'derrapagemNaNeve'], [C4, 'freadaDoBebito'],
     [C_SALTO, 'lancar'], [C_SALTO + .04, 'apitoDeQueda'], [C_IMPACTO, 'pofNaNeve'],
     [C_SAI, 'pofNaNeve'], [C_SACODE + .1, 'sacudida'], [C_SACODE + .6, 'sacudida'], [C_TUDO_BEM, 'apito'],
@@ -369,7 +384,10 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     g.ridePlayer(postos[0], v(0, 0, 0), 1, 0);
     g.rideCompanion(postos[1], v(0, 0, 0), 1, 0);
     let olharPara = v(0, 0, Z0);
-    let distAntes = moto(-.6).s;
+    let distAntes = poseNoPreludio(C_INI).s;
+    // as rodas começam o prelúdio giradas para trás o tanto que ele anda: na emenda, elas estão onde a cena de sempre
+    // as punha (o giro da roda é a soma do caminho)
+    andando.update(0, distAntes - moto(C_EMENDA).s, false);
     let saltou = false, furou = false;
     let deixaDoJosefina: (() => void) | null = null;
     let lazoDoTudoBem = 0;
@@ -377,9 +395,15 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     let pivoDoSalto = v(0, 0, 0), deitaNoSalto = 0;
 
     const poseEm = (dt: number): void => {
-      const m = moto(Math.min(C, C4 + 2));
+      // no prelúdio, a moto do bosque (os drifts, o giro e a empinada); da emenda em diante, a de sempre
+      const noPreludio = C < C_EMENDA;
+      const pre = noPreludio ? poseNoPreludio(C) : null;
+      const m = pre ?? moto(Math.min(C, C4 + 2));
       andando.group.position.set(m.x, m.pula, m.z);
-      andando.group.rotation.set(C > C1 && C < C2 ? .035 : 0, m.yaw, m.deita);
+      andando.group.rotation.set(pre ? pre.pitch : C > C1 && C < C2 ? .035 : 0, m.yaw, m.deita);
+      capy.estiloNaMoto = pre ? estiloNoPreludio(C, pre) : SEM_ESTILO;
+      bosque.mostrar(noPreludio);
+      if (noPreludio) bosque.atualizar(C);
       const anda = m.s - distAntes;
       distAntes = m.s;
       andando.update(dt, anda, false);
@@ -462,7 +486,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       if (!naMesa) { naMesa = true; c.turmaNaMesa?.(true); }
     };
     passos.push(quadro);
-    C = -.6;
+    C = C_INI;
     livre = 0;
     const dizer = async (quem: string, texto: string, p: Plano): Promise<void> => {
       if (!c.viva()) return;
@@ -544,6 +568,8 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       enfeites.dispose();
       flocos.visible = false;
       alameda.visible = false;
+      bosque.mostrar(false);
+      capy.estiloNaMoto = SEM_ESTILO;
       andando.group.traverse((o) => (o as T.Mesh).geometry?.dispose());
       capy.group.traverse((o) => (o as T.Mesh).geometry?.dispose());
       if (c.viva()) {
@@ -567,7 +593,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
     relogio: () => C,
     tocando: () => tocando,
     parar: (em: number | null) => { parada = em; },
-    marcos: { C1, C2, C_DESLIZA, C3, C4, C_SALTO, C_IMPACTO, C_SAI, C_SACODE, C_TUDO_BEM, C_FIM },
+    marcos: { C1, C2, C_DESLIZA, C3, C4, C_SALTO, C_IMPACTO, C_SAI, C_SACODE, C_TUDO_BEM, C_FIM, ...MARCOS_DO_PRELUDIO },
   };
 
   return {

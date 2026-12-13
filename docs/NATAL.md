@@ -211,6 +211,23 @@ acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem fei
   com as patas remando); o POF de cabeça no montinho (a câmera treme, o buraco abre, os torrões voam); ele esperneando
   lá dentro; as falas (a Josefina preocupada, o Flynn e o Rocco achando daora); ele sai num mortal de costas, cai de
   pé, sacode a neve como bicho molhado e faz o "tudo bem" com a pata no alto, os óculos na testa; e as falas dele.
+- **O PRELÚDIO NO BOSQUE** (2026-12-13, pedido do Renan: "aumentasse o tamanho da cutscene no começo e andando na
+  neve dando uns drifts estilosos", sem mudar a cena de antes; `eventos/natal/preludioDaChegada.ts`): ~11 s ANTES da
+  alameda, que emendam na cena de sempre em `C = −0,6` (a mesma posição, rumo, velocidade e hodômetro da moto) — dali
+  em diante tudo é igual ao de antes. O caminho é uma fila de TRECHOS de curvatura integrada de trás para a frente a
+  partir da emenda: a reta de entrada, a costura entre dois pinheiros (drift para um lado e para o outro), o GRAMPO em
+  volta do pinheiro enfeitado (a estrela e 46 luzinhas piscando), a freada até o GIRO de 360° no lugar (a moto gira
+  pela roda da frente, a traseira varrendo um círculo na neve) e a EMPINADA na saída, e a reta até a alameda. A
+  derrapagem (`desvio`, a traseira saindo para fora da curva) e a inclinação (`deita`, para dentro) são filtradas no
+  tempo e somem nos últimos 2,5 m. O Capy pilota com ESTILO (`Capy.estiloNaMoto`: o corpo inclina para a curva, a
+  cabeça olha para onde vai, o pé de dentro sai para o chão no drift e a pata acena no giro e na empinada; tudo zero
+  é a pose de sempre, a da estrada e do clube). O cenário é só do prelúdio (`bosque-da-chegada`, escondido fora dele):
+  a neve que estende o chão da ceia, os pinheiros com o montinho de neve no pé (longe do caminho e das câmeras), os
+  lampiões com a luz pintada, a neve caindo, o RASTRO dos pneus que vai aparecendo (largo quando a traseira escorrega),
+  o pó de neve que a roda de trás levanta e o vapor do escapamento. O relógio anda a 45% no ápice do grampo (a câmera
+  lenta). Os planos: o bosque de longe, junto da moto nos drifts, rente ao chão no grampo, de cima no giro, de frente
+  na empinada e atrás dela na reta. Os sons: o ronco de longe e de perto, quatro `derrapagemNaNeve` e quatro
+  `aceleradaDaMoto` (nova). O teste conta tudo plano por plano (`scripts/natalChegadaDoCapy.mjs`).
 - **A moto enfeitada** (`world/natal/motoDeNatal.ts`, por cima da `MotoDoCapy`, a da estrada e do clube):
   pisca-pisca dando a volta nas carenagens e na rabeta (o kit `piscaPelaCasa` da casa), o festão no bico, a
   guirlandinha no farol, os garfos de bengala doce, o presente amarrado com elástico no bagageiro, os flocos de papel

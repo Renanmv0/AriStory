@@ -3463,6 +3463,9 @@ export const PALETTE = {
   luzinhaAgua: 0xbfeee4,
   /** o farol da moto do Capy aceso no escuro */
   farolDaMoto: 0xfff1cf,
+  /** o chão de neve da clareira da ceia (o mesmo do `w.ground` de lá), estendido além dela no bosque por onde o Capy
+   *  chega (`eventos/natal/preludioDaChegada.ts`) */
+  chaoDeNeveDaCeia: 0xe6efff,
   /*
    * A CERCA E OS ENFEITES NA NEVE DA CEIA (`world/natal/cercaDeNatal.ts` e `world/natal/enfeitesDaCeia.ts`, a etapa 2
    * da ceia viva, NATAL.md §1.5): o tronco dos mourões e as ripas da cerca de fazenda, o laço de veludo do arco, o

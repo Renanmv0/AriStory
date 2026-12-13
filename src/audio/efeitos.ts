@@ -135,6 +135,7 @@ export type SomNome =
   | 'freadaDoBebito'
   | 'roncoDaMoto'
   | 'derrapagemNaNeve'
+  | 'aceleradaDaMoto'
   | 'apitoDeQueda'
   | 'pofNaNeve'
   | 'luzesAcendendo'
@@ -1405,6 +1406,68 @@ export const EFEITOS: Record<SomNome, Receita> = {
     chiado(ctx, destino, { quando: t, dur: 1.7, vol: 0.08, freq: 700, glide: 300, q: 0.7, tipo: 'lowpass', sustenta: 0.7 });
     chiado(ctx, destino, { quando: t + 0.04, dur: 1.5, vol: 0.045, freq: 2600, glide: 1200, q: 0.8, sustenta: 0.6 });
     tom(ctx, destino, { freq: 1250, glide: 720, quando: t, dur: 0.9, vol: 0.02, ataque: 0.05, tipo: 'sawtooth', abafo: 2000 });
+  },
+
+  /*
+   * a acelerada no meio do drift (o prelúdio da chegada do Capy): duas puxadas de giro no motor — "vrã… vrããã" — e o
+   * pipoco do escapamento quando ele solta o acelerador. O mesmo motor do ronco (a base, o tremor de ~34 Hz do
+   * escapamento e o filtro abrindo), só que curto e com dois picos.
+   */
+  aceleradaDaMoto: ({ ctx, destino, t }) => {
+    const DUR = 0.8;
+    const base = nota(DO - 24 + PENTA[2]);
+    const ganho = ctx.createGain();
+    ganho.gain.value = 0.0001;
+    ganho.gain.setValueAtTime(0.0001, t);
+    ganho.gain.exponentialRampToValueAtTime(0.055, t + 0.06);
+    ganho.gain.exponentialRampToValueAtTime(0.024, t + 0.2);
+    ganho.gain.exponentialRampToValueAtTime(0.07, t + 0.34);
+    ganho.gain.exponentialRampToValueAtTime(0.02, t + 0.56);
+    ganho.gain.exponentialRampToValueAtTime(0.0001, t + DUR);
+    const filtro = ctx.createBiquadFilter();
+    filtro.type = 'lowpass';
+    filtro.frequency.setValueAtTime(650, t);
+    filtro.frequency.linearRampToValueAtTime(1500, t + 0.08);
+    filtro.frequency.linearRampToValueAtTime(900, t + 0.2);
+    filtro.frequency.linearRampToValueAtTime(1900, t + 0.36);
+    filtro.frequency.exponentialRampToValueAtTime(450, t + DUR);
+    ganho.connect(filtro);
+    filtro.connect(destino);
+    const pipoco = ctx.createOscillator();
+    pipoco.type = 'square';
+    pipoco.frequency.setValueAtTime(32, t);
+    pipoco.frequency.linearRampToValueAtTime(42, t + 0.36);
+    pipoco.frequency.linearRampToValueAtTime(30, t + DUR);
+    const fundo = ctx.createGain();
+    fundo.gain.value = 0.35;
+    const trem = ctx.createGain();
+    trem.gain.value = 0.65;
+    pipoco.connect(fundo);
+    fundo.connect(trem.gain);
+    trem.connect(ganho);
+    pipoco.start(t);
+    pipoco.stop(t + DUR + 0.05);
+    for (const [tipo, mult, vol, det] of [['sawtooth', 1, 1, 0], ['sawtooth', 1, 0.7, 12], ['square', 2, 0.16, 0]] as const) {
+      const osc = ctx.createOscillator();
+      osc.type = tipo;
+      osc.detune.setValueAtTime(det, t);
+      const f = osc.frequency;
+      f.setValueAtTime(base * 0.9 * mult, t);
+      f.exponentialRampToValueAtTime(base * 1.6 * mult, t + 0.11);
+      f.exponentialRampToValueAtTime(base * 1.15 * mult, t + 0.21);
+      f.exponentialRampToValueAtTime(base * 1.95 * mult, t + 0.37);
+      f.exponentialRampToValueAtTime(base * 0.95 * mult, t + DUR);
+      const g = ctx.createGain();
+      g.gain.value = vol;
+      osc.connect(g);
+      g.connect(trem);
+      osc.start(t);
+      osc.stop(t + DUR + 0.05);
+    }
+    // o pipoco: três estalinhos graves quando ele solta o acelerador
+    for (const [k, vol] of [[0.5, 0.05], [0.585, 0.035], [0.69, 0.028]] as const) {
+      chiado(ctx, destino, { quando: t + k, dur: 0.07, vol, freq: 520, glide: 220, q: 0.9, tipo: 'lowpass' });
+    }
   },
 
   /*

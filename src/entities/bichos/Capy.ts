@@ -58,6 +58,13 @@ export class Capy extends Bicho {
   private readonly oculos = new THREE.Group();
   pilotando = false;
   olharNaMoto = 0;
+  /**
+   * O JEITO DE PILOTAR NO DRIFT (o prelúdio da chegada na ceia, `eventos/natal/preludioDaChegada.ts`): o corpo
+   * inclinado para dentro (`inclina`, somado ao da moto), a cabeça olhando para dentro da curva (`olha`), o pé de
+   * trás do lado de dentro esticado para a neve (`pe`: o sinal é o lado, `+X` ou `−X`) e a pata da frente no alto
+   * (`aceno`). Tudo zero é a pose de sempre (a estrada e o clube não mexem nisto).
+   */
+  estiloNaMoto = { inclina: 0, olha: 0, pe: 0, aceno: 0 };
   /** Peso da pose de examinar o laço na borda da piscina. */
   conferindoLaco = 0;
   /** de capacete (a moto): as orelhinhas ficam dentro dele */
@@ -320,13 +327,25 @@ export class Capy extends Bicho {
    */
   protected animar(dt: number, { andando, sentado, carinho, fase }: PoseDoBicho): void {
     if (this.pilotando) {
+      const e = this.estiloNaMoto;
       this.corpo.position.y = Math.sin(fase * 1.5) * .003;
-      this.corpo.rotation.set(-.48, 0, 0);
-      this.cabeca.rotation.set(0, this.olharNaMoto, 0);
+      this.corpo.rotation.set(-.48, e.olha * .22, e.inclina);
+      // a cabeça olha para dentro da curva e fica mais de nível que o corpo (o piloto olha o horizonte)
+      this.cabeca.rotation.set(0, this.olharNaMoto + e.olha, -e.inclina * .6);
       for (let i = 0; i < 4; i++) {
         const frente = i < 2, lado = i % 2 ? 1 : -1;
         this.patas[i].position.set(lado * (frente ? .13 : .18), frente ? .21 : .185, frente ? .23 : -.155);
         this.patas[i].rotation.set(frente ? -1.65 : -1.1, 0, 0);
+      }
+      if (e.pe) {
+        // o pé de dentro na neve: a perna desce para a frente e abre para fora (lado · a abre: CLAUDE.md)
+        const lado = e.pe > 0 ? 1 : -1, a = Math.abs(e.pe);
+        this.patas[e.pe > 0 ? 3 : 2].rotation.set(THREE.MathUtils.lerp(-1.1, .25, a), 0, lado * .95 * a);
+      }
+      if (e.aceno) {
+        // a pata da frente da direita (`+X`) no alto, balançando: "tá vendo isso?"
+        const a = e.aceno;
+        this.patas[1].rotation.set(THREE.MathUtils.lerp(-1.65, -2.95, a) + Math.sin(fase * 9) * .16 * a, 0, .5 * a);
       }
       for (const orelha of this.orelhas) orelha.visible = false;
       return;

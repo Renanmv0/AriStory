@@ -218,6 +218,10 @@ no `.wav` (a primeira versão saiu com 0,18, alto demais perto das buzinas).
 - `derrapagemNaNeve`: dois chiados compridos de neve arada (grave e agudo) e o pneu cantando baixinho;
 - `apitoDeQueda`: o apito de desenho descendo, com vibrato, enquanto ele voa;
 - `pofNaNeve`: o baque abafado e o sopro de neve; `n` par o mergulho, ímpar (mais leve) a saída.
+- `aceleradaDaMoto` (o PRELÚDIO, `eventos/natal/preludioDaChegada.ts`): a acelerada na saída de cada drift — duas
+  subidas de giro (aos 0,05 s e aos 0,33 s), o tremor de escapamento de ~32–42 Hz, um passa-baixa que abre e
+  fecha, e três pipocos graves no fim. Pico ~0,08, o mesmo do ronco. O prelúdio toca DOIS roncos: o `Som.play`
+  conta por nome, e um número par deixa o ronco da alameda (de longe, `n` par) e o de perto como eram.
 
 Picos medidos um a um (num `OfflineAudioContext` só dele: na fila do `.wav` o ronco de longe, de 1,9 s, vaza
 para a vaga da derrapagem e a soma engana): `roncoDaMoto` 0,12 de longe e 0,10 de perto (a primeira saiu com 0,15,
