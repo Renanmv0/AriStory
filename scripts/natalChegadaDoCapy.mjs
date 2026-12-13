@@ -5,7 +5,7 @@
  * - ela toca SOZINHA na primeira vez que a dupla chega à ceia: o Capy sentado some da mesa, a dupla fica de pé na
  *   frente da festa, presa, e a câmera é a da cena;
  * - o PRELÚDIO (`preludioDaChegada.ts`), plano por plano: o bosque nevado, os dois drifts deitando a moto um
- *   para cada lado, o grampo, o giro visto de cima com o rastro na neve, a empinada e a reta até a alameda — e o
+ *   para cada lado (no segundo, o zoom no Capy em câmera lenta), o grampo, o giro visto de cima com o rastro na neve, a empinada e a reta até a alameda — e o
  *   bosque sumindo na emenda;
  * - plano por plano, com o relógio da cena parado para a foto (o gancho `parar`): o farol na alameda, a moto
  *   enfeitada correndo, a lanterna, a derrapagem de lado (a moto deitada e a neve espirrando), o voo (o Capy fora
@@ -116,11 +116,12 @@ const PRELUDIO = [
   [K.C_INI + .05, 'bosque', 'o bosque nevado, a moto ainda escondida'],
   [K.C_CAMINHO + .5, 'bosque', 'a moto aparecendo entre os pinheiros'],
   [K.C_DRIFT_1, 'drift', 'o primeiro drift, deitada para um lado'],
-  [K.C_DRIFT_2, 'drift', 'o segundo, deitada para o outro'],
+  [K.C_ZOOM + .25, 'zoom', 'o zoom começando, a câmera na frente dele'],
+  [K.C_DRIFT_2, 'zoom', 'o segundo, deitada para o outro: o zoom no Capy, em câmera lenta'],
   [K.C_GRAMPO + .5, 'grampo', 'entrando no grampo do pinheiro enfeitado'],
   [K.C_APICE, 'grampo', 'o ápice do grampo, de lado'],
   [K.C_GIRO + .5, 'giro', 'o giro no lugar, visto de cima'],
-  [K.C_GIRO + 1.1, 'giro', 'o giro, meia volta depois'],
+  [K.C_GIRO + 1.15, 'giro', 'o giro, meia volta depois'],
   [K.C_EMPINADA, 'empinada', 'a empinada saindo do giro'],
   [K.C_EMPINADA + 1.2, 'perseguicao', 'atrás dela, a caminho da alameda'],
   [K.C_EMENDA - .2, 'perseguicao', 'a reta que emenda na alameda'],
@@ -129,11 +130,14 @@ let deitas = [];
 for (const [i, [em, plano, oque]] of PRELUDIO.entries()) {
   await pararEm(em);
   m = await medir();
-  ok(m.plano === plano && m.bosque === true && m.motoNaTela, `${em.toFixed(2)}: ${oque} (plano ${m.plano}, bosque ${m.bosque}, moto no quadro ${m.motoNaTela})`);
+  // no zoom, quem tem que estar no quadro é o Capy (fechado nele, a base da moto sai por baixo)
+  const noQuadro = plano === 'zoom' ? m.capyNaTela : m.motoNaTela;
+  ok(m.plano === plano && m.bosque === true && noQuadro, `${em.toFixed(2)}: ${oque} (plano ${m.plano}, bosque ${m.bosque}, ${plano === 'zoom' ? 'Capy' : 'moto'} no quadro ${noQuadro})`);
   await foto(`p${String(i).padStart(2, '0')}-${plano}`);
-  if (i === 2 || i === 3) deitas.push(m.motoDeita);
-  if (i === 6) ok(m.marcaDoPreludio > 0, `o rastro dos pneus desenhado na neve (${m.marcaDoPreludio} vértices)`);
-  if (i === 8) ok(m.motoEmpina < -.2, `a roda da frente no ar (${m.motoEmpina.toFixed(2)} rad)`);
+  if (i === 2 || i === 4) deitas.push(m.motoDeita);
+  if (i === 4) ok(m.capyNaTela, 'no zoom, o Capy no meio do quadro');
+  if (i === 7) ok(m.marcaDoPreludio > 0, `o rastro dos pneus desenhado na neve (${m.marcaDoPreludio} vértices)`);
+  if (i === 9) ok(m.motoEmpina < -.2, `a roda da frente no ar (${m.motoEmpina.toFixed(2)} rad)`);
 }
 ok(deitas.length === 2 && Math.abs(deitas[0]) > .4 && Math.abs(deitas[1]) > .4 && Math.sign(deitas[0]) !== Math.sign(deitas[1]),
   `os dois drifts deitam a moto, um para cada lado (${deitas.map((d) => d.toFixed(2)).join(' e ')})`);

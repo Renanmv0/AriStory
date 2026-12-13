@@ -219,13 +219,20 @@ acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem fei
   volta do pinheiro enfeitado (a estrela e 46 luzinhas piscando), a freada até o GIRO de 360° no lugar (a moto gira
   pela roda da frente, a traseira varrendo um círculo na neve) e a EMPINADA na saída, e a reta até a alameda. A
   derrapagem (`desvio`, a traseira saindo para fora da curva) e a inclinação (`deita`, para dentro) são filtradas no
-  tempo e somem nos últimos 2,5 m. O Capy pilota com ESTILO (`Capy.estiloNaMoto`: o corpo inclina para a curva, a
+  tempo e somem nos últimos 2,5 m. **Mais devagar** (segundo pedido do Renan, no mesmo dia: "os movimentos dele
+  ficaram rápidos demais, talvez drifts mais devagar e em algum deles dar um zoom no Capy"): a moto anda a ~5,6 m/s
+  nos drifts e ~4,3 no grampo (eram 8,4 e 6), o giro dura 2,3 s e a empinada 1,05 s; o drift é desenhado pela
+  velocidade de antes (`VEL_DO_ESTILO`), para continuar largo. E o ZOOM no segundo drift: a câmera vai do lado de
+  dentro da curva, acima da cabeça dele (de frente, a carenagem tapava), e fecha no Capy em câmera lenta até o ápice
+  — o rosto, o gorro, o pé na neve —, abrindo de novo antes do grampo. O pinheiro e o lampião desse drift foram para o
+  lado de fora (o de dentro é o lugar da câmera) e ficam no fundo, atrás dele. O prelúdio tem agora ~13,7 s de relógio
+  (fora a câmera lenta). O Capy pilota com ESTILO (`Capy.estiloNaMoto`: o corpo inclina para a curva, a
   cabeça olha para onde vai, o pé de dentro sai para o chão no drift e a pata acena no giro e na empinada; tudo zero
   é a pose de sempre, a da estrada e do clube). O cenário é só do prelúdio (`bosque-da-chegada`, escondido fora dele):
   a neve que estende o chão da ceia, os pinheiros com o montinho de neve no pé (longe do caminho e das câmeras), os
   lampiões com a luz pintada, a neve caindo, o RASTRO dos pneus que vai aparecendo (largo quando a traseira escorrega),
   o pó de neve que a roda de trás levanta e o vapor do escapamento. O relógio anda a 45% no ápice do grampo (a câmera
-  lenta). Os planos: o bosque de longe, junto da moto nos drifts, rente ao chão no grampo, de cima no giro, de frente
+  lenta). Os planos: o bosque de longe, junto da moto no primeiro drift, o zoom no segundo, rente ao chão no grampo, de cima no giro, de frente
   na empinada e atrás dela na reta. Os sons: o ronco de longe e de perto, quatro `derrapagemNaNeve` e quatro
   `aceleradaDaMoto` (nova). O teste conta tudo plano por plano (`scripts/natalChegadaDoCapy.mjs`).
 - **A moto enfeitada** (`world/natal/motoDeNatal.ts`, por cima da `MotoDoCapy`, a da estrada e do clube):

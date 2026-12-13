@@ -71,15 +71,25 @@ function curvatura(s: number): number {
   return 0;
 }
 
-/** a velocidade pelo caminho: [s, m/s], antes e depois do giro */
+/**
+ * a velocidade pelo caminho: [s, m/s], antes e depois do giro. Mais devagar nos drifts e no grampo (o Renan achou a
+ * primeira versão rápida demais, 2026-12-13): dá tempo de ver a traseira sair e o Capy pilotando.
+ */
 const VEL_ANTES: ReadonlyArray<readonly [number, number]> = [
+  [0, 8], [11, 8], [12.5, 5.6], [23.8, 5.6], [25.5, 6], [28, 4.6], [31.5, 4.1], [35.2, 4.4], [37.4, 3], [S_GIRO, 1.2],
+];
+/**
+ * a velocidade que DESENHA o drift (o quanto a traseira sai e a moto deita): a da primeira versão, para os drifts
+ * continuarem largos com a moto mais devagar
+ */
+const VEL_DO_ESTILO: ReadonlyArray<readonly [number, number]> = [
   [0, 9.5], [11, 9.5], [12.5, 8.4], [23.8, 8.4], [25.5, 9.2], [28, 6.6], [31.5, 5.9], [35.2, 6.3], [37.4, 4.2], [S_GIRO, 1.5],
 ];
 const VEL_DEPOIS: ReadonlyArray<readonly [number, number]> = [
-  [S_GIRO, 1.5], [S_GIRO + 1.4, 4.8], [S_GIRO + 3.5, 7.4], [S_GIRO + 10.9, 8.8], [S_GIRO + 12.4, 10.2], [L, V_EMENDA],
+  [S_GIRO, 1.2], [S_GIRO + 1.4, 4.8], [S_GIRO + 3.5, 7.4], [S_GIRO + 10.9, 8.8], [S_GIRO + 12.4, 10.2], [L, V_EMENDA],
 ];
-function velocidade(s: number): number {
-  const tabela = s < S_GIRO ? VEL_ANTES : VEL_DEPOIS;
+function velocidade(s: number, estilo = false): number {
+  const tabela = s < S_GIRO ? (estilo ? VEL_DO_ESTILO : VEL_ANTES) : VEL_DEPOIS;
   for (let i = 1; i < tabela.length; i++) {
     const [s0, v0] = tabela[i - 1], [s1, v1] = tabela[i];
     if (s <= s1) return T.MathUtils.lerp(v0, v1, suave((s - s0) / (s1 - s0)));
@@ -104,12 +114,12 @@ const TT = new Float64Array(N + 1), DESVIO = new Float64Array(N + 1), DEITA = ne
 {
   let sl = 0, ln = 0;
   for (let i = 0; i <= N; i++) {
-    const s = i * DS, vel = velocidade(s), k = curvatura(s);
+    const s = i * DS, vel = velocidade(s), k = curvatura(s), ve = velocidade(s, true);
     const dt = i ? DS / ((vel + velocidade(s - DS)) / 2) : 0;
     TT[i] = i ? TT[i - 1] + dt : 0;
     // o drift: a traseira sai para fora em proporção à curva e à velocidade; a moto deita para dentro
-    const alvoSl = T.MathUtils.clamp(k * vel * .36, -1.1, 1.1);
-    const alvoLn = -T.MathUtils.clamp(Math.atan(vel * vel * k / 9.8) * .62, -.8, .8);
+    const alvoSl = T.MathUtils.clamp(k * ve * .36, -1.1, 1.1);
+    const alvoLn = -T.MathUtils.clamp(Math.atan(ve * ve * k / 9.8) * .62, -.8, .8);
     sl += (alvoSl - sl) * (1 - Math.exp(-dt / .2));
     ln += (alvoLn - ln) * (1 - Math.exp(-dt / .14));
     // chegando na emenda, tudo endireita (lá a moto da cena vem reta)
@@ -121,10 +131,10 @@ const TT = new Float64Array(N + 1), DESVIO = new Float64Array(N + 1), DEITA = ne
 
 // ------------------------------------------------------------------ o relógio do prelúdio
 /** quanto tempo ele ainda vem escondido no meio dos pinheiros antes do começo do caminho (a 9,5 m/s) */
-const ENTRADA = 1.2;
-const T_GIRO = 1.7;
+const ENTRADA = 1.4;
+const T_GIRO = 2.3;
 /** quanto dura a empinada saindo do giro */
-const T_EMPINA = .8;
+const T_EMPINA = 1.05;
 const I_GIRO = Math.round(S_GIRO / DS);
 const T_ANTES = TT[I_GIRO];
 /** o começo do prelúdio: o relógio da cena começa aqui */
@@ -225,10 +235,12 @@ export function estiloNoPreludio(C: number, m: PoseNoPreludio): EstiloNaMoto {
   };
 }
 
-/** a câmera lenta do grampo: o relógio anda mais devagar perto do ápice */
+/** o ZOOM no Capy, no segundo drift: de `quando(S_ZOOM[0])` até o grampo, o ápice no pinheiro do S */
+const S_ZOOM = [16.9, 20.4, 23.2] as const;
+/** a câmera lenta: no ápice do zoom e no do grampo, o relógio anda mais devagar */
 export function escalaNoPreludio(C: number): number {
   if (C >= C_EMENDA) return 1;
-  return 1 - .55 * janela(C, quando(28.6), quando(33.6), .35);
+  return 1 - .55 * janela(C, quando(28.6), quando(33.6), .35) - .6 * janela(C, quando(18.8), quando(21.6), .4);
 }
 
 /** o mesmo formato do plano de `chegadaDoCapy.ts` */
@@ -263,6 +275,25 @@ export function planoNoPreludio(C: number, m: PoseNoPreludio): PlanoDoPreludio {
     };
   }
   const s = estado(C).s;
+  if (C >= quando(S_ZOOM[0]) && C < C_GRAMPO) {
+    // 2b. o ZOOM no Capy, no segundo drift: a câmera vai do lado de DENTRO da curva (para onde ele olha), um pouco à
+    //     frente e acima da cabeça — por cima da carenagem, que de frente tapa ele — e fecha nele em câmera lenta até o
+    //     ápice: o pé na neve, o corpo deitado para ela, a cabeça virada; depois abre de novo, chegando no grampo. O
+    //     rumo dela fica no meio do caminho e da moto: a traseira escorregando ainda se vê no quadro.
+    const h = estado(C).s >= 0 ? amostra(s).h + m.desvio * .5 : m.yaw;
+    const f = v(Math.sin(h), 0, Math.cos(h)), lado = v(Math.cos(h), 0, -Math.sin(h));
+    const dentro = Math.sign(curvatura(S_ZOOM[1]));
+    const p = v(m.x, 0, m.z);
+    const fecha = suave((s - S_ZOOM[0]) / (S_ZOOM[1] - S_ZOOM[0])) * (1 - suave((s - S_ZOOM[1] - .4) / (S_ZOOM[2] - S_ZOOM[1])));
+    // a cabeça dele: deitada com o corpo para dentro da curva, ~27 cm do meio da moto
+    const capy = noMundo(m, v(dentro * .27, 1.53, -.3));
+    return {
+      nome: 'zoom',
+      de: p.clone().addScaledVector(f, 1.9 - .5 * fecha).addScaledVector(lado, dentro * (3.4 - .6 * fecha)).add(v(0, 2.15 - .25 * fecha, 0)),
+      para: capy.lerp(v(m.x, .6, m.z), .4 * (1 - fecha)),
+      k: T.MathUtils.lerp(.4, .29, fecha),
+    };
+  }
   if (C < C_GRAMPO) {
     // 2. os drifts em S, acompanhando do lado da festa, num carrinho que anda com ele: a traseira saindo, a neve
     //    espirrando e os pinheiros do fundo passando atrás (de onde a câmera está, nenhum na frente)
@@ -317,7 +348,7 @@ export const SONS_DO_PRELUDIO: ReadonlyArray<readonly [number, SomNome]> = ([
 export const MARCOS_DO_PRELUDIO = {
   C_INI, C_CAMINHO, C_DRIFT, C_GRAMPO, C_DE_CIMA, C_GIRO, C_GIRO_FIM, C_EMENDA,
   /** o ápice de cada drift, do grampo e do giro */
-  C_DRIFT_1: quando(14), C_DRIFT_2: quando(20.4), C_APICE: quando(31), C_EMPINADA: C_GIRO_FIM + T_EMPINA / 2,
+  C_DRIFT_1: quando(14), C_DRIFT_2: quando(S_ZOOM[1]), C_ZOOM: quando(S_ZOOM[0]), C_APICE: quando(31), C_EMPINADA: C_GIRO_FIM + T_EMPINA / 2,
 };
 
 /** um floco da neve que voa (o formato da lista de `chegadaDoCapy.ts`) */
@@ -432,7 +463,8 @@ export function montarOBosque(w: WorldBuilder): BosqueDaChegada {
     const a = amostra(s), lado = Math.sign(curvatura(s));
     return [a.x + Math.cos(a.h) * lado * afasta, a.z - Math.sin(a.h) * lado * afasta];
   };
-  for (const s of [14, 20.4]) { const [x, z] = dentro(s, 2.7); pinheiro(x, z, .95); }
+  // o segundo fica do lado de FORA: o de dentro é o lugar da câmera do zoom, e daqui ele fica no fundo, atrás do Capy
+  for (const [s, afasta] of [[14, 2.7], [20.4, -3.1]] as const) { const [x, z] = dentro(s, afasta); pinheiro(x, z, .95); }
   // o pinheiro enfeitado no meio do grampo
   const [ex, ez] = dentro(31, 1 / .33);
   const enfeitado = arvore('pinheiro', 1.02, .37);
@@ -449,7 +481,7 @@ export function montarOBosque(w: WorldBuilder): BosqueDaChegada {
     const a = amostra(s);
     return [a.x - Math.cos(a.h) * afasta, a.z + Math.sin(a.h) * afasta];
   };
-  for (const [s, afasta] of [[5, 2.6], [22.5, 2.8], [45.5, -3.1], [53.5, 2.6]] as const) lampioes.push(perto(s, afasta));
+  for (const [s, afasta] of [[5, 2.6], [22.5, -2.9], [45.5, -3.1], [53.5, 2.6]] as const) lampioes.push(perto(s, afasta));
   lampioes.push([FRENTE_DO_GIRO.x + .4, FRENTE_DO_GIRO.z - 3.4]);
   for (const [x, z] of lampioes) {
     const l = lampiaoDaCeia();
