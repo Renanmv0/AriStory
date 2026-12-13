@@ -2,8 +2,13 @@
  * A NOITE DOS PRESENTES NA CEIA DE NATAL (`eventos/natal/noiteDosPresentes.ts`,
  * `docs/NATAL.md` §2), no save de teste do Natal (`?natal&ate=presentes`):
  *
- * - a CENA: o "Chamar o Papai Noel" depois do brinde, a cadeira vazia, o Noel
- *   saindo de trás da árvore de Papai Noel com o saco, o palco, os quatro
+ * - a CENA: o "Chamar o Papai Noel" depois do brinde, a cadeira vazia, a
+ *   ENTRADA do Noel pela árvore (`entradaDoNoel.ts`, NATAL.md §2.1: o relógio
+ *   dela parado em cada momento, com foto — as luzes baixando e a estrela
+ *   piscando, a espiada, entalado nos galhos com o saco, a árvore balançando,
+ *   o voo, sentado tonto e o "Ho, ho, ho!" com o leque e o confete —, e
+ *   depois tudo desfeito: a luz de volta, a árvore e a estrela no lugar, as
+ *   peças da cena fora), o palco, os quatro
  *   lotes de presentes (a Tia Liz, as três irmãs, o Flynn e o Rocco, a
  *   Valentina e o Pietro) e o caderno da Estella — uma foto em cada fala;
  * - o DEPOIS: as flags, a memória, os presentes pousados nas mesas (medidos no
@@ -12,7 +17,7 @@
  *   Natal na Luna troca na hora (a malha muda), recarregar e ela continua; o
  *   Escape fecha; e o celular (o 📒).
  *
- * Uso: node scripts/natalPresentes.mjs /tmp/np   (SO=cena|caderno|celular)
+ * Uso: node scripts/natalPresentes.mjs /tmp/np   (SO=cena|caderno|celular; CEL=1 a cena no celular em pé)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -109,7 +114,7 @@ const medir = () => p.evaluate(() => {
 });
 
 if (!SO || SO === 'cena') {
-  await nova();
+  await nova(!!process.env.CEL);
   await abrir('?natal&cena=quarto');
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1.natal-2026'));
   await abrir('?natal&ate=presentes&cena=ceia-de-natal');
@@ -123,7 +128,92 @@ if (!SO || SO === 'cena') {
   console.log('   desenhos por quadro antes:', m.calls);
   await usar('Chamar o Papai Noel');
   await escolher('🎅 Chamar o Papai Noel');
-  const falas = await assistir('cena');
+  // ---- a ENTRADA, momento por momento (o relógio dela para antes de passar a primeira fala)
+  await p.waitForFunction(() => document.querySelector('.dialogue.show')?.textContent.includes('Cadê ele'));
+  await p.waitForTimeout(900);
+  const luzDaFesta = await p.evaluate(() => window.jogo.hemi.intensity);
+  const cade = await p.evaluate(() => `${document.querySelector('.dialogue.show .who')?.textContent}: ${document.querySelector('.dialogue.show .text')?.textContent}`);
+  await foto('cena-00-cade');
+  const MOMENTOS = [
+    [1.6, 'a-show'], [3.4, 'b-espiada'], [5.25, 'c-entalado'], [6.25, 'd-balanca'], [7.6, 'e-voo'], [9.6, 'f-tonto'], [11.7, 'g-ho'],
+  ];
+  await p.evaluate((q) => { const h = window.jogo.current.world.root.userData.entradaDoNoel; h.parar(q); h.ritmo.vezes = 4; }, MOMENTOS[0][0]);
+  await p.evaluate(() => { window.__ultima = document.querySelector('.dialogue.show')?.textContent; document.querySelector('.dialogue.show').click(); });
+  await p.waitForTimeout(300);
+  await p.evaluate(() => { const d = document.querySelector('.dialogue.show'); if (d?.textContent.includes('Cadê')) d.click(); });
+  const naEntrada = {};
+  for (const [q, nome] of MOMENTOS) {
+    await p.evaluate((q) => window.jogo.current.world.root.userData.entradaDoNoel.parar(q), q);
+    await p.waitForFunction((q) => Math.abs(window.jogo.current.world.root.userData.entradaDoNoel.relogio() - q) < 1e-6, q);
+    await p.waitForTimeout(250);
+    naEntrada[nome] = await p.evaluate(() => {
+      const g = window.jogo, raiz = g.current.world.root, h = raiz.userData.entradaDoNoel;
+      const arvore = raiz.getObjectByName('arvore-do-noel'), estrela = raiz.getObjectByName('estrela-da-arvore-do-noel');
+      const cf = raiz.getObjectByName('confete-do-noel');
+      return { plano: h.plano(), noel: h.noel(), luz: g.hemi.intensity, giro: 2 * Math.acos(Math.min(1, Math.abs(arvore.quaternion.w))), estrela: estrela.scale.x, confete: !!cf?.visible };
+    });
+    console.log(`   ${nome} (${q}):`, JSON.stringify(naEntrada[nome]));
+    await foto(`entrada-${nome}`);
+  }
+  const E = naEntrada;
+  ok(E['a-show'].plano === 'show' && !E['a-show'].noel.visivel && E['a-show'].luz < luzDaFesta * .4 && E['a-show'].estrela > 1.3,
+    `o show: as luzes da festa baixam (${E['a-show'].luz.toFixed(2)} de ${luzDaFesta.toFixed(2)}), a estrela pisca (${E['a-show'].estrela.toFixed(2)}) e o Noel ainda não apareceu`);
+  ok(E['b-espiada'].noel.visivel, 'ele espia de trás da árvore');
+  ok(E['c-entalado'].plano === 'entalado' && E['c-entalado'].noel.cena === 'entalado', 'entalado nos galhos, de perto');
+  ok(E['d-balanca'].plano === 'arvore-balanca' && E['d-balanca'].giro > .02, `a árvore inteira balança com o puxão (${E['d-balanca'].giro.toFixed(3)} rad)`);
+  ok(E['e-voo'].noel.cena === 'voando' && E['e-voo'].noel.y > .9, `escapa voando (y ${E['e-voo'].noel.y.toFixed(2)})`);
+  ok(E['f-tonto'].noel.cena === 'tonto' && E['f-tonto'].noel.y < .5, 'cai sentado, tonto');
+  ok(E['g-ho'].plano === 'ho-ho-ho' && E['g-ho'].confete && E['g-ho'].luz > E['a-show'].luz, 'o "Ho, ho, ho!" de pé, com o confete e as luzes subindo');
+  await p.evaluate(() => window.jogo.current.world.root.userData.entradaDoNoel.parar(null));
+  await p.waitForFunction(() => document.querySelector('.dialogue.show')?.textContent.includes('Ho, ho, ho! Feliz'));
+  await p.waitForTimeout(900);
+  const ho = await p.evaluate(() => `${document.querySelector('.dialogue.show .who')?.textContent}: ${document.querySelector('.dialogue.show .text')?.textContent}`);
+  await foto('cena-00-ho');
+  // ---- a CAMINHADA até o palco, com a câmera indo junto: em cada ponto, nada entre a câmera e ele
+  await p.evaluate(() => { window.__ultima = document.querySelector('.dialogue.show')?.textContent; document.querySelector('.dialogue.show').click(); });
+  const PONTOS = [[-5.05, -0.35, '1-barraquinha'], [-4.7, 1.3, '2-do-lado-da-moto'], [-4.6, 3.7, '3-atras-da-moto'], [-2.4, 3.55, '4-chegando'], [-1.95, 1.62, '5-palco']];
+  for (const [x, z, nome] of PONTOS) {
+    // a cada quadro, o Noel não pode estar DENTRO de um colisor (a moto, a mesa, a barraquinha, o montinho)
+    await p.waitForFunction(([x, z]) => {
+      const mundo = window.jogo.current.world, n = mundo.root.getObjectByName('ceia-noel');
+      const q = n.getWorldPosition(new (n.position.constructor)());
+      for (const c of mundo.colliders) {
+        let dentro;
+        if (c.kind === 'circle') dentro = Math.hypot(q.x - c.x, q.z - c.z) < c.r;
+        else { const dx = q.x - c.x, dz = q.z - c.z, co = Math.cos(-(c.rot ?? 0)), se = Math.sin(-(c.rot ?? 0)); dentro = Math.abs(dx * co - dz * se) < c.hw && Math.abs(dx * se + dz * co) < c.hd; }
+        if (dentro) (window.__atravessou ??= []).push(`${c.kind}@${c.x.toFixed(2)},${c.z.toFixed(2)}`);
+      }
+      return Math.hypot(q.x - x, q.z - z) < 0.45;
+    }, [x, z], { polling: 'raf' });
+    const tapa = await p.evaluate(() => {
+      const g = window.jogo, raiz = g.current.world.root, n = raiz.getObjectByName('ceia-noel');
+      const cam = g.camOmbro ?? g.iso.camera, V = n.position.constructor;
+      const de = cam.getWorldPosition(new V()), alvo = n.getWorldPosition(new V()); alvo.y += 0.55;
+      const dir = alvo.clone().sub(de); const dist = dir.length(); dir.normalize();
+      const R = new g.apontador.raio.constructor(de, dir, 0.05, dist - 0.45); R.camera = cam;
+      const doNoel = (o) => { for (let a = o; a; a = a.parent) if (a === n || a.name === 'saco-de-presentes') return true; return false; };
+      const naTela = alvo.clone().project(cam);
+      const tapa = R.intersectObject(raiz, true)
+        .filter((i) => i.object.visible && !i.object.isSprite && !i.object.isPoints && i.object.material && !i.object.material.transparent && !doNoel(i.object))
+        .slice(0, 3).map((i) => `${i.object.name || i.object.parent?.name || '?'}@${i.distance.toFixed(2)}`);
+      return { tapa, naTela: [naTela.x, naTela.y].map((c) => +c.toFixed(2)) };
+    });
+    ok(!tapa.tapa.length && tapa.naTela.every((c) => Math.abs(c) < 0.6),
+      `a caminhada, ${nome}: a câmera vai junto, ele no meio da tela (${tapa.naTela}) e nada entre ela e o Noel (${tapa.tapa.join(', ') || 'livre'})`);
+    await foto(`caminhada-${nome}`);
+  }
+  const atravessou = await p.evaluate(() => [...new Set(window.__atravessou ?? [])]);
+  ok(!atravessou.length, `a caminhada não atravessa nada: dá a volta na moto do Capy (${atravessou.join(' ') || 'nenhum colisor'})`);
+  await p.waitForTimeout(500);
+  await foto('caminhada-6-saco');
+  const falas = [cade, ho, ...(await assistir('cena'))];
+  const desfeito = await p.evaluate(() => {
+    const raiz = window.jogo.current.world.root;
+    const arvore = raiz.getObjectByName('arvore-do-noel'), estrela = raiz.getObjectByName('estrela-da-arvore-do-noel');
+    return { luz: window.jogo.hemi.intensity, giro: 2 * Math.acos(Math.min(1, Math.abs(arvore.quaternion.w))), estrela: estrela.scale.x, pecas: ['pivo-do-noel', 'confete-do-noel'].filter((n) => raiz.getObjectByName(n)) };
+  });
+  ok(Math.abs(desfeito.luz - luzDaFesta) < .01 && desfeito.giro < 1e-4 && Math.abs(desfeito.estrela - 1) < 1e-4 && !desfeito.pecas.length,
+    `depois da entrada: a luz da festa de volta (${desfeito.luz.toFixed(2)}), a árvore e a estrela no lugar, e as peças da cena fora (${desfeito.pecas.join(', ') || 'nenhuma'})`);
   falas.forEach((f) => console.log('   ' + f));
   ok(falas.length >= 14, `a noite tem as falas todas (${falas.length})`);
   await p.waitForTimeout(800);

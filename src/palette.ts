@@ -3511,6 +3511,9 @@ export const PALETTE = {
   pegadaFundo: 0xa6bdd5,
   pegadaBorda: 0xffffff,
   bafoDeFrio: 0xf3f7fb,
+  // a entrada do Noel pela árvore da ceia: a neve que cai dos galhos quando ela balança, e as agulhas soltas
+  neveDoGalhoDaCeia: 0xe4ebdf,
+  agulhaDaArvoreDaCeia: 0x2f6a52,
   poDeNeve: 0xfbfdff,
   fioDoPiscaDeFora: 0x2f4a33,
   /*

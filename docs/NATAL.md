@@ -569,6 +569,32 @@ vermelho de veludo com a barra de pelúcia, o cinto com a fivela dourada, o gorr
 da papada vermelha — e o leque da cauda de peru aparecendo por trás. Traz o saco de presentes nas costas,
 chega com o "Ho ho ho!" e o sino.
 
+**A ENTRADA PELA ÁRVORE** (pedido do Renan, 2026-12-13: "algo como o noel saindo da árvore seria bem
+divertido"; ele escolheu "os dois juntos" — começa como show e dá errado). `eventos/natal/entradaDoNoel.ts`,
+no relógio próprio da cena (o teste acelera e para em cada momento pelo gancho `userData.entradaDoNoel`):
+
+1. **o show** — a câmera segura a cadeira vazia e CORTA para a árvore da esquerda (a `arvore-do-noel`, um
+   grupo próprio em `clareiraDaCeia.ts`, para poder balançar); as luzes da festa baixam a ~¼
+   (`g.luzDoCeu`), um clarão quente atrás da árvore, a ESTRELA pisca três vezes com o sino;
+2. **a espiada** — ele põe a cabeça para fora duas vezes pelo lado de fora (a segunda mais funda, com o
+   saco aparecendo);
+3. **entalado** — empurra e fica preso nos galhos com o saco esticado para trás: as asas batendo, as pernas
+   esperneando, o pescoço esticado; três puxões, e a ÁRVORE INTEIRA balança em volta do pé, soltando neve e
+   agulhas (plano de perto e plano aberto da árvore balançando);
+4. **o voo** — o saco solta, ele escapa rolando pelo ar em câmera lenta, na direção do canto livre;
+5. **sentado** — cai sentado na neve (o "poft"), tonto, o gorro torto; sacode a cabeça;
+6. **o "Ho, ho, ho!"** — levanta, endireita o gorro, as luzes da festa voltam com tudo, o LEQUE abre e o
+   confete sobe; a fala "Ho, ho, ho! Feliz Natal!".
+
+Depois ele leva o saco até o palco DANDO A VOLTA NA MOTO DO CAPY (estacionada desde a chegada dele bem no
+corredor entre a mesa e o palco, com 14 cm de folga: antes o Noel passava por dentro dela), e a câmera CORTA e
+VAI JUNTO, do alto — uma vista parada sempre tinha a barraquinha de chocolate, a moto ou a Gina na frente
+dele —, girando para o lado do montinho enquanto ele desce pela lateral da moto. Do palco em diante nada
+mudou. O `natalPresentes.mjs` confere em cinco pontos do caminho que ele está no meio da tela e que nada
+fica entre a câmera e ele, e, a cada quadro, que ele não entra em nenhum colisor. Tudo que é da entrada (o pivô, o
+clarão, as poças de luz, o confete, as partículas) sai de cena, e a árvore, a estrela e a luz voltam ao
+lugar. Luz só pintada (halo e poças), nenhuma luz nova.
+
 ### 2.2 Os presentes da turma da escola (rápido)
 
 O saco é da dupla: os presentes da escola foram embrulhados por eles, e o Papai Noel entrega. Um de cada

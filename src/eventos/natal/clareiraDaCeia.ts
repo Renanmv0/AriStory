@@ -160,7 +160,7 @@ function pocas(w:WorldBuilder,lista:[x:number,y:number,z:number,raio:number,forc
 function lampada(p:T.Group,geo:T.BufferGeometry,cor:number,x:number,y:number,z:number){
   const m=new T.Mesh(geo,flat(cor));m.position.set(x,y,z);p.add(m);return m;
 }
-function halos(w:WorldBuilder,pontos:number[],tamanho=.53){
+function halos(w:WorldBuilder,pontos:number[],tamanho=.53,pai:T.Object3D=w.root){
   const tela=document.createElement('canvas');tela.width=tela.height=64;
   const c=tela.getContext('2d')!,grad=c.createRadialGradient(32,32,0,32,32,32);
   grad.addColorStop(0,'rgba(255,235,180,.88)');grad.addColorStop(.24,'rgba(255,203,132,.42)');
@@ -169,7 +169,8 @@ function halos(w:WorldBuilder,pontos:number[],tamanho=.53){
   const mapa=new T.CanvasTexture(tela);mapa.colorSpace=T.SRGBColorSpace;
   const geo=new T.BufferGeometry();geo.setAttribute('position',new T.Float32BufferAttribute(pontos,3));
   const mat=new T.PointsMaterial({map:mapa,size:tamanho,transparent:true,depthWrite:false,blending:T.AdditiveBlending});
-  const luzes=new T.Points(geo,mat);luzes.renderOrder=2;w.root.add(luzes);
+  const luzes=new T.Points(geo,mat);luzes.renderOrder=2;pai.add(luzes);
+  return luzes;
   w.aoDesmontar(()=>{geo.dispose();mapa.dispose();mat.dispose();});
 }
 export function clareira(w:WorldBuilder){
@@ -207,25 +208,33 @@ export function clareira(w:WorldBuilder){
   // A árvore da festa tem fitas, neve nos andares e bolas nos cachos.
   // (a 6,45 da linha do meio: a 5,5 a primeira cadeira de cada mesa de trás ficava dentro do pinheiro)
   for(const lado of [-1,1]){
-    const x=lado*6.45,z=-3.65;
+    // a ÁRVORE DO NOEL (a da esquerda) é um grupo próprio, com a origem no pé: é por ela que ele entra na noite dos
+    // presentes, entalado nos galhos, e ela BALANÇA inteira (`eventos/natal/entradaDoNoel.ts`); as luzinhas dela têm o
+    // próprio lote de halos, que balança junto, e a estrela mora num grupo com nome (ela pisca no show)
+    const doNoel=lado<0,x=doNoel?0:lado*6.45,z=doNoel?0:-3.65;
+    const pai=doNoel?new T.Group():decor,brilhos:number[]=doNoel?[]:miudas;
+    if(doNoel){pai.name='arvore-do-noel';pai.position.set(-6.45,0,-3.65);decor.add(pai);}
     for(let j=0;j<4;j++){
       const r=1.04-j*.19,h=1.12-j*.12,y=.84+j*.55;
-      peca(decor,new T.ConeGeometry(r,h,12),j%2?0x39725d:0x285848,x,y,z);
-      peca(decor,new T.ConeGeometry(r*.68,h*.7,12),0xe4ebdf,x,y+h*.16+.018,z);
+      peca(pai,new T.ConeGeometry(r,h,12),j%2?0x39725d:0x285848,x,y,z);
+      peca(pai,new T.ConeGeometry(r*.68,h*.7,12),0xe4ebdf,x,y+h*.16+.018,z);
       for(let i=0;i<10;i++){
-        const a=i*.628+j;bola(decor,x+r*.86*Math.cos(a),y-h*.35,z+r*.86*Math.sin(a),.071,.084,.071,[0xcf6770,0xf1c174,0x82bbb4][i%3]);
+        const a=i*.628+j;bola(pai,x+r*.86*Math.cos(a),y-h*.35,z+r*.86*Math.sin(a),.071,.084,.071,[0xcf6770,0xf1c174,0x82bbb4][i%3]);
       }
     }
-    const e=estrela(.23,0xffd474);e.position.set(x,2.99,z);decor.add(e);
-    miudas.push(x,2.99,z+.03);
+    const e=estrela(.23,0xffd474);e.position.set(x,2.99,z);
+    if(doNoel){const topo=new T.Group();topo.name='estrela-da-arvore-do-noel';topo.position.set(x,2.99,z);e.position.set(0,0,0);topo.add(e);pai.add(topo);}
+    else decor.add(e);
+    brilhos.push(x,2.99,z+.03);
     // o pisca da árvore: uma espiral de luzinhas acesas da saia até a estrela
     for(let i=0;i<34;i++){
       const k=i/33,y=.62+k*2.05,r=(1.08-k*.86)*.93,a=k*Math.PI*7.2+lado;
       const px=x+r*Math.cos(a),pz=z+r*Math.sin(a);
-      lampada(decor,bulbo,[P.luzinhaQuente,P.luzinhaRosa,P.luzinhaAgua][i%3],px,y,pz).scale.setScalar(.032);
-      if(Math.sin(a)>-.35)miudas.push(px,y,pz);
+      lampada(pai,bulbo,[P.luzinhaQuente,P.luzinhaRosa,P.luzinhaAgua][i%3],px,y,pz).scale.setScalar(.032);
+      if(Math.sin(a)>-.35)brilhos.push(px,y,pz);
     }
-    luzes.push([x,.012,z,1.9,.30]);
+    if(doNoel){const h=halos(w,brilhos,.22,pai);h.name='halos-da-arvore-do-noel';}
+    luzes.push([lado*6.45,.012,-3.65,1.9,.30]);
   }
   // Pacotes com alças, fitas cruzadas e laços de duas voltas sob os pinheiros.
   for(const lado of [-1,1])for(let i=0;i<5;i++){

@@ -11,6 +11,8 @@ import { embrulho, sacoDePresentes } from '../../world/natal/papaiNoel';
 import { PRESENTES_DA_TURMA, cadernoDeFigurinos } from '../../world/natal/presentesDaTurma';
 import { CADERNO_DE_FIGURINOS, guardarLook, nuvemDeBrilho, trocarLook } from '../figurinos';
 import { SACO_DA_ESCOLA } from '../Natal';
+import type { Noel } from '../../entities/bichos/Noel';
+import { entradaDoNoel, type EntradaDoNoel } from './entradaDoNoel';
 
 /*
  * A NOITE DOS PRESENTES NA CEIA (`docs/NATAL.md`, §2): depois do brinde, o
@@ -108,6 +110,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
   saco.name = 'saco-de-presentes';
   const PALCO = { x: -1.95, z: 1.62 };
   let terminou = false;
+  let entrada: EntradaDoNoel | null = null;
   // a turma da escola acorda (de fundo para viva) só durante a noite, para reagir ao presente
   const dormir = c.acordar(['luna', 'sol', 'estrella', 'flynn', 'rocco', 'valentina', 'pietro']);
   try {
@@ -116,6 +119,8 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     camera(cadeira);
     // a cadeira dele ficou vazia a noite inteira (ele só aparece agora, pela árvore)
     noel.group.visible = false;
+    // a entrada é montada já aqui (tudo escondido até ela tocar): o teste para o relógio dela antes de passar a fala
+    entrada = entradaDoNoel(c, noel as Noel, saco, cadeira);
     await g.say('A cadeira do Noel ficou vazia a noite toda… Cadê ele?', RENAN.name);
     if (!c.viva()) return;
 
@@ -130,33 +135,42 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     saco.position.set(-0.36, 0.08, -0.12);
     saco.rotation.set(0.18, 0.4, 0.42);
     saco.scale.setScalar(1 / noel.group.scale.x);
-    const arvore = vista(-6.0, 0.32, -2.6, 1.6, 1.35, 2.5);
-    g.som('sino');
-    await mover(cadeira, arvore, 1.0);
-    if (!c.viva()) return;
-    const anda = (x: number, z: number): Promise<void> => modeloDoNoel.irPara(x, z, 1.45);
-    g.som('gluglu');
-    // ele sai por trás do pinheiro, contornando a saia da árvore pela esquerda
-    await anda(-7.75, -3.3);
-    if (!c.viva()) return;
-    await anda(-7.3, -2.35);
-    if (!c.viva()) return;
-    await anda(-5.7, -2.35);
-    if (!c.viva()) return;
-    // para, vira para a câmera e abre o leque: o "Ho, ho, ho" é para a turma toda
-    modeloDoNoel.encarar(-4.4, -0.1);
+    // A ENTRADA (`entradaDoNoel.ts`, NATAL.md §2.1): as luzes baixam, a estrela da árvore pisca, ele espia dos dois
+    // lados, fica entalado nos galhos com o saco, a árvore balança inteira, ele escapa rolando, cai sentado, levanta e
+    // abre o leque no "Ho, ho, ho" — com o confete e as luzes da festa de volta
+    const fimDaEntrada = await entrada.tocar();
+    if (!fimDaEntrada || !c.viva()) return;
+    camera(fimDaEntrada);
     noel.receberCarinho();
     await g.say('Ho, ho, ho! Feliz Natal!', 'Noel');
     if (!c.viva()) return;
-    const largo = vista(-3.3, 0.6, -0.4, 1.4, 2.6, 6.2);
-    const chegada = mover(arvore, largo, 1.3);
-    await anda(-5.05, -0.35);
-    await chegada;
-    if (!c.viva()) return;
-    await anda(-4.15, 1.25);
-    if (!c.viva()) return;
-    await anda(PALCO.x, PALCO.z);
-    if (!c.viva()) return;
+    entrada.desfazer();
+    const anda = (x: number, z: number): Promise<void> => modeloDoNoel.irPara(x, z, 1.45);
+    // O CAMINHO ATÉ O PALCO dá a volta na moto do Capy: ela está estacionada bem no corredor entre a mesa e o palco
+    // (sobram 14 cm), e antes ele passava por dentro dela. E A CÂMERA VAI JUNTO, do alto: uma vista parada sempre
+    // tinha a barraquinha de chocolate, a moto ou a Gina na frente dele; de cima, nada baixo fica entre os dois. Ela
+    // vem do lado da mesa e, enquanto ele desce pela lateral da moto, gira para o lado do montinho (do outro lado, o
+    // capacete enchia o quadro) e volta quando ele contorna a traseira
+    const seguida = (): { alvo: T.Vector3; de: T.Vector3; abre: number } => {
+      const p = noel.group.getWorldPosition(v(0, 0, 0));
+      const k = suave((p.z - 0.2) / 0.9) * (1 - suave((p.x + 4.2) / 0.8));
+      const giro = T.MathUtils.lerp(0.72, 2.42, k);
+      // deitada, a tela é estreita no alto e a lente abre mais (em pé ela já sai larga)
+      return {
+        alvo: v(p.x, p.y + 0.6, p.z),
+        de: v(p.x + 2.13 * Math.cos(giro), p.y + 3.4, p.z + 2.13 * Math.sin(giro)),
+        abre: innerWidth > innerHeight ? 1.45 : 0.95,
+      };
+    };
+    let seguindo = true;
+    w.onUpdate(() => { if (seguindo && c.viva()) camera(seguida()); });
+    try {
+      for (const [x, z] of [[-5.05, -0.35], [-4.7, 1.3], [-4.6, 3.7], [-3.55, 4.45], [-2.4, 3.55], [PALCO.x, PALCO.z]]) {
+        await anda(x, z);
+        if (!c.viva()) return;
+      }
+    } finally { seguindo = false; }
+    const largo = seguida();
     modeloDoNoel.encarar(-1.5, 4.2);
     // o saco desce das costas para o chão, do lado dele, de boca para cima
     w.root.attach(saco);
@@ -404,6 +418,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     g.toast('📒 Caderno de figurinos: a tecla C (ou o 📒) escolhe a roupa da turma', '📒');
     await g.say('E agora… bora pra casa esperar a meia-noite? Só nós dois.', RENAN.name);
   } finally {
+    entrada?.desfazer();
     // o Noel volta para a cadeira (de Papai Noel, se a noite terminou); o que voou some
     if (c.viva()) {
       if (!terminou) trocarLook(noel, 'de-sempre');

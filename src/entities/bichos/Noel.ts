@@ -36,6 +36,15 @@ export class Noel extends Bicho {
   /** a voz dele na caixa de fala: o nome e a cor da etiqueta (`vozes.ts`) */
   static readonly voz: VozDaFala = { nome: 'Noel', cor: P.falaNoel };
 
+  /**
+   * A POSE DE CENA (a entrada dele na noite dos presentes, `eventos/natal/entradaDoNoel.ts`): `null` é o Noel de
+   * sempre; com um nome, a pose daquele momento vai POR CIMA da de sempre, no tempo `t` que a cena dá (o relógio
+   * dela, que o teste para). `entalado` (preso nos galhos: as asas batendo, as patas chutando, o pescoço esticado),
+   * `voando` (o voo para fora da árvore: asas abertas, patas para trás), `tonto` (sentado no chão, a cabeça rodando),
+   * `sacudindo` (a sacudida de passarinho, sentado) e `levantando` (`t` de 0 a 1: do chão para de pé).
+   */
+  cena: { nome: 'entalado' | 'voando' | 'tonto' | 'sacudindo' | 'levantando'; t: number } | null = null;
+
   private readonly corpo = new THREE.Group();
   private readonly pescoco = new THREE.Group();
   private readonly cabeca = new THREE.Group();
@@ -339,5 +348,87 @@ export class Noel extends Bicho {
     // no carinho ele aperta os olhos de contente
     const olhoAberto = 1 - carinho * 0.7;
     for (const olho of this.olhos) olho.scale.y = Math.max(0.2, olhoAberto);
+    if (this.cena) this.posarCena(this.cena.nome, this.cena.t);
   }
+
+  /** a pose de cena por cima da de sempre (ver `cena`) */
+  private posarCena(nome: NonNullable<Noel['cena']>['nome'], t: number): void {
+    const asas = (abre: number, bate: number, vel: number): void => {
+      for (let i = 0; i < this.asas.length; i++) {
+        const lado = i === 0 ? -1 : 1;
+        this.asas[i].rotation.z = lado * (abre + Math.abs(Math.sin(t * vel + i * 0.4)) * bate);
+      }
+    };
+    const leque = (abertura: number): void => {
+      for (let i = 0; i < this.penasDoLeque.length; i++) {
+        const k = i / (this.penasDoLeque.length - 1) - 0.5;
+        this.penasDoLeque[i].rotation.z = k * 2.6 * abertura;
+      }
+    };
+    // SENTADO NO CHÃO: o corpo desce até o traseiro encostar na neve (a bola do tronco vai até 0,18 do chão), o
+    // peito sobe e as patas vão para a frente, abertas
+    const sentar = (k: number): void => {
+      this.corpo.position.y = -0.165 * k;
+      this.corpo.rotation.x = -0.3 * k;
+      for (let i = 0; i < this.patas.length; i++) {
+        this.patas[i].rotation.x = -1.35 * k;
+        this.patas[i].rotation.z = (i === 0 ? -1 : 1) * 0.35 * k;
+      }
+    };
+    switch (nome) {
+      case 'entalado': {
+        // preso pela barriga: o pescoço esticado para a frente, as asas batendo sem parar e as patas chutando o ar
+        asas(0.5, 0.95, 17);
+        leque(0.25 + Math.abs(Math.sin(t * 9)) * 0.2);
+        for (let i = 0; i < this.patas.length; i++) this.patas[i].rotation.x = Math.sin(t * 13 + i * Math.PI) * 0.95;
+        this.corpo.rotation.z = Math.sin(t * 21) * 0.07;
+        this.pescoco.rotation.set(-0.7 + Math.sin(t * 5.5) * 0.12, Math.sin(t * 3.1) * 0.25, 0);
+        this.cabeca.rotation.x = 0.55;
+        this.barbelo.rotation.x = Math.sin(t * 19) * 0.5;
+        for (const olho of this.olhos) olho.scale.y = 1.25;
+        break;
+      }
+      case 'voando': {
+        asas(1.15, 0.25, 22);
+        leque(0.85);
+        for (const pata of this.patas) pata.rotation.x = 0.9;
+        this.pescoco.rotation.set(-0.45, 0, 0);
+        this.barbelo.rotation.x = 0.6;
+        for (const olho of this.olhos) olho.scale.y = 0.25;
+        break;
+      }
+      case 'tonto': {
+        sentar(1);
+        asas(0.45, 0, 0);
+        leque(0.3);
+        // a cabeça roda devagar em círculo, de olho meio fechado
+        this.pescoco.rotation.set(-0.3 + Math.cos(t * 3.4) * 0.16, Math.sin(t * 3.4) * 0.38, 0);
+        this.cabeca.rotation.set(0.3, 0, Math.sin(t * 3.4 + 1) * 0.3);
+        for (const olho of this.olhos) olho.scale.y = 0.45;
+        break;
+      }
+      case 'sacudindo': {
+        sentar(1);
+        // a sacudida de passarinho: rápida, forte no começo e morrendo
+        const forca = Math.exp(-t * 1.6);
+        this.corpo.rotation.z = Math.sin(t * 38) * 0.2 * forca;
+        asas(0.7, 0.6 * forca, 30);
+        leque(0.3 + 0.5 * forca);
+        this.pescoco.rotation.set(-0.3, Math.sin(t * 34) * 0.5 * forca, 0);
+        this.cabeca.rotation.set(0.3, 0, 0);
+        this.barbelo.rotation.z = Math.sin(t * 31) * 0.6 * forca;
+        break;
+      }
+      case 'levantando': {
+        const k = 1 - THREE.MathUtils.smoothstep(t, 0, 1);
+        sentar(k);
+        asas(0.35 + 0.5 * Math.sin(Math.PI * t), 0, 0);
+        this.cabeca.rotation.z = 0;
+        break;
+      }
+    }
+  }
+
+  /** a CABEÇA do Noel (o gorro e a câmera de perto da entrada dele) */
+  get cabecaDoNoel(): THREE.Object3D { return this.cabeca; }
 }
