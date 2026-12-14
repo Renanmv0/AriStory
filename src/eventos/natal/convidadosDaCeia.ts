@@ -85,7 +85,9 @@ export function convidados(w:WorldBuilder){
   });
   const area={minX:-7,minZ:-7,maxX:7,maxZ:7};
   const gina=new Gina(area);gina.sentarEm(-4.18,-1.38,.42);gina.levantar();w.add(gina.group);
-  const walter=new Walter(area);walter.sentarEm(-3.81,.22,-.20);walter.levantar();w.add(walter.group);
+  // o Walter fica atrás da cabeceira, entre a mesa e a barraca do chocolate: em (-3.81, .22) a moto do Capy, estacionada
+  // depois da chegada, tapava ele inteiro na isométrica de sempre
+  const walter=new Walter(area);walter.sentarEm(-4.30,-.30,-.20);walter.levantar();w.add(walter.group);
   const {bandeja,guarda}=bandejaDaCeia();guarda.visible=false;walter.bandeja.add(bandeja);
   const pelusa=new Pelusa(area);pelusa.sentarEm(3.77,.37,-.80,.36);w.add(pelusa.group);
   bola(cadeiras,3.77,.22,.37,.38,.17,.32,0xbf6566);
