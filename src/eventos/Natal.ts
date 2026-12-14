@@ -147,6 +147,14 @@ export function diaDeNatalNoParque(g: Pick<GameAPI, 'flag'>): boolean {
   return natalAtivo(g) && g.flag(DIA_DE_NATAL);
 }
 /**
+ * O LAGO CONGELADO (`docs/NATAL.md` §5.11, ideia do Renan, 2026-12-14): no dia 25 o lago do Villa-Lobos amanhece de
+ * gelo — dá para andar e patinar em cima (`eventos/natal/lagoCongelado.ts`). Só no dia: antes dele a água é a de
+ * sempre (mesmo nevando), e no fim do Natal ela volta.
+ */
+export function lagoCongelado(g: Pick<GameAPI, 'flag'>): boolean {
+  return diaDeNatalNoParque(g);
+}
+/**
  * A PRIMEIRA NEVE: o Pelusa abre a cortina da sala e a dupla vê o jardim branco (`eventos/natal/primeiraNeve.ts`).
  * Dali em diante a cidade está nevada: o quintal do Ari e o Villa-Lobos (o chão, a neve em cima das coisas, os
  * flocos e o céu de inverno, `eventos/natal/neveNoParque.ts`) — e não só no dia 25 (pedido do Renan, 2026-12-04:

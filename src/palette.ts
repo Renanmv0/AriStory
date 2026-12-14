@@ -1496,6 +1496,15 @@ export const PALETTE = {
   geloSombra: 0xb6dcec,
   geloCristal: 0xeafaff,
   geloFundo: 0x9ccbe0,
+  // O LAGO CONGELADO do dia de Natal (eventos/natal/lagoCongelado.ts): o gelo de
+  // lago e mais FUNDO que o do rinque (a agua escura por baixo aparece no meio),
+  // e quase branco na beira, onde ele e fino e cheio de geada. Quatro degraus,
+  // como as faixas da agua de sempre, do mesmo ciano lavado do rinque
+  geloDoLagoRaso: 0xe3eff5,
+  geloDoLagoMeio: 0xbcdbe9,
+  geloDoLagoFundo: 0x93bfd6,
+  geloDoLagoMaisFundo: 0x7aa9c4,
+  geadaDoLago: 0xf3f8fb,
   // a neve: branca de verdade, com um degrau acinzentado para a sombra. Ela e
   // mais quente que o gelo de proposito — e isso que separa "monte de neve" de
   // "bloco de gelo" numa cena que ja e toda azul-clara

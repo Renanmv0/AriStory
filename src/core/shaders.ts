@@ -1451,6 +1451,287 @@ export class GeloDoRinque {
   }
 }
 
+// ============================================================ o lago congelado
+
+export interface OpcoesDoGeloDoLago {
+  /** o gelo da beira (geada, quase branco), o do meio, o fundo e o mais fundo (o gelo preto, limpo) */
+  raso: number;
+  meio: number;
+  fundo: number;
+  maisFundo: number;
+  /** a linha de geada onde o gelo encosta no barranco */
+  geada: number;
+  /** a neve da beira (onde era a areia) e a sombra do barranquinho dela */
+  neve: number;
+  neveSombra: number;
+  /** o azul que a trinca e a nuvem de dentro puxam (o do rinque) */
+  corDoFundo: number;
+  /** o azulejo dos arranhões e o "por dentro" do rinque (`world/texturasDeGelo.ts`) */
+  detalhe: THREE.Texture;
+  ladoDoDetalhe: number;
+  porDentro: THREE.Texture;
+  ladoPorDentro: number;
+}
+
+/**
+ * O LAGO DO VILLA-LOBOS CONGELADO (o dia de Natal, `docs/NATAL.md` §5.11): um
+ * material NOVO para a mesma malha da água, e não um modo da `AguaDoLago` — o
+ * programa da água de todo dia fica intacto.
+ *
+ * O CONTORNO é o da água (a mesma `FormaDoLago`, as mesmas contas no shader),
+ * então a margem torta, a faixa da beira e a borda com a grama caem nos mesmos
+ * lugares de sempre: o que era areia é neve (com o barranquinho sombreado
+ * rente ao gelo), e o que era água é gelo. Do gelo, o que já faz o rinque do
+ * Mano parecer gelo (`GeloDoRinque`): o detalhe miúdo em coordenada de mundo, a
+ * FUNDURA (o desenho de dentro lido deslocado pela direção da câmera, mais forte
+ * no meio, onde o gelo é limpo e escuro), o CINTILAR na cor do sol e os RISCOS
+ * dos patins numa tela própria. Do lago: as faixas de fundura, em degrau como o
+ * toon, com a borda mexida por ruído. E do inverno: a neve que o vento varreu
+ * por cima do gelo em línguas compridas (mais perto da beira), e a geada da
+ * beira. Nada anda na superfície (o gelo não tem marola): só o cintilar.
+ */
+export class GeloDoLago {
+  readonly material: THREE.MeshToonMaterial;
+  readonly uniforms: { uTempo: { value: number } };
+  readonly forma: FormaDoLago;
+  private readonly tela: HTMLCanvasElement;
+  private readonly pincel: CanvasRenderingContext2D | null;
+  private readonly riscos: THREE.CanvasTexture;
+  /** o lado do quadrado dos riscos, em metros (centrado no lago) */
+  private readonly lado: number;
+  private sujo = false;
+  private desdeAUltima = 0;
+
+  constructor(forma: FormaDoLago, raioDaMalha: number, o: OpcoesDoGeloDoLago) {
+    this.forma = forma;
+    this.lado = raioDaMalha * 2;
+    this.tela = document.createElement('canvas');
+    this.tela.width = this.tela.height = Math.round(this.lado * RISCOS_POR_METRO);
+    this.pincel = this.tela.getContext('2d');
+    if (this.pincel) {
+      this.pincel.fillStyle = '#000000';
+      this.pincel.fillRect(0, 0, this.tela.width, this.tela.height);
+      this.pincel.lineCap = 'round';
+    }
+    this.riscos = new THREE.CanvasTexture(this.tela);
+    this.uniforms = { uTempo: { value: 0 } };
+    const u = this.uniforms;
+    const cor = (c: number): THREE.Color => new THREE.Color(c);
+    const fixos = {
+      uCentro: { value: new THREE.Vector2(forma.centro[0], forma.centro[1]) },
+      uLado: { value: this.lado },
+      uRaso: { value: cor(o.raso) },
+      uMeio: { value: cor(o.meio) },
+      uFundo: { value: cor(o.fundo) },
+      uMaisFundo: { value: cor(o.maisFundo) },
+      uGeada: { value: cor(o.geada) },
+      uNeve: { value: cor(o.neve) },
+      uNeveSombra: { value: cor(o.neveSombra) },
+      uCorDoFundo: { value: cor(o.corDoFundo) },
+      uDetalhe: { value: o.detalhe },
+      uLadoDoDetalhe: { value: o.ladoDoDetalhe },
+      uPorDentro: { value: o.porDentro },
+      uLadoPorDentro: { value: o.ladoPorDentro },
+      uRiscos: { value: this.riscos },
+    };
+
+    const mat = toon(o.meio, { decal: true }).clone();
+    mat.alphaTest = 0.5;
+    mat.alphaToCoverage = true;
+    const margem = somaDeOndas('raioDaMargem', forma.raio.toFixed(4), forma.margem);
+    const areia = somaDeOndas('larguraDaAreia', forma.areia.base.toFixed(4), forma.areia.ondas);
+    mat.onBeforeCompile = (shader) => {
+      Object.assign(shader.uniforms, u, fixos);
+      shader.vertexShader = shader.vertexShader
+        .replace('#include <common>', '#include <common>\nvarying vec2 vChaoDoGelo;')
+        .replace(
+          '#include <begin_vertex>',
+          `#include <begin_vertex>
+          vChaoDoGelo = (modelMatrix * vec4(transformed, 1.0)).xz;`,
+        );
+      shader.fragmentShader = shader.fragmentShader
+        .replace(
+          '#include <common>',
+          `#include <common>
+          varying vec2 vChaoDoGelo;
+          uniform float uTempo;
+          uniform vec2 uCentro;
+          uniform float uLado;
+          uniform vec3 uRaso;
+          uniform vec3 uMeio;
+          uniform vec3 uFundo;
+          uniform vec3 uMaisFundo;
+          uniform vec3 uGeada;
+          uniform vec3 uNeve;
+          uniform vec3 uNeveSombra;
+          uniform vec3 uCorDoFundo;
+          uniform sampler2D uDetalhe;
+          uniform float uLadoDoDetalhe;
+          uniform sampler2D uPorDentro;
+          uniform float uLadoPorDentro;
+          uniform sampler2D uRiscos;
+          ${RUIDO_GLSL}
+          ${margem}
+          ${areia}
+          float congSorte(vec2 c) { return fract(sin(dot(c, vec2(127.1, 311.7))) * 43758.5453); }
+          float congTraco(float d, float largura, float px) {
+            return 1.0 - smoothstep(largura - px, largura + px, abs(d));
+          }
+          /* a faísca de um azulejo: a mesma do rinque (gelo cintila, não chuvisca) */
+          float congFaisca(vec2 p, float escala, float tempo, float semente, float pxNoMundo) {
+            vec2 c = p * escala;
+            vec2 id = floor(c);
+            vec2 f = fract(c) - 0.5;
+            float h = congSorte(id + semente);
+            if (congSorte(id + semente + 7.7) < 0.9) return 0.0;
+            vec2 onde = (vec2(congSorte(id + semente + 1.7), congSorte(id + semente + 3.1)) - 0.5) * 0.6;
+            float vida = pow(max(0.0, sin(tempo * (0.7 + h * 1.4) + h * 6.2831)), 16.0);
+            vec2 q = (f - onde) / max(vida, 0.001);
+            float px = pxNoMundo * escala / max(vida, 0.001);
+            float miolo = 1.0 - smoothstep(0.06, 0.06 + px * 1.5, length(q));
+            float cruz = (1.0 - smoothstep(0.01, 0.01 + px, min(abs(q.x), abs(q.y)))) * (1.0 - smoothstep(0.07, 0.24, length(q)));
+            return max(miolo, cruz * 0.8) * step(0.0001, vida);
+          }`,
+        )
+        .replace(
+          '#include <lights_toon_pars_fragment>',
+          `#include <lights_toon_pars_fragment>
+          vec3 congBrilho = vec3(0.0);
+          float congFaiscas = 0.0;
+          void RE_Direct_Congelado( const in IncidentLight directLight, const in vec3 geometryPosition, const in vec3 geometryNormal, const in vec3 geometryViewDir, const in vec3 geometryClearcoatNormal, const in ToonMaterial material, inout ReflectedLight reflectedLight ) {
+            RE_Direct_Toon( directLight, geometryPosition, geometryNormal, geometryViewDir, geometryClearcoatNormal, material, reflectedLight );
+            congBrilho += directLight.color * congFaiscas * 0.8;
+          }
+          #undef RE_Direct
+          #define RE_Direct RE_Direct_Congelado`,
+        )
+        .replace(
+          '#include <color_fragment>',
+          `#include <color_fragment>
+          {
+            vec2 mundo = vChaoDoGelo;
+            // as derivadas e as texturas ficam TODAS aqui em cima, fora de \`if\`
+            float px = max(length(fwidth(mundo)) * 0.7071, 1e-4);
+            vec2 p = mundo - uCentro;
+            float d = length(p);
+            float ang = atan(p.y, p.x);
+            float margem = raioDaMargem(ang);
+            float areia = larguraDaAreia(ang);
+            float mancha = labNuvem(vec3(mundo * 0.33, 1.3));
+            float dentro = margem - d;
+            float aaBeira = max(fwidth(dentro), 1e-4);
+            float fundura = dentro + (mancha - 0.5) * 1.1;
+            float aaF = max(fwidth(fundura), 1e-4);
+            float foraLiso = d - (margem + areia);
+            float aaFora = max(fwidth(foraLiso), 1e-4);
+            vec3 det = texture2D(uDetalhe, mundo / uLadoDoDetalhe).rgb;
+            // A FUNDURA: o raio da câmera continua por baixo da superfície (a conta do rinque)
+            vec3 frente = -vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]);
+            vec2 porMetro = frente.xz / max(0.25, -frente.y);
+            vec3 raso = texture2D(uPorDentro, (mundo + porMetro * 0.14) / uLadoPorDentro).rgb;
+            vec3 funda = texture2D(uPorDentro, (vec2(mundo.y, -mundo.x) + porMetro * 0.36) / (uLadoPorDentro * 1.7) + 0.37).rgb;
+            float risco = texture2D(uRiscos, vec2((mundo.x - uCentro.x) / uLado + 0.5, 0.5 - (mundo.y - uCentro.y) / uLado)).r;
+
+            // ---------------------------------------- a neve da beira
+            float grao = congSorte(floor(mundo * 26.0));
+            vec3 cor = uNeve * (0.96 + grao * 0.05) * (0.97 + mancha * 0.05);
+            // o barranquinho que a neve faz na beira: a sombra dele, rente ao gelo
+            cor = mix(cor, uNeveSombra, smoothstep(-0.6, -0.04, dentro) * 0.5);
+
+            float gelo = smoothstep(-aaBeira, aaBeira, dentro - 0.02);
+            if (dentro > -0.3) {
+              // ---------------------------------------- o gelo, em degraus de fundura
+              vec3 c = uRaso;
+              c = mix(c, uMeio, smoothstep(0.7 - aaF, 0.7 + aaF, fundura));
+              c = mix(c, uFundo, smoothstep(2.5 - aaF, 2.5 + aaF, fundura));
+              c = mix(c, uMaisFundo, smoothstep(4.4 - aaF, 4.4 + aaF, fundura));
+              c *= det;
+              // o de dentro aparece mais onde o gelo é limpo (o meio)
+              float limpo = smoothstep(0.4, 2.4, fundura);
+              float escuro = max(raso.r, funda.r * 0.7) * 0.7 + raso.b * 0.45;
+              float claro = raso.g * 0.55 + funda.g * funda.g * 0.18;
+              c = mix(c, c * uCorDoFundo, min(1.0, escuro) * (0.3 + 0.7 * limpo));
+              c = mix(c, vec3(1.0), claro * (0.45 + 0.55 * limpo));
+
+              // a NEVE que o vento varreu por cima do gelo: línguas compridas no
+              // sentido do vento, mais e maiores perto da beira
+              vec2 vento = vec2(0.8638, 0.5038);
+              vec2 deLado = vec2(-vento.y, vento.x);
+              float ao = dot(mundo, vento);
+              float ac = dot(mundo, deLado);
+              float monte = labNuvem(vec3(ao * 0.3, ac * 1.7, 2.0)) + (labRuido(vec3(mundo * 3.1, 5.0)) - 0.5) * 0.08;
+              float beira = 1.0 - smoothstep(0.2, 2.2, dentro);
+              float corte = 0.7 - beira * 0.24;
+              float aaM = max(fwidth(monte), 1e-4);
+              float lingua = smoothstep(corte - aaM, corte + aaM, monte);
+              float poeira = smoothstep(corte - 0.1, corte, monte) * 0.3;
+              float nevado = max(lingua, poeira);
+              c = mix(c, uNeve * (0.97 + grao * 0.04), nevado);
+
+              // a GEADA da beira: a faixa branca onde o gelo encosta no barranco
+              float geada = (1.0 - smoothstep(0.02, 0.4, dentro)) * 0.55 + congTraco(dentro - 0.1, 0.035, px) * 0.5;
+              c = mix(c, uGeada, clamp(geada, 0.0, 1.0));
+
+              // os riscos que os patins deixaram (na neve varrida não aparecem)
+              c = mix(c, vec3(1.0), risco * 0.85 * (1.0 - lingua));
+
+              cor = mix(cor, c, gelo);
+              congFaiscas = (congFaisca(mundo, 2.4, uTempo, 0.0, px) + 0.6 * congFaisca(mundo, 4.1, uTempo * 1.2, 4.2, px))
+                * gelo * (1.0 - lingua * 0.8) * smoothstep(0.2, 0.8, dentro);
+            }
+
+            // ---------------------------------------- a borda com a grama (a da água)
+            float fora = foraLiso;
+            if (foraLiso > -0.4) fora += (labRuido(vec3(mundo * 1.9, 7.0)) - 0.5) * 0.2;
+            diffuseColor.rgb = cor;
+            diffuseColor.a = clamp(0.5 - fora / aaFora * 0.5, 0.0, 1.0);
+          }`,
+        )
+        .replace(
+          '#include <lights_fragment_end>',
+          `#include <lights_fragment_end>
+          totalEmissiveRadiance += congBrilho;`,
+        );
+    };
+    mat.customProgramCacheKey = () => 'gelo-do-lago';
+    this.material = mat;
+  }
+
+  /** quanto (x, z) está para dentro do gelo (negativo: na neve da beira ou na grama) — a conta da água */
+  fundura(x: number, z: number): number {
+    const a = Math.atan2(z - this.forma.centro[1], x - this.forma.centro[0]);
+    const r = this.forma.raio + this.forma.margem.reduce((s, [k, amp, f]) => s + amp * Math.sin(k * a + f), 0);
+    return r - Math.hypot(x - this.forma.centro[0], z - this.forma.centro[1]);
+  }
+
+  /** um risco de patim de (x0, z0) até (x1, z1), em metros do mundo (o mesmo do rinque) */
+  riscar(x0: number, z0: number, x1: number, z1: number, forca: number): void {
+    const p = this.pincel;
+    if (!p) return;
+    const s = this.tela.width / this.lado;
+    const meio = this.tela.width / 2;
+    const [cx, cz] = this.forma.centro;
+    p.strokeStyle = `rgba(255,255,255,${Math.min(1, Math.max(0, forca))})`;
+    p.lineWidth = 1.2;
+    p.beginPath();
+    p.moveTo((x0 - cx) * s + meio, (z0 - cz) * s + meio);
+    p.lineTo((x1 - cx) * s + meio, (z1 - cz) * s + meio);
+    p.stroke();
+    this.sujo = true;
+  }
+
+  /** o relógio (o cintilar) e a subida dos riscos novos, no máximo 4 por segundo */
+  tique(dt: number): void {
+    this.uniforms.uTempo.value += dt;
+    this.desdeAUltima += dt;
+    if (this.sujo && this.desdeAUltima > 0.25) {
+      this.riscos.needsUpdate = true;
+      this.sujo = false;
+      this.desdeAUltima = 0;
+    }
+  }
+}
+
 // ================================================================== cristalino
 
 const cristalinos = new Map<string, THREE.MeshToonMaterial>();

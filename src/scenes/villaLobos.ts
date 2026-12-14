@@ -1,5 +1,5 @@
 import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
-import { PRESENTE_JEAN_LUC, ceiaNoParque, jaNevou, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
+import { PRESENTE_JEAN_LUC, ceiaNoParque, jaNevou, lagoCongelado, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
 import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
 import { ceuDoDiaDeNatal } from '../eventos/natal/neveNoParque';
 import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
@@ -67,7 +67,7 @@ import { Garca, type PontoDePesca } from '../entities/bichos/Garca';
 import { TigreDagua, type LugarNoTronco } from '../entities/bichos/TigreDagua';
 import { CARGA_CERTA, FAIXA_CERTA, PedrinhaQuicando } from '../entities/Pedrinha';
 import { ARREMESSO, SOLTA_DO_ARREMESSO } from '../characters/CharacterRig';
-import { GeloDoRinque, Vento } from '../core/shaders';
+import { GeloDoLago, GeloDoRinque, Vento } from '../core/shaders';
 import { LuzesDosPostes } from '../world/mobiliarioDoParque';
 import { montarHalloweenNoParque } from '../eventos/halloween/noParque';
 import { festaNoParque, noMeioDoEvento } from '../eventos/halloween/fase';
@@ -568,6 +568,29 @@ export const villaLobos: SceneDef = {
     const lagoMalha = w.disc(NO_LAGO.x, NO_LAGO.z, agua.raioDaMalha, P.water, 0.024);
     lagoMalha.material = agua.material;
     lagoMalha.name = 'agua-do-lago';
+    /*
+     * O LAGO CONGELADO do dia de Natal (`docs/NATAL.md` §5.11): a MESMA malha com outro material (`GeloDoLago`,
+     * o contorno da água e o gelo do rinque), o anel da beira sem colisor (dá para andar em cima) e o gelo
+     * escorregando como o do rinque (lá embaixo, em "O GELO ESCORREGA"). O que só faz sentido com água —
+     * quicar pedrinha, a moedinha, o pé na água, tocar com o mouse, o peixe pulando, o mergulho dos patos —
+     * fica parado no dia, e os tigres-d'água, as libélulas e as ninféias se recolhem para o inverno. NADA aqui
+     * sorteia (o `w.range` do parque anda igual): fora do dia 25 o parque nasce como sempre.
+     */
+    const congelado = lagoCongelado(g);
+    const geloDoLago = congelado
+      ? new GeloDoLago(agua.forma, agua.raioDaMalha, {
+        raso: P.geloDoLagoRaso, meio: P.geloDoLagoMeio, fundo: P.geloDoLagoFundo, maisFundo: P.geloDoLagoMaisFundo,
+        geada: P.geadaDoLago, neve: P.neveDoChao, neveSombra: P.neveMolhada, corDoFundo: P.geloFundo,
+        detalhe: geloDetalhe(2), ladoDoDetalhe: 2, porDentro: geloPorDentro(3.2), ladoPorDentro: 3.2,
+      })
+      : null;
+    if (geloDoLago) {
+      lagoMalha.material = geloDoLago.material;
+      // o teste acha o gelo por aqui
+      lagoMalha.userData.geloDoLago = geloDoLago;
+    }
+    /** em cima do gelo do lago (no dia em que ele está congelado): 5 cm para dentro da beira */
+    const noLagoCongelado = (x: number, z: number): boolean => !!geloDoLago && geloDoLago.fundura(x, z) > 0.05;
 
     // ------------------------------------------------------------ o trapiche
     /*
@@ -612,7 +635,8 @@ export const villaLobos: SceneDef = {
      * passa o trapiche, e o trapiche é cercado pelos dois lados e na ponta —
      * dá para andar até o fim dele, e só.
      */
-    for (let i = 0; i < 72; i++) {
+    // (congelado, o anel não entra: o gelo se pisa)
+    for (let i = 0; i < 72 && !congelado; i++) {
       const c = agua.naBeira((i / 72) * Math.PI * 2, 0.6);
       const l = noTrapiche(c.x, c.z);
       if (Math.abs(l.x) < 2.25 && l.z > -1 && l.z < TRAPICHE.comprimento + 1.2) continue;
@@ -712,6 +736,8 @@ export const villaLobos: SceneDef = {
       });
       const meioDoTronco = doTronco(0, TRONCO.comprimento * 0.55);
       w.blockCircle(doTronco(0, 0.3).x, doTronco(0, 0.3).z, 0.3);
+      // no gelo dá para chegar no resto do tronco: ele também segura
+      if (congelado) for (const lz of [0.95, 1.6, 2.25]) w.blockCircle(doTronco(0, lz).x, doTronco(0, lz).z, 0.27);
 
       // ---------------------------------------------------------- ninféias
       const colonias: Array<[number, number, number, number, number]> = [
@@ -732,6 +758,8 @@ export const villaLobos: SceneDef = {
       folhasDeNinfeia.push(...coloniaDeNinfeias(C.x, C.z, 5.6, 7, 404, cabeNinfeia));
       const ninfeias = new Ninfeias(folhasDeNinfeia);
       w.add(ninfeias.grupo);
+      // no inverno a ninféia se recolhe para o fundo (e boiando em cima do gelo ela parecia esquecida ali)
+      if (congelado) ninfeias.grupo.visible = false;
 
       // ------------------------------------------------------------ o taboal
       const ventoDoLago = new Vento({ forca: 0.1, altura: 1, direcao: [0.86, 0.5] });
@@ -750,6 +778,8 @@ export const villaLobos: SceneDef = {
         return { x: c.x, z: c.z, raio, folhas, altura, espigas };
       }).filter((t) => !naFaixaDoTrapiche(t.x, t.z, 0.8));
       w.add(taboal(tufos, ventoDoLago));
+      // no gelo a dupla chega no taboal: ele segura (a moita seca de inverno, de pé no gelo)
+      if (congelado) for (const t of tufos) w.blockCircle(t.x, t.z, t.raio * 0.75);
 
       // as coisas que furam a água ganham o colar de espuma
       const estacas: Array<[number, number, number]> = [];
@@ -805,6 +835,8 @@ export const villaLobos: SceneDef = {
       const todosOsPatos = [...adultos, ...patinhos];
       for (const pato of todosOsPatos) {
         w.add(pato.group);
+        // no gelo ninguém mergulha a cabeça (nem bica o fundo): ele anda, desconfiado
+        if (congelado) pato.gestosDeAgua = false;
         const filhote = pato.escala < 0.6;
         pato.aoSoar = () => g.som(filhote ? 'piado' : 'pato');
         pato.aoTocarAAgua = (forca) => {
@@ -845,6 +877,8 @@ export const villaLobos: SceneDef = {
       });
       for (const t of tigres) {
         w.add(t.group);
+        // os tigres-d'água hibernam no fundo no inverno (de verdade): no dia do gelo eles não aparecem
+        if (congelado) t.group.visible = false;
         t.aoCair = (x, z) => {
           g.som('ploc');
           agua.marola(x, z, 0.7);
@@ -855,10 +889,12 @@ export const villaLobos: SceneDef = {
       // ---------------------------------------------- libélulas e o cardume
       const libelulas = new Libelulas(tufos.slice(0, 4).map((t) => ({ x: t.x, z: t.z })), agua);
       w.add(libelulas.grupo);
+      if (congelado) libelulas.grupo.visible = false;
       libelulas.aoMolhar = (x, z) => agua.marola(x, z, 0.35);
       const cardume = new Cardume(agua, 6);
       w.add(cardume.grupo);
-      cardume.podePularEm = (x, z) => !naFaixaDoTrapiche(x, z, 1.2);
+      // debaixo do gelo o peixe não pula
+      cardume.podePularEm = (x, z) => !congelado && !naFaixaDoTrapiche(x, z, 1.2);
       cardume.aoPular = (x, z, saindo) => {
         g.som('peixePula');
         agua.marola(x, z, saindo ? 0.9 : 1.1);
@@ -1000,8 +1036,8 @@ export const villaLobos: SceneDef = {
         outroSoltaEm = ARREMESSO * SOLTA_DO_ARREMESSO;
       };
 
-      // ------------------------------------------- tocar a água (o mouse)
-      w.clicavel(lagoMalha, {
+      // ------------------------------------------- tocar a água (o mouse; no gelo, não)
+      if (!congelado) w.clicavel(lagoMalha, {
         soMouse: true,
         aoClicar: (api, ponto) => {
           if (agua.fundura(ponto.x, ponto.z) < 0.15) return;
@@ -1241,7 +1277,7 @@ export const villaLobos: SceneDef = {
           vezDoOutro = false;
           outroJoga();
         }
-        const beira = naBeira() && !sentadosNaPonta;
+        const beira = naBeira() && !sentadosNaPonta && !congelado;
         quique.enabled = beira && !minhaPedra.voando && soltarEm < 0;
         quique.moveTo(eu.x, eu.z);
         if (beira && g.keyDown('KeyF') && !minhaPedra.voando && soltarEm < 0) {
@@ -1283,7 +1319,8 @@ export const villaLobos: SceneDef = {
             ninfeias.balancar(p.x, p.z, 0.3, 1);
           }
         }
-        ponta.enabled = !sentadosNaPonta;
+        // congelado, a ponta do trapiche não tem água para o pé nem para a moedinha
+        ponta.enabled = !sentadosNaPonta && !congelado;
       });
 
       /** gancho de teste: o `scripts/lago.mjs` mede por aqui */
@@ -2065,7 +2102,7 @@ export const villaLobos: SceneDef = {
 
     w.onUpdate((dt) => {
       const onde = g.playerPosition();
-      const alvo = noGelo(onde.x, onde.z) ? 1 : 0;
+      const alvo = noGelo(onde.x, onde.z) || noLagoCongelado(onde.x, onde.z) ? 1 : 0;
       escorregando += (alvo - escorregando) * Math.min(1, dt * 6);
       g.setEscorregadio(escorregando);
 
@@ -2075,7 +2112,8 @@ export const villaLobos: SceneDef = {
       ultimoNoGelo = onde.clone();
 
       if (cenaDoGelo || g.flag('patinou-no-gelo')) return;
-      if (escorregando < 0.75 || !dePatins() || velocidadeNoGelo < 3.2) return;
+      // (a primeira volta é a do RINQUE do Mano: no lago congelado, não)
+      if (escorregando < 0.75 || !dePatins() || velocidadeNoGelo < 3.2 || !noGelo(onde.x, onde.z)) return;
       /**
        * A PRIMEIRA VOLTA DE PATINS NO GELO, uma vez só na vida do save.
        *
@@ -2130,10 +2168,13 @@ export const villaLobos: SceneDef = {
     });
     w.onUpdate((dt) => {
       geloDaPraca.tique(dt);
+      geloDoLago?.tique(dt);
       const calcado = dePatins();
       [g.playerPosition(), g.companionPosition()].forEach((onde, i) => {
         const p = patinadores[i];
-        if (!calcado || !noGelo(onde.x, onde.z)) {
+        // o rinque do Mano, ou o lago no dia em que ele congela (os riscos ficam em cada um)
+        const pista = noGelo(onde.x, onde.z) ? geloDaPraca : geloDoLago && noLagoCongelado(onde.x, onde.z) ? geloDoLago : null;
+        if (!calcado || !pista) {
           p.ultimo = null;
           return;
         }
@@ -2163,7 +2204,7 @@ export const villaLobos: SceneDef = {
           const ob = agora[pe];
           // o pé que acabou de pousar (ou de levantar) não liga com o de antes
           if (oa === null || ob === null) continue;
-          geloDaPraca.riscar(p.ultimo.x + nx * oa, p.ultimo.z + nz * oa, onde.x + nx * ob, onde.z + nz * ob, forca);
+          pista.riscar(p.ultimo.x + nx * oa, p.ultimo.z + nz * oa, onde.x + nx * ob, onde.z + nz * ob, forca);
         }
         p.andado = b;
         p.ultimo = onde.clone();

@@ -1173,6 +1173,45 @@ e bonitos". Dois PRESENTES DOURADOS a mais no parque nevado, no mesmo `eventos/n
 - **Teste:** `scripts/natalPresentinhos.mjs` (`SO=dourado` a abertura fase por fase, a peça inteira na lente, a tampa
   atrás; `parque`, `fim` e `quintal` contam os dourados também).
 
+### 5.11 O lago congelado do dia 25 (parte 1 FEITA, 2026-12-14)
+
+Ideia do Renan (2026-12-14): "e se no dia 25 o lago estivesse congelado e tivesse algum evento relacionado com
+patinação no lago". Ele escolheu o SHOW ENGRAÇADO (os bichos descobrindo o gelo) e depois a DANÇA A DOIS NO GELO com as
+notas da turma, como EXTRA (fora da listinha do dia 25: a foto da turma continua liberando com as quatro de sempre).
+Em três partes, uma de cada vez: (1) o lago congelado, (2) o show, (3) a dança.
+
+**Parte 1 — o lago congelado (FEITA).** Só no dia 25 (`lagoCongelado(g)` em `eventos/Natal.ts`: o dia de Natal com o
+Natal ativo; antes dele a água é a de sempre, mesmo nevando, e no fim do Natal ela volta):
+
+- **O gelo é um material NOVO na MESMA malha da água** (`GeloDoLago` em `core/shaders.ts`; o programa da água de todo
+  dia fica intacto). O contorno é o da água (a mesma `FormaDoLago`), então a margem torta e a borda com a grama caem
+  nos mesmos lugares; o que era areia é neve, com o barranquinho sombreado rente ao gelo. Do gelo do rinque do Mano: o
+  detalhe em coordenada de mundo, a FUNDURA (o de dentro lido deslocado pela câmera, mais forte no meio, onde o gelo é
+  limpo e escuro), o cintilar na cor do sol e os RISCOS dos patins numa tela própria. Do lago: as quatro faixas de
+  fundura em degrau (`P.geloDoLagoRaso` … `P.geloDoLagoMaisFundo`). E do inverno: a neve varrida pelo vento em
+  línguas finas por cima do gelo (mais perto da beira) e a geada da beira.
+- **Anda-se em cima:** o anel de 72 colisores da beira não entra no dia; a cerca do trapiche continua (o deque tem o
+  `g.relevo`), e o tronco e o taboal ganham colisor (no gelo a dupla chega neles). As pedras da beira avançam um palmo
+  sobre o gelo, como antes avançavam sobre a areia.
+- **Escorrega como o rinque:** o mesmo `g.setEscorregadio` do rinque, num lugar só ("rinque OU lago", em "O GELO
+  ESCORREGA" de `scenes/villaLobos.ts`); de patins (os da loja), o gelo do LAGO ganha os riscos (o do rinque não). A
+  primeira volta de patins (a conversa e a memória do rinque do Mano) só dispara no rinque.
+- **O que só faz sentido com água fica parado no dia:** quicar pedrinha, a ponta do trapiche (o pé na água e a
+  moedinha), tocar com o mouse, o peixe pulando e o mergulho dos patos (que andam desconfiados no gelo). Os
+  tigres-d'água hibernam (como de verdade), e as libélulas e as ninféias se recolhem. Nada disso sorteia: fora do dia
+  25 o parque nasce igual (o `w.range` anda igual).
+- **Peso** (`?natal&ate=dia`, a vista do lago inteiro, de perto e do cruzamento): 923 → 839, 564 → 494 e 704 → 704
+  desenhos (o gelo é a mesma malha, e os bichos de verão saem).
+- **Teste:** `scripts/natalLago.mjs` (`SO=sem`: sem o `?natal`, antes do dia 25 e depois do Natal, a água de sempre;
+  `SO=gelo`: o gelo, o lago andável varrido ponto a ponto, a cerca do trapiche, o escorregar no lago, na neve e no
+  rinque, os riscos no gelo certo, a primeira volta do rinque fora do lago, o peso e as fotos).
+
+**Parte 2 — o show (a fazer).** Na primeira chegada ao lago no dia 25, os bichos descobrindo o gelo (o elenco e as
+gags a combinar com o Renan antes de fazer).
+
+**Parte 3 — a dança a dois no gelo (a fazer).** Os passos na hora certa (`g.horaCerta`), a dança pelo mesmo motor da
+dança lenta (`g.dancaLenta`, `g.voltinhaNaDanca`), a turma em volta e as plaquinhas de nota.
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.
