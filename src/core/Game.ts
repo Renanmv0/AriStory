@@ -2654,6 +2654,15 @@ export class Game implements GameAPI {
     (quem === 'jogador' ? this.player : this.parceiro).rig.lavar(pose, alto);
   }
 
+  curlingNaCena(quem: 'jogador' | 'parceiro', pose: 'varrer' | 'lancar' | null, forca = 0): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.curling(pose, forca);
+  }
+
+  maosDe(quem: 'jogador' | 'parceiro', soADireita = false): THREE.Vector3 {
+    const rig = (quem === 'jogador' ? this.player : this.parceiro).rig;
+    return soADireita ? rig.maoDireitaNoMundo(new THREE.Vector3()) : rig.maosNoMundo(new THREE.Vector3());
+  }
+
   comemorar(quem: 'jogador' | 'parceiro'): void {
     (quem === 'jogador' ? this.player : this.parceiro).rig.cheer();
   }

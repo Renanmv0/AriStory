@@ -273,7 +273,9 @@ export function entradaDoNoel(c: CenaDaCeia, noel: Noel, saco: T.Object3D, de: {
   // as agulhas e a neve que caem da árvore a cada puxão, e o pó de neve onde ele cai
   const neve = new NuvemDeParticulas(160, P.neveDoGalhoDaCeia);
   const agulhas = new NuvemDeParticulas(120, P.agulhaDaArvoreDaCeia);
-  for (const n of [neve, agulhas]) { n.malha.userData.semSombra = true; w.root.add(n.malha); }
+  const nuvens = [neve, agulhas];
+  // (cada nuvem é um desenho por quadro mesmo vazia: fica escondida enquanto não tem bolinha no ar)
+  for (const n of nuvens) { n.malha.userData.semSombra = true; n.malha.visible = false; w.root.add(n.malha); }
   // o confete do "Ho, ho, ho": papeizinhos nas cores do casaco, um lote só, posto pela conta do relógio
   const N_CONFETE = 70;
   const geoConfete = new T.PlaneGeometry(.06, .04);
@@ -445,7 +447,10 @@ export function entradaDoNoel(c: CenaDaCeia, noel: Noel, saco: T.Object3D, de: {
     }
   };
   const tique = (dtReal: number): void => {
-    if (!ativo) return;
+    if (!ativo) {
+      for (const n of nuvens) n.malha.visible = false;
+      return;
+    }
     const dt = dtReal * ritmoDaEntrada.vezes;
     const antes = C;
     if (rodando) {
@@ -465,6 +470,7 @@ export function entradaDoNoel(c: CenaDaCeia, noel: Noel, saco: T.Object3D, de: {
     const dtc = andou ? dt * escala(C) : 0;
     neve.tique(dtc);
     agulhas.tique(dtc);
+    for (const n of nuvens) n.malha.visible = n.vivas > 0;
     if (!desfeito) posar(C);
     if (C >= ate && pronto) { const p = pronto; pronto = null; p(); }
     if (!c.viva() && pronto) { const p = pronto; pronto = null; p(); }

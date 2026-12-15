@@ -3706,6 +3706,10 @@ export const PALETTE = {
   garrafaTermica: 0xc94a3a,
   canecaDaCabana: 0xf3ede2,
   rejuntoDaCabana: 0xe6dac4,
+  // a partida de curling: as estrelinhas de tontura da Josefina, os pontinhos da mira no gelo e o anel da pedra que pontua
+  estrelaDeTontura: 0xffd84d,
+  miraDoCurling: 0xfff3c4,
+  anelDaPedraQuePontua: 0xfff7e0,
   gelo: 0xd6eef8,
 } as const;
 

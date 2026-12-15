@@ -34,6 +34,7 @@ import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
 import { montarPresentinhos } from './presentinhosDoParque';
 import { montarShowNoGelo, type LagoDoShow } from './showNoGelo';
 import { JOSEFINA_NA_CABANA, montarOCurlingNoMundo, type RioDoCurling } from './curlingNoRio';
+import { montarJogoDeCurling } from './jogoDeCurling';
 
 /*
  * O DIA DE NATAL NO VILLA-LOBOS (`docs/NATAL.md`, §5; pedido do Renan: "no dia
@@ -535,7 +536,16 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   }
 
   // ------------------------------------------------- o curling no rio congelado (NATAL.md §5.12)
-  if (pecas.rio) montarOCurlingNoMundo(w, pecas.rio);
+  const curling = pecas.rio ? montarOCurlingNoMundo(w, pecas.rio) : null;
+  if (curling) {
+    montarJogoDeCurling(w, curling, {
+      rocco, josefina, deServico, ocupado: guerra,
+      corrida: (ligada) => {
+        if (ligada) voltarACorrer();
+        else { flynn.correr(false); rocco.correr(false); assistindo = null; }
+      },
+    });
+  }
 
   // ------------------------------------------------- os enfeites na beira dos caminhos (depois da turma: eles fogem de quem está lá)
   enfeitarABeira(w, pecas, bengalas);
@@ -549,7 +559,9 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     // neve é o que não é caminho varrido (nem a praça de pedrinha, a calçada da loja e a rua), nem água
     naNeve: (x, z) => !!beira && beira.caminho(x, z) > 0.45 && beira.livre(x, z) && !(agua?.fundura && agua.fundura(x, z) > -0.15)
       // nem a calçada e o gelo do rio
-      && !(pecas.rio && x < -51.8),
+      && !(pecas.rio && x < -51.8)
+      // nem o assoalho da cabana do curling
+      && !(curling && curling.dentroDaCabana(x, z)),
     turma: [...new Set([...vivos, ...turmaNaCena(w.root).values()])],
     suspensa: () => guerra.ativa,
   });

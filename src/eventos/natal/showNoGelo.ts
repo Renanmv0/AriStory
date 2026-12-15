@@ -327,7 +327,9 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
   const neve = new NuvemDeParticulas(220, P.neveDoChao);
   const lascas = new NuvemDeParticulas(90, P.geloDoLagoRaso);
   const pingos = new NuvemDeParticulas(60, P.geloDoLagoMeio);
-  for (const n of [neve, lascas, pingos]) { n.malha.userData.semSombra = true; w.root.add(n.malha); }
+  const nuvens = [neve, lascas, pingos];
+  // (cada nuvem é um desenho por quadro mesmo vazia: fica escondida enquanto não tem bolinha no ar)
+  for (const n of nuvens) { n.malha.userData.semSombra = true; n.malha.userData.doShow = true; n.malha.visible = false; w.root.add(n.malha); }
 
   // ------------------------------------------------- onde as coisas do show moram, no palco
   const H = Pa(-1.4, 2.9);
@@ -1324,7 +1326,10 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
   };
 
   const tique = (dtReal: number): void => {
-    if (!tocando) return;
+    if (!tocando) {
+      for (const n of nuvens) n.malha.visible = false;
+      return;
+    }
     tReal += dtReal;
     const dt = dtReal * ritmoDoShow.vezes;
     const antesC = C;
@@ -1347,6 +1352,7 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
     neve.tique(dtc);
     lascas.tique(dtc);
     pingos.tique(dtc);
+    for (const n of nuvens) n.malha.visible = n.vivas > 0;
     posar(C);
     // a neve fina que os patins levantam nas passadas fortes, e os riscos no gelo
     const est = estadoDoJeanLuc(C);

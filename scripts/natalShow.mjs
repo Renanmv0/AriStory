@@ -218,7 +218,8 @@ if (parte('show')) {
   await p.waitForFunction(() => window.jogo.hot?.id === 'natal:dia:show-no-gelo' && !window.jogo.transitioning);
   await p.keyboard.press('KeyE');
   await p.waitForFunction(() => document.querySelector('.escolhas.show button'));
-  await p.waitForFunction(() => (document.querySelector('.dialogue.show .text')?.textContent ?? '').endsWith('?'), null, { timeout: 15000 }).catch(() => {});
+  // (a máquina de escrever da fala: com a máquina ocupada por outros testes, 15 s não bastavam)
+  await p.waitForFunction(() => (document.querySelector('.dialogue.show .text')?.textContent ?? '').endsWith('?'), null, { timeout: 60000 }).catch(() => {});
   const pergunta = await p.evaluate(() => document.querySelector('.dialogue.show .text')?.textContent ?? '');
   ok(pergunta.includes('de novo'), `a segunda vez pergunta "de novo" (${pergunta})`);
   await p.getByRole('button', { name: 'Daqui a pouco' }).click();

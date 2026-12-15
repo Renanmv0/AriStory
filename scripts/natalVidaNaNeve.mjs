@@ -260,7 +260,8 @@ if (['chao', 'pegadas', 'bafo', 'galho', 'peso'].some(parte)) {
     await p.evaluate(() => { for (const c of window.jogo.current.world.root.children) if ('eraVisivel' in c.userData) { c.visible = c.userData.eraVisivel; delete c.userData.eraVisivel; } });
     difs.sort((a, b) => a - b);
     const peso = difs[2];
-    const malhas = await p.evaluate((nomes) => window.jogo.current.world.root.children.filter((c) => nomes.includes(c.name)).length, NOMES);
+    // (as nuvens do show do Jean-Luc têm o mesmo nome: ficam de fora pela etiqueta)
+    const malhas = await p.evaluate((nomes) => window.jogo.current.world.root.children.filter((c) => nomes.includes(c.name) && !c.userData.doShow).length, NOMES);
     ok(malhas === 5 && peso <= 5, `o peso: ${malhas} malhas, +${peso} desenhos por quadro (${sem.calls} → ${com.calls}), ${sem.triangles} → ${com.triangles} triângulos`);
   }
 }

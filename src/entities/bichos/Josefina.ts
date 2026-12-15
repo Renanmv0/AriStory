@@ -48,6 +48,16 @@ export class Josefina extends Bicho {
   /** a plantinha do vasinho das costas, que balanca quando ela anda */
   private readonly muda = new THREE.Group();
 
+  /**
+   * A PEDRA VIVA (o curling no rio congelado, `eventos/natal/jogoDeCurling.ts`): quem manda e a cena. `recolhe` (0 a
+   * 1) puxa a cabeca, as patas e o rabo para dentro do casco e deita o casco no chao (o aro encostando no gelo);
+   * `giro` gira o casco em volta dele mesmo (ela desliza girando, como a pedra); `tonta` (0 a 1) e a cabecinha
+   * saindo zonza, balancando em roda; `pisca` fecha os olhinhos. Nulo (o padrao), nada abaixo muda a Josefina de
+   * sempre.
+   */
+  noCasco: { recolhe: number; giro: number; tonta: number; tempo: number } | null = null;
+  private readonly baseDasPatas: THREE.Vector3[] = [];
+
   constructor(area: AreaDoBicho) {
     super(area, {
       /**
@@ -153,6 +163,7 @@ export class Josefina extends Bicho {
       }
       this.corpo.add(perna);
       this.patas.push(perna);
+      this.baseDasPatas.push(perna.position.clone());
     }
 
     // ------------------------------------------------------ pescoco e cabeca
@@ -370,5 +381,51 @@ export class Josefina extends Bicho {
     // no carinho ela fecha os olhinhos de contente
     const aberto = 1 - carinho * 0.8;
     for (const olho of this.olhos) olho.scale.y = Math.max(0.15, aberto);
+
+    this.posarNoCasco();
+  }
+
+  /**
+   * RECOLHIDA NO CASCO, por cima da pose de sempre. A cabeca entra INTEIRA (o pescoco recua ate o meio do casco: a
+   * cupula, de 0,35 de raio em `z`, cobre a cabeca la dentro), as patas sobem e encolhem para debaixo da borda, o
+   * rabinho some, e o casco DESCE ate o aro encostar no chao — sem as patas ela e so o casco, como a pedra. Zonza, a
+   * cabeca sai devagar e roda em circulo (o "rodando" de desenho), um tico torta.
+   */
+  private posarNoCasco(): void {
+    const c = this.noCasco;
+    if (!c) {
+      for (const [i, perna] of this.patas.entries()) {
+        perna.scale.setScalar(1);
+        perna.position.copy(this.baseDasPatas[i]);
+      }
+      this.rabo.scale.setScalar(1);
+      this.cabeca.rotation.z = 0;
+      this.corpo.rotation.y = 0;
+      return;
+    }
+    const r = Math.max(0, Math.min(1, c.recolhe));
+    const suave = r * r * (3 - 2 * r);
+    // o pescoco: de onde a pose deixou ate o fundo do casco
+    this.pescoco.position.z += (-0.1 - this.pescoco.position.z) * suave;
+    this.pescoco.rotation.y *= 1 - suave;
+    this.pescoco.rotation.x += (0.05 - this.pescoco.rotation.x) * suave;
+    for (const [i, perna] of this.patas.entries()) {
+      const base = this.baseDasPatas[i];
+      perna.scale.setScalar(1 - 0.75 * suave);
+      perna.position.set(base.x * (1 - 0.25 * suave), base.y + 0.05 * suave, base.z * (1 - 0.25 * suave));
+      perna.rotation.x *= 1 - suave;
+    }
+    this.rabo.scale.setScalar(Math.max(0.001, 1 - suave));
+    // o casco desce ate o aro no chao (a borda de baixo do aro fica em 0,12)
+    this.corpo.position.y = this.corpo.position.y * (1 - suave) - 0.118 * suave;
+    this.corpo.rotation.z *= 1 - suave;
+    this.corpo.rotation.y = c.giro;
+    // zonza: a cabeca roda em circulo e pende de lado
+    const t = c.tempo;
+    const tonta = Math.max(0, Math.min(1, c.tonta));
+    this.cabeca.rotation.z = Math.sin(t * 5.5) * 0.28 * tonta;
+    this.cabeca.rotation.x += Math.cos(t * 5.5) * 0.18 * tonta;
+    this.pescoco.rotation.y += Math.sin(t * 2.2) * 0.25 * tonta;
+    if (tonta > 0.01) for (const olho of this.olhos) olho.scale.y = Math.max(0.15, 0.45 + 0.3 * Math.sin(t * 3));
   }
 }

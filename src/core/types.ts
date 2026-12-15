@@ -1248,6 +1248,14 @@ export interface GameAPI {
    * devolve os braços.
    */
   lavarNaCena(quem: 'jogador' | 'parceiro', pose: 'esponja' | 'mangueira' | null, alto?: number): void;
+  /**
+   * O CURLING (o rio congelado do Natal): `'lancar'` é o deslize baixo da largada, a mão direita na pedra; `'varrer'`
+   * é a varrida, as duas mãos no cabo (a vassoura é da cena: `maosDe`). `forca` (0 a 1) é a pressa da varrida.
+   * `null` devolve a pose de sempre, devagar. Só de pé (montado numa âncora vale).
+   */
+  curlingNaCena(quem: 'jogador' | 'parceiro', pose: 'varrer' | 'lancar' | null, forca?: number): void;
+  /** o meio das duas mãos de quem, no mundo (ou só a ponta da direita) */
+  maosDe(quem: 'jogador' | 'parceiro', soADireita?: boolean): THREE.Vector3;
   /** o pulinho de comemoração de um dos dois (o mesmo de quando ganha memória) */
   comemorar(quem: 'jogador' | 'parceiro'): void;
   /** o ponto mais alto da cabeça de um dos dois (com o cabelo e o chapéu), no mundo: onde pousa a neve do galho */

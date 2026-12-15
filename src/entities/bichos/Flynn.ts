@@ -265,6 +265,16 @@ export class Flynn extends Bicho {
    */
   driblando = false;
   marcando = 0;
+  /**
+   * O CURLING (o Rocco no rio congelado, `eventos/natal/jogoDeCurling.ts`), por cima de tudo: `lanca` (0 a 1) é o
+   * DESLIZE da largada — o abre-pernas baixo, a da esquerda na frente e a da direita esticada atrás, o tronco
+   * debruçado, a pata direita na frente, rente ao gelo (na pedra), e a esquerda aberta de lado para o equilíbrio;
+   * `varre` (0 a 1) é a VARRIDA — debruçado, as duas patas no cabo da vassoura (a vassoura é da cena: `maoDaBola` é
+   * onde ela encosta), os braços indo e vindo e as pernas arrastando no ritmo; `forca` (0 a 1) é a pressa dela.
+   * Nulo (o padrão), nada muda o atleta de sempre.
+   */
+  noCurling: { lanca: number; varre: number; forca: number } | null = null;
+  private faseDaVarrida = 0;
   /** a fase do quique (rad): a bola na mão a cada meia volta, e no chão no meio */
   faseDoDrible = 0;
   private misturaDrible = 0;
@@ -1250,5 +1260,54 @@ export class Flynn extends Bicho {
     // contente (carinho, festa), ele sorri de olho apertadinho
     abertura = Math.min(abertura, 1 - (carinho * 0.55 + festa * 0.4));
     for (const olho of this.olhos) olho.scale.y = abertura;
+
+    if (this.noCurling) this.posarNoCurling(dt);
+  }
+
+  /** o deslize da largada e a varrida, misturados por cima da pose que já foi escrita (ver `noCurling`) */
+  private posarNoCurling(dt: number): void {
+    const c = this.noCurling!;
+    const lanca = Math.max(0, Math.min(1, c.lanca));
+    const varre = Math.max(0, Math.min(1, c.varre)) * (1 - lanca);
+    const forca = Math.max(0, Math.min(1, c.forca));
+    this.faseDaVarrida += dt * (7 + 9 * forca);
+    const f = this.faseDaVarrida;
+    // o tronco e o abre-pernas (os ângulos das pernas são do MUNDO: a perna desconta a dobra do tronco)
+    const dobra = 0.62 * lanca + 0.5 * varre + this.corpo.rotation.x * (1 - lanca - varre);
+    const passo = Math.sin(f * 0.5) * 0.22 * varre;
+    const pernas: Array<[number, number]> = [
+      // [no deslize, na varrida] — a esquerda (0) na frente, a direita (1) atrás
+      [-0.95, -0.28 + passo],
+      [1.05, 0.28 - passo],
+    ];
+    let abre = 0;
+    for (const [i, perna] of this.pernas.entries()) {
+      const mundo = pernas[i][0] * lanca + pernas[i][1] * varre + (perna.rotation.x + this.corpo.rotation.x) * (1 - lanca - varre);
+      perna.rotation.x = mundo - dobra;
+      abre = Math.max(abre, Math.abs(mundo));
+    }
+    const h = this.ficha.escala * QUADRIL;
+    this.corpo.rotation.x = dobra;
+    this.corpo.position.z = -h * Math.sin(dobra);
+    this.corpo.position.y = h * (1 - Math.cos(dobra)) - h * (1 - Math.cos(abre)) + Math.abs(Math.sin(f)) * 0.012 * varre;
+    // os braços
+    const [esq, dir] = this.bracos;
+    const vai = Math.sin(f) * (0.18 + 0.12 * forca);
+    const alvoDir = { x: (-1.05 * lanca + (-0.78 + vai) * varre) - dobra * (lanca + varre), z: 0.12 * lanca - 0.22 * varre };
+    const alvoEsq = { x: (-0.35 * lanca + (-1.12 + vai) * varre) - dobra * (lanca + varre), z: -1.25 * lanca + 0.22 * varre };
+    const peso = lanca + varre;
+    for (const [braco, alvo] of [[dir, alvoDir], [esq, alvoEsq]] as const) {
+      braco.rotation.x += (alvo.x - braco.rotation.x) * peso;
+      braco.rotation.z += (alvo.z - braco.rotation.z) * peso;
+    }
+    // a mão da vassoura (ou da pedra): refeita com os braços desta pose
+    esq.updateMatrix();
+    dir.updateMatrix();
+    this.pata.set(0, -0.205, 0).applyMatrix4(esq.matrix);
+    this.outraPata.set(0, -0.205, 0).applyMatrix4(dir.matrix);
+    if (lanca > 0.5) this.maoDaBola.position.copy(this.outraPata);
+    else this.maoDaBola.position.addVectors(this.pata, this.outraPata).multiplyScalar(0.5);
+    // a cabeça olha para a frente, para a pedra (e não para o gelo debaixo do focinho)
+    this.cabeca.rotation.x += (-0.45 * lanca - 0.3 * varre) * 1;
   }
 }

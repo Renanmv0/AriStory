@@ -48,6 +48,13 @@ const PECAS = [
   ['holofote-do-show', 'villa-lobos&ate=dia', [], 'natal'],
   ['namoradeira-do-camarote', 'villa-lobos&ate=dia', [], 'natal'],
   ['placa-de-reservado', 'villa-lobos&ate=dia', [], 'natal'],
+  // o curling no rio congelado (dia 25, NATAL.md §5.12): a cabana da Josefina, o apoio da largada, o placar de lousa,
+  // as cordas de bandeirinhas e o aviso de gelo fino (a cabana e o placar passam pela `fundir`: SEM_FUNDIR=1 mede)
+  ['cabana-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
+  ['apoio-da-largada', 'villa-lobos&ate=dia', [], 'natal'],
+  ['placar-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
+  ['corda-de-bandeirinhas', 'villa-lobos&ate=dia', [], 'natal'],
+  ['placa-de-gelo-fino', 'villa-lobos&ate=dia', [], 'natal'],
   // a cerca, o arco e os enfeites na neve em volta da ceia (NATAL.md §1.5, a etapa 2): os enfeites são fundo
   // (`fundirComoFundo`), então só se medem com SEM_FUNDIR=1
   ['cerca-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],

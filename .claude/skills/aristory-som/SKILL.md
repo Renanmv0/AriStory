@@ -236,6 +236,14 @@ começo e rareando, e um "uuh!" de dois tons por baixo; o `n` muda a semente) e 
 cresce por 1,9 s, e o prato). Picos: `aplausos` 0,07 e o `rufar` de 0,04 a ~0,07 no fim (a primeira versão saiu com
 0,03 nos dois: o filtro do chiado come o volume); os climas 0,24–0,37.
 
+**O curling no rio congelado** (`eventos/natal/jogoDeCurling.ts`, NATAL.md §5.12): três sons. `pedraDeslizando` é o
+ronco do granito no gelo — um chiado passa-baixa de ~240 Hz sustentado e um seno de ~60 Hz por baixo, 0,6 s, que a
+cena emenda a cada ~0,42 s enquanto a pedra anda (o `n` alterna o filtro: a pedra não vira metrônomo); `pedraBatendo`
+é o "toc" de pedra em pedra (um estalinho de chiado agudo, um triângulo descendo, um quadrado curtinho abafado e o
+baque de 170→80 Hz); `varrer` é o "fsh" da escova, um chiado agudo de 0,1 s que alterna o vai e o vem pelo `n`. Picos
+no `.wav`: `pedraDeslizando` 0,045 (é fundo, como o passo), `varrer` 0,05 e `pedraBatendo` 0,13 (o impacto, abaixo
+do `tibum`).
+
 **As balas na cesta** (`balas`, a caça de doces ou travessuras,
 `eventos/halloween/caca.ts`): seis toquinhos secos de triângulo, cada um
 descendo de tom (o plástico oco da cestinha), mais fracos e mais juntos, e

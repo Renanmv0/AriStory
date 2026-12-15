@@ -1,10 +1,9 @@
 import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import type { GeloDoRinque } from '../../core/shaders';
-import { GeloDoRinque as Gelo } from '../../core/shaders';
+import { GeloDoRinque as Gelo, type GeloDoRinque } from '../../core/shaders';
 import { PALETTE as P } from '../../palette';
-import { fundir } from '../../world/fundir';
+import { fundir, juntarPorCor } from '../../world/fundir';
 import { geloDetalhe, geloPorDentro } from '../../world/texturasDeGelo';
 import { bordaDeGelo } from '../../world/pracaDeGelo';
 import { CabanaDoCurling } from '../../world/natal/cabanaDoCurling';
@@ -51,8 +50,11 @@ export const daCabana = (lx: number, lz: number): V2 => ({ x: CURLING.cabana.x +
 export const naCabana = (x: number, z: number): V2 => ({ x: CURLING.cabana.z - z, z: x - CURLING.cabana.x });
 /** um ponto da pista (o `x` das regras, à direita de quem lança, e o `s`) no mundo */
 export const daPista = (x: number, s: number): V2 => ({ x: CURLING.cx - x, z: CURLING.z0 + s });
-/** onde a Josefina passa o dia 25: no tapete da cabana, perto das plantas */
-export const JOSEFINA_NA_CABANA = daCabana(-0.9, 0.75);
+/**
+ * onde a Josefina passa o dia 25: na porta da cabana, do lado de fora (ela conta na listinha do dia — "Feliz Natal à
+ * turma" —, e de dentro, com o telhado em cima, ninguém a acharia)
+ */
+export const JOSEFINA_NA_CABANA = daCabana(1.55, 2.95);
 
 /** os times das oito pedras: as quatro da dupla (alça vermelha) e as quatro da Cabana (alça amarela) */
 export const TIMES_DAS_PEDRAS: TimeDaPedra[] = ['dupla', 'dupla', 'dupla', 'dupla', 'cabana', 'cabana', 'cabana', 'cabana'];
@@ -64,6 +66,8 @@ export interface CurlingNoMundo {
   geloDaPista: GeloDoRinque;
   /** a pedra `i` de volta à prateleira da cabana */
   guardar(i: number): void;
+  /** o ponto do mundo está no assoalho da cabana (com uma folga) */
+  dentroDaCabana(x: number, z: number, folga?: number): boolean;
 }
 
 /** põe a cabana, a pista, as pedras, o placar e as cordas no mundo (o dia 25 com o rio congelado) */
@@ -109,7 +113,16 @@ export function montarOCurlingNoMundo(w: WorldBuilder, rio: RioDoCurling): Curli
 
   // ------------------------------------------------ a cabana
   const cabana = new CabanaDoCurling();
-  w.add(fundir(w.place(cabana.group, C.cabana.x, 0, C.cabana.z, Math.PI / 2)));
+  // as dezenas de miudezas de cor lisa (vasos, pedras da prateleira, chaleira, lenha…) viram uma malha só, com a cor
+  // nos vértices, e o resto se junta por material: a mesma imagem, com uma fração dos desenhos
+  w.place(cabana.group, C.cabana.x, 0, C.cabana.z, Math.PI / 2);
+  juntarPorCor(cabana.group);
+  // e dentro dos dois grupos que somem quando a dupla entra (cada um continua inteiro, só mais leve)
+  for (const nome of ['teto', 'paredes-que-saem']) {
+    const grupo = cabana.group.getObjectByName(nome);
+    if (grupo instanceof THREE.Group) juntarPorCor(grupo);
+  }
+  w.add(fundir(cabana.group));
   for (const c of cabana.colisores) {
     const p = daCabana(c.x, c.z);
     // girada um quarto de volta: a meia largura vira a meia fundura
@@ -145,7 +158,11 @@ export function montarOCurlingNoMundo(w: WorldBuilder, rio: RioDoCurling): Curli
   w.onUpdate((dt) => geloDaPista.tique(dt));
   // o teste acha tudo por aqui
   w.root.userData.curling = { cabana, pedras, placar, geloDaPista, rio };
-  return { cabana, pedras, placar, geloDaPista, guardar };
+  const dentroDaCabana = (x: number, z: number, folga = 0.3): boolean => {
+    const l = naCabana(x, z);
+    return cabana.dentro(l.x, l.z, folga);
+  };
+  return { cabana, pedras, placar, geloDaPista, guardar, dentroDaCabana };
 }
 
 /** o rótulo de quem fala no curling (as falas do Natal têm rótulo fixo) */

@@ -148,6 +148,9 @@ export type SomNome =
   | 'buzinaDaTiaLiz'
   | 'tocaAqui'
   | 'esfrega'
+  | 'pedraDeslizando'
+  | 'pedraBatendo'
+  | 'varrer'
   | 'buzinaDaLimusine'
   // a caça de doces ou travessuras: as balas caindo na cestinha de abóbora
   | 'balas'
@@ -1703,6 +1706,29 @@ export const EFEITOS: Record<SomNome, Receita> = {
     chiado(ctx, destino, { quando: t, dur: 0.16, vol: 0.047, freq: 1500, glide: 2300, q: 0.7, sustenta: 0.4 });
     chiado(ctx, destino, { quando: t + 0.2, dur: 0.12, vol: 0.036, freq: 2100, glide: 1400, q: 0.7, sustenta: 0.4 });
     if (n % 2 === 0) tom(ctx, destino, { freq: nota(DO + 28), glide: nota(DO + 31), quando: t + 0.08, dur: 0.06, vol: 0.012, ataque: 0.006, tipo: 'triangle' });
+  },
+
+  /**
+   * O CURLING NO RIO CONGELADO (o Natal, `eventos/natal/jogoDeCurling.ts`). `pedraDeslizando` é o ronco do granito no
+   * gelo pontilhado: um chiado grave e comprido (passa-baixa) com um seno bem grave por baixo, tocado em fila enquanto
+   * a pedra anda (emenda um no outro, como o gás do fogareiro); o `n` alterna o grave para não virar metrônomo. É fundo.
+   */
+  pedraDeslizando: ({ ctx, destino, t, n }) => {
+    chiado(ctx, destino, { quando: t, dur: 0.62, vol: 0.06, freq: n % 2 ? 260 : 220, glide: n % 2 ? 230 : 250, q: 0.7, tipo: 'lowpass', sustenta: 0.6 });
+    tom(ctx, destino, { freq: n % 2 ? 62 : 58, quando: t, dur: 0.6, vol: 0.035, ataque: 0.08, tipo: 'sine' });
+  },
+
+  // a batida de uma pedra na outra: o "toc" seco de granito (dois estalinhos agudos e o baque grave por baixo)
+  pedraBatendo: ({ ctx, destino, t }) => {
+    chiado(ctx, destino, { quando: t, dur: 0.05, vol: 0.12, freq: 2600, glide: 1400, q: 1.1 });
+    tom(ctx, destino, { freq: nota(DO + 19), glide: nota(DO + 14), quando: t, dur: 0.06, vol: 0.06, ataque: 0.002, tipo: 'triangle' });
+    tom(ctx, destino, { freq: nota(DO + 26), quando: t + 0.004, dur: 0.035, vol: 0.03, ataque: 0.002, tipo: 'square', abafo: 3200 });
+    tom(ctx, destino, { freq: 170, glide: 80, quando: t, dur: 0.14, vol: 0.09, ataque: 0.003, tipo: 'sine' });
+  },
+
+  // a vassoura no gelo: o "fsh" curtinho da escova (o `n` alterna o filtro: o vai e o vem)
+  varrer: ({ ctx, destino, t, n }) => {
+    chiado(ctx, destino, { quando: t, dur: 0.1, vol: 0.06, freq: n % 2 ? 3200 : 2500, glide: n % 2 ? 2000 : 3600, q: 0.8, sustenta: 0.3 });
   },
 
   tocaAqui: ({ ctx, destino, t }) => {

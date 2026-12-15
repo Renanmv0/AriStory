@@ -455,13 +455,15 @@ export class CabanaDoCurling {
 
     // a verga da porta e os batentes
     malha(new THREE.BoxGeometry(PORTA.a1 - PORTA.a0 + 0.24, 0.12, 0.3), caixilho, frenteA, (PORTA.a0 + PORTA.a1) / 2, PORTA.alto + 0.06, 0);
-    for (const x of [PORTA.a0 - 0.04, PORTA.a1 + 0.04]) {
+    // (meio centímetro para dentro do vão: o rejunto das toras para em `a0`/`a1`, e a face não pode casar com a dele)
+    for (const x of [PORTA.a0 - 0.035, PORTA.a1 + 0.035]) {
       malha(new THREE.BoxGeometry(0.08, CORTE + 0.1, 0.3), caixilho, frenteB, x, (CORTE + 0.1) / 2, 0);
       malha(new THREE.BoxGeometry(0.081, PORTA.alto - CORTE - 0.1, 0.3), caixilho, frenteA, x, (PORTA.alto + CORTE + 0.1) / 2, 0);
     }
     // a soleira e o degrau de tábua
-    malha(new THREE.BoxGeometry(PORTA.a1 - PORTA.a0, 0.03, 0.3), madeiraEscura, frenteB, (PORTA.a0 + PORTA.a1) / 2, 0.015, 0);
-    malha(new THREE.BoxGeometry(1.4, 0.035, 0.5), madeira, frenteB, (PORTA.a0 + PORTA.a1) / 2, 0.0175, 0.42);
+    // (cada peça que pousa no chão desce um pouco diferente: as bases não casam umas com as outras)
+    malha(new THREE.BoxGeometry(PORTA.a1 - PORTA.a0, 0.032, 0.29), madeiraEscura, frenteB, (PORTA.a0 + PORTA.a1) / 2, 0.014, 0);
+    malha(new THREE.BoxGeometry(1.4, 0.038, 0.5), madeira, frenteB, (PORTA.a0 + PORTA.a1) / 2, 0.016, 0.42);
 
     // a PORTA de tábuas, aberta para fora e deitada na parede, com o coraçãozinho recortado e a guirlanda
     {
@@ -496,12 +498,12 @@ export class CabanaDoCurling {
 
     // ------------------------------------------------ o assoalho, por dentro
     {
-      const piso = malha(new THREE.BoxGeometry(W - 0.2, 0.02, D - 0.2), assoalho, g, 0, 0.01, 0);
+      const piso = malha(new THREE.BoxGeometry(W - 0.2, 0.024, D - 0.2), assoalho, g, 0, 0.008, 0);
       piso.castShadow = false;
       // as juntas das tábuas, rentes
       for (let i = 1; i < 9; i++) {
         const z = -D / 2 + 0.1 + (i * (D - 0.2)) / 9;
-        const junta = malha(new THREE.BoxGeometry(W - 0.22, 0.004, 0.012), madeiraEscura, g, 0, 0.021, z);
+        const junta = malha(new THREE.BoxGeometry(W - 0.22, 0.004, 0.012), madeiraEscura, g, 0, 0.0205, z);
         junta.castShadow = false;
       }
     }
@@ -869,7 +871,7 @@ export class CabanaDoCurling {
     for (const y of prateleiras) {
       for (let k = 0; k < 4; k++) malha(new THREE.BoxGeometry(L + 0.04, 0.03, 0.09), madeira, p, 0, y, -F / 2 + 0.07 + k * 0.1);
       // a régua da frente, com os dentes que seguram a pedra
-      malha(new THREE.BoxGeometry(L + 0.06, 0.06, 0.03), escura, p, 0, y + 0.03, F / 2 - 0.01);
+      malha(new THREE.BoxGeometry(L + 0.075, 0.06, 0.03), escura, p, 0, y + 0.03, F / 2 - 0.01);
     }
     // o tampo de cima, com um festão de pinheiro
     malha(new THREE.BoxGeometry(L + 0.1, 0.04, F + 0.04), madeira, p, 0, 1.2, 0);

@@ -215,7 +215,7 @@ export class CharacterRig {
    * a esponja, ou com as duas mãos na pistola da mangueira. `miraAlta` (0 a 1) ergue a mangueira para o céu. O peso
    * entra e sai devagar, por cima da pose de parado.
    */
-  private lavagem: 'esponja' | 'mangueira' | null = null;
+  private lavagem: 'esponja' | 'mangueira' | 'varrer' | 'lancar' | null = null;
   private lavagemAlvo = 0;
   private lavagemPeso = 0;
   private miraAlta = 0;
@@ -1823,6 +1823,35 @@ export class CharacterRig {
     this.miraAlta = THREE.MathUtils.clamp(alto, 0, 1);
   }
 
+  /**
+   * O CURLING (o rio congelado do Natal, `eventos/natal/jogoDeCurling.ts`), no mesmo trilho da lavagem: `'lancar'` é
+   * o DESLIZE da largada (o abre-pernas baixo — a esquerda na frente, a direita esticada atrás —, o tronco debruçado,
+   * a mão direita na frente, na alça da pedra, e a esquerda aberta de lado); `'varrer'` é a VARRIDA (debruçado, as
+   * duas mãos no cabo da vassoura, que é da cena, os braços indo e vindo e os pés arrastando no ritmo). `forca` (0 a
+   * 1) é a pressa da varrida. `null` devolve devagar.
+   */
+  curling(pose: 'varrer' | 'lancar' | null, forca = 0): void {
+    if (pose) this.lavagem = pose;
+    this.lavagemAlvo = pose ? 1 : 0;
+    this.miraAlta = THREE.MathUtils.clamp(forca, 0, 1);
+  }
+
+  /** o meio das duas mãos no mundo (onde a cena encaixa o cabo da vassoura) */
+  maosNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
+    const ponta = this.spec.height * 0.3 * 0.98;
+    this.armL.updateWorldMatrix(true, false);
+    this.armR.updateWorldMatrix(true, false);
+    const a = this.armL.localToWorld(new THREE.Vector3(0, -ponta, 0));
+    const b = this.armR.localToWorld(alvo.set(0, -ponta, 0));
+    return b.add(a).multiplyScalar(0.5);
+  }
+
+  /** a ponta da mão direita no mundo (onde vai a alça da pedra, no deslize) */
+  maoDireitaNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
+    this.armR.updateWorldMatrix(true, false);
+    return this.armR.localToWorld(alvo.set(0, -this.spec.height * 0.3 * 0.98, 0));
+  }
+
   /** a ponta da mão do lado `-X` (o `armL`) no mundo: o toca aqui mede o encontro com a pata do Flynn */
   maoEsquerdaNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
     this.armL.updateWorldMatrix(true, false);
@@ -2541,6 +2570,8 @@ export class CharacterRig {
       this.head.rotation.x += 0.06 * k;
       this.head.rotation.z += Math.cos(t) * 0.05 * k;
       this.maoDir.rotation.set(-this.armR.rotation.x, 0, -this.armR.rotation.z);
+    } else if (this.lavagem === 'lancar' || this.lavagem === 'varrer') {
+      this.poseDeCurling(k);
     } else {
       const a = this.miraAlta;
       const tremor = Math.sin(this.relogioDaLavagem * 23) * 0.018;
@@ -2550,6 +2581,50 @@ export class CharacterRig {
       this.head.rotation.x += (-0.04 - 0.22 * a) * k;
       this.maoDir.rotation.set(-this.armR.rotation.x - 0.62 * a - 0.04, 0, -this.armR.rotation.z);
     }
+  }
+
+  /**
+   * O DESLIZE E A VARRIDA DO CURLING (ver `curling`). Os ângulos das pernas e dos braços são do MUNDO: os membros são
+   * filhos do corpo, e o corpo debruça em volta dos pés — então cada membro desconta a dobra. E o corpo desce o tanto
+   * que o abre-pernas encurta a altura do quadril, para os pés ficarem no gelo.
+   */
+  private poseDeCurling(k: number): void {
+    const lanca = this.lavagem === 'lancar';
+    const forca = this.miraAlta;
+    const t = this.relogioDaLavagem * (lanca ? 1 : 7 + 9 * forca);
+    const perna = this.alturaDaPerna;
+    const dobra = lanca ? 0.55 : 0.4;
+    // [esquerda, direita] no mundo; varrendo, os pés arrastam no ritmo da vassoura (meia volta por varrida)
+    const arrasta = lanca ? 0 : Math.sin(t * 0.5) * 0.2;
+    const pernas = lanca ? [-0.97, 0.97] : [-0.3 + arrasta, 0.3 - arrasta];
+    const abre = Math.max(Math.abs(pernas[0]), Math.abs(pernas[1]));
+    const mix = (o: THREE.Euler, x: number, z: number): void => {
+      o.x += (x - o.x) * k;
+      o.y += (0 - o.y) * k;
+      o.z += (z - o.z) * k;
+    };
+    this.body.rotation.x += (dobra - this.body.rotation.x) * k;
+    mix(this.legL.rotation, pernas[0] - dobra, 0);
+    mix(this.legR.rotation, pernas[1] - dobra, 0);
+    // o quadril sobe com a dobra (o corpo gira nos pés) e desce com o abre-pernas
+    const desce = perna * Math.cos(dobra) - perna * Math.cos(abre);
+    this.body.position.y -= desce * k;
+    // (ninguém mais escreve o `z` do corpo: ele é escrito inteiro aqui, e volta a zero com o peso)
+    this.body.position.z = -perna * Math.sin(dobra) * 0.6 * k;
+    if (lanca) {
+      // a direita na frente, baixa (na pedra); a esquerda aberta de lado (o equilíbrio)
+      mix(this.armR.rotation, -1.12 - dobra, -0.08);
+      mix(this.armL.rotation, -0.25 - dobra, -1.25);
+      this.head.rotation.x += -0.48 * k;
+    } else {
+      // as duas no cabo, a direita embaixo e a esquerda em cima, indo e vindo juntas
+      const vai = Math.sin(t) * (0.16 + 0.12 * forca);
+      mix(this.armR.rotation, -0.7 + vai - dobra, -0.3);
+      mix(this.armL.rotation, -1.12 + vai - dobra, 0.36);
+      this.body.rotation.z += Math.sin(t) * 0.035 * k;
+      this.head.rotation.x += -0.3 * k;
+    }
+    this.maoDir.rotation.set(0, 0, 0);
   }
 
   /**
