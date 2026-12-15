@@ -1401,7 +1401,7 @@ chegando para dar palpite nas poses, e um filtro de flashback no começo que log
   PLANO HOLANDÊS (a câmera torta; `setCameraOmbro` ganhou o `rolar`) e a isométrica seguindo o Noel na corrida. Os
   gags: a câmera chegando devagar na Estella quietinha e a porta batendo; os PLANOS DE REAÇÃO da Estella (o rosto
   parado e o silêncio depois de cada rajada do Noel); o Noel subindo a escada rolante CORRENDO e a Estella subindo
-  PARADA, devagarinho, num plano que não acaba ("Cheguei faz um tempão! Faz uns… três segundos!"); o Noel se vendo no
+  PARADA, devagarinho, vista do patamar de cima e crescendo de frente para a lente, num plano que não acaba ("Cheguei faz um tempão! Faz uns… três segundos!"); o Noel se vendo no
   espelho por cima do ombro ("Ele tá me imitando!"); a Valentina SUBINDO PELA ESCADA já posando, vista do patamar
   ("Alguém disse… SESSÃO DE FOTOS?"); cada clique da rajada de um lugar (de frente, de cima, de lado, de baixo no
   ângulo de herói, torto); a árvore revelada dos pés à estrela e fotografada "de cima, como o anjinho vê"; o pânico do
@@ -1411,7 +1411,7 @@ chegando para dar palpite nas poses, e um filtro de flashback no começo que log
   `HISTORIA_DO_NOEL`.
 - As falas são MINHAS (provisórias, até o Renan mandar as dele).
 - Teste: `scripts/natalBoutique.mjs` (`SO=sem|loja|historia`): mede as fases, cada foto no mezanino na frente do
-  espelho, e fotografa cada plano novo da câmera (`plano-NN-nome.png`).
+  espelho, e fotografa cada plano novo da câmera (`plano-NN-nome.png`, e a subida da Estella no meio e no fim).
 
 ## 6. Depois (perguntas ao Renan)
 

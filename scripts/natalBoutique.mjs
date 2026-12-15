@@ -9,7 +9,9 @@
  *    provas e a de Papai Noel, a Valentina, o visor e as polaroides), uma foto a cada fase, a volta à calçada, o fim,
  *    a memória e a flag; e recarregar com a Estella de volta ao "Falar com a Estella".
  *
- * Uso: node scripts/natalBoutique.mjs /tmp/nb   (SO=sem|loja|historia; CEL=1 no celular em pé; VEZES=2 acelera)
+ * Uso: node scripts/natalBoutique.mjs /tmp/nb   (SO=sem|loja|historia; CEL=1 no celular em pé; VEZES=2 acelera;
+ *   DBG=1 imprime onde estão o Noel e a Estella a cada plano; PARAR=n para no n-ésimo plano, só para depurar — as
+ *   conferências do fim falham com ele)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -193,7 +195,7 @@ if (parte('historia')) {
       // o espelho do mezanino (a planta da loja: x 3,4, z −4,4)
       return {
         fase: f.fase, fotos: f.fotos, prova: f.prova, lembranca: ef.lembranca, passes: ef.passes, plano: f.plano, andar: f.andar,
-        noel: { y: n.y, aoEspelho: Math.hypot(n.x - 3.4, n.z + 4.4) },
+        noel: { y: n.y, aoEspelho: Math.hypot(n.x - 3.4, n.z + 4.4) }, ex: f.estella.group.position.x,
         dbg: `noel ${n.x.toFixed(2)},${n.z.toFixed(2)} ry ${f.noel.group.rotation.y.toFixed(2)} | estella ${f.estella.group.position.x.toFixed(2)},${f.estella.group.position.z.toFixed(2)} ry ${f.estella.group.rotation.y.toFixed(2)} pai ${f.estella.group.parent?.type} alvo ${Math.atan2(n.x - f.estella.group.position.x, n.z - f.estella.group.position.z).toFixed(2)} cabeca ${(() => { const c = f.estella.group.getObjectByName('cabeca-da-estella'); if (!c) return '?'; const v = c.getWorldPosition(c.position.clone()); const o = f.estella.group.getWorldPosition(c.position.clone()); return `${(v.x - o.x).toFixed(2)},${(v.z - o.z).toFixed(2)}`; })()}`,
       };
     });
@@ -211,6 +213,12 @@ if (parte('historia')) {
       if (process.env.PARAR && planos.size >= Number(process.env.PARAR)) break;
       await p.waitForTimeout(350);
       await foto(`plano-${String(planos.size).padStart(2, '0')}-${e.plano}`);
+    }
+    // a subida da Estella na escada: uma foto no meio e outra perto do fim (a de começo é a do plano)
+    if (e.plano === 'estella-na-escada') {
+      for (const [nome, ate] of [['escada-meio', -0.5], ['escada-fim', -1.6]]) {
+        if (e.ex < ate && !planos.has(nome)) { planos.add(nome); await foto(`plano-${nome}`); }
+      }
     }
     if (e.fotos > fotosVistas) {
       fotosVistas = e.fotos;

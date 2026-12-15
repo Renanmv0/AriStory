@@ -201,7 +201,14 @@ function montarOFlashback(w: WorldBuilder, pecas: PecasDaBoutique): void {
   const ESTELLA_ASSISTINDO = { x: ESP.x - 1.5, z: ESP.z + 3.0 };
   /** do pé da escada até a rampa (térreo), e do patamar de cima até o palco (mezanino), contornando o vão e as premium */
   const ATE_A_ESCADA = [{ x: 2.5, z: -0.6 }, { x: 2.5, z: -2.9 }, { x: BASE + 0.45, z: ESC.z }];
-  const DO_PATAMAR = [{ x: TOPO - 0.75, z: ESC.z + 0.1 }, { x: TOPO - 0.7, z: -2.75 }, { x: -0.55, z: -2.9 }, { x: 0.6, z: -3.6 }, { x: 2.4, z: -3.45 }];
+  // (a quina do vão fica em x −0,8, z −3,1, e o pedestal da primeira premium em 0,4, −2,35 com 0,95 de raio: o Noel
+  // passa entre os dois, rente ao vão, e só depois desce para o lado do espelho)
+  const DO_PATAMAR = [
+    { x: TOPO - 0.75, z: ESC.z + 0.1 }, { x: TOPO - 0.7, z: -2.75 }, { x: -0.9, z: -2.8 },
+    { x: -0.4, z: -3.25 }, { x: 0.6, z: -3.75 }, { x: 2.4, z: -3.5 },
+  ];
+  /** a Estella chega pelo outro lado: do meio das duas premium (o vão entre os pedestais) até quem fotografa */
+  const ENTRE_AS_PREMIUM = [{ x: -0.6, z: -0.95 }, { x: 1.6, z: -0.95 }];
 
   // ------------------------------------------------- o elenco do passado
   const parado = (x: number, z: number) => ({ minX: x, maxX: x, minZ: z, maxZ: z });
@@ -547,8 +554,9 @@ function montarOFlashback(w: WorldBuilder, pecas: PecasDaBoutique): void {
       estella.group.position.set(BASE - 0.1, 0, ESC.z);
       estella.group.rotation.y = -Math.PI / 2;
       estella.pararDeEncarar();
-      // no ar, em cima do vão da escada, olhando para baixo: ela vem subindo na direção da lente, parada, de cara parada
-      cortar(plano(-1.7, A + 1.1, -3.45, 0.7, 0.9, ESC.z, 52), 'estella-na-escada');
+      // do patamar de cima, logo acima do corrimão, olhando escada abaixo: a linha passa pelo vão (a laje não tapa) e
+      // ela vem subindo DE FRENTE para a lente, crescendo, parada e de cara parada
+      cortar(plano(TOPO - 0.6, A + 1.3, ESC.z + 0.25, -0.4, 2.3, ESC.z, 34), 'estella-na-escada');
       g.som('porta');
       const subindo = { t: 0 };
       await new Promise<void>((pronto) => {
@@ -565,11 +573,11 @@ function montarOFlashback(w: WorldBuilder, pecas: PecasDaBoutique): void {
       // corta para cima: ele, de pé no tapetinho, esperando faz um "tempão"
       mostrar(1);
       ficha(estella).emCima = true;
-      estella.group.position.set(DO_PATAMAR[2].x, A, DO_PATAMAR[2].z);
+      estella.group.position.set(ENTRE_AS_PREMIUM[0].x, A, ENTRE_AS_PREMIUM[0].z);
       deFrente();
       cortar(FOTO.geral, 'geral');
       await falar(g, [[N, 'Cheguei! Cheguei faz um tempão! Faz uns… três segundos!', 'rapido']]);
-      await caminho(estella, DO_PATAMAR.slice(3), 1.6);
+      await caminho(estella, ENTRE_AS_PREMIUM.slice(1), 1.6);
       await estella.irPara(FOTOGRAFO.x, FOTOGRAFO.z, 1.6);
       olharPara(estella, PALCO);
       cortar(doisNoQuadro(noel, estella, 3.2, 40), 'dois');
