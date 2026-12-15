@@ -32,6 +32,7 @@ import { circuloEncosta } from '../../world/collision';
 import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
 import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
 import { montarPresentinhos } from './presentinhosDoParque';
+import { montarShowNoGelo, type LagoDoShow } from './showNoGelo';
 
 /*
  * O DIA DE NATAL NO VILLA-LOBOS (`docs/NATAL.md`, §5; pedido do Renan: "no dia
@@ -73,6 +74,8 @@ export interface PecasDoParqueDeNatal {
   beira?: BeiraDoParque;
   /** os moradores do parque (o Mano, o Cookie, a Estella e o Jean-Luc) e a trava que os tira do posto: entram na foto da turma */
   moradores?: { quem: readonly MoradorDoParque[]; trava: { festa: boolean } };
+  /** o lago congelado (só no dia 25): o palco do show do Jean-Luc (`showNoGelo.ts`) */
+  lago?: LagoDoShow;
 }
 
 type V2 = { x: number; z: number };
@@ -511,6 +514,21 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
       }
     },
   });
+
+  // ------------------------------------------------- o show do Jean-Luc no lago congelado (NATAL.md §5.11)
+  // antes dos enfeites da beira: os holofotes em volta do lago são do mundo, e os enfeites fogem deles.
+  // A plateia é a turma sem o Capy e o Noel (os dois já têm a cena engraçada deles no Natal).
+  if (pecas.lago) {
+    montarShowNoGelo(w, pecas.lago, {
+      todos: [gatito, ...irmas, valentina, pietro, liz, flynn, rocco, gina, josefina, walter],
+      deServico, gatito, irmas, valentina, pietro, liz, flynn, rocco,
+      ocupado: guerra,
+      corrida: (ligada) => {
+        if (ligada) voltarACorrer();
+        else { flynn.correr(false); rocco.correr(false); assistindo = null; }
+      },
+    });
+  }
 
   // ------------------------------------------------- os enfeites na beira dos caminhos (depois da turma: eles fogem de quem está lá)
   enfeitarABeira(w, pecas, bengalas);

@@ -3635,6 +3635,28 @@ export const PALETTE = {
   presenteDouradoRoxoEscuro: 0x3c1c5c,
   presenteDouradoOuro: 0xf2c14e,
   presenteDouradoBrilho: 0xfff1b8,
+  /*
+   * O SHOW NO GELO DO JEAN-LUC (NATAL.md §5.11, parte 2; `world/natal/palcoDoGelo.ts`): o holofote de teatro (a lata
+   * preta fosca, o ferro do tripé e o aro de alumínio), a lente apagada e a acesa, as quatro luzes do show (o branco
+   * quente da luz de seguir e as três cores do final), o cabo no chão, a namoradeira de veludo do camarote com os pés
+   * dourados, a placa do "RÉSERVÉ" e a lâmina dos patins do pato
+   */
+  holofoteLata: 0x2c2f38,
+  holofoteLataEscura: 0x1d1f26,
+  holofoteFerro: 0x4a505c,
+  holofoteAluminio: 0xb9c1cc,
+  holofoteLenteApagada: 0x5d6b7a,
+  holofoteLenteAcesa: 0xfff4d8,
+  luzDoShowBranca: 0xfff1cf,
+  luzDoShowRosa: 0xffa9d2,
+  luzDoShowAzul: 0x9fd4ff,
+  luzDoShowDourada: 0xffd36e,
+  caboDoHolofote: 0x24262c,
+  camaroteVeludo: 0xa8253c,
+  camaroteVeludoEscuro: 0x7a1a2b,
+  camaroteDourado: 0xd9a948,
+  placaReservada: 0x2a2440,
+  laminaDosPatins: 0xdde4ec,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

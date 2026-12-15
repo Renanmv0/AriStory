@@ -1,0 +1,230 @@
+/**
+ * O SHOW DO JEAN-LUC NO LAGO CONGELADO (`docs/NATAL.md` §5.11, pedido do Renan, 2026-12-14): no dia 25, o
+ * camarote na ponta do trapiche, os oito holofotes em volta do lago e o show inteiro (`eventos/natal/showNoGelo.ts`).
+ *
+ *  - SEM: sem o `?natal` e antes do dia 25 (`ate=ceia`), nada do show (nem camarote, nem holofote, nem prompt);
+ *  - PALCO (`?natal&ate=dia`): o camarote no trapiche, os holofotes fora do gelo e longe de colisor e interação, o
+ *    prompt "Sentar no camarote" e o peso na vista de sempre;
+ *  - SHOW: sentar (a fala de antes e a pergunta), e o relógio do show parado em cada momento (`MARCOS_DO_SHOW`) com
+ *    uma foto de cada; as falas na ordem; a memória; e TUDO DE VOLTA (o Jean-Luc, os patos, a turma, os holofotes
+ *    apagados, a luz, a música, a dupla de pé no trapiche) e o "Ver o show no gelo de novo?".
+ *
+ * Uso: node scripts/natalShow.mjs /tmp/ns   (SO=sem|palco|show; CEL=1 no celular em pé; VEZES=3 acelera)
+ */
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+
+const OUT = process.argv[2] ?? '/tmp/ns';
+const BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173';
+const CEL = process.env.CEL === '1';
+const SO = process.env.SO ?? '';
+const VEZES = Number(process.env.VEZES ?? 2);
+const parte = (n) => !SO || SO.split(',').includes(n);
+await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch({
+  executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium',
+  args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'],
+});
+const falhas = [];
+const ok = (cond, msg) => { console.log(`${cond ? '✓' : '✗'} ${msg}`); if (!cond) falhas.push(msg); };
+const erros = [];
+const p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 1150, height: 820 } });
+p.setDefaultTimeout(300000);
+p.on('pageerror', (e) => erros.push(e.message));
+p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
+const sufixo = CEL ? '-cel' : '';
+const SAVE = 'aristory.save.v1.natal-2026';
+const abrir = async (q) => {
+  if (p.url().startsWith(BASE)) await p.evaluate((k) => localStorage.removeItem(k), SAVE);
+  await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' });
+  await p.waitForFunction(() => window.jogo?.current && !window.jogo.transitioning);
+  await p.waitForTimeout(900);
+};
+const quadros = (n = 3) => p.evaluate((n) => new Promise((r) => {
+  let i = 0; const f = () => (++i >= n ? r() : requestAnimationFrame(f)); requestAnimationFrame(f);
+}), n);
+const foto = async (nome) => { await quadros(3); await p.screenshot({ path: `${OUT}/${nome}${sufixo}.png` }); };
+const estado = () => p.evaluate(() => {
+  const w = window.jogo.current.world;
+  const sh = w.root.userData.showNoGelo;
+  return {
+    tem: !!sh,
+    prompt: w.interactables.some((i) => i.id === 'natal:dia:show-no-gelo'),
+    camarote: !!w.root.getObjectByName('namoradeira-do-camarote'),
+    holofotes: sh ? sh.holofotes() : [],
+    calls: window.jogo.renderer.info.render.calls,
+    tris: window.jogo.renderer.info.render.triangles,
+  };
+});
+/** fecha a fala aberta (clicando), devolvendo "quem: texto" */
+const passarFala = async () => {
+  // espera a fala terminar de ser escrita (o texto parar de crescer)
+  let antes = '', iguais = 0;
+  for (let i = 0; i < 40 && iguais < 2; i++) {
+    await p.waitForTimeout(300);
+    const agora = await p.evaluate(() => document.querySelector('.dialogue.show .text')?.textContent ?? '');
+    iguais = agora && agora === antes ? iguais + 1 : 0;
+    antes = agora;
+  }
+  const f = await p.evaluate(() => {
+    const d = document.querySelector('.dialogue.show');
+    if (!d || document.querySelector('.escolhas.show button')) return null;
+    const r = `${d.querySelector('.who')?.textContent ?? ''}: ${d.querySelector('.text')?.textContent ?? ''}`;
+    d.click();
+    return r;
+  });
+  await p.waitForTimeout(200);
+  await p.evaluate((f) => {
+    const d = document.querySelector('.dialogue.show');
+    // um segundo clique só se a MESMA fala ainda está aberta (e nunca numa pergunta)
+    if (d && f && f.endsWith(d.querySelector('.text')?.textContent ?? '\u0000') && !document.querySelector('.escolhas.show button')) d.click();
+  }, f);
+  await p.waitForTimeout(250);
+  return f;
+};
+
+if (parte('sem')) {
+  for (const q of ['?cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos']) {
+    await abrir(q);
+    const e = await estado();
+    ok(!e.tem && !e.prompt && !e.camarote, `${q}: nada do show (gancho ${e.tem}, prompt ${e.prompt}, camarote ${e.camarote})`);
+  }
+}
+
+if (parte('palco') || parte('show')) {
+  await abrir('?natal&ate=dia&cena=villa-lobos');
+  const e = await estado();
+  ok(e.tem && e.prompt, 'no dia 25: o gancho do show e o prompt do camarote');
+  ok(e.holofotes.length === 8, `oito holofotes (${e.holofotes.length})`);
+  const medida = await p.evaluate(() => {
+    const w = window.jogo.current.world;
+    const sh = w.root.userData.showNoGelo;
+    const gelo = w.root.getObjectByName('agua-do-lago').userData.geloDoLago;
+    return sh.holofotes().map((h) => ({
+      noGelo: gelo.fundura(h.x, h.z) > 0,
+      perto: Math.min(...w.interactables.filter((i) => i.id !== 'natal:dia:show-no-gelo').map((i) => Math.hypot(i.x - h.x, i.z - h.z))),
+    }));
+  });
+  ok(medida.every((m) => !m.noGelo), 'nenhum holofote em cima do gelo');
+  ok(medida.every((m) => m.perto > 1.0), `nenhum holofote em cima de uma interação (mais perto: ${Math.min(...medida.map((m) => m.perto)).toFixed(2)} m)`);
+  console.log(`  peso na vista do lago: ${e.calls} desenhos, ${e.tris} triângulos`);
+  // a vista do lago, de longe (com o camarote e os holofotes)
+  await p.evaluate(() => { const sh = window.jogo.current.world.root.userData.showNoGelo; window.jogo.debugPlace(sh.camarote.x + 1.5, sh.camarote.z + 1.5); });
+  await p.waitForTimeout(800);
+  await foto('00-palco');
+  const peso = await estado();
+  // o peso de antes: as mesmas peças escondidas, a mesma vista
+  const sem = await p.evaluate(async () => {
+    const sh = window.jogo.current.world.root.userData.showNoGelo;
+    for (const o of sh.paradas) o.visible = false;
+    await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(r))));
+    const r = { calls: window.jogo.renderer.info.render.calls, tris: window.jogo.renderer.info.render.triangles };
+    for (const o of sh.paradas) o.visible = true;
+    return r;
+  });
+  console.log(`  peso na isométrica do camarote: ${peso.calls} desenhos, ${peso.tris} triângulos (sem o palco: ${sem.calls} desenhos, ${sem.tris} triângulos)`);
+}
+
+if (parte('show')) {
+  await p.evaluate((v) => { window.jogo.current.world.root.userData.showNoGelo.ritmo.vezes = v; }, VEZES);
+  await p.evaluate(() => {
+    const g = window.jogo;
+    const it = g.current.world.interactables.find((i) => i.id === 'natal:dia:show-no-gelo');
+    g.debugPlace(it.x, it.z);
+  });
+  await p.waitForFunction(() => window.jogo.hot?.id === 'natal:dia:show-no-gelo' && !window.jogo.transitioning);
+  await p.keyboard.press('KeyE');
+  const antes = [];
+  for (let i = 0; i < 10; i++) {
+    const temEscolha = await p.evaluate(() => !!document.querySelector('.escolhas.show button'));
+    if (temEscolha) break;
+    const f = await passarFala();
+    if (f) antes.push(f);
+  }
+  console.log('  antes:', antes.join(' | '));
+  await p.waitForFunction(() => document.querySelector('.escolhas.show button'));
+  await p.getByRole('button', { name: 'Sentar no camarote' }).click();
+
+  const SO_MARCOS = process.env.MARCOS ? process.env.MARCOS.split(',') : null;
+  const marcos = (await p.evaluate(() => Object.entries(window.jogo.current.world.root.userData.showNoGelo.marcos).sort((a, b) => a[1] - b[1])))
+    .filter(([nome]) => !SO_MARCOS || SO_MARCOS.includes(nome));
+  // o show começa depois do escuro da tela
+  await p.waitForFunction(() => window.jogo.current.world.root.userData.showNoGelo.tocando());
+  const falas = [];
+  const todos = await p.evaluate(() => Object.keys(window.jogo.current.world.root.userData.showNoGelo.marcos));
+  for (const [nome, t] of marcos) {
+    const n = todos.indexOf(nome) + 1;
+    await p.evaluate((t) => window.jogo.current.world.root.userData.showNoGelo.parar(t), t);
+    for (;;) {
+      const r = await p.evaluate((t) => {
+        const sh = window.jogo.current.world.root.userData.showNoGelo;
+        if (document.querySelector('.dialogue.show')) return 'fala';
+        if (!sh.tocando()) return 'fim';
+        return sh.relogio() >= t - 1e-4 ? 'chegou' : 'andando';
+      }, t);
+      if (r === 'fala') { const f = await passarFala(); if (f) falas.push(f); continue; }
+      if (r === 'andando') { await p.waitForTimeout(150); continue; }
+      break;
+    }
+    const info = await p.evaluate(() => {
+      const sh = window.jogo.current.world.root.userData.showNoGelo;
+      return { C: sh.relogio(), plano: sh.plano(), jl: sh.jeanLuc(), acesos: sh.holofotes().filter((h) => h.aceso > 0.5).length };
+    });
+    console.log(`  ${String(n).padStart(2, '0')} ${nome} C=${info.C.toFixed(2)} plano=${info.plano} JL=(${info.jl.x.toFixed(1)},${info.jl.y.toFixed(2)},${info.jl.z.toFixed(1)}) ${info.jl.visivel ? '' : '(escondido) '}acesos=${info.acesos}`);
+    await foto(`${String(n).padStart(2, '0')}-${nome}`);
+  }
+  await p.evaluate(() => window.jogo.current.world.root.userData.showNoGelo.parar(null));
+  // as falas do fim, até a cena acabar
+  for (;;) {
+    const r = await p.evaluate(() => (document.querySelector('.dialogue.show') ? 'fala' : window.jogo.player.locked ? 'espera' : 'fim'));
+    if (r === 'fala') { const f = await passarFala(); if (f) falas.push(f); continue; }
+    if (r === 'espera') { await p.waitForTimeout(200); continue; }
+    break;
+  }
+  console.log('  falas:\n   ' + falas.join('\n   '));
+  ok(falas.some((f) => f.includes('bonsoir')) && falas.some((f) => f.includes('prévu')) && falas.some((f) => f.includes('camarote')), 'as falas do show, do bonsoir ao camarote');
+  const ordem = ['bonsoir', 'MORANDO', 'lado errado', 'corps de ballet', 'quadruple', 'prévu', 'Nota dez', 'camarote'].map((t) => falas.findIndex((f) => f.includes(t)));
+  ok(ordem.every((i, k) => i >= 0 && (k === 0 || i > ordem[k - 1])), `as falas na ordem (${ordem.join(',')})`);
+  await p.waitForTimeout(800);
+  const depois = await p.evaluate(() => {
+    const g = window.jogo;
+    const w = g.current.world;
+    const sh = w.root.userData.showNoGelo;
+    const eu = g.playerPosition();
+    return {
+      memoria: g.temMemoria('natal-2026-show-no-gelo'),
+      tocando: sh.tocando(),
+      acesos: sh.holofotes().filter((h) => h.aceso > 0.01).length,
+      jl: sh.jeanLuc(),
+      solto: !g.player.locked,
+      eu: { x: eu.x, z: eu.z },
+      camarote: sh.camarote,
+      buraco: w.root.getObjectByName('buraco-no-gelo')?.visible ?? false,
+    };
+  });
+  ok(depois.memoria, 'a memória "O show no gelo"');
+  ok(!depois.tocando && depois.acesos === 0, `os holofotes apagados no fim (${depois.acesos})`);
+  ok(depois.solto, 'a dupla solta no fim');
+  ok(Math.hypot(depois.eu.x - depois.camarote.x, depois.eu.z - depois.camarote.z) < 2, 'quem joga de pé na frente do camarote');
+  ok(!depois.buraco, 'o buraco do gelo fechado');
+  await foto('99-depois');
+  await p.waitForTimeout(400);
+  // de novo: a pergunta muda
+  await p.evaluate(() => {
+    const g = window.jogo;
+    const it = g.current.world.interactables.find((i) => i.id === 'natal:dia:show-no-gelo');
+    g.debugPlace(it.x, it.z);
+  });
+  await p.waitForFunction(() => window.jogo.hot?.id === 'natal:dia:show-no-gelo' && !window.jogo.transitioning);
+  await p.keyboard.press('KeyE');
+  await p.waitForFunction(() => document.querySelector('.escolhas.show button'));
+  await p.waitForFunction(() => (document.querySelector('.dialogue.show .text')?.textContent ?? '').endsWith('?'), null, { timeout: 15000 }).catch(() => {});
+  const pergunta = await p.evaluate(() => document.querySelector('.dialogue.show .text')?.textContent ?? '');
+  ok(pergunta.includes('de novo'), `a segunda vez pergunta "de novo" (${pergunta})`);
+  await p.getByRole('button', { name: 'Daqui a pouco' }).click();
+}
+
+ok(erros.length === 0, `sem erro de console (${erros.slice(0, 3).join(' | ')})`);
+await browser.close();
+if (falhas.length) { console.log(`\n${falhas.length} falha(s)`); process.exit(1); }
+console.log('\ntudo certo');

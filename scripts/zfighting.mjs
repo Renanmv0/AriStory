@@ -44,6 +44,10 @@ const PECAS = [
   ['montinho-de-neve', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   // o presente dourado do parque nevado (NATAL.md §5.10): a fita, o forro e as fitas da tampa são caixa reta
   ['presente-dourado', 'villa-lobos&ate=ceia', [], 'natal'],
+  // o palco do show do Jean-Luc no lago congelado (dia 25): o holofote, o camarote e a plaquinha
+  ['holofote-do-show', 'villa-lobos&ate=dia', [], 'natal'],
+  ['namoradeira-do-camarote', 'villa-lobos&ate=dia', [], 'natal'],
+  ['placa-de-reservado', 'villa-lobos&ate=dia', [], 'natal'],
   // a cerca, o arco e os enfeites na neve em volta da ceia (NATAL.md §1.5, a etapa 2): os enfeites são fundo
   // (`fundirComoFundo`), então só se medem com SEM_FUNDIR=1
   ['cerca-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],

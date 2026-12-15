@@ -228,6 +228,14 @@ para a vaga da derrapagem e a soma engana): `roncoDaMoto` 0,12 de longe e 0,10 d
 acima da buzina), `derrapagemNaNeve` 0,07, `apitoDeQueda` 0,07 e `pofNaNeve` 0,16 no mergulho (o tombo, o ápice da
 cena — abaixo do `tibum`) e 0,09 na saída.
 
+**O show do Jean-Luc no gelo** (`eventos/natal/showNoGelo.ts`, NATAL.md §5.11): três climas trocados no relógio do
+show — `show-no-gelo` (o balé de caixinha: 112 bpm em ré, arpejo, sininho e guizo), `show-no-gelo-suspense` (o rufar
+antes do quádruplo: 132 bpm, reto, pizzicato e tique, quase sem melodia) e `show-no-gelo-final` (as luzes coloridas:
+bumbo, palmas, sininho) — e dois sons: `aplausos` (uns trinta estalinhos de palma, cada mão num filtro, mais juntos no
+começo e rareando, e um "uuh!" de dois tons por baixo; o `n` muda a semente) e `rufar` (o rulo de caixa que acelera e
+cresce por 1,9 s, e o prato). Picos: `aplausos` 0,07 e o `rufar` de 0,04 a ~0,07 no fim (a primeira versão saiu com
+0,03 nos dois: o filtro do chiado come o volume); os climas 0,24–0,37.
+
 **As balas na cesta** (`balas`, a caça de doces ou travessuras,
 `eventos/halloween/caca.ts`): seis toquinhos secos de triângulo, cada um
 descendo de tom (o plástico oco da cestinha), mais fracos e mais juntos, e

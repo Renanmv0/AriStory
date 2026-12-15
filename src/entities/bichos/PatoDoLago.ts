@@ -111,6 +111,11 @@ export class PatoDoLago extends Bicho {
   }
 
   /** quanto ele anda agora, em m/s (o tamanho do V atrás dele) */
+  /** a cabeça (o show no gelo põe o gorro do Jean-Luc nela) */
+  get cabecaDoPato(): THREE.Object3D {
+    return this.cabeca;
+  }
+
   get velocidade(): number {
     return this.velocidadeAgora;
   }

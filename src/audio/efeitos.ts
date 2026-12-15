@@ -1,4 +1,4 @@
-import { chiado, nota, tom } from './nucleo';
+import { chiado, dado, nota, tom } from './nucleo';
 
 /**
  * Um som para cada ação. Todos desenhados na hora, todos curtos e doces —
@@ -150,7 +150,10 @@ export type SomNome =
   | 'esfrega'
   | 'buzinaDaLimusine'
   // a caça de doces ou travessuras: as balas caindo na cestinha de abóbora
-  | 'balas';
+  | 'balas'
+  // o show do Jean-Luc no lago congelado: a plateia batendo palmas e o rufar antes do salto
+  | 'aplausos'
+  | 'rufar';
 
 /** graus da pentatônica maior, em semitons */
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16];
@@ -1272,6 +1275,38 @@ export const EFEITOS: Record<SomNome, Receita> = {
     });
     tom(ctx, destino, { freq: nota(DO + 24), quando: t + 0.34, dur: 0.32, vol: 0.05, ataque: 0.008, tipo: 'sine' });
     tom(ctx, destino, { freq: nota(DO + 28), quando: t + 0.4, dur: 0.34, vol: 0.042, ataque: 0.008, tipo: 'sine' });
+  },
+
+  // ------------------------------------------- o show do Jean-Luc no gelo (NATAL.md §5.11)
+  // A PLATEIA APLAUDINDO: uns trinta estalinhos de palma (chiados curtíssimos, cada mão num filtro), espalhados
+  // em ~1,6 s, mais juntos no começo e rareando no fim, e um "uuh!" de dois tons por baixo. O n muda a semente.
+  aplausos: ({ ctx, destino, t, n }) => {
+    const sorte = dado(91 + n * 17);
+    for (let i = 0; i < 34; i++) {
+      const u = sorte();
+      const q = t + Math.pow(u, 1.6) * 1.6;
+      const forca = 1 - Math.pow(u, 1.6) * 0.75;
+      chiado(ctx, destino, { quando: q, dur: 0.03 + sorte() * 0.02, vol: 0.16 * forca, freq: 1100 + sorte() * 1500, q: 0.9 + sorte() * 0.6 });
+    }
+    tom(ctx, destino, { freq: nota(DO - 5), glide: nota(DO + 2), quando: t + 0.02, dur: 0.45, vol: 0.018, ataque: 0.05, tipo: 'triangle', abafo: 1200 });
+    tom(ctx, destino, { freq: nota(DO - 1), glide: nota(DO + 4), quando: t + 0.06, dur: 0.4, vol: 0.014, ataque: 0.05, tipo: 'triangle', abafo: 1200 });
+  },
+
+  // O RUFAR DE TAMBOR antes do salto: um rulo de caixa que CRESCE por ~1,9 s (toques de chiado cada vez mais
+  // juntos e mais fortes, com a pele grave por baixo) e o prato no fim.
+  rufar: ({ ctx, destino, t }) => {
+    const DUR = 1.9;
+    let q = 0;
+    let i = 0;
+    while (q < DUR) {
+      const k = q / DUR;
+      chiado(ctx, destino, { quando: t + q, dur: 0.05, vol: 0.05 + 0.12 * k, freq: 2600 - 400 * (i % 2), q: 0.8 });
+      if (i % 2 === 0) tom(ctx, destino, { freq: 190 + (i % 4) * 6, quando: t + q, dur: 0.05, vol: 0.02 + 0.05 * k, tipo: 'triangle' });
+      q += 0.065 - 0.03 * k;
+      i++;
+    }
+    chiado(ctx, destino, { quando: t + DUR, dur: 0.9, vol: 0.09, freq: 7000, glide: 5200, q: 0.6, tipo: 'highpass' });
+    tom(ctx, destino, { freq: 120, glide: 70, quando: t + DUR, dur: 0.22, vol: 0.08, tipo: 'sine' });
   },
 
   /*

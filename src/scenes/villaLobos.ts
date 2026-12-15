@@ -710,6 +710,12 @@ export const villaLobos: SceneDef = {
     // os juncos antigos eram estes quatro sorteios de altura: viraram quatro
     // tufos do taboal (e o sorteio do parque segue igual)
     const alturasDosJuncos = [0, 1, 2, 3].map(() => w.range(1.1, 1.6));
+    /*
+     * OS PATOS NO SHOW DO JEAN-LUC (dia 25, `eventos/natal/showNoGelo.ts`): a pata, os patinhos e os dois soltos
+     * viram corpo de balé; enquanto a pausa está ligada, o laço do lago não mexe neles — quem mexe é o show.
+     */
+    const pausaDosPatos = { ativa: false };
+    const patosDoShow: { mae?: PatoDoLago; patinhos: PatoDoLago[]; outros: PatoDoLago[] } = { patinhos: [], outros: [] };
     montarOLago();
 
     /**
@@ -833,6 +839,7 @@ export const villaLobos: SceneDef = {
       });
       const adultos = [patoSozinho, patoCreme, mae];
       const todosOsPatos = [...adultos, ...patinhos];
+      Object.assign(patosDoShow, { mae, patinhos, outros: [patoSozinho, patoCreme] });
       for (const pato of todosOsPatos) {
         w.add(pato.group);
         // no gelo ninguém mergulha a cabeça (nem bica o fundo): ele anda, desconfiado
@@ -1205,9 +1212,9 @@ export const villaLobos: SceneDef = {
         const ele = g.companionPosition();
 
         // ----------------------------------------------------- os patos
-        for (const pato of adultos) pato.update(dt);
+        if (!pausaDosPatos.ativa) for (const pato of adultos) pato.update(dt);
         // os patinhos atrás da mãe, em fila; com ela parada, em volta dela
-        patinhos.forEach((filhote, i) => {
+        if (!pausaDosPatos.ativa) patinhos.forEach((filhote, i) => {
           const frente = i === 0 ? mae : patinhos[i - 1];
           let alvo: { x: number; z: number };
           if (mae.velocidade < 0.06) {
@@ -7905,6 +7912,14 @@ export const villaLobos: SceneDef = {
     montarNatalNoParque(w, {
       mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua, beira: { caminho, caixa: CAIXA_DOS_CAMINHOS, livre: beiraLivre },
       moradores: { quem: Object.values(CHAMAVEIS), trava: naMesaDePing },
+      // o show do Jean-Luc no lago congelado (só no dia em que ele congela)
+      lago: geloDoLago && patosDoShow.mae ? {
+        centro: NO_LAGO, fundura: (x, z) => geloDoLago.fundura(x, z), naBeira: (a, recuo) => agua.naBeira(a, recuo),
+        riscar: (x0, z0, x1, z1, forca) => geloDoLago.riscar(x0, z0, x1, z1, forca),
+        doTrapiche, giroDoTrapiche: GIRO_DO_TRAPICHE, comprimentoDoTrapiche: TRAPICHE.comprimento,
+        alturaDoTrapiche: TRAPICHE.altura,
+        patos: { mae: patosDoShow.mae, patinhos: patosDoShow.patinhos, outros: patosDoShow.outros, pausa: pausaDosPatos }, jeanLuc,
+      } : undefined,
     });
   },
 };

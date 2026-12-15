@@ -1173,7 +1173,7 @@ e bonitos". Dois PRESENTES DOURADOS a mais no parque nevado, no mesmo `eventos/n
 - **Teste:** `scripts/natalPresentinhos.mjs` (`SO=dourado` a abertura fase por fase, a peça inteira na lente, a tampa
   atrás; `parque`, `fim` e `quintal` contam os dourados também).
 
-### 5.11 O lago congelado do dia 25 (parte 1 FEITA, 2026-12-14)
+### 5.11 O lago congelado do dia 25 (partes 1 e 2 FEITAS, 2026-12-14)
 
 Ideia do Renan (2026-12-14): "e se no dia 25 o lago estivesse congelado e tivesse algum evento relacionado com
 patinação no lago". Ele escolheu o SHOW ENGRAÇADO (os bichos descobrindo o gelo) e depois a DANÇA A DOIS NO GELO com as
@@ -1206,8 +1206,49 @@ Natal ativo; antes dele a água é a de sempre, mesmo nevando, e no fim do Natal
   `SO=gelo`: o gelo, o lago andável varrido ponto a ponto, a cerca do trapiche, o escorregar no lago, na neve e no
   rinque, os riscos no gelo certo, a primeira volta do rinque fora do lago, o peso e as fotos).
 
-**Parte 2 — o show (a fazer).** Na primeira chegada ao lago no dia 25, os bichos descobrindo o gelo (o elenco e as
-gags a combinar com o Renan antes de fazer).
+**Parte 2 — o show do Jean-Luc no gelo (FEITA, 2026-12-14).** O pedido do Renan: "o show engraçado mas … não usasse
+o capy ou outro personagem que ja tem uma cena engraçada no evento. Pode fazer uma cena do Jean-Luc engraçada, e todo o
+show pode ser mais extenso, com holofotes em volta da pista." Então: o Jean-Luc é a estrela, os patos do lago são o
+corpo de baile, e a turma (sem o Capy e o Noel, que já têm a chegada de moto e a entrada pela árvore) é a plateia.
+Tudo em `eventos/natal/showNoGelo.ts`; as peças em `world/natal/palcoDoGelo.ts`.
+
+- **O palco, o dia inteiro do dia 25:** um CAMAROTE na ponta do trapiche (uma namoradeira de veludo vermelho com
+  frisos dourados e a plaquinha "Réservé"), OITO HOLOFOTES de teatro em tripés em volta do lago (menos do lado da
+  plateia), ligados por um cabo que dá a volta na beira. O holofote é uma peça de verdade: lata com aletas, aba,
+  lente, a cabeça que gira e inclina (`HolofoteDoShow.mirar`), o feixe em cone aditivo (`feixeDeLuz` em
+  `core/materials.ts`) e a POÇA de luz pintada no gelo (`pocaDeHolofote`: uma que tinge e uma que soma) — luz
+  pintada, nenhuma luz de verdade. Nada disso fica em cima do gelo, de colisor ou de interação.
+- **O prompt:** "Sentar no camarote" (⛸️) na ponta do trapiche. Na primeira vez os dois leem a plaquinha; depois a
+  pergunta ("Sentar e ver o show?" / "Ver o show no gelo de novo?"). Não entra na listinha do dia 25 e não aparece
+  enquanto o céu está mudando (a noite da foto da turma caindo). Fecha com a memória "O show no gelo".
+- **O show (~79 s, num relógio de cena próprio, com câmera de cena em ~30 planos):**
+  0. as luzes do parque caem, os oito holofotes acendem um a um tremendo e varrem o gelo, juntam no meio… e nada;
+     TOC, TOC, TOC debaixo do gelo, a rachadura cresce, e o Jean-Luc ESTOURA o gelo (os cacos voando), olha em
+     volta, pula para fora, se sacode de pato molhado e abre as asas: "Mesdames et messieurs… bonsoir!";
+  1. LE CYGNE: a volta no lago com a remada dos patins, os riscos no gelo e a neve levantando, o arabesco (com o
+     flash do Pietro na plateia) e a pirueta que acelera até virar borrão e PARA… de costas para a plateia. Ele olha
+     por cima do ombro e volta em quatro pulinhos sem graça;
+  2. LE CORPS DE BALLET: o assobio, e a pata e três patinhos deslizam em fila atrás dele, copiando cada gesto em
+     cânone; o quarto patinho ficou girando como pião longe dali, volta disparado e bate na fila — DOMINÓ de patos,
+     todos de bico no gelo, o Jean-Luc por último; o olhar feio para o atrasado, e o "tchan!" mesmo assim;
+  3. LE QUADRUPLE: os patos viram plateia, o rufar, a volta grande para pegar velocidade, o salto de quatro voltas e
+     meia em CÂMERA LENTA, o pouso perfeito… e o gorro, que voou no salto, cai na cabeça do patinho atrasado (grande
+     demais: tapa os olhos). A reverência;
+  4. a reverência escorrega e ele vai DE BARRIGA pelo gelo inteiro até os pés dos dois no camarote: "…C'était
+     prévu." O patinho devolve o gorro (o gorro voa de volta para a cabeça dele);
+  5. o FINAL: os holofotes trocam para as cores (rosa, azul, dourado), a volta de todos, a pose com os patos em V, a
+     mesura e a plateia aplaudindo (as falas do Gatito, da Valentina e da Tia Liz).
+- **Música e som:** três climas no `audio/musica.ts` (`show-no-gelo`, o balé de caixinha; `show-no-gelo-suspense`,
+  o rufar antes do quádruplo; `show-no-gelo-final`, a festa das luzes coloridas) e dois sons novos
+  (`aplausos`, a plateia batendo palmas, e `rufar`, o rulo de caixa que cresce e o prato).
+- **Tudo volta como estava** (no `finally`): o Jean-Luc (emprestado: quem ainda não o conheceu continua sem conhecer,
+  ele volta para debaixo d'água), o gorro na cabeça dele, os patos (a pausa `pausaDosPatos` no laço do lago), a
+  turma, a corrida do Flynn e do Rocco, os holofotes apagados, a luz e a música; os dois de pé no trapiche.
+- **Peso** (`?natal&ate=dia`, a isométrica parada no camarote, com e sem as peças do palco): 957 → 999 desenhos e
+  412 → 440 mil triângulos no computador; 512 → 524 desenhos no celular em pé. O que só existe no show (o buraco,
+  as poças, o feixe, as partículas) fica escondido fora dele.
+- **Teste:** `scripts/natalShow.mjs` (`SO=sem|palco|show`; `MARCOS=C_RACHA,C_SALTO…` fotografa só alguns momentos;
+  `VEZES=4` acelera).
 
 **Parte 3 — a dança a dois no gelo (a fazer).** Os passos na hora certa (`g.horaCerta`), a dança pelo mesmo motor da
 dança lenta (`g.dancaLenta`, `g.voltinhaNaDanca`), a turma em volta e as plaquinhas de nota.

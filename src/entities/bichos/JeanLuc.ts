@@ -22,6 +22,42 @@ export interface PoseAoVolante {
 }
 
 /**
+ * A POSE DELE NO GELO, de patins (o show no gelo do dia de Natal, `eventos/natal/showNoGelo.ts`): a cena preenche
+ * (onde ele está e para onde olha é a cena que escreve no `group`), o `animar` desenha o corpo. Nasce desligada
+ * (`noGelo = null`), e fora do show nada disto toca no Jean-Luc de sempre. Tudo vai de 0 a 1, menos o que é ângulo.
+ */
+export interface PoseNoGelo {
+  /** a fase da PASSADA (radianos): cada pé empurra para fora e para trás na sua metade */
+  remada: number;
+  /** 0 deslizando parado no pé, 1 remando com força */
+  forcaDaRemada: number;
+  /** a inclinação da curva (−1 a 1): o corpo deita para dentro dela */
+  curva: number;
+  /** o ARABESCO: o corpo deita para a frente, um pé sobe atrás e as asas abrem */
+  arabesco: number;
+  /** as asas abertas como braços de bailarino */
+  asas: number;
+  /** as asas no alto, por cima da cabeça (a pirueta) */
+  noAlto: number;
+  /** agachado, juntando força (antes do salto) */
+  agacha: number;
+  /** encolhido no ar (o salto): as asas coladas e os pés juntos */
+  encolhe: number;
+  /** DE BARRIGA no gelo: o corpo deitado para a frente, as asas para trás e os pés batendo */
+  barriga: number;
+  /** a REVERÊNCIA: o corpo dobra, uma asa no peito e a outra aberta para o lado */
+  reverencia: number;
+  /** tonto: a cabeça rodando */
+  tonto: number;
+  /** o susto: os olhos arregalados e as asas para cima */
+  susto: number;
+  /** para onde a cabeça vira (radianos) */
+  olhar: number;
+  /** o relógio da cena (as coisas que tremem andam nele) */
+  t: number;
+}
+
+/**
  * O JEAN-LUC, o pato francês do lago do Villa Lobos — e o maior entusiasta de
  * tênis de mesa que este parque já teve.
  *
@@ -76,6 +112,12 @@ export class JeanLuc extends Bicho {
 
   /** a pose ao volante do 2CV; `null` (o de sempre) é o pato do lago */
   aoVolante: PoseAoVolante | null = null;
+  /** a pose de patins no gelo (o show do dia de Natal); `null` (o de sempre) é o pato do lago */
+  noGelo: PoseNoGelo | null = null;
+  /** os patins nos dois pés (montados na primeira vez que a cena pede) */
+  private patins: THREE.Group[] = [];
+  /** onde cada pé nasce (a passada mexe a partir daqui) */
+  private readonly baseDosPes: THREE.Vector3[] = [];
 
   /**
    * Quanto ainda falta da comemoração, em segundos.
@@ -208,6 +250,7 @@ export class JeanLuc extends Bicho {
       }
       this.corpo.add(pe);
       this.pes.push(pe);
+      this.baseDosPes.push(pe.position.clone());
     }
 
     // --------------------------------------------------------------- as asas
@@ -473,6 +516,73 @@ export class JeanLuc extends Bicho {
     this.punhoDaRaquete.rotation.set(0.18, 0.45, 0.3);
   }
 
+  /** a boina (a cena do show tira da cabeça quando ela voa) */
+  get boinaDoPato(): THREE.Group {
+    return this.boina;
+  }
+
+  /** o corpo (o show solta a neve dos patins a partir dele) */
+  get corpoDoPato(): THREE.Group {
+    return this.corpo;
+  }
+
+  /**
+   * CALÇA OS PATINS (ou tira): uma lâmina de aço debaixo de cada pata, com a ponta enrolada para cima, os dois
+   * pezinhos que prendem na sola e a tira vermelha cruzando a palma. Montados na primeira vez; depois só aparecem e
+   * somem. A lâmina põe o pato 4,5 cm mais alto — quem sobe é o `animar` (com a pose `noGelo`).
+   */
+  calcarPatins(sim: boolean): void {
+    if (sim && !this.patins.length) {
+      const aco = toon(P.laminaDosPatins);
+      const tira = toon(P.vermelhoFranca);
+      const escuro = toon(P.holofoteLataEscura);
+      for (const pe of this.pes) {
+        const p = new THREE.Group();
+        p.name = 'patins-do-jean-luc';
+        // a lâmina, comprida e fina, com a ponta da frente enrolada
+        const lamina = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.018, 0.17), aco);
+        lamina.position.set(0, -0.083, 0.035);
+        p.add(lamina);
+        const ponta = new THREE.Mesh(new THREE.TorusGeometry(0.022, 0.006, 6, 10, Math.PI * 0.9), aco);
+        ponta.rotation.y = Math.PI / 2;
+        ponta.position.set(0, -0.07, 0.118);
+        p.add(ponta);
+        // os dois pezinhos entre a sola e a lâmina
+        for (const z of [-0.02, 0.085]) {
+          const pino = new THREE.Mesh(new THREE.CylinderGeometry(0.008, 0.01, 0.026, 6), escuro);
+          pino.position.set(0, -0.064, z);
+          p.add(pino);
+        }
+        // a sola dura e a tira por cima da palma
+        const sola = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.01, 0.13), escuro);
+        sola.position.set(0, -0.055, 0.03);
+        p.add(sola);
+        const fita = new THREE.Mesh(new THREE.TorusGeometry(0.036, 0.007, 6, 14, Math.PI), tira);
+        fita.scale.set(1, 0.55, 1);
+        fita.position.set(0, -0.052, 0.035);
+        p.add(fita);
+        pe.add(p);
+        this.patins.push(p);
+      }
+    }
+    for (const p of this.patins) p.visible = sim;
+  }
+
+  /**
+   * SAI DO GELO: a pose de patins desligada e tudo que só ela mexe de volta ao lugar (o tombo do corpo, onde cada pé
+   * nasce, o giro da cabeça e os olhos; a raquete é a cena que guarda e devolve). Os patins ficam no pé até `calcarPatins(false)`.
+   */
+  sairDoGelo(): void {
+    this.noGelo = null;
+    this.corpo.rotation.set(0, 0, 0);
+    this.corpo.position.set(0, 0, 0);
+    this.pes.forEach((pe, i) => { pe.position.copy(this.baseDosPes[i]); pe.rotation.set(0, 0, 0); });
+    for (const asa of this.asas) asa.rotation.set(0, 0, asa.rotation.z);
+    this.cabeca.rotation.set(0, 0, 0);
+    this.rabo.rotation.set(0, 0, 0);
+    for (const olho of this.olhos) olho.scale.setScalar(1);
+  }
+
   /** a altura atual dele, para a cena interpolar a saída da água */
   get altura(): number {
     return this.group.position.y;
@@ -587,5 +697,89 @@ export class JeanLuc extends Bicho {
       this.boina.rotation.z = 0.3 + Math.sin(fase * 13) * 0.07 * carro.vento;
       this.boina.rotation.x = -0.12 - 0.16 * carro.vento;
     }
+
+    const gelo = this.noGelo;
+    if (gelo) this.posarNoGelo(gelo);
+  }
+
+  /**
+   * DE PATINS, a pose inteira sai da ficha `noGelo` (nada de interpolação aqui: quem suaviza é a cena, que desenha o
+   * show como uma conta do relógio). O corpo gira em volta dos pés; o pé de apoio fica deitado no gelo, e o outro é
+   * quem mostra o passo.
+   *
+   * Os sinais de sempre: `rotation.x` POSITIVO no corpo tomba para a frente (+Z); na asa, `rotation.z` com o sinal
+   * do lado (a da esquerda nasce em `x` negativo) abre para fora; `rotation.x` positivo na asa leva a ponta para TRÁS
+   * (o pendurado `−Y` vira `−Z`).
+   */
+  private posarNoGelo(n: PoseNoGelo): void {
+    const s = (a: number) => Math.max(0, Math.min(1, a));
+    const barriga = s(n.barriga);
+    const passo = Math.sin(n.remada);
+    // quanto o corpo tomba para a frente: a remada, o arabesco, o agachado, a reverência e a barriga
+    const tombo = 0.18 * n.forcaDaRemada + 0.95 * s(n.arabesco) + 0.35 * s(n.agacha) + 0.62 * s(n.reverencia);
+    const pitch = tombo * (1 - barriga) + 1.42 * barriga;
+    this.corpo.rotation.set(pitch, 0, -n.curva * 0.28 + passo * 0.1 * n.forcaDaRemada * (1 - barriga)
+      + Math.sin(n.t * 7) * 0.18 * s(n.tonto));
+    // os patins levantam 4,5 cm; agachado desce; de barriga, o corpo deitado fica com a barriga encostando
+    this.corpo.position.set(0, 0.045 - 0.05 * s(n.agacha) + 0.12 * barriga + Math.abs(passo) * 0.008 * n.forcaDaRemada, 0);
+
+    // ------------------------------------------------ os pés
+    const [esq, dir] = this.pes;
+    for (const [i, pe] of [esq, dir].entries()) {
+      const lado = i === 0 ? -1 : 1;
+      const base = this.baseDosPes[i];
+      // a passada: cada pé empurra na sua metade (para fora, para trás, levantando um tico)
+      const empurra = Math.max(0, lado * passo) * n.forcaDaRemada;
+      let x = base.x + lado * 0.045 * empurra, y = base.y + 0.035 * empurra, z = base.z - 0.09 * empurra;
+      let rx = -pitch + 0.25 * empurra, ry = lado * 0.55 * empurra;
+      // o arabesco: o pé da esquerda sobe para trás, esticado
+      if (i === 0) {
+        const a = s(n.arabesco);
+        y += 0.16 * a;
+        z -= 0.16 * a;
+        rx += -1.25 * a;
+      }
+      // encolhido no ar: os pés juntos
+      x -= lado * 0.03 * s(n.encolhe);
+      // a reverência: o pé de trás recua
+      if (i === 0) z -= 0.07 * s(n.reverencia);
+      // de barriga: os pés para cima e batendo (alternados)
+      if (barriga > 0) {
+        rx = rx * (1 - barriga) + (-0.3 + Math.sin(n.t * 13 + i * Math.PI) * 0.55) * barriga;
+        y += 0.03 * barriga;
+      }
+      pe.position.set(x, y, z);
+      pe.rotation.set(rx, ry, 0);
+    }
+
+    // ------------------------------------------------ as asas
+    for (const [i, asa] of this.asas.entries()) {
+      const lado = i === 0 ? -1 : 1;
+      // aberta como braço (até 1,3), no alto por cima da cabeça (2,55), colada no salto, para trás de barriga
+      let z = 0.1 + 1.2 * s(n.asas) + 0.35 * s(n.arabesco) + 1.25 * s(n.noAlto) + 0.9 * s(n.susto);
+      let x = -0.18 * s(n.asas) + 0.15 * s(n.arabesco) - 0.12 * s(n.noAlto);
+      z *= 1 - 0.85 * s(n.encolhe);
+      // a passada: a asa vai e vem com o pé contrário (o balanço do patinador)
+      x += -passo * lado * 0.35 * n.forcaDaRemada * (1 - s(n.asas));
+      // a reverência: a da direita dobra no peito, a da esquerda abre para o lado e para trás
+      const r = s(n.reverencia);
+      if (i === 1) { z = z * (1 - r) - 0.45 * r; x = x * (1 - r) - 1.05 * r; }
+      else { z = z * (1 - r) + 1.0 * r; x = x * (1 - r) + 0.55 * r; }
+      // de barriga: as duas para trás, coladas no corpo, como quem voa de super-herói
+      z = z * (1 - barriga) + 0.38 * barriga;
+      x = x * (1 - barriga) + 1.35 * barriga;
+      asa.rotation.set(x, 0, lado * z);
+    }
+
+    // ------------------------------------------------ o rabinho, o pescoço e a cabeça
+    this.rabo.rotation.set(0, Math.sin(n.t * 3.1) * 0.12 + Math.sin(n.t * 16) * 0.35 * s(n.susto), 0);
+    // o pescoço endireita o olhar: com o corpo tombado ele levanta a cabeça (de barriga, olha para a frente)
+    this.pescoco.rotation.set(0.2 - pitch * 0.55 - 0.5 * barriga + 0.35 * s(n.reverencia), 0, -this.corpo.rotation.z * 0.6);
+    this.cabeca.rotation.set(
+      Math.cos(n.t * 7) * 0.12 * s(n.tonto) - 0.15 * s(n.susto),
+      n.olhar + Math.sin(n.t * 7) * 0.35 * s(n.tonto),
+      Math.sin(n.t * 7 + 1) * 0.2 * s(n.tonto),
+    );
+    for (const olho of this.olhos) olho.scale.setScalar(1 + 0.4 * s(n.susto));
   }
 }

@@ -472,6 +472,93 @@ export function rastroDeLuz(color: number): THREE.MeshBasicMaterial {
 }
 
 /**
+ * O FEIXE DE HOLOFOTE (o show no gelo do Jean-Luc, `world/natal/palcoDoGelo.ts`): o cone de luz que se vê no ar,
+ * da lente até o chão, sem luz de verdade. Um cone ABERTO com a ponta na lente, somado ao que está atrás
+ * (`AdditiveBlending`) e sem gravar profundidade, com duas contas que tiram a cara de "cone de plástico":
+ *
+ *  - no COMPRIMENTO, forte na lente e sumindo para o chão (o degradê no `v` do cone: a ponta é `v = 1`);
+ *  - na LARGURA, macio nas bordas: o alfa cai com o ângulo entre a superfície e o olho (a borda do cone, vista de
+ *    raspão, quase some; o meio, de frente, aparece) — o "pó no ar" de teatro.
+ *
+ * UM POR HOLOFOTE (não é cacheado): a força e a cor andam com o show, cada holofote no seu tempo. A força é o
+ * `opacity` (a soma usa o alfa).
+ */
+let texturaDoFeixe: THREE.CanvasTexture | null = null;
+export function feixeDeLuz(color: number, forca = 0.16): THREE.MeshBasicMaterial {
+  if (!texturaDoFeixe) {
+    const tela = document.createElement('canvas');
+    tela.width = 4;
+    tela.height = 128;
+    const ctx = tela.getContext('2d');
+    if (ctx) {
+      // o canvas desce de cima (v = 1, a lente) para baixo (v = 0, o chão)
+      const g = ctx.createLinearGradient(0, 0, 0, 128);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.25, 'rgba(255,255,255,0.7)');
+      g.addColorStop(0.75, 'rgba(255,255,255,0.32)');
+      g.addColorStop(1, 'rgba(255,255,255,0.12)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 4, 128);
+    }
+    texturaDoFeixe = new THREE.CanvasTexture(tela);
+  }
+  const mat = new THREE.MeshBasicMaterial({
+    color, map: texturaDoFeixe, transparent: true, opacity: forca,
+    blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, fog: false,
+  });
+  mat.onBeforeCompile = (s) => {
+    s.vertexShader = s.vertexShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFeixeN;\nvarying vec3 vFeixeV;')
+      .replace('#include <project_vertex>', '#include <project_vertex>\nvFeixeN = normalize( normalMatrix * normal );\nvFeixeV = -mvPosition.xyz;');
+    s.fragmentShader = s.fragmentShader
+      .replace('#include <common>', '#include <common>\nvarying vec3 vFeixeN;\nvarying vec3 vFeixeV;')
+      .replace('#include <opaque_fragment>', 'diffuseColor.a *= pow( abs( dot( normalize( vFeixeN ), normalize( vFeixeV ) ) ), 1.6 );\n#include <opaque_fragment>');
+  };
+  mat.customProgramCacheKey = () => 'feixe-de-luz';
+  return mat;
+}
+
+/**
+ * A POÇA DE HOLOFOTE: o círculo de luz de teatro no chão — cheio no meio e com a borda MACIA mas definida (a
+ * `luzNoChao` é um degradê do centro para fora, de lampião; o holofote recorta um círculo). Duas camadas, como a
+ * luz na neve: `'tinta'` multiplica o que está embaixo pela cor (o gelo e a neve, que já são quase brancos, ficam
+ * da cor da luz em vez de estourar em branco) e `'soma'` acrescenta o brilho por cima.
+ *
+ * UMA POR HOLOFOTE (não é cacheada): ela anda, muda de cor e acende no tempo do show.
+ */
+let texturaDaPoca: THREE.CanvasTexture | null = null;
+export function pocaDeHolofote(color: number, modo: 'tinta' | 'soma', forca: number): THREE.MeshBasicMaterial {
+  if (!texturaDaPoca) {
+    const tela = document.createElement('canvas');
+    tela.width = 128;
+    tela.height = 128;
+    const ctx = tela.getContext('2d');
+    if (ctx) {
+      const g = ctx.createRadialGradient(64, 64, 0, 64, 64, 64);
+      g.addColorStop(0, 'rgba(255,255,255,1)');
+      g.addColorStop(0.62, 'rgba(255,255,255,0.92)');
+      g.addColorStop(0.8, 'rgba(255,255,255,0.45)');
+      g.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 128, 128);
+    }
+    texturaDaPoca = new THREE.CanvasTexture(tela);
+  }
+  if (modo === 'soma') {
+    return new THREE.MeshBasicMaterial({
+      color, map: texturaDaPoca, transparent: true, opacity: forca,
+      blending: THREE.AdditiveBlending, depthWrite: false,
+    });
+  }
+  return new THREE.MeshBasicMaterial({
+    color, map: texturaDaPoca, transparent: true, opacity: forca, depthWrite: false, fog: false,
+    blending: THREE.CustomBlending, blendEquation: THREE.AddEquation,
+    blendSrc: THREE.DstColorFactor, blendDst: THREE.OneMinusSrcAlphaFactor,
+    premultipliedAlpha: true,
+  });
+}
+
+/**
  * O BRILHO EM LOTE: o mesmo halo macio do `brilhoDeLuz`, para MUITAS luzes
  * num desenho só — as lâmpadas do varal, os vaga-lumes, as estrelas.
  *

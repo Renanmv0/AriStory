@@ -231,6 +231,48 @@ export const CLIMAS: Record<string, Clima> = {
     sinos: true,
   },
   /**
+   * O SHOW DO JEAN-LUC NO LAGO CONGELADO (`eventos/natal/showNoGelo.ts`, NATAL.md §5.11): três climas que a cena
+   * troca no relógio do show. `show-no-gelo` é o balé de caixinha de música — uma valsinha de Natal a 112 bpm em
+   * ré, o arpejo correndo, o sininho cantando bastante e o guizo; `show-no-gelo-suspense` é o rufar antes do
+   * quádruplo (132 bpm, reto, o pizzicato e o tique, quase sem melodia: o relógio que anda); e
+   * `show-no-gelo-final` é o grand finale das luzes coloridas, de festa (bumbo, palmas e sininho).
+   */
+  'show-no-gelo': {
+    bpm: 112,
+    tonica: 38, // ré
+    giro: [maj7(0), maj6(5), m7(2), dom7(7)],
+    melodia: 0.85,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+    sinos: true,
+    guizo: true,
+  },
+  'show-no-gelo-suspense': {
+    bpm: 132,
+    tonica: 38, // ré
+    giro: [m7(0), m7(0), m7(5), dom7(7)],
+    melodia: 0.1,
+    chocalho: false,
+    escala: MENOR_COM_SEGUNDA,
+    reto: true,
+    ostinato: true,
+    tique: true,
+  },
+  'show-no-gelo-final': {
+    bpm: 120,
+    tonica: 38, // ré
+    giro: [maj7(0), maj7(5), m7(9), maj7(7)],
+    melodia: 0.9,
+    chocalho: false,
+    escala: PENTA,
+    reto: true,
+    bumbo: true,
+    palmas: true,
+    sinos: true,
+    guizo: true,
+  },
+  /**
    * A NOITE NA CLAREIRA (a etapa B do acampamento): uma canção de ninar de
    * caixinha — devagar, em fá, a marimba rara e sem chocalho. Ligada pela
    * cena quando anoitece e desligada quando o dia volta.
