@@ -1253,6 +1253,44 @@ Tudo em `eventos/natal/showNoGelo.ts`; as peças em `world/natal/palcoDoGelo.ts`
 **Parte 3 — a dança a dois no gelo (a fazer).** Os passos na hora certa (`g.horaCerta`), a dança pelo mesmo motor da
 dança lenta (`g.dancaLenta`, `g.voltinhaNaDanca`), a turma em volta e as plaquinhas de nota.
 
+### 5.12 O curling no rio congelado (EM ANDAMENTO, 2026-12-15)
+
+O pedido do Renan (2026-12-15, depois do show do Jean-Luc): "quero fazer um jogo de curling de verdade para podermos
+jogar durante o natal, mas não queria no mesmo lago do jean-Luc, e sim nesse lago que fica depois da tenda de
+camping, o lago ficaria congelado e a Josefina com ajuda do Rocco e do cookie construiram uma cabana com algumas
+plantinhas para se esconder do frio ao lado do rio, e dentro teria pedras de curling onde poderemos interagir e
+começar a cutscene do rocco jogando a josefina como pedra de curling e logo depois poderiamos jogar, a josefina que
+fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do curling."
+
+**O plano (as decisões que tomei; o Renan pode trocar):**
+
+- **Onde:** o RIO do fundo do parque (a faixa azul `x −75…−57`, com a calçada de pedrinha em `−58…−52`), que hoje
+  fica fora de onde se anda (o limite é `x = −44`). Só no dia 25 (`lagoCongelado(g)`, como o lago do Jean-Luc): o
+  rio congela (o MESMO decalque com outro material, de gelo) e o limite do parque vai até a outra margem. Chega-se
+  contornando a clareira por cima (`z < 7`), pela neve entre as árvores e a calçada.
+- **A cabana** (`world/natal/cabanaDoCurling.ts`): de troncos, na beira do rio, aberta para o lado da câmera (sem
+  parede translúcida: o telhado sai quando a dupla entra), com as plantinhas da Josefina (floreiras na janela, vasos,
+  um azevinho), o fogareiro de ferro com a chaminé soltando fumaça, as vassouras, o banco e o RACK DAS PEDRAS lá
+  dentro. A pista de curling ao lado, no gelo (a casa pintada, as linhas, os blocos de largada).
+- **Quem está lá:** a Josefina passa o dia 25 na cabana (a conversa dela da listinha vai junto, e o lembrete diz onde).
+  O Rocco é EMPRESTADO da corrida para a cena e a partida (a corrida para e volta no fim, como no show); o Cookie fica
+  na bilheteria (ele ajudou a construir, e a Josefina conta).
+- **A cena:** tocar nas pedras → a Josefina conta da cabana e que estavam ensaiando uma coisa → o Rocco chega → ela
+  se recolhe no casco, o Rocco a lança da largada e corre do lado varrendo, e ela gira pelo gelo até PARAR EXATAMENTE
+  NO BOTÃO (a cena é coreografada, nunca erra) → ela põe a cabeça para fora, tonta e orgulhosa.
+- **A partida (de verdade):** a dupla (pedras de alça vermelha) contra a Cabana (o Rocco e a Josefina, alça amarela).
+  Quatro pedras para cada time por end, dois ends (empatou, um end extra). Cada pedra da dupla é lançada por um dos
+  dois, alternando, e o outro varre. Controles só de TOQUE (o botão do celular é só toque): o efeito (pergunta: para
+  a esquerda ou para a direita), a mira (setas ou o manche, e E confirma), a força (a barra vai e volta, E para; a
+  marca na barra é o peso de chegar na casa) e VARRER (E sem parar enquanto a pedra anda: mais longe e mais reta). A
+  pontuação é a do curling: o time da pedra mais perto do botão ganha um ponto por pedra mais perto que a melhor do
+  outro.
+- **As regras moram em `src/minigames/curling/`** (sem three, passo fixo: o mesmo lance a 20 e a 60 quadros), com o
+  cérebro do Rocco (ele escolhe entre colocar na casa e tirar a pedra da dupla, simulando os lances) e o teste sem
+  navegador `scripts/curling.mjs` (a física, as batidas, a pontuação e o balanço em centenas de partidas).
+- **Extra**, fora da listinha (como o show). A primeira vitória dá a memória e uma pedra de curling para o quintal.
+- As falas são minhas (provisórias, até o Renan mandar as dele).
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.
