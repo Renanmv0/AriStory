@@ -881,6 +881,36 @@ com nome, que a `fundir()` não junta): o rabo do gato (`rabo-0…8`, balança
 mais andando), a cabeça do papagaio e a do corvinho. Teste:
 `scripts/fantasias.mjs`.
 
+### `natal/roupasDeInverno.ts` — os prêmios de Natal (kit por evento, em versões que combinam)
+
+O Uniforme da Cabana (a primeira vitória no curling) e o Kit Quebra-Nozes (o
+show do Jean-Luc, `PREMIOS_DO_SHOW`). Cada kit vem em DUAS VERSÕES que combinam
+(o pedido do Renan): a mesma geometria, duas fichas em `ITENS` com a cor
+trocada (o gorro, o suéter e a calça vermelhos e verdes; a jaqueta e a listra
+da calça vermelhas e azuis), e as peças neutras (bota, luva, sapato) numa ficha
+só. O que ficou de kit:
+
+- **faixa de tricô em canvas** (`texturaDeFaixa`, que repete só em `u`, e
+  `palaNordica`/`barrinhaNordica`: losangos, flocos e pinheirinhos no ponto de
+  meia) e **`anelNoTronco(raio(y), y0, y1, vezes)`**: um anel que segue o raio
+  da roupa em cada altura com `u` dando a volta `vezes` e `v` de 0 a 1 — a pala
+  do suéter e a barra do gorro saem disso, sem esticar o desenho;
+- **penacho fofo**: bolotas (`bolaFofa` do boneco de neve) em fila numa curva,
+  encolhendo para a ponta. Um tubo fino de pena, da câmera de cima, lia como
+  pauzinho branco;
+- **calça que entra na bota**: com a bota alta (cano a `h·0,13`), o tubo da
+  calça afina logo acima da boca do cano (`0,68·R`). Do mesmo raio, a calça e o
+  cano brigavam e saía uma faixa branca serrilhada em volta da bota. Faixa
+  colada na calça (a listra) para no mesmo ponto;
+- **risco de "brilho"** (cápsula cinza no verniz) lia como arranhão: saiu.
+
+Quem é fantasia (o quebra-nozes) entra em `TODAS_AS_FANTASIAS`; roupa de
+inverno de verdade (o uniforme) fica fora do 🎃 e entra em `PECAS_SEM_TINTA`.
+Entrega: `g.ganharPeca` de cada peça e uma flag PRÓPRIA do kit (nunca a
+memória do evento: quem já tinha a memória antes do prêmio ganha na próxima).
+Teste: `FANTASIA=quebraNozes|quebraNozesAzul|cabana|cabanaVerde node
+scripts/fantasias.mjs`.
+
 ## Regressão
 
 `sobreTronco`, `porExtras` e `aplicarVisual` (`CharacterRig.ts`) são

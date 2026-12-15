@@ -67,6 +67,10 @@ import {
   chapeuDeBruxo, tunicaDeBruxo, mangaDeBruxo, meiaListradaDeBruxo, botinhaDeBicoCurvo, vassoura, capaDeEstrelinhas,
 } from './fantasiasDaCaca';
 import { barrigaDeNeve, botinhaDeNeve, cachecolDeNeve, calcaDeNeve, cartolaDeNeve, luvinhasDeNeve, mangaDeNeve } from './natal/bonecoDeNeve';
+import {
+  barretina, botasDeQuebraNozes, calcaDeGala, calcaXadrezDeCurling, gorroNordico, jaquetaDeQuebraNozes, luvasDeGala,
+  mangaDeQuebraNozes, mangaNordica, sapatoDeCurling, sueterNordico,
+} from './natal/roupasDeInverno';
 import { cestaDeAbobora, mapinhaEnrolado } from './halloween/boutique';
 import { CHAVE_DA_CACA, mapinhaDaEstella, pistasDaCaca } from './halloween/mapinha';
 
@@ -2044,6 +2048,123 @@ export const ITENS = {
   },
 
   /* ====================================================================
+   *      AS ROUPAS DE INVERNO DO NATAL (`world/natal/roupasDeInverno.ts`)
+   * ====================================================================
+   * Prêmios dos eventos do dia 25 (pedido do Renan, 2026-12-15), em DUAS
+   * versões que combinam (a mesma geometria, duas fichas). O QUEBRA-NOZES vem
+   * do show do Jean-Luc no gelo e é fantasia (filtro 🎃); o UNIFORME DA
+   * CABANA vem da primeira vitória no curling e é roupa. Nenhum se pinta no
+   * ateliê: são presentes (`PECAS_SEM_TINTA`).
+   */
+  barretinaVermelha: {
+    id: 'barretina-quebra-nozes-vermelha', nome: 'Barretina do quebra-nozes (vermelha)', icone: '💂',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.quebraNozesVermelho, corDetalhe: P.quebraNozesDourado,
+    nota: 'do Jean-Luc · envernizada, com a estrela, a roseta e o penacho',
+    extra: barretina,
+  },
+  barretinaAzul: {
+    id: 'barretina-quebra-nozes-azul', nome: 'Barretina do quebra-nozes (azul)', icone: '💂',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.quebraNozesAzul, corDetalhe: P.quebraNozesDourado,
+    nota: 'do Jean-Luc · envernizada, com a estrela, a roseta e o penacho',
+    extra: barretina,
+  },
+  jaquetaDeGalaVermelha: {
+    id: 'jaqueta-quebra-nozes-vermelha', nome: 'Jaqueta de gala vermelha', icone: '🎖️',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.quebraNozesVermelho, corDetalhe: P.quebraNozesVermelho,
+    nota: 'do Jean-Luc · alamares dourados, dragonas e cinturão',
+    extra: jaquetaDeQuebraNozes, extraBraco: mangaDeQuebraNozes,
+  },
+  jaquetaDeGalaAzul: {
+    id: 'jaqueta-quebra-nozes-azul', nome: 'Jaqueta de gala azul', icone: '🎖️',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.quebraNozesAzul, corDetalhe: P.quebraNozesAzul,
+    nota: 'do Jean-Luc · alamares dourados, dragonas e cinturão',
+    extra: jaquetaDeQuebraNozes, extraBraco: mangaDeQuebraNozes,
+  },
+  calcaDeGalaVermelha: {
+    id: 'calca-quebra-nozes-vermelha', nome: 'Calça de gala de listra vermelha', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.quebraNozesBranco, corDetalhe: P.quebraNozesVermelho,
+    nota: 'do Jean-Luc · branca, com a listra do lado',
+    extra: calcaDeGala,
+  },
+  calcaDeGalaAzul: {
+    id: 'calca-quebra-nozes-azul', nome: 'Calça de gala de listra azul', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.quebraNozesBranco, corDetalhe: P.quebraNozesAzul,
+    nota: 'do Jean-Luc · branca, com a listra do lado',
+    extra: calcaDeGala,
+  },
+  botasDeQuebraNozes: {
+    id: 'botas-quebra-nozes', nome: 'Botas de verniz do quebra-nozes', icone: '👢',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.quebraNozesPreto, corDetalhe: P.quebraNozesDourado,
+    substituiPe: true,
+    nota: 'do Jean-Luc · altas, com o aro e a borla dourados',
+    extra: botasDeQuebraNozes,
+  },
+  luvasDeGala: {
+    id: 'luvas-quebra-nozes', nome: 'Luvas brancas de gala', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.quebraNozesBranco, corDetalhe: P.quebraNozesDourado,
+    nota: 'do Jean-Luc · de cano largo, com o vivo dourado',
+    extra: luvasDeGala,
+  },
+  gorroNordicoVermelho: {
+    id: 'gorro-da-cabana-vermelho', nome: 'Gorro nórdico vermelho', icone: '🧶',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.cabanaVermelho, corDetalhe: P.cabanaCreme,
+    nota: 'da Josefina · punho de flocos e pinheirinhos, pompom fofo',
+    extra: gorroNordico,
+  },
+  gorroNordicoVerde: {
+    id: 'gorro-da-cabana-verde', nome: 'Gorro nórdico verde', icone: '🧶',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.cabanaVerde, corDetalhe: P.cabanaCreme,
+    nota: 'da Josefina · punho de flocos e pinheirinhos, pompom fofo',
+    extra: gorroNordico,
+  },
+  sueterDaCabanaVermelho: {
+    id: 'sueter-da-cabana-vermelho', nome: 'Suéter nórdico da Cabana (vermelho)', icone: '🧶',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.cabanaVermelho, corDetalhe: P.cabanaVermelho,
+    nota: 'tricotado pela Josefina · flocos e pinheirinhos no peito',
+    extra: sueterNordico, extraBraco: mangaNordica,
+  },
+  sueterDaCabanaVerde: {
+    id: 'sueter-da-cabana-verde', nome: 'Suéter nórdico da Cabana (verde)', icone: '🧶',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.cabanaVerde, corDetalhe: P.cabanaVerde,
+    nota: 'tricotado pela Josefina · flocos e pinheirinhos no peito',
+    extra: sueterNordico, extraBraco: mangaNordica,
+  },
+  calcaDeCurlingVermelha: {
+    id: 'calca-de-curling-vermelha', nome: 'Calça xadrez de curling (vermelha)', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.cabanaVermelho, corDetalhe: P.cabanaVerde,
+    nota: 'do Rocco · calça de time de curling, é tradição',
+    extra: calcaXadrezDeCurling,
+  },
+  calcaDeCurlingVerde: {
+    id: 'calca-de-curling-verde', nome: 'Calça xadrez de curling (verde)', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.cabanaVerde, corDetalhe: P.cabanaVermelho,
+    nota: 'do Rocco · calça de time de curling, é tradição',
+    extra: calcaXadrezDeCurling,
+  },
+  sapatosDeCurling: {
+    id: 'sapatos-de-curling', nome: 'Sapatos de curling', icone: '👟',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.cabanaSapato, corDetalhe: P.cabanaDourado,
+    substituiPe: true,
+    nota: 'da Cabana · um pé desliza, o outro segura',
+    extra: sapatoDeCurling,
+  },
+
+  /* ====================================================================
    *      AS FANTASIAS DA CAÇA (`world/fantasiasDaCaca.ts`)
    * ====================================================================
    * A etapa 5b do Halloween (`docs/HALLOWEEN.md`, §5.2): uma fantasia INTEIRA
@@ -2402,11 +2523,24 @@ export const KIT_DE_BONECO_DE_NEVE: readonly ItemDef[] = [
   ITENS.cartolaDeNeve, ITENS.barrigaDeNeve, ITENS.calcaDeNeve, ITENS.botinhaDeNeve, ITENS.luvinhasDeNeve, ITENS.cachecolDeNeve,
 ];
 
+/** o kit QUEBRA-NOZES, o prêmio do show do Jean-Luc no gelo (`eventos/natal/showNoGelo.ts`): a versão vermelha e a azul */
+export const KIT_QUEBRA_NOZES: readonly ItemDef[] = [
+  ITENS.barretinaVermelha, ITENS.barretinaAzul, ITENS.jaquetaDeGalaVermelha, ITENS.jaquetaDeGalaAzul,
+  ITENS.calcaDeGalaVermelha, ITENS.calcaDeGalaAzul, ITENS.botasDeQuebraNozes, ITENS.luvasDeGala,
+];
+
+/** o UNIFORME DA CABANA, o prêmio da primeira vitória no curling (`eventos/natal/jogoDeCurling.ts`): o vermelho e o verde */
+export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
+  ITENS.gorroNordicoVermelho, ITENS.gorroNordicoVerde, ITENS.sueterDaCabanaVermelho, ITENS.sueterDaCabanaVerde,
+  ITENS.calcaDeCurlingVermelha, ITENS.calcaDeCurlingVerde, ITENS.sapatosDeCurling,
+];
+
 /**
  * todas as FANTASIAS (o filtro 🎃 do guarda-roupa): as duas da Estella, as
- * cinco da caça e as coroas do concurso do Halloween, e o boneco de neve do Natal
+ * cinco da caça e as coroas do concurso do Halloween, e o boneco de neve e o
+ * quebra-nozes do Natal
  */
-export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE];
+export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE, ...KIT_QUEBRA_NOZES];
 
 /** a peça é de FANTASIA de Halloween (o filtro 🎃 do guarda-roupa) */
 export function ehFantasia(id: string): boolean {

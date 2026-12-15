@@ -203,6 +203,13 @@ if (parte('show')) {
     };
   });
   ok(depois.memoria, 'a memória "O show no gelo"');
+  // o PRÊMIO do primeiro show: o kit quebra-nozes (as duas versões) no guarda-roupa dos dois, depois da última fala
+  const KIT_QN = ['barretina-quebra-nozes-vermelha', 'barretina-quebra-nozes-azul', 'jaqueta-quebra-nozes-vermelha', 'jaqueta-quebra-nozes-azul', 'calca-quebra-nozes-vermelha', 'calca-quebra-nozes-azul', 'botas-quebra-nozes', 'luvas-quebra-nozes'];
+  const kitQN = await p.evaluate((ids) => { const j = window.jogo; const de = (q) => ids.filter((id) => j.wardrobeItems(q).some((i) => i.id === id)).length;
+    return { flag: !!j.flag('natal:2026:kit-quebra-nozes'), ari: de('ari'), renan: de('renan'), premios: ids.filter((id) => (j.save.premios ?? []).includes(id)).length }; }, KIT_QN);
+  ok(kitQN.flag && kitQN.ari === 8 && kitQN.renan === 8 && kitQN.premios === 8, `o kit quebra-nozes no guarda-roupa dos dois (Ari ${kitQN.ari}/8, Renan ${kitQN.renan}/8, anotado ${kitQN.premios}/8)`);
+  const iAtt = falas.findIndex((f) => f.includes('Attendez'));
+  ok(iAtt > falas.findIndex((f) => f.includes('camarote')), `o Jean-Luc entrega o kit depois do "camarote" (${iAtt})`);
   ok(!depois.tocando && depois.acesos === 0, `os holofotes apagados no fim (${depois.acesos})`);
   ok(depois.solto, 'a dupla solta no fim');
   ok(Math.hypot(depois.eu.x - depois.camarote.x, depois.eu.z - depois.camarote.z) < 2, 'quem joga de pé na frente do camarote');

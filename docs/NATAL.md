@@ -1250,6 +1250,19 @@ Tudo em `eventos/natal/showNoGelo.ts`; as peças em `world/natal/palcoDoGelo.ts`
 - **Teste:** `scripts/natalShow.mjs` (`SO=sem|palco|show`; `MARCOS=C_RACHA,C_SALTO…` fotografa só alguns momentos;
   `VEZES=4` acelera).
 
+**O prêmio do show: um kit de roupa por show assistido** (2026-12-15, pedido do Renan: "mais roupas de natal como
+premios … depois da apresentação do Jean-Luc"). No fim do show, depois do "E a gente de camarote", o Jean-Luc entrega
+o próximo kit que falta da lista `PREMIOS_DO_SHOW` (`eventos/natal/showNoGelo.ts`), cada um com a SUA flag — e não a
+memória do show: quem já tinha visto o show antes de o prêmio existir ganha no próximo. Hoje a lista tem um: o **kit
+quebra-nozes** (`KIT_QUEBRA_NOZES`, flag `natal:2026:kit-quebra-nozes`; as peças em `world/natal/roupasDeInverno.ts`):
+a barretina preta com o penacho fofo, a estrela e a roseta; a jaqueta de gala com os alamares, as dragonas, o cinto
+e a fivela; a calça branca de listra (que entra no cano da bota); as botas pretas com o aro e a borla dourados; e as
+luvas brancas de punho largo — em duas versões que combinam (a jaqueta VERMELHA e a AZUL-REAL, a listra da calça
+na cor da jaqueta; a barretina com a roseta de cada cor). É fantasia (filtro 🎃, fora do ateliê). A ordem dos
+próximos, escolhidos pelo Renan, é o **Cisne de Inverno** e depois o **Inverno em Paris** (a fazer: uma entrada a mais
+na lista cada). As falas da entrega são minhas (provisórias). O teste (`natalShow.mjs SO=show`) confere o kit nos
+dois guarda-roupas e a fala depois do "camarote".
+
 **Parte 3 — a dança a dois no gelo (a fazer).** Os passos na hora certa (`g.horaCerta`), a dança pelo mesmo motor da
 dança lenta (`g.dancaLenta`, `g.voltinhaNaDanca`), a turma em volta e as plaquinhas de nota.
 
@@ -1334,8 +1347,18 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
   verdade). Se ficar difícil demais para o Ari, o botão é a velocidade da barra (o período de 2,1 s em
   `jogoDeCurling.ts`) ou a janela da marquinha. E os primeiros 0,25 s da barra não valem: um E dado duas vezes na
   mira soltava uma pedra que nem passava da linha vermelha.
-- As falas são minhas (provisórias, até o Renan mandar as dele), as da torcida também. Fica para o Renan decidir: um
-  prêmio para o quintal pela primeira vitória (uma pedra de curling de enfeite), e se o Cookie aparece.
+- **O prêmio da primeira vitória: o UNIFORME DA CABANA** (2026-12-15, pedido do Renan: roupas de Natal de prêmio
+  "depois de ganharmos o curling"). Depois do "Feliz Natal, Rocco", a Josefina e o Rocco entregam o uniforme
+  (`UNIFORME_DA_CABANA`, flag própria `natal:2026:uniforme-da-cabana` — quem já ganhou antes de o prêmio existir ganha
+  na próxima vitória; peças em `world/natal/roupasDeInverno.ts`): o gorro de lã com a barra nórdica (flocos e
+  pinheirinhos) e o pompom; o suéter de tricô com a pala nórdica e as barrinhas de zigue-zague; a calça xadrez de
+  curling; e os sapatos de curling (pretos, a sola da ESQUERDA branca, a que desliza, e a da direita firme) — em duas
+  versões que combinam, VERMELHA e VERDE. É roupa de inverno, e não fantasia: fica fora do filtro 🎃 e do ateliê.
+  Perdendo ou empatando, nada. O teste (`natalCurling.mjs SO=partida`) confere o uniforme se o robô ganhar, e que
+  não vem nada se ele perder.
+- As falas são minhas (provisórias, até o Renan mandar as dele), as da torcida e as da entrega do uniforme também.
+  Fica para o Renan decidir: um prêmio para o quintal pela primeira vitória (uma pedra de curling de enfeite), e se o
+  Cookie aparece.
 
 ## 6. Depois (perguntas ao Renan)
 

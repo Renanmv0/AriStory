@@ -2866,5 +2866,6 @@ export {
   relogioDourado, luvasLongas, bolsaDeMao, colarDePerolas, lencoDeSeda, bolsaTransversal,
   // o kit, para quem for fazer a próxima
   corpete, saiaViva, noTronco, torneada, alturaDaAba, evase, naPele, vivoNaPele, cintaNaPele, lacoDeFita,
+  alturas, ACHATA, mangaComprida, punhoDeManga,
   estampaFloral, listras, poa, linho, cetim, veludo, malha, palha,
 };

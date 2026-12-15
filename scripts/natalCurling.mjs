@@ -467,6 +467,9 @@ if (parte('partida')) {
       placar: pa ? { ...pa.placar } : null, historico: pa ? pa.historico.map((h) => ({ ...h })) : [],
       partidas: g.stat('natal.curling.partidas'), vitorias: g.stat('natal.curling.vitorias'),
       campeoes: g.flag('natal:dia:curling:campeoes'),
+      uniforme: (() => { const ids = ['gorro-da-cabana-vermelho', 'gorro-da-cabana-verde', 'sueter-da-cabana-vermelho', 'sueter-da-cabana-verde', 'calca-de-curling-vermelha', 'calca-de-curling-verde', 'sapatos-de-curling'];
+        const de = (q) => ids.filter((id) => g.wardrobeItems(q).some((i) => i.id === id)).length;
+        return { flag: !!g.flag('natal:2026:uniforme-da-cabana'), ari: de('ari'), renan: de('renan'), premios: ids.filter((id) => (g.save.premios ?? []).includes(id)).length }; })(),
       solto: !g.player.locked, eu: { x: e.x, z: e.z }, maior: window.__maior,
       pedrasNoGelo: c.tocando(),
       torcida: c.torcida(),
@@ -498,6 +501,10 @@ if (parte('partida')) {
   ok(forcas.length === lances && forcas.every((f) => Math.abs(f - 0.365) < 0.02), `cada força usada perto da marquinha (${forcas.map((f) => f.toFixed(3)).join(', ')})`);
   ok(r.partidas === 1, `a conta de partidas (${r.partidas})`);
   ok(r.vencedor !== 'nos' || (r.vitorias === 1 && r.campeoes), `a vitória contada e a memória (${r.vitorias}, ${r.campeoes})`);
+  // o PRÊMIO da primeira vitória: o uniforme da Cabana (as duas versões) no guarda-roupa dos dois; perdendo, nada
+  const u = r.uniforme;
+  if (r.vencedor === 'nos') ok(u.flag && u.ari === 7 && u.renan === 7 && u.premios === 7, `ganhando, o uniforme da Cabana no guarda-roupa dos dois (Ari ${u.ari}/7, Renan ${u.renan}/7, anotado ${u.premios}/7)`);
+  else ok(!u.flag && u.ari === 0 && u.renan === 0, `sem vitória, nada de uniforme (${u.ari}, ${u.renan})`);
   ok(r.solto, 'a dupla solta no fim da partida');
   // a torcida (pedido do Renan: "mais personagens em volta torcendo e comentando")
   const tor = r.torcida;

@@ -2714,5 +2714,5 @@ export {
   // o bruxinho (o Noel)
   chapeuDeBruxo, tunicaDeBruxo, mangaDeBruxo, meiaListradaDeBruxo, botinhaDeBicoCurvo, vassoura, capaDeEstrelinhas,
   // o kit, para quem for fazer a próxima (o boneco de neve do Natal, `world/natal/bonecoDeNeve.ts`)
-  tuboAfinado, formaDeEstrela, circulo, bota, trico, decalqueNoTronco,
+  tuboAfinado, formaDeEstrela, circulo, bota, trico, decalqueNoTronco, xadrez,
 };

@@ -3448,6 +3448,29 @@ export const PALETTE = {
   bonecoBota: 0xb7783f,
   bonecoBotaSola: 0x5a3a26,
   bonecoGalho: 0x7a5236,
+  /*
+   * O KIT QUEBRA-NOZES, o prêmio do show do Jean-Luc no gelo
+   * (`world/natal/roupasDeInverno.ts`): o soldadinho do balé de Natal, em duas
+   * versões que combinam — a jaqueta vermelha e a azul-real, com o mesmo
+   * dourado dos alamares, a barretina preta envernizada e a calça branca
+   * (o vermelho, o azul, o preto e o branco são os do enfeite quebra-nozes do
+   * baú, `quebraNozes…` mais abaixo: o mesmo soldadinho)
+   */
+  quebraNozesDourado: 0xe7b84a,
+  quebraNozesDouradoEscuro: 0xb4862c,
+  quebraNozesPluma: 0xfbf7f0,
+  /*
+   * O UNIFORME DA CABANA, o prêmio da primeira vitória no curling: o suéter
+   * nórdico tricotado pela Josefina (o vermelho e o verde, com os flocos e os
+   * pinheirinhos creme) e a calça xadrez de time de curling, que é tradição
+   */
+  cabanaVermelho: 0xc53a3f,
+  cabanaVerde: 0x2f6b4c,
+  cabanaCreme: 0xf6ecd6,
+  cabanaDourado: 0xe2b448,
+  cabanaSapato: 0x2b2a30,
+  cabanaSolaDeslizar: 0xf2f4f6,
+  cabanaSolaFirme: 0x3a3330,
 
   // ---------------------------------------------- A CEIA DE NATAL DE NOITE (docs/NATAL.md §1.5)
   /** o alto do céu da ceia: azul de meia-noite */

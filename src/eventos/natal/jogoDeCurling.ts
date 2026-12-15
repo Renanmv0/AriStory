@@ -7,6 +7,7 @@ import type { Josefina } from '../../entities/bichos/Josefina';
 import { flat, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { ARI, RENAN } from '../../characters/cast';
+import { UNIFORME_DA_CABANA } from '../../world/itens';
 import { vassouraDeCurling } from '../../world/natal/pistaDeCurling';
 import { CURLING, daCabana, daPista, falar, type CurlingNoMundo } from './curlingNoRio';
 import {
@@ -49,6 +50,8 @@ export interface ElencoDoCurling {
 export const ritmoDoCurling = { vezes: 1, pausa: false };
 export const MEMORIA_DA_PEDRA_VIVA = 'natal:dia:curling:pedra-viva';
 export const MEMORIA_DO_CURLING = 'natal:dia:curling:campeoes';
+/** o prêmio da primeira vitória: o uniforme da Cabana (a flag é dele, e não da memória: quem já ganhou antes do prêmio existir ganha na próxima vitória) */
+export const FLAG_DO_UNIFORME_DA_CABANA = 'natal:2026:uniforme-da-cabana';
 /** o Rocco na tela erra um tico mais que o das regras: quem joga não faz conta, só mira, e ganha pela barra */
 export const JEITO_DO_ROCCO_NA_TELA: JeitoDoCurling = { erroMira: 0.016, erroForca: 0.065, varre: true };
 
@@ -1023,6 +1026,18 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
           id: MEMORIA_DO_CURLING, title: 'Campeões da cabana', place: 'Parque Villa Lobos', icon: '🥌',
           note: 'A primeira partida de curling ganha no rio congelado: a dupla contra a Cabana, o Rocco lançando e varrendo, a Josefina marcando na lousa. Varrer cansa — mas a pedra entrou.',
         });
+      }
+      if (!g.flag(FLAG_DO_UNIFORME_DA_CABANA)) {
+        // as falas são provisórias (escritas aqui, não pelo Renan)
+        await falar(g, [
+          [J, 'Esperem! Campeão da cabana veste o uniforme da cabana. Tricotei um para cada.'],
+          [RO, 'O suéter é dela. A calça xadrez fui eu que escolhi. E o sapato tem uma sola que desliza e outra que segura!'],
+          [A, 'Um vermelho e um verde… a gente vai combinar!'],
+          [R, 'Obrigado, Josefina. Obrigado, Rocco.'],
+        ]);
+        for (const peca of UNIFORME_DA_CABANA) g.ganharPeca(peca);
+        g.setFlag(FLAG_DO_UNIFORME_DA_CABANA);
+        g.toast('O uniforme da Cabana foi para o guarda-roupa dos dois!', '🥌');
       }
     } else if (venceu === 'eles') {
       rocco.comemorar(2.2);

@@ -31,6 +31,12 @@ const FANTASIAS = {
   bruxinho: ['chapeu-de-bruxo', 'tunica-de-bruxo', 'meia-listrada-de-bruxo', 'botinha-de-bruxo', 'vassoura-de-bruxo', 'capa-de-estrelinhas'],
   // o kit de boneco de neve, o prêmio da guerra de neve do Natal (`world/natal/bonecoDeNeve.ts`)
   neve: ['cartola-de-boneco-de-neve', 'barriga-de-boneco-de-neve', 'calca-de-neve', 'botinha-de-neve', 'luvinhas-de-floco', 'cachecol-de-boneco-de-neve'],
+  // as roupas de inverno do Natal (`world/natal/roupasDeInverno.ts`): o quebra-nozes do show do Jean-Luc e o uniforme
+  // da Cabana do curling, cada um nas duas versões
+  quebraNozes: ['barretina-quebra-nozes-vermelha', 'jaqueta-quebra-nozes-vermelha', 'calca-quebra-nozes-vermelha', 'botas-quebra-nozes', 'luvas-quebra-nozes'],
+  quebraNozesAzul: ['barretina-quebra-nozes-azul', 'jaqueta-quebra-nozes-azul', 'calca-quebra-nozes-azul', 'botas-quebra-nozes', 'luvas-quebra-nozes'],
+  cabana: ['gorro-da-cabana-vermelho', 'sueter-da-cabana-vermelho', 'calca-de-curling-vermelha', 'sapatos-de-curling'],
+  cabanaVerde: ['gorro-da-cabana-verde', 'sueter-da-cabana-verde', 'calca-de-curling-verde', 'sapatos-de-curling'],
 };
 /** onde cada vaga pendura (o tronco também no braço, pela manga) */
 const PAI = { cabeca: ['cabeca'], tronco: ['corpo'], pernas: ['perna'], pes: ['perna'], maos: ['braco'], acessorio: ['corpo'] };
@@ -62,7 +68,10 @@ await abrir('cena=escola-ginasio&em=5,6&olhar=0.35');
 
 // ============================================== 1. as fichas
 console.log('\n1. as fichas');
-const todas = Object.values(FANTASIAS).flat();
+const todas = [...new Set(Object.values(FANTASIAS).flat())];
+/** o uniforme da Cabana é ROUPA (presente, fora do ateliê), não fantasia: não entra no filtro 🎃 */
+const SO_ROUPA = new Set([...FANTASIAS.cabana, ...FANTASIAS.cabanaVerde]);
+const KIT_INTEIRO = new Set(['abobora', 'pirata', 'gato', 'espantalho', 'bruxinho', 'neve']);
 const fichas = await j((ids) => ids.map((id) => {
   const f = window.aristoryItens[id];
   return { id, existe: !!f, slot: f?.slot, extra: typeof f?.extra === 'function', preco: f?.preco };
@@ -71,7 +80,8 @@ ok(fichas.every((f) => f.existe && f.extra && !f.preco), `as ${todas.length} pe�
 const slots = Object.fromEntries(fichas.map((f) => [f.id, f.slot]));
 for (const [nome, ids] of Object.entries(FANTASIAS)) {
   const vagas = ids.map((id) => slots[id]).sort().join(',');
-  ok(vagas === 'acessorio,cabeca,maos,pernas,pes,tronco', `${nome}: uma peça por vaga (${vagas})`);
+  const semRepetir = new Set(ids.map((id) => slots[id])).size === ids.length;
+  ok(KIT_INTEIRO.has(nome) ? vagas === 'acessorio,cabeca,maos,pernas,pes,tronco' : semRepetir, `${nome}: uma peça por vaga (${vagas})`);
 }
 
 /** veste a lista inteira em quem, tirando o que havia */
@@ -247,7 +257,7 @@ const filtro = await j(() => {
 });
 await espera(800);
 const naLista = await j(() => [...document.querySelectorAll('.armario .lista .peca.fantasia')].filter((p) => p.offsetParent !== null).length);
-ok(!!filtro && naLista >= todas.length - 6, `o filtro 🎃 mostra as fantasias guardadas (${filtro}: ${naLista} peças à vista)`);
+ok(!!filtro && naLista >= todas.filter((id) => !SO_ROUPA.has(id)).length - 6, `o filtro 🎃 mostra as fantasias guardadas (${filtro}: ${naLista} peças à vista)`);
 await page.screenshot({ path: `${OUT}-filtro.png` });
 
 console.log(erros.length ? '\nERROS:\n' + erros.join('\n') : '\nsem erros');

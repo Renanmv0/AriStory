@@ -787,4 +787,5 @@ function cachecolDeNeve(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THR
   return fundir(g);
 }
 
+export { bolaFofa, anelFofo, floco, folhaDeAzevinho, listrasDeTrico, pelucia };
 export { cartolaDeNeve, barrigaDeNeve, mangaDeNeve, calcaDeNeve, botinhaDeNeve, luvinhasDeNeve, cachecolDeNeve };

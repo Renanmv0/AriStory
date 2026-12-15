@@ -1,5 +1,5 @@
 import * as T from 'three';
-import type { GameAPI, SceneAmbient } from '../../core/types';
+import type { GameAPI, ItemDef, SceneAmbient } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { Bicho } from '../../entities/bichos/Bicho';
 import type { JeanLuc, PoseNoGelo } from '../../entities/bichos/JeanLuc';
@@ -14,6 +14,7 @@ import { NuvemDeParticulas } from '../../core/shaders';
 import { pocaDeHolofote, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { ARI, RENAN } from '../../characters/cast';
+import { KIT_QUEBRA_NOZES } from '../../world/itens';
 import { fundir } from '../../world/fundir';
 import { haloDeLampada } from '../../world/furniture';
 import { circuloEncosta } from '../../world/collision';
@@ -59,6 +60,38 @@ import type { EstadoDaGuerra } from './guerraDeNeve';
 
 /** a memória do show (no diário) */
 export const MEMORIA_DO_SHOW = 'natal-2026-show-no-gelo';
+
+/**
+ * OS PRÊMIOS DO SHOW: o Jean-Luc dá UM kit por show assistido, na ordem da
+ * lista — o primeiro show (ou o próximo, para quem já tinha visto antes de o
+ * prêmio existir) dá o primeiro kit que falta. Cada kit tem a flag dele, e não
+ * a memória do show: quem já tem a memória ainda ganha. Kit novo (o Cisne de
+ * Inverno, o Inverno em Paris) é uma entrada a mais no fim.
+ * As falas são PROVISÓRIAS (escritas aqui, não pelo Renan).
+ */
+export const PREMIOS_DO_SHOW: readonly {
+  flag: string;
+  pecas: readonly ItemDef[];
+  falas: readonly (readonly [string, string])[];
+  toast: string;
+  icone: string;
+}[] = [
+  {
+    flag: 'natal:2026:kit-quebra-nozes',
+    pecas: KIT_QUEBRA_NOZES,
+    falas: [
+      ['Jean-Luc', 'Attendez! Um presente para o meu público mais fiel.'],
+      ['Jean-Luc', 'O uniforme do quebra-nozes do balé de Natal: a barretina, a jaqueta de gala, as botas… Um vermelho e um azul. Soldadinhos que combinam!'],
+      [ARI.name, 'A gente vai ficar igualzinho ao quebra-nozes do baú!'],
+      [RENAN.name, 'Merci, Jean-Luc!'],
+    ],
+    toast: 'O kit quebra-nozes foi para o guarda-roupa dos dois!',
+    icone: '💂',
+  },
+];
+
+/** o próximo kit que o show dá (o primeiro da lista que ainda falta), ou nada */
+export const proximoPremioDoShow = (g: GameAPI) => PREMIOS_DO_SHOW.find((k) => !g.flag(k.flag)) ?? null;
 
 type V2 = { x: number; z: number };
 
@@ -1502,6 +1535,14 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
           id: MEMORIA_DO_SHOW, title: 'O show no gelo', place: 'Parque Villa Lobos', icon: '⛸️',
           note: 'No dia de Natal o lago congelou, e o Jean-Luc saiu por um buraco no gelo para o maior show do parque: holofotes, o cisne, o corpo de baile de patos, o salto de quatro voltas e meia… e o gorro que acabou no patinho errado. "C\'était prévu."',
         });
+      }
+      // o prêmio: um kit por show assistido
+      const premio = proximoPremioDoShow(g);
+      if (premio) {
+        await conversa(g, [...premio.falas]);
+        for (const peca of premio.pecas) g.ganharPeca(peca);
+        g.setFlag(premio.flag);
+        g.toast(premio.toast, premio.icone);
       }
       await g.escurecerTela(true);
     } finally {

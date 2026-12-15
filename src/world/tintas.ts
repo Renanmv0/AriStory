@@ -1,7 +1,7 @@
 import { PALETTE as P } from '../palette';
 import type { ItemDef } from '../core/types';
 import {
-  TODAS_AS_FANTASIAS, ITENS, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, PREMIOS_DA_FESTA, PREMIOS_DO_MANIA, PREMIOS_DA_PORTARIA,
+  TODAS_AS_FANTASIAS, UNIFORME_DA_CABANA, ITENS, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, PREMIOS_DA_FESTA, PREMIOS_DO_MANIA, PREMIOS_DA_PORTARIA,
 } from './itens';
 
 /*
@@ -173,6 +173,7 @@ export const PECAS_SEM_TINTA: ReadonlySet<string> = new Set<string>([
   ...Object.values(PREMIOS_DA_APOSTILA).flat().map((p) => p.id),
   ...PREMIOS_DA_FESTA.map((p) => p.id),
   ...TODAS_AS_FANTASIAS.map((p) => p.id),
+  ...UNIFORME_DA_CABANA.map((p) => p.id),
   ITENS.gravataDoWalter.id,
   ITENS.chapeuPingPong.id,
   ITENS.chapeuDeJardineira.id,
