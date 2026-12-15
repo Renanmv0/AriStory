@@ -33,6 +33,7 @@ import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world
 import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
 import { montarPresentinhos } from './presentinhosDoParque';
 import { montarShowNoGelo, type LagoDoShow } from './showNoGelo';
+import { JOSEFINA_NA_CABANA, montarOCurlingNoMundo, type RioDoCurling } from './curlingNoRio';
 
 /*
  * O DIA DE NATAL NO VILLA-LOBOS (`docs/NATAL.md`, §5; pedido do Renan: "no dia
@@ -76,6 +77,8 @@ export interface PecasDoParqueDeNatal {
   moradores?: { quem: readonly MoradorDoParque[]; trava: { festa: boolean } };
   /** o lago congelado (só no dia 25): o palco do show do Jean-Luc (`showNoGelo.ts`) */
   lago?: LagoDoShow;
+  /** o rio congelado (só no dia 25): a cabana e a pista de curling da Josefina (`curlingNoRio.ts`) */
+  rio?: RioDoCurling;
 }
 
 type V2 = { x: number; z: number };
@@ -258,7 +261,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   w.add(naMesa);
 
   // a Gina na boca do campinho (ela convida para a guerra de neve), a Josefina nos canteiros da praça, o Capy na beira do lago, o Walter com a bandeja
-  const GINA = GINA_NO_CAMPINHO, JOSEFINA = { x: -7.6, z: -12.2 }, CAPY = { x: -6.8, z: 15.4 }, WALTER = { x: 4.6, z: 15.2 };
+  // no dia em que o rio congela, a Josefina passa o dia na cabana do curling
+  const GINA = GINA_NO_CAMPINHO, JOSEFINA = pecas.rio ? JOSEFINA_NA_CABANA : { x: -7.6, z: -12.2 }, CAPY = { x: -6.8, z: 15.4 }, WALTER = { x: 4.6, z: 15.2 };
   const gina = por(new Gina(area(GINA, 0.9)), GINA.x, GINA.z, virarPara(GINA, camera), false);
   const josefina = por(new Josefina(area(JOSEFINA, 0.7)), JOSEFINA.x, JOSEFINA.z, 0, false);
   const capy = por(new Capy(area(CAPY, 0.6)), CAPY.x, CAPY.z, 0, false);
@@ -530,6 +534,9 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     });
   }
 
+  // ------------------------------------------------- o curling no rio congelado (NATAL.md §5.12)
+  if (pecas.rio) montarOCurlingNoMundo(w, pecas.rio);
+
   // ------------------------------------------------- os enfeites na beira dos caminhos (depois da turma: eles fogem de quem está lá)
   enfeitarABeira(w, pecas, bengalas);
 
@@ -540,7 +547,9 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   const beira = pecas.beira, agua = pecas.agua;
   montarBolinhasDeNeve(w, {
     // neve é o que não é caminho varrido (nem a praça de pedrinha, a calçada da loja e a rua), nem água
-    naNeve: (x, z) => !!beira && beira.caminho(x, z) > 0.45 && beira.livre(x, z) && !(agua?.fundura && agua.fundura(x, z) > -0.15),
+    naNeve: (x, z) => !!beira && beira.caminho(x, z) > 0.45 && beira.livre(x, z) && !(agua?.fundura && agua.fundura(x, z) > -0.15)
+      // nem a calçada e o gelo do rio
+      && !(pecas.rio && x < -51.8),
     turma: [...new Set([...vivos, ...turmaNaCena(w.root).values()])],
     suspensa: () => guerra.ativa,
   });

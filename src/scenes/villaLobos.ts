@@ -40,6 +40,7 @@ import { falarDoPremio } from '../world/falasDePremio';
 import { ITENS } from '../world/itens';
 import { asfalto, calcadaDePedrinha, tapeteDeGrama } from '../world/texturasDeChao';
 import { geloDaPista, geloDetalhe, geloPorDentro, neveBatida } from '../world/texturasDeGelo';
+import { desenhoDoRio } from '../world/natal/pistaDeCurling';
 import { Mano } from '../entities/bichos/Mano';
 import { JeanLuc } from '../entities/bichos/JeanLuc';
 import type { Bicho } from '../entities/bichos/Bicho';
@@ -591,6 +592,22 @@ export const villaLobos: SceneDef = {
     }
     /** em cima do gelo do lago (no dia em que ele está congelado): 5 cm para dentro da beira */
     const noLagoCongelado = (x: number, z: number): boolean => !!geloDoLago && geloDoLago.fundura(x, z) > 0.05;
+    /*
+     * E O RIO CONGELA JUNTO (`docs/NATAL.md` §5.12): o rio atrás da clareira (a malha é posta lá no horizonte) ganha
+     * o gelo do rinque com o desenho dele (`desenhoDoRio`), escorrega e risca de patins como o lago — e é nele que a
+     * Josefina e o Rocco montaram a pista de curling (`eventos/natal/curlingNoRio.ts`). O gelo risca só no pedaço
+     * fechado pelas cordas, onde dá para andar.
+     */
+    const RIO = { x: -66, z: -10, largura: 18, comprimento: 220 } as const;
+    const geloDoRio = congelado
+      ? new GeloDoRinque({
+        cor: P.geloPiso, pista: desenhoDoRio(RIO.comprimento, RIO.largura), detalhe: geloDetalhe(2), ladoDoDetalhe: 2,
+        porDentro: geloPorDentro(3.2), ladoPorDentro: 3.2, corDoFundo: P.geloFundo, centro: [RIO.x, 9.5], tamanho: [RIO.largura, 36],
+      })
+      : null;
+    /** em cima do gelo do rio (a calçada cobre o último metro do lado de cá) */
+    const noRioCongelado = (x: number, z: number): boolean =>
+      !!geloDoRio && x > RIO.x - RIO.largura / 2 + 0.1 && x < -58.1 && Math.abs(z - RIO.z) < RIO.comprimento / 2;
 
     // ------------------------------------------------------------ o trapiche
     /*
@@ -2109,7 +2126,7 @@ export const villaLobos: SceneDef = {
 
     w.onUpdate((dt) => {
       const onde = g.playerPosition();
-      const alvo = noGelo(onde.x, onde.z) || noLagoCongelado(onde.x, onde.z) ? 1 : 0;
+      const alvo = noGelo(onde.x, onde.z) || noLagoCongelado(onde.x, onde.z) || noRioCongelado(onde.x, onde.z) ? 1 : 0;
       escorregando += (alvo - escorregando) * Math.min(1, dt * 6);
       g.setEscorregadio(escorregando);
 
@@ -2176,11 +2193,13 @@ export const villaLobos: SceneDef = {
     w.onUpdate((dt) => {
       geloDaPraca.tique(dt);
       geloDoLago?.tique(dt);
+      geloDoRio?.tique(dt);
       const calcado = dePatins();
       [g.playerPosition(), g.companionPosition()].forEach((onde, i) => {
         const p = patinadores[i];
         // o rinque do Mano, ou o lago no dia em que ele congela (os riscos ficam em cada um)
-        const pista = noGelo(onde.x, onde.z) ? geloDaPraca : geloDoLago && noLagoCongelado(onde.x, onde.z) ? geloDoLago : null;
+        const pista = noGelo(onde.x, onde.z) ? geloDaPraca : geloDoLago && noLagoCongelado(onde.x, onde.z) ? geloDoLago
+          : geloDoRio && noRioCongelado(onde.x, onde.z) ? geloDoRio : null;
         if (!calcado || !pista) {
           p.ultimo = null;
           return;
@@ -4823,7 +4842,12 @@ export const villaLobos: SceneDef = {
 
     // ---------------------------------------------------------- horizonte
     // o rio, os predios e a mata que aparecem quando a roda gigante sobe
-    w.patch(-66, -10, 18, 220, P.water, 0, 0.02);
+    const rioMalha = w.patch(RIO.x, RIO.z, RIO.largura, RIO.comprimento, P.water, 0, 0.02);
+    rioMalha.name = 'rio';
+    if (geloDoRio) {
+      rioMalha.material = geloDoRio.material;
+      rioMalha.userData.geloDoRio = geloDoRio;
+    }
     w.patch(-55, -10, 6, 220, P.concrete, 0, 0.03, calcadaDePedrinha());
 
     for (let i = 0; i < 22; i++) {
@@ -7920,6 +7944,8 @@ export const villaLobos: SceneDef = {
         alturaDoTrapiche: TRAPICHE.altura,
         patos: { mae: patosDoShow.mae, patinhos: patosDoShow.patinhos, outros: patosDoShow.outros, pausa: pausaDosPatos }, jeanLuc,
       } : undefined,
+      // a pista de curling no rio congelado (só no dia em que ele congela)
+      rio: geloDoRio ? { malha: rioMalha, gelo: geloDoRio, noRio: noRioCongelado } : undefined,
     });
   },
 };

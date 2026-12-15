@@ -158,8 +158,10 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
   // os flocos não caem dentro da barraca da clareira
   const abrigos: AbrigoDaNeve[] = [];
   const barraca = w.root.children.find((c) => c.userData.peca === 'barraca-iglu');
-  if (barraca) {
-    const caixa = new THREE.Box3().setFromObject(barraca);
+  // e os que se dizem abrigo (a cabana do curling, no dia 25: `world/natal/cabanaDoCurling.ts`)
+  for (const abrigo of [barraca, ...w.root.children.filter((c) => c.userData.abrigoDaNeve)]) {
+    if (!abrigo) continue;
+    const caixa = new THREE.Box3().setFromObject(abrigo);
     const centro = caixa.getCenter(new THREE.Vector3());
     const tam = caixa.getSize(new THREE.Vector3());
     abrigos.push({ x: centro.x, z: centro.z, raio: Math.max(tam.x, tam.z) * 0.48, teto: caixa.max.y });

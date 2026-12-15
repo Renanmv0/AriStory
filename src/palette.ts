@@ -3657,6 +3657,56 @@ export const PALETTE = {
   camaroteDourado: 0xd9a948,
   placaReservada: 0x2a2440,
   laminaDosPatins: 0xdde4ec,
+  /*
+   * O CURLING NO RIO CONGELADO (NATAL.md §5.12; `world/natal/pistaDeCurling.ts` e `world/natal/cabanaDoCurling.ts`):
+   * o granito da pedra (o corpo cinza-azulado, a faixa de batida escura e o pé que corre no gelo), as alças dos
+   * dois times (vermelha da dupla, amarela da Cabana), a vassoura (o cabo de fibra e a escova), os anéis da casa
+   * pintados debaixo do gelo (azul e vermelho), o apoio de borracha da largada, a corda das bandeirinhas e o placar
+   * de lousa; e a CABANA que a Josefina, o Rocco e o Cookie construíram: o tronco com casca (e o corte claro na
+   * ponta), a telha de madeira, o caixilho verde-pinheiro, o fogão de ferro, a pedra da chaminé, o banco e a
+   * manta, a lousa do treino e a flâmula dos Dogões
+   */
+  pedraDeCurling: 0x9a9fa8,
+  pedraDeCurlingFaixa: 0x5c616c,
+  pedraDeCurlingPe: 0x474b53,
+  alcaDaDupla: 0xd83a45,
+  alcaDaCabana: 0xf3c13a,
+  parafusoDaAlca: 0x2c2d33,
+  caboDaVassoura: 0x2b3446,
+  escovaDaVassoura: 0x3f62b8,
+  escovaDaVassouraClara: 0xe6e9ef,
+  casaDoCurlingAzul: 0x3d7fd0,
+  casaDoCurlingVermelha: 0xd8434a,
+  linhaDoCurling: 0x2b3b66,
+  apoioDaLargada: 0x26272c,
+  cordaDaPista: 0xc79b62,
+  bandeirinhaDaCordaVermelha: 0xd9404a,
+  bandeirinhaDaCordaVerde: 0x3e8a5a,
+  bandeirinhaDaCordaBranca: 0xf4f1ea,
+  estacaDaCorda: 0x9a6a3f,
+  placaDeGeloFino: 0xf2c14e,
+  lousaDoPlacar: 0x2e4a3e,
+  molduraDoPlacar: 0x8b5e3c,
+  troncoDaCabana: 0x8f5d38,
+  troncoDaCabanaEscuro: 0x6c4327,
+  corteDoTronco: 0xdcb27a,
+  telhaDaCabana: 0x6b4a35,
+  telhaDaCabanaClara: 0x845d41,
+  caixilhoDaCabana: 0x2f6a4c,
+  vidroDaCabana: 0xbfe0f0,
+  assoalhoDaCabana: 0xb9844f,
+  fogaoDeFerro: 0x2f2e34,
+  fogaoDeFerroBrilho: 0x4a4952,
+  janelaDoFogao: 0xffa64a,
+  pedraDaChamine: 0x9c958d,
+  pedraDaChamineEscura: 0x7a736c,
+  fumacaDaCabana: 0xe9edf2,
+  mantaDaCabana: 0xb8323a,
+  lousaDoTreino: 0x34433d,
+  garrafaTermica: 0xc94a3a,
+  canecaDaCabana: 0xf3ede2,
+  rejuntoDaCabana: 0xe6dac4,
+  gelo: 0xd6eef8,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;
