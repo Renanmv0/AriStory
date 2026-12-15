@@ -150,6 +150,9 @@ export class Ui {
   private readonly menu: HTMLDivElement;
   private readonly placar: HTMLDivElement;
   private readonly cesta: HTMLDivElement;
+  private readonly visor: HTMLDivElement;
+  /** a fala de agora é ACELERADA (o Noel ansioso): letra mais rápida e a caixa tremendo */
+  private rapido = false;
   private readonly viagem: HTMLDivElement;
   private readonly avisoDaViagem: HTMLDivElement;
   private readonly botaoDaViagemEl: HTMLButtonElement;
@@ -274,6 +277,7 @@ export class Ui {
     ui.id = 'ui';
     ui.innerHTML = `
       <div class="veil"></div>
+      <div class="visor-de-foto"><i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i><span class="rec"><i></i>REC</span><span class="info">ISO 400 · f/2.8 · 1/125</span><i class="foco"></i><span class="contador">0</span><div class="clarao"></div><div class="pilha"></div></div>
       <div class="dica-3d"></div>
       <div class="scene-card"><b></b><span></span></div>
       <div class="toasts"></div>
@@ -542,6 +546,7 @@ export class Ui {
     this.menu = ui.querySelector('.menu')!;
     this.placar = ui.querySelector('.placar')!;
     this.cesta = ui.querySelector('.cesta-de-balas')!;
+    this.visor = ui.querySelector('.visor-de-foto')!;
     this.viagem = ui.querySelector('.painel-da-viagem')!;
     this.avisoDaViagem = ui.querySelector('.aviso-da-viagem')!;
     this.botaoDaViagemEl = ui.querySelector('.botao-da-viagem')!;
@@ -1072,6 +1077,49 @@ export class Ui {
   }
 
   /**
+   * O VISOR DA SESSÃO DE FOTOS: as quatro cantoneiras da câmera, o REC
+   * piscando, a linha do ISO e o quadradinho do foco no meio. Por cima de tudo
+   * menos da fala, e sem pegar clique (a fala avança no clique). Desligar leva
+   * junto a pilha de fotos do canto.
+   */
+  visorDeFoto(ligado: boolean): void {
+    this.visor.classList.toggle('show', ligado);
+    if (!ligado) {
+      this.visor.querySelector('.pilha')!.innerHTML = '';
+      this.visor.querySelector('.contador')!.textContent = '0';
+    }
+  }
+
+  /**
+   * O CLIQUE: o clarão branco do flash, o foco apertando, e a foto (a tela de
+   * verdade, `url`) entrando na pilha de polaroides do canto, cada uma
+   * tortinha para um lado. Guarda as seis últimas.
+   */
+  baterFotoNoVisor(url: string): void {
+    const clarao = this.visor.querySelector('.clarao') as HTMLElement;
+    clarao.classList.remove('flash');
+    void clarao.offsetWidth;
+    clarao.classList.add('flash');
+    const foco = this.visor.querySelector('.foco') as HTMLElement;
+    foco.classList.remove('aperta');
+    void foco.offsetWidth;
+    foco.classList.add('aperta');
+    const contador = this.visor.querySelector('.contador') as HTMLElement;
+    const n = Number(contador.textContent ?? '0') + 1;
+    contador.textContent = String(n);
+    const pilha = this.visor.querySelector('.pilha') as HTMLElement;
+    const foto = document.createElement('div');
+    foto.className = 'polaroide';
+    foto.style.setProperty('--giro', `${((n * 37) % 15) - 7}deg`);
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = '';
+    foto.appendChild(img);
+    pilha.appendChild(foto);
+    while (pilha.children.length > 6) pilha.firstElementChild!.remove();
+  }
+
+  /**
    * O PAINEL DA VIAGEM DE CARRO: no alto, os corações pegos e o carrinho
    * andando no trilho até o destino; no meio da tela, o aviso do que a pista
    * pede agora (some quando o texto vem vazio). O coração dá um pulinho
@@ -1349,9 +1397,11 @@ export class Ui {
   }
 
   /** Mostra as falas em sequencia. Resolve quando a ultima e fechada. */
-  say(lines: string[], speaker = ''): Promise<void> {
+  say(lines: string[], speaker = '', opcoes?: { rapido?: boolean }): Promise<void> {
     return new Promise((resolve) => {
       let i = 0;
+      this.rapido = !!opcoes?.rapido;
+      this.dialogue.classList.toggle('acelerada', this.rapido);
       this.dialogueWho.textContent = speaker;
       this.dialogueWho.style.display = speaker ? '' : 'none';
       this.pintarVoz(speaker);
@@ -1372,6 +1422,8 @@ export class Ui {
         i += 1;
         if (i >= lines.length) {
           this.dialogue.classList.remove('show');
+          this.dialogue.classList.remove('acelerada');
+          this.rapido = false;
           this.advance = null;
           resolve();
           return;
@@ -1387,16 +1439,18 @@ export class Ui {
     if (this.typing !== null) window.clearInterval(this.typing);
     this.dialogueText.textContent = '';
     let n = 0;
+    // a fala acelerada (o Noel ansioso): duas letras por tique, num tique mais curto
+    const passo = this.rapido ? 2 : 1;
     this.typing = window.setInterval(() => {
-      n += 1;
+      n += passo;
       // uma nota a cada três letras: uma por letra vira metralhadora
-      if (n % 3 === 1 && text[n - 1] !== ' ') this.som?.('fala');
+      if (n % 3 < passo && text[n - 1] !== ' ') this.som?.('fala');
       this.dialogueText.textContent = text.slice(0, n);
       if (n >= text.length) {
         window.clearInterval(this.typing!);
         this.typing = null;
       }
-    }, 18);
+    }, this.rapido ? 12 : 18);
   }
 
   /**

@@ -262,6 +262,10 @@ no 2 e no 4; medido no `.wav`, a mesma energia acima de 6 kHz que o chocalho do 
 o clube nevados, 100 bpm em sol), `ceia-de-natal` (pelo id da cena, 88 bpm em ré, o rhodes de sempre) e
 `noite-de-natal` (a sala esperando a meia-noite, 64 bpm em fá, arpejo de caixinha, sem percussão). Picos 0,29–0,33.
 
+**A sessão de fotos do Noel** (a boutique no Natal, `eventos/natal/naBoutique.ts`): `obturador` é o clique de câmera
+de estúdio, curto para tocar em rajada — o "clic" do espelho subindo, o "clac" 60 ms depois e o zumbido do filme
+avançando até 0,2 s (o `n` alterna o tom). Pico 0,06, junto do `fotoFlash` (0,057).
+
 **Clima pela conta da cena**: quando o clima não é o do id, a cena diz qual com `musica: (g) => clima | undefined`
 no `SceneDef` (como o `outfit`); o motor relê ao entrar e a cada `g.trocarMusica(null)` — a casa volta à música de
 sempre quando a meia-noite amanhece só por isso.

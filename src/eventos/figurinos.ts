@@ -226,6 +226,20 @@ export function trocarLook(b: Bicho, look: string): boolean {
   return true;
 }
 
+/**
+ * VESTE POR UM TEMPO, fora do caderno (a prova do Noel na boutique): retrata o
+ * bicho, veste, e devolve quem desfaz exatamente — o que a roupa escondeu volta,
+ * o que ela pendurou sai. O que é novo faz sombra, como no `trocarLook`.
+ */
+export function vestirPorUmTempo(b: Bicho, vestir: (b: Bicho) => unknown): () => void {
+  const antes = fotografar(b.group);
+  vestir(b);
+  b.group.traverse((o) => {
+    if ((o as THREE.Mesh).isMesh && !antes.has(o)) o.castShadow = true;
+  });
+  return desfazedor(b.group, antes);
+}
+
 /** os bichos do caderno que estão nesta cena (um por etiqueta, o primeiro achado) */
 export function turmaNaCena(raiz: THREE.Object3D): Map<string, Bicho> {
   const achados = new Map<string, Bicho>();

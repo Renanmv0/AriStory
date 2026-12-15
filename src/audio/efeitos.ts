@@ -141,6 +141,7 @@ export type SomNome =
   | 'luzesAcendendo'
   | 'surpresa'
   | 'fotoFlash'
+  | 'obturador'
   | 'musiquinhaDoSorvete'
   | 'cornetaDoCookie'
   | 'buzinaDoJeanLuc'
@@ -1760,6 +1761,23 @@ export const EFEITOS: Record<SomNome, Receita> = {
     tom(ctx, destino, { freq: 520, glide: 300, quando: t + 0.36, dur: 0.04, vol: 0.05, ataque: 0.002, tipo: 'square', abafo: 1800 });
     chiado(ctx, destino, { quando: t + 0.44, dur: 0.03, vol: 0.1, freq: 2600, q: 2.5 });
     tom(ctx, destino, { freq: 440, glide: 260, quando: t + 0.44, dur: 0.04, vol: 0.04, ataque: 0.002, tipo: 'square', abafo: 1600 });
+  },
+
+  /**
+   * O OBTURADOR da sessão de fotos (a prova do Noel na boutique): sem o zumbido
+   * de carregar do `fotoFlash` — é câmera de estúdio, foto atrás de foto. O
+   * "clic-clac" da cortina e o motorzinho puxando o filme (o `n` muda o tom,
+   * para a sequência não virar metrônomo).
+   */
+  obturador: ({ ctx, destino, t, n }) => {
+    const k = n % 2 ? 0.92 : 1;
+    chiado(ctx, destino, { quando: t, dur: 0.025, vol: 0.13, freq: 3400 * k, q: 2.5 });
+    tom(ctx, destino, { freq: 560 * k, glide: 320, quando: t, dur: 0.035, vol: 0.05, ataque: 0.002, tipo: 'square', abafo: 1900 });
+    chiado(ctx, destino, { quando: t + 0.07, dur: 0.025, vol: 0.1, freq: 2700 * k, q: 2.5 });
+    tom(ctx, destino, { freq: 430 * k, glide: 250, quando: t + 0.07, dur: 0.035, vol: 0.04, ataque: 0.002, tipo: 'square', abafo: 1600 });
+    // o motorzinho do avanço: um zumbido curto e grave subindo
+    tom(ctx, destino, { freq: 170, glide: 240, quando: t + 0.13, dur: 0.16, vol: 0.022, ataque: 0.01, tipo: 'sawtooth', abafo: 900 });
+    chiado(ctx, destino, { quando: t + 0.13, dur: 0.16, vol: 0.02, freq: 1400, q: 1.2 });
   },
 };
 

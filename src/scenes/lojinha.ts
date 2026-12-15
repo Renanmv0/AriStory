@@ -24,7 +24,8 @@ import { reboco } from '../world/texturasDeFachada';
 import { polido, toon } from '../core/materials';
 import { ARI, RENAN } from '../characters/cast';
 import { Estella } from '../entities/bichos/Estella';
-import { montarHalloweenNaBoutique } from '../eventos/halloween/naBoutique';
+import { montarHalloweenNaBoutique, type PecasDaBoutique } from '../eventos/halloween/naBoutique';
+import { montarNatalNaBoutique } from '../eventos/natal/naBoutique';
 
 /**
  * ==================== A BOUTIQUE DA ESTELLA — DOIS ANDARES
@@ -1189,7 +1190,7 @@ export const lojinha: SceneDef = {
     // o especial de Halloween (`docs/HALLOWEEN.md`, §2.3.1): é CAMADA, e só
     // existe com `?halloween` — a loja enfeitada, a Estella de aranha, o Pelusa
     // dormindo no pufe e o presente das fantasias
-    montarHalloweenNaBoutique(w, {
+    const ganchos: PecasDaBoutique = {
       terreo, superior, estella,
       interacoes: [...doTerreo, ...doSuperior].filter((it) => it !== portaDaLoja),
       pausarEstella: (sim) => {
@@ -1211,7 +1212,10 @@ export const lojinha: SceneDef = {
         espelho: ESPELHO, joias: JOIAS, chapeus: CHAPEUS, tingimento: TINGIMENTO,
         escada: ESCADA, pufe: { x: -4.72, z: 3.45 }, namoradeira: { x: x0 + INTERNA + 0.4, z: 3.45 },
       },
-    });
+    };
+    montarHalloweenNaBoutique(w, ganchos);
+    // o Natal (`docs/NATAL.md` §5.13): a loja enfeitada desde a primeira neve, e o flashback da história do Noel
+    montarNatalNaBoutique(w, ganchos);
 
     // o mezanino começa escondido: a dupla entra pelo térreo
     mudarDeAndar(0);

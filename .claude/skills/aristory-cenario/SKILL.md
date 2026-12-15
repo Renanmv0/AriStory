@@ -176,6 +176,9 @@ clicar", ao lado do "chegar perto e apertar E" do `w.interact`.
 ```ts
 g.telaComEfeitos({ brilho: { forca: 0.8, raio: 0.42, limiar: 0.92 } }); // null desliga
 g.telaComEfeitos({ pixel: 4 });  // contorno, filme, glitch, rastro, quadrinho, monitor, lente
+g.telaComEfeitos({ lembranca: { segura: 3.2, some: 3.5 } }); // o FLASHBACK: sépia e borda esmaecida que desbota
+                                 // sozinha no relógio do jogo, e o motor tira a fila quando acaba
+g.visorDeFoto(true); await g.baterFoto(); // o visor de câmera e o clique (obturador, clarão, polaroid da tela)
 g.luzDoCeu({ sky, sunColor, sunIntensity, sunDir: [x, y, z] });           // null volta
 g.cameraLivre(new THREE.Vector3(0, 0.5, 0));                               // null devolve a isométrica
 g.goTo('quarto', 'do-computador', 'digital');                              // o véu de tela de computador

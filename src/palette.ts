@@ -3746,6 +3746,17 @@ export const PALETTE = {
   // o balão do grito: o papel e o contorno
   gritoPapel: 0xfffdf6,
   gritoContorno: 0x2c2a3a,
+  /*
+   * A PROVA DO NOEL NA BOUTIQUE (o flashback do pedido da roupa de Papai Noel, `world/natal/provaDoNoel.ts`): o
+   * macacão de rena de feltro (o marrom, a barriga clara, o chifre de feltro e o nariz vermelho aceso) e o elfo (o
+   * verde da túnica e do chapéu, o vermelho da gola de pontas)
+   */
+  renaFeltro: 0x9a6744,
+  renaFeltroClaro: 0xe2c29a,
+  chifreDeFeltro: 0x6d4a2e,
+  narizDeRena: 0xff3b3b,
+  elfoVerde: 0x3d9a52,
+  elfoVermelho: 0xd9434c,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

@@ -466,6 +466,7 @@ export class Game implements GameAPI {
     this.ui.showPlacar(null);
     this.ui.showTurno(null);
     this.ui.mostrarCesta(null);
+    this.ui.visorDeFoto(false);
     this.ui.painelDaViagem(null);
     this.ui.mostrarBotaoDaViagem(null);
     this.parceiro.clearOrder();
@@ -794,7 +795,11 @@ export class Game implements GameAPI {
       this.ui.apostilaOpen || this.ui.xadrezOpen || this.ui.bebitoOpen || this.ui.quintalOpen;
     this.apontador.atualizar(camera, this.player.locked ? world.clicaveis.filter(c => c.def.duranteTrava) : world.clicaveis, ocupado);
 
-    if (this.pos?.ativo) this.pos.desenhar(camera, dt);
+    if (this.pos?.ativo) {
+      this.pos.desenhar(camera, dt);
+      // o flashback desbotou sozinho: sem nada mais na fila, volta o desenho puro
+      if (this.pos.lembrancaAcabou) this.pos.configurar(null, camera);
+    }
     else this.renderer.render(this.scene, camera);
     // a foto da tela: lida AGORA, no mesmo quadro do desenho (sem `preserveDrawingBuffer` o buffer some depois)
     if (this.pedidosDeFoto.length) {
@@ -1004,8 +1009,18 @@ export class Game implements GameAPI {
     return this.parceiro.object;
   }
 
-  say(lines: string | string[], speaker?: string): Promise<void> {
-    return this.ui.say(Array.isArray(lines) ? lines : [lines], speaker ?? this.player.name);
+  say(lines: string | string[], speaker?: string, opcoes?: { rapido?: boolean }): Promise<void> {
+    return this.ui.say(Array.isArray(lines) ? lines : [lines], speaker ?? this.player.name, opcoes);
+  }
+
+  visorDeFoto(ligado: boolean): void {
+    this.ui.visorDeFoto(ligado);
+  }
+
+  async baterFoto(): Promise<void> {
+    this.audio.play('obturador');
+    const url = await this.fotografarATela();
+    this.ui.baterFotoNoVisor(url);
   }
 
   emDialogo(): boolean {
@@ -2868,8 +2883,8 @@ export class Game implements GameAPI {
     this.pos.configurar(efeitos, this.drone?.camera ?? this.camOmbro ?? this.iso.camera);
   }
 
-  efeitosDeTela(): { efeitos: EfeitosDeTela | null; passes: readonly string[] } {
-    return { efeitos: this.pos?.efeitos ?? null, passes: this.pos?.passes ?? [] };
+  efeitosDeTela(): { efeitos: EfeitosDeTela | null; passes: readonly string[]; lembranca: number | null } {
+    return { efeitos: this.pos?.efeitos ?? null, passes: this.pos?.passes ?? [], lembranca: this.pos?.forcaDaLembranca ?? null };
   }
 
   /** o `ambient` da cena com o céu de base do evento por cima (`ceuDaCena`) */

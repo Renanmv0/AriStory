@@ -169,12 +169,12 @@ export function balancarOPompom(gorro: THREE.Object3D): void {
 // ---------------------------------------------------------------- o Noel
 
 /** o perfil do casaco (raio, altura) no corpo do Noel, de baixo para cima */
-const CASACO: ReadonlyArray<readonly [number, number]> = [
+export const CASACO: ReadonlyArray<readonly [number, number]> = [
   [0.196, 0.118], [0.216, 0.128], [0.211, 0.2], [0.207, 0.26], [0.202, 0.33], [0.174, 0.41], [0.093, 0.458],
 ];
-const FUNDO_Z = 1.17;
+export const FUNDO_Z = 1.17;
 /** o raio do casaco numa altura (por interpolação do perfil) */
-function raioDoCasaco(y: number): number {
+export function raioDoCasaco(y: number): number {
   for (let i = 1; i < CASACO.length; i++) {
     const [r0, y0] = CASACO[i - 1], [r1, y1] = CASACO[i];
     if (y <= y1) return r0 + (r1 - r0) * THREE.MathUtils.clamp((y - y0) / (y1 - y0), 0, 1);
@@ -183,19 +183,14 @@ function raioDoCasaco(y: number): number {
 }
 
 /**
- * Veste o Noel de Papai Noel. Devolve o grupo da roupa do corpo (o resto mora
- * na cabeça, nas asas e nas pernas, achados pelo nome e pela posição).
+ * Tira o UNIFORME do bar de sucos (o avental, as alças, o bolso, o crachá e a
+ * viseira) — só esconde: o `trocarLook` e a prova da boutique desfazem pelo
+ * retrato do grupo. Devolve a cabeça e o corpo (ou `null` sem eles).
  */
-export function vestirNoelDePapaiNoel(noel: Bicho): THREE.Group {
+export function esconderOUniformeDoNoel(noel: Bicho): { cabeca: THREE.Object3D; corpo: THREE.Object3D } | null {
   const cabeca = noel.group.getObjectByName('cabeca-do-noel');
-  const pescoco = noel.group.getObjectByName('pescoco-do-noel');
-  const corpo = pescoco?.parent;
-  const roupa = new THREE.Group();
-  roupa.name = 'roupa-de-papai-noel';
-  if (!cabeca || !corpo) return roupa;
-  corpo.add(roupa);
-
-  // o vendedor de suco tira o uniforme: o avental, as alças, o bolso, o crachá e a viseira
+  const corpo = noel.group.getObjectByName('pescoco-do-noel')?.parent;
+  if (!cabeca || !corpo) return null;
   for (const [x, y, z] of [[0, 0.275, 0.13], [-0.075, 0.375, 0.075], [0.075, 0.375, 0.075], [0, 0.235, 0.235], [0.075, 0.325, 0.2]] as const) {
     const peca = filhoEm(corpo, x, y, z);
     if (peca) peca.visible = false;
@@ -204,6 +199,21 @@ export function vestirNoelDePapaiNoel(noel: Bicho): THREE.Group {
     const peca = filhoEm(cabeca, x, y, z);
     if (peca) peca.visible = false;
   }
+  return { cabeca, corpo };
+}
+
+/**
+ * Veste o Noel de Papai Noel. Devolve o grupo da roupa do corpo (o resto mora
+ * na cabeça, nas asas e nas pernas, achados pelo nome e pela posição).
+ */
+export function vestirNoelDePapaiNoel(noel: Bicho): THREE.Group {
+  const roupa = new THREE.Group();
+  roupa.name = 'roupa-de-papai-noel';
+  // o vendedor de suco tira o uniforme: o avental, as alças, o bolso, o crachá e a viseira
+  const partes = esconderOUniformeDoNoel(noel);
+  if (!partes) return roupa;
+  const { cabeca, corpo } = partes;
+  corpo.add(roupa);
 
   const veludoVermelho = toon(P.papaiNoelVeludo, { mapa: veludo() });
   const branco = pelucia();

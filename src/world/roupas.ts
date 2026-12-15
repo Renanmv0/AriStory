@@ -126,7 +126,7 @@ function canoDaBota(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.O
  * Aparece tres vezes no vestido (peito, cintura, barra) e uma na gargantilha,
  * entao vale a funcao. `escala` e a meia-largura do laco em unidades de mundo.
  */
-function laco(escala: number, cor: number, corNo = cor): THREE.Group {
+export function laco(escala: number, cor: number, corNo = cor): THREE.Group {
   const g = new THREE.Group();
   for (const lado of [-1, 1] as const) {
     // as alcas mandam na leitura: pequenas demais e o laco vira duas barras

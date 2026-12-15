@@ -616,7 +616,14 @@ export interface Memory {
 /** Superficie que as cenas e os interativos usam para falar com o jogo. */
 export interface GameAPI {
   /** mostra uma ou varias falas e resolve quando o jogador fecha a ultima */
-  say(lines: string | string[], speaker?: string): Promise<void>;
+  say(lines: string | string[], speaker?: string, opcoes?: { rapido?: boolean }): Promise<void>;
+  /**
+   * O VISOR DA SESSÃO DE FOTOS por cima da tela (as cantoneiras, o REC, o
+   * foco). Desligar leva a pilha de fotos junto; a troca de cena desliga.
+   */
+  visorDeFoto(ligado: boolean): void;
+  /** o clique da sessão de fotos: o obturador, o clarão e a tela de agora indo para a pilha do canto */
+  baterFoto(): Promise<void>;
   /** tem balão aberto agora (uma fala ou uma pergunta)? — quem fala sozinho espera ele fechar */
   emDialogo(): boolean;
   /** pergunta com botoes; resolve com o indice escolhido */
@@ -1101,7 +1108,7 @@ export interface GameAPI {
    */
   telaComEfeitos(efeitos: EfeitosDeTela | null): void;
   /** o que está na tela agora: os efeitos pedidos e os passes montados */
-  efeitosDeTela(): { efeitos: EfeitosDeTela | null; passes: readonly string[] };
+  efeitosDeTela(): { efeitos: EfeitosDeTela | null; passes: readonly string[]; lembranca: number | null };
   /**
    * MEXE NA LUZ DO CÉU em tempo real, por cima da que a cena declarou no
    * `ambient`: céu, cor e força do sol e da luz ambiente, e a DIREÇÃO do sol

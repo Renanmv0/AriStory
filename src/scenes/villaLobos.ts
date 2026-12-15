@@ -7,6 +7,8 @@ import { presenteDoMano } from '../eventos/natal/presenteDoMano';
 import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
 import { montarGloboDoMano } from '../eventos/natal/globoDoMano';
 import { estellaEsperaNaBoutique, SOBREMESA, PRESENTE_COOKIE, PRESENTE_ESTELLA, presenteNaBoutique } from '../eventos/Natal';
+import { feliznatalNaPorta, fimDaHistoriaNaPorta, historiaDoNoelNaPorta, voltandoDaHistoria } from '../eventos/natal/naBoutique';
+import { enfeitarAFachadaDaBoutique } from '../world/natal/boutiqueDeNatal';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../palette';
@@ -2611,6 +2613,8 @@ export const villaLobos: SceneDef = {
      * segura no posto — a mesma coleira da Gina na portaria e do Mano no
      * quiosque. Nenhuma linha de cerebro mudou por causa dela.
      */
+    // o Natal na fachada (`docs/NATAL.md` §5.13): desde a primeira neve
+    if (jaNevou(g)) enfeitarAFachadaDaBoutique(w, -34.8, LOJINHA.z);
     const ESTELLA = { x: -32.6, z: -16.5 };
     const estella = new Estella({
       minX: ESTELLA.x - 0.12, maxX: ESTELLA.x + 0.12,
@@ -2710,6 +2714,8 @@ export const villaLobos: SceneDef = {
           await api.say('A Gina mandou vocês? Entrem, cariños! Vou atender vocês no balcão.', E);
           return;
         }
+        // o dia de Natal: o feliz Natal na porta e a história do Noel (o flashback, `eventos/natal/naBoutique.ts`)
+        if (await feliznatalNaPorta(api, estella)) return;
         if (!api.flag('estella-conhecida')) {
           api.setFlag('estella-conhecida');
           await conversa([
@@ -2898,11 +2904,23 @@ export const villaLobos: SceneDef = {
       },
     });
 
+    // a volta da história do Noel: a dupla sai da loja e a Estella fecha a história
+    if (voltandoDaHistoria()) {
+      let contou = false;
+      w.onUpdate(() => {
+        if (contou) return;
+        contou = true;
+        void fimDaHistoriaNaPorta(g, estella);
+      });
+    }
     w.onUpdate((dt) => {
       estella.update(dt);
       // ela quase não sai do lugar, mas "quase" não é "nunca": sem isto o ponto
       // fica onde ela nasceu e a conversa vira um buraco na calçada
       falarComEstella.moveTo(estella.x, estella.z);
+      const contar = historiaDoNoelNaPorta(g);
+      falarComEstella.label = contar ? 'Feliz Natal, Estella!' : 'Falar com a Estella';
+      falarComEstella.icon = contar ? '🎄' : '🐑';
       // jogando na arena ela não está na porta da loja: sem isto o "voltar a
       // olhar a rua" daqui de baixo a viraria de costas para a mesa
       if (deServico('estella')) return;

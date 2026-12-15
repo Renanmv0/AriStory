@@ -1360,6 +1360,46 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
   Fica para o Renan decidir: um prêmio para o quintal pela primeira vitória (uma pedra de curling de enfeite), e se o
   Cookie aparece.
 
+### 5.13 A boutique no Natal e a história do Noel (FEITO, 2026-12-15)
+
+Pedido do Renan: "decore a boutique da Estella pro Natal, e durante o dia 25 a gente chega na frente da boutique para
+dar feliz Natal para a Estella e ela diz que vai contar como o Noel veio pedir a roupa de Papai Noel" — a cena
+engraçada, o Noel falando rápido e ansioso, provando várias roupas e fazendo poses numa sessão de fotos, a Valentina
+chegando para dar palpite nas poses, e um filtro de flashback no começo que logo some.
+
+- **A loja enfeitada** (`world/natal/boutiqueDeNatal.ts`, `enfeitarABoutique`; ligada por `montarNatalNaBoutique` em
+  `eventos/natal/naBoutique.ts`, desde a primeira neve, como o parque): o pinheiro da sala (`arvoreDaSala`, montado e
+  juntado pelo `fundirParado`, aceso colorido) no canto de trás do caixa, NO LUGAR DA FIGUEIRA de lá (escondida, não
+  apagada); o festão com pisca no alto das duas paredes altas (o fundo só do pé da escada para a direita — atrás da
+  escada sumiria); o pisca deitado nas muretas da frente; a guirlanda entre as estantes acesas; os dois bustos do pódio
+  de gorro e gola de pelúcia, e os presentes na frente do pódio; os bicos-de-papagaio dos dois lados da porta; e no
+  MEZANINO o festão com pisca no corrimão e um pinheirinho de presentes no lugar da figueira do canto do espelho. Tudo
+  alto fica no fundo (`-X`/`-Z`). A Estella de lá dentro veste o look de Natal da turma (se o caderno não disse outro).
+  Peso do térreo: 446 → 592 desenhos (a árvore sozinha era 265 antes do `fundirParado`; 85 depois).
+- **A fachada** (`enfeitarAFachadaDaBoutique`, no parque, também desde a primeira neve): a guirlanda na bandeira da
+  porta, o festão em barriguinhas por cima dela, o pisca pela faixa dos andares e pela cornija, e os dois pinheirinhos
+  de neve com presentes nas pontas da fachada (rentes à parede, longe da porta, da Estella e do xadrez).
+- **O feliz Natal na porta** (dia 25, `historiaDoNoelNaPorta`): o prompt da Estella vira "🎄 Feliz Natal, Estella!"; a
+  conversa e o "Ouvir a história do Noel?" ("Conta!" / "Depois"). EXTRA, fora da listinha do dia.
+- **O flashback** (a cena troca para a loja; o pedido atravessa as cenas pelo módulo, e não pelo save — recarregar no
+  meio cai na loja de sempre, com a história ainda por contar): a loja de ANTES do Natal (sem enfeite, a Estella de
+  sempre), a dupla escondida, e o FILTRO DE LEMBRANÇA (`lembranca` em `core/posProcessamento.ts`: sépia quente, a
+  borda clara como foto esmaecida, o véu e a imagem ondulando — inteiro por 3,2 s, desbotando em 3,5 s, e o motor tira
+  a fila sozinho quando ele some). O Noel entra a mil e fala ACELERADO (`g.say(…, { rapido: true })`: a letra corre no
+  dobro e o texto treme), e prova a RENA, o ELFO, o PRESENTE e a ÁRVORE (`world/natal/provaDoNoel.ts`, vestidas e
+  desfeitas pelo `vestirPorUmTempo` de `eventos/figurinos.ts`; cada troca é um rodopio com a nuvem de brilho). As
+  POSES são poses de cena do `Noel` (`falando`, `ansioso`, `pose-galope`, `pose-pulo`, `pose-ombro`, `pose-capa`,
+  `pose-duro`, `pose-pensador`, `pose-leque`, `pose-estrela`). A SESSÃO DE FOTOS: a câmera de cena vira a lente do
+  estúdio e o VISOR entra por cima (`g.visorDeFoto`: as cantoneiras, o REC, o ISO, o foco), e cada clique
+  (`g.baterFoto`) é o obturador novo (`obturador`: o clic-clac do espelho e o filme avançando, 0,2 s, pico 0,06 — o
+  do `fotoFlash` é 0,057), o clarão e a TELA DE VERDADE indo para a pilha de polaroides do
+  canto. A Valentina chega no elfo ("ouvi um obturador do outro lado do parque"), toma a câmera e dirige as poses do
+  presente e da árvore; o Noel quer ser o Natal inteiro, as duas descrevem o Papai Noel, e "TRÊS DIAS DEPOIS" ele
+  volta na roupa de Papai Noel para a sessão final (leque, tchã-ram e o pulinho em rajada). Ele sai correndo, e a cena
+  volta para a calçada: a Estella fecha a história, a memória "O Papai Noel da boutique" e a flag `HISTORIA_DO_NOEL`.
+- As falas são MINHAS (provisórias, até o Renan mandar as dele).
+- Teste: `scripts/natalBoutique.mjs` (`SO=sem|loja|historia`).
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.
