@@ -741,6 +741,38 @@ bicho:
 - **carinho**: é aqui que o bicho fica fofo — olhos fechando (`scale.y`),
   orelhas abrindo, cabeça subindo para encostar na mão, rabo mexendo mais.
 
+### Sentar de quatro patas, e as poses por PESO (o Pelusa, 2026-12-15)
+
+O Pelusa sentava com `corpo.rotation.x = +0,34` e o Renan reparou que ele "dá
+uma empinada": o `+` abaixa a FRENTE (o `+Y` vai para o `+Z`) em volta da
+origem do corpo, que fica no chão — o traseiro subia, as patas de trás
+flutuavam e as da frente entravam no chão. Gato sentado é o contrário: o
+traseiro no chão e o peito para cima. O certo:
+
+- **a pose sentada é desenhada no MUNDO e convertida uma vez** para o quadro do
+  corpo (`montarSentado`): o corpo gira para TRÁS (`−0,5`) em volta do QUADRIL
+  (`(0, 0,1, −0,1)`) e desce até o bumbum encostar; as patas da frente vão
+  retas, em pé, embaixo do peito, e as de trás dobradas no chão do lado do
+  quadril. A cabeça desfaz o giro do corpo (`−cx · 0,88`) para continuar
+  olhando em frente. Meça o pé de cada pata (o vértice mais baixo no mundo):
+  em pé, sentado, no meio da transição e deitado, todas a ±3 mm do chão;
+- **cada pose é um PESO de 0 a 1 que anda devagar** (`sent`, `marcha`,
+  `deitado`, `alcance`, por `1 − e^(−dt·k)`), e a pose do quadro é a mistura —
+  sentar, levantar, deitar e esticar a pata nunca estalam, e o vaivém entre
+  elas sai de graça;
+- **o que dá vida, parado**: o olhar que muda de alvo a cada 2–6 s (a cabeça
+  vai devagar), a piscada, uma orelha que treme de vez em quando, a respiração;
+  andando, a passada em diagonal com a pata levantando só na IDA e o rabo de
+  ponto de interrogação; sentado, o rabo enrolado no chão em volta das patas;
+  no carinho, o ronrom (um tremor miúdo), a cabeça esfregando e as orelhas
+  relaxando. O sorteio disso é um `xorshift` próprio da pose — o `sorte()` da
+  base é do cérebro, e gastá-lo na pose mudaria o passeio;
+- **no pãozinho as patas dobram para dentro da barriga**: o corpo desce 7 cm, e
+  sem isso elas atravessavam o tampo da mesa por baixo;
+- `estenderPata`, `pontaDaPata`, `tocarNoVidro` e `deitar` continuam com o
+  mesmo contrato (o floco de feltro, a janela da primeira neve, a mesa do turno
+  6, a casinha do quintal).
+
 ## O som
 
 Efeito novo em `src/audio/efeitos.ts` — ver a skill `aristory-som`. O que o
