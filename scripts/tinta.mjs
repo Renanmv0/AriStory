@@ -69,6 +69,19 @@ const auditoria = await j(() => {
     return o;
   };
   const mudou = (a, b) => a.length !== b.length || a.some((x, i) => x !== b[i]);
+  // o corpo pintado É a peça (o modelo é só a estampa, o enfeite, a barra por
+  // cima) — a lista que a auditoria de 2026-12-15 levantou, com as prêmio
+  // conferidas em foto: a cor principal destas pinta a cápsula do rig…
+  const CORPO_E_A_PECA = new Set(['natal-casaco-estrela', 'natal-casaco-rena', 'vestido-rosa', 'maid-marinheiro',
+    'maid-gatinho', 'maid-japones', 'moletom-preto', 'meia-de-coxa', 'camiseta-de-girassol', 'camiseta-salva-vidas',
+    'camiseta-de-florzinhas', 'camiseta-de-joaninha', 'camiseta-de-abelhinha', 'camiseta-de-borboleta',
+    'camiseta-roda-gigante', 'camiseta-bar-de-sucos', 'bermuda-de-melancia', 'regata-listrada', 'calca-xadrez',
+    'camiseta-dos-gatitos', 'meiao-de-torcida', 'calca-bufante']);
+  // …e o detalhe destas pinta a manga ou a barra do rig
+  const DETALHE_NO_CORPO = new Set(['natal-casaco-estrela', 'natal-casaco-rena', 'maid-marinheiro', 'maid-gatinho',
+    'maid-japones', 'moletom-preto', 'dolma-de-cozinheiro', 'camiseta-de-girassol', 'camiseta-salva-vidas',
+    'camiseta-de-florzinhas', 'camiseta-de-joaninha', 'camiseta-de-abelhinha', 'camiseta-de-borboleta',
+    'camiseta-roda-gigante', 'camiseta-bar-de-sucos', 'camisa-havaiana', 'camisa-havaiana-solta', 'camiseta-dos-gatitos']);
   const r = { total: 0, comDetalhe: 0, semPrincipal: [], semDetalhe: [], ofereceSemTinta: [] };
   for (const it of Object.values(window.aristoryItens)) {
     if (!T.podeTingir(it)) continue;
@@ -78,20 +91,21 @@ const auditoria = await j(() => {
     rig.setCampeao(it.id === 'chapeu-ping-pong');
     rig.vestirRoupa({});
     rig.vestirRoupa(l, {});
-    // A peça que declara a cor do PRÓPRIO modelo (`tintaDoModelo`/`detalheDoModelo`,
-    // o colete, o avental, o crachá) tem que mudar NO MODELO: a cápsula do corpo
-    // por baixo não conta. A de cabeça, mãos e acessório também (lá a `cor` não
-    // pinta corpo nenhum). Nas outras, o corpo pintado é a peça que se vê (a
-    // camiseta com estampa, a meia, a calça xadrez), e o boneco inteiro basta.
-    const daPeca = !!(it.extra || it.extraBraco || it.extraQuadril) && (it.tintaDoModelo !== undefined
-      || it.detalheDoModelo !== undefined || !['tronco', 'pernas', 'pes'].includes(it.slot));
-    const a = foto(daPeca ? it.id : null);
+    // Peça com MODELO próprio tem que mudar NO MODELO: a cápsula do corpo por
+    // baixo não conta (era o buraco: o corpo mudava e a peça não). A exceção
+    // são as listas de cima, em que o corpo pintado É a peça que se vê (a
+    // camiseta da estampa, a meia, a calça xadrez). Peça nova não entra nelas.
+    const temModelo = !!(it.extra || it.extraBraco || it.extraQuadril);
+    const daPeca = (parte) => temModelo && !(parte === 'cor' ? CORPO_E_A_PECA : DETALHE_NO_CORPO).has(it.id);
+    const aModelo = foto(it.id);
+    const aCorpo = foto(null);
+    const confere = (parte) => mudou(daPeca(parte) ? aModelo : aCorpo, foto(daPeca(parte) ? it.id : null));
     rig.vestirRoupa(l, { [it.id]: { cor: 0xff00ff } });
-    if (!mudou(a, foto(daPeca ? it.id : null))) r.semPrincipal.push(it.id);
+    if (!confere('cor')) r.semPrincipal.push(it.id);
     if (T.temDetalhe(it)) {
       r.comDetalhe++;
       rig.vestirRoupa(l, { [it.id]: { detalhe: 0x00ff00 } });
-      if (!mudou(a, foto(daPeca ? it.id : null))) r.semDetalhe.push(it.id);
+      if (!confere('detalhe')) r.semDetalhe.push(it.id);
     }
     rig.vestirRoupa({});
   }

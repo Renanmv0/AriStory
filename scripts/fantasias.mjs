@@ -3,7 +3,7 @@
  * a abóbora, o pirata, o gato preto, o espantalho e o bruxinho, seis peças
  * cada (`world/fantasiasDaCaca.ts`) — nos dois.
  *
- *   1. toda peça existe, é fantasia (o filtro 🎃) e é presente (fora do ateliê);
+ *   1. toda peça existe, é fantasia (o filtro 🎃) e é presente (e se pinta no ateliê, desde 2026-12-15);
  *   2. cada fantasia inteira nos dois: cada peça no pai certo (cabeça, corpo,
  *      braço, perna), o pé do rig sumindo nas que o substituem, nada abaixo
  *      do chão, e as fotos — de frente, de costas, de lado, andando, sentados

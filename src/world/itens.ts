@@ -2031,7 +2031,7 @@ export const ITENS = {
    * O prêmio da primeira vitória na guerra de neve do Natal (`docs/NATAL.md`
    * §5.3), desenhado pela Valentina: as seis vagas do corpo, para os dois, pelo
    * `g.ganharPeca` (`KIT_DE_BONECO_DE_NEVE`). Aparece no filtro 🎃 Fantasias e,
-   * como todo presente, não se pinta no ateliê.
+   * como todo prêmio, se pinta no ateliê (o Renan liberou em 2026-12-15).
    */
   cartolaDeNeve: {
     id: 'cartola-de-boneco-de-neve', nome: 'Cartola de boneco de neve', icone: '🎩',

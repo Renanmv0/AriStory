@@ -232,6 +232,13 @@ export function fichaTingida(peca: ItemDef, tinta?: TintaDaPeca | null): ItemDef
   const copia: ItemDef = { ...peca };
   const campo = campoPrincipal(peca);
   if (tinta.cor !== undefined && campo) copia[campo] = tinta.cor;
+  // A manga do CORPO acompanha a principal quando o detalhe do ateliê é o do
+  // modelo (`detalheDoModelo`) e a manga era da mesma cor da peça (a jaqueta do
+  // Quebra-Nozes, o suéter da Cabana, a túnica do bruxo): senão o braço ficava
+  // na cor de antes, sem botão que o alcance
+  if (tinta.cor !== undefined && campo === 'cor' && peca.detalheDoModelo !== undefined && peca.corDetalhe === peca.cor) {
+    copia.corDetalhe = tinta.cor;
+  }
   const detalhe = campoDetalhe(peca);
   if (tinta.detalhe !== undefined && detalhe) copia[detalhe] = tinta.detalhe;
   return copia;

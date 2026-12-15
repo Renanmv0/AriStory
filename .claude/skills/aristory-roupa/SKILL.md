@@ -376,7 +376,14 @@ declara a cor do próprio modelo em `tintaDoModelo` (e o segundo tom em
 `detalheDoModelo`), que NUNCA pinta o corpo; o ateliê tinge por esses
 campos, e a amostra do cartão também os lê. Vale ainda para peça que tem
 três cores e a do ateliê não é a do corpo (a faixa clara do xadrez do
-espantalho, o dourado do bruxo, o creme do crachá).
+espantalho, o dourado do bruxo, o creme do crachá). Quando o detalhe do
+ateliê é o `detalheDoModelo` e a manga do rig era da cor da peça
+(`corDetalhe === cor`, a jaqueta do Quebra-Nozes, o suéter), a
+`fichaTingida` leva a principal para a manga também — senão o braço ficava
+na cor de antes. O `tinta.mjs` exige que a peça de modelo mude NO MODELO;
+só as da lista `CORPO_E_A_PECA`/`DETALHE_NO_CORPO` (a camiseta de estampa,
+a meia: o corpo pintado é a peça) passam pelo corpo, e peça nova não entra
+nelas.
 
 **Sem tinta, a MESMA imagem** — a regra de ouro do `CLAUDE.md`. A geometria
 lê `peca?.tintaDoModelo ?? P.x`, e a ficha declara exatamente `P.x`. O tom
