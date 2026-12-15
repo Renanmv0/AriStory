@@ -171,7 +171,8 @@ coleira.
 - **O Pelusa no turno 6 não é cliente**, é evento: uma máquina de estados
   própria (`procurando → indo → deitado/fugindo`) no motor do turno, com o
   ponto de "psiu" andando com ele (`moveTo`). O gato ganhou uma pose nova,
-  `deitar(true)` — o pãozinho: a barriga no tampo, as patas somem embaixo,
+  `deitar(true)` — o pãozinho: a barriga no tampo, as patas dobradas para
+  dentro da barriga (sem atravessar o tampo),
   a cabeça baixa e o RABO DEITA JUNTO (em pé, de longe, ele vira antena).
 
 ## Bicho que entra numa cutscene
