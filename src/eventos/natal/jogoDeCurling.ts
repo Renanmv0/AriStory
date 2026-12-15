@@ -801,7 +801,9 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
       t += dt;
       barra = 0.5 - 0.5 * Math.cos((t / 2.1) * Math.PI * 2);
       g.showCharge(barra, FORCA_DA_CASA, 0.045);
-      return t > 0.15 && g.acaoCrua();
+      // (o primeiro quarto de segundo não vale: um E dado duas vezes na mira soltava uma pedra que nem passa da linha
+      // vermelha; em 0,25 s a barra já passa da força do hog, 0,095, e fica antes da de uma guarda, 0,16)
+      return t > 0.25 && g.acaoCrua();
     });
     const forca = barra;
     g.showCharge(null);

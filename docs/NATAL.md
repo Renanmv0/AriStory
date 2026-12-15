@@ -1312,9 +1312,14 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
   triângulos), com a mesma imagem nas fotos de antes e depois. E nenhuma face coplanar (`zfighting.mjs`
   `SO=cabana-do-curling`): os batentes da porta entram meio centímetro no vão, e o que pousa no chão desce um pouco
   diferente cada um.
-- O teste é o `scripts/natalCurling.mjs` (SO=sem|mundo|cena|partida; CEL=1; VEZES=3). Na partida ele aperta a força
-  com o relógio quase parado: no Chromium sem placa um quadro passa de um segundo, e a barra de verdade andava muito
-  além da que o teste leu (as pedras saíam pelo fundo).
+- O teste é o `scripts/natalCurling.mjs` (SO=sem|mundo|cena|partida; CEL=1; VEZES=3; PARAR=1 joga um end e escolhe
+  "Parar por aqui"). Na partida a barra da força para na marquinha DENTRO da página (um gancho de cada quadro anda o
+  relógio devagar perto dela e o para na janela) e só então o E é dado: no Chromium sem placa um quadro passa de um
+  segundo, e lendo a barra de fora e apertando depois a força de verdade já estava longe (as pedras saíam pelo fundo).
+- **A força é exigente:** um tico depois da marquinha a pedra passa da casa e sai pelo fundo (é o curling de
+  verdade). Se ficar difícil demais para o Ari, o botão é a velocidade da barra (o período de 2,1 s em
+  `jogoDeCurling.ts`) ou a janela da marquinha. E os primeiros 0,25 s da barra não valem: um E dado duas vezes na
+  mira soltava uma pedra que nem passava da linha vermelha.
 - As falas são minhas (provisórias, até o Renan mandar as dele). Fica para o Renan decidir: um prêmio para o quintal
   pela primeira vitória (uma pedra de curling de enfeite), e se o Cookie aparece.
 

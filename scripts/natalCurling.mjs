@@ -26,6 +26,8 @@ import { mkdir } from 'node:fs/promises';
 const OUT = process.argv[2] ?? '/tmp/cu';
 const BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173';
 const CEL = process.env.CEL === '1';
+// PARAR=1: joga um end só e escolhe "Parar por aqui" (o celular faz assim, pela metade do tempo)
+const PARAR = !!process.env.PARAR;
 const SO = process.env.SO ?? '';
 const VEZES = Number(process.env.VEZES ?? 3);
 const parte = (n) => !SO || SO.split(',').includes(n);
@@ -308,10 +310,17 @@ if (parte('partida')) {
   ok(h.id === 'natal:dia:curling-na-pista', `na largada, o prompt "${h.label}"`);
   await jogo(() => {
     window.__maior = { rocco: 0, outro: 0 };
+    window.__forca = { ativo: false, travada: false };
     let ult = performance.now();
     const f = () => {
       const t = performance.now();
       const c = window.jogo.current.world.root.userData.jogoDeCurling;
+      // a força na marquinha: longe dela o relógio normal, perto devagar, e na janela PARADO (o E chega depois)
+      const fz = window.__forca;
+      if (c && fz.ativo && !fz.travada && c.fase() === 'forca') {
+        const b = c.barra(), d = Math.abs(b - c.forcaDaCasa);
+        if (d < 0.01 && b > 0.1) { c.ritmo.vezes = 0; fz.travada = true; } else c.ritmo.vezes = d < 0.1 ? 0.1 : 1;
+      }
       const k = c && c.fase() === 'rocco' ? 'rocco' : 'outro';
       window.__maior[k] = Math.max(window.__maior[k], t - ult);
       ult = t;
@@ -330,9 +339,14 @@ if (parte('partida')) {
   let minha = null;
   let apertouNa = '';
   const varreEsta = (n) => n === 3 || n === 7;
+  // a trava: se nada muda (fase, barra, placar, lances, falas) por 3 minutos, o teste para e mostra onde ficou
+  let assinatura = '', desde = Date.now(), travou = null;
   for (let volta = 0; volta < 40000; volta++) {
     const st = await curling();
     if (st.tocando) comecou = true;
+    const agora = JSON.stringify([st.fase, st.barra, st.placar, st.vez, lances, falasDaPartida.length, varridas]);
+    if (agora !== assinatura) { assinatura = agora; desde = Date.now(); }
+    else if (Date.now() - desde > 180000) { travou = { ...st, forca: await jogo(() => window.__forca) }; break; }
     if (minha && st.fase !== 'viagem' && st.fase !== 'desliza' && st.fase !== 'forca') {
       const pd = await jogo((n) => {
         const pa = window.jogo.current.world.root.userData.jogoDeCurling.partida();
@@ -353,35 +367,51 @@ if (parte('partida')) {
     const esc = await escolhas();
     if (esc.length) {
       if (esc[0].includes('Para a direita')) { await escolher(esc[giro++ % 2]); continue; }
-      if (esc.includes('Próximo end')) { await foto(`p-fim-do-end-${st.end}`); await escolher('Próximo end'); continue; }
+      if (esc.includes('Próximo end')) { await foto(`p-fim-do-end-${st.end}`); await escolher(PARAR ? 'Parar por aqui' : 'Próximo end'); continue; }
       await escolher(esc[0]);
       continue;
     }
-    if (await temFala()) { const f = await passarFala(); if (f) { console.log(`  ${f}`); falasDaPartida.push(f); } continue; }
+    if (await temFala()) { const f = await passarFala(); if (f) {
+      console.log(`  ${f}`);
+      // a máquina de escrever lenta (Swiftshader) pode entregar a fala pela metade e depois inteira: vale uma
+      const ant = falasDaPartida.at(-1);
+      if (ant && f.startsWith(ant)) falasDaPartida[falasDaPartida.length - 1] = f; else falasDaPartida.push(f);
+    } continue; }
     if (st.fase === 'mira') {
       if (!fotos.has('mira')) { fotos.add('mira'); await p.waitForTimeout(900); await foto('p-01-mira'); }
       if (!CEL) { await p.keyboard.down(lances % 2 ? 'ArrowLeft' : 'ArrowRight'); await p.waitForTimeout(180); await p.keyboard.up(lances % 2 ? 'ArrowLeft' : 'ArrowRight'); }
       await acao();
-      await p.waitForTimeout(300);
+      // até a fase virar: com um quadro de mais de um segundo, o teste via 'mira' de novo e apertava outro E, que caía
+      // na força (a pedra de 0,05 que nem passava da linha vermelha)
+      for (let i = 0; i < 400 && (await curling()).fase === 'mira'; i++) await p.waitForTimeout(150);
       continue;
     }
     if (st.fase === 'forca') {
       if (!fotos.has('forca')) { fotos.add('forca'); await foto('p-02-forca'); }
-      // perto da marquinha o relógio quase para: entre ler a barra e o E chegar ao jogo passa um quadro inteiro (no
-      // Chromium sem placa, mais de um segundo), e a barra de verdade andava muito além do que o teste leu
-      const perto = Math.abs(st.barra - st.alvo);
-      if (perto < 0.12) await ritmo(0.01);
-      if (perto < 0.012 && st.barra > 0.1 && apertouNa !== `${st.end}-${st.vez}`) {
-        // uma vez por vez: até o agachar acabar a fase ainda é a da força, com a barra parada na marquinha
-        apertouNa = `${st.end}-${st.vez}`;
-        await acao();
+      // A barra para na marquinha DENTRO da página (o gancho de cada quadro, acima: perto dela o relógio anda devagar,
+      // e na janela ele para) — ler a barra daqui e apertar depois não dá: no Chromium sem placa um quadro passa de um
+      // segundo, e a barra de verdade já estava longe da que o teste leu. Parada, o E chega a qualquer hora.
+      const chave = `${st.end}-${st.vez}`;
+      if (apertouNa === chave) { await p.waitForTimeout(150); continue; } // lançada: o agachar ainda é a fase da força
+      const f = await jogo(() => window.__forca);
+      if (!f.travada) { if (!f.ativo) await jogo(() => { window.__forca.ativo = true; }); await p.waitForTimeout(80); continue; }
+      await acao();
+      await quadros(2);
+      const b1 = (await curling()).barra;
+      await jogo(() => { window.__forca.ativo = false; window.__forca.travada = false; window.jogo.current.world.root.userData.jogoDeCurling.ritmo.vezes = 1; });
+      await quadros(3);
+      const b2 = (await curling()).barra;
+      // a barra continuou andando: o E não chegou ao jogo (o gancho trava de novo na próxima passada)
+      if (Math.abs(b2 - b1) > 1e-6) continue;
+      apertouNa = chave;
+      {
         minha = { n: Number(st.vez.slice(3)), varreu: varreEsta(lances) };
-        // o espião: guarda os eventos do gelo e o último lugar de cada pedra antes de sair
+        // o espião: guarda os eventos do gelo de CADA lance e o último lugar de cada pedra antes de sair
         await jogo(() => {
+          window.__eventosDoCurling = [];
           const pa = window.jogo.current.world.root.userData.jogoDeCurling.partida();
           if (pa.__espiao) return;
           pa.__espiao = true;
-          window.__eventosDoCurling = [];
           window.__rastroDoCurling = {};
           const passo = pa.passo.bind(pa);
           pa.passo = (dt) => {
@@ -392,8 +422,6 @@ if (parte('partida')) {
           };
         });
         lances++;
-        await p.waitForTimeout(300);
-        await ritmo(1);
       }
       continue;
     }
@@ -423,20 +451,26 @@ if (parte('partida')) {
     };
   });
   console.log(`  partida: ${JSON.stringify(r.placar)} em ${r.historico.length} ends (${r.historico.map((h) => `${h.time}:${h.pontos}`).join(', ')}), vencedor ${r.vencedor}; ${lances} lances da dupla, ${varridas} varridas`);
-  ok(r.acabou, 'a partida acabou');
+  ok(!travou, `a partida não travou${travou ? `: ${JSON.stringify(travou)}` : ''}`);
+  if (PARAR) {
+    ok(!r.acabou && r.historico.length === 1, `parada por aqui depois do primeiro end (${r.historico.length} end)`);
+    ok(falasDaPartida.some((f) => f.includes('a gente termina outra hora')), 'o Rocco aceita parar');
+  } else ok(r.acabou, 'a partida acabou');
   const fmt = (q) => `força ${q.forca?.toFixed(3)}, ${q.varreu ? 'varrida' : 'sem varrer'}: ${q.fora ? `fora (${q.por}; antes ${JSON.stringify(q.ultimo)})` : `s ${q.s.toFixed(2)} x ${q.x.toFixed(2)}${q.por ? ` (${q.por})` : ''}`}`;
   console.log('  as pedras da dupla:\n   ' + paradas.map(fmt).join('\n   '));
-  const semVarrer = paradas.filter((q) => !q.varreu && !q.fora);
-  // na marquinha e sem varrer, a pedra para perto da casa (entre a hog line e o fundo: em jogo)
-  ok(semVarrer.length >= 4 && semVarrer.filter((q) => q.s > 14.5 && q.s < 19.5).length >= semVarrer.length - 1,
+  // na marquinha e sem varrer, a pedra para perto da casa (entre a hog line e o fundo: em jogo) — só as que não
+  // bateram em nada (desviada por outra pedra, ela para onde a batida mandar)
+  const semVarrer = paradas.filter((q) => !q.varreu && !q.fora && !(q.por ?? '').includes('batida'));
+  const limpas = paradas.filter((q) => !q.varreu && !(q.por ?? '').includes('batida'));
+  ok(limpas.length >= 1 && semVarrer.length === limpas.length && semVarrer.every((q) => q.s > 14.5 && q.s < 19.5),
     `na marquinha e sem varrer, a pedra chega perto da casa (${semVarrer.map((q) => q.s.toFixed(1)).join(', ')})`);
   ok(falasDaPartida.filter((f) => f.includes('Primeiro o efeito')).length === 1, 'a explicação da mira e da força uma vez só');
   ok(varridas > 0, `a dupla varreu (${varridas} toques)`);
   const soma = { nos: 0, eles: 0 };
   for (const h of r.historico) if (h.time) soma[h.time] += h.pontos;
   ok(soma.nos === r.placar.nos && soma.eles === r.placar.eles, 'o placar bate com o histórico dos ends');
-  ok(r.historico.length >= 2, `pelo menos dois ends (${r.historico.length})`);
-  ok(lances >= 8, `a dupla lançou as oito pedras dela (${lances})`);
+  if (!PARAR) ok(r.historico.length >= 2, `pelo menos dois ends (${r.historico.length})`);
+  ok(lances === 4 * r.historico.length, `a dupla lançou as quatro pedras dela por end (${lances} em ${r.historico.length})`);
   ok(forcas.length === lances && forcas.every((f) => Math.abs(f - 0.365) < 0.02), `cada força usada perto da marquinha (${forcas.map((f) => f.toFixed(3)).join(', ')})`);
   ok(r.partidas === 1, `a conta de partidas (${r.partidas})`);
   ok(r.vencedor !== 'nos' || (r.vitorias === 1 && r.campeoes), `a vitória contada e a memória (${r.vitorias}, ${r.campeoes})`);
