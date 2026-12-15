@@ -14,6 +14,7 @@ import {
   type EventoDoGelo, type JeitoDoCurling, type Lance, type Pedra, type TimeDoCurling,
 } from '../../minigames/curling';
 import type { EstadoDaGuerra } from './guerraDeNeve';
+import { TorcidaNoCurling, type ElencoDaTorcida, type ResultadoDoLance, type Torcedor } from './torcidaNoCurling';
 
 /*
  * A PEDRA VIVA E A PARTIDA DE CURLING (`docs/NATAL.md` §5.12; pedido do Renan, 2026-12-15).
@@ -40,6 +41,8 @@ export interface ElencoDoCurling {
   /** o "estão ocupados" do dia (a guerra de neve, o show): a corrida e as conversas soltas param */
   ocupado: EstadoDaGuerra;
   corrida(ligada: boolean): void;
+  /** a torcida que vem para a partida (as irmãs, o Gatito e o Walter; `torcidaNoCurling.ts`) */
+  torcida?: ElencoDaTorcida;
 }
 
 /** o ritmo do curling (o teste acelera e congela) */
@@ -59,6 +62,9 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
   const A = ARI.name, R = RENAN.name, J = 'Josefina', RO = 'Rocco';
   const { pedras, placar, cabana } = mundo;
   const { rocco, josefina } = elenco;
+  const torcida = elenco.torcida ? new TorcidaNoCurling(w, elenco.torcida, daPista) : null;
+  /** a pedra que a torcida segue com a cabeça (no lance; `null` entre um e outro) */
+  let seguindo: { x: number; s: number } | null = null;
   /** um ponto da pista no mundo, com altura */
   const V = (x: number, s: number, y = 0): V3 => {
     const p = daPista(x, s);
@@ -316,6 +322,7 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
       }
     }
     for (const job of [...quadro]) job(dt);
+    torcida?.update(dt, seguindo);
     if (josefina.noCasco) josefina.noCasco.tempo = tempo;
     posarVassoura(vassouraDaDupla);
     posarVassoura(vassouraDoRocco);
@@ -357,6 +364,8 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     rocco.noCurling = null;
     josefina.noCasco = null;
     cabana.porDentro(false);
+    torcida?.ir();
+    seguindo = null;
     for (let i = 0; i < pedras.quantas; i++) mundo.guardar(i);
     for (const { b, pos, giro, visivel } of guardados) {
       b.group.position.copy(pos);
@@ -578,6 +587,28 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     }
   };
 
+  // ============================================================ a torcida na tela
+  const NOME_DO_TORCEDOR: Record<string, Torcedor> = { Luna: 'luna', Sol: 'sol', Estrella: 'estrella', Gatito: 'gatito', Walter: 'walter' };
+  /** a câmera na torcida: em quem fala (de perto, um tico de lado) ou nos cinco juntos */
+  const olharATorcida = (quem: Torcedor | null, corte = false): void => {
+    if (!torcida) return;
+    if (!quem) {
+      mirar(V(0, 17.2, 2.3), V(0, 22.3, 0.85), 54, corte, 2.4);
+      return;
+    }
+    const l = torcida.lugar(quem);
+    // (o Walter é baixinho e está de perfil: a câmera um tico mais alta mostra a bandeja com as canecas)
+    if (quem === 'walter') mirar(V(l.x * 0.45, 19.6, 1.9), V(l.x, l.s, 0.45), 46, corte, 2.6);
+    else mirar(V(l.x * 0.55, 19.1, 1.55), V(l.x, l.s, 0.85), 50, corte, 2.6);
+  };
+  /** as falas com a câmera em quem fala (quem não é da torcida fala com a câmera nos cinco) */
+  const falarNaTorcida = async (g: GameAPI, falas: ReadonlyArray<readonly [string, string]>): Promise<void> => {
+    for (const f of falas) {
+      olharATorcida(NOME_DO_TORCEDOR[f[0]] ?? null);
+      await falar(g, [f]);
+    }
+  };
+
   // ============================================================ A PARTIDA
   let partida: Partida | null = null;
   let fase = '';
@@ -632,6 +663,10 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     // a pedra na frente de quem lança
     const q0 = daPista(0, 0.3);
     pedras.por(i, q0.x, q0.z, 0);
+    torcida?.novoLance();
+    // quantas pedras do outro time estão em jogo (a torcida conta quem tirou quem)
+    const doOutro = (): number => p.gelo.pedras.filter((x) => x.time !== vez.time && !x.fora).length;
+    const outrasAntes = doOutro();
     // agacha
     if (quem === 'rocco') {
       mirar(V(2.05, 2.9, 1.6), V(-0.25, -0.15, 0.45), 52, false, 3);
@@ -674,6 +709,8 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     // solta
     const pedra = p.lancar(lance);
     pedra.varrer = quem === 'rocco' ? varrerDoRocco : 0;
+    const iPedra = p.gelo.pedras.indexOf(pedra);
+    let saiuPor: ResultadoDoLance['fora'] = null;
     fase = 'viagem';
     varrida = 0;
     const doLancador = quem === 'rocco' ? naPista(rocco.group.position) : ondeNaPista(quem);
@@ -707,6 +744,11 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
       // a física
       const eventos = p.passo(dt);
       somDasBatidas(eventos);
+      for (const e of eventos) if (e.tipo === 'fora' && e.pedra === iPedra) saiuPor = e.por;
+      // a torcida: a cabeça seguindo a pedra, o "VARRE!" e o "vai, vai, vai!" depois da linha vermelha
+      seguindo = pedra.fora ? null : { x: pedra.x, s: pedra.s };
+      if (quem !== 'rocco') torcida?.aoVarrer(varrida);
+      if (!pedra.fora && pedra.s > PISTA.hog + 0.4 && Math.hypot(pedra.vx, pedra.vs) > 0.6) torcida?.aoPassarDoHog(quem === 'rocco' ? 'eles' : 'nos');
       desenharPedras(p.gelo);
       const andando = p.gelo.andando();
       const vPedra = Math.hypot(pedra.vx, pedra.vs);
@@ -740,7 +782,9 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
       const alvo = pedra.fora ? { x: 0, s: Math.min(PISTA.botao, pedra.s) } : { x: pedra.x, s: pedra.s };
       const m = suave(Math.max(0, Math.min(1, (alvo.s - 10) / 4)));
       const atras = V(alvo.x * 0.6, alvo.s - 3.8, 2.3), naFrente = V(alvo.x, alvo.s + 4, 0.2);
-      const casaDe = V(0, PISTA.botao - 4.6, 5.8), casaPara = V(0, PISTA.botao + 0.2, 0);
+      // (com a torcida atrás da casa, o olho vai um tico além do botão: ela fica no alto do quadro, e não colada no placar)
+      const casaDe = torcida ? V(0, PISTA.botao - 4.9, 5.5) : V(0, PISTA.botao - 4.6, 5.8);
+      const casaPara = torcida ? V(0, PISTA.botao + 0.9, 0) : V(0, PISTA.botao + 0.2, 0);
       // no começo, a tomada de lado do lançamento; atrás da pedra só quando ela já saiu de perto de quem espera a vez
       // (de trás, logo na saída, as cabeças de quem espera do lado da largada tapavam meia tela)
       const saindo = suave(Math.max(0, Math.min(1, (alvo.s - 2.6) / 3.2)));
@@ -756,9 +800,22 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     if (rocco.noCurling) rocco.noCurling.varre = 0;
     const fecho = p.fecharOLance();
     for (const e of fecho.hog) if (e.tipo === 'fora') g.toast('A pedra não passou da linha vermelha: fora!', '🥌');
+    for (const e of fecho.hog) if (e.tipo === 'fora' && e.pedra === iPedra) saiuPor = 'hog';
     desenharPedras(p.gelo);
     marcarQuemPontua(p.gelo);
+    seguindo = null;
     fase = 'parou';
+    if (torcida) {
+      // a conta de quem pontua é a do gelo ANTES do fim do end limpar (o `fecharOLance` não limpa: o `novoEnd` é que limpa)
+      const lider = pontuar(p.gelo.pedras).time;
+      torcida.aoLance(g, {
+        quem: vez.time, fora: pedra.fora ? (saiuPor ?? 'fundo') : null, tirou: Math.max(0, outrasAntes - doOutro()),
+        lider, naCasa: naCasa(pedra), aoBotao: aoBotao(pedra),
+      });
+      // um segundo na casa com a torcida no fundo: é a hora do grito e do pulo
+      mirar(V(0, PISTA.botao - 2.9, 2.6), V(0, PISTA.botao + 3.9, 1.0), 50, false, 3.2);
+      await esperar(1.15);
+    }
     return pedra;
   };
 
@@ -840,11 +897,30 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     tontura = 0;
     arrumarParaOLance('rocco');
     escreverPlacar();
-    mirar(V(-4.2, -3.2, 3.6), V(0, 3, 0), 50, true);
+    torcida?.chegar();
+    const primeiraVez = !g.stat('natal.curling.partidas');
+    // a torcida chegou: a primeira tomada é dela
+    if (torcida) olharATorcida(null, true);
+    else mirar(V(-4.2, -3.2, 3.6), V(0, 3, 0), 50, true);
     fase = 'abertura';
     await esperar(0.3);
     await g.escurecerTela(false);
-    const primeiraVez = !g.stat('natal.curling.partidas');
+    if (torcida) {
+      torcida.comemorar(false);
+      await esperar(0.9);
+      await falarNaTorcida(g, primeiraVez
+        ? [
+          ['Luna', 'Chegamos! A gente não ia perder a primeira partida de curling do Natal.'],
+          ['Sol', 'A faixa fui eu que pintei. A Estrella escolheu as cores!'],
+          ['Estrella', `…Vai, ${A} e ${R}.`],
+          ['Gatito', 'E eu narro. A aula de hoje é física do gelo. Six seven!'],
+          [RO, 'Ei! E quem torce pela Cabana?'],
+          ['Walter', 'Eu trouxe chocolate quente pros dois times. Garçom não tem time.'],
+        ]
+        : [torcida.revanche()]);
+      mirar(V(-4.2, -3.2, 3.6), V(0, 3, 0), 50, false, 2);
+      await esperar(0.8);
+    }
     if (primeiraVez) {
       await falar(g, [
         [RO, 'Regras rápidas: quatro pedras pra cada time, dois ends. Vale a pedra mais perto do meio da casa.'],
@@ -882,6 +958,12 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
             ? `Fim d${qual}: ${conta.pontos} ${conta.pontos > 1 ? 'pontos' : 'ponto'} pra vocês! Vou marcar na lousa.`
             : `Fim d${qual}: ${conta.pontos} ${conta.pontos > 1 ? 'pontos' : 'ponto'} pra Cabana!`;
         await falar(g, [[J, fala]]);
+        if (torcida) {
+          const reacao = torcida.fimDoEnd(conta, n);
+          olharATorcida(null);
+          await esperar(0.7);
+          await falarNaTorcida(g, reacao);
+        }
         if (partida.acabou) break;
         if (partida.end >= partida.ends && partida.placar.nos === partida.placar.eles) {
           await falar(g, [[RO, 'Empatado! End extra, valendo tudo.']]);
@@ -904,8 +986,17 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     const venceu = partida.acabou ? partida.vencedor() : null;
     mirar(V(-4.6, PISTA.botao + 3.2, 3.2), V(-0.6, PISTA.botao - 0.4, 0.6), 48, false, 2);
     await esperar(0.6);
+    if (torcida && !parar) {
+      // a torcida primeiro: a dança inteira da festa na vitória, o consolo na derrota
+      torcida.fimDaPartida(venceu);
+      olharATorcida(null);
+      await esperar(venceu === 'nos' ? 2.6 : 1.2);
+      mirar(V(-4.6, PISTA.botao + 3.2, 3.2), V(-0.6, PISTA.botao - 0.4, 0.6), 48, false, 2);
+      await esperar(0.5);
+    }
     if (parar) {
       await falar(g, [[RO, 'Já? Tá bom… a gente termina outra hora. Mas eu tava ganhando no coração.']]);
+      if (torcida) await falarNaTorcida(g, [['Gatito', 'A aula continua depois. Ninguém sai da sala sem nota!']]);
     } else if (venceu === 'nos') {
       g.bump('natal.curling.vitorias');
       rocco.acenar(1.6);
@@ -913,6 +1004,7 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
       g.comemorar('parceiro');
       await falar(g, [
         [RO, 'Tá… vocês jogam bem. Mas o Flynn NÃO pode saber disso.'],
+        ...(torcida ? [['Luna', 'A gente não conta pro Flynn… muito.'] as const] : []),
         [J, 'Campeões da cabana! Vou escrever o nome de vocês na lousa, com letra bonita.'],
         [A, 'Ganhamos do capitão dos Dogões!'],
         [R, 'Feliz Natal, Rocco.'],
@@ -930,6 +1022,7 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
         [RO, 'Cabana vence! Treinar quarenta e oito vezes serve pra alguma coisa.'],
         [J, 'Foi por pouquinho. Revanche quando quiserem, a lousa apaga.'],
       ]);
+      if (torcida) await falarNaTorcida(g, [['Sol', 'Na próxima a gente grita mais alto. E a faixa fica maior!']]);
     } else {
       await falar(g, [[J, 'Empate! No Natal ninguém perde.']]);
     }
@@ -1009,5 +1102,10 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     forcaDaCasa: FORCA_DA_CASA,
     subpasso: FISICA.SUBPASSO,
     prompts: { prateleira: naPrateleira, largada: naLargada },
+    torcida: () => torcida && {
+      presente: torcida.presente.sim,
+      gritos: [...torcida.registro.gritos],
+      comentarios: [...torcida.registro.comentarios],
+    },
   };
 }

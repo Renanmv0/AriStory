@@ -3711,6 +3711,16 @@ export const PALETTE = {
   miraDoCurling: 0xfff3c4,
   anelDaPedraQuePontua: 0xfff7e0,
   gelo: 0xd6eef8,
+
+  // A TORCIDA DO CURLING (NATAL.md §5.12): a faixa que as irmãs pintaram para a dupla. O pano é o azul dos Gatitos
+  // (`gatitosAzul`), a letra e a barra amarelas; os mastros são cabos de vassoura de curling emprestados da cabana
+  faixaDaTorcidaMastro: 0xc89058,
+  faixaDaTorcidaPonteira: 0xf2c14a,
+  faixaDaTorcidaVerso: 0x35609f,
+  faixaDaTorcidaAmarra: 0xd2343f,
+  // o balão do grito: o papel e o contorno
+  gritoPapel: 0xfffdf6,
+  gritoContorno: 0x2c2a3a,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

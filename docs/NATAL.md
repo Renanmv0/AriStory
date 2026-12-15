@@ -1295,6 +1295,20 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
   peso que leva até o meio; E para) e VARRER (E sem parar enquanto a pedra anda: mais longe e mais reta). Entre um end
   e outro dá para parar. A pontuação é a do curling, e os anéis acendem em volta das pedras que pontuam. A primeira
   vitória dá a memória "Campeões da cabana".
+- **A TORCIDA da partida** (`eventos/natal/torcidaNoCurling.ts`, a faixa e o balão em `world/natal/faixaDaTorcida.ts`;
+  pedido do Renan, 2026-12-15: "quando jogássemos, tivesse mais personagens em volta torcendo e comentando. Como as
+  irmãs coelhinhas ou mais alguém que não participou muito ainda no evento"): as três IRMÃS (de pompom), o GATITO
+  narrando feito professor de física e o WALTER com duas canecas de chocolate quente na bandeja ("garçom não tem
+  time"). Vêm só para a partida (a pedra viva é segredo da Cabana) e voltam para onde estavam no fim. Ficam ATRÁS DA
+  CASA, depois da tabela do fundo, com a FAIXA "VAI, ARI E RENAN!" que as irmãs pintaram (pano azul dos Gatitos que
+  embarriga e ondula no vento, dois cabos de vassoura fincados na neve) — é o fundo da câmera de trás da pedra o lance
+  inteiro. O que fazem: a cabeça segue a pedra; gritam em BALÃO no ar ("VARRE!" revezando as irmãs quando a dupla
+  varre (já do primeiro toque), "Vai, vai, vai!" quando a pedra passa da linha vermelha, "NO BOTÃO!", "TIROU!!", "Ufa!", o "Au!" do
+  Walter); cada pedra que para ganha um COMENTÁRIO no canto da tela (o Gatito; o Walter quando é do Rocco e não
+  aconteceu nada) e um segundo de câmera na casa com eles reagindo (pompom no alto, o salto da Sol, o six seven, o
+  pulinho do Walter, a Estrella tímida quando a Cabana tira uma pedra); a apresentação na primeira partida (cada um com
+  a câmera nele), uma fala no fim de cada end, e no fim a DANÇA inteira da festa da torcida na vitória (e o "a gente
+  não conta pro Flynn… muito" da Luna depois da fala do Rocco). Os outros personagens não foram mexidos.
 - **A câmera do lance:** de lado, do lado livre da pista, para o agachar, o deslize e a saída da pedra (quem lança
   inteiro no quadro, e o olho seguindo a pedra); só depois que ela passa de uns 3 m da largada a câmera desliza para
   trás dela (de trás, logo na saída, as cabeças de quem espera a vez tapavam meia tela), e perto da casa sobe para ver
@@ -1320,8 +1334,8 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
   verdade). Se ficar difícil demais para o Ari, o botão é a velocidade da barra (o período de 2,1 s em
   `jogoDeCurling.ts`) ou a janela da marquinha. E os primeiros 0,25 s da barra não valem: um E dado duas vezes na
   mira soltava uma pedra que nem passava da linha vermelha.
-- As falas são minhas (provisórias, até o Renan mandar as dele). Fica para o Renan decidir: um prêmio para o quintal
-  pela primeira vitória (uma pedra de curling de enfeite), e se o Cookie aparece.
+- As falas são minhas (provisórias, até o Renan mandar as dele), as da torcida também. Fica para o Renan decidir: um
+  prêmio para o quintal pela primeira vitória (uma pedra de curling de enfeite), e se o Cookie aparece.
 
 ## 6. Depois (perguntas ao Renan)
 

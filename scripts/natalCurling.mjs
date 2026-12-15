@@ -61,7 +61,7 @@ const pausar = (sim) => jogo((s) => { window.jogo.current.world.root.userData.jo
 const ritmo = (v) => jogo((v) => { const c = window.jogo.current.world.root.userData.jogoDeCurling; if (c) c.ritmo.vezes = v; }, v);
 const peso = () => jogo(() => ({ calls: window.jogo.renderer.info.render.calls, tris: window.jogo.renderer.info.render.triangles }));
 /** a fala aberta, esperando ela terminar de ser escrita; fecha e devolve "quem: texto" */
-const passarFala = async () => {
+const passarFala = async (antesDeFechar) => {
   let antes = '', iguais = 0;
   for (let i = 0; i < 40 && iguais < 2; i++) {
     await p.waitForTimeout(250);
@@ -69,6 +69,7 @@ const passarFala = async () => {
     iguais = agora && agora === antes ? iguais + 1 : 0;
     antes = agora;
   }
+  if (antesDeFechar) await antesDeFechar(await jogo(() => document.querySelector('.dialogue.show .who')?.textContent ?? ''));
   const f = await jogo(() => {
     const d = document.querySelector('.dialogue.show');
     if (!d || document.querySelector('.escolhas.show button')) return null;
@@ -341,9 +342,15 @@ if (parte('partida')) {
   const varreEsta = (n) => n === 3 || n === 7;
   // a trava: se nada muda (fase, barra, placar, lances, falas) por 3 minutos, o teste para e mostra onde ficou
   let assinatura = '', desde = Date.now(), travou = null;
+  // a torcida (as irmãs, o Gatito e o Walter): quantas vezes ela estava lá enquanto uma pedra andava
+  let torcidaNoLance = 0, lancesVistos = 0;
   for (let volta = 0; volta < 40000; volta++) {
     const st = await curling();
     if (st.tocando) comecou = true;
+    if (st.fase === 'viagem') {
+      lancesVistos++;
+      if (await jogo(() => window.jogo.current.world.root.userData.jogoDeCurling.torcida()?.presente)) torcidaNoLance++;
+    }
     const agora = JSON.stringify([st.fase, st.barra, st.placar, st.vez, lances, falasDaPartida.length, varridas]);
     if (agora !== assinatura) { assinatura = agora; desde = Date.now(); }
     else if (Date.now() - desde > 180000) { travou = { ...st, forca: await jogo(() => window.__forca) }; break; }
@@ -371,12 +378,26 @@ if (parte('partida')) {
       await escolher(esc[0]);
       continue;
     }
-    if (await temFala()) { const f = await passarFala(); if (f) {
+    // a torcida falando: uma foto de cada um, com o relógio da cena parado (a câmera já chegou nele)
+    const fotoDaTorcida = async (quem) => {
+      if (!['Luna', 'Sol', 'Estrella', 'Gatito', 'Walter'].includes(quem)) return;
+      const n = `torcida-${quem}-${st.fase}`;
+      if (fotos.has(n)) return;
+      fotos.add(n);
+      await p.waitForTimeout(1200);
+      await foto(`p-${n}`);
+    };
+    if (await temFala()) { const f = await passarFala(fotoDaTorcida); if (f) {
       console.log(`  ${f}`);
       // a máquina de escrever lenta (Swiftshader) pode entregar a fala pela metade e depois inteira: vale uma
       const ant = falasDaPartida.at(-1);
       if (ant && f.startsWith(ant)) falasDaPartida[falasDaPartida.length - 1] = f; else falasDaPartida.push(f);
     } continue; }
+    // a torcida reagindo à pedra que parou (o segundo na casa): o grito em balão e o gesto, uma foto de cada time
+    if (st.fase === 'parou' && st.tocando) {
+      const n = `reacao-${st.vez === 'nos' ? 'eles' : 'nos'}`;
+      if (!fotos.has(n)) { fotos.add(n); await pausar(true); await p.waitForTimeout(900); await foto(`p-07-${n}`); await pausar(false); }
+    }
     if (st.fase === 'mira') {
       if (!fotos.has('mira')) { fotos.add('mira'); await p.waitForTimeout(900); await foto('p-01-mira'); }
       if (!CEL) { await p.keyboard.down(lances % 2 ? 'ArrowLeft' : 'ArrowRight'); await p.waitForTimeout(180); await p.keyboard.up(lances % 2 ? 'ArrowLeft' : 'ArrowRight'); }
@@ -448,6 +469,9 @@ if (parte('partida')) {
       campeoes: g.flag('natal:dia:curling:campeoes'),
       solto: !g.player.locked, eu: { x: e.x, z: e.z }, maior: window.__maior,
       pedrasNoGelo: c.tocando(),
+      torcida: c.torcida(),
+      // onde a Luna está depois (de volta à praça da roda, longe do rio)
+      luna: (() => { let o = null; g.current.world.root.traverse((x) => { if (!o && x.userData.peca === 'luna') o = x; }); return o ? { x: o.position.x, z: o.position.z, visivel: o.visible } : null; })(),
     };
   });
   console.log(`  partida: ${JSON.stringify(r.placar)} em ${r.historico.length} ends (${r.historico.map((h) => `${h.time}:${h.pontos}`).join(', ')}), vencedor ${r.vencedor}; ${lances} lances da dupla, ${varridas} varridas`);
@@ -475,6 +499,14 @@ if (parte('partida')) {
   ok(r.partidas === 1, `a conta de partidas (${r.partidas})`);
   ok(r.vencedor !== 'nos' || (r.vitorias === 1 && r.campeoes), `a vitória contada e a memória (${r.vitorias}, ${r.campeoes})`);
   ok(r.solto, 'a dupla solta no fim da partida');
+  // a torcida (pedido do Renan: "mais personagens em volta torcendo e comentando")
+  const tor = r.torcida;
+  console.log(`  torcida: ${tor?.comentarios.length} comentários, ${tor?.gritos.length} gritos; ex.: ${tor?.comentarios.slice(0, 3).join(' | ')}`);
+  ok(lancesVistos > 0 && torcidaNoLance === lancesVistos, `a torcida atrás da casa em todo lance (${torcidaNoLance} de ${lancesVistos} quadros)`);
+  ok(tor && tor.comentarios.length >= 2 * lances, `um comentário por pedra, da dupla e da Cabana (${tor?.comentarios.length} para ${2 * lances})`);
+  ok(tor && tor.gritos.length >= lances, `os gritos em balão (${tor?.gritos.length})`);
+  ok(!varridas || tor.gritos.some((x) => /VARRE|MAIS!|VAI!/.test(x)), 'o "VARRE!" da torcida quando a dupla varre');
+  ok(tor && !tor.presente && r.luna && Math.hypot(r.luna.x + 63.5, r.luna.z - 22) > 15, `a torcida voltou para o parque no fim (a Luna em ${r.luna && `${r.luna.x.toFixed(1)}, ${r.luna.z.toFixed(1)}`})`);
   // (relativo ao resto: no Chromium sem placa de vídeo um quadro comum já passa de 2 s; o que se cobra é a conta do
   // Rocco não travar a tela além do que o resto da partida já trava)
   ok(r.maior.rocco < Math.max(1500, 1.5 * r.maior.outro), `o quadro mais longo na vez do Rocco: ${Math.round(r.maior.rocco)} ms (fora dela ${Math.round(r.maior.outro)} ms)`);

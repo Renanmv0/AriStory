@@ -685,6 +685,20 @@ export function pinturaAcesa(mapa: THREE.Texture): THREE.MeshBasicMaterial {
 }
 
 /**
+ * O BALÃO NO AR (o grito da torcida do curling): um sprite sempre de frente para a câmera, com o desenho de um canvas,
+ * sem luz e sem névoa, e por cima do que estiver na frente (é HUD no mundo, como o balão do cliente do Mania — o banco
+ * de neve não pode comer o "VARRE!"). Um por textura, cacheado.
+ */
+const baloes = new Map<string, THREE.SpriteMaterial>();
+export function balaoNoAr(mapa: THREE.Texture): THREE.SpriteMaterial {
+  const hit = baloes.get(mapa.uuid);
+  if (hit) return hit;
+  const mat = new THREE.SpriteMaterial({ map: mapa, transparent: true, depthTest: false, depthWrite: false, fog: false });
+  baloes.set(mapa.uuid, mat);
+  return mat;
+}
+
+/**
  * O FLASH DA FOTO (a foto de todos no salão da abóbora): o quadrado branco
  * que a cena põe colado na frente da câmera de cena e apaga em meio segundo.
  * Sem luz, sem névoa, por cima de tudo (não testa profundidade). É UM só no

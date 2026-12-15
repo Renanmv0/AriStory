@@ -540,6 +540,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   if (curling) {
     montarJogoDeCurling(w, curling, {
       rocco, josefina, deServico, ocupado: guerra,
+      // a torcida da partida: as irmãs, o Gatito narrando e o Walter com o chocolate quente
+      torcida: { irmas, gatito, walter, deServico },
       corrida: (ligada) => {
         if (ligada) voltarACorrer();
         else { flynn.correr(false); rocco.correr(false); assistindo = null; }
