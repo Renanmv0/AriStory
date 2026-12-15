@@ -264,6 +264,16 @@ export abstract class Bicho {
   }
 
   /**
+   * PARA ONDE ESTÁ por uns segundos (de pé, sem sentar), para um gesto não sair andando — o latido com a mesura
+   * do Walter. De serviço não muda nada: quem manda é a cena.
+   */
+  protected pararUmPouco(segundos: number): void {
+    if (this.servindo) return;
+    this.humor = 'parado';
+    this.aguarda = Math.max(this.aguarda, segundos);
+  }
+
+  /**
    * Carinho: ele para onde esta, senta e fica contente.
    *
    * A cena chama no `onInteract`. O contentamento decai sozinho, entao nao ha

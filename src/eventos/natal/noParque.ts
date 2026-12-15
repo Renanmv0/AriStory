@@ -380,10 +380,17 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     ['Capy', 'Salva-vidas de folga também vigia o lago. Feliz Natal! Ninguém patina perto da beira, viu?'],
     [R, 'Pode deixar, comandante.'],
   ], () => capy.receberCarinho());
+  // o Walter não fala, só late (o Renan): ele late, faz a mesura de garçom oferecendo a bandeja, e a dupla traduz
   conversaCom('walter', 'Pegar um biscoito do Walter', '🍪', de(walter), () => [
-    ['Walter', 'Biscoito de gengibre recém-saído! Um pra cada um… e um de patinha pro garçom.'],
-    [A, 'Hmm, de canela! Feliz Natal, Walter.'],
-  ], () => walter.receberCarinho());
+    ['Walter', 'Au! Au!'],
+    [A, 'Biscoito de gengibre, ainda quentinho! Um pra cada um.'],
+    [R, 'E ele guardou um de patinha pra ele. Feliz Natal, Walter!'],
+  ], () => {
+    const p = g0.playerPosition();
+    walter.encarar(p.x, p.z);
+    walter.aoSoar?.();
+    walter.gesto('latir', 2, 'reverencia');
+  });
 
   // ------------------------------------------------- a árvore DE PERTO: a câmera passeia em volta dela, de alguns
   // ângulos, enquanto ela pisca (NATAL.md §5; pedido do Renan: "close de alguns angulos da arvore de natal no

@@ -4,7 +4,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { Bicho } from '../../entities/bichos/Bicho';
 import type { CoelhaDaTorcida } from '../../entities/bichos/CoelhaDaTorcida';
 import type { Gatito } from '../../entities/bichos/Gatito';
-import type { Walter } from '../../entities/bichos/Walter';
+import type { Walter, GestoDoWalter } from '../../entities/bichos/Walter';
 import { PALETTE as P } from '../../palette';
 import { ARI, RENAN } from '../../characters/cast';
 import { mug } from '../../world/furniture';
@@ -34,6 +34,9 @@ export interface ElencoDaTorcida {
   walter: Walter;
   deServico: ReadonlySet<Bicho>;
 }
+
+/** uma fala da torcida: quem, o texto e (só o Walter, que não fala) o gesto que ele faz depois de latir */
+export type FalaDaTorcida = readonly [string, string, Exclude<GestoDoWalter, 'latir'>?];
 
 export type Torcedor = 'luna' | 'sol' | 'estrella' | 'gatito' | 'walter';
 const NOME: Record<Torcedor, string> = { luna: 'Luna', sol: 'Sol', estrella: 'Estrella', gatito: 'Gatito', walter: 'Walter' };
@@ -206,6 +209,28 @@ export class TorcidaNoCurling {
   gritar(quem: Torcedor, texto: string, segundos = 1.7): void {
     this.gritos.get(quem)!.gritar(texto, segundos);
     this.registro.gritos.push(`${NOME[quem]}: ${texto}`);
+    // o Walter não fala, late: cada "au" do balão é um tranco de cabeça (e o latido, se a cena deu voz a ele)
+    if (quem === 'walter') this.latir(texto);
+  }
+
+  /**
+   * O WALTER "FALA": só latidos (o Renan: "ele só late, então tudo que ele fizer deve ser demonstrado por gestos e
+   * animações específicas"). Os "au" do texto viram trancos de cabeça, e o gesto diz o resto — quem está do lado
+   * traduz na fala seguinte.
+   */
+  latir(texto: string, gesto?: Exclude<GestoDoWalter, 'latir'>): void {
+    const w = this.elenco.walter;
+    const aus = Math.max(1, Math.min(4, (texto.match(/au/gi) ?? []).length));
+    w.aoSoar?.();
+    // late primeiro e depois mostra
+    w.gesto('latir', aus, gesto);
+  }
+
+  /** o balão do Walter com o gesto depois dos latidos */
+  latirComGesto(texto: string, gesto: Exclude<GestoDoWalter, 'latir'>, segundos = 1.4): void {
+    this.gritos.get('walter')!.gritar(texto, segundos);
+    this.registro.gritos.push(`Walter: ${texto}`);
+    this.latir(texto, gesto);
   }
 
   /** o comentário no canto da tela (não para o jogo) */
@@ -329,7 +354,7 @@ export class TorcidaNoCurling {
         ]));
       } else if (r.tirou > 0) {
         this.gritar('estrella', 'Ahh…', 1.6);
-        this.gritar('walter', 'Au.', 1.0);
+        this.latirComGesto('Au.', 'murchar', 1.2);
         this.lamentar();
         this.comentar(g, 'gatito', this.qual('eles-tirou', [
           'O Rocco tirou a de vocês… dá pra devolver!',
@@ -342,25 +367,26 @@ export class TorcidaNoCurling {
           'Essa do Rocco ficou boa. Hora de responder!',
         ]));
       } else {
-        this.gritar('walter', 'Au!', 1.0);
-        this.pular();
-        this.comentar(g, 'walter', this.qual('eles-outra', [
-          'Boa, Rocco! Boa, vocês também! Garçom não tem time.',
-          'Mais chocolate quente, alguém?',
+        // o Walter late e faz a mesura de garçom para a Cabana (e o Gatito traduz: garçom não tem time)
+        this.latirComGesto('Au! Au!', 'reverencia', 1.4);
+        this.comentar(g, 'gatito', this.qual('eles-outra', [
+          'O Walter fez mesura pra Cabana também. Garçom não tem time.',
+          'O Walter latiu pro Rocco. Acho que é "boa jogada". Acho.',
         ]));
       }
     }
   }
 
   /** a fala de chegada das partidas seguintes (a primeira tem a apresentação inteira) */
-  revanche(): [string, string] {
+  revanche(): FalaDaTorcida[] {
     this.comemorar(false);
     return this.qual('revanche', [
-      ['Luna', 'De novo! A faixa ainda tá molhada de neve, mas vale.'],
-      ['Gatito', 'Segunda chamada! Quem não passou na primeira prova tem outra chance.'],
-      ['Sol', 'A torcida voltou! A gente nem foi embora, na verdade.'],
-      ['Walter', 'Mais chocolate quente. Au.'],
-    ] as Array<[string, string]>);
+      [['Luna', 'De novo! A faixa ainda tá molhada de neve, mas vale.']],
+      [['Gatito', 'Segunda chamada! Quem não passou na primeira prova tem outra chance.']],
+      [['Sol', 'A torcida voltou! A gente nem foi embora, na verdade.']],
+      // o Walter não fala: late, faz a mesura, e a Sol traduz
+      [['Walter', 'Au! Au!', 'reverencia'], ['Sol', 'Ele trouxe mais chocolate quente! Pros dois times, claro.']],
+    ] as FalaDaTorcida[][]);
   }
 
   /** a fala da torcida no fim do end (depois da Josefina contar) e o gesto */
@@ -395,7 +421,7 @@ export class TorcidaNoCurling {
       this.gritar('walter', 'Au! Au! Au!', 2.2);
     } else if (venceu === 'eles') {
       this.lamentar();
-      this.gritar('walter', 'Au.', 1.2);
+      this.latirComGesto('Au…', 'murchar', 1.4);
     }
   }
 

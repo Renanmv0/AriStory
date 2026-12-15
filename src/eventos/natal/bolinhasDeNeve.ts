@@ -1,3 +1,4 @@
+import { Walter } from '../../entities/bichos/Walter';
 import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -55,7 +56,8 @@ const REACOES: Record<string, string> = {
   girafa: 'Prrrrii! Falta!',
   josefina: 'Opa! Bem no casco.',
   capy: 'Bolinha de neve no salva-vidas? Corajosos!',
-  'garcom-canino': 'Na bandeja não! Tem biscoito!',
+  // o Walter não fala, só late (o Renan): o resto é a sacudida de cachorro molhado
+  'garcom-canino': 'Au! Au! Auuu!',
   mano: 'Ei! Isso é sorvete de graça!',
   cookie: 'Fuuu! Tromba gelada!',
   'jean-luc': 'Sacré bleu! Ça caille!',
@@ -288,6 +290,8 @@ export function montarBolinhasDeNeve(w: WorldBuilder, pecas: PecasDaGuerraDeNeve
       b.aoSoar?.();
       g.bump('natal.bolinhas.acertos');
       const etiqueta = b.group.userData.peca as string;
+      // o Walter late e se sacode inteiro, a neve voando da bandeja
+      if (b instanceof Walter) b.gesto('latir', 3, 'sacudir');
       g.toast(`${mira.nome}: “${REACOES[etiqueta] ?? 'Ei! Feliz Natal pra você também!'}”`, '❄️');
       return;
     }

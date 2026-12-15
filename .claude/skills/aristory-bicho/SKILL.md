@@ -131,6 +131,17 @@ base não mexe no `y`, então um bicho pode ficar em cima de um caixote
 da quina do caixote: com o arco baixo, o pé atravessava a beira dele
 (`arco = 0,15 + 0,3 × desnível`).
 
+## Bicho que NÃO FALA: o Walter late e mostra
+
+O Walter **só late** (regra do Renan, no `CLAUDE.md`): a fala dele é "Au!", "Au, au!", "Auuu…", e o resto é
+corpo. `walter.gesto(qual, vezes, depois)` toca um gesto POR CIMA da pose de sempre (passeando, sentado, no
+carinho), sem acumular rotação: `latir` (um tranco de cabeça e orelha por "au"), `reverencia` (a mesura de garçom:
+o peito desce nas patas da frente, o rabo desabalado — é como ele oferece o que traz), `murchar` (cabeça baixa,
+orelhas grudadas, rabo quase parado) e `sacudir` (cachorro molhado). `depois` emenda um no outro
+(`gesto('latir', 2, 'reverencia')`), e fora de serviço ele para de andar enquanto faz. Quem está do lado TRADUZ na
+fala seguinte ("Ele trouxe chocolate quente pros dois times!"). Ver a torcida do curling
+(`eventos/natal/torcidaNoCurling.ts`, `latir()`) e o biscoito do dia 25 (`eventos/natal/noParque.ts`).
+
 ## Bicho com POSTO, que não passeia
 
 A girafa da portaria do clube fica parada na guarita, e isso **não pediu uma

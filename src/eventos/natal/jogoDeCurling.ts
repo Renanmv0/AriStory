@@ -14,7 +14,7 @@ import {
   type EventoDoGelo, type JeitoDoCurling, type Lance, type Pedra, type TimeDoCurling,
 } from '../../minigames/curling';
 import type { EstadoDaGuerra } from './guerraDeNeve';
-import { TorcidaNoCurling, type ElencoDaTorcida, type ResultadoDoLance, type Torcedor } from './torcidaNoCurling';
+import { TorcidaNoCurling, type FalaDaTorcida, type ElencoDaTorcida, type ResultadoDoLance, type Torcedor } from './torcidaNoCurling';
 
 /*
  * A PEDRA VIVA E A PARTIDA DE CURLING (`docs/NATAL.md` §5.12; pedido do Renan, 2026-12-15).
@@ -602,10 +602,12 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     else mirar(V(l.x * 0.55, 19.1, 1.55), V(l.x, l.s, 0.85), 50, corte, 2.6);
   };
   /** as falas com a câmera em quem fala (quem não é da torcida fala com a câmera nos cinco) */
-  const falarNaTorcida = async (g: GameAPI, falas: ReadonlyArray<readonly [string, string]>): Promise<void> => {
-    for (const f of falas) {
-      olharATorcida(NOME_DO_TORCEDOR[f[0]] ?? null);
-      await falar(g, [f]);
+  const falarNaTorcida = async (g: GameAPI, falas: ReadonlyArray<FalaDaTorcida>): Promise<void> => {
+    for (const [quem, texto, gesto] of falas) {
+      olharATorcida(NOME_DO_TORCEDOR[quem] ?? null);
+      // o Walter não fala: o balão é o latido dele, e o corpo diz o resto (os trancos de cabeça e o gesto)
+      if (quem === 'Walter' && torcida) torcida.latir(texto, gesto);
+      await falar(g, [[quem, texto]]);
     }
   };
 
@@ -918,9 +920,12 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
           ['Estrella', `…Vai, ${A} e ${R}.`],
           ['Gatito', 'E eu narro. A aula de hoje é física do gelo. Six seven!'],
           [RO, 'Ei! E quem torce pela Cabana?'],
-          ['Walter', 'Eu trouxe chocolate quente pros dois times. Garçom não tem time.'],
+          // o Walter não fala, só late: ele responde com a mesura de garçom, e quem está do lado traduz
+          ['Walter', 'Au! Au!', 'reverencia'],
+          ['Luna', 'O Walter trouxe chocolate quente pros dois times!'],
+          ['Gatito', 'Garçom não tem time. É a primeira lei do Walter.'],
         ]
-        : [torcida.revanche()]);
+        : torcida.revanche());
       mirar(V(-4.2, -3.2, 3.6), V(0, 3, 0), 50, false, 2);
       await esperar(0.8);
     }

@@ -1299,7 +1299,7 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
   pedido do Renan, 2026-12-15: "quando jogássemos, tivesse mais personagens em volta torcendo e comentando. Como as
   irmãs coelhinhas ou mais alguém que não participou muito ainda no evento"): as três IRMÃS (de pompom), o GATITO
   narrando feito professor de física e o WALTER com duas canecas de chocolate quente na bandeja ("garçom não tem
-  time"). Vêm só para a partida (a pedra viva é segredo da Cabana) e voltam para onde estavam no fim. Ficam ATRÁS DA
+  time" — quem diz é o Gatito: o Walter NÃO FALA, só late, e mostra o resto pelo corpo; ver a regra no CLAUDE.md). Vêm só para a partida (a pedra viva é segredo da Cabana) e voltam para onde estavam no fim. Ficam ATRÁS DA
   CASA, depois da tabela do fundo, com a FAIXA "VAI, ARI E RENAN!" que as irmãs pintaram (pano azul dos Gatitos que
   embarriga e ondula no vento, dois cabos de vassoura fincados na neve) — é o fundo da câmera de trás da pedra o lance
   inteiro. O que fazem: a cabeça segue a pedra; gritam em BALÃO no ar ("VARRE!" revezando as irmãs quando a dupla

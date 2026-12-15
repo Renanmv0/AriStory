@@ -459,6 +459,10 @@ arquivo dele, não no código.
   quem for que o jogador controla — só o rótulo; o corpo de cada um continua seguindo quem joga e quem acompanha.
   Não volte para `g.playerName()`/`g.companionName()` nas falas de `src/eventos/natal/` e da ceia. O que é
   JOGO (a bolinha e a guerra de neve: quem acerta, quem leva) continua por quem joga.
+- **O Walter não fala: só late** (o Renan reforçou em 2026-12-15). As falas dele são só variações de "Au"
+  ("Au!", "Au, au!", "Auuu…") e o que ele quer dizer é GESTO: `walter.gesto('latir', n, depois)` em
+  `entities/bichos/Walter.ts` (`latir`, `reverencia` — a mesura de garçom —, `murchar`, `sacudir`), e quem está do
+  lado traduz na fala seguinte. Vale para toda cena, toast e balão.
 - **Nada de rato no jogo.** O Ari tem fobia de rato de verdade: nenhum
   rato, camundongo ou ratazana — nem bicho, nem praga, nem fantasia, nem
   enfeite, nem desenho. (Golfinho e barata também não entram, decisão do
