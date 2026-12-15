@@ -1385,20 +1385,33 @@ chegando para dar palpite nas poses, e um filtro de flashback no começo que log
   meio cai na loja de sempre, com a história ainda por contar): a loja de ANTES do Natal (sem enfeite, a Estella de
   sempre), a dupla escondida, e o FILTRO DE LEMBRANÇA (`lembranca` em `core/posProcessamento.ts`: sépia quente, a
   borda clara como foto esmaecida, o véu e a imagem ondulando — inteiro por 3,2 s, desbotando em 3,5 s, e o motor tira
-  a fila sozinho quando ele some). O Noel entra a mil e fala ACELERADO (`g.say(…, { rapido: true })`: a letra corre no
-  dobro e o texto treme), e prova a RENA, o ELFO, o PRESENTE e a ÁRVORE (`world/natal/provaDoNoel.ts`, vestidas e
-  desfeitas pelo `vestirPorUmTempo` de `eventos/figurinos.ts`; cada troca é um rodopio com a nuvem de brilho). As
-  POSES são poses de cena do `Noel` (`falando`, `ansioso`, `pose-galope`, `pose-pulo`, `pose-ombro`, `pose-capa`,
-  `pose-duro`, `pose-pensador`, `pose-leque`, `pose-estrela`). A SESSÃO DE FOTOS: a câmera de cena vira a lente do
-  estúdio e o VISOR entra por cima (`g.visorDeFoto`: as cantoneiras, o REC, o ISO, o foco), e cada clique
-  (`g.baterFoto`) é o obturador novo (`obturador`: o clic-clac do espelho e o filme avançando, 0,2 s, pico 0,06 — o
-  do `fotoFlash` é 0,057), o clarão e a TELA DE VERDADE indo para a pilha de polaroides do
-  canto. A Valentina chega no elfo ("ouvi um obturador do outro lado do parque"), toma a câmera e dirige as poses do
-  presente e da árvore; o Noel quer ser o Natal inteiro, as duas descrevem o Papai Noel, e "TRÊS DIAS DEPOIS" ele
-  volta na roupa de Papai Noel para a sessão final (leque, tchã-ram e o pulinho em rajada). Ele sai correndo, e a cena
-  volta para a calçada: a Estella fecha a história, a memória "O Papai Noel da boutique" e a flag `HISTORIA_DO_NOEL`.
+  a fila sozinho quando ele some). O Noel entra a mil no térreo e fala ACELERADO (`g.say(…, { rapido: true })`: a letra
+  corre no dobro e o texto treme), e a Estella manda ele para o ESPELHO DO MEZANINO (pedido do Renan: a sessão é lá em
+  cima, no tapetinho redondo na frente do espelho grande; o Noel posa de costas para o vidro, então a foto de frente
+  leva o reflexo das costas dele). Ele prova a RENA, o ELFO, o PRESENTE e a ÁRVORE (`world/natal/provaDoNoel.ts`,
+  vestidas e desfeitas pelo `vestirPorUmTempo` de `eventos/figurinos.ts`; cada troca é um rodopio com a nuvem de
+  brilho), em POSES de cena do `Noel` (`falando`, `ansioso`, `correndo`, `pose-galope`, `pose-pulo`, `pose-ombro`,
+  `pose-capa`, `pose-duro`, `pose-pensador`, `pose-leque`, `pose-estrela`). A SESSÃO DE FOTOS: o VISOR entra por
+  cima (`g.visorDeFoto`: as cantoneiras abaixo do botão do menu, o REC, o ISO, o foco; no celular os botões de toque
+  saem da frente, menos o ✨), e cada clique (`g.baterFoto`) é o obturador novo (`obturador`: o clic-clac do espelho e
+  o filme avançando, 0,2 s, pico 0,06 — o do `fotoFlash` é 0,057), o clarão e a TELA DE VERDADE indo para a pilha de
+  polaroides do canto.
+- **A direção de câmera** (o segundo pedido do Renan: "mais bem feita e engraçada"): um diretor pequeno dentro da
+  cena, no relógio do jogo — o corte seco, o travelling com curva, o CRASH ZOOM no rosto com o "vuuush", o tremor, o
+  PLANO HOLANDÊS (a câmera torta; `setCameraOmbro` ganhou o `rolar`) e a isométrica seguindo o Noel na corrida. Os
+  gags: a câmera chegando devagar na Estella quietinha e a porta batendo; os PLANOS DE REAÇÃO da Estella (o rosto
+  parado e o silêncio depois de cada rajada do Noel); o Noel subindo a escada rolante CORRENDO e a Estella subindo
+  PARADA, devagarinho, num plano que não acaba ("Cheguei faz um tempão! Faz uns… três segundos!"); o Noel se vendo no
+  espelho por cima do ombro ("Ele tá me imitando!"); a Valentina SUBINDO PELA ESCADA já posando, vista do patamar
+  ("Alguém disse… SESSÃO DE FOTOS?"); cada clique da rajada de um lugar (de frente, de cima, de lado, de baixo no
+  ângulo de herói, torto); a árvore revelada dos pés à estrela e fotografada "de cima, como o anjinho vê"; o pânico do
+  liquidificador em holandês tremendo; a roupa de Papai Noel revelada das botas ao gorro "três dias depois"; a última
+  foto no espelho; e, na saída, o Noel descendo pela escada rolante QUE SOBE, correndo sem sair do lugar. Ele sai
+  correndo, e a cena volta para a calçada: a Estella fecha a história, a memória "O Papai Noel da boutique" e a flag
+  `HISTORIA_DO_NOEL`.
 - As falas são MINHAS (provisórias, até o Renan mandar as dele).
-- Teste: `scripts/natalBoutique.mjs` (`SO=sem|loja|historia`).
+- Teste: `scripts/natalBoutique.mjs` (`SO=sem|loja|historia`): mede as fases, cada foto no mezanino na frente do
+  espelho, e fotografa cada plano novo da câmera (`plano-NN-nome.png`).
 
 ## 6. Depois (perguntas ao Renan)
 

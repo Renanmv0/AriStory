@@ -1084,6 +1084,8 @@ export class Ui {
    */
   visorDeFoto(ligado: boolean): void {
     this.visor.classList.toggle('show', ligado);
+    // no celular, os botões de girar e os do lado (a dupla está presa na cena) saem da frente do visor
+    this.visor.parentElement?.classList.toggle('com-visor', ligado);
     if (!ligado) {
       this.visor.querySelector('.pilha')!.innerHTML = '';
       this.visor.querySelector('.contador')!.textContent = '0';

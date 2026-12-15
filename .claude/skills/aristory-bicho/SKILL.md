@@ -202,6 +202,12 @@ coisa; ordem é outra.
 `voltarAPassear()`, ele fica parado para o resto da sessão — o teste do garçom
 mede exatamente isso, comparando a posição dele antes e depois de servir.
 
+**Trocou o bicho de pai com `attach`? Apruma o giro.** O `attach` guarda o giro do mundo, mas o devolve pela
+matriz: um bicho virado de meia volta (`rotation.y = π`) volta como Euler `(π, 0, π)`. A base e a cena só mexem no
+`rotation.y`, e com o x e o z em π todo `encarar`/"olhar para" sai ESPELHADO — a Estella do flashback da boutique
+ficava de costas para o Noel, com o `rotation.y` certinho no alvo. Depois do `attach`, refaça o giro só em Y pela
+direção da frente (`aprumar` em `eventos/natal/naBoutique.ts`).
+
 ## Entregar documentos na portaria
 
 `Bicho.membroDeEntrega` oferece o braço, asa, pata dianteira ou ponta da

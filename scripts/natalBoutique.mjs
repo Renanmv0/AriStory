@@ -152,13 +152,23 @@ if (parte('historia')) {
   ok(await escolher('Conta!'), 'a pergunta "Conta!"');
   falas.push(await passarFala());
   // a fala da Estella antes da troca pode ainda estar na tela: passa o que sobrar até a loja subir
-  for (let i = 0; i < 40; i++) {
-    const naLoja = await p.evaluate(() => window.jogo.current?.def.id === 'lojinha' && !!window.jogo.current.world.root.userData.flashbackDoNoel);
+  let sobrou = 0;
+  let naLoja = false;
+  for (let i = 0; i < 60 && !naLoja; i++) {
+    naLoja = await p.evaluate(() => window.jogo.current?.def.id === 'lojinha' && !!window.jogo.current.world.root.userData.flashbackDoNoel);
     if (naLoja) break;
-    if (await falaAberta()) await passarFala();
-    else await p.waitForTimeout(1500);
+    if (await falaAberta()) { await passarFala(); sobrou += 1; } else await p.waitForTimeout(1500);
   }
-  await p.waitForFunction(() => window.jogo.current?.def.id === 'lojinha' && window.jogo.current.world.root.userData.flashbackDoNoel, null, { timeout: 120000 });
+  if (sobrou) console.log(`  (passou ${sobrou} fala(s) que sobraram antes da troca)`);
+  if (!naLoja) {
+    const estado = await p.evaluate(() => ({
+      cena: window.jogo.current?.def.id,
+      fala: document.querySelector('.dialogue.show .text')?.textContent ?? null,
+      veu: document.querySelector('.veil')?.className ?? null,
+    }));
+    console.log('  a loja não subiu:', JSON.stringify(estado));
+  }
+  await p.waitForFunction(() => window.jogo.current?.def.id === 'lojinha' && window.jogo.current.world.root.userData.flashbackDoNoel, null, { timeout: 60000 });
   await p.evaluate((v) => { window.jogo.current.world.root.userData.flashbackDoNoel.vezes = v; }, VEZES);
   await quadros(4);
   const lembranca = await p.evaluate(() => window.jogo.efeitosDeTela());
@@ -167,7 +177,10 @@ if (parte('historia')) {
   ok(!dupla.eu && !dupla.ele, 'a dupla escondida no flashback');
   await foto('flash-00-lembranca');
   // o resto da cena: passa as falas e fotografa cada fase nova e as primeiras fotos do visor
+  const DEBUG = !!process.env.DBG;
   const fases = new Set();
+  const planos = new Set();
+  const foraDoEspelho = [];
   let fotosVistas = 0, desbotou = false, rapidas = 0, faseAnt = '';
   const doNoel = [];
   for (let i = 0; i < 400; i++) {
@@ -175,7 +188,14 @@ if (parte('historia')) {
     const e = await p.evaluate(() => {
       const f = window.jogo.current.world.root.userData.flashbackDoNoel;
       const ef = window.jogo.efeitosDeTela();
-      return f ? { fase: f.fase, fotos: f.fotos, prova: f.prova, lembranca: ef.lembranca, passes: ef.passes } : null;
+      if (!f) return null;
+      const n = f.noel.group.position;
+      // o espelho do mezanino (a planta da loja: x 3,4, z −4,4)
+      return {
+        fase: f.fase, fotos: f.fotos, prova: f.prova, lembranca: ef.lembranca, passes: ef.passes, plano: f.plano, andar: f.andar,
+        noel: { y: n.y, aoEspelho: Math.hypot(n.x - 3.4, n.z + 4.4) },
+        dbg: `noel ${n.x.toFixed(2)},${n.z.toFixed(2)} ry ${f.noel.group.rotation.y.toFixed(2)} | estella ${f.estella.group.position.x.toFixed(2)},${f.estella.group.position.z.toFixed(2)} ry ${f.estella.group.rotation.y.toFixed(2)} pai ${f.estella.group.parent?.type} alvo ${Math.atan2(n.x - f.estella.group.position.x, n.z - f.estella.group.position.z).toFixed(2)} cabeca ${(() => { const c = f.estella.group.getObjectByName('cabeca-da-estella'); if (!c) return '?'; const v = c.getWorldPosition(c.position.clone()); const o = f.estella.group.getWorldPosition(c.position.clone()); return `${(v.x - o.x).toFixed(2)},${(v.z - o.z).toFixed(2)}`; })()}`,
+      };
     });
     if (!e) break;
     if (!e.passes.includes('lembranca')) desbotou = true;
@@ -185,8 +205,16 @@ if (parte('historia')) {
       await p.waitForTimeout(500);
       await foto(`flash-${String(fases.size).padStart(2, '0')}-${e.fase}`);
     }
+    if (e.plano && !planos.has(e.plano)) {
+      planos.add(e.plano);
+      if (DEBUG) console.log('   ', e.plano, e.dbg);
+      if (process.env.PARAR && planos.size >= Number(process.env.PARAR)) break;
+      await p.waitForTimeout(350);
+      await foto(`plano-${String(planos.size).padStart(2, '0')}-${e.plano}`);
+    }
     if (e.fotos > fotosVistas) {
       fotosVistas = e.fotos;
+      if (!(e.andar === 1 && e.noel.y > 3.5 && e.noel.aoEspelho < 2.2)) foraDoEspelho.push(`${e.fotos}: andar ${e.andar}, y ${e.noel.y.toFixed(2)}, ${e.noel.aoEspelho.toFixed(2)} m do espelho`);
       if ([1, 3, 6, 9, 13].includes(e.fotos)) await foto(`flash-foto-${String(e.fotos).padStart(2, '0')}-${e.prova}`);
     }
     const f = await falaAberta();
@@ -198,7 +226,11 @@ if (parte('historia')) {
     } else await p.waitForTimeout(200);
   }
   console.log(`  fases: ${[...fases].join(' → ')}`);
-  ok(['rena', 'elfo', 'valentina', 'presente', 'arvore', 'ideia', 'tres-dias', 'sessao-final'].every((f) => fases.has(f)), 'as fases todas, em ordem');
+  ok(['escada', 'rena', 'elfo', 'valentina', 'presente', 'arvore', 'ideia', 'tres-dias', 'sessao-final', 'saida'].every((f) => fases.has(f)), 'as fases todas, em ordem');
+  console.log(`  planos: ${[...planos].join(' · ')}`);
+  ok(planos.size >= 14 && ['estella-na-escada', 'valentina-na-escada', 'escada-ao-contrario', 'espelho', 'reacao', 'holandes', 'foto-anjinho', 'foto-espelho'].every((n) => planos.has(n)),
+    `a direção de câmera: ${planos.size} planos, com os gags (a escada, o espelho, a reação, o holandês, o anjinho)`);
+  ok(foraDoEspelho.length === 0, `toda foto no mezanino, na frente do espelho${foraDoEspelho.length ? ` (${foraDoEspelho.join('; ')})` : ''}`);
   ok(fotosVistas >= 15, `a sessão de fotos (${fotosVistas} cliques)`);
   ok(desbotou, 'o filtro de flashback desbotou e saiu da fila');
   ok(doNoel.length > 0 && rapidas === doNoel.length, `o Noel fala sempre acelerado (${rapidas} de ${doNoel.length})`);

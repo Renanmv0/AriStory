@@ -34,7 +34,8 @@ import type { VozDaFala } from '../../core/types';
 export type PoseDeCenaDoNoel =
   | 'entalado' | 'voando' | 'tonto' | 'sacudindo' | 'levantando'
   | 'falando' | 'ansioso'
-  | 'pose-leque' | 'pose-ombro' | 'pose-pensador' | 'pose-pulo' | 'pose-estrela' | 'pose-capa' | 'pose-galope' | 'pose-duro';
+  | 'pose-leque' | 'pose-ombro' | 'pose-pensador' | 'pose-pulo' | 'pose-estrela' | 'pose-capa' | 'pose-galope' | 'pose-duro'
+  | 'correndo';
 
 export class Noel extends Bicho {
   override get membroDeEntrega(): THREE.Object3D | null { return this.asas[0] ?? null; }
@@ -463,6 +464,24 @@ export class Noel extends Bicho {
         for (let i = 0; i < this.patas.length; i++) this.patas[i].rotation.x = Math.sin(t * 15 + i * Math.PI) * 0.25;
         this.barbelo.rotation.x = Math.sin(t * 21) * 0.45;
         for (const olho of this.olhos) olho.scale.y = 1.2;
+        break;
+      }
+      case 'correndo': {
+        // CORRENDO A MIL (até no lugar, na escada rolante que sobe): as patas num borrão, o corpo quicando, o
+        // pescoço esticado para a frente e as asas abertas para trás, batendo como quem quer decolar
+        for (let i = 0; i < this.patas.length; i++) this.patas[i].rotation.x = Math.sin(t * 26 + i * Math.PI) * 1.05;
+        this.corpo.position.y = Math.abs(Math.sin(t * 26)) * 0.05;
+        this.corpo.rotation.x = 0.22;
+        for (let i = 0; i < this.asas.length; i++) {
+          const lado = i === 0 ? -1 : 1;
+          this.asas[i].rotation.z = lado * (0.8 + Math.abs(Math.sin(t * 20 + i)) * 0.5);
+          this.asas[i].rotation.x = -0.45;
+        }
+        leque(0.3);
+        this.pescoco.rotation.set(-0.75, 0, 0);
+        this.cabeca.rotation.x = 0.5;
+        this.barbelo.rotation.x = 0.7 + Math.sin(t * 26) * 0.2;
+        for (const olho of this.olhos) olho.scale.y = 1.3;
         break;
       }
       case 'ansioso': {

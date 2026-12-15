@@ -1021,6 +1021,8 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   opacity: 0;
   transition: opacity 0.25s ease;
   --borda: max(18px, 4vmin);
+  /* a linha de cima desce abaixo do botão do menu (14 + 42 px), para nada ficar por baixo dele */
+  --topo: calc(var(--borda) + 48px);
 }
 .visor-de-foto.show { opacity: 1; }
 .visor-de-foto .canto {
@@ -1030,8 +1032,8 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   border: 0 solid rgba(255, 255, 255, 0.92);
   filter: drop-shadow(0 1px 2px rgba(0, 0, 0, 0.45));
 }
-.visor-de-foto .c1 { top: var(--borda); left: var(--borda); border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 8px; }
-.visor-de-foto .c2 { top: var(--borda); right: var(--borda); border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 8px; }
+.visor-de-foto .c1 { top: var(--topo); left: var(--borda); border-top-width: 4px; border-left-width: 4px; border-top-left-radius: 8px; }
+.visor-de-foto .c2 { top: var(--topo); right: var(--borda); border-top-width: 4px; border-right-width: 4px; border-top-right-radius: 8px; }
 .visor-de-foto .c3 { bottom: var(--borda); left: var(--borda); border-bottom-width: 4px; border-left-width: 4px; border-bottom-left-radius: 8px; }
 .visor-de-foto .c4 { bottom: var(--borda); right: var(--borda); border-bottom-width: 4px; border-right-width: 4px; border-bottom-right-radius: 8px; }
 .visor-de-foto .rec, .visor-de-foto .info, .visor-de-foto .contador {
@@ -1042,11 +1044,11 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   letter-spacing: 0.08em;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
 }
-.visor-de-foto .rec { top: calc(var(--borda) + 12px); left: calc(var(--borda) + 16px); display: flex; align-items: center; gap: 6px; }
+.visor-de-foto .rec { top: calc(var(--topo) + 12px); left: calc(var(--borda) + 16px); display: flex; align-items: center; gap: 6px; }
 .visor-de-foto .rec i { width: 10px; height: 10px; border-radius: 50%; background: #ff3b4f; animation: rec-pisca 1s steps(2, start) infinite; }
 @keyframes rec-pisca { to { visibility: hidden; } }
-.visor-de-foto .info { top: calc(var(--borda) + 12px); right: calc(var(--borda) + 16px); font-size: 12px; opacity: 0.9; }
-.visor-de-foto .contador { top: calc(var(--borda) + 34px); left: calc(var(--borda) + 16px); font-size: 12px; opacity: 0.9; }
+.visor-de-foto .info { top: calc(var(--topo) + 12px); right: calc(var(--borda) + 16px); font-size: 12px; opacity: 0.9; }
+.visor-de-foto .contador { top: calc(var(--topo) + 34px); left: calc(var(--borda) + 16px); font-size: 12px; opacity: 0.9; }
 .visor-de-foto .contador::before { content: '📸 '; }
 .visor-de-foto .foco {
   position: absolute;
@@ -1091,9 +1093,11 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   60% { opacity: 1; }
   100% { transform: rotate(var(--giro, 0deg)); }
 }
+/* durante a sessão de fotos a dupla está presa: os botões do toque (menos o ✨, que passa a fala) saem do visor */
+.com-visor .touch button:not(.action-btn) { opacity: 0; pointer-events: none; transition: opacity 0.25s ease; }
 /* no celular em pé a fala toma o pé da tela: a pilha sobe para o alto, à direita */
 @media (orientation: portrait) and (max-width: 700px) {
-  .visor-de-foto .pilha { bottom: auto; top: calc(var(--borda) + 54px); width: 22vmin; }
+  .visor-de-foto .pilha { bottom: auto; top: calc(var(--topo) + 40px); width: 22vmin; }
   .visor-de-foto .info { display: none; }
 }
 

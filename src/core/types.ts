@@ -646,7 +646,8 @@ export interface GameAPI {
    * usa para virar uma falsa primeira pessoa. O campo de visão é vertical, em
    * graus (58 por padrão); tomadas de cima podem abrir a lente no celular.
    */
-  setCameraOmbro(de: THREE.Vector3 | null, para?: THREE.Vector3, campoDeVisao?: number): void;
+  /** `rolar` (radianos) inclina a câmera em volta do eixo de visão: o plano holandês */
+  setCameraOmbro(de: THREE.Vector3 | null, para?: THREE.Vector3, campoDeVisao?: number, rolar?: number): void;
   /** posicao do ponteiro (mouse ou dedo) em -1..1, y para cima */
   pointer(): { x: number; y: number };
   /** placar do minigame; null esconde */

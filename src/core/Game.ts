@@ -1066,7 +1066,7 @@ export class Game implements GameAPI {
    * longe — em ortográfica a bolinha do outro lado da mesa tem exatamente o
    * mesmo tamanho da que está no seu nariz.
    */
-  setCameraOmbro(de: THREE.Vector3 | null, para?: THREE.Vector3, campoDeVisao = 58): void {
+  setCameraOmbro(de: THREE.Vector3 | null, para?: THREE.Vector3, campoDeVisao = 58, rolar = 0): void {
     if (!de) {
       this.camOmbro = null;
       return;
@@ -1078,6 +1078,8 @@ export class Game implements GameAPI {
     this.camOmbro.aspect = window.innerWidth / window.innerHeight;
     this.camOmbro.position.copy(de);
     if (para) this.camOmbro.lookAt(para);
+    // o plano HOLANDÊS (a câmera torta das cenas de pânico): gira em volta do próprio eixo de visão
+    if (rolar) this.camOmbro.rotateZ(rolar);
     this.camOmbro.updateProjectionMatrix();
   }
 
