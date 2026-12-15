@@ -735,8 +735,10 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
         if (solto >= 1) g.curlingNaCena(quem, null);
       }
       // varrer: a dupla pelo E, o Rocco pelo plano
+      let tocou = false;
       if (quem !== 'rocco') {
-        if (g.acaoCrua()) varrida = Math.min(1, varrida + 0.32);
+        tocou = g.acaoCrua();
+        if (tocou) varrida = Math.min(1, varrida + 0.32);
         varrida = Math.max(0, varrida - dt * 0.85);
         if (!pedra.fora && (pedra.vx !== 0 || pedra.vs !== 0)) pedra.varrer = varrida;
         g.showCharge(varrida);
@@ -747,7 +749,8 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
       for (const e of eventos) if (e.tipo === 'fora' && e.pedra === iPedra) saiuPor = e.por;
       // a torcida: a cabeça seguindo a pedra, o "VARRE!" e o "vai, vai, vai!" depois da linha vermelha
       seguindo = pedra.fora ? null : { x: pedra.x, s: pedra.s };
-      if (quem !== 'rocco') torcida?.aoVarrer(varrida);
+      // (pelo toque, e não pela barra: num celular lento a barra cai no mesmo quadro em que sobe)
+      if (tocou && !pedra.fora) torcida?.aoVarrer();
       if (!pedra.fora && pedra.s > PISTA.hog + 0.4 && Math.hypot(pedra.vx, pedra.vs) > 0.6) torcida?.aoPassarDoHog(quem === 'rocco' ? 'eles' : 'nos');
       desenharPedras(p.gelo);
       const andando = p.gelo.andando();

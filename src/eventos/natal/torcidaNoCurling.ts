@@ -242,8 +242,8 @@ export class TorcidaNoCurling {
   }
 
   /** a dupla varrendo (já do primeiro toque): um "VARRE!" de cada vez, revezando as irmãs, e a torcida pulando junto */
-  aoVarrer(forca: number): void {
-    if (!this.presente.sim || forca < 0.28 || this.proximoVarre > 0) return;
+  aoVarrer(): void {
+    if (!this.presente.sim || this.proximoVarre > 0) return;
     const quem = (['luna', 'sol', 'estrella'] as const)[this.vezDoVarre++ % 3];
     this.gritar(quem, this.qual('varre', ['VARRE!', 'VARRE, VARRE!', 'MAIS!', 'VAI!']), 1.2);
     this.elenco.irmas[['luna', 'sol', 'estrella'].indexOf(quem)].torcer(1.4);
