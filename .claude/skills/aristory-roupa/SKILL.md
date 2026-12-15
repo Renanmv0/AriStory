@@ -345,14 +345,18 @@ do guarda-roupa em modo `atelie` (`ui/atelie.ts`), com as roupas da pessoa,
 a cartela de 57 tintas (`CARTELA_DE_TINTAS`, cores `P.tinta…`) e os botões
 "Cor principal" e "Detalhes". As regras (`world/tintas.ts`):
 
-- tingir é vestir uma CÓPIA da ficha com `cor` (ou o `corBanho` da
-  bermuda) e/ou `corDetalhe` trocados (`fichaTingida`). O id não muda;
+- tingir é vestir uma CÓPIA da ficha com a cor principal e/ou o detalhe
+  trocados (`fichaTingida`). O id não muda. Qual campo é a "principal" e
+  qual é o "detalhe" decide `campoPrincipal`/`campoDetalhe`, nesta ordem:
+  `tintaDoModelo` → `cor` → `corBanho`, e `detalheDoModelo` → `corDetalhe`;
 - a tinta é POR PESSOA (`save.tintas[quem][id]`), e o rig refaz só a vaga
   que mudou (`tintaNaVaga`, `chaveDaTinta`);
 - desbloqueia uma vez, por R$ 50 (`FLAG_DO_ATELIE`);
-- prêmio de personagem e uniforme não se pintam (`PECAS_SEM_TINTA`, que lê
-  as listas de prêmio — prêmio novo numa delas já fica de fora sozinho), e
-  nem as temáticas de cor cravada (tiara do Walter, boné da Gina);
+- **prêmio, uniforme e fantasia também se pintam** (decisão do Renan,
+  2026-12-15: "libere todos… para caso quisermos tingir as fantasias"). Fora
+  do ateliê só ficam as quatro temáticas de cor cravada (`PECAS_SEM_TINTA`:
+  tiara do Walter, tiara do Pelusa, boné da Gina, chapéu joaninha) — e o que é
+  `funcional` (os patins);
 - o botão "Detalhes" só aparece se a peça tem `corDetalhe` E o modelo pinta
   com ela (`DETALHE_FIXO` lista as que desenham o detalhe fixo).
 
@@ -361,8 +365,29 @@ a cartela de 57 tintas (`CARTELA_DE_TINTAS`, cores `P.tinta…`) e os botões
 seção de baixo. Peça que crava `P.algumaCor` por dentro aparece no ateliê e
 não muda: o `scripts/tinta.mjs` veste cada peça, pinta e reprova a que não
 responde (a gargantilha e o chinelo slide eram assim, e foram corrigidos).
-Prêmio novo entra numa lista de prêmio; peça de cor-identidade, em
+Prêmio novo já nasce no ateliê; só peça de cor-identidade vai para
 `PECAS_SEM_TINTA`.
+
+**A cor do MODELO quando ela não pode ser a `cor`**: `tintaDoModelo` e
+`detalheDoModelo` na ficha. Numa peça de tronco a `cor` repinta a camiseta
+do rig; peça que vai POR CIMA (o avental da Josefina, o colete de garçom,
+o colete da portaria) não pode ter `cor` — senão a camiseta muda junto. Ela
+declara a cor do próprio modelo em `tintaDoModelo` (e o segundo tom em
+`detalheDoModelo`), que NUNCA pinta o corpo; o ateliê tinge por esses
+campos, e a amostra do cartão também os lê. Vale ainda para peça que tem
+três cores e a do ateliê não é a do corpo (a faixa clara do xadrez do
+espantalho, o dourado do bruxo, o creme do crachá).
+
+**Sem tinta, a MESMA imagem** — a regra de ouro do `CLAUDE.md`. A geometria
+lê `peca?.tintaDoModelo ?? P.x`, e a ficha declara exatamente `P.x`. O tom
+derivado (a sombra do ouro, a barra mais escura) sai de
+`tomDerivado(cor, P.x, P.xEscuro, fator)` (`world/tintas.ts`): na cor de
+sempre ela devolve o tom EXATO da paleta, e pintada ela escurece (`fator`
+< 1) ou clareia (> 1). Textura de canvas que leva a cor vai num `Map` pela
+cor (desenhada uma vez por cor). O chapéu de campeão do ping pong mora no
+rig e é repintado no `aplicarVisual` pela ficha da cabeça. Prova: a
+impressão digital de cada peça sem tinta (material, textura e vértices)
+igual antes e depois.
 
 **Acessório e peça de mão também levam `cor`** (pedido do Ari: pintar pins,
 óculos e pulseiras). Na vaga `acessorio` e `maos` a `cor` não pinta o corpo —
@@ -774,7 +799,7 @@ uma olhada rápida de frente.
 
 O presente da Estella (`docs/HALLOWEEN.md`, §2.3.1): o vampiro e o
 morceguinho, seis peças cada, em `FANTASIAS_DA_ESTELLA` (`world/itens.ts`) —
-presente, então fora do ateliê (`PECAS_SEM_TINTA`). O guarda-roupa ganhou o
+presente (e, desde 2026-12-15, também se pinta no ateliê). O guarda-roupa ganhou o
 filtro **🎃 Fantasias** (`ehFantasia`, no `Ui`): ele aparece quando a lista
 tem alguma. O que ficou de kit:
 
@@ -814,7 +839,7 @@ doze peças), e as fotos de perto como no `uniforme.mjs`.
 
 A coroa de rainha (o Ari) e a de rei (o Renan), o prêmio do concurso de
 fantasias no salão da abóbora (`COROAS_DO_CONCURSO`, dentro de
-`TODAS_AS_FANTASIAS`: filtro 🎃 e fora do ateliê). Coroa é **painéis em
+`TODAS_AS_FANTASIAS`: filtro 🎃; o ateliê pinta o ouro e a pedra). Coroa é **painéis em
 volta de um polígono** (`anelDePaineis`): cada painel é uma `chapa` com
 bisel, girada para a sua face e inclinada para FORA (`rotation.x`
 positivo, ordem `YXZ`), e o aro de baixo e o de cima fecham a quina. O
@@ -905,7 +930,8 @@ só. O que ficou de kit:
 - **risco de "brilho"** (cápsula cinza no verniz) lia como arranhão: saiu.
 
 Quem é fantasia (o quebra-nozes) entra em `TODAS_AS_FANTASIAS`; roupa de
-inverno de verdade (o uniforme) fica fora do 🎃 e entra em `PECAS_SEM_TINTA`.
+inverno de verdade (o uniforme) fica fora do 🎃. Os dois se pintam no ateliê
+(o detalhe é `detalheDoModelo`: o dourado da jaqueta, o creme do suéter).
 Entrega: `g.ganharPeca` de cada peça e uma flag PRÓPRIA do kit (nunca a
 memória do evento: quem já tinha a memória antes do prêmio ganha na próxima).
 Teste: `FANTASIA=quebraNozes|quebraNozesAzul|cabana|cabanaVerde node

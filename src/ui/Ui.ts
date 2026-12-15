@@ -112,7 +112,7 @@ const ICONE_DA_PARTE = ['🧢', '👕', '👖', '👟', '🧤', '💍'];
  * peça que não pinta nada.
  */
 function corDaPeca(item: ItemDef): string {
-  const cor = item.cor ?? item.corBanho ?? item.amostra;
+  const cor = item.tintaDoModelo ?? item.cor ?? item.corBanho ?? item.amostra;
   return cor === undefined ? '#efe8f6' : `#${cor.toString(16).padStart(6, '0')}`;
 }
 

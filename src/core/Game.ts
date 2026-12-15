@@ -1750,7 +1750,7 @@ export class Game implements GameAPI {
         nota: p.nota,
         slot: p.slot ?? 'tronco',
         preco: 0,
-        cor: css(p.cor ?? p.corBanho ?? p.amostra ?? 0xcccccc),
+        cor: css(p.tintaDoModelo ?? p.cor ?? p.corBanho ?? p.amostra ?? 0xcccccc),
         jaTem: this.temUniforme(p.id),
         vestida: vestindo.some((v) => v?.id === p.id),
         comoGanhar,

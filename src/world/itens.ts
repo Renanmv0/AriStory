@@ -219,6 +219,8 @@ export const ITENS = {
     icone: '👑',
     tipo: 'vestivel',
     slot: 'cabeca',
+    tintaDoModelo: P.gold,
+    detalheDoModelo: P.chapeuCampeaoCreme,
     nota: 'ping pong, 5 a 0',
   },
   patins: {
@@ -401,7 +403,10 @@ export const ITENS = {
     slot: 'tronco',
     // SEM `cor` e SEM `corDetalhe`: numa peça de tronco elas pintam a camiseta
     // e a MANGA — com `corDetalhe` verde, a primeira foto saiu de manga verde.
-    // O avental vai por cima e não mexe no que está embaixo
+    // O avental vai por cima e não mexe no que está embaixo; a tinta do
+    // ateliê chega pelo `tintaDoModelo` (o pano) e o `detalheDoModelo` (as alças)
+    tintaDoModelo: P.aventalVerde,
+    detalheDoModelo: P.aventalAlca,
     nota: 'da Josefina, pelas vinte levas',
     extra: aventalDaJosefina,
   },
@@ -412,30 +417,40 @@ export const ITENS = {
   crachaDaPortaria: {
     id: 'cracha-da-portaria', nome: 'Crachá da portaria', icone: '🪪',
     tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', amostra: P.portariaCreme,
+    tintaDoModelo: P.portariaCreme,
+    detalheDoModelo: P.portariaVerde,
     nota: 'da Gina · dia 1 com três estrelas · cordão costurado, girafinha e três estrelinhas',
     extra: crachaDaPortaria,
   },
   apitoDaPortaria: {
     id: 'apito-da-portaria', nome: 'Apito dourado da Gina', icone: '📯',
     tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', amostra: P.portariaOuro,
+    tintaDoModelo: P.portariaOuro,
+    detalheDoModelo: P.portariaMenta,
     nota: 'da Gina · dia 2 com três estrelas · latão polido, cordão menta e coraçãozinho',
     extra: apitoDaPortaria,
   },
   quepeDaPortaria: {
     id: 'quepe-da-portaria', nome: 'Quepe da portaria', icone: '🧢',
     tipo: 'vestivel', slot: 'cabeca', amostra: P.portariaVerde,
+    tintaDoModelo: P.portariaVerde,
+    detalheDoModelo: P.portariaCreme,
     nota: 'da Gina · dia 3 com três estrelas · copa creme, aba verde e escudo esmaltado',
     extra: quepeDaPortaria,
   },
   coleteDaPortaria: {
     id: 'colete-da-portaria', nome: 'Colete refletivo da portaria', icone: '🦺',
     tipo: 'vestivel', slot: 'tronco', cor: P.portariaCreme, corDetalhe: P.portariaCreme,
+    tintaDoModelo: P.portariaVerde,
+    detalheDoModelo: P.portariaOuro,
     nota: 'da Gina · dia 4 com três estrelas · sarja verde, bolsos e faixas refletivas',
     extra: coleteDaPortaria,
   },
   pulseiraVipDaPortaria: {
     id: 'pulseira-vip-da-portaria', nome: 'Pulseira VIP do clube', icone: '🎟️',
     tipo: 'vestivel', slot: 'maos', amostra: P.portariaMenta, praia: true,
+    tintaDoModelo: P.portariaMenta,
+    detalheDoModelo: P.portariaOuro,
     nota: 'da Gina · dia 5 com três estrelas · no pulso esquerdo, com estrelinhas e coração',
     extra: pulseiraVipDaPortaria,
   },
@@ -475,6 +490,8 @@ export const ITENS = {
     icone: '🍽️',
     tipo: 'vestivel',
     slot: 'acessorio',
+    tintaDoModelo: P.aventalGarcom,
+    detalheDoModelo: P.aventalGarcomBordado,
     presoEm: 'corpo',
     nota: 'do Walter, pelas três estrelas do turno 2',
     extra: aventalDeGarcom,
@@ -487,6 +504,8 @@ export const ITENS = {
     icone: '✏️',
     tipo: 'vestivel',
     slot: 'acessorio',
+    tintaDoModelo: P.churrascoLapis,
+    detalheDoModelo: P.churrascoBorracha,
     presoEm: 'cabeca',
     nota: 'do Walter, pelas três estrelas do turno 3',
     extra: lapisNaOrelha,
@@ -497,6 +516,8 @@ export const ITENS = {
     icone: '📒',
     tipo: 'vestivel',
     slot: 'maos',
+    tintaDoModelo: P.churrascoCouro,
+    detalheDoModelo: P.churrascoLapis,
     nota: 'do Walter, pelas três estrelas do turno 3',
     extra: bloquinhoNaMao,
   },
@@ -510,6 +531,8 @@ export const ITENS = {
     icone: '🦺',
     tipo: 'vestivel',
     slot: 'tronco',
+    tintaDoModelo: P.coleteGarcom,
+    detalheDoModelo: P.aventalGarcomBordado,
     cor: P.camisaDeGarcom,
     corDetalhe: P.camisaDeGarcom,
     nota: 'do Walter, pelas três estrelas do turno 4 — a Estella que costurou',
@@ -521,6 +544,8 @@ export const ITENS = {
     icone: '🧣',
     tipo: 'vestivel',
     slot: 'cabeca',
+    tintaDoModelo: P.bandanaChurrasco,
+    detalheDoModelo: P.bandanaChurrascoEstampa,
     nota: 'do Walter, pelas três estrelas do turno 5',
     extra: bandanaDeChurrasqueiro,
   },
@@ -543,6 +568,8 @@ export const ITENS = {
     icone: '🍳',
     tipo: 'vestivel',
     slot: 'cabeca',
+    tintaDoModelo: P.dolmaBranco,
+    detalheDoModelo: P.dolmaVivo,
     nota: 'do Walter, pelas três estrelas do turno 6',
     extra: chapeuDeCozinheiro,
   },
@@ -1825,6 +1852,7 @@ export const ITENS = {
   uniformeDeTorcida: {
     id: 'uniforme-de-torcida', nome: 'Uniforme de cheerleader', icone: '📣',
     tipo: 'vestivel', slot: 'tronco',
+    corDetalhe: P.gatitosAmarelo,
     // o top pinta o tronco do rig; o braço e a perna saem de pele (sem manga, de saia)
     cor: P.gatitosAzul,
     bracosNus: true, pernasNuas: true,
@@ -1850,6 +1878,8 @@ export const ITENS = {
   pomponsDeTorcida: {
     id: 'pompons-de-torcida', nome: 'Pompons dos Gatitos', icone: '✨',
     tipo: 'vestivel', slot: 'maos',
+    tintaDoModelo: P.lunaPomponAmarelo,
+    detalheDoModelo: P.lunaPomponAzul,
     amostra: P.lunaPomponAmarelo,
     nota: 'das coelhinhas · um em cada mão, amarelo e azul',
     extra: pomponsDeTorcida,
@@ -1862,7 +1892,8 @@ export const ITENS = {
    * a Estella costurou, uma para cada um — o vampiro na do Ari e o
    * morceguinho na do Renan —, seis peças cada, uma por vaga do corpo. Ficam
    * para sempre no guarda-roupa dos dois (`FANTASIAS_DA_ESTELLA`, pelo
-   * `g.ganharPeca`), e são presente: não se pintam no ateliê.
+   * `g.ganharPeca`); se pintam no ateliê como qualquer roupa (o Renan liberou
+   * em 2026-12-15).
    */
   /**
    * A CESTINHA DE ABÓBORA e o MAPINHA, que a Estella dá junto com as
@@ -1886,7 +1917,7 @@ export const ITENS = {
   presinhasDeVampiro: {
     id: 'presinhas-de-vampiro', nome: 'Presinhas de vampiro', icone: '🧛',
     tipo: 'vestivel', slot: 'cabeca',
-    amostra: P.vampiroPresa,
+    cor: P.vampiroPresa,
     nota: 'da Estella · duas presinhas no sorriso',
     extra: presinhasDeVampiro,
   },
@@ -1977,7 +2008,7 @@ export const ITENS = {
    * A 6d do Halloween (`docs/HALLOWEEN.md`, §7.1, F e G): o prêmio do
    * concurso de fantasias no salão da abóbora. A Estella põe a de rainha no
    * Ari e a de rei no Renan, e as duas vão para o guarda-roupa dos dois
-   * (`g.ganharPeca`), no filtro 🎃 e fora do ateliê de tinta.
+   * (`g.ganharPeca`), no filtro 🎃; se pintam no ateliê (liberado em 2026-12-15).
    */
   coroaDeRainha: {
     id: 'coroa-de-rainha', nome: 'Coroa de rainha', icone: '👑',
@@ -2053,8 +2084,8 @@ export const ITENS = {
    * Prêmios dos eventos do dia 25 (pedido do Renan, 2026-12-15), em DUAS
    * versões que combinam (a mesma geometria, duas fichas). O QUEBRA-NOZES vem
    * do show do Jean-Luc no gelo e é fantasia (filtro 🎃); o UNIFORME DA
-   * CABANA vem da primeira vitória no curling e é roupa. Nenhum se pinta no
-   * ateliê: são presentes (`PECAS_SEM_TINTA`).
+   * CABANA vem da primeira vitória no curling e é roupa. Os dois se pintam
+   * no ateliê (o Renan liberou prêmio e fantasia em 2026-12-15).
    */
   barretinaVermelha: {
     id: 'barretina-quebra-nozes-vermelha', nome: 'Barretina do quebra-nozes (vermelha)', icone: '💂',
@@ -2073,6 +2104,7 @@ export const ITENS = {
   jaquetaDeGalaVermelha: {
     id: 'jaqueta-quebra-nozes-vermelha', nome: 'Jaqueta de gala vermelha', icone: '🎖️',
     tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.quebraNozesDourado,
     cor: P.quebraNozesVermelho, corDetalhe: P.quebraNozesVermelho,
     nota: 'do Jean-Luc · alamares dourados, dragonas e cinturão',
     extra: jaquetaDeQuebraNozes, extraBraco: mangaDeQuebraNozes,
@@ -2080,6 +2112,7 @@ export const ITENS = {
   jaquetaDeGalaAzul: {
     id: 'jaqueta-quebra-nozes-azul', nome: 'Jaqueta de gala azul', icone: '🎖️',
     tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.quebraNozesDourado,
     cor: P.quebraNozesAzul, corDetalhe: P.quebraNozesAzul,
     nota: 'do Jean-Luc · alamares dourados, dragonas e cinturão',
     extra: jaquetaDeQuebraNozes, extraBraco: mangaDeQuebraNozes,
@@ -2130,6 +2163,7 @@ export const ITENS = {
   sueterDaCabanaVermelho: {
     id: 'sueter-da-cabana-vermelho', nome: 'Suéter nórdico da Cabana (vermelho)', icone: '🧶',
     tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.cabanaCreme,
     cor: P.cabanaVermelho, corDetalhe: P.cabanaVermelho,
     nota: 'tricotado pela Josefina · flocos e pinheirinhos no peito',
     extra: sueterNordico, extraBraco: mangaNordica,
@@ -2137,6 +2171,7 @@ export const ITENS = {
   sueterDaCabanaVerde: {
     id: 'sueter-da-cabana-verde', nome: 'Suéter nórdico da Cabana (verde)', icone: '🧶',
     tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.cabanaCreme,
     cor: P.cabanaVerde, corDetalhe: P.cabanaVerde,
     nota: 'tricotado pela Josefina · flocos e pinheirinhos no peito',
     extra: sueterNordico, extraBraco: mangaNordica,
@@ -2172,8 +2207,8 @@ export const ITENS = {
    * Estella e entregue por quem está na parada — a ABÓBORA (o Cookie), o
    * PIRATA (o Jean-Luc), o GATO PRETO (as coelhinhas), o ESPANTALHO (a
    * Josefina) e o BRUXINHO (o Noel). Vão para o guarda-roupa dos dois pelo
-   * `g.ganharPeca` (`FANTASIAS_DA_CACA`), aparecem no filtro 🎃 e, como todo
-   * presente, não se pintam no ateliê.
+   * `g.ganharPeca` (`FANTASIAS_DA_CACA`), aparecem no filtro 🎃 e se pintam
+   * no ateliê (o Renan liberou em 2026-12-15).
    */
   chapeuDeAbobora: {
     id: 'chapeu-de-abobora', nome: 'Chapeuzinho de abóbora', icone: '🎃',
@@ -2317,6 +2352,8 @@ export const ITENS = {
     id: 'camisa-de-espantalho', nome: 'Camisa xadrez de remendos', icone: '🌾',
     tipo: 'vestivel', slot: 'tronco',
     cor: P.espantalhoXadrez, corDetalhe: P.espantalhoXadrez,
+    // o detalhe do ATELIÊ é a faixa clara do xadrez (a manga do rig fica por baixo da flanela)
+    detalheDoModelo: P.espantalhoXadrezClaro,
     nota: 'da Josefina · flanela, remendos e palha saindo das mangas',
     extra: camisaXadrez, extraBraco: mangaXadrez,
   },
@@ -2360,6 +2397,8 @@ export const ITENS = {
     id: 'tunica-de-bruxo', nome: 'Túnica de bruxo', icone: '🧙',
     tipo: 'vestivel', slot: 'tronco',
     cor: P.bruxoRoxo, corDetalhe: P.bruxoRoxo,
+    // o detalhe do ATELIÊ é o dourado (a barra, a fivela, os pompons e o vivo da manga)
+    detalheDoModelo: P.bruxoDourado,
     nota: 'do Noel · manga larga, a gola de pontas e a lua bordada',
     extra: tunicaDeBruxo, extraBraco: mangaDeBruxo,
   },

@@ -300,6 +300,17 @@ export interface ItemDef {
   /** cor da parte secundaria (manga, barra, cano); sem isto usa `cor` */
   corDetalhe?: number;
   /**
+   * A COR DO MODELO, quando ela não é a que pinta o corpo: o colete de garçom
+   * pinta a camisa de branco (`cor`) e o colete é vinho — o vinho mora aqui.
+   * O ateliê de tinta pinta ESTA quando ela existe (e não a camisa), e o
+   * modelo a lê (`peca.tintaDoModelo ?? P.vinho`). Nunca pinta o corpo, então
+   * serve também a peça de tronco que vai por cima (o avental da Josefina) e a
+   * de cabeça, mão e acessório que não tinham `cor`.
+   */
+  tintaDoModelo?: number;
+  /** o mesmo para o DETALHE do modelo (o dourado da jaqueta, a pedra da coroa), quando não é o `corDetalhe` */
+  detalheDoModelo?: number;
+  /**
    * So `pernas`: a cor do CALCAO, no traje de banho.
    *
    * Existe porque no `banho` o corpo inteiro vira pele e a unica peca que

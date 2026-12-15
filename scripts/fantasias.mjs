@@ -69,7 +69,7 @@ await abrir('cena=escola-ginasio&em=5,6&olhar=0.35');
 // ============================================== 1. as fichas
 console.log('\n1. as fichas');
 const todas = [...new Set(Object.values(FANTASIAS).flat())];
-/** o uniforme da Cabana é ROUPA (presente, fora do ateliê), não fantasia: não entra no filtro 🎃 */
+/** o uniforme da Cabana é ROUPA, não fantasia: não entra no filtro 🎃 */
 const SO_ROUPA = new Set([...FANTASIAS.cabana, ...FANTASIAS.cabanaVerde]);
 const KIT_INTEIRO = new Set(['abobora', 'pirata', 'gato', 'espantalho', 'bruxinho', 'neve']);
 const fichas = await j((ids) => ids.map((id) => {

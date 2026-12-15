@@ -4,6 +4,7 @@ import { toon } from '../core/materials';
 import type { ItemDef, MedidasCorpo } from '../core/types';
 import { novaTextura, sorteio } from './texturasDeChao';
 import { fundir } from './fundir';
+import { tomDerivado } from './tintas';
 import { raioDoTronco } from './uniformeDosGatitos';
 import { camadaDeSola, formaDaSola, pe } from './roupasDePiscina';
 import { tiara } from './roupas';
@@ -2031,7 +2032,7 @@ function camisaXadrez(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE
   const { h } = m;
   const c = corpoDe(m);
   const fundo = peca?.cor ?? P.espantalhoXadrez;
-  const mapa = xadrez(fundo, P.espantalhoXadrezClaro, P.espantalhoXadrezLinha);
+  const mapa = xadrez(fundo, peca?.detalheDoModelo ?? P.espantalhoXadrezClaro, P.espantalhoXadrezLinha);
   const flanela = toon(0xffffff, { mapa, doubleSide: true });
   const yGola = c.topo - m.torsoH * 0.02;
   const fundoDoV = yGola - h * 0.035;
@@ -2078,7 +2079,7 @@ function mangaXadrez(m: MedidasCorpo, lado: -1 | 1 = 1, peca?: ItemDef): THREE.O
   const g = new THREE.Group();
   const { h, w } = m;
   const fundo = peca?.cor ?? P.espantalhoXadrez;
-  const flanela = toon(0xffffff, { mapa: xadrez(fundo, P.espantalhoXadrezClaro, P.espantalhoXadrezLinha), doubleSide: true });
+  const flanela = toon(0xffffff, { mapa: xadrez(fundo, peca?.detalheDoModelo ?? P.espantalhoXadrezClaro, P.espantalhoXadrezLinha), doubleSide: true });
   const L = m.armLen;
   const yPunho = -L * 0.74;
   g.add(new THREE.Mesh(torneada([
@@ -2411,7 +2412,7 @@ function tunicaDeBruxo(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THRE
   const { h, w } = m;
   const c = corpoDe(m);
   const roxo = peca?.cor ?? P.bruxoRoxo;
-  const ouro = P.bruxoDourado;
+  const ouro = peca?.detalheDoModelo ?? P.bruxoDourado;
   const yGola = c.topo - m.torsoH * 0.02;
   const yCintura = c.quadril + h * 0.058;
   const rCos = Math.max(c.r * 1.17, h * 0.122 * w);
@@ -2433,7 +2434,7 @@ function tunicaDeBruxo(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THRE
   g.add(fivela);
   // A GOLA de seis pontas, deitada nos ombros, com os pompons
   const rGola = Math.max(raioDoTronco(m, yGola - h * 0.01) * 1.08, c.r * 0.66);
-  const matGola = toon(P.bruxoRoxoEscuro, { mapa: veludo(0.05), doubleSide: true });
+  const matGola = toon(tomDerivado(roxo, P.bruxoRoxo, P.bruxoRoxoEscuro, 0.7), { mapa: veludo(0.05), doubleSide: true });
   const pompom = toon(ouro);
   for (let k = 0; k < 6; k++) {
     const a = (k / 6) * Math.PI * 2;
@@ -2493,7 +2494,7 @@ function mangaDeBruxo(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE
   ], 9, (t) => h * 0.004 * t, 30);
   g.add(new THREE.Mesh(geo, toon(roxo, { mapa: linho(0.06) })));
   g.add(new THREE.Mesh(geo, forroDe(toon(P.bruxoForro))));
-  const vivo = new THREE.Mesh(new THREE.TorusGeometry(h * 0.09 * w, h * 0.0035, 6, 30), toon(P.bruxoDourado));
+  const vivo = new THREE.Mesh(new THREE.TorusGeometry(h * 0.09 * w, h * 0.0035, 6, 30), toon(peca?.detalheDoModelo ?? P.bruxoDourado));
   vivo.rotation.x = Math.PI / 2;
   vivo.position.y = yBoca;
   g.add(vivo);
@@ -2570,7 +2571,7 @@ function botinhaDeBicoCurvo(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef):
  * da mão, amarrado com duas voltas de cordão vermelho, cada fio no seu
  * ângulo (um lote só) por cima do miolo cheio.
  */
-function vassoura(m: MedidasCorpo, lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function vassoura(m: MedidasCorpo, lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
   const g = new THREE.Group();
   if (lado !== -1) return g;
   const { h } = m;
@@ -2591,7 +2592,8 @@ function vassoura(m: MedidasCorpo, lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Obj
     mao.clone().lerp(ponta, 0.5).addScaledVector(lateral, -h * 0.005),
     ponta,
   ]);
-  const madeira = toon(P.bruxoCabo, { mapa: veio(P.bruxoCabo, 0.05) });
+  const corDoCabo = peca?.cor ?? P.bruxoCabo;
+  const madeira = toon(corDoCabo, { mapa: veio(corDoCabo, 0.05) });
   g.add(new THREE.Mesh(tuboAfinado(cabo, 40, h * 0.0085, h * 0.0068, 8), madeira));
   // os nós do cabo
   for (const t of [0.55, 0.8, 0.95]) {

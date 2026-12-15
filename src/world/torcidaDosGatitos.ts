@@ -86,6 +86,7 @@ function lacinho(e: number, cor: number, no: number): THREE.Group {
  */
 function saiaPregueada(
   yTopo: number, yBarra: number, rTopo: number, rBarra: number, achata: number, n: number,
+  corDoGomo: number = AZUL, corDaPrega: number = AMARELO,
 ): THREE.Group {
   const g = new THREE.Group();
   const passo = (Math.PI * 2) / n;
@@ -126,7 +127,7 @@ function saiaPregueada(
       ]);
     }
   }
-  for (const [lista, cor] of [[azul, AZUL], [amarelo, AMARELO]] as const) {
+  for (const [lista, cor] of [[azul, corDoGomo], [amarelo, corDaPrega]] as const) {
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.Float32BufferAttribute(lista, 3));
     geo.computeVertexNormals();
@@ -141,7 +142,10 @@ function saiaPregueada(
  * função põe o resto — o decote em V, o círculo do G, as faixas dos lados, as
  * cavas, o laçinho, e a saia inteira com o cós.
  */
-function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
+  // o azul é o do top (a `cor` da ficha pinta o tronco) e o amarelo o dos enfeites: o ateliê pinta os dois
+  const azulDoTop = peca?.cor ?? AZUL;
+  const amareloDoEnfeite = peca?.corDetalhe ?? AMARELO;
   const g = new THREE.Group();
   const { h, w } = m;
   const c = corpo(m);
@@ -154,7 +158,7 @@ function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
   // o meio do peito
   const yOmbro = hipY + m.torsoH * 0.86;
   const yPonta = hipY + m.torsoH * 0.6;
-  for (const [recuo, grossura, cor] of [[0, 0.0062, AMARELO], [0.017, 0.0038, BRANCO], [0.03, 0.0048, AMARELO]] as const) {
+  for (const [recuo, grossura, cor] of [[0, 0.0062, amareloDoEnfeite], [0.017, 0.0038, BRANCO], [0.03, 0.0048, amareloDoEnfeite]] as const) {
     const pontos: THREE.Vector3[] = [];
     const xOmbro = r * 0.62 - h * recuo * 0.8;
     const yBaixo = yPonta + h * recuo;
@@ -170,7 +174,7 @@ function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
     g.add(vivo(pontos, h * grossura, cor));
   }
   // o laçinho amarelo na ponta do V, com o nó azul
-  const laco = lacinho(h * 0.011, AMARELO, MARINHO);
+  const laco = lacinho(h * 0.011, amareloDoEnfeite, MARINHO);
   const pLaco = naFrente(m, 0, yPonta - h * 0.004, 1.06);
   colar(laco, g, pLaco.x, pLaco.y, pLaco.z, 0, 0, 1);
 
@@ -181,7 +185,7 @@ function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
   // ---- AS COSTAS: o mesmo vivo triplo, num U raso de ombro a ombro, o
   // "GATITOS" em arco (amarelo com a borda branca, letra de time) e as três
   // estrelinhas — abaixo do cabelo, que no Ari desce até o meio das costas
-  for (const [recuo, grossura, cor] of [[0, 0.0062, AMARELO], [0.017, 0.0038, BRANCO], [0.03, 0.0048, AMARELO]] as const) {
+  for (const [recuo, grossura, cor] of [[0, 0.0062, amareloDoEnfeite], [0.017, 0.0038, BRANCO], [0.03, 0.0048, amareloDoEnfeite]] as const) {
     const pontos: THREE.Vector3[] = [];
     const xOmbro = r * 0.62 - h * recuo * 0.8;
     const fundo = m.torsoH * 0.09 + h * recuo * 0.6;
@@ -194,7 +198,7 @@ function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
   const yNasCostas = hipY + m.torsoH * 0.5;
   textoEmArco(g, 'GATITOS', {
     raio: raioDoTronco(m, yNasCostas) * 1.014, achata: c.ACHATA, y: yNasCostas, costas: true,
-    passo: 0.15, curva: h * 0.0011, inclina: 0.055, alto: h * 0.022, cor: AMARELO, contorno: BRANCO,
+    passo: 0.15, curva: h * 0.0011, inclina: 0.055, alto: h * 0.022, cor: amareloDoEnfeite, contorno: BRANCO,
   });
   const yEstrelas = yNasCostas - h * 0.03;
   for (const k of [-1, 0, 1]) {
@@ -210,7 +214,7 @@ function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
     const yBaixo = hipY + m.torsoH * 0.26;
     const yMeio = (yCima + yBaixo) / 2;
     const faixa = new THREE.Group();
-    for (const [z, larg, cor] of [[0, 0.012, AMARELO], [-0.0085, 0.0026, BRANCO], [0.0085, 0.0026, BRANCO]] as const) {
+    for (const [z, larg, cor] of [[0, 0.012, amareloDoEnfeite], [-0.0085, 0.0026, BRANCO], [0.0085, 0.0026, BRANCO]] as const) {
       const tira = new THREE.Mesh(new THREE.BoxGeometry(h * 0.003, yCima - yBaixo, h * larg), toon(cor));
       tira.position.z = h * z;
       faixa.add(tira);
@@ -221,7 +225,7 @@ function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
 
   // ---- AS CAVAS: o vivo amarelo em volta da raiz do braço, que sai nu
   for (const lado of [-1, 1] as const) {
-    const cava = new THREE.Mesh(new THREE.TorusGeometry(h * 0.047 * w, h * 0.0055, 6, 22), toon(AMARELO));
+    const cava = new THREE.Mesh(new THREE.TorusGeometry(h * 0.047 * w, h * 0.0055, 6, 22), toon(amareloDoEnfeite));
     cava.rotation.y = Math.PI / 2;
     cava.scale.set(1, 1.15, 0.9);
     cava.position.set(lado * h * 0.096 * w, ombroY - h * 0.012, 0);
@@ -238,12 +242,12 @@ function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
   const yCosCima = hipY + h * 0.078;
   const yCosBaixo = hipY + h * 0.054;
   const rCos = Math.max(r * 1.17, h * 0.122 * w);
-  const cos = new THREE.Mesh(new THREE.CylinderGeometry(rCos, rCos * 1.01, yCosCima - yCosBaixo, 28, 1, true), toon(AMARELO, { doubleSide: true }));
+  const cos = new THREE.Mesh(new THREE.CylinderGeometry(rCos, rCos * 1.01, yCosCima - yCosBaixo, 28, 1, true), toon(amareloDoEnfeite, { doubleSide: true }));
   cos.position.y = (yCosCima + yCosBaixo) / 2;
   cos.scale.z = ACHATA;
   g.add(cos);
   // a tampa do cós: fecha o vão entre o tronco e o cós por cima
-  const tampa = new THREE.Mesh(new THREE.RingGeometry(raioDoTronco(m, yCosCima) * 0.95, rCos, 28), toon(AZUL, { doubleSide: true }));
+  const tampa = new THREE.Mesh(new THREE.RingGeometry(raioDoTronco(m, yCosCima) * 0.95, rCos, 28), toon(azulDoTop, { doubleSide: true }));
   tampa.rotation.x = -Math.PI / 2;
   tampa.scale.y = ACHATA;
   tampa.position.y = yCosCima;
@@ -257,10 +261,10 @@ function uniformeDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
   const yBarra = hipY - h * 0.1;
   const rTopo = rCos * 1.0;
   const rBarra = r * 1.7;
-  g.add(saiaPregueada(yTopo, yBarra, rTopo, rBarra, ACHATA, 18));
+  g.add(saiaPregueada(yTopo, yBarra, rTopo, rBarra, ACHATA, 18, azulDoTop, amareloDoEnfeite));
   // as duas listras da barra: a branca e, rente à beirada, a amarela
   const raioEm = (y: number): number => THREE.MathUtils.lerp(rTopo, rBarra, (yTopo - y) / (yTopo - yBarra));
-  for (const [y, alto, cor] of [[yBarra + h * 0.024, h * 0.006, BRANCO], [yBarra + h * 0.007, h * 0.01, AMARELO]] as const) {
+  for (const [y, alto, cor] of [[yBarra + h * 0.024, h * 0.006, BRANCO], [yBarra + h * 0.007, h * 0.01, amareloDoEnfeite]] as const) {
     const listra = new THREE.Mesh(new THREE.CylinderGeometry(raioEm(y + alto / 2) * 1.012, raioEm(y - alto / 2) * 1.012, alto, 36, 1, true), toon(cor, { doubleSide: true }));
     listra.position.y = y;
     listra.scale.z = ACHATA;
@@ -405,11 +409,11 @@ function lacoDeTorcida(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THRE
  * REFERENCIAL: o pivô do braço, y = 0 no ombro; a mão fica a `0,92·armLen`.
  * O pompom fica um tico para fora e para a frente, com a mão dentro dele.
  */
-function pomponsDeTorcida(m: MedidasCorpo, lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function pomponsDeTorcida(m: MedidasCorpo, lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
   const g = new THREE.Group();
   const { h } = m;
-  const amarelo = toon(P.lunaPomponAmarelo);
-  const azul = toon(P.lunaPomponAzul);
+  const amarelo = toon(peca?.tintaDoModelo ?? P.lunaPomponAmarelo);
+  const azul = toon(peca?.detalheDoModelo ?? P.lunaPomponAzul);
   const R = h * 0.05;
   const pompom = new THREE.Group();
   pompom.position.set(lado * h * 0.012, -m.armLen * 0.96, h * 0.01);

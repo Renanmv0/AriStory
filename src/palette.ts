@@ -937,6 +937,8 @@ export const PALETTE = {
    * grafite, e não o preto puro, que no toon vira um buraco sem dobra — com o
    * "Mania" bordado no dourado do letreiro do restaurante.
    */
+  // o creme da aba e da estrela do chapéu de campeão do ping pong (era cravado no rig)
+  chapeuCampeaoCreme: 0xfff3d0,
   aventalGarcom: 0x2b2826,
   aventalGarcomCostura: 0x4d4844,
   aventalGarcomBordado: 0xe9bf5c,

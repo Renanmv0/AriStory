@@ -165,6 +165,10 @@ export class CharacterRig {
   private readonly blob: THREE.Mesh;
   /** troféu de ping pong: montado sempre, escondido até alguém ganhar */
   private readonly chapeu = new THREE.Group();
+  /** As três partes do chapéu de campeão, repintadas pela tinta do ateliê (`aplicarVisual`). */
+  private chapeuAba?: THREE.Mesh;
+  private chapeuCone?: THREE.Mesh;
+  private chapeuEstrela?: THREE.Mesh;
 
   private phase = 0;
   private bounce = 0;
@@ -1116,9 +1120,10 @@ export class CharacterRig {
       // ~1.35 × headR, e chapéu apoiado no crânio simplesmente some dentro dela.
       const aba = new THREE.Mesh(
         new THREE.CylinderGeometry(headR * 0.7, headR * 0.7, headR * 0.11, 16),
-        toon(0xfff3d0),
+        toon(P.chapeuCampeaoCreme),
       );
       aba.position.y = headR * 1.42;
+      this.chapeuAba = aba;
       this.chapeu.add(aba);
 
       const cone = new THREE.Mesh(
@@ -1127,8 +1132,10 @@ export class CharacterRig {
       );
       cone.position.y = headR * 1.98;
       this.chapeu.add(cone);
+      this.chapeuCone = cone;
 
-      const pompom = estrela(headR * 0.3, headR * 0.07, toon(0xfff3d0));
+      const pompom = estrela(headR * 0.3, headR * 0.07, toon(P.chapeuCampeaoCreme));
+      this.chapeuEstrela = pompom;
       pompom.position.y = headR * 2.62;
       this.chapeu.add(pompom);
 
@@ -1451,6 +1458,14 @@ export class CharacterRig {
       const cor = t.parte === 'detalhe' ? (peca.corDetalhe ?? peca.cor) : peca.cor;
       t.mesh.material = cor === undefined ? t.normal : toon(cor);
     }
+
+    // O chapéu de campeão mora no rig (não é `extra`): a tinta do ateliê chega
+    // pela ficha tingida na vaga da cabeça. Sem tinta, os mesmos materiais de sempre.
+    const campeao = this.roupa.cabeca?.id === 'chapeu-ping-pong' ? this.roupa.cabeca : undefined;
+    const creme = toon(campeao?.detalheDoModelo ?? P.chapeuCampeaoCreme);
+    if (this.chapeuCone) this.chapeuCone.material = toon(campeao?.tintaDoModelo ?? P.gold);
+    if (this.chapeuAba) this.chapeuAba.material = creme;
+    if (this.chapeuEstrela) this.chapeuEstrela.material = creme;
 
     for (const peca of this.soVestido) peca.visible = !banho;
     for (const peca of this.soBanho) peca.visible = banho;

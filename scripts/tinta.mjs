@@ -7,7 +7,8 @@
  *    a cor principal muda alguma coisa no modelo (cor de material ou estampa
  *    de canvas), e pintar o detalhe também, quando a peça tem detalhe. Peça
  *    nova que crava a cor por dentro da geometria cai aqui;
- * 2. prêmio de personagem e uniforme NÃO aparecem (decisão do Renan);
+ * 2. prêmio, uniforme e fantasia também aparecem (o Renan liberou em
+ *    2026-12-15); só as temáticas de cor cravada ficam fora;
  * 3. a cor principal pintada não mexe no detalhe (o babado do vestido
  *    continua da cor dele);
  * 4. a tinta é POR PESSOA: a calça do Ari pintada não pinta a do Renan;
@@ -56,12 +57,15 @@ console.log('\n1. cada peça que o ateliê oferece muda de cor no corpo');
 const auditoria = await j(() => {
   const T = window.aristoryTintas;
   const rig = window.jogo.player.rig;
-  const foto = () => {
+  // os materiais do corpo inteiro, ou só os das malhas do modelo da peça `id`
+  const foto = (id) => {
     const o = [];
-    rig.group.traverse((m) => {
+    const ver = (raiz) => raiz.traverse((m) => {
       if (!m.isMesh || !m.visible) return;
-      for (const mt of [m.material].flat()) if (mt) o.push(`${mt.color?.getHex()}:${mt.map?.uuid ?? ''}`);
+      for (const mt of [m.material].flat()) if (mt) o.push(`${mt.color?.getHex()}:${mt.map?.uuid ?? ''}:${m.geometry?.getAttribute?.('color')?.version ?? ''}`);
     });
+    if (!id) ver(rig.group);
+    else rig.group.traverse((x) => { if (x.userData.roupa === id) ver(x); });
     return o;
   };
   const mudou = (a, b) => a.length !== b.length || a.some((x, i) => x !== b[i]);
@@ -70,18 +74,28 @@ const auditoria = await j(() => {
     if (!T.podeTingir(it)) continue;
     r.total++;
     const l = { [it.slot]: it.id };
+    // o chapéu de campeão mora no rig (não é `extra`): só aparece com a flag
+    rig.setCampeao(it.id === 'chapeu-ping-pong');
     rig.vestirRoupa({});
     rig.vestirRoupa(l, {});
-    const a = foto();
+    // A peça que declara a cor do PRÓPRIO modelo (`tintaDoModelo`/`detalheDoModelo`,
+    // o colete, o avental, o crachá) tem que mudar NO MODELO: a cápsula do corpo
+    // por baixo não conta. A de cabeça, mãos e acessório também (lá a `cor` não
+    // pinta corpo nenhum). Nas outras, o corpo pintado é a peça que se vê (a
+    // camiseta com estampa, a meia, a calça xadrez), e o boneco inteiro basta.
+    const daPeca = !!(it.extra || it.extraBraco || it.extraQuadril) && (it.tintaDoModelo !== undefined
+      || it.detalheDoModelo !== undefined || !['tronco', 'pernas', 'pes'].includes(it.slot));
+    const a = foto(daPeca ? it.id : null);
     rig.vestirRoupa(l, { [it.id]: { cor: 0xff00ff } });
-    if (!mudou(a, foto())) r.semPrincipal.push(it.id);
+    if (!mudou(a, foto(daPeca ? it.id : null))) r.semPrincipal.push(it.id);
     if (T.temDetalhe(it)) {
       r.comDetalhe++;
       rig.vestirRoupa(l, { [it.id]: { detalhe: 0x00ff00 } });
-      if (!mudou(a, foto())) r.semDetalhe.push(it.id);
+      if (!mudou(a, foto(daPeca ? it.id : null))) r.semDetalhe.push(it.id);
     }
     rig.vestirRoupa({});
   }
+  rig.setCampeao(false);
   return r;
 });
 console.log(`   ${auditoria.total} peças, ${auditoria.comDetalhe} com detalhe`);
@@ -89,17 +103,23 @@ ok(auditoria.total >= 100, `o ateliê oferece bastante roupa (${auditoria.total}
 ok(auditoria.semPrincipal.length === 0, `toda cor principal pinta (${auditoria.semPrincipal.join(', ') || 'todas'})`);
 ok(auditoria.semDetalhe.length === 0, `todo detalhe oferecido pinta (${auditoria.semDetalhe.join(', ') || 'todos'})`);
 
-// ================================================ 2. prêmios e uniformes ficam
-console.log('\n2. prêmio de personagem e uniforme não se pintam');
+// ================================================ 2. prêmios, uniformes e fantasias também se pintam
+console.log('\n2. prêmio, uniforme e fantasia se pintam (o Renan liberou em 2026-12-15); as temáticas de cor cravada não');
 const fixos = await j(() => {
   const T = window.aristoryTintas;
   const I = window.aristoryItens;
-  return ['jaqueta-jean-luc', 'quepe-cookie', 'blazer-xadrez', 'gravata-do-walter', 'colete-de-garcom',
-    'camiseta-dos-gatitos', 'jaquetona-dos-gatitos', 'uniforme-de-torcida', 'chapeu-de-jardineira', 'tiara-do-walter']
-    .filter((id) => I[id])
-    .map((id) => [id, T.podeTingir(I[id])]);
+  const premios = ['jaqueta-jean-luc', 'quepe-cookie', 'blazer-xadrez', 'gravata-do-walter', 'colete-de-garcom',
+    'camiseta-dos-gatitos', 'jaquetona-dos-gatitos', 'uniforme-de-torcida', 'chapeu-de-jardineira',
+    'capa-de-vampiro', 'macacao-de-abobora', 'coroa-de-rainha', 'cartola-de-boneco-de-neve', 'jaqueta-quebra-nozes-vermelha', 'sueter-da-cabana-verde',
+    'chapeu-ping-pong', 'avental-da-josefina', 'cracha-da-portaria', 'vassoura-de-bruxo']
+    .filter((id) => I[id]);
+  return {
+    premios: premios.length, fora: premios.filter((id) => !T.podeTingir(I[id])),
+    tematicas: ['tiara-do-walter', 'tiara-da-pelusa', 'bone-da-gina', 'gorro-joaninha'].filter((id) => I[id] && T.podeTingir(I[id])),
+  };
 });
-ok(fixos.length >= 8 && fixos.every(([, pode]) => !pode), `nenhum fica no ateliê (${fixos.filter(([, p]) => p).map(([id]) => id).join(', ') || 'ok'})`);
+ok(fixos.premios >= 18 && fixos.fora.length === 0, `prêmios, uniformes e fantasias no ateliê (${fixos.fora.join(', ') || `os ${fixos.premios}`})`);
+ok(fixos.tematicas.length === 0, `as temáticas de cor cravada continuam fora (${fixos.tematicas.join(', ') || 'ok'})`);
 
 // ================================================ 2b. os acessórios também se pintam
 console.log('\n2b. acessórios miúdos se pintam (pedido do Ari), e a mochila de casco é acessório');

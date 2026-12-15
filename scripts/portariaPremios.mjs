@@ -8,7 +8,7 @@ for(let n=1;n<=6;n++){
  const s=mock();for(const estrelas of [0,1,2]){s.stats[`portaria:dia:${n}:estrelas`]=estrelas;assert.deepEqual(P.concederPremiosDaGina(s),[]);assert.equal(s.premios.size,0);}
  s.stats[`portaria:dia:${n}:estrelas`]=3;assert.deepEqual(P.concederPremiosDaGina(s),[n]);
  const ids=P.PREMIOS_DA_PORTARIA[n].map(p=>p.id);assert.equal(ids.length,n===6?3:1);
- for(const p of P.PREMIOS_DA_PORTARIA[n]){assert.ok(s.armarios.ari.has(p.id)&&s.armarios.renan.has(p.id));assert.equal(p.tipo,'vestivel');assert.equal(p.preco,undefined);assert.notEqual(p.funcional,true);assert.equal(P.podeTingir(p),false);assert.equal(typeof p.extra,'function');}
+ for(const p of P.PREMIOS_DA_PORTARIA[n]){assert.ok(s.armarios.ari.has(p.id)&&s.armarios.renan.has(p.id));assert.equal(p.tipo,'vestivel');assert.equal(p.preco,undefined);assert.notEqual(p.funcional,true);assert.equal(P.podeTingir(p),true);assert.equal(typeof p.extra,'function');}
  assert.deepEqual(P.concederPremiosDaGina(s),[]);assert.equal(s.premios.size,ids.length);assert.equal(s.memorias.length,n===6?1:0);
  console.log(`✓ dia ${n}: exige três estrelas, entrega ${ids.length} peça(s) para os dois e não repete`);
 }

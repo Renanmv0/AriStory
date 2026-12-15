@@ -10,6 +10,7 @@ import {
 import { corpoDe } from '../fantasias';
 import { bota, formaDeEstrela, trico, xadrez } from '../fantasiasDaCaca';
 import { bolaFofa } from './bonecoDeNeve';
+import { tomDerivado } from '../tintas';
 
 /**
  * ===================================== AS ROUPAS DE INVERNO DO NATAL
@@ -290,7 +291,7 @@ function sueterNordico(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THRE
   const { h } = m;
   const c = alturas(m);
   const cor = peca?.cor ?? P.cabanaVermelho;
-  const desenho = P.cabanaCreme;
+  const desenho = peca?.detalheDoModelo ?? P.cabanaCreme;
   const pano = toon(cor, { mapa: trico(h * 0.03) });
   const FOLGA = 1.07;
   const raio = raioDoSueter(m, FOLGA);
@@ -342,7 +343,7 @@ function mangaNordica(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE
   const ya = -h * 0.2, yb = -h * 0.18;
   const ra = h * w * THREE.MathUtils.lerp(0.052, 0.046, (-ya - h * 0.15) / (h * 0.076)) * 1.035;
   const rb = h * w * THREE.MathUtils.lerp(0.052, 0.046, (-yb - h * 0.15) / (h * 0.076)) * 1.035;
-  const faixa = new THREE.Mesh(anelRedondo(ra, rb, yb - ya, 3, 32), toon(0xffffff, { mapa: barrinhaNordica(cor, P.cabanaCreme) }));
+  const faixa = new THREE.Mesh(anelRedondo(ra, rb, yb - ya, 3, 32), toon(0xffffff, { mapa: barrinhaNordica(cor, peca?.detalheDoModelo ?? P.cabanaCreme) }));
   faixa.position.y = (ya + yb) / 2;
   g.add(faixa);
   return fundir(g);
@@ -502,8 +503,9 @@ function jaquetaDeQuebraNozes(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef
   const c = alturas(m);
   const cor = peca?.cor ?? P.quebraNozesVermelho;
   const pano = toon(cor);
-  const matOuro = toon(P.quebraNozesDourado);
-  const matOuroEscuro = toon(P.quebraNozesDouradoEscuro);
+  const ouro = peca?.detalheDoModelo ?? P.quebraNozesDourado;
+  const matOuro = toon(ouro);
+  const matOuroEscuro = toon(tomDerivado(ouro, P.quebraNozesDourado, P.quebraNozesDouradoEscuro, 0.72));
   const FOLGA = 1.06;
   const yGola = c.cilindroAlto + c.r * 0.52;
   const yBarra = c.quadril - h * 0.004;
@@ -594,11 +596,13 @@ function mangaDeQuebraNozes(m: MedidasCorpo, lado: -1 | 1 = 1, peca?: ItemDef): 
   const g = new THREE.Group();
   const { h, w } = m;
   const cor = peca?.cor ?? P.quebraNozesVermelho;
-  const matOuro = toon(P.quebraNozesDourado);
+  const ouro = peca?.detalheDoModelo ?? P.quebraNozesDourado;
+  const matOuro = toon(ouro);
+  const matOuroEscuro = toon(tomDerivado(ouro, P.quebraNozesDourado, P.quebraNozesDouradoEscuro, 0.72));
   g.add(mangaComprida(m, toon(cor), { ombro: 0.054, cotovelo: 0.05, punho: 0.046, ate: 0.226 }));
   g.add(punhoDeManga(m, -h * 0.232, 0.049, h * 0.03, matOuro));
   for (const k of [0, 1]) {
-    const b = new THREE.Mesh(new THREE.SphereGeometry(h * 0.0042, 8, 6), toon(P.quebraNozesDouradoEscuro));
+    const b = new THREE.Mesh(new THREE.SphereGeometry(h * 0.0042, 8, 6), matOuroEscuro);
     b.position.set(lado * h * 0.05 * w * Math.sin(0.5), -h * 0.226 + k * h * 0.012, h * 0.05 * w * Math.cos(0.5));
     g.add(b);
   }
@@ -609,7 +613,7 @@ function mangaDeQuebraNozes(m: MedidasCorpo, lado: -1 | 1 = 1, peca?: ItemDef): 
   const disco = new THREE.Mesh(new THREE.CylinderGeometry(R, R * 1.05, h * 0.007, 24), matOuro);
   disco.scale.set(1, 1, 0.82);
   D.add(disco);
-  const aroD = new THREE.Mesh(new THREE.TorusGeometry(R * 1.02, h * 0.0035, 5, 24), toon(P.quebraNozesDouradoEscuro));
+  const aroD = new THREE.Mesh(new THREE.TorusGeometry(R * 1.02, h * 0.0035, 5, 24), matOuroEscuro);
   aroD.rotation.x = Math.PI / 2;
   aroD.scale.set(1, 0.82, 1);
   aroD.position.y = h * 0.004;

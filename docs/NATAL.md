@@ -883,7 +883,7 @@ nós ganharmos, ganhamos um kit de roupa completo de boneco de neve, faça o mod
   fofinha** (com o floco azul), a **botinha de neve** (de pelúcia com os pompons), as **luvinhas de floco** (de
   tricô vermelho com o floco branco) e o **cachecol de boneco de neve** (listrado, com nó, as duas pontas e a
   franja). O modelo mora em `world/natal/bonecoDeNeve.ts`; as fichas em `world/itens.ts`
-  (`KIT_DE_BONECO_DE_NEVE`, dentro das `TODAS_AS_FANTASIAS`: aparece no filtro 🎃 e não vai ao ateliê).
+  (`KIT_DE_BONECO_DE_NEVE`, dentro das `TODAS_AS_FANTASIAS`: aparece no filtro 🎃; desde 2026-12-15 se pinta no ateliê, como todo prêmio).
   Testado por `FANTASIA=neve node scripts/fantasias.mjs`. O peso, medido na mesma vista da sala com o kit nos
   dois: +68 desenhos e +64 mil triângulos — na linha das fantasias do Halloween (a de abóbora +62 e +41 mil, a
   de pirata +90 e +68 mil); cada peça já passa pela `fundir()`, e o que sobra são as cópias por braço e perna.
@@ -1258,7 +1258,7 @@ quebra-nozes** (`KIT_QUEBRA_NOZES`, flag `natal:2026:kit-quebra-nozes`; as peça
 a barretina preta com o penacho fofo, a estrela e a roseta; a jaqueta de gala com os alamares, as dragonas, o cinto
 e a fivela; a calça branca de listra (que entra no cano da bota); as botas pretas com o aro e a borla dourados; e as
 luvas brancas de punho largo — em duas versões que combinam (a jaqueta VERMELHA e a AZUL-REAL, a listra da calça
-na cor da jaqueta; a barretina com a roseta de cada cor). É fantasia (filtro 🎃, fora do ateliê). A ordem dos
+na cor da jaqueta; a barretina com a roseta de cada cor). É fantasia (filtro 🎃; desde 2026-12-15 se pinta no ateliê: a cor da jaqueta e o dourado). A ordem dos
 próximos, escolhidos pelo Renan, é o **Cisne de Inverno** e depois o **Inverno em Paris** (a fazer: uma entrada a mais
 na lista cada). As falas da entrega são minhas (provisórias). O teste (`natalShow.mjs SO=show`) confere o kit nos
 dois guarda-roupas e a fala depois do "camarote".
@@ -1353,7 +1353,7 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
   na próxima vitória; peças em `world/natal/roupasDeInverno.ts`): o gorro de lã com a barra nórdica (flocos e
   pinheirinhos) e o pompom; o suéter de tricô com a pala nórdica e as barrinhas de zigue-zague; a calça xadrez de
   curling; e os sapatos de curling (pretos, a sola da ESQUERDA branca, a que desliza, e a da direita firme) — em duas
-  versões que combinam, VERMELHA e VERDE. É roupa de inverno, e não fantasia: fica fora do filtro 🎃 e do ateliê.
+  versões que combinam, VERMELHA e VERDE. É roupa de inverno, e não fantasia: fica fora do filtro 🎃 (e se pinta no ateliê desde 2026-12-15: o suéter e o creme).
   Perdendo ou empatando, nada. O teste (`natalCurling.mjs SO=partida`) confere o uniforme se o robô ganhar, e que
   não vem nada se ele perder.
 - As falas são minhas (provisórias, até o Renan mandar as dele), as da torcida e as da entrega do uniforme também.
