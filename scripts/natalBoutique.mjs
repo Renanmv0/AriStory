@@ -135,8 +135,21 @@ if (parte('loja')) {
   await foto('fachada-perto');
 }
 
+/** os looks do Noel no caderno de figurinos (a tecla C), e o caderno fechado de novo */
+async function looksDoNoel() {
+  await p.keyboard.press('KeyC');
+  await p.waitForSelector('.caderno-de-figurinos.show', { timeout: 10000 });
+  const looks = await p.$$eval('.caderno-de-figurinos [data-pessoa="noel"] [data-acao="look"]', (e) => e.map((x) => x.dataset.look));
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(400);
+  return looks;
+}
+const PROVAS = ['prova:rena', 'prova:elfo', 'prova:presente', 'prova:arvore'];
+
 if (parte('historia')) {
   await abrir('?natal&ate=dia&cena=villa-lobos');
+  const antes = await looksDoNoel();
+  ok(antes.length > 1 && PROVAS.every((l) => !antes.includes(l)), `antes da história, o caderno sem as provas do Noel (${antes.join(', ')})`);
   await p.evaluate(() => window.jogo.debugPlace(-31.6, -16.5, -Math.PI / 2));
   await p.waitForTimeout(700);
   const rotulo = await p.evaluate(() => window.jogo.current.world.interactables.find((i) => i.id === 'parque:estella')?.label);
@@ -185,7 +198,7 @@ if (parte('historia')) {
   const foraDoEspelho = [];
   let fotosVistas = 0, desbotou = false, rapidas = 0, faseAnt = '';
   const doNoel = [];
-  for (let i = 0; i < 400; i++) {
+  for (let i = 0; i < 1500; i++) {
     if ((await cena()) !== 'lojinha') break;
     const e = await p.evaluate(() => {
       const f = window.jogo.current.world.root.userData.flashbackDoNoel;
@@ -262,6 +275,32 @@ if (parte('historia')) {
   await abrir('?natal&cena=villa-lobos', false);
   const rot3 = await p.evaluate(() => window.jogo.current.world.interactables.find((i) => i.id === 'parque:estella')?.label);
   ok(rot3 === 'Falar com a Estella', `recarregando, não repete ("${rot3}")`);
+  // as roupas que ele provou viram opção no caderno de figurinos (pedido do Renan)
+  const depois = await looksDoNoel();
+  ok(PROVAS.every((l) => depois.includes(l)), `depois da história, as quatro provas no caderno do Noel (${depois.join(', ')})`);
+  // e vestem nele na hora, que ele está no parque no dia 25
+  await p.evaluate(() => {
+    let n = null;
+    window.jogo.current.world.root.traverse((o) => { if (!n && o.userData.peca === 'noel') n = o; });
+    window.jogo.debugPlace(n.position.x + 1.6, n.position.z + 1.6, 0);
+  });
+  for (const look of PROVAS) {
+    await p.keyboard.press('KeyC');
+    await p.waitForSelector('.caderno-de-figurinos.show');
+    await p.click(`.caderno-de-figurinos [data-pessoa="noel"] [data-look="${look}"]`);
+    await p.keyboard.press('Escape');
+    await p.waitForTimeout(500);
+    const vestido = await p.evaluate(() => {
+      let n = null;
+      window.jogo.current.world.root.traverse((o) => { if (!n && o.userData.peca === 'noel') n = o; });
+      window.jogo.focusCamera(n);
+      window.jogo.setZoom(3.2);
+      return n.userData.figurino?.look ?? 'de-sempre';
+    });
+    ok(vestido === look, `o Noel veste ${look} pelo caderno (${vestido})`);
+    await p.waitForTimeout(700);
+    await foto(`caderno-${look.replace('prova:', '')}`);
+  }
 }
 
 ok(erros.length === 0, `sem erros de console${erros.length ? `: ${erros.slice(0, 3).join(' | ')}` : ''}`);

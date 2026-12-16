@@ -45,7 +45,7 @@ import type {
   EstadoDoPosicionador, FimDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
 import type { ConteudoDoCaderno } from '../ui/cadernoDeFigurinos';
-import { CADERNO_DE_FIGURINOS, FIGURINOS, vestirFigurinos, guardarLook, lookGuardado, nuvemDeBrilho, trocarLook, turmaNaCena } from '../eventos/figurinos';
+import { CADERNO_DE_FIGURINOS, FIGURINOS, lookAberto, vestirFigurinos, guardarLook, lookGuardado, nuvemDeBrilho, trocarLook, turmaNaCena } from '../eventos/figurinos';
 import type { Bicho } from '../entities/bichos/Bicho';
 import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
 import { Oclusao, type VigiaDaOclusao } from './Oclusao';
@@ -861,7 +861,7 @@ export class Game implements GameAPI {
           valeAqui: vale,
           linhas: FIGURINOS.map((f) => ({
             etiqueta: f.etiqueta, nome: f.nome, icone: f.icone, aqui: aqui.has(f.etiqueta),
-            atual: lookGuardado(this, f.etiqueta), looks: f.looks.map((l) => ({ id: l.id, nome: l.nome, icone: l.icone })),
+            atual: lookGuardado(this, f.etiqueta), looks: f.looks.filter((l) => lookAberto(this, l)).map((l) => ({ id: l.id, nome: l.nome, icone: l.icone })),
           })),
         },
       };

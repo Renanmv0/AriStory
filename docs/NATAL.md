@@ -1409,9 +1409,15 @@ chegando para dar palpite nas poses, e um filtro de flashback no começo que log
   foto no espelho; e, na saída, o Noel descendo pela escada rolante QUE SOBE, correndo sem sair do lugar. Ele sai
   correndo, e a cena volta para a calçada: a Estella fecha a história, a memória "O Papai Noel da boutique" e a flag
   `HISTORIA_DO_NOEL`.
+- O PRÊMIO (pedido do Renan): vista a história, as quatro roupas que o Noel provou — a rena, o elfo, o presente e a
+  árvore — viram opção DELE no caderno de figurinos (a tecla C), ao lado do Papai Noel, do Natal e do Halloween. O
+  `Look` ganhou o `soDepois` (a flag que destranca; `lookAberto` em `eventos/figurinos.ts`), e a flag
+  `HISTORIA_DO_NOEL` passou a morar no caderno. As fotos da sessão ficam mais tempo na tela (pedido do Renan: cada
+  ângulo ~1 s antes do clique, e a última pose segura depois do flash).
 - As falas são MINHAS (provisórias, até o Renan mandar as dele).
 - Teste: `scripts/natalBoutique.mjs` (`SO=sem|loja|historia`): mede as fases, cada foto no mezanino na frente do
-  espelho, e fotografa cada plano novo da câmera (`plano-NN-nome.png`, e a subida da Estella no meio e no fim).
+  espelho, fotografa cada plano novo da câmera (`plano-NN-nome.png`, e a subida da Estella no meio e no fim), e
+  confere o caderno antes e depois da história, vestindo as quatro provas no Noel do parque (`caderno-*.png`).
 
 ## 6. Depois (perguntas ao Renan)
 

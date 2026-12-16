@@ -6,7 +6,7 @@ import { Noel, type PoseDeCenaDoNoel } from '../../entities/bichos/Noel';
 import { Valentina } from '../../entities/bichos/Valentina';
 import { ARI, RENAN } from '../../characters/cast';
 import { diaDeNatalNoParque, jaNevou } from '../Natal';
-import { DE_SEMPRE, lookAtual, nuvemDeBrilho, trocarLook, vestirPorUmTempo } from '../figurinos';
+import { DE_SEMPRE, HISTORIA_DO_NOEL, lookAtual, nuvemDeBrilho, trocarLook, vestirPorUmTempo } from '../figurinos';
 import { vestirProvaDoNoel, type ProvaDoNoel } from '../../world/natal/provaDoNoel';
 import { vestirNoelDePapaiNoel } from '../../world/natal/papaiNoel';
 import type { PecasDaBoutique } from '../halloween/naBoutique';
@@ -29,7 +29,8 @@ import { enfeitarABoutique } from '../../world/natal/boutiqueDeNatal';
  */
 
 /** a história do Noel já foi contada (a memória e a conversa nova da porta) */
-export const HISTORIA_DO_NOEL = 'natal:2026:historia-do-noel';
+// a flag mora no caderno de figurinos (ela destranca as provas do Noel lá)
+export { HISTORIA_DO_NOEL };
 
 let historiaPedida = false;
 let voltaDaHistoria = false;
@@ -454,12 +455,16 @@ function montarOFlashback(w: WorldBuilder, pecas: PecasDaBoutique): void {
    */
   const clicar = async (vezes = 1, intervalo = 0.45, angulos?: ReadonlyArray<[Plano, string]>): Promise<void> => {
     g.visorDeFoto(true);
+    // o Renan pediu tempo para VER a roupa: cada ângulo fica na tela antes do clique (a rajada continua mais
+    // ligeira que a foto solta, mas nunca menos que ~0,85 s por pose), e a última pose segura depois do flash
+    const entre = Math.max(0.85, intervalo * 2.4);
     for (let i = 0; i < vezes; i++) {
       if (angulos) cortar(angulos[i % angulos.length][0], angulos[i % angulos.length][1]);
-      await esperar(i === 0 ? 0.5 : intervalo);
+      await esperar(i === 0 ? 1.2 : entre);
       await g.baterFoto();
       estado.fotos++;
     }
+    await esperar(1.3);
   };
   const semVisor = (): void => g.visorDeFoto(false);
 

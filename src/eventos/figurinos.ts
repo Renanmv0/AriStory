@@ -17,6 +17,7 @@ import {
 import { FANTASIAS_DAS_COELHINHAS, fantasiarFlynnDeLobisomem, fantasiarGatitoDeWalter } from '../world/halloween/fantasiasDaEscola';
 import { fantasiarEstellaDeAranha } from '../world/halloween/fantasiasDosBichos';
 import { vestirNoelDePapaiNoel } from '../world/natal/papaiNoel';
+import { vestirProvaDoNoel, type ProvaDoNoel } from '../world/natal/provaDoNoel';
 import { LOOK_DE_NATAL_DA_VALENTINA, vestirDeNatal } from '../world/natal/gorrosDaTurma';
 
 /*
@@ -39,6 +40,11 @@ import { LOOK_DE_NATAL_DA_VALENTINA, vestirDeNatal } from '../world/natal/gorros
 
 /** o caderno foi entregue (a Estella, na ceia de Natal) */
 export const CADERNO_DE_FIGURINOS = 'natal:2026:caderno-de-figurinos';
+/**
+ * A história do Noel na boutique foi vista (o dia 25, `eventos/natal/naBoutique.ts`). Mora aqui, e não lá, porque
+ * ela destranca as provas dele no caderno — e a boutique já importa daqui.
+ */
+export const HISTORIA_DO_NOEL = 'natal:2026:historia-do-noel';
 
 export interface Look {
   id: string;
@@ -47,7 +53,12 @@ export interface Look {
   vestir(b: Bicho): void;
   /** quem sabe se despir sozinho (a Valentina); os outros, o motor desfaz */
   despir?(b: Bicho): void;
+  /** só aparece no caderno com esta flag (as provas do Noel, depois da história dele na boutique) */
+  soDepois?: string;
 }
+
+/** o look aparece no caderno? (os trancados por uma história só depois dela) */
+export const lookAberto = (g: GameAPI, l: Look): boolean => !l.soDepois || g.flag(l.soDepois);
 
 export interface Figurino {
   /** a etiqueta do bicho (`userData.peca`) */
@@ -61,6 +72,10 @@ export const DE_SEMPRE = 'de-sempre';
 
 const natal: Look = { id: 'natal', nome: 'Natal', icone: '🎄', vestir: (b) => vestirDeNatal(b) };
 const halloween = (vestir: (b: Bicho) => unknown): Look => ({ id: 'halloween', nome: 'Halloween', icone: '🎃', vestir: (b) => { vestir(b); } });
+/** o que o Noel provou na boutique antes de achar a roupa de Papai Noel (pedido do Renan: ganhar todas no caderno) */
+const prova = (id: ProvaDoNoel, nome: string, icone: string): Look => ({
+  id: `prova:${id}`, nome, icone, vestir: (b) => { vestirProvaDoNoel(b, id); }, soDepois: HISTORIA_DO_NOEL,
+});
 
 /** a roupa da Valentina pelo guarda-roupa dela: o look de antes volta ao tirar */
 function daValentina(look: LookDaValentina, icone: string): Look {
@@ -84,6 +99,7 @@ export const FIGURINOS: readonly Figurino[] = [
   { etiqueta: 'noel', nome: 'Noel', icone: '🦃', looks: [
     { id: 'papai-noel', nome: 'Papai Noel', icone: '🎅', vestir: (b) => { vestirNoelDePapaiNoel(b); } },
     natal, halloween(fantasiarNoelCientista),
+    prova('rena', 'Rena', '🦌'), prova('elfo', 'Elfo', '🧝'), prova('presente', 'Presente', '🎁'), prova('arvore', 'Árvore', '🌲'),
   ] },
   { etiqueta: 'estella', nome: 'Estella', icone: '🧵', looks: [natal, halloween((b) => fantasiarEstellaDeAranha(b as Estella))] },
   { etiqueta: 'mano', nome: 'Mano', icone: '🍦', looks: [natal, halloween((b) => fantasiarManoDeVampiro(b as Mano))] },
