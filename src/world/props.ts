@@ -1669,40 +1669,36 @@ export function patins(
    * outra perna. O `lado` multiplica o x, senao a casquinha da perna esquerda
    * nasce virada para dentro — a mesma pegadinha de sinal do resto do jogo.
    */
-  if (sorvete) {
-    const enfeite = new THREE.Group();
-    enfeite.position.set(lado * 0.068, RODA * 2 + 0.135, 0.0);
-    enfeite.rotation.y = lado * Math.PI / 2;
-
-    const casquinha = new THREE.Mesh(
-      new THREE.ConeGeometry(0.035, 0.075, 10),
-      toon(P.patinsGeloCasquinha),
-    );
-    casquinha.rotation.x = Math.PI; // ponta para baixo, como casquinha de verdade
-    casquinha.position.y = -0.02;
-    casquinha.scale.z = 0.35;
-    enfeite.add(casquinha);
-
-    const bola = new THREE.Mesh(
-      new THREE.SphereGeometry(0.036, 10, 8),
-      toon(P.patinsGeloSorvete),
-    );
-    bola.position.y = 0.032;
-    bola.scale.z = 0.35;
-    enfeite.add(bola);
-
-    const cereja = new THREE.Mesh(
-      new THREE.SphereGeometry(0.014, 8, 6),
-      toon(P.fabricRed),
-    );
-    cereja.position.y = 0.066;
-    cereja.scale.z = 0.4;
-    enfeite.add(cereja);
-
-    g.add(enfeite);
-  }
+  if (sorvete) g.add(casquinhaDoPatins(lado, 0.068, RODA * 2 + 0.135, 0));
 
   return g;
+}
+
+/**
+ * A casquinha de sorvete da lateral de FORA da bota (o enfeite dos patins do Mano), em `(lado·x, y, z)` — a mesma
+ * para o patins de rodinha e o de gelo. O `lado` multiplica o x: sem ele a da perna esquerda nasce virada para dentro.
+ */
+export function casquinhaDoPatins(lado: -1 | 1, x: number, y: number, z: number): THREE.Group {
+  const enfeite = new THREE.Group();
+  enfeite.position.set(lado * x, y, z);
+  enfeite.rotation.y = lado * Math.PI / 2;
+
+  const casquinha = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.075, 10), toon(P.patinsGeloCasquinha));
+  casquinha.rotation.x = Math.PI; // ponta para baixo, como casquinha de verdade
+  casquinha.position.y = -0.02;
+  casquinha.scale.z = 0.35;
+  enfeite.add(casquinha);
+
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), toon(P.patinsGeloSorvete));
+  bola.position.y = 0.032;
+  bola.scale.z = 0.35;
+  enfeite.add(bola);
+
+  const cereja = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), toon(P.fabricRed));
+  cereja.position.y = 0.066;
+  cereja.scale.z = 0.4;
+  enfeite.add(cereja);
+  return enfeite;
 }
 
 /** Cone laranja: marca o campinho, a quadra, a obra. */

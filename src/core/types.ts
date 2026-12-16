@@ -453,6 +453,8 @@ export interface ItemDef {
    * cor dele vinha da ficha do personagem; com o premio do Mano passaram a
    * existir dois, e a ficha da peca ganhou voz: `cor` pinta a bota, `corDetalhe`
    * as rodas e o cadarco, e isto acrescenta a casquinha de sorvete na lateral.
+   * No gelo o rig troca o par pela bota de lamina (`world/patinsDeGelo.ts`), que le
+   * a mesma ficha: `cor` a bota, `corDetalhe` o cadarco e a gola, e a mesma casquinha.
    */
   enfeite?: 'sorvete';
   /**

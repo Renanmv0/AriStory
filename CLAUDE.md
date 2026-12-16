@@ -541,6 +541,7 @@ node scripts/suco.mjs    /tmp/su    # os sucos do clube: cada sabor com o seu do
 node scripts/mochila.mjs /tmp/mo    # as 10 vagas, o slot principal e o F5
 node scripts/itens.mjs   /tmp/it    # posse por pessoa, auto-stash, arrastar e poses
 node scripts/patins.mjs  /tmp/pat   # patins no corpo, 1,3x de velocidade e o parceiro
+node scripts/patinsDeGelo.mjs /tmp/pg # os patins de GELO (world/patinsDeGelo.ts): no rinque os dois de bota de lâmina e nenhuma rodinha, a perna dentro da bota, a lâmina pisando no gelo, mais baixa e mais curta que a de rodinha, a pessoa subindo menos, no chão seco as rodinhas de volta, os do Mano com a casquinha, e as fotos de perto dos quatro lados. CEL=1 no celular em pé
 node scripts/banco.mjs   /tmp/bn    # sentar nos bancos: de maos dadas e pernas balancando
 node scripts/roupas.mjs  /tmp/rp    # guarda-roupa: as vagas sem mexer na animacao
 node scripts/vagas.mjs   /tmp/vg    # as 6 vagas (maos e acessorio no pai certo), a bermuda vestida no parque, o banho no clube, a mochila e o armario com 6, e save antigo de 4 vagas

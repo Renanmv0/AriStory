@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { toon, flat } from '../core/materials';
 import { BUILD_WIDTH, type CharacterSpec } from './spec';
 import { patins as patinsMesh } from '../world/props';
+import { patinsDeGelo as patinsDeGeloMesh, SOLA_DO_PATINS_DE_GELO } from '../world/patinsDeGelo';
 import { fundir } from '../world/fundir';
 import {
   SLOTS_ROUPA,
@@ -188,6 +189,10 @@ export class CharacterRig {
   private alturaDaPerna = 0;
   private readonly pes: THREE.Mesh[] = [];
   private readonly patins: THREE.Group[] = [];
+  /** o mesmo par, no modelo de gelo (a bota com a lâmina): um por perna, o rig mostra este no gelo */
+  private readonly patinsDeGelo: THREE.Group[] = [];
+  /** no gelo agora? (quem diz é o `Game`, pelo piso escorregadio da cena ou pela dança) */
+  private noGelo = false;
   /** os pivos das pernas com o lado de cada um, para remontar o patins */
   private readonly pernas: Array<[THREE.Object3D, -1 | 1]> = [];
   /** quanto o patins encolhe para caber em quem e mais baixo */
@@ -443,6 +448,13 @@ export class CharacterRig {
       roda.visible = false;
       pivot.add(roda);
       this.patins.push(roda);
+      // e o de gelo, que no gelo toma o lugar dele: a lâmina é mais baixa que as rodas, então ele desce menos
+      const lamina = patinsDeGeloMesh(spec.shoes);
+      lamina.scale.setScalar(escalaPatins);
+      lamina.position.y = -legH - SOLA_DO_PATINS_DE_GELO * escalaPatins;
+      lamina.visible = false;
+      pivot.add(lamina);
+      this.patinsDeGelo.push(lamina);
       this.pernas.push([pivot, side]);
 
       this.body.add(pivot);
@@ -1518,7 +1530,8 @@ export class CharacterRig {
     // some e o `extra` é o sapato inteiro — a mesma troca do patins
     const tenisNoLugar = !banho && this.roupa.pes?.substituiPe === true;
     for (const pe of this.pes) pe.visible = !this.patinando && !tenisNoLugar;
-    for (const p of this.patins) p.visible = this.patinando;
+    for (const p of this.patins) p.visible = this.patinando && !this.noGelo;
+    for (const p of this.patinsDeGelo) p.visible = this.patinando && this.noGelo;
 
     // gorro achata o cabelo, pelo mesmo motivo que o patins engole o pe
     const daCabeca = this.roupa.cabeca;
@@ -1927,13 +1940,18 @@ export class CharacterRig {
    * Quem manda e o inventario: o `Game` le a vaga de acessorio e carimba isto
    * todo quadro. O rig so obedece — nao ha estado de patins fora do save.
    */
-  setPatins(v: boolean, peca: ItemDef | null = null): void {
+  setPatins(v: boolean, peca: ItemDef | null = null, gelo = false): void {
     this.trocarModeloDoPatins(peca);
-    if (this.patinando === v) return;
+    if (this.patinando === v && this.noGelo === gelo) return;
     this.patinando = v;
-    // a peca desce ate o chao novo: o corpo sobe `altoDoPatins`, entao no
-    // referencial da perna o chao ficou essa distancia mais para baixo
-    for (const p of this.patins) p.position.y = -this.alturaDaPerna - this.altoDoPatins;
+    /*
+     * NO GELO, A BOTA DE LÂMINA (pedido do Renan): o mesmo par, o outro modelo. Ela é mais baixa que as rodas, então
+     * a pessoa sobe menos — e cada modelo mora na altura em que pisa no chão quando é o dele que aparece.
+     */
+    this.noGelo = gelo;
+    this.altoDoPatins = (gelo ? SOLA_DO_PATINS_DE_GELO : SOLA_PATINS) * this.escalaPatins;
+    for (const p of this.patins) p.position.y = -this.alturaDaPerna - SOLA_PATINS * this.escalaPatins;
+    for (const p of this.patinsDeGelo) p.position.y = -this.alturaDaPerna - SOLA_DO_PATINS_DE_GELO * this.escalaPatins;
     // quem liga e desliga a visibilidade do pe, do patins e da bota do acervo e
     // o `aplicarVisual`, para os tres nao brigarem pelo mesmo campo
     this.aplicarVisual();
@@ -1941,6 +1959,11 @@ export class CharacterRig {
 
   get patinandoAgora(): boolean {
     return this.patinando;
+  }
+
+  /** de patins de gelo agora (calçado e no gelo)? */
+  get patinsDeGeloAgora(): boolean {
+    return this.patinando && this.noGelo;
   }
 
   /**
@@ -1960,25 +1983,30 @@ export class CharacterRig {
     if (this.patinsMontado === id) return;
     this.patinsMontado = id;
     for (const [i, [pivot, lado]] of this.pernas.entries()) {
-      const velho = this.patins[i];
-      pivot.remove(velho);
-      const novo = peca?.cor === undefined
-        ? patinsMesh(this.spec.shoes)
-        : patinsMesh(peca.cor, peca.corDetalhe ?? P.frisbee, peca.enfeite === 'sorvete', lado);
-      novo.scale.setScalar(this.escalaPatins);
-      // a peca tem a sola das rodas em y = 0, entao ela desce ate o chao novo
-      novo.position.y = -this.alturaDaPerna - this.altoDoPatins;
-      novo.visible = this.patinando;
-      // o `traverse` que liga sombra roda no CONSTRUTOR: nada criado depois
-      // herda isso sozinho — a mesma nota que ja existe em `porExtras`
-      novo.traverse((n: THREE.Object3D) => {
-        if ((n as THREE.Mesh).isMesh) {
-          n.castShadow = true;
-          n.receiveShadow = false;
-        }
-      });
-      pivot.add(novo);
-      this.patins[i] = novo;
+      // os DOIS modelos do par (o de rodinha e o de gelo), cada um na altura em que pisa no chão
+      for (const [lista, monta, sola, visivel] of [
+        [this.patins, patinsMesh, SOLA_PATINS, this.patinando && !this.noGelo],
+        [this.patinsDeGelo, patinsDeGeloMesh, SOLA_DO_PATINS_DE_GELO, this.patinando && this.noGelo],
+      ] as const) {
+        pivot.remove(lista[i]);
+        const novo = peca?.cor === undefined
+          ? monta(this.spec.shoes)
+          : monta(peca.cor, peca.corDetalhe ?? P.frisbee, peca.enfeite === 'sorvete', lado);
+        novo.scale.setScalar(this.escalaPatins);
+        // a peca tem o chao dela em y = 0, entao ela desce ate o chao novo
+        novo.position.y = -this.alturaDaPerna - sola * this.escalaPatins;
+        novo.visible = visivel;
+        // o `traverse` que liga sombra roda no CONSTRUTOR: nada criado depois
+        // herda isso sozinho — a mesma nota que ja existe em `porExtras`
+        novo.traverse((n: THREE.Object3D) => {
+          if ((n as THREE.Mesh).isMesh) {
+            n.castShadow = true;
+            n.receiveShadow = false;
+          }
+        });
+        pivot.add(novo);
+        lista[i] = novo;
+      }
     }
   }
 

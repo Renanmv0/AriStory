@@ -1622,6 +1622,10 @@ export const PALETTE = {
   patinsGeloRoda: 0x3fa9d6,
   patinsGeloCasquinha: 0xe0ac63,  // o waffle da casquinha do emblema
   patinsGeloSorvete: 0xf6a6c0,    // a bola de sorvete, o rosa do Mano
+  // os PATINS DE GELO (`world/patinsDeGelo.ts`, o modelo que o rig calça no gelo): o salto de couro da bota de
+  // patinação, a sola por baixo e o forro que aparece na boca do cano
+  patinsDeGeloSalto: 0x6e4b35,
+  patinsDeGeloSola: 0x3b302b,
 
   // O GATITO, o professor da escola, das fotos da pelúcia da casa deles:
   // creme no corpo, meia cara caramelo (com a orelha caramelo do mesmo lado),

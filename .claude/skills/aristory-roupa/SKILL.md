@@ -83,6 +83,22 @@ patins: {
 Sem a marca, a peça nasce **cosmética** — que é o caso comum e o certo para
 qualquer roupa nova vinda de foto.
 
+### Os patins têm DOIS modelos: rodinha no chão, lâmina no gelo
+
+Pedido do Renan (2026-12-16): no gelo, patins de gelo. Não é uma peça nova:
+é o outro MODELO do mesmo par (os da lojinha e os do Mano). O rig monta os
+dois em cada perna — o de rodinha (`patins`, `world/props.ts`) e a bota de
+lâmina (`patinsDeGelo`, `world/patinsDeGelo.ts`) — e mostra um ou outro:
+`rig.setPatins(calcado, peca, gelo)`, com o `gelo` vindo do `Game` (o piso
+escorregadio que a cena diz, `derrapagem > 0,5`, ou a dança, que calça na
+marra). Cada modelo mora na altura em que pisa no chão, e a pessoa sobe o
+do modelo que aparece (`altoDoPatins`: 0,13 de rodinha, 0,095 de lâmina).
+Os dois leem a mesma ficha: `cor` é a bota, `corDetalhe` as rodas/o
+cadarço e a gola, `enfeite: 'sorvete'` a casquinha (`casquinhaDoPatins`).
+A bota de lâmina é uma casca de seções (superelipse por altura: a biqueira,
+o peito do pé inclinado, o cano) e SUBSTITUI o pé: a boca tem de passar a
+perna (raio ~0,061 nativo) com folga. Teste: `scripts/patinsDeGelo.mjs`.
+
 ### O que isso muda para quem escreve uma peça nova
 
 Quase nada: `g.storeItem(peca, quem)` continua sendo a chamada, e é ELE quem

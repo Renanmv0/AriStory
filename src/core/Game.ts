@@ -1363,7 +1363,9 @@ export class Game implements GameAPI {
       ) ?? null;
       quem.patins = calcado !== null;
       // a cena pode calçar os dois na marra (a dança no gelo): sem par no pé, o da lojinha
-      quem.rig.setPatins(calcado !== null || this.patinsDaCena, calcado ?? (this.patinsDaCena ? ITENS.patins : null));
+      // no gelo (o piso escorregadio que a cena diz, ou a dança, que calça na marra) o par vira a bota de lâmina
+      const noGelo = this.patinsDaCena || quem.derrapagem > 0.5;
+      quem.rig.setPatins(calcado !== null || this.patinsDaCena, calcado ?? (this.patinsDaCena ? ITENS.patins : null), noGelo);
 
       // A roupa sai das MESMAS vagas: a vaga é o loadout, não há um segundo
       // armazenamento. Com o cache, `vestirRoupa` só roda quando algo mudou —
