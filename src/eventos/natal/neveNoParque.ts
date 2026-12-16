@@ -66,6 +66,8 @@ const TROCAS = new Map<number, Troca>([
   [P.grass, { jeito: 'fofa', cor: P.neveDoChao }],
   [P.grassDark, { jeito: 'fofa', cor: P.neveDoChao }],
   [P.sand, { jeito: 'fofa', cor: P.neveDoChao }],
+  // a areia molhada da beira do rio (`world/beiraDoRio.ts`): neve molhada, como a beira do lago
+  [P.areiaMolhada, { jeito: 'fofa', cor: P.neveMolhada }],
   [P.beiraDoCaminho, { jeito: 'fofa', cor: P.neveAmontoada }],
   [P.asphalt, { jeito: 'polvilho', cor: P.neveDoChao }],
   [P.concrete, { jeito: 'polvilho', cor: P.neveDoChao, quanto: 0.04 }],
@@ -138,6 +140,8 @@ const LIMPAS = [
   'barraca-iglu', 'canga', 'mesinha-dobravel', 'mochilas', 'mesinha-de-xadrez', 'mesa-de-sorveteria',
   'cesta-de-biscoitos', 'pedrinha-de-quicar', 'moedinha', 'borda-de-gelo', 'cristal-de-gelo', 'poste-de-gelo',
   'agua-do-lago', 'libelulas', 'varal-de-luzinhas',
+  // a cabana do curling já nasce nevada (`world/natal/cabanaDoCurling.ts`), e as pedras da prateleira andam
+  'cabana-do-curling', 'pedras-de-curling',
   // a vida do lago: bicho na água e folha boiando não juntam neve
   'pato-do-lago', 'patinho', 'garca', 'tigre-dagua', 'ninfeias', 'taboal', 'tronco-do-lago',
   // o presente do Cookie, dentro da cabine da bilheteria (antes do dia 25 a neve já cai, e ele mora lá desde o globo)

@@ -34,7 +34,8 @@ import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
 import { montarPresentinhos } from './presentinhosDoParque';
 import { montarShowNoGelo, type LagoDoShow, type PlateiaDoShow } from './showNoGelo';
 import { montarDancaNoGelo } from './dancaNoGelo';
-import { JOSEFINA_NA_CABANA, montarOCurlingNoMundo, type RioDoCurling } from './curlingNoRio';
+import { JOSEFINA_NA_CABANA, montarOCurlingNoMundo, naPistaDeCurling, type RioDoCurling } from './curlingNoRio';
+import { alturaNaPassarela, beiraDoRio } from '../../world/beiraDoRio';
 import { montarJogoDeCurling } from './jogoDeCurling';
 
 /*
@@ -79,7 +80,7 @@ export interface PecasDoParqueDeNatal {
   moradores?: { quem: readonly MoradorDoParque[]; trava: { festa: boolean } };
   /** o lago congelado (só no dia 25): o palco do show do Jean-Luc (`showNoGelo.ts`) */
   lago?: LagoDoShow;
-  /** o rio congelado (só no dia 25): a cabana e a pista de curling da Josefina (`curlingNoRio.ts`) */
+  /** o rio congelado (só no dia 25), a cabana da Josefina na beira e a pista de curling no gramado (`curlingNoRio.ts`) */
   rio?: RioDoCurling;
 }
 
@@ -549,7 +550,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     montarDancaNoGelo(w, pecas.lago, plateiaDoLago, palco);
   }
 
-  // ------------------------------------------------- o curling no rio congelado (NATAL.md §5.12)
+  // ------------------------------------------------- o curling na beira do rio congelado (NATAL.md §5.12)
   const curling = pecas.rio ? montarOCurlingNoMundo(w, pecas.rio) : null;
   if (curling) {
     montarJogoDeCurling(w, curling, {
@@ -574,8 +575,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   montarBolinhasDeNeve(w, {
     // neve é o que não é caminho varrido (nem a praça de pedrinha, a calçada da loja e a rua), nem água
     naNeve: (x, z) => !!beira && beira.caminho(x, z) > 0.45 && beira.livre(x, z) && !(agua?.fundura && agua.fundura(x, z) > -0.15)
-      // nem a calçada e o gelo do rio
-      && !(pecas.rio && x < -51.8)
+      // nem o rio (água ou gelo), a passarela da beira e a pista de curling do gramado (`world/beiraDoRio.ts`)
+      && x > beiraDoRio(z) + 0.1 && alturaNaPassarela(x, z, true) === 0 && !(curling && naPistaDeCurling(x, z, 0.35))
       // nem o assoalho da cabana do curling
       && !(curling && curling.dentroDaCabana(x, z)),
     turma: [...new Set([...vivos, ...turmaNaCena(w.root).values()])],

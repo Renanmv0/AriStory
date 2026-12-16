@@ -401,7 +401,15 @@ export class CabanaDoCurling {
   private readonly s = new THREE.Vector3();
   private readonly p = new THREE.Vector3();
 
-  constructor() {
+  /** de inverno (o Natal com neve): o manto no telhado, os pingentes, o pisca, a guirlanda e os montes de neve */
+  private readonly inverno: boolean;
+
+  /**
+   * `inverno: false` é a cabana do resto do ano (pedido do Renan, 2026-12-16: depois do Natal ela continua na beira
+   * do rio): a mesma cabana, sem a neve e sem os enfeites de Natal — o telhado de telhas inteiro à vista.
+   */
+  constructor(opcoes: { inverno?: boolean } = {}) {
+    this.inverno = opcoes.inverno ?? true;
     const g = this.group;
     g.userData.peca = 'cabana-do-curling';
     // os flocos não caem dentro (`eventos/natal/neveNoParque.ts` lê isto)
@@ -570,6 +578,18 @@ export class CabanaDoCurling {
       { x: W / 2 - 0.5, z: D / 2 - 0.55, hw: 0.32, hd: 0.32 },
     );
 
+    if (!this.inverno) {
+      // tudo o que é de neve sai (o manto, o rolo da cumeeira, as capas do peitoril, da lenha e da chaminé, os montes),
+      // e os enfeites de Natal também
+      const fora: THREE.Object3D[] = [];
+      g.traverse((o) => {
+        const m = o as THREE.Mesh;
+        if ((m.isMesh && m.material === neve) || ['pingentes-da-cabana', 'guirlanda-da-cabana', 'enfeites-do-pinheirinho'].includes(o.name)) fora.push(o);
+      });
+      for (const o of fora) o.removeFromParent();
+      this.pisca.group.removeFromParent();
+    }
+
     acabar(g, [
       [P.troncoDaCabana, cascaDeTronco()], [P.troncoDaCabanaEscuro, cascaDeTronco()],
       [P.assoalhoDaCabana, veioDeMadeira(0.8)], [P.wood, veioDeMadeira(0.6)], [P.woodDark, veioDeMadeira(0.6)],
@@ -699,6 +719,7 @@ export class CabanaDoCurling {
 
     // a guirlanda no oitão da frente, em cima da placa
     const guirlanda = guirlandaDaPorta();
+    guirlanda.name = 'guirlanda-da-cabana';
     guirlanda.position.set(0, BASE_DO_TELHADO + 1.25, D / 2 + 0.16);
     t.add(guirlanda);
     // a placa de madeira entalhada no oitão da frente
@@ -1001,17 +1022,20 @@ export class CabanaDoCurling {
       const pinho = pinheirinho(1.05, false);
       pinho.position.y = 0.28;
       p.add(pinho);
-      // as bolinhas
+      // as bolinhas e os presentinhos (de Natal: o resto do ano, o pinheirinho fica só de planta)
+      const enfeites = new THREE.Group();
+      enfeites.name = 'enfeites-do-pinheirinho';
+      p.add(enfeites);
       for (let i = 0; i < 9; i++) {
         const a = rnd() * Math.PI * 2, h = 0.45 + rnd() * 0.55;
         const r = (1 - (h - 0.4) / 0.95) * 0.3 + 0.03;
-        malha(new THREE.SphereGeometry(0.03, 8, 6), toon(i % 3 === 0 ? P.festaoDourado : P.bolaVermelha), p, Math.cos(a) * r, h, Math.sin(a) * r);
+        malha(new THREE.SphereGeometry(0.03, 8, 6), toon(i % 3 === 0 ? P.festaoDourado : P.bolaVermelha), enfeites, Math.cos(a) * r, h, Math.sin(a) * r);
       }
       for (const [x, z, lado, cor] of [[-0.3, 0.15, 0.14, P.bolaVermelha], [0.2, 0.28, 0.11, P.caixilhoDaCabana]] as const) {
         const pr = presentinhoMini(lado, cor);
         pr.position.set(x, 0, z);
         pr.rotation.y = x * 3;
-        p.add(pr);
+        enfeites.add(pr);
       }
     }
     // o regador da Josefina no pé do bico-de-papagaio
@@ -1056,7 +1080,7 @@ export class CabanaDoCurling {
       const aro = malha(new THREE.TorusGeometry(y < 0.1 ? 0.25 : 0.27, 0.014, 5, 20), toon(P.fogaoDeFerroBrilho), barril, 0, y, 0);
       aro.rotation.x = Math.PI / 2;
     }
-    const pinho = pinheirinho(0.95, true);
+    const pinho = pinheirinho(0.95, this.inverno);
     pinho.position.y = 0.34;
     barril.add(pinho);
 

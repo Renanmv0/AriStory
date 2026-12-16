@@ -48,9 +48,11 @@ const PECAS = [
   ['holofote-do-show', 'villa-lobos&ate=dia', [], 'natal'],
   ['namoradeira-do-camarote', 'villa-lobos&ate=dia', [], 'natal'],
   ['placa-de-reservado', 'villa-lobos&ate=dia', [], 'natal'],
-  // o curling no rio congelado (dia 25, NATAL.md §5.12): a cabana da Josefina, o apoio da largada, o placar de lousa,
-  // as cordas de bandeirinhas e o aviso de gelo fino (a cabana e o placar passam pela `fundir`: SEM_FUNDIR=1 mede)
+  // o curling na beira do rio congelado (dia 25, NATAL.md §5.12): a cabana da Josefina, o apoio da largada, o placar
+  // de lousa, as cordas de bandeirinhas e o aviso de gelo fino (a cabana e o placar passam pela `fundir`: SEM_FUNDIR=1 mede)
   ['cabana-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
+  // a passarela da beira do rio (`world/beiraDoRio.ts`): o ano inteiro, no parque de sempre
+  ['passarela-do-rio', 'villa-lobos'],
   ['apoio-da-largada', 'villa-lobos&ate=dia', [], 'natal'],
   ['placar-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
   ['corda-de-bandeirinhas', 'villa-lobos&ate=dia', [], 'natal'],

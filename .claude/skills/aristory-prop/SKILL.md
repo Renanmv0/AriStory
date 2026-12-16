@@ -568,6 +568,23 @@ Três peças que SE MEXEM o tempo todo, e o molde de cada uma:
 - **As peças que voam**: `pedrinhaDeQuicar`, `moedinha`, `peixeQuePula`,
   `libelula` (do tamanho de verdade não se vê: a cena usa 2,4×).
 
+## A passarela da beira do rio (`world/beiraDoRio.ts`)
+
+A passarela de 33 m sobre a margem do rio do Villa Lobos, na família do trapiche do lago:
+
+- **Medidas que a cena usa moram na peça** (`PASSARELA`: o `x`, as pontas, a largura, a altura do deque, o degrau,
+  onde ficam as duas escadas e onde ficam os postes): o relevo (`alturaNaPassarela`), os colisores do guarda-corpo
+  e as cordas do Natal leem dali.
+- **Tábua por tábua** atravessada, com fresta e três tons, as vigas e as estacas; o degrau da terra é uma fileira
+  de tábuas meia altura com calços; a escada tem três degraus e as duas longarinas.
+- **Guarda-corpo de corda**: os postes só do lado da água, e a corda entre eles é uma CATENÁRIA (`TubeGeometry` por
+  pontos que cedem no meio), aberta onde as escadas descem.
+- **Lampião a cada três postes**: o ferro do banco, o vidro aceso (`toon` com `glow`), o halo e a poça pintados —
+  luz de verdade nenhuma. E a boia salva-vidas.
+- Tudo pelo `acabar` (veio) e pela `fundir()`: 135 caixas, zero pares coplanares (`SO=passarela-do-rio`).
+- O que mora na linha d'água é lote: os seixos (`seixosDoRio`, semente própria — o sorteio do parque não anda), os
+  tufos e as pedras (`rock`).
+
 ## A loja de patins do Villa Lobos (`world/lojaDePatins.ts`)
 
 O segundo prédio de rua feito com o kit da lojinha da Estella, e o molde de

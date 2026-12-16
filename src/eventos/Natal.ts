@@ -155,6 +155,15 @@ export function lagoCongelado(g: Pick<GameAPI, 'flag'>): boolean {
   return diaDeNatalNoParque(g);
 }
 /**
+ * A CABANA DA JOSEFINA na beira do rio do Villa-Lobos (`eventos/natal/curlingNoRio.ts`): ela a levanta para o curling
+ * do dia 25, e depois do Natal ela FICA (pedido do Renan, 2026-12-16: "a cabana vai continuar lá"). Antes do Natal (e
+ * no jogo sem o Natal) a beira do rio é só a passarela e a margem. Para pôr a cabana desde já no jogo de sempre, é
+ * esta linha que muda.
+ */
+export function cabanaNoParque(g: Pick<GameAPI, 'flag'>): boolean {
+  return lagoCongelado(g) || g.flag(FIM_DO_NATAL);
+}
+/**
  * A PRIMEIRA NEVE: o Pelusa abre a cortina da sala e a dupla vê o jardim branco (`eventos/natal/primeiraNeve.ts`).
  * Dali em diante a cidade está nevada: o quintal do Ari e o Villa-Lobos (o chão, a neve em cima das coisas, os
  * flocos e o céu de inverno, `eventos/natal/neveNoParque.ts`) — e não só no dia 25 (pedido do Renan, 2026-12-04:

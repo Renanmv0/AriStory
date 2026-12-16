@@ -1,5 +1,6 @@
 import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
-import { PRESENTE_JEAN_LUC, ceiaNoParque, jaNevou, lagoCongelado, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
+import { PRESENTE_JEAN_LUC, cabanaNoParque, ceiaNoParque, jaNevou, lagoCongelado, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
+import { montarACabana } from '../eventos/natal/curlingNoRio';
 import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
 import { ceuDoDiaDeNatal } from '../eventos/natal/neveNoParque';
 import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
@@ -32,7 +33,7 @@ import {
   fence, floodlight, flowers, iceCream, lamp, marcaDeMira, meioFio,
   comidinhasDePiquenique, mesaPingPong, picnicTable, portaRetrato,
   raquete, toalhaDePiquenique,
-  rock, sacoDeGraos, scoreboard, signBoard, tree, waterFountain, windsock,
+  rock, sacoDeGraos, scoreboard, sebe, signBoard, tree, waterFountain, windsock,
   bolinhaPingPong, bordaDeTablado, caixote, cestoDeBolinhas, placarDePingPong,
   quadroDeInscricoes, suporteDeRaquetes,
   vasoDePlanta,
@@ -43,6 +44,10 @@ import { ITENS } from '../world/itens';
 import { asfalto, calcadaDePedrinha, tapeteDeGrama } from '../world/texturasDeChao';
 import { geloDaPista, geloDetalhe, geloPorDentro, neveBatida } from '../world/texturasDeGelo';
 import { desenhoDoRio } from '../world/natal/pistaDeCurling';
+import {
+  BEIRA_DE_LA, GELO_DO_RIO, PASSARELA, PEDRAS_DO_RIO, RIO, alturaNaPassarela, areiaDeRio, beiraDoRio, distanciaDaAreia,
+  distanciaDaAreiaMolhada, geometriaDoRio, passarelaDoRio, seixosDoRio, tufosDoRio,
+} from '../world/beiraDoRio';
 import { Mano } from '../entities/bichos/Mano';
 import { JeanLuc } from '../entities/bichos/JeanLuc';
 import type { Bicho } from '../entities/bichos/Bicho';
@@ -210,7 +215,8 @@ export const villaLobos: SceneDef = {
     w.ground({ width: 240, depth: 240, color: P.grass, textura: tapeteDeGrama(9) });
     /** comprimento da rua do ponto de ônibus: o cenário todo, e mais um pouco */
     const RUA_COMP = 80;
-    w.setBounds(-44, -34, 44, 32);
+    // a oeste, o parque vai até o rio (`world/beiraDoRio.ts`): quem para a dupla na beira são os colisores da margem
+    w.setBounds(BEIRA_DE_LA + 0.4, -34, 44, 32);
 
     // Ordem de empilhamento do chão. Cada decalque também recebe um
     // polygonOffset próprio do WorldBuilder, então a altura aqui é só folga.
@@ -596,20 +602,26 @@ export const villaLobos: SceneDef = {
     const noLagoCongelado = (x: number, z: number): boolean => !!geloDoLago && geloDoLago.fundura(x, z) > 0.05;
     /*
      * E O RIO CONGELA JUNTO (`docs/NATAL.md` §5.12): o rio atrás da clareira (a malha é posta lá no horizonte) ganha
-     * o gelo do rinque com o desenho dele (`desenhoDoRio`), escorrega e risca de patins como o lago — e é nele que a
-     * Josefina e o Rocco montaram a pista de curling (`eventos/natal/curlingNoRio.ts`). O gelo risca só no pedaço
-     * fechado pelas cordas, onde dá para andar.
+     * o gelo do rinque com o desenho dele (`desenhoDoRio`), escorrega e risca de patins como o lago. Anda-se só no
+     * pedaço fechado pelas cordas (`GELO_DO_RIO`), descendo pelas escadinhas da passarela ou pela margem; a pista de
+     * curling da Josefina e do Rocco fica no gramado da beira (`eventos/natal/curlingNoRio.ts`).
      */
-    const RIO = { x: -66, z: -10, largura: 18, comprimento: 220 } as const;
     const geloDoRio = congelado
       ? new GeloDoRinque({
         cor: P.geloPiso, pista: desenhoDoRio(RIO.comprimento, RIO.largura), detalhe: geloDetalhe(2), ladoDoDetalhe: 2,
         porDentro: geloPorDentro(3.2), ladoPorDentro: 3.2, corDoFundo: P.geloFundo, centro: [RIO.x, 9.5], tamanho: [RIO.largura, 36],
       })
       : null;
-    /** em cima do gelo do rio (a calçada cobre o último metro do lado de cá) */
+    /** em cima do gelo do rio: da beira de lá até a margem torta do lado de cá (e fora da passarela e das escadinhas) */
     const noRioCongelado = (x: number, z: number): boolean =>
-      !!geloDoRio && x > RIO.x - RIO.largura / 2 + 0.1 && x < -58.1 && Math.abs(z - RIO.z) < RIO.comprimento / 2;
+      !!geloDoRio && x > BEIRA_DE_LA + 0.1 && x < beiraDoRio(z) - 0.1 && Math.abs(z - RIO.z) < RIO.comprimento / 2
+      && alturaNaPassarela(x, z, true) === 0;
+    /*
+     * OS GELOS DE FORA DA CENA: o que uma camada põe no parque e escorrega como o rinque (a pista de curling do Natal,
+     * no gramado da beira do rio): a camada diz onde é e qual é o gelo, e a cena trata igual ao rinque e ao lago.
+     */
+    const outrosGelos: Array<{ dentro: (x: number, z: number) => boolean; gelo: GeloDoRinque }> = [];
+    const noOutroGelo = (x: number, z: number): GeloDoRinque | null => outrosGelos.find((o) => o.dentro(x, z))?.gelo ?? null;
 
     // ------------------------------------------------------------ o trapiche
     /*
@@ -641,9 +653,12 @@ export const villaLobos: SceneDef = {
     };
     const deque = w.add(w.place(trapiche(), pontaDeTerra.x, 0, pontaDeTerra.z, GIRO_DO_TRAPICHE));
     // a altura das tábuas sob os pés de cada um (a rampinha e o deque)
+    // (e a passarela da beira do rio, `world/beiraDoRio.ts`: o relevo é um só para a cena inteira)
     g.relevo((x, z) => {
       const l = noTrapiche(x, z);
-      if (Math.abs(l.x) > TRAPICHE.largura / 2 + 0.05 || l.z < -0.1 || l.z > TRAPICHE.comprimento + 0.1) return 0;
+      if (Math.abs(l.x) > TRAPICHE.largura / 2 + 0.05 || l.z < -0.1 || l.z > TRAPICHE.comprimento + 0.1) {
+        return alturaNaPassarela(x, z, congelado);
+      }
       return alturaNoTrapiche(l.z);
     });
 
@@ -2128,7 +2143,7 @@ export const villaLobos: SceneDef = {
 
     w.onUpdate((dt) => {
       const onde = g.playerPosition();
-      const alvo = noGelo(onde.x, onde.z) || noLagoCongelado(onde.x, onde.z) || noRioCongelado(onde.x, onde.z) ? 1 : 0;
+      const alvo = noGelo(onde.x, onde.z) || noLagoCongelado(onde.x, onde.z) || noRioCongelado(onde.x, onde.z) || noOutroGelo(onde.x, onde.z) ? 1 : 0;
       escorregando += (alvo - escorregando) * Math.min(1, dt * 6);
       g.setEscorregadio(escorregando);
 
@@ -2201,7 +2216,7 @@ export const villaLobos: SceneDef = {
         const p = patinadores[i];
         // o rinque do Mano, ou o lago no dia em que ele congela (os riscos ficam em cada um)
         const pista = noGelo(onde.x, onde.z) ? geloDaPraca : geloDoLago && noLagoCongelado(onde.x, onde.z) ? geloDoLago
-          : geloDoRio && noRioCongelado(onde.x, onde.z) ? geloDoRio : null;
+          : geloDoRio && noRioCongelado(onde.x, onde.z) ? geloDoRio : noOutroGelo(onde.x, onde.z);
         if (!calcado || !pista) {
           p.ultimo = null;
           return;
@@ -4862,11 +4877,66 @@ export const villaLobos: SceneDef = {
     // o rio, os predios e a mata que aparecem quando a roda gigante sobe
     const rioMalha = w.patch(RIO.x, RIO.z, RIO.largura, RIO.comprimento, P.water, 0, 0.02);
     rioMalha.name = 'rio';
+    // a água vai até a margem torta do lado de cá (`world/beiraDoRio.ts`)
+    pintarCom(rioMalha, geometriaDoRio());
     if (geloDoRio) {
       rioMalha.material = geloDoRio.material;
       rioMalha.userData.geloDoRio = geloDoRio;
     }
-    w.patch(-55, -10, 6, 220, P.concrete, 0, 0.03, calcadaDePedrinha());
+    /*
+     * A BEIRA DO RIO (pedido do Renan, 2026-12-16: no lugar da faixa de pedra reta, a margem natural e a passarela de
+     * madeira, para sempre — `world/beiraDoRio.ts`). O gramado desce até a água: a areia e a areia molhada pela margem
+     * torta (no Natal elas viram neve, `eventos/natal/neveNoParque.ts`), os seixos, as pedras e o taboal na linha
+     * d'água, e a passarela correndo pela beira, meio na terra e meio em estacas, com as duas escadinhas. Tudo com
+     * semente própria: o sorteio do parque (`w.range`) não anda.
+     */
+    // a cabana da Josefina, no gramado da beira (no dia 25 do Natal, e depois dele para sempre): com neve e enfeite
+    // de Natal enquanto o parque está nevado, de telhado limpo no resto do ano
+    const cabanaDaBeira = cabanaNoParque(g) ? montarACabana(w, { inverno: jaNevou(g) }) : null;
+    {
+      const CAIXA_DA_BEIRA = { x0: -60.4, z0: -70, x1: -56.2, z1: 70 };
+      pintarCom(w.patch(0, 0, 1, 1, P.sand, 0, 0.022, areiaDeRio()), mancha(distanciaDaAreia, CAIXA_DA_BEIRA, 0.2));
+      pintarCom(w.patch(0, 0, 1, 1, P.areiaMolhada, 0, 0.024, areiaDeRio()), mancha(distanciaDaAreiaMolhada, CAIXA_DA_BEIRA, 0.15));
+
+      const P0 = PASSARELA.z0, P1 = PASSARELA.z1;
+      w.add(fundir(w.place(passarelaDoRio(), PASSARELA.x, 0, (P0 + P1) / 2)));
+      w.add(seixosDoRio(170, -36, 34, (_x, z) => z < P0 - 0.4 || z > P1 + 0.4));
+      for (const [z, tam, semente] of PEDRAS_DO_RIO) {
+        w.add(w.place(rock(tam, semente, P.seixoMeio), beiraDoRio(z) + 0.2, 0, z, semente * 6));
+      }
+      const ventoDoRio = new Vento({ forca: 0.1, altura: 1, direcao: [0.86, 0.5] });
+      w.add(taboal(tufosDoRio(), ventoDoRio, 913));
+      w.onUpdate((dt) => ventoDoRio.tique(dt));
+
+      // a SEBE que fecha a beira ao norte, da parede da boutique até a areia: atrás da loja (de quem olha de `+X/+Z`)
+      // a câmera de sempre não vê ninguém, e ali o parque continua sendo só o gramado do outro lado da sebe
+      w.add(fundir(w.place(sebe(13.2, 1.0), -51.0, 0, -11.6)));
+      w.blockBox(-51.45, -11.6, 7.15, 0.5);
+      // um banco no gramado, de frente para a passarela e para o rio
+      w.banco(-56.2, -5.0, -Math.PI / 2);
+
+      // ---- quem para a dupla na beira: a margem (fora da passarela; no gelo do dia 25, só fora das cordas)
+      for (let z = -12; z <= 32.5; z += 0.5) {
+        if (z > P0 - 0.3 && z < P1 + 0.3) continue;
+        if (congelado && z > GELO_DO_RIO.norte && z < GELO_DO_RIO.sul) continue;
+        w.blockCircle(beiraDoRio(z) + 0.05, z, 0.4);
+      }
+      // a passarela: o guarda-corpo do lado da água (aberto nas escadinhas só no gelo) e as duas pontas
+      const xGuarda = PASSARELA.x + PASSARELA.postes;
+      const xTerra = PASSARELA.x + PASSARELA.largura / 2;
+      const cortes = [P0, ...PASSARELA.escadas.flatMap((e) => [e - PASSARELA.larguraDaEscada / 2, e + PASSARELA.larguraDaEscada / 2]), P1];
+      for (let i = 0; i < cortes.length; i += 2) w.blockBox(xGuarda - 0.02, (cortes[i] + cortes[i + 1]) / 2, 0.12, (cortes[i + 1] - cortes[i]) / 2);
+      if (!congelado) for (const e of PASSARELA.escadas) w.blockBox(xGuarda - 0.02, e, 0.12, PASSARELA.larguraDaEscada / 2);
+      for (const z of [P0, P1]) w.blockBox((xGuarda + xTerra) / 2, z, (xTerra - xGuarda) / 2 + 0.06, 0.12);
+      // no gelo: as cordas de bandeirinhas fecham o pedaço em que se anda (`eventos/natal/curlingNoRio.ts` as desenha)
+      if (congelado) {
+        const ate = (z: number): number => (z > P0 && z < P1 ? xGuarda : beiraDoRio(z) + 0.05);
+        for (const z of [GELO_DO_RIO.norte, GELO_DO_RIO.sul]) {
+          const a = GELO_DO_RIO.oeste - 0.5, b = ate(z);
+          w.blockBox((a + b) / 2, z, (b - a) / 2, 0.15);
+        }
+      }
+    }
 
     for (let i = 0; i < 22; i++) {
       const alto = w.range(7, 20);
@@ -7963,7 +8033,10 @@ export const villaLobos: SceneDef = {
         patos: { mae: patosDoShow.mae, patinhos: patosDoShow.patinhos, outros: patosDoShow.outros, pausa: pausaDosPatos }, jeanLuc,
       } : undefined,
       // a pista de curling no rio congelado (só no dia em que ele congela)
-      rio: geloDoRio ? { malha: rioMalha, gelo: geloDoRio, noRio: noRioCongelado } : undefined,
+      rio: geloDoRio && cabanaDaBeira ? {
+        malha: rioMalha, gelo: geloDoRio, noRio: noRioCongelado, cabana: cabanaDaBeira,
+        maisGelo: (dentro, gelo) => { outrosGelos.push({ dentro, gelo }); },
+      } : undefined,
     });
   },
 };

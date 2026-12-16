@@ -429,6 +429,28 @@ qualquer água nova:
   passa da linha d'água e o chão do mundo esconde o pé. O "chute" faz marola
   pelo `onUpdate` da cena.
 
+## A beira do rio do Villa Lobos: margem que é CONTA, e chão que se pisa o ano inteiro
+
+O rio do fundo do parque (atrás da clareira) tinha uma faixa de calçada de 6 m entre o gramado e a água; o Renan
+pediu a margem natural com uma passarela de madeira, para sempre (`world/beiraDoRio.ts`, montada no `build` do
+parque). O que ela ensinou:
+
+- **A margem é UMA conta** (`beiraDoRio(z)`: três senos): a malha da água (`geometriaDoRio()` troca a do `w.patch`
+  e GUARDA os UVs de 0 a 1 do plano, para o desenho do gelo do Natal continuar no lugar), a areia e a areia molhada
+  (decalques por `mancha(distância, caixa)`), os seixos, as pedras, o taboal, os colisores e a neve do Natal
+  perguntam a ela. A água "é água" onde `x < beiraDoRio(z)`.
+- **Colisor de margem torta é uma fila de círculos** a cada 0,5 m na linha da beira (como o anel do lago), pulando
+  o vão da passarela (lá quem fecha é o guarda-corpo, com caixas), e aberta onde o rio congela.
+- **Passarela é RELEVO**, não andar: `alturaNaPassarela(x, z, congelado)` entra no MESMO `g.relevo` do trapiche (uma
+  função só, que pergunta às duas). O degrau do lado da terra é meia altura; as escadas para a água só existem com o
+  rio congelado (com água, o guarda-corpo é contínuo).
+- **Duas versões da mesma cena, com e sem neve**: a areia é `P.sand`/`P.areiaMolhada`, que a camada da neve troca
+  sozinha (`TROCAS` em `eventos/natal/neveNoParque.ts`); peça que deve ficar sem neve em cima entra em `LIMPAS`.
+- **O que muda o limite de andar para sempre fecha os pontos cegos junto**: abrir o parque até a água abriu também
+  o fundo atrás da boutique, que a câmera não vê — uma sebe fecha ali.
+- **Gelo que não é o rinque nem o lago** (a pista de curling no gramado) se registra em `outrosGelos` na cena
+  (`rio.maisGelo(dentro, gelo)`), e ganha o escorregão e os riscos dos patins como o rinque.
+
 ## Caminho de parque: uma mancha de borda viva (`world/caminhos.ts`)
 
 Caminho feito de `w.patch` colados dá junção em "T" de quina viva e beira de

@@ -1331,17 +1331,36 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
 **O que ficou no jogo** (só no dia 25, pelo `lagoCongelado(g)`, como o lago do Jean-Luc; extra, fora da listinha):
 
 - **O rio congelado** (`scenes/villaLobos.ts`): o rio do fundo do parque, depois da barraca da clareira, vira gelo (o
-  mesmo decalque com o material de gelo, que escorrega), e o limite de andar vai até a outra margem, fechado por
-  cordas de bandeirinhas. Chega-se contornando a clareira.
+  mesmo decalque com o material de gelo, que escorrega). Fechado por cordas de bandeirinhas na outra margem e nas
+  pontas; desce-se ao gelo pelas duas escadinhas da passarela (só congelado; com água, o guarda-corpo fecha).
+- **A beira do rio, remontada para sempre** (pedido do Renan, 2026-12-16: "Eu não gosto muito dessa faixa de pedra
+  que tem entre o parque e o rio… gostaria que fizesse uma remontagem dessa área perto do rio"; das ideias, ele
+  escolheu "a mistura de 1 com o 2", a margem natural e a passarela de madeira, e "a mudança é para ficar quando o
+  evento acabar tambem, é para sempre"). A faixa de calçada de pedrinha de 6 m saiu; no lugar dela
+  (`world/beiraDoRio.ts`): a MARGEM TORTA, uma conta (`beiraDoRio(z)`, três senos) que desenha a água, a areia e a
+  areia molhada; a PASSARELA DE MADEIRA de 33 m sobre a margem (tábuas, o degrau do lado da terra, o guarda-corpo de
+  corda do lado da água, um lampião a cada três postes, a boia), por onde se anda (`alturaNaPassarela`, no mesmo
+  `g.relevo` do trapiche); os seixos, as pedras e o taboal com vento na linha d'água; um banco virado para o rio (meu,
+  não estava no pedido); e uma sebe fechando o fundo atrás da boutique (o ponto cego da câmera). Com isso o limite de
+  andar do parque vai até a beira da água o ano inteiro. No Natal tudo neva (a areia vira neve fofa, a passarela pega
+  neve em cima pela normal).
+- **A pista no GRAMADO** (pedido do Renan, 2026-12-16: "a pista de curling acho que é melhor ficar na parte do
+  gramado"): a pista saiu do gelo do rio e foi para o gramado entre a passarela e a clareira, ao sul da cabana (só no
+  dia 25). O gramado em volta continua de neve; o gelo da pista escorrega e risca como o rinque.
 - **A pista** (`world/natal/pistaDeCurling.ts`, montada em `eventos/natal/curlingNoRio.ts`): 4,4 m de largura e 20 de
-  comprimento no gelo do rio, pintada em canvas (as duas casas, a linha do meio, as hog lines, o selo "Curling da
-  Cabana"), com o banco de neve em volta aberto na largada, o apoio de borracha, o placar de lousa (os pontos de cada
-  end a giz) e o aviso de gelo fino.
-- **A cabana** (`world/natal/cabanaDoCurling.ts`): de troncos, na calçada da beira do rio, com a varanda, a janela com
+  comprimento, pintada em canvas (as duas casas, a linha do meio, as hog lines, o selo "Curling da
+  Cabana"), com o banco de neve em volta aberto na largada, o apoio de borracha e o placar de lousa (os pontos de cada
+  end a giz); no rio, o aviso de gelo fino.
+- **A cabana** (`world/natal/cabanaDoCurling.ts`): de troncos, no gramado da beira do rio, atrás da largada, com a varanda, a janela com
   floreira, os bicos-de-papagaio e os buxinhos da Josefina, o fogão de ferro com a chaleira e a chaminé fumando, a
   lenha, o banco com a manta xadrez, o tapete, o regador — e a PRATELEIRA DAS PEDRAS (as de alça vermelha, da dupla, e
   as de alça amarela, da Cabana). Entrando, o telhado e a metade de cima das paredes do lado da câmera saem
-  (`porDentro`); a cabana abriga da neve (`abrigoDaNeve`) e lá dentro não se faz bolinha.
+  (`porDentro`); a cabana abriga da neve (`abrigoDaNeve`) e lá dentro não se faz bolinha. Ela FICA depois do Natal
+  ("a cabana vai continuar la"): `cabanaNoParque(g)` (`eventos/Natal.ts`) é o dia 25 ou o Natal acabado — no dia 25
+  nevada e enfeitada; acabado o Natal, sem neve e sem enfeite (`new CabanaDoCurling({ inverno: false })`: sem
+  pingentes, guirlanda, pisca e enfeites do pinheirinho), de cenário, com as pedras na prateleira e sem pista nem
+  prompt. Antes do dia 25 (e no jogo sem o Natal) ainda não tem cabana: ela é construída para o dia 25. Para ela
+  aparecer sempre, é só trocar a conta do `cabanaNoParque`.
 - **Quem está lá:** a Josefina passa o dia 25 na VARANDA da cabana (a conversa dela da listinha também; o lembrete diz
   onde). O Rocco é emprestado da corrida para a cena e para a partida, e volta a correr no fim. O Cookie ajudou a
   construir (a Josefina conta) e não aparece — na conversa, o Rocco diz que ele ficou de olho na roda gigante "e que

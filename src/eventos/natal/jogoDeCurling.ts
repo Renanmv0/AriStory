@@ -585,7 +585,7 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
       g.setFlag(MEMORIA_DA_PEDRA_VIVA);
       g.unlock({
         id: MEMORIA_DA_PEDRA_VIVA, title: 'A pedra viva', place: 'Parque Villa Lobos', icon: '🥌',
-        note: 'No dia de Natal o rio atrás da clareira congelou, e a Josefina mostrou a cabana que construiu com o Rocco e o Cookie. O ensaio secreto: ela se recolheu no casco, o Rocco a lançou como pedra de curling, varreu feito louco… e ela parou bem no botão. Tontinha.',
+        note: 'No dia de Natal o rio atrás da clareira congelou, e a Josefina mostrou a cabana que construiu com o Rocco e o Cookie na beira dele. O ensaio secreto: ela se recolheu no casco, o Rocco a lançou como pedra de curling, varreu feito louco… e ela parou bem no botão. Tontinha.',
       });
     }
   };
@@ -1027,7 +1027,7 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
         g.setFlag(MEMORIA_DO_CURLING);
         g.unlock({
           id: MEMORIA_DO_CURLING, title: 'Campeões da cabana', place: 'Parque Villa Lobos', icon: '🥌',
-          note: 'A primeira partida de curling ganha no rio congelado: a dupla contra a Cabana, o Rocco lançando e varrendo, a Josefina marcando na lousa. Varrer cansa — mas a pedra entrou.',
+          note: 'A primeira partida de curling ganha na beira do rio congelado: a dupla contra a Cabana, o Rocco lançando e varrendo, a Josefina marcando na lousa. Varrer cansa — mas a pedra entrou.',
         });
       }
       if (!g.flag(FLAG_DO_UNIFORME_DA_CABANA)) {

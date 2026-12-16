@@ -45,6 +45,10 @@ p.on('pageerror', (e) => erros.push(e.message));
 p.on('console', (m) => { if (m.type() === 'error') erros.push(m.text()); });
 const sufixo = CEL ? '-cel' : '';
 const SAVE = 'aristory.save.v1.natal-2026';
+// a pista no gramado da beira do rio (`eventos/natal/curlingNoRio.ts`: CURLING.cx e CURLING.z0)
+const CX = -52.2, Z0 = 6.2;
+// a Josefina na porta da cabana (`JOSEFINA_NA_CABANA`, com a cabana em CURLING.cabana = -49.2, -3.5)
+const JO_NA_PORTA = { x: -46.25, z: -5.05 };
 const MEMORIA = 'natal:dia:curling:pedra-viva';
 const abrir = async (q) => {
   if (p.url().startsWith(BASE)) await p.evaluate((k) => localStorage.removeItem(k), SAVE);
@@ -122,13 +126,29 @@ if (parte('sem')) {
       };
     });
     ok(!e.gancho && !e.pista && !e.prompt, `${q}: nada do curling (gancho ${e.gancho}, pista ${e.pista}, prompt ${e.prompt})`);
+    ok(!(await jogo(() => !!window.jogo.current.world.root.userData.cabanaDoCurling)), `${q}: sem a cabana (ela é levantada no dia 25)`);
   }
+  // depois do Natal a cabana FICA na beira do rio, sem a neve e sem os enfeites (pedido do Renan, 2026-12-16)
+  await abrir('?natal&ate=fim&cena=villa-lobos');
+  const f = await jogo(() => {
+    const w = window.jogo.current.world;
+    const cab = w.root.userData.cabanaDoCurling;
+    let neve = 0;
+    cab?.cabana.group.traverse((o) => { if (['pingentes-da-cabana', 'guirlanda-da-cabana', 'enfeites-do-pinheirinho'].includes(o.name)) neve++; });
+    return {
+      cabana: !!cab, neve, pedras: cab?.pedras.quantas ?? 0,
+      pista: !!w.root.getObjectByName('pista-de-curling'),
+      prompt: w.interactables.some((i) => String(i.id).startsWith('natal:dia:curling')),
+    };
+  });
+  ok(f.cabana && f.neve === 0 && f.pedras === 8, `depois do Natal: a cabana na beira, sem enfeite de Natal, com as ${f.pedras} pedras na prateleira`);
+  ok(!f.pista && !f.prompt, `depois do Natal: sem pista e sem prompt (pista ${f.pista}, prompt ${f.prompt})`);
 }
 
 // ============================================================ MUNDO
 if (parte('mundo')) {
   await abrir('?natal&ate=dia&cena=villa-lobos');
-  const m = await jogo(() => {
+  const m = await jogo(([CX, Z0, JO]) => {
     const g = window.jogo;
     const w = g.current.world;
     const c = w.root.userData.jogoDeCurling;
@@ -148,10 +168,10 @@ if (parte('mundo')) {
       }
       return false;
     };
-    const X0 = -80, X1 = -15, Z0 = -15, Z1 = 35, S = 0.3;
-    const NX = Math.round((X1 - X0) / S), NZ = Math.round((Z1 - Z0) / S);
+    const X0 = -80, X1 = -15, ZA = -15, Z1 = 35, S = 0.3;
+    const NX = Math.round((X1 - X0) / S), NZ = Math.round((Z1 - ZA) / S);
     const livre = new Uint8Array(NX * NZ), vis = new Uint8Array(NX * NZ);
-    for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) livre[i * NZ + j] = encosta(X0 + i * S, Z0 + j * S) ? 0 : 1;
+    for (let i = 0; i < NX; i++) for (let j = 0; j < NZ; j++) livre[i * NZ + j] = encosta(X0 + i * S, ZA + j * S) ? 0 : 1;
     const fila = [];
     for (let j = 0; j < NZ; j++) { const k = (NX - 1) * NZ + j; if (livre[k]) { vis[k] = 1; fila.push(k); } }
     while (fila.length) {
@@ -167,7 +187,7 @@ if (parte('mundo')) {
       // o ponto livre mais perto (até 1 m): o prompt é um raio, e a dupla chega pela beira dele
       let melhor = null;
       for (let di = -3; di <= 3; di++) for (let dj = -3; dj <= 3; dj++) {
-        const i = Math.round((x - X0) / S) + di, j = Math.round((z - Z0) / S) + dj;
+        const i = Math.round((x - X0) / S) + di, j = Math.round((z - ZA) / S) + dj;
         if (i < 0 || j < 0 || i >= NX || j >= NZ) continue;
         const k = i * NZ + j;
         const d = Math.hypot(di * S, dj * S);
@@ -185,13 +205,13 @@ if (parte('mundo')) {
       alcance: {
         prateleira: perto(c.prompts.prateleira.x, c.prompts.prateleira.z),
         largada: perto(c.prompts.largada.x, c.prompts.largada.z),
-        casa: perto(-63.5 + 2.9, 17),
-        josefina: perto(-63.5 - jp.x, jp.s),
+        casa: perto(CX + 2.9, Z0 + 17),
+        josefina: perto(CX - jp.x, Z0 + jp.s),
       },
-      josefinaNaPorta: Math.hypot(-63.5 - jp.x - -46.25, jp.s - -0.55) < 0.6,
+      josefinaNaPorta: Math.hypot(CX - jp.x - JO.x, Z0 + jp.s - JO.z) < 0.6,
       temJo: !!jo,
     };
-  });
+  }, [CX, Z0, JO_NA_PORTA]);
   ok(m.gancho && m.pista && m.borda && m.cabana, `no dia 25: a pista, a borda, a cabana e o gancho (${m.pista}, ${m.borda}, ${m.cabana}, ${m.gancho})`);
   const pr = m.ids.find((i) => i.id === 'natal:dia:curling');
   const pp = m.ids.find((i) => i.id === 'natal:dia:curling-na-pista');
@@ -294,8 +314,8 @@ if (parte('cena')) {
   });
   ok(d.memoria, 'a memória "A pedra viva"');
   ok(d.solto, 'a dupla solta no fim');
-  ok(Math.abs(d.eu.x - -63.5) < 1.2 && Math.abs(d.eu.z - -0.9) < 0.6, `quem joga solto na largada (${d.eu.x.toFixed(2)}, ${d.eu.z.toFixed(2)})`);
-  ok(Math.hypot(-63.5 - d.jo.x - -46.25, d.jo.s - -0.55) < 0.6 && d.jo.recolhe === 0, 'a Josefina de volta na porta, de cabeça para fora');
+  ok(Math.abs(d.eu.x - CX) < 1.2 && Math.abs(d.eu.z - (Z0 - 0.9)) < 0.6, `quem joga solto na largada (${d.eu.x.toFixed(2)}, ${d.eu.z.toFixed(2)})`);
+  ok(Math.hypot(CX - d.jo.x - JO_NA_PORTA.x, Z0 + d.jo.s - JO_NA_PORTA.z) < 0.6 && d.jo.recolhe === 0, 'a Josefina de volta na porta, de cabeça para fora');
   ok(!d.estrelas, 'as estrelinhas apagadas');
   const pr = d.ids.find((i) => i.id === 'natal:dia:curling'), pp = d.ids.find((i) => i.id === 'natal:dia:curling-na-pista');
   ok(pr?.label === 'Jogar curling' && pr.ligado && pp?.ligado, `depois da cena os dois prompts são "Jogar curling" (${pr?.label}, ${pp?.ligado})`);
@@ -527,7 +547,7 @@ if (parte('partida')) {
   ok(tor && tor.comentarios.length >= 2 * lances, `um comentário por pedra, da dupla e da Cabana (${tor?.comentarios.length} para ${2 * lances})`);
   ok(tor && tor.gritos.length >= lances, `os gritos em balão (${tor?.gritos.length})`);
   ok(!varridas || tor.gritos.some((x) => /VARRE|MAIS!|VAI!/.test(x)), 'o "VARRE!" da torcida quando a dupla varre');
-  ok(tor && !tor.presente && r.luna && Math.hypot(r.luna.x + 63.5, r.luna.z - 22) > 15, `a torcida voltou para o parque no fim (a Luna em ${r.luna && `${r.luna.x.toFixed(1)}, ${r.luna.z.toFixed(1)}`})`);
+  ok(tor && !tor.presente && r.luna && Math.hypot(r.luna.x - CX, r.luna.z - (Z0 + 22)) > 15, `a torcida voltou para o parque no fim (a Luna em ${r.luna && `${r.luna.x.toFixed(1)}, ${r.luna.z.toFixed(1)}`})`);
   // (relativo ao resto: no Chromium sem placa de vídeo um quadro comum já passa de 2 s; o que se cobra é a conta do
   // Rocco não travar a tela além do que o resto da partida já trava)
   ok(r.maior.rocco < Math.max(1500, 1.5 * r.maior.outro), `o quadro mais longo na vez do Rocco: ${Math.round(r.maior.rocco)} ms (fora dela ${Math.round(r.maior.outro)} ms)`);
