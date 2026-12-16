@@ -3682,6 +3682,10 @@ export const PALETTE = {
   camaroteDourado: 0xd9a948,
   placaReservada: 0x2a2440,
   laminaDosPatins: 0xdde4ec,
+  // a plaquinha de nota dos jurados da dança no gelo (`plaquinhaDeNota`): o cartão branco, a borda e o cabo
+  plaquinhaDeNota: 0xfbf6ea,
+  plaquinhaDeNotaBorda: 0x2a2440,
+  plaquinhaDeNotaCabo: 0xb98a55,
   /*
    * O CURLING NO RIO CONGELADO (NATAL.md §5.12; `world/natal/pistaDeCurling.ts` e `world/natal/cabanaDoCurling.ts`):
    * o granito da pedra (o corpo cinza-azulado, a faixa de batida escura e o pé que corre no gelo), as alças dos

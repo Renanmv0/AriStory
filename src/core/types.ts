@@ -1,5 +1,6 @@
 import type { ResultadoDoBebitoBook } from '../ui/bebitoBook';
 import type * as THREE from 'three';
+import type { PoseLivre } from '../characters/poseLivre';
 import type { WorldBuilder } from '../world/WorldBuilder';
 import type { SomNome } from '../audio/efeitos';
 import type { ChessEngine, Cor } from '../entities/ChessEngine';
@@ -1277,6 +1278,25 @@ export interface GameAPI {
   maosDe(quem: 'jogador' | 'parceiro', soADireita?: boolean): THREE.Vector3;
   /** o pulinho de comemoração de um dos dois (o mesmo de quando ganha memória) */
   comemorar(quem: 'jogador' | 'parceiro'): void;
+  /**
+   * A POSE LIVRE (a dança no gelo, `characters/poseLivre.ts`): a cena escreve o corpo inteiro de um dos dois a cada
+   * quadro, e o rig só obedece. `null` devolve a pose de sempre.
+   */
+  poseLivreNaCena(quem: 'jogador' | 'parceiro', p: PoseLivre | null): void;
+  /**
+   * Mãos dadas entre os dois, AGORA (chame depois de pôr a pose do quadro): cada par leva o braço `ladoA` de `a` e o
+   * `ladoB` de `b` a um ponto que os dois alcançam; `peso` mistura com a pose (a dança no gelo).
+   */
+  maosDadasNaCena(pares: ReadonlyArray<{ a: 'jogador' | 'parceiro'; ladoA: 'E' | 'D'; b: 'jogador' | 'parceiro'; ladoB: 'E' | 'D'; peso: number }>): void;
+  /**
+   * Põe um dos dois, MONTADO numa âncora (`ridePlayer`/`rideCompanion`), em `(x, y, z)` dela, virado para `giro` —
+   * sem o giro suave do rig (a pirueta gira de verdade). Com `y` acima de zero a sombra fica no chão.
+   */
+  moverNaCena(quem: 'jogador' | 'parceiro', x: number, y: number, z: number, giro: number): void;
+  /** os dois de patins na marra (com ou sem par no pé); `false` devolve os patins do inventário */
+  patinsNaCena(sim: boolean): void;
+  /** a altura do quadril de um dos dois acima do pé (para pôr o corpo no ar) */
+  alturaDoQuadrilDe(quem: 'jogador' | 'parceiro'): number;
   /** o ponto mais alto da cabeça de um dos dois (com o cabelo e o chapéu), no mundo: onde pousa a neve do galho */
   cocurutoDe(quem: 'jogador' | 'parceiro'): THREE.Vector3;
   /**

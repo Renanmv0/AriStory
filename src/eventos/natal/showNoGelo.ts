@@ -10,6 +10,7 @@ import type { Valentina } from '../../entities/bichos/Valentina';
 import type { Pavao } from '../../entities/bichos/Pavao';
 import type { TiaLiz } from '../../entities/bichos/TiaLiz';
 import type { Flynn } from '../../entities/bichos/Flynn';
+import type { Walter } from '../../entities/bichos/Walter';
 import { NuvemDeParticulas } from '../../core/shaders';
 import { pocaDeHolofote, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
@@ -115,6 +116,38 @@ export interface LagoDoShow {
   jeanLuc: JeanLuc;
 }
 
+/**
+ * O PALCO do lago, que o show monta e empresta (a dança dos dois no gelo usa o mesmo): o referencial, os holofotes, a
+ * luz de teatro e os lugares da plateia. `f` vai do meio do lago para o camarote; `s` é a direita de quem olha de lá.
+ */
+export interface PalcoDoGelo {
+  O: V2;
+  f: V2;
+  s: V2;
+  /** um ponto do palco: `a` metros na direção do camarote, `b` para a direita */
+  Pa(a: number, b: number): V2;
+  /** do mundo para o palco */
+  naoPalco(x: number, z: number): { a: number; b: number };
+  /** do meio do lago até a beirada do trapiche */
+  fl: number;
+  /** onde a dupla fica de pé na frente do camarote, e o giro do trapiche */
+  frenteDoCamarote(lado: number): V2;
+  giroDoTrapiche: number;
+  /** quantos holofotes, e onde cada um mora */
+  pes: readonly V2[];
+  /** `poca` é o quanto a poça de luz no gelo pinta (o padrão: o mesmo do holofote; vários no mesmo ponto somam) */
+  apontar(i: number, tx: number, tz: number, y: number, raio: number, cor: number, k: number, poca?: number): void;
+  apagarHolofotes(): void;
+  coresDoFinal: readonly number[];
+  /** guarda se é noite agora (antes de escurecer) e pinta a luz: 0 a de sempre, 1 a de teatro */
+  prepararLuz(): void;
+  luzDoPalco(k: number): void;
+  devolverLuz(g: GameAPI): void;
+  lugaresDaPlateia(): Map<Bicho, V2>;
+  /** o show está tocando agora? */
+  tocando(): boolean;
+}
+
 /** a plateia (a turma do dia 25, sem o Capy e o Noel) */
 export interface PlateiaDoShow {
   todos: readonly Bicho[];
@@ -126,6 +159,8 @@ export interface PlateiaDoShow {
   liz: TiaLiz;
   flynn: Flynn;
   rocco: Bicho;
+  /** o Walter (só late: na dança, os latidos da torcida) */
+  walter?: Walter;
   /** a cena ocupada (o estado da guerra de neve: as conversas, as bolinhas e a foto esperam) */
   ocupado: EstadoDaGuerra;
   corrida(ligada: boolean): void;
@@ -219,7 +254,7 @@ export const ritmoDoShow = { vezes: 1 };
 
 interface Plano { nome: string; de: T.Vector3; para: T.Vector3; fov: number }
 
-export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: PlateiaDoShow): void {
+export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: PlateiaDoShow): PalcoDoGelo {
   const g0 = w.game;
   const A = ARI.name, R = RENAN.name;
   const v = (x: number, y: number, z: number): T.Vector3 => new T.Vector3(x, y, z);
@@ -1057,32 +1092,38 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
   };
   const corEm = (i: number, C: number): number => (C >= C_CORES + 0.1 * i ? CORES_DO_FINAL[i % 4] : P.luzDoShowBranca);
   const corTmp = new T.Color();
+  /** um holofote apontado para (tx, tz) com o raio do foco, a cor e quanto está aceso — e a poça de luz dele no gelo */
+  const apontar = (i: number, tx: number, tz: number, y: number, raio: number, cor: number, k: number, forcaDaPoca = k): void => {
+    const h = holofotes[i];
+    alvoTmp.set(tx, y, tz);
+    h.mirar(alvoTmp, raio * 0.62);
+    h.acender(k, cor, 0.17);
+    // a poça no gelo: esticada na direção do feixe (quanto mais deitado, mais comprida)
+    const poca = pocas[i];
+    poca.grupo.visible = forcaDaPoca > 0.02;
+    if (!poca.grupo.visible) return;
+    const pe = pes[i];
+    const dx = tx - pe.x, dz = tz - pe.z, d = Math.hypot(dx, dz);
+    const estica = T.MathUtils.clamp(Math.hypot(d, HolofoteDoShow.ALTURA) / HolofoteDoShow.ALTURA, 1, 2.4);
+    poca.grupo.position.set(tx, 0, tz);
+    poca.grupo.rotation.y = Math.atan2(dx, dz);
+    poca.grupo.scale.set(raio, 1, raio * estica);
+    corTmp.setHex(cor);
+    (poca.tinta.material as T.MeshBasicMaterial).color.copy(corTmp);
+    (poca.soma.material as T.MeshBasicMaterial).color.copy(corTmp);
+    (poca.tinta.material as T.MeshBasicMaterial).opacity = 0.55 * forcaDaPoca;
+    (poca.soma.material as T.MeshBasicMaterial).opacity = 0.24 * forcaDaPoca;
+  };
   const posarHolofotes = (C: number, tReal: number): void => {
-    for (const [i, h] of holofotes.entries()) {
-      const k = acesoEm(i, C);
+    for (let i = 0; i < holofotes.length; i++) {
       const m = miraEm(i, C);
       // o tremidinho de quem opera o holofote na mão
-      const tx = m.x + Math.sin(tReal * 1.7 + i) * 0.04, tz = m.z + Math.cos(tReal * 1.3 + i * 2) * 0.04;
-      alvoTmp.set(tx, m.y, tz);
-      h.mirar(alvoTmp, m.raio * 0.62);
-      const cor = corEm(i, C);
-      h.acender(k, cor, 0.17);
-      // a poça no gelo: esticada na direção do feixe (quanto mais deitado, mais comprida)
-      const poca = pocas[i];
-      poca.grupo.visible = k > 0.02;
-      if (!poca.grupo.visible) continue;
-      const pe = pes[i];
-      const dx = tx - pe.x, dz = tz - pe.z, d = Math.hypot(dx, dz);
-      const estica = T.MathUtils.clamp(Math.hypot(d, HolofoteDoShow.ALTURA) / HolofoteDoShow.ALTURA, 1, 2.4);
-      poca.grupo.position.set(tx, 0, tz);
-      poca.grupo.rotation.y = Math.atan2(dx, dz);
-      poca.grupo.scale.set(m.raio, 1, m.raio * estica);
-      corTmp.setHex(cor);
-      (poca.tinta.material as T.MeshBasicMaterial).color.copy(corTmp);
-      (poca.soma.material as T.MeshBasicMaterial).color.copy(corTmp);
-      (poca.tinta.material as T.MeshBasicMaterial).opacity = 0.55 * k;
-      (poca.soma.material as T.MeshBasicMaterial).opacity = 0.24 * k;
+      apontar(i, m.x + Math.sin(tReal * 1.7 + i) * 0.04, m.z + Math.cos(tReal * 1.3 + i * 2) * 0.04, m.y, m.raio, corEm(i, C), acesoEm(i, C));
     }
+  };
+  /** todos apagados e descansando a mira no gelo da frente */
+  const apagarHolofotes = (): void => {
+    for (const [i, h] of holofotes.entries()) { h.acender(0); h.mirar(casa[i], 0.6); pocas[i].grupo.visible = false; }
   };
 
   // ------------------------------------------------- A LUZ DO PARQUE (a plateia de teatro)
@@ -1096,13 +1137,22 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
   const escuroEm = (C: number): number => suave(entre(C, C_LUZ, C_LUZ + 1.3)) * (1 - suave(entre(C, C_FIM - 0.4, C_FIM + 1.4)));
   const postes = (): { noite: number } | undefined => w.root.getObjectByName('luzes-dos-postes')?.userData.luzes as { noite: number } | undefined;
   const luzNaNeve = (): { forca(k: number): void } | undefined => w.root.userData.luzDaNoiteNoParque as { forca(k: number): void } | undefined;
-  const posarLuz = (C: number): void => {
-    const k = escuroEm(C);
+  /** a luz do parque: 0 a de sempre (dia ou noite), 1 a de teatro */
+  const luzDoPalco = (k: number): void => {
     momentoNaFila([deNoite ? NOITE_NO_PARQUE : DIA_DE_INVERNO, LUZ_DO_SHOW], k, luzAgora);
     g0.luzDoCeu(luzDoMomento(luzAgora));
     const po = postes();
     if (po) po.noite = deNoite ? 1 : k;
     luzNaNeve()?.forca(deNoite ? 1 : k);
+  };
+  const posarLuz = (C: number): void => luzDoPalco(escuroEm(C));
+  /** a luz de antes do show (ou da dança) de volta */
+  const devolverLuz = (g: GameAPI): void => {
+    if (deNoite) g.luzDoCeu(luzDoMomento(NOITE_NO_PARQUE));
+    else g.luzDoCeu(null);
+    const po = postes();
+    if (po && !deNoite) po.noite = 0;
+    luzNaNeve()?.forca(deNoite ? 1 : 0);
   };
 
   // ------------------------------------------------- A CÂMERA, plano por plano
@@ -1529,7 +1579,8 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
         [A, 'Melhor show do Natal.'],
         [R, 'E a gente de camarote.'],
       ]);
-      if (!g.flag(MEMORIA_DO_SHOW)) {
+      const primeiraVez = !g.flag(MEMORIA_DO_SHOW);
+      if (primeiraVez) {
         g.setFlag(MEMORIA_DO_SHOW);
         g.unlock({
           id: MEMORIA_DO_SHOW, title: 'O show no gelo', place: 'Parque Villa Lobos', icon: '⛸️',
@@ -1544,6 +1595,14 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
         g.setFlag(premio.flag);
         g.toast(premio.toast, premio.icone);
       }
+      if (primeiraVez) {
+        // a dança dos dois no gelo abre aqui (eventos/natal/dancaNoGelo.ts)
+        await conversa(g, [
+          ['Jean-Luc', 'Et maintenant… o gelo é de vocês. Os holofotes ficam prontos: um pas de deux no meio do lago, hein?'],
+          [R, 'Ouviu? A gente ganhou o lago.'],
+        ]);
+        g.toast('Dançar no gelo: no meio do lago', '⛸️');
+      }
       await g.escurecerTela(true);
     } finally {
       // ---------------- tudo de volta como estava
@@ -1552,12 +1611,8 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
       pronto = null;
       g.trocarMusica(null);
       g.setCameraOmbro(null);
-      if (deNoite) g.luzDoCeu(luzDoMomento(NOITE_NO_PARQUE));
-      else g.luzDoCeu(null);
-      const po = postes();
-      if (po && !deNoite) po.noite = 0;
-      luzNaNeve()?.forca(deNoite ? 1 : 0);
-      for (const [i, h] of holofotes.entries()) { h.acender(0); h.mirar(casa[i], 0.6); pocas[i].grupo.visible = false; }
+      devolverLuz(g);
+      apagarHolofotes();
       buraco.visible = false;
       flash.visible = false;
       // o chapéu de volta na cabeça
@@ -1635,4 +1690,14 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
     prompt.enabled = !plateia.ocupado.ativa && !tocando && (n < 0.01 || n > 0.99);
   });
   void pecas;
+
+  return {
+    O, f, s, Pa, naoPalco, fl,
+    frenteDoCamarote: (lado: number) => lago.doTrapiche(lado, LZ_DO_CAMAROTE - 0.95),
+    giroDoTrapiche: giro,
+    pes, apontar, apagarHolofotes, coresDoFinal: CORES_DO_FINAL,
+    prepararLuz: () => { deNoite = ehNoite(); },
+    luzDoPalco, devolverLuz, lugaresDaPlateia,
+    tocando: () => tocando,
+  };
 }

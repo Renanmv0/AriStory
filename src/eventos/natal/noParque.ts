@@ -32,7 +32,8 @@ import { circuloEncosta } from '../../world/collision';
 import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
 import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
 import { montarPresentinhos } from './presentinhosDoParque';
-import { montarShowNoGelo, type LagoDoShow } from './showNoGelo';
+import { montarShowNoGelo, type LagoDoShow, type PlateiaDoShow } from './showNoGelo';
+import { montarDancaNoGelo } from './dancaNoGelo';
 import { JOSEFINA_NA_CABANA, montarOCurlingNoMundo, type RioDoCurling } from './curlingNoRio';
 import { montarJogoDeCurling } from './jogoDeCurling';
 
@@ -534,15 +535,18 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   // antes dos enfeites da beira: os holofotes em volta do lago são do mundo, e os enfeites fogem deles.
   // A plateia é a turma sem o Capy e o Noel (os dois já têm a cena engraçada deles no Natal).
   if (pecas.lago) {
-    montarShowNoGelo(w, pecas.lago, {
+    const plateiaDoLago: PlateiaDoShow = {
       todos: [gatito, ...irmas, valentina, pietro, liz, flynn, rocco, gina, josefina, walter],
-      deServico, gatito, irmas, valentina, pietro, liz, flynn, rocco,
+      deServico, gatito, irmas, valentina, pietro, liz, flynn, rocco, walter,
       ocupado: guerra,
       corrida: (ligada) => {
         if (ligada) voltarACorrer();
         else { flynn.correr(false); rocco.correr(false); assistindo = null; }
       },
-    });
+    };
+    const palco = montarShowNoGelo(w, pecas.lago, plateiaDoLago);
+    // a dança dos dois no gelo (NATAL.md §5.11, parte 3): no mesmo palco, só depois de ver o show
+    montarDancaNoGelo(w, pecas.lago, plateiaDoLago, palco);
   }
 
   // ------------------------------------------------- o curling no rio congelado (NATAL.md §5.12)

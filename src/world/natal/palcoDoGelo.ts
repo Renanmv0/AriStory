@@ -431,3 +431,43 @@ export function placaDeReservado(): THREE.Group {
   g.add(dobra);
   return g;
 }
+
+/**
+ * A PLAQUINHA DE NOTA dos jurados da dança no gelo (`eventos/natal/dancaNoGelo.ts`): o cartão de quina redonda com a
+ * nota pintada em canvas dos dois lados (de frente para quem dança e para a câmera de trás) e o cabo de madeira. A
+ * origem é a ponta de baixo do cabo (a mão); o cartão olha para `+Z`.
+ */
+export function plaquinhaDeNota(nota: string, de: string): THREE.Group {
+  const g = new THREE.Group();
+  g.userData.peca = 'plaquinha-de-nota';
+  const mapa = texturaDePlaca(`nota-no-gelo-${nota}-${de}`, 256, 200, (c, w, h) => {
+    c.fillStyle = '#fbf6ea';
+    c.fillRect(0, 0, w, h);
+    c.strokeStyle = '#2a2440';
+    c.lineWidth = 10;
+    c.strokeRect(9, 9, w - 18, h - 18);
+    c.fillStyle = '#2a2440';
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.font = 'bold 112px Georgia';
+    c.fillText(nota, w / 2, h / 2 - 12);
+    c.fillStyle = '#a8253c';
+    c.font = 'italic bold 26px Georgia';
+    c.fillText(de, w / 2, h - 30);
+  });
+  const L = 0.34, A = 0.266;
+  const cartao = new THREE.Mesh(new RoundedBoxGeometry(L + 0.02, A + 0.02, 0.014, 2, 0.008), toon(P.plaquinhaDeNotaBorda));
+  cartao.position.y = 0.3 + A / 2;
+  g.add(cartao);
+  const face = toon(0xffffff, { mapa });
+  for (const lado of [1, -1]) {
+    const f = new THREE.Mesh(new THREE.PlaneGeometry(L, A), face);
+    f.position.set(0, cartao.position.y, lado * 0.0085);
+    if (lado < 0) f.rotation.y = Math.PI;
+    g.add(f);
+  }
+  const cabo = new THREE.Mesh(new THREE.CylinderGeometry(0.013, 0.016, 0.34, 8), toon(P.plaquinhaDeNotaCabo));
+  cabo.position.set(0, 0.17, -0.012);
+  g.add(cabo);
+  return g;
+}

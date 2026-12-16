@@ -1263,8 +1263,47 @@ próximos, escolhidos pelo Renan, é o **Cisne de Inverno** e depois o **Inverno
 na lista cada). As falas da entrega são minhas (provisórias). O teste (`natalShow.mjs SO=show`) confere o kit nos
 dois guarda-roupas e a fala depois do "camarote".
 
-**Parte 3 — a dança a dois no gelo (a fazer).** Os passos na hora certa (`g.horaCerta`), a dança pelo mesmo motor da
-dança lenta (`g.dancaLenta`, `g.voltinhaNaDanca`), a turma em volta e as plaquinhas de nota.
+**Parte 3 — a dança a dois no gelo (FEITA, 2026-12-16).** O pedido do Renan: "animações muito fluidas, muito
+bonitas. Que a câmera seja usada corretamente, que fique legal. Pode ter um momento engraçado no meio. E só é liberada
+a dança depois do show do Jean-Luc no lago congelado."
+
+- **A trava**: o "Dançar no gelo" (no meio do lago) só aparece com a memória do show; no fim do primeiro show o
+  Jean-Luc passa o gelo para os dois ("o gelo é de vocês… um pas de deux no meio do lago") e um aviso diz onde.
+- **A dança** (`eventos/natal/dancaNoGelo.ts`, ~73 s de relógio): os holofotes do show acendem um a um e acham os dois,
+  a turma do show na beira e os patos do lago em fila no gelo, de plateia. A entrada de mãos dadas e o "Me concede essa
+  dança?"; as remadas lado a lado e o port de bras; a VALSA girando de frente; a espiral; a pirueta a dois (seis
+  voltas, as quatro mãos); o SALTO LANÇADO em câmera lenta — e o MOMENTO ENGRAÇADO: embalado pelo lançamento, ele gira
+  de pião, faz o moinho com os braços e cai sentado, escorregando de bunda para trás (um holofote fica nele); a
+  conversa ("…Isso foi de propósito"; o Rocco: "Pouso de bunda! Valeu o ingresso!"); ela volta, puxa ele e ele faz um
+  "tchan" de braços para cima; o avião (ela no colo, duas voltas); a voltinha por baixo do braço; o mergulho; e a
+  reverência para a plateia, com as cores do final nos holofotes. No fim, os JURADOS (o Gatito, a Valentina e o
+  Rocco, lado a lado na beira) levantam as plaquinhas de nota (`plaquinhaDeNota`, `world/natal/palcoDoGelo.ts`) — a
+  régua antiga da patinação, até 6,0 — e a memória "A valsa no gelo".
+- **A coreografia é uma conta pura** (`eventos/natal/coreografiaNoGelo.ts`): o estado dos dois em cada segundo, no
+  referencial do par, e as poses pelo motor novo de POSE LIVRE do rig (`characters/poseLivre.ts`,
+  `CharacterRig.setPoseLivre`: tronco, cabeça, braços, pernas, a altura e o "no ar"), interpoladas por Hermite que
+  não passa da chave (Fritsch–Carlson): sem tranco e sem ricochete. Uma âncora anda pela volta do lago (a distância é a
+  integral da velocidade da coreografia) e os dois montam nela; o raio da volta sai de uma busca pela dança inteira
+  (os dois com gelo em volta em todo segundo, longe do trapiche). As MÃOS DADAS são medidas nos corpos
+  (`g.maosDadasNaCena`, `CharacterRig.darAsMaos`): os dois braços apontam para um ponto que os dois alcançam, seja qual
+  for a altura de cada um. Os patins vão nos pés pela cena (`g.patinsNaCena`).
+- **A câmera**, plano por plano: o lago inteiro do lado do camarote e a descida até os dois de frente; pela frente e
+  por dentro da volta nas remadas; a volta em torno deles na valsa; rente ao gelo e DE CIMA no pico da pirueta; de
+  lado e longe no preparo do salto e junto dela no voo; nele no tombo; por cima do ombro dela na conversa (cabe no
+  celular em pé); parada no avião (girar junto deixaria o fundo rodando); de lado no mergulho; e de onde a plateia
+  olha na reverência. Corte seco entre planos longe um do outro, mistura só entre vizinhos.
+- **O tempo certo (o brilho)**: no pico da pirueta, no lançamento e no mergulho, a barrinha de força enche até a
+  marquinha dourada, e o E (ou o botão) na hora soma na nota do Gatito e da Valentina. NÃO é o `horaCerta`: aquele
+  abre uma fala e para o jogo, e a dança não pode parar no meio de um giro. Errar ou não apertar não muda a dança, só
+  a nota. O Rocco dá 6,0 sempre — "pelo tombo".
+- **A música**: a valsa `valsa-no-gelo` (`audio/musica.ts`), a primeira em 3/4 do jogo — o sequenciador ganhou a
+  chave `valsa` (compasso de seis colcheias, o tum-pá-pá), com o contador de compasso próprio; os outros climas tocam
+  igual. 88 bpm: o compasso dura ~2 s, o balanço da coreografia. Provisória: o Renan pode ter a valsa do casal.
+- As falas são minhas (provisórias), fora as do Jean-Luc, que seguem o show.
+- Testes: `scripts/dancaNoGelo.mjs` (a coreografia sem navegador: nenhum salto em posição, giro e pose, a velocidade de
+  gente, os dois nunca um dentro do outro, o salto, as mãos e os momentos) e `scripts/natalDanca.mjs` (no navegador:
+  a trava, a volta no gelo, e a dança inteira marco por marco, com foto, os pés no gelo, as mãos juntas, os holofotes,
+  as falas, o brilho, os jurados, a memória e tudo de volta; `SO=renan` jogando com o Renan).
 
 ### 5.12 O curling no rio congelado (FEITO, 2026-12-15)
 

@@ -14,6 +14,7 @@ import {
 import { fichaDoItem } from '../world/itens';
 import { chaveDaTinta, fichaTingida, type TintaDaPeca } from '../world/tintas';
 import { PALETTE as P } from '../palette';
+import type { Membro, PoseLivre } from './poseLivre';
 
 /**
  * Abertura do braco que segura a mao do outro, em radianos (~43°).
@@ -248,6 +249,8 @@ export class CharacterRig {
    * do outro. Quem anima é o `entities/DancaLenta.ts`.
    */
   private danca = 0;
+  /** a POSE LIVRE (a dança no gelo): o corpo inteiro escrito pela cena a cada quadro; `null` é o rig de sempre */
+  private livre: PoseLivre | null = null;
   private papelNaDanca: PapelNaDanca = 'ombros';
   private faseDaDanca = 0;
   private voltinhaDaDanca = 0;
@@ -2116,6 +2119,144 @@ export class CharacterRig {
   }
 
   /**
+   * A POSE LIVRE (`characters/poseLivre.ts`): a cena escreve o corpo inteiro, e o rig só obedece — manda em tudo
+   * enquanto dura (nem a caminhada, nem o sentar, nem a dança lenta mexem). `null` devolve o rig de sempre, desfazendo
+   * tudo o que ela escreveu: o tronco, a posição dele, os membros, a cabeça e os olhos.
+   */
+  setPoseLivre(p: PoseLivre | null): void {
+    if (!p && this.livre) {
+      this.body.quaternion.identity();
+      this.body.position.set(0, 0, 0);
+      this.poeAltura(0);
+      this.head.rotation.set(0, 0, 0);
+      this.legL.rotation.set(0, 0, 0);
+      this.legR.rotation.set(0, 0, 0);
+      this.armL.rotation.set(0, 0, -BRACO_SOLTO);
+      this.armR.rotation.set(0, 0, BRACO_SOLTO);
+      this.maoDir.rotation.set(0, 0, 0);
+      for (const olho of this.olhos) olho.scale.y = 1.25;
+      this.sombraEmbaixo(0);
+    }
+    this.livre = p;
+    if (p) this.aplicarPoseLivre(p);
+  }
+
+  /**
+   * A SOMBRA NO GELO: quem sobe no ar (o salto lançado, o levantamento) leva o corpo inteiro para cima, e a sombra é
+   * filha dele — sem isto ela subia junto. Ela fica no chão, e encolhe e clareia com a altura.
+   */
+  sombraEmbaixo(alturaDoCorpo: number): void {
+    const h = Math.max(0, alturaDoCorpo);
+    this.blob.position.y = 0.02 - h;
+    this.blob.scale.setScalar(1 / (1 + h * 0.6));
+  }
+
+  get emPoseLivre(): boolean {
+    return this.livre !== null;
+  }
+
+  /** a altura do quadril (o pivô das pernas) acima do pé: a régua de quem posiciona o corpo no ar */
+  get alturaDoQuadril(): number {
+    return this.alturaDaPerna;
+  }
+
+  /**
+   * DE MÃOS DADAS COM OUTRO CORPO (a dança no gelo): os dois braços (este, do `lado`, e o do outro) apontam para um
+   * ponto que os dois alcançam, e as mãos se encontram — seja qual for a altura de cada um. O braço do chibi é um pivô
+   * só (sem cotovelo): a mão mora numa esfera em volta do ombro, e o encontro é o ponto do círculo onde as duas
+   * esferas se cortam mais perto de onde as mãos da pose já estavam. Longe demais, os dois se esticam um para o
+   * outro. `peso` mistura com a pose (0 é a pose, 1 as mãos juntas). Chame DEPOIS de pôr a pose dos dois no quadro.
+   */
+  static darAsMaos(a: CharacterRig, ladoA: 'E' | 'D', b: CharacterRig, ladoB: 'E' | 'D', peso: number): void {
+    if (peso <= 0.001) return;
+    const V = THREE.Vector3;
+    a.group.updateMatrixWorld(true);
+    b.group.updateMatrixWorld(true);
+    const bracoA = ladoA === 'E' ? a.armL : a.armR, bracoB = ladoB === 'E' ? b.armL : b.armR;
+    const sa = bracoA.getWorldPosition(new V()), sb = bracoB.getWorldPosition(new V());
+    // onde a mão de cada um está na pose (a ponta do braço) e o alcance (o meio da mão)
+    const alcanceA = a.medidas.armLen * 0.92 * a.group.getWorldScale(new V()).y;
+    const alcanceB = b.medidas.armLen * 0.92 * b.group.getWorldScale(new V()).y;
+    const maoA = bracoA.localToWorld(new V(0, -a.medidas.armLen * 0.92, 0));
+    const maoB = bracoB.localToWorld(new V(0, -b.medidas.armLen * 0.92, 0));
+    const perto = maoA.clone().add(maoB).multiplyScalar(0.5);
+    const u = sb.clone().sub(sa);
+    const d = Math.max(1e-4, u.length());
+    u.divideScalar(d);
+    // as mãos não se atravessam: cada uma para meia mão antes do encontro
+    const meiaMao = 0.022 * (a.medidas.h + b.medidas.h) / 2;
+    let alvoA: InstanceType<typeof V>, alvoB: InstanceType<typeof V>;
+    if (d >= alcanceA + alcanceB - 2 * meiaMao) {
+      alvoA = sa.clone().addScaledVector(u, alcanceA);
+      alvoB = sb.clone().addScaledVector(u, -alcanceB);
+    } else {
+      const ra = alcanceA + meiaMao, rb = alcanceB + meiaMao;
+      const x = (ra * ra - rb * rb + d * d) / (2 * d);
+      const raio = Math.sqrt(Math.max(0, ra * ra - x * x));
+      const meio = sa.clone().addScaledVector(u, x);
+      // a direção, no plano do círculo, de onde as mãos da pose estavam (ou para baixo, se não der para saber)
+      const lado = perto.clone().sub(meio);
+      lado.addScaledVector(u, -lado.dot(u));
+      if (lado.lengthSq() < 1e-6) { lado.set(0, -1, 0); lado.addScaledVector(u, -lado.dot(u)); }
+      lado.normalize();
+      const m = meio.addScaledVector(lado, raio);
+      alvoA = m.clone().addScaledVector(u, -meiaMao);
+      alvoB = m.clone().addScaledVector(u, meiaMao);
+    }
+    a.apontarBraco(bracoA, sa, alvoA, peso);
+    b.apontarBraco(bracoB, sb, alvoB, peso);
+  }
+
+  /** o braço (um pivô) apontado do ombro para `alvo` no mundo, misturado com o giro que ele já tinha */
+  private apontarBraco(braco: THREE.Group, ombro: THREE.Vector3, alvo: THREE.Vector3, peso: number): void {
+    const dir = alvo.clone().sub(ombro);
+    if (dir.lengthSq() < 1e-8) return;
+    const pai = braco.parent ?? this.body;
+    const qPai = pai.getWorldQuaternion(new THREE.Quaternion()).invert();
+    dir.applyQuaternion(qPai).normalize();
+    const mira = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+    braco.quaternion.slerp(mira, Math.min(1, peso));
+    braco.updateMatrixWorld(true);
+  }
+
+  /**
+   * Escreve a pose livre. O TRONCO gira em volta do QUADRIL (o corpo nasce com a origem nos pés: girar só a rotação
+   * levaria o quadril para a frente) e o corpo desce até o pé mais baixo encostar no chão — com a perna de trás no
+   * alto, o quadril fica em cima da de apoio. As PERNAS são do mundo: cada uma desconta o giro do tronco.
+   * A pegadinha do sinal mora aqui: o esquerdo nasce em −X, então "abrir" nele é `rotation.z` NEGATIVO.
+   */
+  private aplicarPoseLivre(p: PoseLivre): void {
+    const Q = THREE.Quaternion, E = THREE.Euler, V = THREE.Vector3;
+    const tronco = new Q().setFromEuler(new E(p.tronco.frente, p.tronco.torce, -p.tronco.lado, 'YXZ'));
+    this.body.quaternion.copy(tronco);
+    const inv = tronco.clone().invert();
+    const perna = this.alturaDaPerna;
+    // os membros: (frente, abre, torce) para a rotação local, com o sinal de cada lado
+    // primeiro abre para o lado, depois vai para a frente, por último o giro em volta do vertical (que leva o braço
+    // aberto para a frente sem fechar)
+    const giroDoMembro = (m: Membro, lado: -1 | 1): InstanceType<typeof E> => new E(-m.frente, -m.torce * lado, m.abre * lado, 'YXZ');
+    let pe = Infinity;
+    for (const [pivo, m, lado] of [[this.legL, p.pernaE, -1], [this.legR, p.pernaD, 1]] as const) {
+      const mundo = new Q().setFromEuler(giroDoMembro(m, lado));
+      pivo.quaternion.copy(inv).multiply(mundo);
+      // o pé em relação ao meio do quadril: o lado do quadril (que gira com o tronco) mais a perna (do mundo)
+      const ladoDoQuadril = new V(pivo.position.x, 0, 0).applyQuaternion(tronco);
+      const ponta = new V(0, -perna, 0).applyQuaternion(mundo);
+      pe = Math.min(pe, ladoDoQuadril.y + ponta.y);
+    }
+    // o meio do quadril: em cima da origem, na altura que deixa o pé mais baixo no chão (e o salto por cima)
+    const quadril = new V(0, perna, 0).applyQuaternion(tronco);
+    // no chão, o pé mais baixo encosta (e o salto soma); no colo de alguém, o quadril fica onde a cena mandar
+    const alturaDoQuadril = (-pe + p.sobe) * (1 - p.noAr) + p.sobe * p.noAr;
+    this.body.position.set(-quadril.x, alturaDoQuadril - quadril.y + this.altoDoPatins * (this.patinando ? 1 : 0), -quadril.z);
+    this.armL.rotation.copy(giroDoMembro(p.bracoE, -1));
+    this.armR.rotation.copy(giroDoMembro(p.bracoD, 1));
+    this.head.rotation.set(p.cabeca.frente, p.cabeca.torce, -p.cabeca.lado, 'YXZ');
+    this.maoDir.rotation.set(0, 0, 0);
+    for (const olho of this.olhos) olho.scale.y = 1.25 * (1 - 0.86 * p.olhos);
+  }
+
+  /**
    * A POSE DA DANÇA LENTA, por cima de quem está parado de pé (misturada pelo
    * `danca`, para entrar e sair sem tranco).
    *
@@ -2251,6 +2392,12 @@ export class CharacterRig {
     let delta = this.targetFacing - this.group.rotation.y;
     delta = Math.atan2(Math.sin(delta), Math.cos(delta));
     this.group.rotation.y += delta * Math.min(1, dt * 14);
+
+    // a pose livre (a dança no gelo) manda em tudo: a cena escreve o corpo a cada quadro
+    if (this.livre) {
+      this.aplicarPoseLivre(this.livre);
+      return;
+    }
 
     // o beijo manda em tudo enquanto dura: inclina o tronco e a cabeca para a
     // frente e recolhe os bracos, sem passo nenhum

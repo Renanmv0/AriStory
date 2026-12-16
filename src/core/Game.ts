@@ -14,6 +14,7 @@ import { MaosDadas } from '../entities/MaosDadas';
 import { Som } from '../audio/Som';
 import type { SomNome } from '../audio/efeitos';
 import { CharacterRig } from '../characters/CharacterRig';
+import type { PoseLivre } from '../characters/poseLivre';
 import { Previa } from '../characters/Previa';
 import { VOZES } from '../characters/vozes';
 import {
@@ -112,6 +113,8 @@ export class Game implements GameAPI {
   /** o beijo DEITADO (a barraca da clareira): da cena, por `beijarDeitados` */
   private readonly beijoDeitado: BeijoDeitado;
   private readonly dancaLentaDaDupla = new DancaLenta();
+  /** os dois de patins na marra, durante uma cena (a dança no gelo): ver `patinsNaCena` */
+  private patinsDaCena = false;
   /** o id da cena de agora — já vale DURANTE o `build` dela (o `current` só muda no fim) */
   private idDaCena = '';
   private readonly maos: MaosDadas;
@@ -459,6 +462,10 @@ export class Game implements GameAPI {
     this.beijo.cancelar(this.player, this.parceiro);
     this.beijoDeitado.cancelar(this.player, this.parceiro);
     this.dancaLentaDaDupla.cancelar(this.player, this.parceiro);
+    // a pose livre e os patins da cena não sobrevivem a uma troca de cena
+    this.player.rig.setPoseLivre(null);
+    this.parceiro.rig.setPoseLivre(null);
+    this.patinsDaCena = false;
     this.maos.soltar(this.player, this.parceiro);
     this.coracoes.limpar();
     this.podeBeijar = false;
@@ -1355,7 +1362,8 @@ export class Game implements GameAPI {
         (i) => i?.tipo === 'vestivel' && i.slot === 'pes' && i.funcional === true,
       ) ?? null;
       quem.patins = calcado !== null;
-      quem.rig.setPatins(calcado !== null, calcado);
+      // a cena pode calçar os dois na marra (a dança no gelo): sem par no pé, o da lojinha
+      quem.rig.setPatins(calcado !== null || this.patinsDaCena, calcado ?? (this.patinsDaCena ? ITENS.patins : null));
 
       // A roupa sai das MESMAS vagas: a vaga é o loadout, não há um segundo
       // armazenamento. Com o cache, `vestirRoupa` só roda quando algo mudou —
@@ -2678,6 +2686,32 @@ export class Game implements GameAPI {
   maosDe(quem: 'jogador' | 'parceiro', soADireita = false): THREE.Vector3 {
     const rig = (quem === 'jogador' ? this.player : this.parceiro).rig;
     return soADireita ? rig.maoDireitaNoMundo(new THREE.Vector3()) : rig.maosNoMundo(new THREE.Vector3());
+  }
+
+  maosDadasNaCena(pares: ReadonlyArray<{ a: 'jogador' | 'parceiro'; ladoA: 'E' | 'D'; b: 'jogador' | 'parceiro'; ladoB: 'E' | 'D'; peso: number }>): void {
+    const rig = (q: 'jogador' | 'parceiro') => (q === 'jogador' ? this.player : this.parceiro).rig;
+    for (const par of pares) CharacterRig.darAsMaos(rig(par.a), par.ladoA, rig(par.b), par.ladoB, par.peso);
+  }
+
+  poseLivreNaCena(quem: 'jogador' | 'parceiro', p: PoseLivre | null): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.setPoseLivre(p);
+  }
+
+  moverNaCena(quem: 'jogador' | 'parceiro', x: number, y: number, z: number, giro: number): void {
+    const c = quem === 'jogador' ? this.player : this.parceiro;
+    if (!c.riding) return;
+    c.object.position.set(x, y, z);
+    c.rig.group.rotation.y = giro;
+    c.rig.setFacing(giro);
+    c.rig.sombraEmbaixo(y);
+  }
+
+  patinsNaCena(sim: boolean): void {
+    this.patinsDaCena = sim;
+  }
+
+  alturaDoQuadrilDe(quem: 'jogador' | 'parceiro'): number {
+    return (quem === 'jogador' ? this.player : this.parceiro).rig.alturaDoQuadril;
   }
 
   comemorar(quem: 'jogador' | 'parceiro'): void {

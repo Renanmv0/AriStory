@@ -74,6 +74,12 @@ export interface Clima {
   sinos?: boolean;
   /** o GUIZO de trenó no contratempo (no lugar do chocalho): um chacoalhar metálico de dois tempinhos */
   guizo?: boolean;
+  /**
+   * A VALSA (a dança dos dois no gelo, `eventos/natal/dancaNoGelo.ts`): o compasso de TRÊS tempos (seis colcheias,
+   * e não oito), o baixo só no "um" e o acorde no "dois" e no "três" — o tum-pá-pá. Os outros climas não mudam: o
+   * compasso tem o contador dele, e em 4/4 ele bate com o de antes, colcheia por colcheia.
+   */
+  valsa?: boolean;
 }
 
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19];
@@ -291,6 +297,22 @@ export const CLIMAS: Record<string, Clima> = {
    * de sempre (vira um 12/8 preguiçoso), o arpejo de caixinha e a marimba
    * cantando pouco. Provisória: o Renan pode ter a música do casal.
    */
+  /**
+   * A VALSA NO GELO (a dança dos dois depois do show do Jean-Luc): uma valsa de caixinha de música em ré, 88 bpm (o
+   * compasso de três tempos dura ~2 s, o balanço da coreografia), o tum-pá-pá, o sininho de Natal cantando bastante
+   * e um giro romântico que volta para casa. Provisória: o Renan pode ter a valsa do casal.
+   */
+  'valsa-no-gelo': {
+    bpm: 88,
+    tonica: 38, // ré
+    giro: [maj7(0), m7(9), m7(2), dom7(7), maj7(0), maj7(5), m7(4), dom7(7)],
+    melodia: 0.8,
+    chocalho: false,
+    escala: PENTA,
+    reto: true,
+    sinos: true,
+    valsa: true,
+  },
   'danca-lenta': {
     bpm: 66,
     tonica: 43, // sol
@@ -352,6 +374,15 @@ const RITMOS = [
   [0, 4, 6],
   [1, 3, 4, 7],
 ];
+/** os da valsa: seis colcheias, a melodia caindo no "um" quase sempre */
+const RITMOS_DA_VALSA = [
+  [0, 2, 4],
+  [0, 3, 4],
+  [0, 2, 3, 4],
+  [0, 4],
+  [0, 1, 2, 4],
+  [2, 4, 5],
+];
 
 export class Musica {
   private clima: Clima = CLIMAS.padrao;
@@ -364,6 +395,9 @@ export class Musica {
   private frase: number[] = [];
   /** grau da escala em que a melodia está agora; ela anda daqui por passos */
   private grau = 2;
+  /** a colcheia dentro do compasso e o número do compasso (o compasso da valsa tem seis; o de sempre, oito) */
+  private noCompasso = 0;
+  private nCompasso = 0;
 
   constructor(
     private readonly ctx: AudioContext,
@@ -403,6 +437,8 @@ export class Musica {
   preAgendar(segundos: number): void {
     this.proximo = 0;
     this.passo = 0;
+    this.noCompasso = 0;
+    this.nCompasso = 0;
     while (this.proximo < segundos) {
       this.tocarPasso(this.passo, this.proximo);
       const colcheia = 30 / this.clima.bpm;
@@ -428,7 +464,17 @@ export class Musica {
   }
 
   private tocarPasso(passo: number, t: number): void {
-    const naBarra = passo % 8;
+    this.tocarNoCompasso(passo, t);
+    // o compasso anda depois de tocada a colcheia (o clima novo, se chegou, entrou no "um" dela)
+    this.noCompasso += 1;
+    if (this.noCompasso >= (this.clima.valsa ? 6 : 8)) {
+      this.noCompasso = 0;
+      this.nCompasso += 1;
+    }
+  }
+
+  private tocarNoCompasso(_passo: number, t: number): void {
+    const naBarra = this.noCompasso;
     if (naBarra === 0) {
       // troca de clima e sorteio da frase acontecem no começo do compasso
       if (this.proximoClima) {
@@ -438,19 +484,38 @@ export class Musica {
       // um desenho novo a cada dois compassos: o primeiro pergunta, o segundo
       // responde com o mesmo ritmo. Sorteando todo compasso a melodia vira
       // conversa de doido, sem nada para o ouvido segurar.
-      const compassoAtual = Math.floor(passo / 8);
+      const compassoAtual = this.nCompasso;
       if (compassoAtual % 2 === 0 || this.frase.length === 0) {
-        this.frase = RITMOS[Math.floor(this.sorte() * RITMOS.length)];
+        const ritmos = this.clima.valsa ? RITMOS_DA_VALSA : RITMOS;
+        this.frase = ritmos[Math.floor(this.sorte() * ritmos.length)];
       }
     }
 
     const c = this.clima;
-    const compasso = Math.floor(passo / 8);
+    const compasso = this.nCompasso;
     const acorde = c.giro[compasso % c.giro.length];
     const raiz = c.tonica + acorde.raiz;
 
+    // ------------------------------------------------------------- a valsa: o tum-pá-pá
+    if (c.valsa) {
+      if (naBarra === 0) {
+        // o "tum": o baixo comprido, alternando a fundamental e a quinta a cada compasso
+        tom(this.ctx, this.destino, { freq: nota(compasso % 2 ? raiz + 7 - 12 : raiz), quando: t, dur: 0.95, vol: 0.2, tipo: 'sine', abafo: 420 });
+      }
+      if (naBarra === 2 || naBarra === 4) {
+        // o "pá": o acorde curtinho e macio, na oitava do meio (sem a fundamental, que o baixo já disse)
+        for (const [i, intervalo] of acorde.notas.entries()) {
+          if (i === 0) continue;
+          tom(this.ctx, this.destino, {
+            freq: nota(raiz + 24 + intervalo), quando: t, dur: 0.34, vol: naBarra === 2 ? 0.05 : 0.04, tipo: 'triangle',
+            ataque: 0.015, detune: i % 2 ? 5 : -5, abafo: 2200,
+          });
+        }
+      }
+    }
+
     // ------------------------------------------------------------- baixo
-    if (naBarra === 0 || naBarra === 4) {
+    if (!c.valsa && (naBarra === 0 || naBarra === 4)) {
       const alvo = naBarra === 0 ? raiz : raiz + (this.sorte() < 0.4 ? 7 : 4);
       tom(this.ctx, this.destino, {
         freq: nota(alvo),
@@ -484,7 +549,7 @@ export class Musica {
 
     // ------------------------------------------------ acordes (tipo rhodes)
     // comping preguiçoso: entra no contratempo, que é o que dá o balanço
-    if (!c.arpejo && (naBarra === 2 || naBarra === 5 || (naBarra === 7 && this.sorte() < 0.35))) {
+    if (!c.arpejo && !c.valsa && (naBarra === 2 || naBarra === 5 || (naBarra === 7 && this.sorte() < 0.35))) {
       const base = raiz + 24; // oitava do meio, longe do baixo e da melodia
       for (const [i, intervalo] of acorde.notas.entries()) {
         if (i === 0 && naBarra !== 2) continue; // nem sempre repete a fundamental
@@ -514,7 +579,7 @@ export class Musica {
       this.grau = Math.max(0, Math.min(c.escala.length - 1, this.grau));
       // fecha o compasso numa nota do acorde: é o que soa resolvido
       const alvo =
-        naBarra >= 6 ? acorde.notas[Math.floor(this.sorte() * 3)] : c.escala[this.grau];
+        naBarra >= (c.valsa ? 4 : 6) ? acorde.notas[Math.floor(this.sorte() * 3)] : c.escala[this.grau];
       // registro da marimba: uma oitava e meia acima dos acordes, que é onde a
       // melodia canta sem virar apito. Mais alto que isto cansa em dois minutos.
       const base = c.tonica + 31;
