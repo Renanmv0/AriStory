@@ -7,9 +7,11 @@
  *    prompt "Sentar no camarote" e o peso na vista de sempre;
  *  - SHOW: sentar (a fala de antes e a pergunta), e o relógio do show parado em cada momento (`MARCOS_DO_SHOW`) com
  *    uma foto de cada; as falas na ordem; a memória; e TUDO DE VOLTA (o Jean-Luc, os patos, a turma, os holofotes
- *    apagados, a luz, a música, a dupla de pé no trapiche) e o "Ver o show no gelo de novo?".
+ *    apagados, a luz, a música, a dupla de pé no trapiche) e o "Ver o show no gelo de novo?";
+ *  - KITS: um kit por show — com o quebra-nozes já ganho, o show seguinte dá o cisne de inverno, o próximo o inverno
+ *    em Paris, e o quarto não dá mais nada.
  *
- * Uso: node scripts/natalShow.mjs /tmp/ns   (SO=sem|palco|show; CEL=1 no celular em pé; VEZES=3 acelera)
+ * Uso: node scripts/natalShow.mjs /tmp/ns   (SO=sem|palco|show|kits; CEL=1 no celular em pé; VEZES=3 acelera)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -230,6 +232,65 @@ if (parte('show')) {
   const pergunta = await p.evaluate(() => document.querySelector('.dialogue.show .text')?.textContent ?? '');
   ok(pergunta.includes('de novo'), `a segunda vez pergunta "de novo" (${pergunta})`);
   await p.getByRole('button', { name: 'Daqui a pouco' }).click();
+}
+
+// OS KITS SEGUINTES: um kit por show, na ordem — com o quebra-nozes já ganho, o show dá o cisne de inverno; o
+// próximo, o inverno em Paris; e o quarto show não dá mais nada (três shows seguidos na mesma página, acelerados)
+if (parte('kits')) {
+  await abrir('?natal&ate=dia&cena=villa-lobos');
+  const KITS = {
+    'natal:2026:kit-cisne-de-inverno': ['capuz-de-cisne-branco', 'capuz-de-cisne-negro', 'vestido-de-cisne-branco', 'vestido-de-cisne-negro', 'asinhas-de-cisne-branco', 'asinhas-de-cisne-negro', 'meia-calca-de-cisne-branca', 'meia-calca-de-cisne-negra', 'botinhas-de-gala-prateadas'],
+    'natal:2026:kit-inverno-em-paris': ['boina-de-paris-vermelha', 'boina-de-paris-marinho', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-vermelhas', 'luvas-sem-dedos-marinho'],
+  };
+  await p.evaluate(() => window.jogo.setFlag('natal:2026:kit-quebra-nozes'));
+  const contar = () => p.evaluate((kits) => {
+    const j = window.jogo;
+    const r = {};
+    for (const [flag, ids] of Object.entries(kits)) {
+      const de = (q) => ids.filter((id) => j.wardrobeItems(q).some((i) => i.id === id)).length;
+      r[flag] = { flag: !!j.flag(flag), ari: de('ari'), renan: de('renan'), anotado: ids.filter((id) => (j.save.premios ?? []).includes(id)).length };
+    }
+    return r;
+  }, KITS);
+  const assistir = async () => {
+    await p.evaluate(() => {
+      const g = window.jogo;
+      const it = g.current.world.interactables.find((i) => i.id === 'natal:dia:show-no-gelo');
+      g.debugPlace(it.x, it.z);
+    });
+    await p.waitForFunction(() => window.jogo.hot?.id === 'natal:dia:show-no-gelo' && !window.jogo.transitioning);
+    await p.keyboard.press('KeyE');
+    for (let i = 0; i < 10; i++) {
+      if (await p.evaluate(() => !!document.querySelector('.escolhas.show button'))) break;
+      await passarFala();
+    }
+    await p.waitForFunction(() => document.querySelector('.escolhas.show button'));
+    await p.getByRole('button', { name: 'Sentar no camarote' }).click();
+    await p.waitForFunction(() => window.jogo.current.world.root.userData.showNoGelo.tocando());
+    await p.evaluate(() => { window.jogo.current.world.root.userData.showNoGelo.ritmo.vezes = 8; });
+    const falas = [];
+    for (;;) {
+      const r = await p.evaluate(() => (document.querySelector('.dialogue.show') ? 'fala' : window.jogo.player.locked || window.jogo.current.world.root.userData.showNoGelo.tocando() ? 'espera' : 'fim'));
+      if (r === 'fala') { const f = await passarFala(); if (f) falas.push(f); continue; }
+      if (r === 'espera') { await p.waitForTimeout(250); continue; }
+      break;
+    }
+    await p.waitForTimeout(600);
+    return falas;
+  };
+  const f1 = await assistir();
+  const c1 = await contar();
+  const cisne = c1['natal:2026:kit-cisne-de-inverno'];
+  ok(cisne.flag && cisne.ari === 9 && cisne.renan === 9 && cisne.anotado === 9, `o segundo show dá o cisne de inverno (Ari ${cisne.ari}/9, Renan ${cisne.renan}/9, anotado ${cisne.anotado}/9)`);
+  ok(!c1['natal:2026:kit-inverno-em-paris'].flag && c1['natal:2026:kit-inverno-em-paris'].ari === 0, 'e ainda não o de Paris');
+  ok(f1.some((f) => f.includes('cisne branco e um cisne negro')) && !f1.some((f) => f.includes('Attendez')), 'as falas do cisne (e não as do quebra-nozes)');
+  const f2 = await assistir();
+  const paris = (await contar())['natal:2026:kit-inverno-em-paris'];
+  ok(paris.flag && paris.ari === 6 && paris.renan === 6 && paris.anotado === 6, `o terceiro show dá o inverno em Paris (Ari ${paris.ari}/6, Renan ${paris.renan}/6, anotado ${paris.anotado}/6)`);
+  ok(f2.some((f) => f.includes('direto de Paris')), 'as falas de Paris');
+  const f3 = await assistir();
+  ok(!f3.some((f) => f.includes('Attendez') || f.includes('cisne branco') || f.includes('direto de Paris')), 'o quarto show não dá mais kit nenhum');
+  ok(f3.some((f) => f.includes('Amanhã tem de novo')), 'mas o show acaba do jeito de sempre');
 }
 
 ok(erros.length === 0, `sem erro de console (${erros.slice(0, 3).join(' | ')})`);

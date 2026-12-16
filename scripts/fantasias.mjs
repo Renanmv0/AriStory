@@ -37,6 +37,10 @@ const FANTASIAS = {
   quebraNozesAzul: ['barretina-quebra-nozes-azul', 'jaqueta-quebra-nozes-azul', 'calca-quebra-nozes-azul', 'botas-quebra-nozes', 'luvas-quebra-nozes'],
   cabana: ['gorro-da-cabana-vermelho', 'sueter-da-cabana-vermelho', 'calca-de-curling-vermelha', 'sapatos-de-curling'],
   cabanaVerde: ['gorro-da-cabana-verde', 'sueter-da-cabana-verde', 'calca-de-curling-verde', 'sapatos-de-curling'],
+  cisne: ['capuz-de-cisne-branco', 'vestido-de-cisne-branco', 'asinhas-de-cisne-branco', 'meia-calca-de-cisne-branca', 'botinhas-de-gala-prateadas'],
+  cisneNegro: ['capuz-de-cisne-negro', 'vestido-de-cisne-negro', 'asinhas-de-cisne-negro', 'meia-calca-de-cisne-negra', 'botinhas-de-gala-prateadas'],
+  paris: ['boina-de-paris-vermelha', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-vermelhas'],
+  parisMarinho: ['boina-de-paris-marinho', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-marinho'],
 };
 /** onde cada vaga pendura (o tronco também no braço, pela manga) */
 const PAI = { cabeca: ['cabeca'], tronco: ['corpo'], pernas: ['perna'], pes: ['perna'], maos: ['braco'], acessorio: ['corpo'] };
@@ -70,7 +74,7 @@ await abrir('cena=escola-ginasio&em=5,6&olhar=0.35');
 console.log('\n1. as fichas');
 const todas = [...new Set(Object.values(FANTASIAS).flat())];
 /** o uniforme da Cabana é ROUPA, não fantasia: não entra no filtro 🎃 */
-const SO_ROUPA = new Set([...FANTASIAS.cabana, ...FANTASIAS.cabanaVerde]);
+const SO_ROUPA = new Set([...FANTASIAS.cabana, ...FANTASIAS.cabanaVerde, ...FANTASIAS.paris, ...FANTASIAS.parisMarinho]);
 const KIT_INTEIRO = new Set(['abobora', 'pirata', 'gato', 'espantalho', 'bruxinho', 'neve']);
 const fichas = await j((ids) => ids.map((id) => {
   const f = window.aristoryItens[id];
@@ -161,7 +165,8 @@ for (const [nome, ids] of Object.entries(FANTASIAS)) {
   for (const quem of ['ari', 'renan']) {
     const erradas = ids.filter((id) => !(PAI[slots[id]] ?? []).every((p) => (m[quem].pais[id] ?? []).includes(p)));
     ok(erradas.length === 0, `${nome} no ${quem}: cada peça no pai certo (${erradas.map((id) => `${id}→${m[quem].pais[id]}`).join(', ') || 'todas'})`);
-    ok(m[quem].pe.every((v) => !v), `${nome} no ${quem}: o pé do rig some dentro do calçado (${m[quem].pe})`);
+    // (o inverno em Paris não tem calçado: o pé é o de sempre)
+    if (ids.some((id) => slots[id] === 'pes')) ok(m[quem].pe.every((v) => !v), `${nome} no ${quem}: o pé do rig some dentro do calçado (${m[quem].pe})`);
     ok(m[quem].baixo > -0.01, `${nome} no ${quem}: nada abaixo do chão (${m[quem].baixo})`);
   }
   const posar = (olhar) => j((olhar) => { window.jogo.debugPlace(5, 6, olhar); window.jogo.setZoom(1.0); }, olhar);

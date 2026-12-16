@@ -71,6 +71,10 @@ import {
   barretina, botasDeQuebraNozes, calcaDeGala, calcaXadrezDeCurling, gorroNordico, jaquetaDeQuebraNozes, luvasDeGala,
   mangaDeQuebraNozes, mangaNordica, sapatoDeCurling, sueterNordico,
 } from './natal/roupasDeInverno';
+import {
+  asinhasDeCisne, boinaDeParis, botinhasDeGala, cachecolDeParis, capuzDeCisne, luvasSemDedos, mangaDoTrenchDeParis,
+  meiaDeBailarina, punhoDeCisne, trenchDeParis, vestidoDeCisne,
+} from './natal/roupasDoShow';
 import { cestaDeAbobora, mapinhaEnrolado } from './halloween/boutique';
 import { CHAVE_DA_CACA, mapinhaDaEstella, pistasDaCaca } from './halloween/mapinha';
 
@@ -2198,6 +2202,124 @@ export const ITENS = {
     nota: 'da Cabana · um pé desliza, o outro segura',
     extra: sapatoDeCurling,
   },
+  /* ====================================================================
+   *      OS KITS DO SHOW DO JEAN-LUC, 2 e 3 (`world/natal/roupasDoShow.ts`)
+   * ====================================================================
+   * O CISNE DE INVERNO (fantasia, o filtro 🎃: o cisne branco e o cisne
+   * negro, e as botinhas de gala prateadas para os dois) e o INVERNO EM PARIS
+   * (roupa: a boina e as luvas em vermelho e em marinho, o trench creme e o
+   * cachecol tricolor). Pedido do Renan, 2026-12-16.
+   */
+  capuzDeCisneBranco: {
+    id: 'capuz-de-cisne-branco', nome: 'Capuz de cisne branco', icone: '🦢',
+    tipo: 'vestivel', slot: 'cabeca', cobreCabelo: true,
+    cor: P.cisneBranco, corDetalhe: P.cisneBicoLaranja,
+    nota: 'do Jean-Luc · com o bico, os olhinhos e a gola de penas',
+    extra: capuzDeCisne,
+  },
+  capuzDeCisneNegro: {
+    id: 'capuz-de-cisne-negro', nome: 'Capuz de cisne negro', icone: '🦢',
+    tipo: 'vestivel', slot: 'cabeca', cobreCabelo: true,
+    cor: P.cisneNegro, corDetalhe: P.cisneBicoVermelho,
+    nota: 'do Jean-Luc · com o bico vermelho, os olhinhos e a gola de penas',
+    extra: capuzDeCisne,
+  },
+  vestidoDeCisneBranco: {
+    id: 'vestido-de-cisne-branco', nome: 'Vestido de cisne branco', icone: '🩰',
+    tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.cisnePrata,
+    cor: P.cisneBranco, corDetalhe: P.cisneBranco,
+    bracosNus: true, pernasNuas: true, peitoNu: true,
+    nota: 'do Jean-Luc · o tutu de penas fofas e o cós de cristal',
+    extra: vestidoDeCisne, extraBraco: punhoDeCisne,
+  },
+  vestidoDeCisneNegro: {
+    id: 'vestido-de-cisne-negro', nome: 'Vestido de cisne negro', icone: '🩰',
+    tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.cisnePrata,
+    cor: P.cisneNegro, corDetalhe: P.cisneNegro,
+    bracosNus: true, pernasNuas: true, peitoNu: true,
+    nota: 'do Jean-Luc · o tutu de penas fofas e o cós de cristal',
+    extra: vestidoDeCisne, extraBraco: punhoDeCisne,
+  },
+  asinhasDeCisneBranco: {
+    id: 'asinhas-de-cisne-branco', nome: 'Asinhas de cisne branco', icone: '🪽',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', nasCostas: true,
+    cor: P.cisneBranco, corDetalhe: P.cisnePontaClara,
+    nota: 'do Jean-Luc · batem devagar parado e depressa andando',
+    extra: asinhasDeCisne,
+  },
+  asinhasDeCisneNegro: {
+    id: 'asinhas-de-cisne-negro', nome: 'Asinhas de cisne negro', icone: '🪽',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', nasCostas: true,
+    cor: P.cisneNegro, corDetalhe: P.cisneBranco,
+    nota: 'do Jean-Luc · pretas, com a ponta branca',
+    extra: asinhasDeCisne,
+  },
+  meiaCalcaDeCisneBranca: {
+    id: 'meia-calca-de-cisne-branca', nome: 'Meia-calça de cisne branca', icone: '🧦',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.cisneBranco,
+    nota: 'do Jean-Luc · de bailarina, com os cristaizinhos do lado',
+    extra: meiaDeBailarina,
+  },
+  meiaCalcaDeCisneNegra: {
+    id: 'meia-calca-de-cisne-negra', nome: 'Meia-calça de cisne negra', icone: '🧦',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.cisneNegro,
+    nota: 'do Jean-Luc · de bailarina, com os cristaizinhos do lado',
+    extra: meiaDeBailarina,
+  },
+  botinhasDeGalaPrateadas: {
+    id: 'botinhas-de-gala-prateadas', nome: 'Botinhas de gala prateadas', icone: '⛸️',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.cisnePrata, corDetalhe: P.cisneBranco,
+    substituiPe: true,
+    nota: 'do Jean-Luc · de patinação, com a gola de penas',
+    extra: botinhasDeGala,
+  },
+  boinaDeParisVermelha: {
+    id: 'boina-de-paris-vermelha', nome: 'Boina vermelha de Paris', icone: '🇫🇷',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.parisBoinaVermelha, corDetalhe: P.parisFaixaDaBoina,
+    nota: 'do Jean-Luc · com o raminho de azevinho',
+    extra: boinaDeParis,
+  },
+  boinaDeParisMarinho: {
+    id: 'boina-de-paris-marinho', nome: 'Boina marinho de Paris', icone: '🇫🇷',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.parisBoinaMarinho, corDetalhe: P.parisFaixaDaBoina,
+    nota: 'do Jean-Luc · com o raminho de azevinho',
+    extra: boinaDeParis,
+  },
+  trenchDeParis: {
+    id: 'trench-de-paris', nome: 'Trench creme de Paris', icone: '🧥',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.parisTrenchCreme, corDetalhe: P.parisTrenchCremeEscuro,
+    nota: 'do Jean-Luc · com a torre Eiffel na lapela',
+    extra: trenchDeParis, extraBraco: mangaDoTrenchDeParis,
+  },
+  cachecolDeParis: {
+    id: 'cachecol-de-paris', nome: 'Cachecol de Paris', icone: '🧣',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.parisAzul, corDetalhe: P.parisVermelho,
+    nota: 'do Jean-Luc · azul, branco e vermelho, com floquinhos',
+    extra: cachecolDeParis,
+  },
+  luvasSemDedosVermelhas: {
+    id: 'luvas-sem-dedos-vermelhas', nome: 'Luvas sem dedos vermelhas', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.parisBoinaVermelha, corDetalhe: P.parisBranco,
+    nota: 'do Jean-Luc · de tricô, com o floquinho no dorso',
+    extra: luvasSemDedos,
+  },
+  luvasSemDedosMarinho: {
+    id: 'luvas-sem-dedos-marinho', nome: 'Luvas sem dedos marinho', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.parisBoinaMarinho, corDetalhe: P.parisBranco,
+    nota: 'do Jean-Luc · de tricô, com o floquinho no dorso',
+    extra: luvasSemDedos,
+  },
 
   /* ====================================================================
    *      AS FANTASIAS DA CAÇA (`world/fantasiasDaCaca.ts`)
@@ -2568,6 +2690,19 @@ export const KIT_QUEBRA_NOZES: readonly ItemDef[] = [
   ITENS.calcaDeGalaVermelha, ITENS.calcaDeGalaAzul, ITENS.botasDeQuebraNozes, ITENS.luvasDeGala,
 ];
 
+/** o kit CISNE DE INVERNO, o segundo prêmio do show do Jean-Luc: o cisne branco, o cisne negro e as botinhas de gala */
+export const KIT_CISNE_DE_INVERNO: readonly ItemDef[] = [
+  ITENS.capuzDeCisneBranco, ITENS.capuzDeCisneNegro, ITENS.vestidoDeCisneBranco, ITENS.vestidoDeCisneNegro,
+  ITENS.asinhasDeCisneBranco, ITENS.asinhasDeCisneNegro, ITENS.meiaCalcaDeCisneBranca, ITENS.meiaCalcaDeCisneNegra,
+  ITENS.botinhasDeGalaPrateadas,
+];
+
+/** o INVERNO EM PARIS, o terceiro prêmio do show do Jean-Luc: o estilo dele, a boina e as luvas em vermelho e em marinho */
+export const KIT_INVERNO_EM_PARIS: readonly ItemDef[] = [
+  ITENS.boinaDeParisVermelha, ITENS.boinaDeParisMarinho, ITENS.trenchDeParis, ITENS.cachecolDeParis,
+  ITENS.luvasSemDedosVermelhas, ITENS.luvasSemDedosMarinho,
+];
+
 /** o UNIFORME DA CABANA, o prêmio da primeira vitória no curling (`eventos/natal/jogoDeCurling.ts`): o vermelho e o verde */
 export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
   ITENS.gorroNordicoVermelho, ITENS.gorroNordicoVerde, ITENS.sueterDaCabanaVermelho, ITENS.sueterDaCabanaVerde,
@@ -2576,10 +2711,10 @@ export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
 
 /**
  * todas as FANTASIAS (o filtro 🎃 do guarda-roupa): as duas da Estella, as
- * cinco da caça e as coroas do concurso do Halloween, e o boneco de neve e o
- * quebra-nozes do Natal
+ * cinco da caça e as coroas do concurso do Halloween, e o boneco de neve, o
+ * quebra-nozes e o cisne de inverno do Natal
  */
-export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE, ...KIT_QUEBRA_NOZES];
+export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE, ...KIT_QUEBRA_NOZES, ...KIT_CISNE_DE_INVERNO];
 
 /** a peça é de FANTASIA de Halloween (o filtro 🎃 do guarda-roupa) */
 export function ehFantasia(id: string): boolean {

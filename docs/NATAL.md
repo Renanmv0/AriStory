@@ -926,14 +926,23 @@ começar pelos consertos:
   chegava. Agora, montando a sala com a meia-noite e sem o dia 25 (`montarMeiaNoiteNaSala`), o jogo marca o dia
   25 e avisa: "Vocês cochilaram no sofá depois da dança… Feliz Natal! A turma está no Villa-Lobos."
 - **A listinha do dia 25** (`listaDoDia` em `eventos/natal/proximoPasso.ts`). O lembrete do diário e o cartãozinho
-  mostram "Dia de Natal: N de 4", com um ✓ em cada coisa feita:
+  mostram "Dia de Natal: N de 6", com um ✓ em cada coisa feita:
   - olhar a árvore grande;
   - feliz Natal à turma, que conta as nove conversas do parque. Cada conversa marca
     `natal:dia:falou:<id>`; os ids estão em `CONVERSAS_DO_DIA`, `eventos/Natal.ts`;
   - bolinha de neve no par;
-  - ganhar a guerra de neve.
+  - ganhar a guerra de neve;
+  - **"Visite a cabana da Josefina"** (o nome é do Renan, 2026-12-16): feito com a cena da PEDRA VIVA vista
+    (`natal:dia:curling:pedra-viva`, §5.12) — ganhar a partida não precisa;
+  - **"A apresentação no lago"** (o nome é do Renan): feito com o SHOW DO JEAN-LUC assistido
+    (`natal-2026-show-no-gelo`, §5.11).
 
-  O texto aponta a primeira que falta, e a lista some com as quatro feitas. O `LembreteDoDiario` (`ui/Ui.ts`)
+  Eram quatro; as duas últimas entraram em 2026-12-16 (pedido do Renan: "adicione o curling e a apresentação do
+  Jean-Luc na lista do que fazer no natal, mas deixe com os nomes: visite a cabana da Josefina e a apresentação no
+  lago"). As dicas das duas (o texto do cartãozinho quando são a próxima) são minhas, provisórias, e não contam o
+  que tem lá. O texto aponta a primeira que falta, e a lista some com as seis feitas. A foto da turma e a última
+  noite esperam as SEIS (`diaDeNatalCompleto`); quem já tirou a foto da turma antes da mudança não volta atrás
+  (`fotoNaArvoreFeita` também conta como dia completo). O `LembreteDoDiario` (`ui/Ui.ts`)
   ganhou `itens`, genérico.
 - **A música de Natal** (`audio/musica.ts`). São três climas novos, com duas chaves novas: `sinos` (a melodia num
   sininho de celesta, no lugar da marimba) e `guizo` (o guizo de trenó no contratempo).
@@ -989,7 +998,7 @@ roupas de natal e confortáveis em casa"; "depois que dormimos no dia 25, o parq
 passamos um Natal juntos" (por isso as falas da noite só lembram o dia do jogo, sem inventar tradição). Mora em
 `eventos/natal/fimDoNatal.ts`.
 
-- **O gatilho.** As quatro coisas da listinha do dia 25 feitas (`diaDeNatalCompleto`, em `proximoPasso.ts`) E a
+- **O gatilho.** As seis coisas da listinha do dia 25 feitas (`diaDeNatalCompleto`, em `proximoPasso.ts`) E a
   FOTO DA TURMA na árvore tirada (§5.8, `fotoNaArvoreFeita`): no fim dela, quem acompanha chama ("Que dia… Bora pra
   casa? A última noite de Natal é nossa, no sofá."), e o lembrete do diário vira "Natal: a última noite".
 - **A casa de noite.** A sala e o quarto anoitecem (a mesma noite da meia-noite, `anoitecerEmCasa`) com a canção de
@@ -1034,7 +1043,8 @@ juntarem para foto já vai ser de noite para vermos os pisca pisca" (então, sem
 primeira versão, "gostaria que o ângulo da foto fosse tirado um pouco mais de cima" (2026-12-10). Mora em
 `eventos/natal/fotoNaArvore.ts`, montada pelo `noParque.ts`; a câmera no tripé é `world/natal/cameraNoTripe.ts`.
 
-- **A noite cai sozinha.** Com as quatro coisas da listinha feitas, assim que a dupla fica livre (fora da guerra), o
+- **A noite cai sozinha.** Com as seis coisas da listinha feitas, assim que a dupla fica livre (fora da guerra e de
+  qualquer cena: o show e a pedra viva travam a dupla), o
   céu de inverno passa pelo crepúsculo até a noite em 6 s (`momentoNaFila`, `NOITE_NO_PARQUE`: o mesmo azul da ceia
   com o luar), os postes acendem e a árvore fica só pisca-pisca. Recarregar com o dia feito já abre de noite. Quem
   acompanha comenta ("Tudo feito!…", "Olha o céu… Já tá anoitecendo. E acenderam todos os pisca-piscas!", "A
@@ -1177,7 +1187,8 @@ e bonitos". Dois PRESENTES DOURADOS a mais no parque nevado, no mesmo `eventos/n
 
 Ideia do Renan (2026-12-14): "e se no dia 25 o lago estivesse congelado e tivesse algum evento relacionado com
 patinação no lago". Ele escolheu o SHOW ENGRAÇADO (os bichos descobrindo o gelo) e depois a DANÇA A DOIS NO GELO com as
-notas da turma, como EXTRA (fora da listinha do dia 25: a foto da turma continua liberando com as quatro de sempre).
+notas da turma, como EXTRA (fora da listinha do dia 25, no começo; desde 2026-12-16 o SHOW está na listinha como "A
+apresentação no lago", §1.6 — a dança continua extra).
 Em três partes, uma de cada vez: (1) o lago congelado, (2) o show, (3) a dança.
 
 **Parte 1 — o lago congelado (FEITA).** Só no dia 25 (`lagoCongelado(g)` em `eventos/Natal.ts`: o dia de Natal com o
@@ -1247,21 +1258,46 @@ Tudo em `eventos/natal/showNoGelo.ts`; as peças em `world/natal/palcoDoGelo.ts`
 - **Peso** (`?natal&ate=dia`, a isométrica parada no camarote, com e sem as peças do palco): 957 → 999 desenhos e
   412 → 440 mil triângulos no computador; 512 → 524 desenhos no celular em pé. O que só existe no show (o buraco,
   as poças, o feixe, as partículas) fica escondido fora dele.
-- **Teste:** `scripts/natalShow.mjs` (`SO=sem|palco|show`; `MARCOS=C_RACHA,C_SALTO…` fotografa só alguns momentos;
+- **Teste:** `scripts/natalShow.mjs` (`SO=sem|palco|show|kits`; `MARCOS=C_RACHA,C_SALTO…` fotografa só alguns momentos;
   `VEZES=4` acelera).
 
 **O prêmio do show: um kit de roupa por show assistido** (2026-12-15, pedido do Renan: "mais roupas de natal como
 premios … depois da apresentação do Jean-Luc"). No fim do show, depois do "E a gente de camarote", o Jean-Luc entrega
 o próximo kit que falta da lista `PREMIOS_DO_SHOW` (`eventos/natal/showNoGelo.ts`), cada um com a SUA flag — e não a
-memória do show: quem já tinha visto o show antes de o prêmio existir ganha no próximo. Hoje a lista tem um: o **kit
+memória do show: quem já tinha visto o show antes de o prêmio existir ganha no próximo. Hoje a lista tem TRÊS, um por
+show, nessa ordem (o quarto show em diante não dá mais nada). O primeiro é o **kit
 quebra-nozes** (`KIT_QUEBRA_NOZES`, flag `natal:2026:kit-quebra-nozes`; as peças em `world/natal/roupasDeInverno.ts`):
 a barretina preta com o penacho fofo, a estrela e a roseta; a jaqueta de gala com os alamares, as dragonas, o cinto
 e a fivela; a calça branca de listra (que entra no cano da bota); as botas pretas com o aro e a borla dourados; e as
 luvas brancas de punho largo — em duas versões que combinam (a jaqueta VERMELHA e a AZUL-REAL, a listra da calça
-na cor da jaqueta; a barretina com a roseta de cada cor). É fantasia (filtro 🎃; desde 2026-12-15 se pinta no ateliê: a cor da jaqueta e o dourado). A ordem dos
-próximos, escolhidos pelo Renan, é o **Cisne de Inverno** e depois o **Inverno em Paris** (a fazer: uma entrada a mais
-na lista cada). As falas da entrega são minhas (provisórias). O teste (`natalShow.mjs SO=show`) confere o kit nos
-dois guarda-roupas e a fala depois do "camarote".
+na cor da jaqueta; a barretina com a roseta de cada cor). É fantasia (filtro 🎃; desde 2026-12-15 se pinta no ateliê: a cor da jaqueta e o dourado).
+
+Os outros dois foram FEITOS em 2026-12-16 (pedido do Renan: "crie os kits de prêmio do show!"), com as descrições que
+ele escolheu; as peças moram em `world/natal/roupasDoShow.ts`:
+
+- o **kit cisne de inverno** (`KIT_CISNE_DE_INVERNO`, flag `natal:2026:kit-cisne-de-inverno`; fantasia, filtro 🎃) —
+  "o cisne do show, como o kit de boneco de neve: capuz branco com bico e olhinho, asinhas nas costas, tutu de penas
+  fofas e patins de gala prateados". Em duas versões que combinam: o CISNE BRANCO (bico laranja, a ponta da asa
+  cinza-gelo) e o CISNE NEGRO (bico vermelho, a ponta da asa branca, como o cisne negro de verdade). O capuz é de
+  bichinho inteiro: esconde o cabelo (`cobreCabelo` — por cima da juba do Ari ele virava um guarda-chuva), abraça a
+  cabeça e enquadra o rosto com uma BOA DE PLUMAS (`boaFofa`; as penas soltas na beira liam como dentinhos), com o
+  bico de calombo preto, os olhinhos de aro prateado e o topete. O vestido é o corpete de plumagem em escama com a gola
+  de penas, o cós de cristal e o TUTU (a saia viva de plumagem e duas de tule, e três voltas de PENAS em lote caindo do
+  cós), com o punho de plumas no pulso. As asinhas são de três fileiras de penas em lote (as rêmiges na cor do
+  detalhe) e batem como as do morceguinho. A meia-calça de bailarina (branca e preta) tem os cristaizinhos na costura.
+  E os "patins de gala prateados" são as BOTINHAS DE GALA prateadas, de patinação, com a gola de plumas e o cadarço
+  cruzado — SEM a lâmina: o pé da roupa pisa no chão do rig, e a lâmina furaria o chão; no gelo, o jogo já calça os
+  patins de gelo de verdade;
+- o **inverno em Paris** (`KIT_INVERNO_EM_PARIS`, flag `natal:2026:kit-inverno-em-paris`; ROUPA, fora do 🎃) — "o estilo
+  do Jean-Luc: boina vermelha com raminho de azevinho, cachecol listrado azul, branco e vermelho com floquinhos,
+  casaco trench creme e luvas sem dedos". A boina e as luvas em VERMELHO e em MARINHO (as versões que combinam); o
+  trench (o da boutique, em creme, com o broche da torre Eiffel na lapela) e o cachecol (duas voltas por cima do que
+  estiver por baixo, `m.porBaixo`, e as duas pontas com franja nas três cores) são um só para os dois.
+
+Tudo se pinta no ateliê. As falas da entrega são minhas (provisórias). O teste (`natalShow.mjs SO=show`) confere o
+quebra-nozes nos dois guarda-roupas e a fala depois do "camarote"; o `SO=kits` assiste a três shows seguidos com o
+quebra-nozes já ganho (o cisne, depois Paris, depois nada). As peças são fotografadas pelo `fantasias.mjs`
+(`FANTASIA=cisne|cisneNegro|paris|parisMarinho`).
 
 **Parte 3 — a dança a dois no gelo (FEITA, 2026-12-16).** O pedido do Renan: "animações muito fluidas, muito
 bonitas. Que a câmera seja usada corretamente, que fique legal. Pode ter um momento engraçado no meio. E só é liberada
@@ -1328,7 +1364,8 @@ plantinhas para se esconder do frio ao lado do rio, e dentro teria pedras de cur
 começar a cutscene do rocco jogando a josefina como pedra de curling e logo depois poderiamos jogar, a josefina que
 fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do curling."
 
-**O que ficou no jogo** (só no dia 25, pelo `lagoCongelado(g)`, como o lago do Jean-Luc; extra, fora da listinha):
+**O que ficou no jogo** (só no dia 25, pelo `lagoCongelado(g)`, como o lago do Jean-Luc; a cena da pedra viva está na
+listinha do dia desde 2026-12-16, como "Visite a cabana da Josefina", §1.6; a partida continua extra):
 
 - **O rio congelado** (`scenes/villaLobos.ts`): o rio do fundo do parque, depois da barraca da clareira, vira gelo (o
   mesmo decalque com o material de gelo, que escorrega). Fechado por cordas de bandeirinhas na outra margem e nas

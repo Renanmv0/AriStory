@@ -15,7 +15,7 @@ import { NuvemDeParticulas } from '../../core/shaders';
 import { pocaDeHolofote, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { ARI, RENAN } from '../../characters/cast';
-import { KIT_QUEBRA_NOZES } from '../../world/itens';
+import { KIT_CISNE_DE_INVERNO, KIT_INVERNO_EM_PARIS, KIT_QUEBRA_NOZES } from '../../world/itens';
 import { fundir } from '../../world/fundir';
 import { haloDeLampada } from '../../world/furniture';
 import { circuloEncosta } from '../../world/collision';
@@ -31,7 +31,7 @@ import type { EstadoDaGuerra } from './guerraDeNeve';
  *
  * No dia 25, com o lago congelado, oito HOLOFOTES de teatro ficam em volta do lago (apagados), ligados por um cabo
  * na neve, e na ponta do trapiche há um CAMAROTE: a namoradeira de veludo com a plaquinha "Réservé". Sentar nela
- * abre o show (extra, fora da listinha do dia). Tudo é uma conta do relógio da cena (`C`, em segundos, com a câmera
+ * abre o show (na listinha do dia como "A apresentação no lago", desde 2026-12-16). Tudo é uma conta do relógio da cena (`C`, em segundos, com a câmera
  * lenta já dentro), como a entrada do Noel na ceia: a pose do Jean-Luc, a dos patos, os holofotes, a luz e a câmera
  * saem de `posar(C)`. As falas param o relógio entre os atos.
  *
@@ -66,8 +66,9 @@ export const MEMORIA_DO_SHOW = 'natal-2026-show-no-gelo';
  * OS PRÊMIOS DO SHOW: o Jean-Luc dá UM kit por show assistido, na ordem da
  * lista — o primeiro show (ou o próximo, para quem já tinha visto antes de o
  * prêmio existir) dá o primeiro kit que falta. Cada kit tem a flag dele, e não
- * a memória do show: quem já tem a memória ainda ganha. Kit novo (o Cisne de
- * Inverno, o Inverno em Paris) é uma entrada a mais no fim.
+ * a memória do show: quem já tem a memória ainda ganha. Hoje são três: o
+ * quebra-nozes, o cisne de inverno e o inverno em Paris (o terceiro show em
+ * diante não dá mais nada). Kit novo é uma entrada a mais no fim.
  * As falas são PROVISÓRIAS (escritas aqui, não pelo Renan).
  */
 export const PREMIOS_DO_SHOW: readonly {
@@ -88,6 +89,30 @@ export const PREMIOS_DO_SHOW: readonly {
     ],
     toast: 'O kit quebra-nozes foi para o guarda-roupa dos dois!',
     icone: '💂',
+  },
+  {
+    flag: 'natal:2026:kit-cisne-de-inverno',
+    pecas: KIT_CISNE_DE_INVERNO,
+    falas: [
+      ['Jean-Luc', 'Vocês voltaram! Então merecem o figurino do meu número mais difícil: o cisne.'],
+      ['Jean-Luc', 'O capuz com o bico, as asinhas, o tutu de penas e as botinhas de gala. Um cisne branco e um cisne negro: o balé inteiro!'],
+      [ARI.name, 'Asinhas que batem! Eu vou andar pela casa batendo asa.'],
+      [RENAN.name, 'Eu fico com o cisne negro. Merci, Jean-Luc!'],
+    ],
+    toast: 'O kit cisne de inverno foi para o guarda-roupa dos dois!',
+    icone: '🦢',
+  },
+  {
+    flag: 'natal:2026:kit-inverno-em-paris',
+    pecas: KIT_INVERNO_EM_PARIS,
+    falas: [
+      ['Jean-Luc', 'Três shows! Vocês já são de casa. Este é o meu estilo de inverno, direto de Paris.'],
+      ['Jean-Luc', 'A boina com o azevinho, o cachecol azul, branco e vermelho, o trench creme e as luvas sem dedos — para aplaudir sem passar frio. Oh là là!'],
+      [ARI.name, 'A gente vai parecer dois parisienses passeando no Villa-Lobos.'],
+      [RENAN.name, 'Merci beaucoup, Jean-Luc!'],
+    ],
+    toast: 'O kit inverno em Paris foi para o guarda-roupa dos dois!',
+    icone: '🗼',
   },
 ];
 

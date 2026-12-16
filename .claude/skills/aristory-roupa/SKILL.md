@@ -960,6 +960,23 @@ memória do evento: quem já tinha a memória antes do prêmio ganha na próxima
 Teste: `FANTASIA=quebraNozes|quebraNozesAzul|cabana|cabanaVerde node
 scripts/fantasias.mjs`.
 
+### `natal/roupasDoShow.ts` — o cisne e Paris (a pena em lote e a boa de plumas)
+
+Os kits 2 e 3 do show do Jean-Luc (o CISNE DE INVERNO, fantasia; o INVERNO EM PARIS, roupa). O que ficou de kit:
+
+- **a pena** (`geoPena`, uma geometria só) em **lote** (`lotePenas`: base, direção, face, comprimento e a cor
+  por cópia, que vem da ficha — o ateliê pinta): o tutu, a gola do decote e as três fileiras de cada asa;
+- **pena solta na BEIRA lê como dente**: na beira do capuz, no punho e na boca da botinha ela virou a
+  **boa de plumas** (`boaFofa`: um tubo ao longo de pontos que incha em bolotas e é amassado em volta);
+- **capuz de bichinho inteiro esconde o cabelo** (`cobreCabelo: true`) e abraça o CRÂNIO, com a abertura do
+  rosto: por cima da juba medida do Ari (`m.cabelo`) ele virava um guarda-chuva com franja;
+- **calçado de patinação sem lâmina**: a peça de pé pisa no chão do rig, e a lâmina furaria o chão (no gelo o
+  jogo já calça os patins de gelo);
+- **o cachecol por cima de qualquer coisa** (acessório do corpo): a volta usa `m.porBaixo` em cada ângulo, então
+  passa por cima da gola do trench; enfeite de lapela vai do lado oposto ao das pontas do cachecol.
+
+Teste: `FANTASIA=cisne|cisneNegro|paris|parisMarinho node scripts/fantasias.mjs`.
+
 ## Regressão
 
 `sobreTronco`, `porExtras` e `aplicarVisual` (`CharacterRig.ts`) são

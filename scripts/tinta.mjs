@@ -62,7 +62,9 @@ const auditoria = await j(() => {
     const o = [];
     const ver = (raiz) => raiz.traverse((m) => {
       if (!m.isMesh || !m.visible) return;
-      for (const mt of [m.material].flat()) if (mt) o.push(`${mt.color?.getHex()}:${mt.map?.uuid ?? ''}:${m.geometry?.getAttribute?.('color')?.version ?? ''}`);
+      // (o lote com cor por cópia — as penas do cisne — conta pela soma das cores das cópias)
+      const porCopia = m.instanceColor ? m.instanceColor.array.reduce((t, v) => t + v, 0).toFixed(3) : '';
+      for (const mt of [m.material].flat()) if (mt) o.push(`${mt.color?.getHex()}:${mt.map?.uuid ?? ''}:${m.geometry?.getAttribute?.('color')?.version ?? ''}:${porCopia}`);
     });
     if (!id) ver(rig.group);
     else rig.group.traverse((x) => { if (x.userData.roupa === id) ver(x); });

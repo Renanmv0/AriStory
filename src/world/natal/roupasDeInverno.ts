@@ -25,6 +25,9 @@ import { tomDerivado } from '../tintas';
  * | QUEBRA-NOZES      | o Jean-Luc, no fim do show no gelo         | a barretina com o penacho, a jaqueta de gala com os alamares e as dragonas, a calça branca de listra, as botas de verniz e as luvas brancas |
  * | UNIFORME DA CABANA| a Josefina e o Rocco, na 1ª vitória no curling | o gorro nórdico de pompom, o suéter nórdico (flocos e pinheirinhos), a calça xadrez de time de curling e os sapatos de curling (um pé desliza, o outro segura) |
  *
+ * O segundo e o terceiro kit do show (o CISNE DE INVERNO e o INVERNO EM PARIS)
+ * moram em `roupasDoShow.ts`.
+ *
  * Os referenciais são os da skill `aristory-roupa`: cabeça no centro do
  * crânio; tronco com y = 0 no CHÃO; pernas e pés no pivô de cada perna (y = 0
  * no quadril); mãos e `extraBraco` no pivô de cada braço (y = 0 no ombro). O

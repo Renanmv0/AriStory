@@ -3477,6 +3477,40 @@ export const PALETTE = {
   cabanaSapato: 0x2b2a30,
   cabanaSolaDeslizar: 0xf2f4f6,
   cabanaSolaFirme: 0x3a3330,
+  /*
+   * O KIT CISNE DE INVERNO, o segundo prêmio do show do Jean-Luc
+   * (`world/natal/roupasDoShow.ts`): o cisne do balé em duas versões que
+   * combinam — o cisne branco de bico laranja e o cisne negro de bico
+   * vermelho (as penas da ponta da asa dele são brancas, como as do cisne
+   * negro de verdade) —, e as botinhas de gala prateadas
+   */
+  cisneBranco: 0xf8f6f2,
+  cisneNegro: 0x2b2833,
+  cisnePontaClara: 0xdfe4ec,
+  cisneBicoLaranja: 0xf08a3a,
+  cisneBicoVermelho: 0xd83a48,
+  cisneBicoBase: 0x231f26,
+  cisneOlho: 0x1e1b24,
+  cisnePrata: 0xcfd5de,
+  cisnePrataEscura: 0x8f97a6,
+  cisneCristal: 0xeaf4ff,
+  /*
+   * O INVERNO EM PARIS, o terceiro prêmio do show (`world/natal/roupasDoShow.ts`):
+   * o estilo do Jean-Luc — a boina (vermelha e marinho) com o raminho de
+   * azevinho, o cachecol listrado azul, branco e vermelho com floquinhos, o
+   * trench creme com a torre Eiffel na lapela e as luvas sem dedos
+   */
+  parisBoinaVermelha: 0xc4353f,
+  parisBoinaMarinho: 0x2b3860,
+  parisFaixaDaBoina: 0x2a2026,
+  parisAzul: 0x2f58a6,
+  parisBranco: 0xf7f3ea,
+  parisVermelho: 0xd33c46,
+  parisTrenchCreme: 0xecdcbc,
+  parisTrenchCremeEscuro: 0xc5ab80,
+  parisAzevinhoFolha: 0x2e7a45,
+  parisAzevinhoFruto: 0xd9303e,
+  parisTorreEiffel: 0xa9844e,
 
   // ---------------------------------------------- A CEIA DE NATAL DE NOITE (docs/NATAL.md §1.5)
   /** o alto do céu da ceia: azul de meia-noite */
