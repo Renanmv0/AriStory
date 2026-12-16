@@ -85,7 +85,8 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
   /*
    * O RAIO sai de uma busca pela dança INTEIRA, e não só pela volta: o maior (até 4,6 m) em que os dois, em todo
    * segundo (no tombo ele escorrega 2,4 m para trás em linha reta, e a reta sai da volta), ficam com uns 80 cm de gelo
-   * em volta e longe da ponta do trapiche.
+   * em volta, longe da ponta do trapiche e a uns 60 cm de tudo o que tem colisor em cima do gelo (o tronco, a pedra, o
+   * taboal).
    */
   const cabeNoGelo = (raio: number): boolean => {
     for (let C = 0; C <= FIM_DA_DANCA; C += 0.2) {
@@ -96,6 +97,8 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
         const x = an.x + corpo.x * c + corpo.z * sn, z = an.z - corpo.x * sn + corpo.z * c;
         const dx = x - palco.O.x, dz = z - palco.O.z, l = Math.hypot(dx, dz) || 1;
         if (lago.fundura(x + (dx / l) * 0.8, z + (dz / l) * 0.8) < 0.05) return false;
+        // e longe do que fica em cima do gelo (o tronco, a pedra grande, o taboal): nada de sentar encostado nela
+        if (circuloEncosta(x, z, 0.6, w.colliders)) return false;
         const pp = palco.naoPalco(x, z);
         if (pp.a > palco.fl - 1.3 && Math.abs(pp.b) < 1.5) return false;
       }
@@ -147,6 +150,88 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     const c = estado[quem];
     return { nome, de: noMundo(c.x + de[0], c.y + de[1], c.z + de[2]), para: noMundo(c.x, c.y + alvo, c.z), fov };
   };
+  /*
+   * O RETRATO: a câmera que ACHA o lado dos rostos. As tomadas cravadas no referencial do par erravam sempre que a
+   * coreografia virava os dois (o tchan saiu de costas; na espiral e no avião o cabelo dela tapava ele inteiro). Aqui,
+   * no instante que interessa (`tRef`), a conta varre a volta inteira em torno deles e fica com a direção em que os
+   * rostos olham para a câmera (os dois, ou o de `quem`) e em que um não fica atrás do outro — e que cai em cima do
+   * gelo, longe de tronco, pedra e taboal, do começo ao fim da tomada. A direção fica presa no referencial do par: a
+   * câmera anda junto com eles, sem girar.
+   */
+  /** o que cada retrato escolheu (para o teste: o ângulo, a nota e quantas direções o gelo e os colisores recusaram) */
+  const escolhas: Array<{ quem: string; tRef: number; grau: number; nota: number; recusados: number[] }> = [];
+  const ladoDoRetrato = (
+    quem: 'dois' | 'renan' | 'ari', tRef: number, dist: number, altura: number, janela: [number, number], perfil: number,
+  ): number => {
+    const e = estadoDaDanca(tRef, GIRO_DA_PLATEIA);
+    /*
+     * A cabeça e o rosto de cada um, de conta (no referencial do par): o quadril sobe com o corpo (o `sobe` do salto e
+     * do avião), o tronco inclina pelo `frente` (o mergulho dela deita para trás; ele debruça), e o rosto olha para o
+     * giro do corpo mais a torção do tronco e da cabeça, para baixo ou para cima pelo quanto os dois se inclinam.
+     */
+    const cabeca = (c: CorpoNaDanca, h: number): { p: T.Vector3; f: T.Vector3; r: number } => {
+      const inc = c.pose.tronco.frente, yawT = c.giro + c.pose.tronco.torce;
+      // (no ar, o `sobe` já é a altura do quadril: é o colo dele que a segura)
+      const quadril = c.y + c.pose.sobe + 0.42 * h * (1 - c.pose.noAr) + 0.1 * c.pose.noAr, tronco = 0.33 * h;
+      const p = v(c.x + Math.sin(yawT) * Math.sin(inc) * tronco, quadril + Math.cos(inc) * tronco, c.z + Math.cos(yawT) * Math.sin(inc) * tronco);
+      const yaw = yawT + c.pose.cabeca.torce, pitch = inc + c.pose.cabeca.frente;
+      const f = v(Math.sin(yaw) * Math.cos(pitch), -Math.sin(pitch), Math.cos(yaw) * Math.cos(pitch));
+      return { p, f, r: 0.17 * h };
+    };
+    const R = cabeca(e.renan, RENAN.height), A = cabeca(e.ari, ARI.height);
+    A.r *= 1.25; // a juba
+    const fm = { x: R.f.x + A.f.x, z: R.f.z + A.f.z }, lm = Math.hypot(fm.x, fm.z) || 1;
+    const meioR = { x: (e.renan.x + e.ari.x) / 2, z: (e.renan.z + e.ari.z) / 2 };
+    const ate = new T.Vector3(), ua = new T.Vector3(), ub = new T.Vector3();
+    let melhor = 0, nota = -Infinity;
+    const recusados: number[] = [];
+    for (let grau = 0; grau < 360; grau += 3) {
+      const a = (grau * Math.PI) / 180, dx = Math.sin(a), dz = Math.cos(a);
+      const cam = v(meioR.x + dx * dist, altura, meioR.z + dz * dist);
+      // o quanto cada rosto olha para a câmera (1 de frente, 0 de perfil), e quão longe um do outro na tela, em raios
+      const olhar = (c: { p: T.Vector3; f: T.Vector3 }): number => c.f.dot(ate.copy(cam).sub(c.p).normalize());
+      const dR = cam.distanceTo(R.p), dA = cam.distanceTo(A.p);
+      ua.copy(R.p).sub(cam).normalize(); ub.copy(A.p).sub(cam).normalize();
+      const folga = Math.acos(T.MathUtils.clamp(ua.dot(ub), -1, 1)) / (R.r / dR + A.r / dA);
+      const oR = olhar(R), oA = olhar(A);
+      // de três quartos vale o mesmo que de frente (0,75 ≈ 40°): quem desempata é o resto
+      const rosto = Math.min(0.75, quem === 'dois' ? Math.min(oR, oA) : quem === 'renan' ? oR : oA);
+      /*
+       * Um rosto em cima do outro na tela. No de um só, é ruim quando o outro está mais perto (tapa). Nos dois, pesa
+       * menos: de rosto colado (o avião, a voltinha) eles SEMPRE se encostam na tela, e aí vale mais os dois olhando.
+       */
+      const tapaO = quem === 'renan' ? dA < dR : quem === 'ari' ? dR < dA : false;
+      let n = rosto + 0.5 * Math.min(1, folga / 1.6) - (quem === 'dois' ? 1.2 * Math.max(0, 0.8 - folga) : tapaO && folga < 1 ? 3 * (1 - folga) : 0);
+      // de lado, para a linha do corpo aparecer (a perna da espiral): o quanto a câmera sai da frente dos dois
+      n += perfil * Math.min(0.7, Math.abs((fm.x / lm) * dz - (fm.z / lm) * dx));
+      // em cima do gelo, longe do que tem colisor, e nada no caminho até eles, em toda a tomada
+      fora: for (let t = janela[0]; t <= janela[1] + 1e-6; t += 0.5) {
+        const an = ancoraEm(t), es = estadoDaDanca(t, GIRO_DA_PLATEIA);
+        const ox = (es.renan.x + es.ari.x) / 2, oz = (es.renan.z + es.ari.z) / 2;
+        const c = Math.cos(an.giro), sn = Math.sin(an.giro);
+        for (let k = 0; k <= dist - 0.7; k += 0.3) {
+          const mx = ox + dx * (dist - k), mz = oz + dz * (dist - k);
+          const x = an.x + mx * c + mz * sn, z = an.z - mx * sn + mz * c;
+          if ((k === 0 && lago.fundura(x, z) < 0.35) || circuloEncosta(x, z, k === 0 ? 0.45 : 0.25, w.colliders)) { n -= 5; break fora; }
+        }
+      }
+      if (n > nota) { nota = n; melhor = a; }
+      if (n < -3) recusados.push(grau);
+    }
+    escolhas.push({ quem, tRef, grau: Math.round((melhor * 180) / Math.PI), nota: Math.round(nota * 100) / 100, recusados });
+    return melhor;
+  };
+  const retrato = (
+    nome: string, quem: 'dois' | 'renan' | 'ari', tRef: number, janela: [number, number],
+    dist: number, altura: number, alvo: number, fov: number, perfil = 0,
+  ): ((C: number) => Plano) => {
+    const a = ladoDoRetrato(quem, tRef, dist, altura, janela, perfil);
+    const dx = Math.sin(a) * dist, dz = Math.cos(a) * dist;
+    return () => {
+      const c = quem === 'dois' ? { ...meio(), y: 0 } : estado[quem];
+      return { nome, de: noMundo(c.x + dx, c.y + altura, c.z + dz), para: noMundo(c.x, c.y + alvo, c.z), fov };
+    };
+  };
   const doPalco = (nome: string, a: number, b: number, y: number, alvo: number, fov: number) => (): Plano => {
     const p = Pa(a, b), m = meio();
     return { nome, de: v(p.x, y, p.z), para: noMundo(m.x, alvo, m.z), fov };
@@ -159,11 +244,12 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     [2.4, doPar('rostos', [0.55, 1.5, 2.5], [0, 1.25, 0], 34), 2.2],
     // lado a lado: pela frente e por dentro da volta
     [6.4, doPar('acompanha', [-2.6, 1.75, 3.4], [0, 0.9, 0.5], 44), 1.3],
-    [13.0, doPar('port-de-bras', [-2.1, 1.45, 1.7], [0, 1.15, 0], 40), 1.0],
+    [13.0, retrato('port-de-bras', 'dois', MARCOS_DA_DANCA.portDeBras, [13.0, 16.9], 2.8, 1.45, 1.15, 40), 1.0],
     // a valsa: a câmera dá a volta neles devagar, na contramão do giro
     [16.9, emVolta('valsa', (c) => -1.0 - 0.16 * (c - 16.9), 3.0, 1.4, 1.0, 42), 1.1],
     // a espiral: de três quartos pela frente, baixo, o rosto dela e a perna desenhando a linha
-    [26.8, doPar('espiral', [-2.7, 1.05, 2.5], [0, 0.85, 0.2], 46), 0],
+    [26.8, retrato('espiral', 'dois', MARCOS_DA_DANCA.espiral, [26.8, 31.6], 3.3, 1.1, 0.85, 46, 0.5), 0],
+    [31.6, retrato('espiral-a-dois', 'dois', MARCOS_DA_DANCA.espiralADois, [31.6, 35.0], 3.2, 1.2, 0.9, 46), 1.0],
     // a pirueta: rente ao gelo, girando ao contrário deles; no pico, de cima (o desenho das quatro mãos)
     [35.0, emVolta('pirueta', (c) => -0.9 + 0.45 * (c - 35), 2.5, 0.55, 0.8, 50), 0],
     [38.9, doPar('de-cima', [0.02, 6.2, 0.45], [0, 0, 0], 40), 0.7],
@@ -181,14 +267,15 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     // ela volta e puxa ele: de lado, os dois
     [52.4, doPar('puxa', [-2.6, 1.2, 0.2], [0, 0.6, 0], 46), 0.7],
     // o tchan: de lado e um tico pela frente dele (ela fica fora do caminho)
-    [53.85, deUm('renan', 'tchan', [-2.3, 1.2, 0.55], 1.0, 44), 0],
-    [55.2, doPar('retoma', [-2.6, 1.6, 3.0], [0, 0.95, 0.5], 44), 1.0],
+    [53.85, retrato('tchan', 'renan', MARCOS_DA_DANCA.tchan, [53.85, 55.2], 2.5, 1.2, 1.0, 44), 0],
+    [55.2, retrato('retoma', 'dois', MARCOS_DA_DANCA.retoma, [55.2, 57.7], 3.4, 1.6, 0.95, 44), 1.0],
     // o avião: baixo, olhando para cima, a câmera rodando junto
     // (parada: os dois giram no meio do quadro; uma câmera girando junto com eles deixaria o fundo rodando)
-    [57.7, doPar('aviao', [-3.2, 1.0, 1.4], [0, 1.15, 0], 46), 0.9],
-    [63.2, doPar('voltinha', [-2.1, 1.4, 2.4], [0, 1.1, 0.2], 42), 0.8],
+    [57.7, retrato('aviao', 'dois', MARCOS_DA_DANCA.aviao, [59.4, 62.0], 3.0, 1.0, 1.3, 46), 0.9],
+    [63.2, retrato('voltinha', 'dois', MARCOS_DA_DANCA.voltinha, [63.2, 66.0], 2.9, 1.4, 1.1, 42), 0.8],
     // o mergulho: de lado, um tico de cima, os dois rostos
-    [66.0, doPar('mergulho', [-2.7, 1.35, 0.7], [0, 0.8, 0.15], 42), 0],
+    // (no mergulho ela vira o rosto para a plateia: a câmera acha o lado em que os dois rostos aparecem)
+    [66.0, retrato('mergulho', 'dois', MARCOS_DA_DANCA.mergulho, [66.0, 69.9], 2.6, 1.2, 0.95, 42), 0],
     // a reverência: de onde a plateia olha, longe e fechado
     [69.9, doPalco('agradece', palco.fl + 0.6, 1.1, 1.9, 0.95, 30), 0],
   ];
@@ -221,27 +308,34 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     if (c >= 66.2 && c < 70.8) return i % 2 ? P.luzDoShowDourada : P.luzDoShowRosa;
     return P.luzDoShowBranca;
   };
-  const alvoDoHolofote = (i: number, c: number): { x: number; z: number; raio: number } => {
+  const alvoDoHolofote = (i: number, c: number): { x: number; z: number; raio: number; grupo: number } => {
     const r = noMundo(estado.renan.x, 0, estado.renan.z), a = noMundo(estado.ari.x, 0, estado.ari.z);
     // no tombo: dois ficam nele (um de cada lado), o resto vai com ela
     const noTombo = c > 47.2 && c < 55.4;
     const nele = noTombo ? i === 2 || i === 5 : i % 2 === 0;
     const p = nele ? r : a;
     const juntos = Math.hypot(r.x - a.x, r.z - a.z) < 1.1;
-    if (juntos && !noTombo) { const m = noMundo(meio().x, 0, meio().z); return { x: m.x, z: m.z, raio: 1.5 }; }
-    return { x: p.x, z: p.z, raio: 1.05 };
+    if (juntos && !noTombo) { const m = noMundo(meio().x, 0, meio().z); return { x: m.x, z: m.z, raio: 1.5, grupo: 0 }; }
+    return { x: p.x, z: p.z, raio: 1.05, grupo: nele ? 1 : 2 };
   };
   const posarHolofotes = (c: number, dtReal: number): void => {
     const k = dtReal > 0 ? 1 - Math.exp(-dtReal * 4.5) : 1;
+    const alvos = Array.from({ length: N }, (_, i) => alvoDoHolofote(i, c));
     for (let i = 0; i < N; i++) {
-      const alvo = alvoDoHolofote(i, c);
+      const alvo = alvos[i];
       const m = mira[i];
       m.x += (alvo.x - m.x) * k;
       m.z += (alvo.z - m.z) * k;
       m.raio += (alvo.raio - m.raio) * k;
-      // (as oito poças caem quase no mesmo lugar e se somam: cada uma pinta só um tanto, senão o gelo estoura de branco)
+      /*
+       * As poças que caem no mesmo alvo se somam: as oito juntas a 0,3 cada já dão o branco certo, e mais estoura. Quem
+       * divide os holofotes com menos (as duas no Renan sentado, as quatro de cada um na espiral) pinta mais forte, para
+       * o alvo ficar com a mesma claridade: 1 − 0,7^(8/n).
+       */
+      const n = alvos.filter((a) => a.grupo === alvo.grupo).length;
       const aceso = acesoEm(i, c);
-      palco.apontar(i, m.x + Math.sin(tReal * 1.7 + i) * 0.03, m.z + Math.cos(tReal * 1.3 + i * 2) * 0.03, 0.6, m.raio, corEm(i, c), aceso, aceso * 0.3);
+      const poca = 1 - Math.pow(0.7, N / Math.max(1, n));
+      palco.apontar(i, m.x + Math.sin(tReal * 1.7 + i) * 0.03, m.z + Math.cos(tReal * 1.3 + i * 2) * 0.03, 0.6, m.raio, corEm(i, c), aceso, aceso * poca);
     }
   };
 
@@ -404,14 +498,36 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
    * de lugar com eles). Assim a câmera das notas pega os três e as três plaquinhas num quadro só.
    */
   const anguloDoTrapiche = Math.atan2(f.z, f.x);
+  /** de onde a câmera das notas olha os três: do gelo, na frente deles, na direção do meio do lago */
+  const cameraDosJurados = (vagas: readonly V2[]): V2 => {
+    const mx = vagas.reduce((t, p) => t + p.x, 0) / vagas.length, mz = vagas.reduce((t, p) => t + p.z, 0) / vagas.length;
+    const dx = palco.O.x - mx, dz = palco.O.z - mz, l = Math.hypot(dx, dz) || 1;
+    return { x: mx + (dx / l) * 3.7, z: mz + (dz / l) * 3.7 };
+  };
+  /** nada com colisor (a pedra grande, o taboal, o tronco) entre a câmera das notas e cada um dos três */
+  const vistaLimpa = (vagas: readonly V2[]): boolean => {
+    const c = cameraDosJurados(vagas);
+    if (lago.fundura(c.x, c.z) < 0.35) return false;
+    return vagas.every((v) => {
+      const l = Math.hypot(v.x - c.x, v.z - c.z);
+      for (let d = 0; d < l - 0.55; d += 0.25) {
+        const k = d / l;
+        if (circuloEncosta(c.x + (v.x - c.x) * k, c.z + (v.z - c.z) * k, 0.22, w.colliders)) return false;
+      }
+      return true;
+    });
+  };
   const vagasDosJurados = (): V2[] | null => {
-    for (const da of [0.42, -0.42, 0.55, -0.55, 0.32, -0.32, 0.68, -0.68]) {
+    let reserva: V2[] | null = null;
+    for (const da of [0.42, -0.42, 0.55, -0.55, 0.32, -0.32, 0.68, -0.68, 0.8, -0.8, 0.95, -0.95]) {
       for (const recuo of [-0.8, -1.2]) {
         const vagas = [-0.13, 0, 0.13].map((k) => lago.naBeira(anguloDoTrapiche + da + k, recuo));
-        if (vagas.every((v) => lago.fundura(v.x, v.z) < -0.25 && !circuloEncosta(v.x, v.z, 0.42, w.colliders))) return vagas;
+        if (!vagas.every((v) => lago.fundura(v.x, v.z) < -0.25 && !circuloEncosta(v.x, v.z, 0.42, w.colliders))) continue;
+        if (vistaLimpa(vagas)) return vagas;
+        reserva ??= vagas;
       }
     }
-    return null;
+    return reserva;
   };
   const sentarJurados = (): void => {
     const vagas = vagasDosJurados();
@@ -543,6 +659,29 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     ancora: () => ({ x: ancora.position.x, z: ancora.position.z, giro: ancora.rotation.y }),
     papeis: () => ({ renan: quemR, ari: quemA }),
     plaquinhas: () => jurados.filter((j) => j.plaquinha).map((j) => j.nome),
+    /** a turma e os patos como estão agora (o teste compara antes e depois: de serviço, visível, onde) */
+    quemAssiste: () => [...plateia.todos, ...patos].map((b) => ({
+      x: b.group.position.x, z: b.group.position.z, visivel: b.group.visible,
+      servindo: (b as unknown as { servindo: boolean }).servindo,
+    })),
+    pausaDosPatos: () => lago.patos.pausa.ativa,
+    retratos: () => escolhas,
+    /** os DOIS CORPOS na dança inteira (de 0,1 em 0,1 s): a menor fundura de gelo embaixo e a menor folga de colisor */
+    folgaDosCorpos: () => {
+      let gelo = Infinity, colisor = Infinity;
+      for (let C = 0; C <= FIM_DA_DANCA; C += 0.1) {
+        const an = ancoraEm(C), e = estadoDaDanca(C, GIRO_DA_PLATEIA);
+        const c = Math.cos(an.giro), sn = Math.sin(an.giro);
+        for (const corpo of [e.renan, e.ari]) {
+          const x = an.x + corpo.x * c + corpo.z * sn, z = an.z - corpo.x * sn + corpo.z * c;
+          gelo = Math.min(gelo, lago.fundura(x, z));
+          let r = 0;
+          while (r < 1.5 && !circuloEncosta(x, z, r + 0.05, w.colliders)) r += 0.05;
+          colisor = Math.min(colisor, r);
+        }
+      }
+      return { gelo, colisor };
+    },
   };
 
   // ------------------------------------------------- dançar
@@ -637,15 +776,15 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
       }
       const comPlaquinha = jurados.filter((j) => j.plaquinha);
       if (comPlaquinha.length) {
-        const ps = comPlaquinha.map((j) => j.b.group.position);
+        const ps = comPlaquinha.map((j) => ({ x: j.b.group.position.x, z: j.b.group.position.z }));
         const mx = ps.reduce((t, p) => t + p.x, 0) / ps.length, mz = ps.reduce((t, p) => t + p.z, 0) / ps.length;
         // do gelo, na frente dos três, olhando a fila (as plaquinhas em cima das cabeças, acima da caixa de fala)
-        const dx = palco.O.x - mx, dz = palco.O.z - mz, l = Math.hypot(dx, dz) || 1;
-        planoFixo = { nome: 'jurados', de: v(mx + (dx / l) * 3.7, 1.45, mz + (dz / l) * 3.7), para: v(mx, 1.25, mz), fov: 56 };
+        const c = cameraDosJurados(ps);
+        planoFixo = { nome: 'jurados', de: v(c.x, 1.45, c.z), para: v(mx, 1.25, mz), fov: 56 };
       }
       g.som('tranco');
       await g.wait(1.4);
-      const perfeito = acertos.every((a) => (a ?? 0) >= 0.8);
+      const perfeito = ns[0] >= 6;
       await conversa(g, [
         ['Gatito', perfeito ? 'Seis! Técnica perfeita. Eu não tenho nem o que corrigir.' : `${formatar(ns[0])}. Bonito… mas dá pra acertar mais o tempo.`],
         ['Valentina', 'Eu dou nota pelo look e pela entrada. O mergulho? Capa de revista.'],

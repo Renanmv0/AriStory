@@ -1275,8 +1275,8 @@ a dança depois do show do Jean-Luc no lago congelado."
   voltas, as quatro mãos); o SALTO LANÇADO em câmera lenta — e o MOMENTO ENGRAÇADO: embalado pelo lançamento, ele gira
   de pião, faz o moinho com os braços e cai sentado, escorregando de bunda para trás (um holofote fica nele); a
   conversa ("…Isso foi de propósito"; o Rocco: "Pouso de bunda! Valeu o ingresso!"); ela volta, puxa ele e ele faz um
-  "tchan" de braços para cima; o avião (ela no colo, duas voltas); a voltinha por baixo do braço; o mergulho; e a
-  reverência para a plateia, com as cores do final nos holofotes. No fim, os JURADOS (o Gatito, a Valentina e o
+  "tchan" de braços para cima, com ela dando um passo para o lado e batendo palmas, apresentando ele; o avião (ela no colo, duas voltas); a voltinha por baixo do braço; o mergulho (ela vira o
+  rosto para a plateia); e a reverência para a plateia, com as cores do final nos holofotes. No fim, os JURADOS (o Gatito, a Valentina e o
   Rocco, lado a lado na beira) levantam as plaquinhas de nota (`plaquinhaDeNota`, `world/natal/palcoDoGelo.ts`) — a
   régua antiga da patinação, até 6,0 — e a memória "A valsa no gelo".
 - **A coreografia é uma conta pura** (`eventos/natal/coreografiaNoGelo.ts`): o estado dos dois em cada segundo, no
@@ -1284,14 +1284,23 @@ a dança depois do show do Jean-Luc no lago congelado."
   `CharacterRig.setPoseLivre`: tronco, cabeça, braços, pernas, a altura e o "no ar"), interpoladas por Hermite que
   não passa da chave (Fritsch–Carlson): sem tranco e sem ricochete. Uma âncora anda pela volta do lago (a distância é a
   integral da velocidade da coreografia) e os dois montam nela; o raio da volta sai de uma busca pela dança inteira
-  (os dois com gelo em volta em todo segundo, longe do trapiche). As MÃOS DADAS são medidas nos corpos
+  (os dois com gelo em volta em todo segundo, longe do trapiche e a 60 cm de tudo o que tem colisor em cima do gelo —
+  o tronco, a pedra grande, o taboal; hoje dá 4,1 m). As MÃOS DADAS são medidas nos corpos
   (`g.maosDadasNaCena`, `CharacterRig.darAsMaos`): os dois braços apontam para um ponto que os dois alcançam, seja qual
   for a altura de cada um. Os patins vão nos pés pela cena (`g.patinsNaCena`).
 - **A câmera**, plano por plano: o lago inteiro do lado do camarote e a descida até os dois de frente; pela frente e
   por dentro da volta nas remadas; a volta em torno deles na valsa; rente ao gelo e DE CIMA no pico da pirueta; de
   lado e longe no preparo do salto e junto dela no voo; nele no tombo; por cima do ombro dela na conversa (cabe no
-  celular em pé); parada no avião (girar junto deixaria o fundo rodando); de lado no mergulho; e de onde a plateia
-  olha na reverência. Corte seco entre planos longe um do outro, mistura só entre vizinhos.
+  celular em pé); parada no avião (girar junto deixaria o fundo rodando); e de onde a plateia olha na reverência.
+  Corte seco entre planos longe um do outro, mistura só entre vizinhos. Os planos em que a coreografia VIRA os dois
+  (o port de bras, a espiral, o tchan, a retomada, o avião, a voltinha e o mergulho) não são cravados: são RETRATOS
+  (`retrato` em `dancaNoGelo.ts`), que no instante do marco varrem a volta inteira em torno deles e ficam com o lado em
+  que os rostos olham para a câmera (de três quartos vale o mesmo que de frente) e um não fica em cima do outro na
+  tela — a cabeça de cada um de conta, com a altura, a inclinação do tronco e a torção — e que cai em cima do gelo,
+  sem tronco, pedra ou taboal no caminho, do começo ao fim do plano. Os planos cravados erravam: o tchan saiu de
+  costas, e na espiral, no avião e na voltinha o cabelo dela tapava ele. No avião eles giram de rosto colado: a foto
+  (o marco) é o instante do giro em que os dois rostos aparecem. Os jurados sentam onde nada fica entre eles e a
+  câmera das notas.
 - **O tempo certo (o brilho)**: no pico da pirueta, no lançamento e no mergulho, a barrinha de força enche até a
   marquinha dourada, e o E (ou o botão) na hora soma na nota do Gatito e da Valentina. NÃO é o `horaCerta`: aquele
   abre uma fala e para o jogo, e a dança não pode parar no meio de um giro. Errar ou não apertar não muda a dança, só
@@ -1299,11 +1308,14 @@ a dança depois do show do Jean-Luc no lago congelado."
 - **A música**: a valsa `valsa-no-gelo` (`audio/musica.ts`), a primeira em 3/4 do jogo — o sequenciador ganhou a
   chave `valsa` (compasso de seis colcheias, o tum-pá-pá), com o contador de compasso próprio; os outros climas tocam
   igual. 88 bpm: o compasso dura ~2 s, o balanço da coreografia. Provisória: o Renan pode ter a valsa do casal.
-- As falas são minhas (provisórias), fora as do Jean-Luc, que seguem o show.
+- Todas as falas da dança são minhas e PROVISÓRIAS (as da dupla, as dos jurados e também a dica nova do Jean-Luc no fim do show), esperando o texto do Renan. A valsa também é provisória: foi medida no `.wav` (o compasso de 3/4 confirmado), mas ainda não ouvida por ninguém.
 - Testes: `scripts/dancaNoGelo.mjs` (a coreografia sem navegador: nenhum salto em posição, giro e pose, a velocidade de
   gente, os dois nunca um dentro do outro, o salto, as mãos e os momentos) e `scripts/natalDanca.mjs` (no navegador:
-  a trava, a volta no gelo, e a dança inteira marco por marco, com foto, os pés no gelo, as mãos juntas, os holofotes,
-  as falas, o brilho, os jurados, a memória e tudo de volta; `SO=renan` jogando com o Renan).
+  a trava, a volta no gelo e os dois corpos longe dos colisores na dança inteira, e a dança marco por marco, com foto,
+  os pés no gelo, as mãos juntas, os ROSTOS NA CÂMERA medidos — os dois no quadro, olhando para ela e sem um tapar o
+  outro, ou, nos planos de um só, o rosto dele ou dela —, os holofotes, as falas, o brilho (no celular, pelo botão ✨
+  de verdade), os jurados, a memória e tudo de volta, os patins tirados e a turma e os patos como estavam; `SO=renan`
+  jogando com o Renan).
 
 ### 5.12 O curling no rio congelado (FEITO, 2026-12-15)
 

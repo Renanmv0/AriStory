@@ -76,7 +76,7 @@ export const MARCOS_DA_DANCA = {
   puxa: 53.0,
   tchan: 54.2,
   retoma: 56.4,
-  aviao: 61.0,
+  aviao: 60.5,
   voltinha: 64.8,
   mergulho: 67.4,
   reverencia: 71.8,
@@ -226,7 +226,8 @@ const DE_FRENTE_A = pose({ tronco: { frente: 0.05 }, cabeca: { frente: -0.18 }, 
 const BRACO_ALTO_R = pose({ tronco: { frente: 0.02 }, cabeca: { frente: -0.2 }, bracoD: { frente: 2.75, abre: 0.15 }, bracoE: { frente: 0.3, abre: 0.6 } });
 const VOLTINHA_A = pose({ cabeca: { frente: -0.15 }, bracoE: { frente: 2.9, abre: 0.1 }, bracoD: { frente: 0.2, abre: 0.85 } });
 const MERGULHO_A = pose({
-  tronco: { frente: -0.9, lado: 0.1 }, cabeca: { frente: -0.1 }, olhos: 0.35,
+  // deitada para trás no braço dele, o rosto virado para a plateia (para o lado do braço solto, o de fora da volta)
+  tronco: { frente: -0.9, lado: 0.1 }, cabeca: { frente: -0.1, torce: -0.85 }, olhos: 0.35,
   pernaD: { frente: 0.75, abre: 0.1 },
   bracoE: { frente: 0.6, abre: 1.7 }, bracoD: { frente: 1.7, abre: -0.2 },
 });
@@ -368,10 +369,11 @@ function moinho(C: number): PoseLivre {
   });
 }
 const POS_SALTO_A = {
-  x: [[42.2, -FRENTE], [43.6, 0], [55.0, 0], [57.2, -LADO]] as Fila,
-  z: [[42.2, 0], [43.6, 0.3], [T_LANCA, 0.3], [T_POUSO, 1.75], [PAUSA_DO_TOMBO, 1.75], [52.2, -1.82], [55.0, -1.9], [57.2, 0]] as Fila,
-  // três voltas no ar; depois meia volta para olhar para trás; depois meia volta para a frente outra vez
-  giro: [[42.2, PI / 2], [43.6, 0], [T_LANCA + 0.05, 0], [46.25, 6 * PI], [48.7, 6 * PI], [49.6, 7 * PI], [54.9, 7 * PI], [56.0, 8 * PI]] as Fila,
+  // levantado ele, ela dá um passo para o LADO e se vira para a plateia batendo palmas: o tchan é dele, e ela o apresenta
+  x: [[42.2, -FRENTE], [43.6, 0], [53.55, 0], [54.15, -0.72], [55.0, -0.72], [57.2, -LADO]] as Fila,
+  z: [[42.2, 0], [43.6, 0.3], [T_LANCA, 0.3], [T_POUSO, 1.75], [PAUSA_DO_TOMBO, 1.75], [52.2, -1.82], [53.55, -1.86], [54.15, -2.2], [55.0, -2.2], [57.2, 0]] as Fila,
+  // três voltas no ar; depois meia volta para olhar para trás; depois meia volta para a frente (de lado para ele) e reta
+  giro: [[42.2, PI / 2], [43.6, 0], [T_LANCA + 0.05, 0], [46.25, 6 * PI], [48.7, 6 * PI], [49.6, 7 * PI], [53.55, 7 * PI], [54.15, 8 * PI + 0.55], [54.9, 8 * PI + 0.55], [56.0, 8 * PI]] as Fila,
 };
 const POS_SALTO_R = {
   x: [[42.2, FRENTE], [43.6, 0], [55.0, 0], [57.2, LADO]] as Fila,
@@ -438,7 +440,9 @@ function final(C: number, giroDaPlateia: number): Dupla {
   const lado = suave(entre(C, 69.6, 70.8));
   // de frente (ela a 0,42 na frente dele) → lado a lado de frente para a plateia (o par gira junto: o lado é o +X dela)
   const sx = Math.cos(plateia), sz = -Math.sin(plateia);
-  const ari = { x: lado * (-LADO * sx), z: 0.42 * (1 - lado) + lado * (-LADO * sz) };
+  // na voltinha ela sai um palmo para o lado do braço dele (gira por baixo dele, e não colada no rosto dele)
+  const passo = suave(entre(C, 64.0, 64.4)) * (1 - suave(entre(C, 65.5, 66.2)));
+  const ari = { x: lado * (-LADO * sx) + 0.2 * passo, z: 0.42 * (1 - lado) + lado * (-LADO * sz) };
   const renan = { x: lado * (LADO * sx), z: -0.1 * (1 - lado) + lado * (LADO * sz) };
   return {
     renan: corpo(renan.x, renan.z, giroR, poseNaFila(FILA_FINAL_R, C)),

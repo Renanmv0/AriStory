@@ -116,8 +116,31 @@ const medir = () => p.evaluate(() => {
     // as mãos de dentro (a esquerda dele na direita dela), e as de fora
     maosDentro: dist(r.E, a.D), maosFora: dist(r.D, a.E),
     acesos: sh.holofotes().filter((h) => h.aceso > 0.5).length,
+    rostos: (() => {
+      // os dois rostos na câmera de cena: o centro da cabeça na tela, o raio da cabeça com o cabelo (em pixels), e o
+      // quanto o rosto olha para a câmera (1 de frente, 0 de perfil, negativo de costas)
+      const cam = g.cameraDeCena();
+      if (!cam) return null;
+      cam.updateMatrixWorld();
+      const W = innerWidth, H = innerHeight;
+      const um = (quem, cabelo) => {
+        const rig = corpo(quem).rig;
+        const c = rig.head.getWorldPosition(new (cam.position.constructor)());
+        const frente = rig.head.getWorldDirection(new (cam.position.constructor)());
+        const praCamera = cam.position.clone().sub(c).normalize();
+        const direita = new (cam.position.constructor)(1, 0, 0).applyQuaternion(cam.quaternion);
+        const borda = c.clone().addScaledVector(direita, rig.medidas.headR * cabelo).project(cam);
+        const s = c.clone().project(cam);
+        const px = { x: (s.x + 1) / 2 * W, y: (1 - s.y) / 2 * H };
+        const r = Math.abs((borda.x - s.x) / 2 * W);
+        return { x: px.x, y: px.y, r, olha: frente.dot(praCamera), naTela: Math.abs(s.x) < 0.92 && Math.abs(s.y) < 0.92 && s.z < 1 };
+      };
+      const R = um(papeis.renan, 1.3), A = um(papeis.ari, 1.5);
+      return { R, A, dist: Math.hypot(R.x - A.x, R.y - A.y), soma: R.r + A.r };
+    })(),
   };
 });
+
 
 /** dança inteira: para em cada marco, mede e fotografa; devolve as falas e as medidas */
 const dancar = async (rotulo, soMarcos) => {
@@ -151,7 +174,9 @@ const dancar = async (rotulo, soMarcos) => {
       if (r === 'andando') { await p.waitForTimeout(60); continue; }
       break;
     }
-    await p.keyboard.press('KeyE');
+    // no celular, o toque no botão de ação do HUD (o ✨), o mesmo que o Ari usa: o E do teclado passaria mesmo sem botão
+    if (CEL) await p.locator('.action-btn').tap();
+    else await p.keyboard.press('KeyE');
     await quadros(3);
   };
   for (const [nome, t] of marcos) {
@@ -171,7 +196,7 @@ const dancar = async (rotulo, soMarcos) => {
     }
     const m = await medir();
     medidas[nome] = m;
-    console.log(`  ${String(n).padStart(2, '0')} ${nome} C=${m.C.toFixed(2)} plano=${m.plano} pés ${m.peR.toFixed(3)}/${m.peA.toFixed(3)} mãos dentro ${m.maosDentro.toFixed(2)} fora ${m.maosFora.toFixed(2)} acesos=${m.acesos}`);
+    console.log(`  ${String(n).padStart(2, '0')} ${nome} C=${m.C.toFixed(2)} plano=${m.plano} pés ${m.peR.toFixed(3)}/${m.peA.toFixed(3)} mãos dentro ${m.maosDentro.toFixed(2)} fora ${m.maosFora.toFixed(2)} acesos=${m.acesos}${m.rostos ? ` rostos ${m.rostos.R.olha.toFixed(2)}/${m.rostos.A.olha.toFixed(2)} ${Math.round(m.rostos.dist)}/${Math.round(m.rostos.soma)}px` : ''}`);
     await foto(`${rotulo}${String(n).padStart(2, '0')}-${nome}`);
   }
   await p.evaluate(() => window.jogo.current.world.root.userData.dancaNoGelo.parar(null));
@@ -210,6 +235,30 @@ const conferirDanca = (rotulo, { falas, medidas }, soMarcos) => {
   ok(piorPe > -0.04, `${rotulo}: nada dos dois abaixo do gelo em nenhum momento (o mais baixo: ${piorPe.toFixed(3)} m)`);
   // os momentos de mãos dadas (as de dentro)
   const deMaos = ['olhar', 'remada', 'portDeBras', 'espiral', 'espiralADois', 'reverencia'].filter((k) => medidas[k]);
+  // os rostos na câmera: onde a tomada é dos DOIS, os dois no quadro, de frente ou de três quartos, e um sem tapar o
+  // outro (os centros a mais de 3/4 da soma dos raios); onde é de UM, aquele de frente
+  // (de frente um para o outro — a voltinha e o mergulho — o certo é de perfil: os dois sem a nuca para a câmera)
+  // [o mínimo de cada rosto para a câmera, o mínimo de distância entre eles na tela em somas de raio]: de rosto colado (o
+  // avião e a voltinha, ela girando junto dele) eles sempre se encostam na tela; o que não pode é um tapar o outro
+  const dosDois = {
+    olhar: [0.05, 0.75], remada: [0.05, 0.75], portDeBras: [0.05, 0.75], espiral: [0.05, 0.75], espiralADois: [0.05, 0.75],
+    retoma: [0.05, 0.75], aviao: [0.0, 0.35], voltinha: [0.05, 0.6], mergulho: [0.05, 0.75],
+  };
+  const deUm = { noAr: 'A', tombo: 'R', susto: 'R', tchan: 'R' };
+  for (const [k, [min, longe]] of Object.entries(dosDois)) {
+    const r = medidas[k]?.rostos;
+    if (!r) continue;
+    ok(r.R.naTela && r.A.naTela && r.R.olha > min && r.A.olha > min && r.dist > longe * r.soma,
+      `${rotulo}: ${k}, os dois rostos na câmera (olham ${r.R.olha.toFixed(2)}/${r.A.olha.toFixed(2)}, ${Math.round(r.dist)} px entre eles, soma ${Math.round(r.soma)})`);
+  }
+  for (const [k, q] of Object.entries(deUm)) {
+    const r = medidas[k]?.rostos;
+    if (!r) continue;
+    const o = q === 'R' ? 'A' : 'R';
+    // e o outro não tapa: ou fica atrás (com a nuca para cá, mais longe) ou de lado
+    const tapa = r.dist < 0.75 * r.soma && r[o].olha < 0;
+    ok(r[q].naTela && r[q].olha > 0.05 && !tapa, `${rotulo}: ${k}, o rosto ${q === 'R' ? 'dele' : 'dela'} na câmera (olha ${r[q].olha.toFixed(2)}, ${Math.round(r.dist)}/${Math.round(r.soma)} px)`);
+  }
   for (const k of deMaos) ok(medidas[k].maosDentro < 0.2, `${rotulo}: ${k}, as mãos de dentro juntas (${medidas[k].maosDentro.toFixed(2)} m)`);
   if (medidas.pirueta) ok(medidas.pirueta.maosDentro < 0.22 && medidas.pirueta.maosFora < 0.22, `${rotulo}: pirueta, as quatro mãos dadas (${medidas.pirueta.maosDentro.toFixed(2)} e ${medidas.pirueta.maosFora.toFixed(2)} m)`);
   if (!soMarcos) {
@@ -235,6 +284,8 @@ const depois = () => p.evaluate(() => {
     patins: g.player.rig.patinando || g.parceiro.rig.patinando,
     eu: { x: eu.x, z: eu.z },
     plaquinhas: d.plaquinhas().length,
+    assistem: d.quemAssiste(),
+    pausaDosPatos: d.pausaDosPatos(),
     ocupado: false,
   };
 });
@@ -262,6 +313,8 @@ if (parte('trava')) {
 }
 
 if (parte('volta')) {
+  const fc = await p.evaluate(() => window.jogo.current.world.root.userData.dancaNoGelo.folgaDosCorpos());
+  ok(fc.gelo > 0.5 && fc.colisor >= 0.55, `os dois corpos, na dança inteira, em cima do gelo e longe do tronco, da pedra e do taboal (fundura ${fc.gelo.toFixed(2)}, folga ${fc.colisor.toFixed(2)} m)`);
   const v = await p.evaluate(() => {
     const w = window.jogo.current.world;
     const d = w.root.userData.dancaNoGelo;
@@ -288,12 +341,16 @@ if (parte('danca')) {
   await p.evaluate((m) => window.jogo.setFlag(m), MEMORIA_DO_SHOW);
   await quadros(4);
   const SO_MARCOS = process.env.MARCOS ? process.env.MARCOS.split(',') : null;
+  const antes = await depois();
   const r = await dancar('', SO_MARCOS);
   conferirDanca('com o Ari', r, SO_MARCOS);
   await p.waitForTimeout(800);
   const e = await depois();
+  ok(!e.patins, 'os patins da dança tirados');
+  const iguais = antes.assistem.every((a, i) => a.visivel === e.assistem[i].visivel && a.servindo === e.assistem[i].servindo);
+  ok(iguais && !e.pausaDosPatos, `a turma e os patos de volta como estavam (de serviço e visíveis igual a antes; ${antes.assistem.length} bichos)`);
   ok(e.memoria, 'a memória "A valsa no gelo"');
-  ok(!e.dancando && e.solto && !e.poseLivre, `tudo de volta: a dupla solta e de pose de sempre (${JSON.stringify(e)})`);
+  ok(!e.dancando && e.solto && !e.poseLivre, `tudo de volta: a dupla solta e de pose de sempre (${JSON.stringify({ ...e, assistem: undefined })})`);
   ok(e.acesos === 0 && e.plaquinhas === 0, 'os holofotes apagados e as plaquinhas guardadas');
   const it = await prompt();
   ok(it?.ligado, 'o "Dançar no gelo" de novo');
