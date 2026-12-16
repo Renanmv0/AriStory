@@ -223,7 +223,7 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
   aneis.count = 0;
   w.root.add(aneis);
   const mtx = new THREE.Matrix4();
-  const desenharMira = (mira: number, giro: 1 | -1): void => {
+  const desenharMira = (mira: number, giro: 1 | 0 | -1): void => {
     // o caminho de uma pedra com a força da casa, sozinha no gelo e sem varrer: até um pouco antes da casa
     const g = new Gelo();
     g.lancar('nos', 0, { mira, forca: FORCA_DA_CASA, giro });
@@ -835,13 +835,14 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     await esperar(0.4);
     if (primeira) {
       await falar(g, [
-        [RO, 'Primeiro o efeito: a pedra gira, e no fim ela curva pro lado que gira.'],
+        [RO, 'Primeiro o efeito: a pedra gira, e no fim ela curva pro lado que gira. Ou vai reta, sem girar.'],
         [RO, 'Depois a mira, pelas setas. Os pontinhos mostram o caminho até perto da casa.'],
         [RO, 'E a força na barra: a marquinha é a força que leva até o meio, sem varrer. Mais forte, pra tirar pedra dos outros.'],
       ]);
     }
-    const e = await g.ask(`Para que lado a pedra de ${nomeDe(quem)} gira?`, ['↻ Para a direita', '↺ Para a esquerda']);
-    const giro: 1 | -1 = e === 1 ? -1 : 1;
+    // (reta, sem efeito, a pedido do Renan: a física já sabia, o giro 0 não curva)
+    const e = await g.ask(`Para que lado a pedra de ${nomeDe(quem)} gira?`, ['↻ Para a direita', '↺ Para a esquerda', '⬆ Reta, sem efeito']);
+    const giro: 1 | 0 | -1 = e === 2 ? 0 : e === 1 ? -1 : 1;
     // a mira: as setas (ou o joystick) viram, o E confirma
     fase = 'mira';
     let mira = 0;

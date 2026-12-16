@@ -1303,7 +1303,7 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
 - **A partida de verdade:** a dupla (alça vermelha) contra a Cabana (o Rocco lança, a Josefina anuncia os ends da
   beira da casa). Quatro pedras por time, dois ends, empate dá um end extra; a Cabana começa e o martelo é da dupla.
   Cada pedra da dupla é lançada por um dos dois, alternando, e o outro varre. Os controles são só de TOQUE (o botão do
-  celular é só toque): o EFEITO (a pergunta: para a direita ou para a esquerda), a MIRA (as setas ou o manche; os
+  celular é só toque): o EFEITO (a pergunta: para a direita, para a esquerda ou reta, sem efeito — a reta a pedido do Renan, 2026-12-16), a MIRA (as setas ou o manche; os
   pontinhos no gelo mostram o caminho até perto da casa; E confirma), a FORÇA (a barra vai e volta; a marquinha é o
   peso que leva até o meio; E para) e VARRER (E sem parar enquanto a pedra anda: mais longe e mais reta). Entre um end
   e outro dá para parar. A pontuação é a do curling, e os anéis acendem em volta das pedras que pontuam. A primeira

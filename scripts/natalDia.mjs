@@ -190,7 +190,7 @@ const escondidos = sombra.escondidos.filter((e) => !/^(flynn|rocco|Torcer)/.test
 ok(escondidos.length === 0, `a árvore não tapa nenhum dos ${sombra.n} pontos na câmera de sempre${escondidos.length ? ': ' + escondidos.join('; ') : ''}`);
 
 // fotos: de longe (a câmera de sempre, de alguns lugares) e de perto
-for (const [nome, x, z] of [['01-chegando-pelo-sul', 0, 18], ['02-no-cruzamento', 4.5, 13.5], ['03-do-lado-da-loja', -6, 9], ['04-praca-da-roda', -2, -9], ['05-piquenique', -5, 18]]) {
+for (const [nome, x, z] of [['01-chegando-pelo-sul', 0, 18], ['02-no-cruzamento', 4.5, 13.5], ['03-do-lado-da-loja', -6, 9], ['04-praca-da-roda', -2, -9], ['05-piquenique', -5, 18], ['06-o-noel', 1.5, 1.0]]) {
   await p.evaluate(([x, z]) => window.jogo.debugPlace(x, z), [x, z]);
   await p.waitForTimeout(1400);
   await foto(nome);
@@ -208,7 +208,22 @@ await perto('13-irmas', [tt.sol.x, 0.6, tt.sol.z], [2.2, 1.2, 3.2]);
 await perto('14-fotos', [tt.valentina.x + 0.7, 0.8, tt.valentina.z + 0.5], [2.2, 1.0, 2.6]);
 await perto('15-tia-liz', [tt['tia-liz'].x, 1.0, tt['tia-liz'].z], [1.8, 0.8, 2.4]);
 await perto('16-corrida', [arv.x, 0.8, arv.z], [4.8, 2.2, 4.8]);
-await perto('17-noel', [tt.noel.x, 0.8, tt.noel.z], [1.6, 0.6, 2.0]);
+await perto('17-noel', [tt.noel.x, 0.8, tt.noel.z], [1.4, 0.7, 2.2]);
+// nenhum poste entre a câmera de sempre e quem está no parque (o Renan achou o Noel atrás de um, 2026-12-16):
+// o poste tapa quem fica atrás dele na diagonal da câmera, pelo desvio (x − z)/√2 e a 6 m no máximo
+const postesNaFrente = await p.evaluate((tt) => {
+  const postes = window.jogo.current.world.root.children.filter((o) => o.userData?.peca === 'poste').map((o) => o.position);
+  const r = [];
+  for (const [quem, q] of Object.entries(tt)) {
+    for (const po of postes) {
+      const lado = Math.abs((po.x - po.z) - (q.x - q.z)) / Math.SQRT2;
+      const frente = ((po.x + po.z) - (q.x + q.z)) / Math.SQRT2;
+      if (lado < 0.6 && frente > 0 && frente < 6) r.push(`${quem} atrás do poste (${po.x}, ${po.z})`);
+    }
+  }
+  return r;
+}, tt);
+ok(postesNaFrente.length === 0, `nenhum poste tapando a turma na câmera de sempre${postesNaFrente.length ? ': ' + postesNaFrente.join('; ') : ''}`);
 await p.evaluate(() => window.jogo.setCameraOmbro(null));
 const peso = await p.evaluate(() => { window.jogo.debugPlace(4.5, 13.5); return null; });
 await p.waitForTimeout(1500);

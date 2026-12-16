@@ -330,7 +330,7 @@ if (parte('partida')) {
     requestAnimationFrame(f);
   });
   await acao();
-  let lances = 0, comecou = false, giro = 0, varridas = 0;
+  let lances = 0, comecou = false, giro = 0, varridas = 0, efeito = 'direita';
   const fotos = new Set();
   const forcas = [];
   // onde cada pedra da dupla parou: a força na marquinha, e varrendo só em duas das oito (quem joga direito varre a
@@ -373,7 +373,14 @@ if (parte('partida')) {
     if (st.fase !== 'forca') await ritmo(['viagem', 'desliza', 'rocco', 'parou', 'abertura', 'fim'].includes(st.fase) ? VEZES : 1);
     const esc = await escolhas();
     if (esc.length) {
-      if (esc[0].includes('Para a direita')) { await escolher(esc[giro++ % 2]); continue; }
+      // as três em rodízio: direita, esquerda e reta (sem efeito, pedido do Renan)
+      if (esc[0].includes('Para a direita')) {
+        ok(giro > 0 || esc.some((e) => e.includes('Reta, sem efeito')), `o efeito tem a opção reta (${esc.join(' · ')})`);
+        const qual = esc[giro++ % 3];
+        efeito = qual.includes('Reta') ? 'reta' : qual.includes('esquerda') ? 'esquerda' : 'direita';
+        await escolher(qual);
+        continue;
+      }
       if (esc.includes('Próximo end')) { await foto(`p-fim-do-end-${st.end}`); await escolher(PARAR ? 'Parar por aqui' : 'Próximo end'); continue; }
       await escolher(esc[0]);
       continue;
@@ -399,8 +406,8 @@ if (parte('partida')) {
       if (!fotos.has(n)) { fotos.add(n); await pausar(true); await p.waitForTimeout(900); await foto(`p-07-${n}`); await pausar(false); }
     }
     if (st.fase === 'mira') {
-      if (!fotos.has('mira')) { fotos.add('mira'); await p.waitForTimeout(900); await foto('p-01-mira'); }
-      if (!CEL) { await p.keyboard.down(lances % 2 ? 'ArrowLeft' : 'ArrowRight'); await p.waitForTimeout(180); await p.keyboard.up(lances % 2 ? 'ArrowLeft' : 'ArrowRight'); }
+      if (!fotos.has('mira-' + efeito)) { fotos.add('mira-' + efeito); await p.waitForTimeout(900); await foto(efeito === 'reta' ? 'p-01-mira-reta' : 'p-01-mira'); }
+      if (!CEL && efeito !== 'reta') { await p.keyboard.down(lances % 2 ? 'ArrowLeft' : 'ArrowRight'); await p.waitForTimeout(180); await p.keyboard.up(lances % 2 ? 'ArrowLeft' : 'ArrowRight'); }
       await acao();
       // até a fase virar: com um quadro de mais de um segundo, o teste via 'mira' de novo e apertava outro E, que caía
       // na força (a pedra de 0,05 que nem passava da linha vermelha)
@@ -426,7 +433,7 @@ if (parte('partida')) {
       if (Math.abs(b2 - b1) > 1e-6) continue;
       apertouNa = chave;
       {
-        minha = { n: Number(st.vez.slice(3)), varreu: varreEsta(lances) };
+        minha = { n: Number(st.vez.slice(3)), varreu: varreEsta(lances), efeito };
         // o espião: guarda os eventos do gelo de CADA lance e o último lugar de cada pedra antes de sair
         await jogo(() => {
           window.__eventosDoCurling = [];
@@ -483,10 +490,17 @@ if (parte('partida')) {
     ok(!r.acabou && r.historico.length === 1, `parada por aqui depois do primeiro end (${r.historico.length} end)`);
     ok(falasDaPartida.some((f) => f.includes('a gente termina outra hora')), 'o Rocco aceita parar');
   } else ok(r.acabou, 'a partida acabou');
-  const fmt = (q) => `força ${q.forca?.toFixed(3)}, ${q.varreu ? 'varrida' : 'sem varrer'}: ${q.fora ? `fora (${q.por}; antes ${JSON.stringify(q.ultimo)})` : `s ${q.s.toFixed(2)} x ${q.x.toFixed(2)}${q.por ? ` (${q.por})` : ''}`}`;
+  const fmt = (q) => `${q.efeito}, força ${q.forca?.toFixed(3)}, ${q.varreu ? 'varrida' : 'sem varrer'}: ${q.fora ? `fora (${q.por}; antes ${JSON.stringify(q.ultimo)})` : `s ${q.s.toFixed(2)} x ${q.x.toFixed(2)}${q.por ? ` (${q.por})` : ''}`}`;
   console.log('  as pedras da dupla:\n   ' + paradas.map(fmt).join('\n   '));
   // na marquinha e sem varrer, a pedra para perto da casa (entre a hog line e o fundo: em jogo) — só as que não
   // bateram em nada (desviada por outra pedra, ela para onde a batida mandar)
+  // a reta não curva: sem batida, ela para no meio da pista (a mira do teste é a do meio)
+  const retas = paradas.filter((q) => q.efeito === 'reta' && !q.fora && !(q.por ?? '').includes('batida'));
+  const tortas = paradas.filter((q) => q.efeito !== 'reta' && !q.fora && !(q.por ?? '').includes('batida'));
+  ok(paradas.some((q) => q.efeito === 'reta'), 'a dupla jogou pedra reta');
+  // a reta vai com a mira no meio (o teste não mexe nela), então para no meio; a de efeito curva (e a mira mexida)
+  ok(retas.every((q) => Math.abs(q.x) < 0.05),
+    `a reta para no meio (retas ${retas.map((q) => q.x.toFixed(2)).join(', ') || '—'}; com efeito ${tortas.map((q) => q.x.toFixed(2)).join(', ') || '—'})`);
   const semVarrer = paradas.filter((q) => !q.varreu && !q.fora && !(q.por ?? '').includes('batida'));
   const limpas = paradas.filter((q) => !q.varreu && !(q.por ?? '').includes('batida'));
   ok(limpas.length >= 1 && semVarrer.length === limpas.length && semVarrer.every((q) => q.s > 14.5 && q.s < 19.5),

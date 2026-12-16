@@ -142,8 +142,8 @@ export interface Lance {
   mira: number;
   /** de 0 a 1 */
   forca: number;
-  /** +1 ou −1 */
-  giro: 1 | -1;
+  /** +1 ou −1 (curva para o lado que gira), ou 0: reta, sem efeito (pedido do Renan) */
+  giro: 1 | 0 | -1;
 }
 
 export type EventoDoGelo =

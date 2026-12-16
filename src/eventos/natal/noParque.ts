@@ -200,8 +200,10 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   };
   const camera: V2 = { x: 30, z: 30 };
 
-  // o Noel, de Papai Noel, ao lado da árvore (na boca da praça, do lado da quadra)
-  const NOEL = { x: 3.2, z: 5.2 };
+  // o Noel, de Papai Noel, ao lado da árvore (na boca da praça, do lado da quadra). Em (3,2; 5,2) o poste de (4; 6)
+  // ficava bem na diagonal da câmera, na frente dele (o Renan reparou, 2026-12-16): aqui o poste fica atrás, a 1,2 m
+  // de lado da linha de visada, e ele fica no asfalto aberto na frente da árvore
+  const NOEL = { x: 2.4, z: 3.0 };
   const noel = por(new Noel(area(NOEL)), NOEL.x, NOEL.z, virarPara(NOEL, camera), false);
   noel.aoSoar = () => g0.som('gluglu');
 
@@ -242,7 +244,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   const mesa = pecas.mesaDePiquenique;
   const caixa = new THREE.Box3().setFromObject(mesa);
   const tampo = caixa.max.y;
-  const LIZ = { x: pecas.piquenique.x + 1.45, z: pecas.piquenique.z - 0.75 };
+  // na ponta da mesa do lado do lago: na outra ponta, o poste de (−4; 20) ficava na frente dela na câmera de sempre
+  const LIZ = { x: pecas.piquenique.x - 1.45, z: pecas.piquenique.z - 0.75 };
   const liz = por(new TiaLiz(area(LIZ)), LIZ.x, LIZ.z, virarPara(LIZ, pecas.piquenique));
   // na mesa: a garrafa térmica e as canecas
   const naMesa = new THREE.Group();
