@@ -2,7 +2,7 @@
  * O FIM DO NATAL (`eventos/natal/fimDoNatal.ts`, `docs/NATAL.md` §5.7), no save de teste do Natal:
  *
  * - ANTES: no dia 25 com a listinha pela metade, a casa é a de dia e o sofá é o de sempre;
- * - o PARQUE: com a quarta coisa do dia feita, quem acompanha chama para casa (uma vez só);
+ * - o PARQUE: com a última coisa do dia feita, quem acompanha chama para casa (uma vez só);
  * - a ÚLTIMA NOITE (`?natal&ate=noite25`): o lembrete "a última noite", a sala de noite com a canção de sininhos,
  *   o sofá oferecendo "A última noite de Natal" e o quarto de noite (a cama ainda a de sempre);
  * - a CENA: os dois de roupa de Natal SEM as botinas, sentados com a manta, a conversa do dia, a foto (a tela de
@@ -124,20 +124,20 @@ if (roda('antes')) {
   ok((await clima()) === 'casa', `a casa de dia, com a música dela (${await clima()})`);
 }
 
-// ------------------------------------------------------------ o parque: a quarta coisa feita chama para a foto da turma (natalFoto.mjs)
+// ------------------------------------------------------------ o parque: a última coisa feita chama para a foto da turma (natalFoto.mjs)
 if (roda('parque')) {
   await limpo('?natal&ate=dia&cena=villa-lobos');
   await p.evaluate(() => {
-    for (const f of ['natal-2026-arvore-do-parque', 'natal-2026-guerra-de-neve']) window.jogo.setFlag(f);
+    for (const f of ['natal-2026-arvore-do-parque', 'natal-2026-guerra-de-neve', 'natal-2026-guerra-no-campinho', 'natal:dia:curling:pedra-viva']) window.jogo.setFlag(f);
     for (const id of ['noel', 'corrida', 'irmas', 'gatito', 'fotos', 'tia-liz', 'josefina', 'capy', 'walter']) window.jogo.setFlag(`natal:dia:falou:${id}`);
   });
   const q0 = await p.evaluate(() => window.jogo.renderer.info.render.frame);
   await p.waitForFunction((q) => window.jogo.renderer.info.render.frame >= q + 40, q0, { timeout: 150000 });
-  ok(!(await p.evaluate(() => !!document.querySelector('.dialogue.show'))), 'com três de quatro, ninguém chama');
-  await p.evaluate(() => window.jogo.setFlag('natal-2026-guerra-no-campinho'));
+  ok(!(await p.evaluate(() => !!document.querySelector('.dialogue.show'))), 'com cinco de seis, ninguém chama');
+  await p.evaluate(() => window.jogo.setFlag('natal-2026-show-no-gelo'));
   // 1,5 s de relógio do jogo com a dupla solta (o parque no navegador de teste anda a ~1 quadro por segundo)
   const chamou = await p.waitForFunction(() => document.querySelector('.dialogue.show .text')?.textContent?.includes('Tudo feito'), null, { timeout: 150000 }).then(() => true, () => false);
-  ok(chamou, 'com a quarta feita, quem acompanha chama para a foto da turma');
+  ok(chamou, 'com a sexta feita (a apresentação no lago), quem acompanha chama para a foto da turma');
   await foto('parque-tudo-feito');
   for (let i = 0; i < 2; i++) { await p.evaluate(() => document.querySelector('.dialogue.show')?.click()); await p.waitForTimeout(500); }
   await abrir('?natal&cena=villa-lobos');

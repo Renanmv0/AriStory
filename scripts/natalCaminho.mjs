@@ -174,7 +174,7 @@ try {
     if (flag === 'presente-pelusa') naLista = false;
   }
   // DEPOIS DA CEIA o lembrete continua até o dia 25 ("depois da ceia, como vou para o dia 25 em si?"), e no dia 25
-  // vira uma LISTINHA de quatro (a árvore, a turma, a bolinha no par e a guerra), com o ✓ no que já foi feito
+  // vira uma LISTINHA de seis (a árvore, a turma, a bolinha no par, a guerra, a cabana da Josefina e a apresentação no lago), com o ✓ no que já foi feito
   const TURMA = ['noel', 'corrida', 'irmas', 'gatito', 'fotos', 'tia-liz', 'josefina', 'capy', 'walter'].map((id) => `natal:dia:falou:${id}`);
   const DEPOIS = [
     ['natal:2026:chegada-do-capy', 'Servir o globo do Mano'],
@@ -187,7 +187,10 @@ try {
     [TURMA.slice(0, 4), 'cada um da turma', 1],
     [TURMA.slice(4), 'jogar no par', 2],
     ['natal-2026-guerra-de-neve', 'campinho de frisbee', 3],
-    ['natal-2026-guerra-no-campinho', 'a turma toda está se juntando em volta da árvore'],   // o dia feito: a foto da turma (fotoNaArvore.ts)
+    // as duas que entraram em 2026-12-16, com os nomes do Renan (sem dizer o que tem lá)
+    ['natal-2026-guerra-no-campinho', 'construíram uma cabana na beira do rio', 4],
+    ['natal:dia:curling:pedra-viva', 'apresentação no lago congelado', 5],
+    ['natal-2026-show-no-gelo', 'a turma toda está se juntando em volta da árvore'],   // o dia feito: a foto da turma (fotoNaArvore.ts)
     ['natal:2026:foto-na-arvore', 'A última noite de Natal é em casa, no sofá da sala'],   // e depois da foto, a última noite em casa (fimDoNatal.ts)
   ];
   for (const [flags, trecho, feitos] of DEPOIS) {
@@ -204,11 +207,13 @@ try {
     if (trecho) ok(c.show && c.texto.includes(trecho), `  o cartãozinho igual: "${c.texto}"`);
     else ok(!c.show, '  e nenhum cartãozinho');
     if (feitos !== undefined) {
-      ok(c.titulo === `Dia de Natal: ${feitos} de 4` && c.itens.length === 4 && c.feitos === feitos,
+      ok(c.titulo === `Dia de Natal: ${feitos} de 6` && c.itens.length === 6 && c.feitos === feitos,
         `  a listinha: "${c.titulo}" · ${c.itens.join(' · ')}`);
       if (flag === 'natal-2026-arvore-do-parque') ok(c.itens[1].includes('(0 de 9)'), '  a turma conta de 0 de 9');
       if (flag === '4 conversas') ok(c.itens[1].includes('(4 de 9)'), `  e conta as conversas: ${c.itens[1]}`);
-      if (feitos === 0 || feitos === 3) await foto(`cartao-dia-${feitos}`);
+      const nome = (t) => t.replace(/^[•✓]\s*/, '');
+      if (feitos === 4) ok(nome(c.itens[4]) === 'Visite a cabana da Josefina' && nome(c.itens[5]) === 'A apresentação no lago', `  os nomes do Renan: "${c.itens[4]}", "${c.itens[5]}"`);
+      if (feitos === 0 || feitos === 3 || feitos === 5) await foto(`cartao-dia-${feitos}`);
     } else if (trecho) ok(c.itens.length === 0, '  sem listinha antes do dia 25');
     if (flag.endsWith('ceia-servida')) {
       await foto('cartao-ceia');

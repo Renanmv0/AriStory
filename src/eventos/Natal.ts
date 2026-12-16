@@ -18,7 +18,7 @@ export const FOTO_DOS_DOIS = 'natal:2026:foto-dos-dois';
 /**
  * A FOTO DA TURMA na árvore grande do parque (`eventos/natal/fotoNaArvore.ts`, NATAL.md §5.8; o Renan: "uma foto com
  * todos juntos em volta da árvore seria muito fofo… quando todos se juntarem para a foto já vai ser de noite para
- * vermos os pisca-piscas"): feitas as quatro coisas do dia 25, anoitece no parque e a turma se junta na árvore.
+ * vermos os pisca-piscas"): feitas as seis coisas do dia 25, anoitece no parque e a turma se junta na árvore.
  */
 export const FOTO_NA_ARVORE = 'natal:2026:foto-na-arvore';
 /** o especial está valendo AGORA: ligado (no jogo ou no `?natal`) e ainda não acabou */
@@ -187,7 +187,7 @@ export function ceiaNoParque(g:GameAPI):boolean {
  * história até a ceia pronta para começar — a árvore, o convite, a toalha, o
  * globo e os dez presentes. Com `ate=presentes`, também o brinde já feito (a
  * noite dos presentes à espera); com `ate=noite`, até a sala de noite esperando a meia-noite; `ate=dia`, o dia 25;
- * `ate=foto`, as quatro coisas do dia 25 feitas e a foto da turma à espera (de noite, no parque); `ate=noite25`, a foto
+ * `ate=foto`, as seis coisas do dia 25 feitas e a foto da turma à espera (de noite, no parque); `ate=noite25`, a foto
  * tirada e a última noite à espera; `ate=fim`, o Natal acabado.
  */
 export function adiantarNatal(g: GameAPI, ate: string): boolean {
@@ -208,11 +208,13 @@ export function adiantarNatal(g: GameAPI, ate: string): boolean {
   // (e os avisos dos presentinhos do parque já dados: no dia 25 a dupla já passou pelo parque nevado, e a fala de quem
   // repara numa caixa brigaria com as conversas da turma perto dela — `presentinhosDoParque.ts`)
   if (depois('dia')) for (const f of ['natal:2026:meia-noite', DIA_DE_NATAL, 'natal:2026:presentinhos:dica', 'natal:2026:presentes-dourados:dica']) g.setFlag(f);
-  // `ate=foto`: as quatro coisas do dia 25 feitas (a listinha), a noite no parque e a turma esperando na árvore
+  // `ate=foto`: as seis coisas do dia 25 feitas (a listinha), a noite no parque e a turma esperando na árvore
   // (`eventos/natal/fotoNaArvore.ts`); `ate=noite25`: a foto da turma tirada e a última noite em casa à espera
   // (`eventos/natal/fimDoNatal.ts`); `ate=fim`: a foto dos dois tirada e o Natal acabado (o dia 26)
   if (depois('foto')) {
-    for (const f of ['natal-2026-arvore-do-parque', 'natal-2026-guerra-de-neve', 'natal-2026-guerra-no-campinho']) g.setFlag(f);
+    // (as seis da listinha: a árvore, a bolinha, a guerra, a cabana da Josefina e a apresentação no lago — e a turma abaixo)
+    for (const f of ['natal-2026-arvore-do-parque', 'natal-2026-guerra-de-neve', 'natal-2026-guerra-no-campinho',
+      'natal:dia:curling:pedra-viva', 'natal-2026-show-no-gelo']) g.setFlag(f);
     for (const id of CONVERSAS_DO_DIA) g.setFlag(falouNoDia(id));
   }
   if (depois('noite25')) g.setFlag(FOTO_NA_ARVORE);

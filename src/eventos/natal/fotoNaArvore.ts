@@ -24,7 +24,7 @@ import { RAIO_DO_CANTEIRO } from '../../world/natal/arvoreDoParque';
  * A FOTO DA TURMA NA ÁRVORE (`docs/NATAL.md` §5.8; o Renan, 2026-12-09: "uma foto com todos juntos em volta da
  * árvore seria muito fofo… quando todos se juntarem para a foto já vai ser de noite para vermos os pisca-piscas").
  *
- * A NOITE: feitas as quatro coisas do dia 25 (a listinha, `diaDeNatalCompleto`), anoitece no Villa-Lobos — ao vivo,
+ * A NOITE: feitas as seis coisas do dia 25 (a listinha, `diaDeNatalCompleto`), anoitece no Villa-Lobos — ao vivo,
  * se a quarta acabou de ser feita (o céu de inverno passa pelo crepúsculo até a noite em alguns segundos, com a
  * dupla andando solta), ou já de noite para quem chega depois. A noite é o céu de BASE da cena (`g.ceuDaCena`), para
  * quem devolve o céu (`luzDoCeu(null)`, a clareira atrás do lago) devolver a noite; a luz vem do lado da câmera, e
@@ -246,7 +246,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
       if (virada >= 1) { ceu = 'noite'; fazerNoite(); }
       return;
     }
-    // o dia: a quarta coisa feita, e a dupla andando solta um instante (nunca no meio da guerra ou de uma conversa)
+    // o dia: a última coisa da listinha feita, e a dupla andando solta um instante (nunca no meio da guerra ou de uma conversa)
     if (!diaDeNatalCompleto(g0) || e.ocupado.ativa) return;
     solto = g0.emDialogo() || !g0.andandoLivre('jogador') ? 0 : solto + dt;
     if (solto < 1.5) return;
@@ -255,7 +255,7 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     if (!fotoFeita()) {
       esperarNoTripe(true);
       void g0.say([
-        'Tudo feito! A árvore, a turma, as bolinhas e a guerra…',
+        'Tudo feito! A árvore, a turma, as bolinhas, a guerra, a cabana e a apresentação…',
         'Olha o céu… Já tá anoitecendo. E acenderam todos os pisca-piscas!',
         'A Valentina tá chamando todo mundo pra árvore: uma foto da turma inteira!',
       ], RENAN.name);

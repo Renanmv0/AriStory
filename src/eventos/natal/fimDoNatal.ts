@@ -19,7 +19,7 @@ import { guardarOsEnfeitesDeNatal } from '../quintal';
 /*
  * O FIM DO NATAL (`docs/NATAL.md` §5.7; as respostas do Renan, 2026-12-09).
  *
- * Feitas as quatro coisas do dia 25 no Villa-Lobos (a listinha, `proximoPasso.ts`), a casa do Ari fica DE NOITE e a
+ * Feitas as seis coisas do dia 25 no Villa-Lobos (a listinha, `proximoPasso.ts`), a casa do Ari fica DE NOITE e a
  * última noite do Natal é dos dois:
  *
  * 1. NA SALA, o sofá oferece a última noite: os dois de roupa de Natal (sem as botinas: é em casa e confortável),
@@ -549,5 +549,5 @@ export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto):
 }
 
 // ------------------------------------------------------------------ o parque
-// O chamado do parque (feitas as quatro coisas do dia 25) virou a FOTO DA TURMA na árvore, de noite
+// O chamado do parque (feitas as coisas da listinha do dia 25) virou a FOTO DA TURMA na árvore, de noite
 // (`eventos/natal/fotoNaArvore.ts`): o "bora pra casa" é dito no fim dela.

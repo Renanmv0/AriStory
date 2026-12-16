@@ -12,6 +12,8 @@ const MEIA_NOITE = 'natal:2026:meia-noite';                   // eventos/natal/m
 const ARVORE_DO_PARQUE = 'natal-2026-arvore-do-parque';       // a memória de eventos/natal/noParque.ts
 const GUERRA_GANHA = 'natal-2026-guerra-no-campinho';         // a memória da 1ª vitória, eventos/natal/guerraDeNeve.ts
 const BOLINHA_NO_PAR = 'natal-2026-guerra-de-neve';           // a memória da troca de bolinhas, eventos/natal/bolinhasDeNeve.ts
+const PEDRA_VIVA = 'natal:dia:curling:pedra-viva';            // a memória da cena na cabana, eventos/natal/jogoDeCurling.ts
+const SHOW_NO_LAGO = 'natal-2026-show-no-gelo';               // a memória do show do Jean-Luc, eventos/natal/showNoGelo.ts
 
 /**
  * O PRÓXIMO PASSO DO NATAL, no topo do diário (J / 📖): o caminho até a ceia é uma fila de passos, e a fala que
@@ -39,9 +41,12 @@ export function proximoPassoDoNatal(g: Pick<GameAPI, 'flag'>): LembreteDoDiario 
 }
 
 /**
- * O DIA 25 é uma LISTINHA, e não uma fila (pedido do Renan, 2026-12-05): quatro coisas para fazer no parque, cada
- * uma com o ✓ quando feita, em qualquer ordem. O título conta ("Dia de Natal: 2 de 4"), o texto aponta a primeira
- * que falta, e a lista some quando as quatro estão feitas.
+ * O DIA 25 é uma LISTINHA, e não uma fila (pedido do Renan, 2026-12-05): seis coisas para fazer no parque, cada
+ * uma com o ✓ quando feita, em qualquer ordem. O título conta ("Dia de Natal: 2 de 6"), o texto aponta a primeira
+ * que falta, e a lista some quando as seis estão feitas. As duas últimas entraram em 2026-12-16 (pedido do Renan:
+ * o curling e o show do Jean-Luc na lista, "mas deixe com os nomes: visite a cabana da Josefina e a apresentação no
+ * lago" — os nomes dele, literais, sem contar o que tem lá): a cabana conta com a cena da pedra viva vista (não
+ * precisa ganhar a partida), e a apresentação com o show assistido.
  */
 function itensDoDia(g: Pick<GameAPI, 'flag'>): Array<{ texto: string; feito: boolean; dica: string }> {
   const conversas = CONVERSAS_DO_DIA.filter((id) => g.flag(falouNoDia(id))).length;
@@ -55,13 +60,21 @@ function itensDoDia(g: Pick<GameAPI, 'flag'>): Array<{ texto: string; feito: boo
       dica: 'Fazer uma bolinha em qualquer lugar com neve e jogar no par, que devolve!' },
     { texto: 'Ganhar a guerra de neve', feito: g.flag(GUERRA_GANHA),
       dica: 'Guerra de neve: a Gina convida no campinho de frisbee. Ganhar a primeira dá um prêmio para os dois.' },
+    { texto: 'Visite a cabana da Josefina', feito: g.flag(PEDRA_VIVA),
+      dica: 'A Josefina, o Rocco e o Cookie construíram uma cabana na beira do rio, atrás da clareira: entrar e ver o que tem na prateleira.' },
+    { texto: 'A apresentação no lago', feito: g.flag(SHOW_NO_LAGO),
+      dica: 'Tem uma apresentação no lago congelado: sentar no camarote do trapiche e assistir.' },
   ];
   return itens;
 }
 
-/** as quatro coisas do dia 25 feitas: a noite de Natal em casa espera os dois (`fimDoNatal.ts`) */
+/**
+ * as seis coisas do dia 25 feitas: a noite no parque, a foto da turma e a última noite em casa esperam os dois
+ * (`fotoNaArvore.ts`, `fimDoNatal.ts`). Um save que já passou da foto da turma (de quando a listinha tinha quatro)
+ * segue em frente sem as duas novas: o dia não reabre.
+ */
 export function diaDeNatalCompleto(g: Pick<GameAPI, 'flag'>): boolean {
-  return itensDoDia(g).every((i) => i.feito);
+  return fotoNaArvoreFeita(g) || itensDoDia(g).every((i) => i.feito);
 }
 
 /**
@@ -75,7 +88,7 @@ export function fotoNaArvoreFeita(g: Pick<GameAPI, 'flag'>): boolean {
 function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
   const itens = itensDoDia(g);
   const feitos = itens.filter((i) => i.feito).length;
-  const falta = itens.find((i) => !i.feito);
+  const falta = diaDeNatalCompleto(g) ? undefined : itens.find((i) => !i.feito);
   if (!falta) {
     // o dia feito: a última noite em casa, e depois da foto a cama do quarto
     if (g.flag(FOTO_DOS_DOIS)) return { icone: '🌙', titulo: 'Natal: o fim', texto: 'Dormir na cama do quarto do Ari: o Natal acaba aqui.' };

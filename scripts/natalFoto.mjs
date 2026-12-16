@@ -1,7 +1,7 @@
 /**
  * A FOTO DA TURMA NA ÁRVORE (`eventos/natal/fotoNaArvore.ts`, `docs/NATAL.md` §5.8), no save de teste do Natal:
  *
- * - a NOITE (`?natal&ate=dia`): com três de quatro, o dia e nenhum tripé; com a quarta feita, quem acompanha repara
+ * - a NOITE (`?natal&ate=dia`): com cinco de seis, o dia e nenhum tripé; com a sexta feita, quem acompanha repara
  *   no céu, a noite cai em alguns segundos (o céu escurecendo medido), os postes acendem, o Pietro arma o tripé e
  *   espera com a Valentina, o prompt "A foto da turma na árvore" e o lembrete do diário apontando a foto;
  * - a FOTO (`?natal&ate=foto`, de noite desde o começo): a tomada da arrumação, a turma em três fileiras na frente da
@@ -124,7 +124,8 @@ async function falasAteOFim(prefixo, aoFalar = async () => {}) {
 const ceuEscuro = () => p.evaluate(() => { const c = window.jogo.scene.background; return c ? (c.r + c.g + c.b) / 3 : 1; });
 const estadoDaFoto = () => p.evaluate(() => { const e = window.jogo.current.world.root.userData.fotoNaArvore; return e ? { noite: e.noite, tripe: e.tripe, fase: e.fase, flash: e.flash, foto: e.foto.length, lugares: e.lugares } : null; });
 const QUATRO = () => p.evaluate(() => {
-  for (const f of ['natal-2026-arvore-do-parque', 'natal-2026-guerra-de-neve', 'natal-2026-guerra-no-campinho']) window.jogo.setFlag(f);
+  // as seis da listinha (a turma abaixo): a árvore, a bolinha, a guerra, a cabana da Josefina e a apresentação no lago
+  for (const f of ['natal-2026-arvore-do-parque', 'natal-2026-guerra-de-neve', 'natal-2026-guerra-no-campinho', 'natal:dia:curling:pedra-viva', 'natal-2026-show-no-gelo']) window.jogo.setFlag(f);
   for (const id of ['noel', 'corrida', 'irmas', 'gatito', 'fotos', 'tia-liz', 'josefina', 'capy', 'walter']) window.jogo.setFlag(`natal:dia:falou:${id}`);
 });
 
@@ -143,7 +144,7 @@ if (roda('noite')) {
   ok(!(await rotulos()).includes('A foto da turma na árvore'), '  nem a foto');
   await QUATRO();
   const chamou = await p.waitForFunction(() => document.querySelector('.dialogue.show .text')?.textContent?.includes('Tudo feito'), null, { timeout: 150000 }).then(() => true, () => false);
-  ok(chamou, 'com a quarta feita, quem acompanha repara');
+  ok(chamou, 'com a última feita, quem acompanha repara');
   await foto('noite-1-caindo');
   const falas = [];
   for (let i = 0; i < 3; i++) {
