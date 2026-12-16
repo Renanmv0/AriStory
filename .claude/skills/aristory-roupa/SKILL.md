@@ -973,7 +973,11 @@ Os kits 2 e 3 do show do Jean-Luc (o CISNE DE INVERNO, fantasia; o INVERNO EM PA
 - **calçado de patinação sem lâmina**: a peça de pé pisa no chão do rig, e a lâmina furaria o chão (no gelo o
   jogo já calça os patins de gelo);
 - **o cachecol por cima de qualquer coisa** (acessório do corpo): a volta usa `m.porBaixo` em cada ângulo, então
-  passa por cima da gola do trench; enfeite de lapela vai do lado oposto ao das pontas do cachecol.
+  passa por cima da gola do trench; enfeite de lapela vai do lado oposto ao das pontas do cachecol;
+- **asinha nas costas: de costas, o capuz tapa a metade de dentro da asa** e só o leque da ponta fica à vista.
+  Com as rêmiges inteiras na cor do detalhe, o cisne negro parecia ter asa branca. A ponta é uma pena mais
+  comprida ENSANDUICHADA entre duas cópias da rêmige escura (uma de cada lado): de frente e de costas só
+  aparece o fim dela, o recorte claro na borda.
 
 Teste: `FANTASIA=cisne|cisneNegro|paris|parisMarinho node scripts/fantasias.mjs`.
 

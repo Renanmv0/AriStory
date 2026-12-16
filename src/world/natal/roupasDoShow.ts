@@ -543,11 +543,22 @@ function asinhasDeCisne(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THR
       });
     };
     const graus = THREE.MathUtils.degToRad;
-    // as rêmiges da ponta, as mais compridas por fora
+    // as rêmiges da ponta, as mais compridas por fora, na cor da asa — e cada uma
+    // com a PONTA na cor do detalhe: uma pena mais comprida ATRÁS dela (do lado
+    // do corpo), da mesma largura, que só aparece onde passa do fim. De costas,
+    // o capuz tapa a metade de dentro da asa e o que sobra à vista é este leque:
+    // com as rêmiges inteiras brancas, o cisne negro parecia ter asa branca
     for (let i = 0; i < 7; i++) {
       const t = i / 6;
-      pena(THREE.MathUtils.lerp(e * 0.56, e * 0.9, t), THREE.MathUtils.lerp(e * 0.44, e * 0.38, t), -h * 0.0012 * i,
-        graus(THREE.MathUtils.lerp(-88, -22, t)), e * THREE.MathUtils.lerp(0.42, 0.52, t), corPonta, 1.35);
+      const x = THREE.MathUtils.lerp(e * 0.56, e * 0.9, t);
+      const y = THREE.MathUtils.lerp(e * 0.44, e * 0.38, t);
+      const ang = graus(THREE.MathUtils.lerp(-88, -22, t));
+      const L = e * THREE.MathUtils.lerp(0.42, 0.52, t);
+      pena(x, y, -h * 0.0012 * i, ang, L, cor, 1.35);
+      pena(x, y, h * 0.0035, ang, L * 1.3, corPonta, 1.04);
+      // e a mesma rêmige outra vez do lado do corpo: de frente, a pena da ponta
+      // fica no meio das duas e também só aparece o fim dela
+      pena(x, y, h * 0.0055, ang, L, cor, 1.35);
     }
     // as secundárias, caindo do braço da asa
     for (let i = 0; i < 7; i++) {
