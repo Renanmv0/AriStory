@@ -66,6 +66,55 @@ export const FISICA = {
 /** a força (0 a 1) que leva a pedra reta, sem varrer, até o botão: a marca na barra */
 export const FORCA_DA_CASA = (Math.sqrt(2 * FISICA.FREIO * (PISTA.botao - PISTA.solta)) - FISICA.V_MIN) / (FISICA.V_MAX - FISICA.V_MIN);
 
+/*
+ * A BARRA DE FORÇA DE QUEM JOGA (pedido do Renan, 2026-12-16: "um pequeno erro já faz a pedra ir muito longe ou muito
+ * perto"). A barra que se vê NÃO é a força: com as duas iguais e a barra num cosseno de 2,1 s, o trecho que leva a
+ * pedra até a casa era um quinto da barra e passava no ponto mais rápido dela — um décimo de segundo de atraso no E
+ * mudava a parada em uns 3 m, e a casa inteira tem 3 m de diâmetro.
+ *
+ * Agora a barra anda RETO (o mesmo passo no meio e nas pontas: a parada do cosseno nas pontas não servia para nada),
+ * um tico mais devagar, e a conta da barra para a força é em três trechos: o do meio (da frente da casa até passar do
+ * fundo dela) ocupa METADE da barra; embaixo ficam as guardas, em cima as batidas fortes. A física da pedra e o
+ * cérebro do Rocco não mudam: só o que a mão de quem joga consegue acertar. O mesmo décimo de segundo agora mexe
+ * ~0,7 m na parada.
+ */
+/** [barra, força]: as quinas dos três trechos (de 0 a 1 nas duas) */
+const TRECHOS_DA_BARRA: ReadonlyArray<readonly [number, number]> = [[0, 0], [0.2, 0.25], [0.7, 0.48], [1, 1]];
+
+/** a força (0 a 1) que a barra (0 a 1) solta */
+export function forcaDaBarra(barra: number): number {
+  const b = Math.min(1, Math.max(0, barra));
+  for (let i = 1; i < TRECHOS_DA_BARRA.length; i++) {
+    const [b0, f0] = TRECHOS_DA_BARRA[i - 1];
+    const [b1, f1] = TRECHOS_DA_BARRA[i];
+    if (b <= b1) return f0 + ((b - b0) / (b1 - b0)) * (f1 - f0);
+  }
+  return 1;
+}
+
+/** onde na barra fica uma força (a volta da conta de cima) */
+export function barraDaForca(forca: number): number {
+  const f = Math.min(1, Math.max(0, forca));
+  for (let i = 1; i < TRECHOS_DA_BARRA.length; i++) {
+    const [b0, f0] = TRECHOS_DA_BARRA[i - 1];
+    const [b1, f1] = TRECHOS_DA_BARRA[i];
+    if (f <= f1) return b0 + ((f - f0) / (f1 - f0)) * (b1 - b0);
+  }
+  return 1;
+}
+
+/** a marquinha na barra: onde ela solta a força da casa */
+export const BARRA_DA_CASA = barraDaForca(FORCA_DA_CASA);
+
+/** a ida e a volta inteiras da barra (s) */
+export const VOLTA_DA_BARRA = 2.8;
+
+/** onde a barra está `t` segundos depois de começar do zero: sobe reto até 1 e desce reto até 0 */
+export function posicaoDaBarra(t: number): number {
+  const k = (((t / VOLTA_DA_BARRA) % 1) + 1) % 1;
+  return k < 0.5 ? k * 2 : 2 - k * 2;
+}
+
 export interface Pedra {
   readonly id: number;
   readonly time: TimeDoCurling;

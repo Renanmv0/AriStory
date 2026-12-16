@@ -98,7 +98,7 @@ const curling = () => jogo(() => {
   const pa = c.partida();
   const v = pa && pa.vez();
   return {
-    marco: c.marco(), fase: c.fase(), plano: c.plano(), tocando: c.tocando(), barra: c.barra(), alvo: c.forcaDaCasa,
+    marco: c.marco(), fase: c.fase(), plano: c.plano(), tocando: c.tocando(), barra: c.barra(), forca: c.forca(), alvo: c.marcaDaCasa,
     varrida: c.varrida(), jo: c.josefina(), ro: c.rocco(),
     placar: pa ? { ...pa.placar } : null, end: pa ? pa.end : 0, vez: v ? `${v.time}${v.n}` : 'fim',
   };
@@ -319,7 +319,7 @@ if (parte('partida')) {
       // a força na marquinha: longe dela o relógio normal, perto devagar, e na janela PARADO (o E chega depois)
       const fz = window.__forca;
       if (c && fz.ativo && !fz.travada && c.fase() === 'forca') {
-        const b = c.barra(), d = Math.abs(b - c.forcaDaCasa);
+        const b = c.barra(), d = Math.abs(b - c.marcaDaCasa);
         if (d < 0.01 && b > 0.1) { c.ritmo.vezes = 0; fz.travada = true; } else c.ritmo.vezes = d < 0.1 ? 0.1 : 1;
       }
       const k = c && c.fase() === 'rocco' ? 'rocco' : 'outro';
@@ -364,8 +364,8 @@ if (parte('partida')) {
         return q ? { x: q.x, s: q.s, fora: q.fora, por: ev.map((e) => e.tipo === 'fora' ? `fora:${e.por}` : 'batida').join(','), ultimo } : null;
       }, minha.n);
       // a força que o jogo usou de verdade (a barra fica parada onde o E a pegou)
-      forcas.push(st.barra);
-      paradas.push({ ...minha, ...pd, forca: st.barra });
+      forcas.push(st.forca);
+      paradas.push({ ...minha, ...pd, forca: st.forca });
       minha = null;
     }
     if (comecou && !st.tocando && !(await temFala())) break;

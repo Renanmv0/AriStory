@@ -11,7 +11,7 @@ import { UNIFORME_DA_CABANA } from '../../world/itens';
 import { vassouraDeCurling } from '../../world/natal/pistaDeCurling';
 import { CURLING, daCabana, daPista, falar, type CurlingNoMundo } from './curlingNoRio';
 import {
-  FISICA, FORCA_DA_CASA, Gelo, PISTA, Partida, aoBotao, dadoComSemente, escolherLance, naCasa, pontuar,
+  BARRA_DA_CASA, FISICA, FORCA_DA_CASA, Gelo, PISTA, Partida, aoBotao, dadoComSemente, escolherLance, forcaDaBarra, posicaoDaBarra, naCasa, pontuar,
   type EventoDoGelo, type JeitoDoCurling, type Lance, type Pedra, type TimeDoCurling,
 } from '../../minigames/curling';
 import type { EstadoDaGuerra } from './guerraDeNeve';
@@ -864,13 +864,15 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     let t = 0;
     await ate((dt) => {
       t += dt;
-      barra = 0.5 - 0.5 * Math.cos((t / 2.1) * Math.PI * 2);
-      g.showCharge(barra, FORCA_DA_CASA, 0.045);
-      // (o primeiro quarto de segundo não vale: um E dado duas vezes na mira soltava uma pedra que nem passa da linha
-      // vermelha; em 0,25 s a barra já passa da força do hog, 0,095, e fica antes da de uma guarda, 0,16)
+      // a barra anda reto e a força sai dela pela conta das regras (`forcaDaBarra`): a casa é metade da barra
+      barra = posicaoDaBarra(t);
+      // a faixa dourada em volta da marquinha: meio metro antes e depois do botão (os anéis de dentro)
+      g.showCharge(barra, BARRA_DA_CASA, 0.05);
+      // (o primeiro quarto de segundo não vale: um E dado duas vezes na mira soltava uma pedra curta demais; em 0,25 s
+      // a barra já passa da força do hog)
       return t > 0.25 && g.acaoCrua();
     });
-    const forca = barra;
+    const forca = forcaDaBarra(barra);
     g.showCharge(null);
     pontos.visible = false;
     aneis.count = 0;
@@ -1123,6 +1125,9 @@ export function montarJogoDeCurling(w: WorldBuilder, mundo: CurlingNoMundo, elen
     rocco: () => ({ ...naPista(rocco.group.position), lanca: rocco.noCurling?.lanca ?? 0, varre: rocco.noCurling?.varre ?? 0 }),
     botao: { x: 0, s: PISTA.botao },
     forcaDaCasa: FORCA_DA_CASA,
+    /** a marquinha na barra (a barra não é a força: ver `forcaDaBarra`) */
+    marcaDaCasa: BARRA_DA_CASA,
+    forca: () => forcaDaBarra(barra),
     subpasso: FISICA.SUBPASSO,
     prompts: { prateleira: naPrateleira, largada: naLargada },
     torcida: () => torcida && {

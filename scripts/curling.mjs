@@ -66,6 +66,27 @@ console.log('\n1. a física');
   // a mesma distância: varrida (mais fraca) e sem varrer, para comparar a curva
   const curta = lancarSo({ mira: 0, forca: C.FORCA_DA_CASA - 0.09, giro: 1 }, { varrer: 1 });
   ok(curta.p.x < dir.p.x * 0.85, `e varrida curva menos (${f2(curta.p.x)} contra ${f2(dir.p.x)}, s=${f2(curta.p.s)})`);
+  // A BARRA DE QUEM JOGA (pedido do Renan: a força era difícil demais de acertar). A barra não é a força: o trecho da
+  // casa ocupa metade dela, a barra anda reto, e o mesmo atraso no E mexe bem menos na parada.
+  ok(C.forcaDaBarra(0) === 0 && C.forcaDaBarra(1) === 1, 'a barra vai da força 0 à 1');
+  let sobe = true;
+  for (let b = 0.01; b <= 1; b += 0.01) if (C.forcaDaBarra(b) <= C.forcaDaBarra(b - 0.01)) sobe = false;
+  ok(sobe, 'mais barra, mais força (sempre)');
+  ok(Math.abs(C.forcaDaBarra(C.BARRA_DA_CASA) - C.FORCA_DA_CASA) < 1e-9, `a marquinha na barra (${f2(C.BARRA_DA_CASA)}) solta a força da casa`);
+  ok(Math.abs(C.posicaoDaBarra(C.VOLTA_DA_BARRA / 4) - 0.5) < 1e-9 && Math.abs(C.posicaoDaBarra(C.VOLTA_DA_BARRA / 2) - 1) < 1e-9
+    && Math.abs(C.posicaoDaBarra(C.VOLTA_DA_BARRA)) < 1e-9, 'a barra sobe e desce reto');
+  // o atraso de um décimo de segundo no E, na marquinha: quanto a parada mexe agora e quanto mexia antes
+  const passo = 2 / C.VOLTA_DA_BARRA * 0.1;
+  const tarde = lancarSo({ mira: 0, forca: C.forcaDaBarra(C.BARRA_DA_CASA + passo), giro: 0 }).p.s;
+  const cedo = lancarSo({ mira: 0, forca: C.forcaDaBarra(C.BARRA_DA_CASA - passo), giro: 0 }).p.s;
+  // antes: a barra era a força, num cosseno de 2,1 s (o mais rápido dele passava bem na casa)
+  const cosAntes = 1 - 2 * C.FORCA_DA_CASA, velAntes = 0.5 * Math.sqrt(1 - cosAntes * cosAntes) * 2 * Math.PI / 2.1;
+  const tardeAntes = lancarSo({ mira: 0, forca: C.FORCA_DA_CASA + velAntes * 0.1, giro: 0 }).p.s;
+  const cedoAntes = lancarSo({ mira: 0, forca: C.FORCA_DA_CASA - velAntes * 0.1, giro: 0 }).p.s;
+  ok(tarde - PISTA.botao < 1 && PISTA.botao - cedo < 1,
+    `um décimo de segundo de erro no E mexe menos de 1 m na parada (${f2(cedo)} a ${f2(tarde)}; antes ${f2(cedoAntes)} a ${f2(tardeAntes)})`);
+  ok(C.forcaDaBarra(0.13) > 0.12 && C.forcaDaBarra(0.13) < 0.2, `as guardas continuam embaixo da barra (0,13 → ${f2(C.forcaDaBarra(0.13))})`);
+  ok(C.forcaDaBarra(0.95) > 0.85, `e as batidas fortes no alto (0,95 → ${f2(C.forcaDaBarra(0.95))})`);
   const a20 = lancarSo({ mira: 0.03, forca: 0.44, giro: -1 }, { dt: 1 / 20 });
   const a60 = lancarSo({ mira: 0.03, forca: 0.44, giro: -1 }, { dt: 1 / 60 });
   ok(a20.p.x === a60.p.x && a20.p.s === a60.p.s, `o mesmo lance a 20 e a 60 quadros para no mesmo lugar (${f2(a60.p.x)}, ${f2(a60.p.s)})`);

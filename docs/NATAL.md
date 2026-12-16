@@ -1343,10 +1343,16 @@ fala que estavam ensaiando algo e o rocco joga ela exatamente no meio do alvo do
   "Parar por aqui"). Na partida a barra da força para na marquinha DENTRO da página (um gancho de cada quadro anda o
   relógio devagar perto dela e o para na janela) e só então o E é dado: no Chromium sem placa um quadro passa de um
   segundo, e lendo a barra de fora e apertando depois a força de verdade já estava longe (as pedras saíam pelo fundo).
-- **A força é exigente:** um tico depois da marquinha a pedra passa da casa e sai pelo fundo (é o curling de
-  verdade). Se ficar difícil demais para o Ari, o botão é a velocidade da barra (o período de 2,1 s em
-  `jogoDeCurling.ts`) ou a janela da marquinha. E os primeiros 0,25 s da barra não valem: um E dado duas vezes na
-  mira soltava uma pedra que nem passava da linha vermelha.
+- **A força ficou mais fácil (2026-12-16, pedido do Renan: "um pequeno erro já faz a pedra ir muito longe ou muito
+  perto").** Antes a barra ERA a força, num cosseno de 2,1 s: o trecho da casa era um quinto da barra e passava no
+  ponto mais rápido dela, e um décimo de segundo de atraso no E mexia uns 3 m na parada (a casa tem 3 m de diâmetro).
+  Agora a barra anda reto, numa volta de 2,8 s (`VOLTA_DA_BARRA`), e não é mais a força: `forcaDaBarra`
+  (`minigames/curling/regras.ts`) dá a força em três trechos — a frente da casa até passar do fundo ocupa METADE da
+  barra, as guardas ficam embaixo e as batidas fortes em cima. A marquinha fica em 0,45 (`BARRA_DA_CASA`) e a faixa
+  dourada em volta dela é meio metro antes e depois do botão. O mesmo décimo de segundo agora mexe ~0,7 m (medido no
+  `scripts/curling.mjs`: de 16,3 a 17,7 m, antes de 14,1 a 18,7). A física e o Rocco não mudaram. Se ainda ficar
+  difícil, os botões são a `VOLTA_DA_BARRA` e as quinas de `TRECHOS_DA_BARRA`. E os primeiros 0,25 s da barra não
+  valem: um E dado duas vezes na mira soltava uma pedra curta demais.
 - **O prêmio da primeira vitória: o UNIFORME DA CABANA** (2026-12-15, pedido do Renan: roupas de Natal de prêmio
   "depois de ganharmos o curling"). Depois do "Feliz Natal, Rocco", a Josefina e o Rocco entregam o uniforme
   (`UNIFORME_DA_CABANA`, flag própria `natal:2026:uniforme-da-cabana` — quem já ganhou antes de o prêmio existir ganha
