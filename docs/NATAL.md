@@ -1300,7 +1300,9 @@ a dança depois do show do Jean-Luc no lago congelado."
   sem tronco, pedra ou taboal no caminho, do começo ao fim do plano. Os planos cravados erravam: o tchan saiu de
   costas, e na espiral, no avião e na voltinha o cabelo dela tapava ele. No avião eles giram de rosto colado: a foto
   (o marco) é o instante do giro em que os dois rostos aparecem. Os jurados sentam onde nada fica entre eles e a
-  câmera das notas.
+  câmera das notas. No CELULAR EM PÉ (`paraATela`), cada plano guarda a largura que tinha na tela deitada: a lente abre
+  até 72° e, se ainda faltar, a câmera recua na mesma linha — sem isso, os planos de perto cortavam os rostos pelos
+  lados.
 - **O tempo certo (o brilho)**: no pico da pirueta, no lançamento e no mergulho, a barrinha de força enche até a
   marquinha dourada, e o E (ou o botão) na hora soma na nota do Gatito e da Valentina. NÃO é o `horaCerta`: aquele
   abre uma fala e para o jogo, e a dança não pode parar no meio de um giro. Errar ou não apertar não muda a dança, só

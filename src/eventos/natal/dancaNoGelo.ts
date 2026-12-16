@@ -290,6 +290,24 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     if (n === 0 || borda <= 0 || c >= t0 + borda) return atual;
     return mistura(TOMADAS[n - 1][1](c), atual, suave((c - t0) / borda));
   };
+  /*
+   * O CELULAR EM PÉ: os planos foram compostos numa tela deitada (~1,4 de largura por altura), e o `fov` é o da
+   * altura — em pé, a largura encolhe e os rostos saem pelos lados. Aqui o plano guarda a LARGURA do deitado (a lente
+   * de sempre das cenas do Natal, `k · 1,4 · altura/largura`), abrindo até 72°; o que ainda faltar, a câmera recua na
+   * mesma linha, sem deformar os rostos.
+   */
+  const paraATela = (pl: Plano): Plano => {
+    const larg = typeof innerWidth === 'number' && innerWidth > 0 ? innerWidth : 1150;
+    const alt = typeof innerHeight === 'number' && innerHeight > 0 ? innerHeight : 820;
+    const k = Math.tan(T.MathUtils.degToRad(pl.fov) / 2);
+    const precisa = k * 1.4 * (alt / larg);
+    if (precisa <= k) return pl;
+    const teto = Math.tan(T.MathUtils.degToRad(72) / 2);
+    const lente = Math.min(precisa, teto);
+    const recua = precisa / lente;
+    const de = recua > 1 ? pl.para.clone().lerp(pl.de, recua) : pl.de;
+    return { ...pl, de, fov: T.MathUtils.radToDeg(2 * Math.atan(lente)) };
+  };
   /** a câmera de fora do relógio (os jurados): quando não é `null`, manda */
   let planoFixo: Plano | null = null;
 
@@ -498,24 +516,33 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
    * de lugar com eles). Assim a câmera das notas pega os três e as três plaquinhas num quadro só.
    */
   const anguloDoTrapiche = Math.atan2(f.z, f.x);
-  /** de onde a câmera das notas olha os três: do gelo, na frente deles, na direção do meio do lago */
-  const cameraDosJurados = (vagas: readonly V2[]): V2 => {
-    const mx = vagas.reduce((t, p) => t + p.x, 0) / vagas.length, mz = vagas.reduce((t, p) => t + p.z, 0) / vagas.length;
-    const dx = palco.O.x - mx, dz = palco.O.z - mz, l = Math.hypot(dx, dz) || 1;
-    return { x: mx + (dx / l) * 3.7, z: mz + (dz / l) * 3.7 };
-  };
-  /** nada com colisor (a pedra grande, o taboal, o tronco) entre a câmera das notas e cada um dos três */
-  const vistaLimpa = (vagas: readonly V2[]): boolean => {
-    const c = cameraDosJurados(vagas);
+  /** nada com colisor (a pedra grande, o taboal, o tronco) entre a câmera `c` e cada um dos três */
+  const vistaDe = (c: V2, vagas: readonly V2[]): boolean => {
     if (lago.fundura(c.x, c.z) < 0.35) return false;
     return vagas.every((v) => {
       const l = Math.hypot(v.x - c.x, v.z - c.z);
-      for (let d = 0; d < l - 0.55; d += 0.25) {
+      for (let d = 0; d < l - 0.55; d += 0.2) {
         const k = d / l;
-        if (circuloEncosta(c.x + (v.x - c.x) * k, c.z + (v.z - c.z) * k, 0.22, w.colliders)) return false;
+        if (circuloEncosta(c.x + (v.x - c.x) * k, c.z + (v.z - c.z) * k, 0.25, w.colliders)) return false;
       }
       return true;
     });
+  };
+  /**
+   * De onde a câmera das notas olha os três: do gelo, na frente deles. Primeiro na direção do meio do lago; se a pedra
+   * ou o taboal ficarem no caminho, ela abre para um lado ou para o outro (e chega mais perto ou se afasta) até a vista
+   * dos três ficar limpa. `null` se nenhum ponto serve.
+   */
+  const cameraDosJurados = (vagas: readonly V2[]): V2 | null => {
+    const mx = vagas.reduce((t, p) => t + p.x, 0) / vagas.length, mz = vagas.reduce((t, p) => t + p.z, 0) / vagas.length;
+    const base = Math.atan2(palco.O.x - mx, palco.O.z - mz);
+    for (const da of [0, 0.2, -0.2, 0.4, -0.4, 0.6, -0.6, 0.8, -0.8]) {
+      for (const d of [3.7, 3.2, 4.3, 2.8]) {
+        const c = { x: mx + Math.sin(base + da) * d, z: mz + Math.cos(base + da) * d };
+        if (vistaDe(c, vagas)) return c;
+      }
+    }
+    return null;
   };
   const vagasDosJurados = (): V2[] | null => {
     let reserva: V2[] | null = null;
@@ -523,7 +550,7 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
       for (const recuo of [-0.8, -1.2]) {
         const vagas = [-0.13, 0, 0.13].map((k) => lago.naBeira(anguloDoTrapiche + da + k, recuo));
         if (!vagas.every((v) => lago.fundura(v.x, v.z) < -0.25 && !circuloEncosta(v.x, v.z, 0.42, w.colliders))) continue;
-        if (vistaLimpa(vagas)) return vagas;
+        if (cameraDosJurados(vagas)) return vagas;
         reserva ??= vagas;
       }
     }
@@ -582,7 +609,7 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     ]);
     palco.luzDoPalco(suave(entre(c, 0.2, 1.6)));
     posarHolofotes(c, dtReal);
-    const pl = planoFixo ?? planoEm(c);
+    const pl = paraATela(planoFixo ?? planoEm(c));
     plano = pl.nome;
     g0.setCameraOmbro(pl.de, pl.para, pl.fov);
   };
@@ -779,8 +806,10 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
         const ps = comPlaquinha.map((j) => ({ x: j.b.group.position.x, z: j.b.group.position.z }));
         const mx = ps.reduce((t, p) => t + p.x, 0) / ps.length, mz = ps.reduce((t, p) => t + p.z, 0) / ps.length;
         // do gelo, na frente dos três, olhando a fila (as plaquinhas em cima das cabeças, acima da caixa de fala)
-        const c = cameraDosJurados(ps);
-        planoFixo = { nome: 'jurados', de: v(c.x, 1.45, c.z), para: v(mx, 1.25, mz), fov: 56 };
+        const dx = palco.O.x - mx, dz = palco.O.z - mz, l = Math.hypot(dx, dz) || 1;
+        const c = cameraDosJurados(ps) ?? { x: mx + (dx / l) * 3.7, z: mz + (dz / l) * 3.7 };
+        // (um tico de cima: por cima da pedra grande e das taboas da beira)
+        planoFixo = { nome: 'jurados', de: v(c.x, 1.95, c.z), para: v(mx, 1.3, mz), fov: 56 };
       }
       g.som('tranco');
       await g.wait(1.4);

@@ -239,10 +239,11 @@ const conferirDanca = (rotulo, { falas, medidas }, soMarcos) => {
   // outro (os centros a mais de 3/4 da soma dos raios); onde é de UM, aquele de frente
   // (de frente um para o outro — a voltinha e o mergulho — o certo é de perfil: os dois sem a nuca para a câmera)
   // [o mínimo de cada rosto para a câmera, o mínimo de distância entre eles na tela em somas de raio]: de rosto colado (o
-  // avião e a voltinha, ela girando junto dele) eles sempre se encostam na tela; o que não pode é um tapar o outro
+  // avião e a voltinha, ela girando junto dele) eles sempre se encostam na tela; o que não pode é um tapar o outro (no
+  // avião, 0,3: no celular em pé a câmera recua para caber a largura, e o recuo achata a distância entre as cabeças)
   const dosDois = {
     olhar: [0.05, 0.75], remada: [0.05, 0.75], portDeBras: [0.05, 0.75], espiral: [0.05, 0.75], espiralADois: [0.05, 0.75],
-    retoma: [0.05, 0.75], aviao: [0.0, 0.35], voltinha: [0.05, 0.6], mergulho: [0.05, 0.75],
+    retoma: [0.05, 0.75], aviao: [0.0, 0.3], voltinha: [0.05, 0.6], mergulho: [0.05, 0.75],
   };
   const deUm = { noAr: 'A', tombo: 'R', susto: 'R', tchan: 'R' };
   for (const [k, [min, longe]] of Object.entries(dosDois)) {
