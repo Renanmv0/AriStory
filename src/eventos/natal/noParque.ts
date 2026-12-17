@@ -32,6 +32,7 @@ import { circuloEncosta } from '../../world/collision';
 import { EnfeitesDaBeira, lugaresNaBeira, type BeiraDoParque } from '../../world/natal/enfeitesDaBeira';
 import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
 import { montarPresentinhos } from './presentinhosDoParque';
+import { montarProvadorNoParque } from './provadorNoParque';
 import { montarShowNoGelo, type LagoDoShow, type PlateiaDoShow } from './showNoGelo';
 import { montarDancaNoGelo } from './dancaNoGelo';
 import { JOSEFINA_NA_CABANA, montarOCurlingNoMundo, naPistaDeCurling, type RioDoCurling } from './curlingNoRio';
@@ -169,6 +170,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
 
   // os presentinhos escondidos pelo parque (desde a primeira neve; abrir dá uma decoração do quintal e R$ 30)
   montarPresentinhos(w);
+  // o provador de Natal na beira do portão (trocar de fantasia no meio do parque)
+  montarProvadorNoParque(w);
 
   /*
    * DESDE A PRIMEIRA NEVE (pedido do Renan: "andando dando os presentes antes da ceia, não tem a grande árvore de

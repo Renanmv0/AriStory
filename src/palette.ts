@@ -3495,6 +3495,22 @@ export const PALETTE = {
   cisnePrataEscura: 0x8f97a6,
   cisneCristal: 0xeaf4ff,
   /*
+   * O PROVADOR DE NATAL do Villa-Lobos (`world/natal/provadorDeNatal.ts`): o
+   * chalezinho de trocar de fantasia na beira do portão — as tábuas pintadas de
+   * vermelho de trenó, o creme das guarnições e do lambrequim, o telhado verde de
+   * escamas, a placa verde-pinheiro, o veludo da cortina e o forro creme de dentro
+   */
+  provadorVermelho: 0xb8343f,
+  provadorVermelhoEscuro: 0x8f2532,
+  provadorCreme: 0xf4e7cd,
+  provadorForro: 0xf7eedd,
+  provadorTelhado: 0x2f6a4b,
+  provadorTelhadoEscuro: 0x22513a,
+  provadorPlaca: 0x2a5e43,
+  provadorVeludo: 0xa61f30,
+  provadorPresenteAzul: 0x3f6fb0,
+  provadorPresenteBranco: 0xf3f0ea,
+  /*
    * O INVERNO EM PARIS, o terceiro prêmio do show (`world/natal/roupasDoShow.ts`):
    * o estilo do Jean-Luc — a boina (vermelha e marinho) com o raminho de
    * azevinho, o cachecol listrado azul, branco e vermelho com floquinhos, o

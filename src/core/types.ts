@@ -822,7 +822,11 @@ export interface GameAPI {
    * Abre o painel do guarda-roupa, com o boneco 3D de quem esta sendo
    * controlado. O movimento fica travado enquanto ele estiver aberto.
    */
-  abrirGuardaRoupa(): void;
+  /**
+   * Abre o guarda-roupa. `{ fantasias: true }` abre direto no filtro 🎃 (o
+   * provador de Natal do parque: lá se vai para trocar de fantasia).
+   */
+  abrirGuardaRoupa(opts?: { fantasias?: boolean }): void;
   /**
    * Abre o VESTIARIO do clube: o painel do guarda-roupa com o nome
    * "Vestiario" e duas abas — o guarda-roupa de sempre e as ROUPAS DE PISCINA

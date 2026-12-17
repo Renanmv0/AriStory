@@ -21,7 +21,7 @@ import { MesaDeXadrez, type ConviteDeXadrez, type FimDeXadrez } from './mesaDeXa
 import { MesaDaPortaria, type PainelDaPortaria } from './mesaDaPortaria';
 import type { SecaoDoCardapio } from '../world/cardapioData';
 import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosData';
-import { PREMIOS_DA_ARENA, ehFantasia } from '../world/itens';
+import { CONJUNTOS_DE_FANTASIA, PREMIOS_DA_ARENA, ehFantasia, type ConjuntoDeFantasia } from '../world/itens';
 
 import { PainelDoAtelie, type ConteudoDoAtelie } from './atelie';
 
@@ -2656,8 +2656,10 @@ export class Ui {
     this.armario.querySelector('.titulo')!.textContent =
       modo === 'casa' ? 'Guarda-roupa' : modo === 'atelie' ? 'Ateliê de tingimento' : 'Vestiário';
     this.armario.querySelector('.aba-segunda')!.textContent = modo === 'escola' ? '🐱 Uniformes' : '🩳 Roupas de piscina';
-    this.filtroArmario = 'tudo';
+    this.filtroArmario = this.filtroNaAbertura ?? 'tudo';
+    this.filtroNaAbertura = null;
     this.recemVestida = null;
+    this.fantasiaRecem = null;
     this.listaDoArmario.scrollTop = 0;
     this.rolagemDasPecasDoAtelie = 0;
     this.onAbrirArmario?.();
@@ -2771,6 +2773,18 @@ export class Ui {
   /** Tocou no nome do outro, no alto do painel: veste o outro (o T do celular). */
   onTrocarPessoaNoArmario: (() => void) | null = null;
 
+  /** Tocou numa FANTASIA INTEIRA no filtro 🎃: veste a fantasia toda (ou tira, se já está no corpo). */
+  onVestirFantasia: ((id: string) => void) | null = null;
+
+  /**
+   * O filtro 🎃 tem dois jeitos (pedido do Renan, 2026-12-17): a FANTASIA
+   * INTEIRA (os cartões das fantasias montadas: um toque veste tudo) e PEÇA
+   * POR PEÇA (as peças soltas, como antes). A escolha fica até fechar o jogo.
+   */
+  private modoFantasia: 'inteira' | 'pecas' = 'inteira';
+  /** a fantasia que acabou de ser vestida inteira (a legenda embaixo do boneco) */
+  private fantasiaRecem: string | null = null;
+
   /**
    * O FILTRO POR PARTE DO CORPO, em cima da lista.
    *
@@ -2780,6 +2794,17 @@ export class Ui {
    * quem procura pelo nome continua achando a peça no "Tudo".
    */
   private filtroArmario: FiltroDoArmario = 'tudo';
+
+  /**
+   * A próxima abertura do guarda-roupa começa NESTE filtro (o provador de
+   * Natal abre direto no 🎃, na fantasia inteira). Se ele estiver vazio, o
+   * desenho volta ao "Tudo" sozinho (`pintarFiltro`).
+   */
+  abrirNoFiltro(parte: FiltroDoArmario): void {
+    this.filtroNaAbertura = parte;
+    if (parte === 'fantasias') this.modoFantasia = 'inteira';
+  }
+  private filtroNaAbertura: FiltroDoArmario | null = null;
 
   private filtrarArmario(parte: FiltroDoArmario): void {
     if (this.filtroArmario !== parte) this.listaDoArmario.scrollTop = 0;
@@ -2905,7 +2930,20 @@ export class Ui {
     // quer trocar. Parte sem nenhuma peça nem aparece — seção vazia é ruído.
     this.acervo.innerHTML = '';
     const quantas = SLOTS_ROUPA.map((slot) => guardados.filter((item) => item.slot === slot).length);
-    this.pintarFiltro(quantas, guardados.filter((item) => ehFantasia(item.id)).length);
+    // as FANTASIAS INTEIRAS que a pessoa tem (todas as peças, guardadas ou no corpo)
+    const tem = new Set([...guardados.map((i) => i.id), ...vestindo.filter((v): v is ItemDef => v !== null).map((v) => v.id)]);
+    const noCorpo = new Set(vestindo.filter((v): v is ItemDef => v !== null).map((v) => v.id));
+    const inteiras = CONJUNTOS_DE_FANTASIA.filter((c) => c.pecas.every((p) => tem.has(p.id)));
+    const soltas = guardados.filter((item) => ehFantasia(item.id)).length;
+    this.pintarFiltro(quantas, inteiras.length || soltas);
+    this.desenharFantasiasInteiras(inteiras, noCorpo, soltas);
+    if (this.fantasiaRecem) {
+      const c = inteiras.find((f) => f.id === this.fantasiaRecem);
+      if (c && c.pecas.every((p) => noCorpo.has(p.id))) {
+        legenda.classList.remove('dica');
+        legenda.innerHTML = `<b>${c.icone} ${c.nome}</b> <small>· a fantasia inteira</small>`;
+      }
+    }
     if (guardados.length === 0) {
       const vazio = document.createElement('p');
       vazio.className = 'nada';
@@ -2940,6 +2978,52 @@ export class Ui {
       secao.appendChild(grade);
       this.acervo.appendChild(secao);
     });
+  }
+
+  /**
+   * AS FANTASIAS INTEIRAS, no alto do filtro 🎃: a chave "Fantasia inteira /
+   * Peça por peça" e um cartão por fantasia montada — o ícone, as cores das
+   * peças em fila, o nome e o evento. Tocar veste a fantasia toda; a que já
+   * está no corpo tem o ✓ e tocar tira. Fora do filtro 🎃 a seção não aparece
+   * (CSS, `data-modo` na lista).
+   */
+  private desenharFantasiasInteiras(inteiras: readonly ConjuntoDeFantasia[], noCorpo: ReadonlySet<string>, soltas: number): void {
+    const modo = inteiras.length === 0 ? 'pecas' : this.modoFantasia;
+    this.listaDoArmario.dataset.modo = modo;
+    if (inteiras.length === 0 && soltas === 0) return;
+    const secao = document.createElement('section');
+    secao.className = 'grupo conjuntos tem-fantasia';
+    secao.dataset.slot = 'conjuntos';
+    const chave = document.createElement('div');
+    chave.className = 'modo-fantasia';
+    chave.setAttribute('role', 'tablist');
+    chave.innerHTML =
+      `<button data-modo="inteira" role="tab"${inteiras.length === 0 ? ' disabled' : ''}>🎭 Fantasia inteira <span>${inteiras.length}</span></button>` +
+      `<button data-modo="pecas" role="tab">🧩 Peça por peça <span>${soltas}</span></button>`;
+    for (const b of chave.querySelectorAll<HTMLElement>('[data-modo]')) {
+      const ativo = b.dataset.modo === modo;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-selected', String(ativo));
+    }
+    secao.appendChild(chave);
+    const grade = document.createElement('div');
+    grade.className = 'fantasias-inteiras';
+    for (const c of inteiras) {
+      const vestida = c.pecas.every((p) => noCorpo.has(p.id));
+      const cartao = document.createElement('button');
+      cartao.className = 'conjunto';
+      cartao.classList.toggle('vestida', vestida);
+      cartao.dataset.conjunto = c.id;
+      cartao.title = `${c.nome} — ${c.pecas.map((p) => p.nome).join(', ')}`;
+      cartao.innerHTML =
+        `<span class="icone">${c.icone}</span>` +
+        `<span class="amostras">${c.pecas.map((p) => `<i style="--cor:${corDaPeca(p)}"></i>`).join('')}</span>` +
+        `<b>${c.nome}</b>` +
+        `<small>${vestida ? '✓ vestida · tocar tira' : `${c.de} · ${c.pecas.length} peças`}</small>`;
+      grade.appendChild(cartao);
+    }
+    secao.appendChild(grade);
+    this.acervo.appendChild(secao);
   }
 
   /**
@@ -3167,9 +3251,34 @@ export class Ui {
       this.onTirarParte?.(Number(vaga.dataset.parte));
     });
     this.acervo.addEventListener('click', (e) => {
-      const peca = (e.target as HTMLElement).closest('.peca') as HTMLElement | null;
+      const alvo = e.target as HTMLElement;
+      // a chave do filtro 🎃: a fantasia inteira ou peça por peça (o BOTÃO: a lista também leva `data-modo`, e
+      // qualquer toque dentro dela seria lido como a chave)
+      const modo = alvo.closest<HTMLElement>('.modo-fantasia [data-modo]')?.dataset.modo;
+      if (modo === 'inteira' || modo === 'pecas') {
+        if (this.modoFantasia === modo) return;
+        this.modoFantasia = modo;
+        this.listaDoArmario.dataset.modo = modo;
+        this.listaDoArmario.scrollTop = 0;
+        for (const b of this.acervo.querySelectorAll<HTMLElement>('.modo-fantasia [data-modo]')) {
+          const ativo = b.dataset.modo === modo;
+          b.classList.toggle('ativo', ativo);
+          b.setAttribute('aria-selected', String(ativo));
+        }
+        this.som?.('menu');
+        return;
+      }
+      const conjunto = alvo.closest<HTMLElement>('.conjunto')?.dataset.conjunto;
+      if (conjunto) {
+        this.fantasiaRecem = conjunto;
+        this.recemVestida = null;
+        this.onVestirFantasia?.(conjunto);
+        return;
+      }
+      const peca = alvo.closest('.peca') as HTMLElement | null;
       if (!peca?.dataset.id) return;
       this.recemVestida = peca.dataset.id;
+      this.fantasiaRecem = null;
       this.onVestirPeca?.(peca.dataset.id);
     });
   }

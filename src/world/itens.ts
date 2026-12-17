@@ -2716,6 +2716,49 @@ export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
  */
 export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE, ...KIT_QUEBRA_NOZES, ...KIT_CISNE_DE_INVERNO];
 
+/**
+ * UMA FANTASIA INTEIRA (pedido do Renan, 2026-12-17): o filtro 🎃 do
+ * guarda-roupa mostra as fantasias montadas, e um toque veste a fantasia
+ * TODA de uma vez (`Game.vestirFantasiaInteira`) — ou tira, se ela já está no
+ * corpo. A fantasia só aparece quando a pessoa tem todas as peças dela. As
+ * peças continuam soltas no "peça por peça" do mesmo filtro.
+ */
+export interface ConjuntoDeFantasia {
+  id: string;
+  nome: string;
+  icone: string;
+  /** de que evento ela veio (o subtítulo do cartão) */
+  de: 'Halloween' | 'Natal';
+  pecas: readonly ItemDef[];
+}
+
+export const CONJUNTOS_DE_FANTASIA: readonly ConjuntoDeFantasia[] = [
+  { id: 'vampiro', nome: 'Vampiro', icone: '🧛', de: 'Halloween', pecas: FANTASIA_DE_VAMPIRO },
+  { id: 'morceguinho', nome: 'Morceguinho', icone: '🦇', de: 'Halloween', pecas: FANTASIA_DE_MORCEGUINHO },
+  { id: 'abobora', nome: 'Abóbora', icone: '🎃', de: 'Halloween', pecas: FANTASIAS_DA_CACA[2] },
+  { id: 'pirata', nome: 'Pirata', icone: '🏴‍☠️', de: 'Halloween', pecas: FANTASIAS_DA_CACA[4] },
+  { id: 'gato-preto', nome: 'Gato preto', icone: '🐈‍⬛', de: 'Halloween', pecas: FANTASIAS_DA_CACA[6] },
+  { id: 'espantalho', nome: 'Espantalho', icone: '🌾', de: 'Halloween', pecas: FANTASIAS_DA_CACA[8] },
+  { id: 'bruxinho', nome: 'Bruxinho', icone: '🧙', de: 'Halloween', pecas: FANTASIAS_DA_CACA[10] },
+  { id: 'boneco-de-neve', nome: 'Boneco de neve', icone: '⛄', de: 'Natal', pecas: KIT_DE_BONECO_DE_NEVE },
+  {
+    id: 'quebra-nozes-vermelho', nome: 'Quebra-nozes vermelho', icone: '💂', de: 'Natal',
+    pecas: [ITENS.barretinaVermelha, ITENS.jaquetaDeGalaVermelha, ITENS.calcaDeGalaVermelha, ITENS.botasDeQuebraNozes, ITENS.luvasDeGala],
+  },
+  {
+    id: 'quebra-nozes-azul', nome: 'Quebra-nozes azul', icone: '💂', de: 'Natal',
+    pecas: [ITENS.barretinaAzul, ITENS.jaquetaDeGalaAzul, ITENS.calcaDeGalaAzul, ITENS.botasDeQuebraNozes, ITENS.luvasDeGala],
+  },
+  {
+    id: 'cisne-branco', nome: 'Cisne branco', icone: '🦢', de: 'Natal',
+    pecas: [ITENS.capuzDeCisneBranco, ITENS.vestidoDeCisneBranco, ITENS.meiaCalcaDeCisneBranca, ITENS.botinhasDeGalaPrateadas, ITENS.asinhasDeCisneBranco],
+  },
+  {
+    id: 'cisne-negro', nome: 'Cisne negro', icone: '🖤', de: 'Natal',
+    pecas: [ITENS.capuzDeCisneNegro, ITENS.vestidoDeCisneNegro, ITENS.meiaCalcaDeCisneNegra, ITENS.botinhasDeGalaPrateadas, ITENS.asinhasDeCisneNegro],
+  },
+];
+
 /** a peça é de FANTASIA de Halloween (o filtro 🎃 do guarda-roupa) */
 export function ehFantasia(id: string): boolean {
   return TODAS_AS_FANTASIAS.some((p) => p.id === id);

@@ -2043,6 +2043,102 @@ body.touch-device .dialogue .next { right: 84px; }
 /* o filtro 🎃: só as peças de fantasia, de todas as partes */
 .armario .lista[data-filtro='fantasias'] .grupo:not(.tem-fantasia),
 .armario .lista[data-filtro='fantasias'] .peca:not(.fantasia) { display: none; }
+/*
+ * AS FANTASIAS INTEIRAS (o filtro 🎃): a chave "Fantasia inteira / Peça por
+ * peça" e os cartões das fantasias montadas. Fora do 🎃 a seção some; no modo
+ * inteira as peças soltas somem, e no peça por peça os cartões.
+ */
+.armario .lista:not([data-filtro='fantasias']) .grupo.conjuntos { display: none; }
+.armario .lista[data-filtro='fantasias'][data-modo='inteira'] .grupo:not(.conjuntos) { display: none; }
+.armario .lista[data-modo='pecas'] .fantasias-inteiras { display: none; }
+.armario .modo-fantasia {
+  display: flex;
+  gap: 6px;
+  margin: 0 0 12px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(120, 105, 150, 0.1);
+}
+.armario .modo-fantasia button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 7px 10px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  font: inherit;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-soft);
+  cursor: pointer;
+}
+.armario .modo-fantasia button span {
+  padding: 0 6px;
+  border-radius: 999px;
+  background: rgba(120, 105, 150, 0.14);
+  font-size: 11px;
+}
+.armario .modo-fantasia button.ativo {
+  background: #fff;
+  color: var(--ink);
+  box-shadow: 0 2px 8px rgba(53, 48, 74, 0.14);
+}
+.armario .modo-fantasia button:disabled { opacity: 0.4; cursor: default; }
+.armario .fantasias-inteiras {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  gap: 10px;
+}
+.armario .conjunto {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 8px 10px;
+  border: 2px solid rgba(120, 105, 150, 0.16);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.95), rgba(246, 240, 252, 0.85));
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+}
+.armario .conjunto .icone {
+  display: grid;
+  place-items: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #fff, #efe6f7);
+  box-shadow: inset 0 -6px 10px rgba(0, 0, 0, 0.08), 0 0 0 1px rgba(0, 0, 0, 0.04);
+  font-size: 30px;
+  line-height: 1;
+}
+.armario .conjunto .amostras { display: flex; gap: 3px; }
+.armario .conjunto .amostras i {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--cor);
+  box-shadow: inset 0 -3px 4px rgba(0, 0, 0, 0.14), 0 0 0 1px rgba(0, 0, 0, 0.08);
+}
+.armario .conjunto b { font-size: 13px; font-weight: 800; text-align: center; line-height: 1.15; }
+.armario .conjunto small { font-size: 11px; font-weight: 700; color: var(--ink-soft); text-align: center; }
+.armario .conjunto.vestida { border-color: var(--accent); background: linear-gradient(180deg, #fff, #fdeef4); }
+.armario .conjunto.vestida small { color: var(--accent-deep); }
+@media (hover: hover) {
+  .armario .conjunto:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent-deep);
+    box-shadow: 0 6px 14px rgba(53, 48, 74, 0.12);
+  }
+}
+.armario .conjunto:active { transform: scale(0.97); }
+
 /* quem já diz a parte é o filtro */
 .armario .rotulo-acervo { display: none; }
 

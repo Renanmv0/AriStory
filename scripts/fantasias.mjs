@@ -253,6 +253,8 @@ for (const nome of (SO ? [SO] : Object.keys(FANTASIAS))) {
   await page.keyboard.press('Escape');
   await espera(500);
 }
+// todas as fantasias inteiras (as da Estella também), para a fantasia inteira ter um cartão de cada
+await j(() => { for (const pecas of Object.values(window.aristoryConjuntosPorId)) for (const id of pecas) window.jogo.ganharPeca(window.aristoryItens[id]); });
 await j(() => window.jogo.abrirGuardaRoupa());
 await espera(800);
 const filtro = await j(() => {
@@ -261,9 +263,79 @@ const filtro = await j(() => {
   return b?.textContent ?? null;
 });
 await espera(800);
-const naLista = await j(() => [...document.querySelectorAll('.armario .lista .peca.fantasia')].filter((p) => p.offsetParent !== null).length);
-ok(!!filtro && naLista >= todas.filter((id) => !SO_ROUPA.has(id)).length - 6, `o filtro 🎃 mostra as fantasias guardadas (${filtro}: ${naLista} peças à vista)`);
+// o 🎃 abre na FANTASIA INTEIRA (pedido do Renan, 2026-12-17): um cartão por fantasia completa, e um toque veste tudo
+const visiveis = (sel) => j((sel) => [...document.querySelectorAll(sel)].filter((p) => p.offsetParent !== null).length, sel);
+const modoAtivo = () => j(() => document.querySelector('.armario .modo-fantasia button.ativo, .armario .modo-fantasia button[aria-pressed="true"]')?.dataset.modo ?? document.querySelector('.armario .lista')?.dataset.modo ?? null);
+ok((await modoAtivo()) === 'inteira', `o 🎃 abre no modo da fantasia inteira (${await modoAtivo()})`);
+const cartoes = await visiveis('.armario .lista .conjunto');
+const conjuntos = await j(() => Object.keys(window.aristoryConjuntosPorId ?? {}).length || null);
+ok(cartoes === (conjuntos ?? 12), `um cartão por fantasia inteira (${cartoes} à vista${conjuntos ? ` de ${conjuntos}` : ''})`);
+ok((await visiveis('.armario .lista .peca.fantasia')) === 0, 'na fantasia inteira, as peças soltas ficam escondidas');
+await page.screenshot({ path: `${OUT}-inteiras.png` });
+// tocar no cartão veste a fantasia inteira; tocar de novo tira
+const corpo = () => j(() => window.jogo.wearables().filter(Boolean).map((v) => v.id));
+for (const id of ['quebra-nozes-vermelho', 'cisne-negro', 'vampiro']) {
+  const pecas = await j((id) => {
+    const c = [...document.querySelectorAll('.armario .lista .conjunto')].find((b) => b.dataset.conjunto === id);
+    c?.click();
+    return c ? 1 : 0;
+  }, id);
+  await espera(600);
+  const vestidas = await corpo();
+  const esperadas = await j((id) => (window.aristoryConjuntosPorId?.[id] ?? []), id);
+  const todasNoCorpo = esperadas.length ? esperadas.every((p) => vestidas.includes(p)) : vestidas.length >= 4;
+  ok(pecas === 1 && todasNoCorpo, `${id}: um toque veste a fantasia inteira (${vestidas.join(', ')})`);
+  const marcado = await j((id) => document.querySelector(`.armario .conjunto[data-conjunto="${id}"]`)?.classList.contains('vestida') ?? false, id);
+  ok(marcado, `${id}: o cartão fica marcado como vestida`);
+  await page.screenshot({ path: `${OUT}-inteira-${id}.png` });
+}
+await j(() => document.querySelector('.armario .conjunto[data-conjunto="vampiro"]')?.click());
+await espera(600);
+const depoisDeTirar = await corpo();
+const doVampiro = await j(() => window.aristoryConjuntosPorId?.vampiro ?? []);
+ok(doVampiro.length > 0 && doVampiro.every((p) => !depoisDeTirar.includes(p)), `tocar de novo tira a fantasia (sobrou ${depoisDeTirar.join(', ') || 'nada'})`);
+// o cartão veste quem está no painel: trocar para o outro (o nome no alto) e vestir nele
+const outro = await j(() => {
+  const b = [...document.querySelectorAll('.armario .quem button')].find((x) => !x.classList.contains('ativo') && !x.classList.contains('ativa') && x.getAttribute('aria-selected') !== 'true');
+  b?.click();
+  return b?.textContent?.trim() ?? null;
+});
+await espera(700);
+const idDoOutro = await j(() => window.jogo.playerId());
+await j(() => document.querySelector('.armario .conjunto[data-conjunto="cisne-branco"]')?.click());
+await espera(600);
+const doCisne = await j(() => window.aristoryConjuntosPorId['cisne-branco']);
+const noOutro = await j((q) => window.jogo.wearables(q).filter(Boolean).map((v) => v.id), idDoOutro);
+ok(!!outro && doCisne.every((p) => noOutro.includes(p)), `trocando para ${outro} no painel, o cartão veste ${idDoOutro} (${noOutro.join(', ')})`);
+await page.screenshot({ path: `${OUT}-inteira-outro.png` });
+// e o PEÇA POR PEÇA continua lá, e um toque numa peça veste só ela
+await j(() => document.querySelector('.armario .modo-fantasia [data-modo="pecas"]')?.click());
+await espera(600);
+const umaPeca = await j(() => {
+  const p = [...document.querySelectorAll('.armario .lista .peca.fantasia')].find((x) => x.offsetParent !== null);
+  p?.click();
+  return p?.dataset.id ?? null;
+});
+await espera(600);
+const comUma = await corpo();
+ok(!!umaPeca && comUma.includes(umaPeca), `peça por peça: um toque veste só a peça (${umaPeca})`);
+const naLista = await visiveis('.armario .lista .peca.fantasia');
+ok(!!filtro && naLista >= todas.filter((id) => !SO_ROUPA.has(id)).length - 6, `peça por peça: o filtro 🎃 mostra as fantasias guardadas (${filtro}: ${naLista} peças à vista)`);
+ok((await visiveis('.armario .lista .conjunto')) === 0, 'peça por peça: os cartões da fantasia inteira somem');
 await page.screenshot({ path: `${OUT}-filtro.png` });
+await page.keyboard.press('Escape');
+await espera(500);
+// o provador do parque abre direto no 🎃, na fantasia inteira
+await j(() => window.jogo.abrirGuardaRoupa({ fantasias: true }));
+await espera(900);
+const abriuNo = await j(() => document.querySelector('.armario .lista')?.dataset.filtro ?? null);
+ok(abriuNo === 'fantasias' && (await modoAtivo()) === 'inteira', `abrir pelo provador cai no 🎃, na fantasia inteira (${abriuNo}, ${await modoAtivo()})`);
+await page.keyboard.press('Escape');
+await espera(500);
+await j(() => window.jogo.abrirGuardaRoupa());
+await espera(900);
+ok((await j(() => document.querySelector('.armario .lista')?.dataset.filtro)) === 'tudo', 'o guarda-roupa de sempre continua abrindo em Tudo');
+await page.keyboard.press('Escape');
 
 console.log(erros.length ? '\nERROS:\n' + erros.join('\n') : '\nsem erros');
 await browser.close();

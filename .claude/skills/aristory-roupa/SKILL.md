@@ -43,6 +43,15 @@ pipeline inteiro:
    a capa de vampiro por cima (só as vagas vazias receberam a fantasia). O
    `vestirConjunto` tira o corpo inteiro para o guarda-roupa (nada se perde)
    e veste cada peça na vaga dela.
+
+   **Fantasia nova (de qualquer evento) entra também em `CONJUNTOS_DE_FANTASIA`**
+   (`world/itens.ts`: id, nome, ícone, de onde veio e as peças). É a lista da
+   FANTASIA INTEIRA do filtro 🎃 (pedido do Renan, 2026-12-17): um cartão por
+   fantasia completa que a pessoa tem, e um toque veste tudo
+   (`Game.vestirFantasiaInteira`, por cima do `vestirConjunto`; tocar de novo
+   tira só as peças dela). Sem a entrada, a fantasia só aparece no "peça por
+   peça". Abrir o guarda-roupa já no 🎃: `g.abrirGuardaRoupa({ fantasias: true })`
+   (o provador de Natal do parque). Teste: a parte 5 do `scripts/fantasias.mjs`.
 5. `scripts/roupas.mjs` e `scripts/vestimenta.mjs` — asserções que provam que a
    roupa não quebrou a animação, não nasceu no lugar errado e não escapou das
    regras de armazenamento.

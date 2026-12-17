@@ -1534,6 +1534,39 @@ chegando para dar palpite nas poses, e um filtro de flashback no começo que log
   espelho, fotografa cada plano novo da câmera (`plano-NN-nome.png`, e a subida da Estella no meio e no fim), e
   confere o caderno antes e depois da história, vestindo as quatro provas no Noel do parque (`caderno-*.png`).
 
+### 5.14 A fantasia inteira e o provador de Natal (FEITO, 2026-12-17)
+
+Pedido do Renan: "as fantasias serem vestidas de uma vez na aba fantasias no armário, então clicar nela vestiria a
+fantasia inteira, teria a opção de ou escolher uma peça por vez, ou vestir as fantasias por completo. Ter um provador
+em algum lugar mais prático no Villa-Lobos durante o evento de Natal para podermos trocar de fantasias mais
+facilmente no meio do parque, coloque em um lugar de fácil acesso porém sem tampar nada, deixe o modelo do provador
+bem bonito e detalhado."
+
+- **A fantasia inteira** (o filtro 🎃 do guarda-roupa, em TODO lugar que o abre): no alto da lista, a chave
+  "🎭 Fantasia inteira" / "🧩 Peça por peça" (abre na inteira). Na inteira, um CARTÃO por fantasia completa que a
+  pessoa tem (`CONJUNTOS_DE_FANTASIA` em `world/itens.ts`: as doze — vampiro, morceguinho, as cinco da caça, o boneco
+  de neve, os dois quebra-nozes e os dois cisnes), com as bolinhas das cores das peças. Um toque veste tudo
+  (`Game.vestirFantasiaInteira`, por cima do `vestirConjunto`: o corpo vai para o armário, nada se perde); tocar de
+  novo na fantasia vestida tira só as peças dela. Peça por peça é a lista de antes. A fantasia que falta peça não
+  aparece como cartão (as peças dela continuam no peça por peça).
+- **O provador** (`world/natal/provadorDeNatal.ts`, montado por `eventos/natal/provadorNoParque.ts` desde a PRIMEIRA
+  NEVE, junto com a árvore grande): um chalezinho de tábuas pintadas de vermelho de trenó, forrado de creme, de
+  2 × 1,6 m, aberto na frente por um ARCO (recortado na própria fachada), com as cortinas de veludo amarradas pela
+  borla dourada, a placa "Provador" com o azevinho no frontão, o telhado de escamas verdes com o manto de neve, o rolo
+  da cumeeira e os pingentes de gelo, o lambrequim recortado e o pisca-pisca piscando, a estrelinha na ponta, os dois
+  lampiões nos cunhais, a guirlanda na parede do lado; dentro, o espelho oval de moldura dourada, o tapetinho, o pufe
+  e a capa no gancho; fora, o pinheirinho num barril, os presentes e os montinhos de neve.
+- **O lugar**: logo à esquerda de quem entra pelo portão (a ~7 m do largo), na neve entre a cerca e o muro do fundo,
+  de frente para o largo. O ponto cego dele cai na cerca e no muro — nada que se procura (medido na foto da câmera de
+  sempre). "🎭 Trocar de fantasia" na frente do degrau abre o guarda-roupa direto no 🎃, na fantasia inteira
+  (`g.abrirGuardaRoupa({ fantasias: true })`).
+- Peso (vista da entrada do parque, no dia 25): 536 → 569 desenhos por quadro e 250,8 mil → 284,2 mil triângulos
+  (o provador pela `juntarPorCor` e pela `fundir`: eram 53 desenhos sem a junção por cor; as fotos de perto antes e depois
+  dela são a mesma imagem).
+- Teste: `scripts/fantasias.mjs` (parte 5: os cartões, vestir e tirar num toque, o peça por peça e a abertura pelo
+  provador) e `scripts/natalProvador.mjs` (o provador: sem neve nada; com neve no lugar, o colisor, o prompt abrindo o
+  🎃, e as fotos).
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.

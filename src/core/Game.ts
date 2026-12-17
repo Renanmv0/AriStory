@@ -39,7 +39,7 @@ import {
   type Vaga,
 } from './types';
 import {
-  ITENS, MODA_PRAIA, MODA_PRAIA_ANTIGA, PECAS_DE_SEMPRE, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, PREMIOS_DA_PORTARIA, UNIFORMES_DA_ESCOLA, definirEstiloDoRegador, fichaDoItem, modeloDoItem, poseNaMao,
+  CONJUNTOS_DE_FANTASIA, ITENS, MODA_PRAIA, MODA_PRAIA_ANTIGA, PECAS_DE_SEMPRE, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, PREMIOS_DA_PORTARIA, UNIFORMES_DA_ESCOLA, definirEstiloDoRegador, fichaDoItem, modeloDoItem, poseNaMao,
 } from '../world/itens';
 import type {
   AcaoNaLoja, BotaoDoPosicionador, CartaNaTela, ConteudoDaLoja, ConteudoDoArsenal, ConteudoDoLivro, ContextoDaEscolha,
@@ -219,6 +219,12 @@ export class Game implements GameAPI {
     };
     this.ui.onVestirPeca = (id) => {
       if (!this.vestirPeca(this.playerId(), id)) return;
+      this.audio.play('escolha');
+      this.pintarArmario();
+    };
+    // a FANTASIA INTEIRA do filtro 🎃: um toque veste tudo (ou tira)
+    this.ui.onVestirFantasia = (id) => {
+      if (!this.vestirFantasiaInteira(id)) return;
       this.audio.play('escolha');
       this.pintarArmario();
     };
@@ -1263,6 +1269,29 @@ export class Game implements GameAPI {
     this.repintarMochila();
   }
 
+  /**
+   * Veste a FANTASIA INTEIRA (`CONJUNTOS_DE_FANTASIA`, o filtro 🎃 do
+   * guarda-roupa): o corpo vai para o armário e cada peça da fantasia entra na
+   * vaga dela. Se a fantasia já está toda no corpo, o toque TIRA as peças dela
+   * (o resto do corpo fica). Só vale com todas as peças: nada se ganha aqui.
+   */
+  vestirFantasiaInteira(id: string, quem = this.playerId()): boolean {
+    const fantasia = CONJUNTOS_DE_FANTASIA.find((f) => f.id === id);
+    if (!fantasia) return false;
+    const corpo = this.save.vestiveis(quem);
+    const noCorpo = (pid: string): boolean => corpo.some((v) => v?.id === pid);
+    if (fantasia.pecas.every((p) => noCorpo(p.id))) {
+      corpo.forEach((v, vaga) => {
+        if (v && fantasia.pecas.some((p) => p.id === v.id)) this.tirarPeca(quem, vaga);
+      });
+      this.repintarMochila();
+      return true;
+    }
+    if (!fantasia.pecas.every((p) => this.save.achouItem(quem, p.id))) return false;
+    this.vestirConjunto(fantasia.pecas, quem);
+    return true;
+  }
+
   unequipWearable(slot: number, quem = this.playerId()): void {
     this.save.despir(quem, slot);
     this.repintarMochila();
@@ -1478,7 +1507,8 @@ export class Game implements GameAPI {
    * O armario da cena chama isto, mas o painel nao depende dele: ele mostra o
    * inventario, e as pecas sao itens. Um dia o `I` pode abrir daqui tambem.
    */
-  abrirGuardaRoupa(): void {
+  abrirGuardaRoupa(opts: { fantasias?: boolean } = {}): void {
+    if (opts.fantasias) this.ui.abrirNoFiltro('fantasias');
     this.herdarModaPraia();
     this.reporCompras();
     this.reporPremios();

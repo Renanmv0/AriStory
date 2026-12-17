@@ -2081,6 +2081,26 @@ molde para a próxima peça de vitrine. O que serviu:
   peça e das duas lentes (no celular em pé, a largura manda), e o teste
   confere que os oito cantos dela caem dentro do quadro.
 
+## O provador de Natal (`world/natal/provadorDeNatal.ts`)
+
+O chalezinho de trocar de fantasia na beira do portão do Villa-Lobos (NATAL.md §5.14). O molde de CASINHA DE
+TÁBUA de duas águas com a cumeeira para a frente:
+
+- **A fachada é UMA forma**: o pentágono da empena com o ARCO recortado até o chão (porta que toca a borda é
+  recorte no contorno), extrudado na espessura da parede — o batente sai de graça; o fundo é o mesmo pentágono sem
+  o arco. As paredes do lado são caixas com o `uvDeParede` (o `tabuado` em canvas: quase branco, o vermelho vem do
+  material, a junta e o brilho da quina pintados). Por dentro, o forro creme 6 mm para dentro.
+- **O telhado** é, por água, um grupo girado com a placa verde-escura (a espessura do beiral) e, 3 mm acima, um
+  plano com as ESCAMAS em canvas (o `v` descendo a água, em metros); o manto de neve é a grade do telhado da cabana
+  do curling (fofo no meio, a zero nas beiras, a beira de baixo ondulada), o rolo da cumeeira e os pingentes em lote.
+- **O frontão**: o lambrequim é UMA forma recortada em meias-luas (`absellipse` ao contrário), pendurada na beira
+  de cada água, 20 cm à frente da parede; a placa vai no triângulo do frontão (a 2,8 m ele ainda tem quase 1 m), e
+  NÃO entre o arco e a cornija, onde não cabe.
+- **O pisca**: as lâmpadas são um lote com cor por cópia (`glow`), o fio um tubo por trecho, e os halos um
+  `brilhoEmLote` que pisca pela cor no `update` (no máximo 12 vezes por segundo).
+- Na cena: `juntarPorCor` e `fundir` (o vermelho com textura, o forro, o veludo e o latão ficam cada um numa malha).
+  As medidas que a cena usa (o colisor e o ponto do prompt) ficam em `PROVADOR_DE_NATAL`.
+
 ## A escola por fora (`world/escolaPorFora.ts`, `world/patioDaEscola.ts`)
 
 O prédio de tijolinho da foto do Renan ("escola chique dos Estados Unidos,

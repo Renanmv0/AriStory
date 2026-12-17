@@ -767,7 +767,7 @@ export function araraPremiumDaBoutique(fila: FilaDaArara, opts: { prata?: boolea
  * 1 cm afastado do vão: casado com o furo, a face de dentro da guarnição
  * cairia no plano do batente.
  */
-function guarnicaoEmArco(cx: number, y0: number, mola: number, rx: number, ry: number, aba: number): THREE.Shape {
+export function guarnicaoEmArco(cx: number, y0: number, mola: number, rx: number, ry: number, aba: number): THREE.Shape {
   const s = new THREE.Shape();
   const fora = rx + aba;
   const dentro = rx + 0.012;
@@ -789,7 +789,7 @@ function guarnicaoEmArco(cx: number, y0: number, mola: number, rx: number, ry: n
  * amarrada na altura da cintura — estreita na abraçadeira, aberta em cima e
  * embaixo, e com as pregas mais fundas onde está mais apertada.
  */
-function geoCortina(larg: number, alt: number, aberta: boolean): THREE.BufferGeometry {
+export function geoCortina(larg: number, alt: number, aberta: boolean): THREE.BufferGeometry {
   const NU = aberta ? 10 : 22;
   const NV = 9;
   const frac = (v: number): number => {
