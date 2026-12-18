@@ -48,6 +48,8 @@ export function montarChocolateComOJeanLuc(
   plateia: PlateiaDoShow,
   palco: PalcoDoGelo,
   vestir: (b: Bicho) => void,
+  /** a trava dos moradores do parque: a foto da turma leva o Jean-Luc, e o da mesinha espera ela acabar */
+  travaDosMoradores?: { festa: boolean },
 ): ChocolateComOJeanLuc {
   const A = ARI.name, R = RENAN.name;
   const M = MESINHA_DO_CHOCOLATE;
@@ -70,7 +72,8 @@ export function montarChocolateComOJeanLuc(
   const caixa = caixote();
   caixa.name = 'caixote-do-chocolate';
   caixa.userData.peca = undefined;
-  caixa.position.set(0, 0, 0.95);
+  // o caixote fora do eixo do guarda-sol: no meio, o cabo passava bem na frente do Jean-Luc na tomada
+  caixa.position.set(0.4, 0, 0.95);
   caixa.visible = false;
   mesa.add(caixa);
   w.add(fundir(w.place(mesa, M.x, 0, M.z, GIRO)));
@@ -119,7 +122,8 @@ export function montarChocolateComOJeanLuc(
     const tem = w.colliders.includes(colisor);
     if (aMostra && !tem) w.colliders.push(colisor);
     if (!aMostra && tem) w.colliders.splice(w.colliders.indexOf(colisor), 1);
-    const espera = pendente(g) && !palco.tocando();
+    // o da mesinha só espera com o lago livre: o show e a foto da turma levam o Jean-Luc de verdade
+    const espera = pendente(g) && !palco.tocando() && !travaDosMoradores?.festa;
     if (espera !== esperava && !rodando) {
       esperava = espera;
       pato.group.visible = espera;
@@ -130,6 +134,8 @@ export function montarChocolateComOJeanLuc(
       }
     }
     // um Jean-Luc só na tela: enquanto o da mesinha espera, o morador some e a conversa dele espera
+    // (a marca diz à foto da turma que ele está no parque, só sentado à mesinha: ela o leva mesmo escondido)
+    morador.group.userData.naMesinhaDoChocolate = esperava && !rodando;
     if (esperava && !rodando) {
       morador.group.visible = false;
       if (conversaDoMorador) conversaDoMorador.enabled = false;
@@ -155,11 +161,15 @@ export function montarChocolateComOJeanLuc(
       g.rideCompanion(mesa, new T.Vector3(0.78, 0, 0), 1, -Math.PI / 2);
       g.setSitting(true);
       caixa.visible = true;
-      const atras = naMesa(0, 0.95, CAIXOTE);
+      const atras = naMesa(0.4, 0.95, CAIXOTE);
       pato.group.position.copy(atras);
-      const olho = naMesa(0, -3.1, 1.55);
+      // a câmera um tico alta (a pedra de neve da beira entrava no canto) e, no celular em pé, recuada pela mesma linha
+      const emPe = innerWidth / innerHeight < 0.8;
+      const tomada = (de: T.Vector3, para: T.Vector3): [T.Vector3, T.Vector3] =>
+        [emPe ? para.clone().add(de.clone().sub(para).multiplyScalar(1.6)) : de, para];
+      const [olho, alvo] = tomada(naMesa(-0.6, -2.9, 1.95), naMesa(0.1, 0.2, 0.8));
       pato.group.rotation.y = Math.atan2(olho.x - atras.x, olho.z - atras.z);
-      g.setCameraOmbro(olho, naMesa(0, 0.1, 0.85), 46);
+      g.setCameraOmbro(olho, alvo, 46);
       await g.escurecerTela(false);
       g.som('colherNaCaneca');
       pato.comemorar(1.6);
@@ -172,7 +182,7 @@ export function montarChocolateComOJeanLuc(
         ['Jean-Luc', 'Un canard segue o coração. E o meu seguiu uma bolinha de ping pong. C\'est une longue histoire.'],
       ]);
       // o kit: chega mais perto da câmera, como quem entrega
-      g.setCameraOmbro(naMesa(0.35, -2.3, 1.35), naMesa(0, 0.6, 0.9), 44);
+      g.setCameraOmbro(...tomada(naMesa(-0.45, -2.2, 1.6), naMesa(0.25, 0.6, 0.9)), 44);
       pato.comemorar(1.2);
       await conversa(g, [
         ['Jean-Luc', 'Tenez: o meu estilo de inverno. A boina com azevinho, o cachecol tricolor, o trench creme e as luvas sem dedos — um vermelho e um marinho.'],

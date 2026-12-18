@@ -283,8 +283,10 @@ export function montarFotoNaArvore(w: WorldBuilder, e: ElencoDaFoto): void {
     for (let i = 0; i < 60 && soltas?.ocupado?.(); i++) await g.wait(0.1);
     await g.escurecerTela(true);
 
-    // quem vai para a foto: a turma do dia e os moradores do parque (o Jean-Luc só se já saiu do lago)
-    const moradores = (e.moradores?.quem ?? []).filter((m) => m.bicho.group.visible && !e.turma.includes(m.bicho));
+    // quem vai para a foto: a turma do dia e os moradores do parque (o Jean-Luc só se já saiu do lago — e também se
+    // está escondido só porque o chocolate dele espera na mesinha, `chocolateComOJeanLuc.ts`)
+    const naFoto = (b: Bicho): boolean => b.group.visible || b.group.userData.naMesinhaDoChocolate === true;
+    const moradores = (e.moradores?.quem ?? []).filter((m) => naFoto(m.bicho) && !e.turma.includes(m.bicho));
     const todos: Bicho[] = [...e.turma, ...moradores.map((m) => m.bicho)];
     const guardados: Guardado[] = todos.map((b) => ({ b, pos: b.group.position.clone(), giro: b.group.rotation.y, visivel: b.group.visible }));
     if (e.moradores) e.moradores.trava.festa = true;

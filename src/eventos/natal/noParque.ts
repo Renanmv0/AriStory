@@ -559,7 +559,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     // a dança dos dois no gelo (NATAL.md §5.11, parte 3): no mesmo palco, só depois de ver o show
     montarDancaNoGelo(w, pecas.lago, plateiaDoLago, palco);
     // e o chocolate quente com o Jean-Luc na beira do lago, depois do show (o kit inverno em Paris)
-    montarChocolateComOJeanLuc(w, pecas.lago, plateiaDoLago, palco, vestirDoDia);
+    montarChocolateComOJeanLuc(w, pecas.lago, plateiaDoLago, palco, vestirDoDia, pecas.moradores?.trava);
   }
 
   // ------------------------------------------------- o curling na beira do rio congelado (NATAL.md §5.12)

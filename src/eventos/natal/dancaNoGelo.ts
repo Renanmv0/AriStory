@@ -31,9 +31,9 @@ import { KIT_DA_DANCA, MEMORIA_DO_SHOW, darKitDoJeanLuc, type LagoDoShow, type P
  * do lago (a distância andada é a integral da velocidade da coreografia) e os dois montam nela, com a pose livre do
  * rig (`characters/poseLivre.ts`) escrita a cada quadro.
  *
- * O TEMPO CERTO (o "brilho"): no pico da pirueta, no lançamento e no mergulho, a barrinha de força do jogo enche até a
- * marquinha dourada; o E (ou o botão) na hora soma na nota dos jurados. NÃO é a agulha do `horaCerta`: aquela abre
- * uma fala e para o jogo, e a dança não pode parar no meio de um giro. Errar ou não apertar não muda a dança.
+ * O BRILHO: no pico da pirueta, no lançamento e no mergulho, o sino toca e a neve sobe em volta dos dois — sozinho.
+ * Nasceu como tempo certo (a barrinha e o E), e o Renan pediu para tirar: a dança é para ver, sem tecla nenhuma. Os
+ * jurados dão notas quase 10 (o tombo é o décimo que falta).
  *
  * Os papéis vão pelo NOME (o Renan conduz e cai; o Ari é lançado e voa), seja quem for que o jogador controla; as
  * falas, como em todo o Natal, com os nomes fixos (`ARI.name`, `RENAN.name`).
@@ -382,39 +382,18 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     }
   };
 
-  // ------------------------------------------------- o TEMPO CERTO (o brilho)
-  /** a barrinha enche em 1,1 s e passa da marquinha 0,25 s depois do brilho */
-  const ANTES = 1.1, DEPOIS = 0.28;
-  const ALVO = ANTES / (ANTES + DEPOIS);
-  const ZONA = 0.075;
-  const acertos: Array<number | null> = BRILHOS_DA_DANCA.map(() => null);
-  let jaAvisou = false;
-  const brilhoAgora = (c: number): number => BRILHOS_DA_DANCA.findIndex((t) => c >= t - ANTES && c < t + DEPOIS);
-  const brilhar = (i: number, nota: number): void => {
-    acertos[i] = nota;
-    g0.showCharge(null);
-    if (nota >= 0.8) {
+  // ------------------------------------------------- o BRILHO (sozinho: sem tecla nem barrinha, pedido do Renan)
+  /** no pico da pirueta, no lançamento e no mergulho: o sino, e a neve sobe em volta dos dois */
+  const brilhou: boolean[] = BRILHOS_DA_DANCA.map(() => false);
+  const cuidarDoBrilho = (c: number): void => {
+    for (const [i, t] of BRILHOS_DA_DANCA.entries()) {
+      if (brilhou[i] || c < t) continue;
+      brilhou[i] = true;
+      if (c > t + 0.5) continue; // (o relógio pulou: o brilho passou sem ninguém ver)
       g0.som('sino');
-      // o acerto acende os holofotes num lampejo e a neve sobe em volta dos dois
       const m = noMundo(meio().x, 0, meio().z);
       borrifo(m.x, m.z, 22, 1.0);
-    } else g0.som('clique');
-  };
-  const cuidarDoBrilho = (c: number): void => {
-    const i = brilhoAgora(c);
-    if (i < 0) {
-      for (const [k, t] of BRILHOS_DA_DANCA.entries()) if (c >= t + DEPOIS && acertos[k] === null) acertos[k] = 0;
-      g0.showCharge(null);
-      return;
     }
-    if (acertos[i] !== null) return;
-    const valor = (c - (BRILHOS_DA_DANCA[i] - ANTES)) / (ANTES + DEPOIS);
-    g0.showCharge(valor, ALVO, ZONA);
-    if (!jaAvisou) {
-      jaAvisou = true;
-      g0.toast('Na marquinha dourada: aperte na hora certa!', '✨');
-    }
-    if (g0.acaoCrua()) brilhar(i, T.MathUtils.clamp(1 - Math.max(0, Math.abs(valor - ALVO) - ZONA) / 0.25, 0, 1));
   };
 
   // ------------------------------------------------- a plateia
@@ -468,12 +447,9 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     { b: plateia.valentina, nome: 'Valentina', plaquinha: null },
     { b: plateia.rocco, nome: 'Rocco', plaquinha: null },
   ];
-  /** as notas, de 0 a 6 (a régua antiga da patinação): a técnica sai dos brilhos; o Rocco dá 6 pelo tombo, sempre */
-  const notas = (): number[] => {
-    const media = acertos.reduce<number>((t, a) => t + (a ?? 0), 0) / acertos.length;
-    const tecnica = Math.round((5.4 + 0.6 * media) * 10) / 10;
-    return [tecnica, Math.min(6, Math.round((tecnica + 0.1) * 10) / 10), 6];
-  };
+  /** as notas, de 0 a 10: quase dez, e o décimo que falta é sempre o tombo (pedido do Renan) */
+  const NOTAS = [9.8, 9.9, 9.7];
+  const notas = (): number[] => [...NOTAS];
   const formatar = (n: number): string => n.toFixed(1).replace('.', ',');
   let erguer = 0;
   /** o alto do que se VÊ do bicho (a caixa do three conta também o que está escondido: a esponja, o leque fechado) */
@@ -677,7 +653,7 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
     parar: (em: number | null) => { parada = em; },
     marcos: MARCOS_DA_DANCA,
     brilhos: BRILHOS_DA_DANCA,
-    acertos: () => [...acertos],
+    brilhou: () => [...brilhou],
     notas: () => notas(),
     raio: RAIO,
     centro,
@@ -757,8 +733,7 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
       }
       // ---------------- os dois de patins, montados na âncora
       C = 0; ate = 0; parada = null; tReal = 0;
-      acertos.fill(null);
-      jaAvisou = false;
+      brilhou.fill(false);
       laminas.renan = laminas.ari = null;
       planoFixo = null;
       erguer = 0;
@@ -791,7 +766,6 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
       ]);
       // ---------------- o resto: o tchan, o avião, o mergulho e a reverência
       await rodarAte(FIM_DA_DANCA + 0.4);
-      g.showCharge(null);
 
       // ---------------- os jurados: a câmera vira para a beira e as plaquinhas sobem
       const ns = notas();
@@ -813,13 +787,12 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
       }
       g.som('tranco');
       await g.wait(1.4);
-      const perfeito = ns[0] >= 6;
       await conversa(g, [
-        ['Gatito', perfeito ? 'Seis! Técnica perfeita. Eu não tenho nem o que corrigir.' : `${formatar(ns[0])}. Bonito… mas dá pra acertar mais o tempo.`],
-        ['Valentina', 'Eu dou nota pelo look e pela entrada. O mergulho? Capa de revista.'],
-        ['Rocco', 'Seis. Pelo tombo. Melhor tombo que eu já vi na vida.'],
-        [R, 'Viu? O tombo era a parte mais difícil.'],
-        [A, 'Foi a dança mais linda do mundo. Mesmo com você de bunda no gelo.'],
+        ['Gatito', `${formatar(ns[0])}! A pirueta, o salto, o mergulho… tudo impecável. Só não foi dez pelo tombo.`],
+        ['Valentina', `${formatar(ns[1])}! A entrada e o look eram dez. Tirei um décimo pelo cabelo dele depois do tombo.`],
+        ['Rocco', `${formatar(ns[2])}. Eu queria dar dez PELO tombo, mas o Gatito disse que tombo não vale ponto.`],
+        [R, 'Quase dez! Viu? O tombo era a parte mais difícil.'],
+        [A, 'Pra mim foi dez. Mesmo com você de bunda no gelo.'],
       ]);
       g.soltarCoracoes(6);
       // o kit cisne de inverno: o figurino do número do cisne do Jean-Luc, que a Valentina entrega por ele
@@ -845,7 +818,6 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
       dancando = false;
       rodando = false;
       pronto = null;
-      g.showCharge(null);
       g.trocarMusica(null);
       g.setCameraOmbro(null);
       palco.devolverLuz(g);

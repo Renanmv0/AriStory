@@ -187,6 +187,9 @@ if (roda('foto')) {
   ok((await estadoDaFoto())?.noite === 1, 'com o dia feito, o parque já abre de noite');
   ok((await ceuEscuro()) < 0.35, `  o céu escuro (${(await ceuEscuro()).toFixed(2)})`);
   await foto('foto-0-iso');
+  // com o show visto e o chocolate ainda não tomado, o Jean-Luc espera na mesinha (`chocolateComOJeanLuc.ts`): a foto leva ele mesmo assim
+  const choco = await p.evaluate(() => window.jogo.current.world.root.userData.chocolateComOJeanLuc?.jeanLuc() ?? null);
+  console.log(`   o Jean-Luc antes da foto: ${JSON.stringify(choco)}`);
   const t0 = Date.now();
   await usar('A foto da turma na árvore');
   const estados = [];
@@ -203,6 +206,7 @@ if (roda('foto')) {
       console.log(`   ${lugares.length} na foto; os mais perto: ${par} a ${pior.toFixed(2)}`);
       ok(lugares.length >= 16, `a turma inteira na foto (${lugares.map(([k]) => k).join(', ')})`);
       ok(['mano', 'cookie', 'estella'].every((k) => e.lugares[k]), '  com os moradores do parque');
+      if (choco?.copia) ok(!!e.lugares['jean-luc'], '  e o Jean-Luc, que esperava o chocolate na mesinha');
       ok(pior > 0.45, '  ninguém em cima de ninguém');
     }
     if (texto.startsWith('Xiiis')) ok(e.fase === 'xis', 'o "Xiiis!" na tomada da lente');

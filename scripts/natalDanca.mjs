@@ -5,7 +5,7 @@
  *  - VOLTA: a volta da dança inteira em cima do gelo (com um metro de folga para cada lado) e longe do camarote;
  *  - DANCA: dançar (a pergunta), e o relógio parado em cada momento (`MARCOS_DA_DANCA`) com uma foto de cada; em cada
  *    um, os pés dos dois no gelo (nada abaixo dele) e, onde eles se dão as mãos, as mãos juntas (medidas); os
- *    holofotes acesos; as falas na ordem; o brilho acertado pelo E; as plaquinhas dos jurados; a memória; e TUDO DE
+ *    holofotes acesos; as falas na ordem; o brilho sozinho (sem barrinha); as plaquinhas dos jurados; a memória; e TUDO DE
  *    VOLTA (a pose de sempre, sem patins, de pé no gelo, a luz, os holofotes apagados, a turma, o "de novo");
  *  - RENAN: a mesma dança jogando com o Renan (os papéis vão pelo nome: ele conduz e cai, ela voa), medida igual.
  *
@@ -157,31 +157,10 @@ const dancar = async (rotulo, soMarcos) => {
   const todos = await p.evaluate(() => Object.keys(window.jogo.current.world.root.userData.dancaNoGelo.marcos));
   const falas = [];
   const medidas = {};
-  // o brilho da pirueta: o relógio parado um tico antes da marquinha e o E ali (no navegador do teste a tecla chega
-  // atrasada demais para acertar andando)
-  const brilho = await p.evaluate(() => window.jogo.current.world.root.userData.dancaNoGelo.brilhos[0]);
-  let fezOBrilho = false;
-  const fazerOBrilho = async () => {
-    fezOBrilho = true;
-    await p.evaluate((t) => window.jogo.current.world.root.userData.dancaNoGelo.parar(t), brilho - 0.04);
-    for (;;) {
-      const r = await p.evaluate((t) => {
-        const d = window.jogo.current.world.root.userData.dancaNoGelo;
-        if (document.querySelector('.dialogue.show')) return 'fala';
-        return d.relogio() >= t - 1e-4 ? 'chegou' : 'andando';
-      }, brilho - 0.04);
-      if (r === 'fala') { const f = await passarFala(); if (f) falas.push(f); continue; }
-      if (r === 'andando') { await p.waitForTimeout(60); continue; }
-      break;
-    }
-    // no celular, o toque no botão de ação do HUD (o ✨), o mesmo que o Ari usa: o E do teclado passaria mesmo sem botão
-    if (CEL) await p.locator('.action-btn').tap();
-    else await p.keyboard.press('KeyE');
-    await quadros(3);
-  };
+  // sem tempo certo (pedido do Renan): nenhuma barrinha na tela a dança inteira, e o brilho acontece sozinho
+  let barrinha = false;
   for (const [nome, t] of marcos) {
     const n = todos.indexOf(nome) + 1;
-    if (!fezOBrilho && t > brilho) await fazerOBrilho();
     await p.evaluate((t) => window.jogo.current.world.root.userData.dancaNoGelo.parar(t), t);
     for (;;) {
       const r = await p.evaluate((t) => {
@@ -196,6 +175,7 @@ const dancar = async (rotulo, soMarcos) => {
     }
     const m = await medir();
     medidas[nome] = m;
+    if (await p.evaluate(() => !!document.querySelector('.carga.show'))) barrinha = true;
     console.log(`  ${String(n).padStart(2, '0')} ${nome} C=${m.C.toFixed(2)} plano=${m.plano} pés ${m.peR.toFixed(3)}/${m.peA.toFixed(3)} mãos dentro ${m.maosDentro.toFixed(2)} fora ${m.maosFora.toFixed(2)} acesos=${m.acesos}${m.rostos ? ` rostos ${m.rostos.R.olha.toFixed(2)}/${m.rostos.A.olha.toFixed(2)} ${Math.round(m.rostos.dist)}/${Math.round(m.rostos.soma)}px` : ''}`);
     await foto(`${rotulo}${String(n).padStart(2, '0')}-${nome}`);
   }
@@ -211,9 +191,9 @@ const dancar = async (rotulo, soMarcos) => {
       fotoDosJurados = true;
       const info = await p.evaluate(() => {
         const d = window.jogo.current.world.root.userData.dancaNoGelo;
-        return { plaquinhas: d.plaquinhas(), notas: d.notas(), acertos: d.acertos(), plano: d.plano() };
+        return { plaquinhas: d.plaquinhas(), notas: d.notas(), brilhou: d.brilhou(), plano: d.plano() };
       });
-      console.log(`  jurados: ${info.plaquinhas.join(', ')} notas ${info.notas.join(' / ')} acertos ${info.acertos.map((a) => (a ?? -1).toFixed(2)).join(' ')} plano=${info.plano}`);
+      console.log(`  jurados: ${info.plaquinhas.join(', ')} notas ${info.notas.join(' / ')} brilhou ${info.brilhou.join(' ')} plano=${info.plano}`);
       medidas.jurados = info;
       await p.waitForTimeout(1200);
       await foto(`${rotulo}30-jurados`);
@@ -265,8 +245,10 @@ const conferirDanca = (rotulo, { falas, medidas }, soMarcos) => {
   if (!soMarcos) {
     ok(nomes.every((k) => k === 'luzes' || medidas[k].acesos >= 6), `${rotulo}: os holofotes acesos a dança inteira`);
     ok(medidas.jurados?.plaquinhas.length === 3, `${rotulo}: as três plaquinhas dos jurados (${medidas.jurados?.plaquinhas.join(', ')})`);
-    ok(medidas.jurados && medidas.jurados.acertos[0] > 0.6, `${rotulo}: o brilho da pirueta acertado pelo E (${medidas.jurados?.acertos[0]})`);
-    ok(medidas.jurados && medidas.jurados.notas[2] === 6, `${rotulo}: o Rocco dá 6 pelo tombo`);
+    ok(!barrinha, `${rotulo}: sem barrinha de tempo certo na dança`);
+    ok(medidas.jurados && medidas.jurados.brilhou.every(Boolean), `${rotulo}: os brilhos acontecem sozinhos (${medidas.jurados?.brilhou.join(', ')})`);
+    ok(medidas.jurados && medidas.jurados.notas.every((n) => n >= 9.5 && n < 10), `${rotulo}: as notas quase dez (${medidas.jurados?.notas.join(' / ')})`);
+    ok(falas.some((f) => /não foi dez pelo tombo/.test(f)), `${rotulo}: "só não foi dez pelo tombo"`);
   }
 };
 
