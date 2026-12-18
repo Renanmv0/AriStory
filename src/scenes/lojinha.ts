@@ -1,3 +1,4 @@
+import { umPromptNoNatal } from '../eventos/natal/umPromptNoNatal';
 import { montarPortaAgulhas } from '../eventos/natal/presenteDaEstella';
 import { estellaEsperaNaBoutique, presenteNaBoutique, PRESENTE_ESTELLA } from '../eventos/Natal';
 import { prepararToalhaDaCeia } from '../eventos/natal/toalhaDaCeia';
@@ -207,6 +208,8 @@ export const lojinha: SceneDef = {
   },
 
   build(w) {
+    // um prompt só por personagem no Natal: `eventos/natal/umPromptNoNatal.ts` (roda depois de tudo da cena)
+    umPromptNoNatal(w, 'lojinha');
     const g = w.game;
     const esperaPelaToalha = estellaEsperaNaBoutique(g);
     const temPortaAgulhas = presenteNaBoutique(g);

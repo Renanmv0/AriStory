@@ -1,3 +1,4 @@
+import { umPromptNoNatal } from '../eventos/natal/umPromptNoNatal';
 import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
 import { PRESENTE_JEAN_LUC, cabanaNoParque, ceiaNoParque, jaNevou, lagoCongelado, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
 import { montarACabana } from '../eventos/natal/curlingNoRio';
@@ -8021,6 +8022,8 @@ export const villaLobos: SceneDef = {
     // inteira brincando. Sem o Natal (ou antes do dia 25), nada.
     // os quatro moradores do parque (o Mano, o Cookie, a Estella e o Jean-Luc) entram na foto da turma na árvore
     // (`eventos/natal/fotoNaArvore.ts`) pelo mesmo jeito da festa do campeão: a trava `festa` e o posto de cada um
+    // um prompt só por personagem no Natal (o Mano, o Cookie): `eventos/natal/umPromptNoNatal.ts`
+    umPromptNoNatal(w, 'villa-lobos');
     montarNatalNoParque(w, {
       mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua, beira: { caminho, caixa: CAIXA_DOS_CAMINHOS, livre: beiraLivre },
       moradores: { quem: Object.values(CHAMAVEIS), trava: naMesaDePing },

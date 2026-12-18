@@ -1584,6 +1584,25 @@ bem bonito e detalhado."
   provador) e `scripts/natalProvador.mjs` (o provador: sem neve nada; com neve no lugar, o colisor, o prompt abrindo o
   🎃, e as fotos).
 
+
+### Um prompt por personagem (FEITO, 2026-12-18)
+
+Pedido do Renan: "quando tem alguma interação nova com certo personagem em um evento, as outras interações continuam
+lá e às vezes aparece uma, às vezes outra, como no Mano por exemplo […] durante o evento deixe só as interações certas
+para o evento, isso como todo personagem que fica no mesmo lugar no evento e fora do evento". Uma varredura abriu cada
+etapa do Natal em cada cenário e achou: o Mano (a surpresa da ceia e a colher × o carinho e o sorvete), o Cookie (o
+guichê do presente × o "Falar com o Cookie"), a Estella (o porta-agulhas × o balcão), o Noel (a coqueteleira × o bar e
+a conversa), o Capy (a boia × a conversa) e a janela do Pelusa (o floco × "Olhar pela janela"). Agora
+(`eventos/umPromptPorPersonagem.ts`, a lista em `eventos/natal/umPromptNoNatal.ts`):
+
+- com o passo do Natal ESPERANDO (o presente por dar, a surpresa por abrir), só ele aparece;
+- feito o passo, o personagem volta ao de sempre com UM prompt só, e o E abre uma escolha com o resto: no Mano, "Pedir
+  sorvete", "Fazer carinho", "Rever a sobremesa da ceia" e "Ver o Mano servir". Assim nada se perde no Natal (o
+  sorvete, o bilhete da roda gigante, o bar do Noel). Na janela e no balcão da Estella, o do Natal fica com o prompt.
+- as portas nunca entram (calar uma porta prendia a dupla), nem o que é só vizinho (um banco do lado de uma conversa).
+
+Teste: `scripts/umPrompt.mjs`.
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.

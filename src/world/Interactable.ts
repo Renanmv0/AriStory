@@ -36,6 +36,19 @@ export class Interactable {
   busy = false;
   /** desligado nao aparece no HUD nem responde (usado por minigames) */
   enabled = true;
+  /**
+   * CALADO POR UM EVENTO (`eventos/umPromptPorPersonagem.ts`): some do HUD
+   * como o desligado, mas sem mexer no `enabled`, que e da cena — quando o
+   * evento solta, ele volta exatamente como a cena o deixou.
+   */
+  calado = false;
+  /**
+   * O QUE VAI JUNTO NUM PROMPT SO (o mesmo modulo): o E abre uma escolha com
+   * este ponto em primeiro e os de `junto` depois, em vez de cada um disputar
+   * o HUD no mesmo lugar. Os de `junto` ficam calados.
+   */
+  junto: Interactable[] = [];
+  pergunta = '';
 
   constructor(def: InteractableDef) {
     this.id = def.id ?? `${def.label}@${def.x},${def.z}`;
@@ -51,6 +64,11 @@ export class Interactable {
   }
 
   get available(): boolean {
+    return this.livre && !this.calado;
+  }
+
+  /** pode rodar agora, calado ou nao (e o que a escolha do `junto` pergunta) */
+  get livre(): boolean {
     return this.enabled && !this.busy && !(this.once && this.used);
   }
 
@@ -66,6 +84,18 @@ export class Interactable {
 
   async trigger(g: GameAPI): Promise<void> {
     if (!this.available) return;
+    const outros = this.junto.filter((o) => o !== this && o.livre);
+    if (outros.length) {
+      const rotulo = (o: Interactable): string => `${o.icon} ${o.label}`;
+      const i = await g.ask(this.pergunta, [rotulo(this), ...outros.map(rotulo)]);
+      if (i > 0) return outros[i - 1].rodar(g);
+      if (i !== 0) return;
+    }
+    return this.rodar(g);
+  }
+
+  private async rodar(g: GameAPI): Promise<void> {
+    if (!this.livre) return;
     this.busy = true;
     try {
       await this.run(g);

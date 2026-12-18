@@ -820,6 +820,16 @@ de camada GRANDE, que enfeita uma cena inteira:
   troca de cor pelos uniformes (`agua.trocarCores`, sem recompilar nada).
   Interação do evento que substitui uma de sempre (a gelatina no lugar do
   "Olhar o lago") desliga a de sempre pelo `id` no fim do `build`.
+- **Ponto do evento em cima de quem fica no mesmo lugar** (o Mano no quiosque,
+  o Cookie na cabine, o Noel no bar): o HUD mostra o ponto mais perto, e com o
+  do evento do lado dos de sempre ele trocava a cada meio passo (o Renan
+  reparou). `umPromptPorPersonagem(w, grupos)` (`eventos/umPromptPorPersonagem.ts`;
+  os do Natal em `eventos/natal/umPromptNoNatal.ts`): com o PASSO do evento
+  esperando só ele aparece; feito, volta o de sempre com UM prompt só, e o E abre
+  uma escolha com o resto (o que o evento deixou de rever entra lá). Calar é o
+  `calado` do `Interactable` — o `enabled` continua da cena. Porta nunca entra.
+  Personagem novo com ponto de evento: uma linha no grupo, e uma no
+  `scripts/umPrompt.mjs`.
 - **Fala que dispara ao passar perto** (os comentários da dupla): uma vez
   por save (`flag`), e só com quem joga ANDANDO — parado, ele pode estar
   numa conversa, e um balão não pode cair por cima de outro.

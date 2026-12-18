@@ -1,3 +1,4 @@
+import { umPromptNoNatal } from '../eventos/natal/umPromptNoNatal';
 import { montarAlbumDaGina } from '../eventos/natal/albumDaGina';
 import { montarPresenteDoWalter } from '../eventos/natal/presenteDoWalter';
 import { montarPresenteDoNoel } from '../eventos/natal/presenteDoNoel';
@@ -208,6 +209,8 @@ export const clube: SceneDef = {
   },
 
   build(w) {
+    // um prompt só por personagem no Natal: `eventos/natal/umPromptNoNatal.ts` (roda depois de tudo da cena)
+    umPromptNoNatal(w, 'clube');
     const g = w.game;
 
     /** Vai e volta de falas, com o nome certo em cada balão. */
