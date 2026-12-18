@@ -66,7 +66,7 @@ export const MEMORIA_DO_SHOW = 'natal-2026-show-no-gelo';
  * OS TRÊS KITS DO JEAN-LUC, CADA UM DE UMA COISA DIFERENTE DO DIA 25 (pedido do Renan, 2026-12-18: "fica meio chato
  * ter que assistir ao show 3 vezes"): o QUEBRA-NOZES é do show (`showNoGelo.ts`), o CISNE DE INVERNO é da dança dos
  * dois no gelo (`dancaNoGelo.ts`, entregue pela Valentina em nome dele) e o INVERNO EM PARIS é do chocolate quente
- * com ele na beira do lago (`chocolateComOJeanLuc.ts`). As flags são as de antes (quem já ganhou não ganha de
+ * com ele no banco do ping pong (`chocolateComOJeanLuc.ts`). As flags são as de antes (quem já ganhou não ganha de
  * novo, e quem não ganhou ganha na próxima vez que fizer aquilo). As falas de entrega são PROVISÓRIAS.
  */
 export interface KitDoJeanLuc {
@@ -1618,9 +1618,9 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
       if (!g.flag(KIT_DO_CHOCOLATE.flag)) {
         // e o convite para o chocolate quente (eventos/natal/chocolateComOJeanLuc.ts)
         await conversa(g, [
-          ['Jean-Luc', 'E depois passem na mesinha da beira do lago, perto da placa: chocolat chaud por minha conta. Eu tenho uma história de Paris.'],
+          ['Jean-Luc', 'E depois passem no banco do ping pong: eu vou estar lá, descansando as penas. Chocolat chaud por minha conta, e uma história de Paris.'],
         ]);
-        g.toast('Chocolate com o Jean-Luc: na mesinha da beira do lago', '☕');
+        g.toast('Chocolate com o Jean-Luc: no banco do ping pong', '☕');
       }
       await g.escurecerTela(true);
     } finally {

@@ -81,7 +81,7 @@ export interface PecasDoParqueDeNatal {
   /** a beira dos caminhos (os enfeites na junção da neve com o caminho varrido) */
   beira?: BeiraDoParque;
   /** os moradores do parque (o Mano, o Cookie, a Estella e o Jean-Luc) e a trava que os tira do posto: entram na foto da turma */
-  moradores?: { quem: readonly MoradorDoParque[]; trava: { festa: boolean } };
+  moradores?: { quem: readonly MoradorDoParque[]; trava: { festa: boolean; quem?: string | null } };
   /** o lago congelado (só no dia 25): o palco do show do Jean-Luc (`showNoGelo.ts`) */
   lago?: LagoDoShow;
   /** o rio congelado (só no dia 25), a cabana da Josefina na beira e a pista de curling no gramado (`curlingNoRio.ts`) */
@@ -558,7 +558,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     const palco = montarShowNoGelo(w, pecas.lago, plateiaDoLago);
     // a dança dos dois no gelo (NATAL.md §5.11, parte 3): no mesmo palco, só depois de ver o show
     montarDancaNoGelo(w, pecas.lago, plateiaDoLago, palco);
-    // e o chocolate quente com o Jean-Luc na beira do lago, depois do show (o kit inverno em Paris)
+    // e o chocolate quente com o Jean-Luc no banco do ping pong, depois do show, com o Walter servindo (o kit inverno em Paris)
     montarChocolateComOJeanLuc(w, pecas.lago, plateiaDoLago, palco, vestirDoDia, pecas.moradores?.trava);
   }
 

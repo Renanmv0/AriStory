@@ -1269,13 +1269,23 @@ antes, e não a memória: quem já ganhou não ganha de novo, e quem não ganhou
 
 - o **show** dá o quebra-nozes (no fim, depois do "E a gente de camarote");
 - a **dança dos dois no gelo** dá o cisne de inverno — a Valentina, jurada, entrega por ele (`dancaNoGelo.ts`);
-- o **chocolate quente com o Jean-Luc** dá o inverno em Paris (`eventos/natal/chocolateComOJeanLuc.ts`): no fim do
-  show ele convida para a mesinha da beira do lago (a de sorveteria, perto da placa, com três canecas e o
-  guarda-sol), a mesinha aparece e ele fica esperando do lado; o "☕ Tomar chocolate com o Jean-Luc" senta os dois
-  nas cadeirinhas, ele conta de Paris e entrega o kit, com a memória "Chocolate à la parisienne". UM JEAN-LUC SÓ NA
-  TELA: o da mesinha é uma cópia (como o fiscal da ceia), e enquanto ele espera o morador do parque some e a
-  conversa de sempre dele fica desligada; depois do kit tudo volta e a mesinha fica, com as canecas. As falas são
-  minhas (provisórias).
+- o **chocolate quente com o Jean-Luc** dá o inverno em Paris (`eventos/natal/chocolateComOJeanLuc.ts`), como o
+  Renan escreveu: "ele estaria sentado descansando depois do show dele no banco do lado da mesa de ping pong e
+  chamaria a gente pra sentar com ele, daí o Walter passaria trazendo uns chocolates quentes para nós 3". No fim do
+  show ele convida ("passem no banco do ping pong"); depois, descansa no BANCO DA ARENA DE PING PONG
+  (em pé no assento: pato sentado vira uma bola sem silhueta), e quando a dupla passa a uns 8 m ele pula e
+  chama, no balão: "Mes amis! Ici!". O "☕ Sentar com o Jean-Luc" (no lugar do "Sentar no banco" de sempre, enquanto
+  ele está ali) senta os dois um de cada lado dele, e a cena anda no relógio do jogo, com a câmera deslizando entre
+  sete tomadas (`banco`, `chama`, `walter`, `servindo`, `paris`, `bigode`, `kit`): a conversa do "quíntuplo"; o
+  "WALTEEER! Trois chocolats chauds"; o WALTER atravessando o corredor da arena com as três canecas na bandeja,
+  latindo, com a câmera rente ao chão acompanhando e a mesura de garçom ao servir (ele só late — o Renan traduz);
+  as canecas nas mãos dos três (a dele no lugar da raquete); a história de Paris de perto; o gole e o BIGODE DE
+  CHANTILLY no bico ("Non. É um bigode de inverno. Muito chique em Paris."); e o kit, com a memória "Chocolate à la
+  parisienne". UM JEAN-LUC SÓ NA TELA: o do banco é uma cópia (como o fiscal da ceia), e enquanto ele espera o
+  morador do parque some e a conversa de sempre dele fica desligada; ele não espera durante o show, a foto da turma
+  nem uma partida na mesa de ping pong (a trava dos moradores), e a foto o leva mesmo escondido. Depois do kit tudo
+  volta: o Walter ao lugar dele, as mãos vazias, o banco de sempre. (Antes, 2026-12-18 de manhã, era uma mesinha na
+  beira do lago; o Renan pediu o banco do ping pong e o Walter.) As falas são minhas (provisórias).
 
 O primeiro é o **kit
 quebra-nozes** (`KIT_QUEBRA_NOZES`, flag `natal:2026:kit-quebra-nozes`; as peças em `world/natal/roupasDeInverno.ts`):
@@ -1325,8 +1335,9 @@ a dança depois do show do Jean-Luc no lago congelado."
   conversa ("…Isso foi de propósito"; o Rocco: "Pouso de bunda! Valeu o ingresso!"); ela volta, puxa ele e ele faz um
   "tchan" de braços para cima, com ela dando um passo para o lado e batendo palmas, apresentando ele; o avião (ela no colo, duas voltas); a voltinha por baixo do braço; o mergulho (ela vira o
   rosto para a plateia); e a reverência para a plateia, com as cores do final nos holofotes. No fim, os JURADOS (o Gatito, a Valentina e o
-  Rocco, lado a lado na beira) levantam as plaquinhas de nota (`plaquinhaDeNota`, `world/natal/palcoDoGelo.ts`) — a
-  régua antiga da patinação, até 6,0 — e a memória "A valsa no gelo".
+  Rocco, lado a lado na beira) levantam as plaquinhas de nota (`plaquinhaDeNota`, `world/natal/palcoDoGelo.ts`) — quase dez:
+  9,8, 9,9 e 9,7, e o décimo que falta é sempre o tombo ("Só não foi dez pelo tombo", pedido do Renan) — e a memória
+  "A valsa no gelo".
 - **A coreografia é uma conta pura** (`eventos/natal/coreografiaNoGelo.ts`): o estado dos dois em cada segundo, no
   referencial do par, e as poses pelo motor novo de POSE LIVRE do rig (`characters/poseLivre.ts`,
   `CharacterRig.setPoseLivre`: tronco, cabeça, braços, pernas, a altura e o "no ar"), interpoladas por Hermite que
@@ -1351,10 +1362,9 @@ a dança depois do show do Jean-Luc no lago congelado."
   câmera das notas. No CELULAR EM PÉ (`paraATela`), cada plano guarda a largura que tinha na tela deitada: a lente abre
   até 72° e, se ainda faltar, a câmera recua na mesma linha — sem isso, os planos de perto cortavam os rostos pelos
   lados.
-- **O tempo certo (o brilho)**: no pico da pirueta, no lançamento e no mergulho, a barrinha de força enche até a
-  marquinha dourada, e o E (ou o botão) na hora soma na nota do Gatito e da Valentina. NÃO é o `horaCerta`: aquele
-  abre uma fala e para o jogo, e a dança não pode parar no meio de um giro. Errar ou não apertar não muda a dança, só
-  a nota. O Rocco dá 6,0 sempre — "pelo tombo".
+- **O brilho, sozinho**: no pico da pirueta, no lançamento e no mergulho, o sino toca e a neve sobe em volta dos
+  dois. Nasceu como tempo certo (a barrinha e o E), e o Renan pediu para tirar os "quick time events" (2026-12-18): a
+  dança é só para ver.
 - **A música**: a valsa `valsa-no-gelo` (`audio/musica.ts`), a primeira em 3/4 do jogo — o sequenciador ganhou a
   chave `valsa` (compasso de seis colcheias, o tum-pá-pá), com o contador de compasso próprio; os outros climas tocam
   igual. 88 bpm: o compasso dura ~2 s, o balanço da coreografia. Provisória: o Renan pode ter a valsa do casal.
@@ -1363,8 +1373,8 @@ a dança depois do show do Jean-Luc no lago congelado."
   gente, os dois nunca um dentro do outro, o salto, as mãos e os momentos) e `scripts/natalDanca.mjs` (no navegador:
   a trava, a volta no gelo e os dois corpos longe dos colisores na dança inteira, e a dança marco por marco, com foto,
   os pés no gelo, as mãos juntas, os ROSTOS NA CÂMERA medidos — os dois no quadro, olhando para ela e sem um tapar o
-  outro, ou, nos planos de um só, o rosto dele ou dela —, os holofotes, as falas, o brilho (no celular, pelo botão ✨
-  de verdade), os jurados, a memória e tudo de volta, os patins tirados e a turma e os patos como estavam; `SO=renan`
+  outro, ou, nos planos de um só, o rosto dele ou dela —, os holofotes, as falas, nenhuma barrinha na tela e o brilho
+  sozinho, os jurados com as notas quase dez, a memória e tudo de volta, os patins tirados e a turma e os patos como estavam; `SO=renan`
   jogando com o Renan).
 
 ### 5.12 O curling no rio congelado (FEITO, 2026-12-15)

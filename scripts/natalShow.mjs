@@ -236,18 +236,20 @@ if (parte('show')) {
 
 // OS OUTROS DOIS KITS (pedido do Renan, 2026-12-18: "cada kit vem de uma coisa diferente"): com o quebra-nozes já
 // ganho, o show não dá kit nenhum — o cisne é da dança no gelo (o `natalDanca.mjs` confere) e o de Paris é do
-// CHOCOLATE com o Jean-Luc na mesinha da beira do lago: o convite no fim do show, a mesinha aparecendo com ele
-// esperando (um Jean-Luc só na tela), o E, a conversa, o kit, a memória e tudo de volta; e o show seguinte sem convite
+// CHOCOLATE com o Jean-Luc no BANCO DO PING PONG: o convite no fim do show, ele descansando no banco (um Jean-Luc só
+// na tela, e o "Sentar no banco" de sempre dando lugar ao dele), o chamado quando a dupla passa perto, o E, o Walter
+// trazendo as três canecas, a história, o bigode de chantilly, o kit, a memória e tudo de volta; e o show seguinte
+// sem convite
 if (parte('kits')) {
   await abrir('?natal&ate=dia&cena=villa-lobos');
   const PARIS = ['boina-de-paris-vermelha', 'boina-de-paris-marinho', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-vermelhas', 'luvas-sem-dedos-marinho'];
   await p.evaluate(() => window.jogo.setFlag('natal:2026:kit-quebra-nozes'));
   const choco = () => p.evaluate(() => {
     const c = window.jogo.current.world.root.userData.chocolateComOJeanLuc;
-    return { esperando: c.esperando(), prompt: c.prompt(), mesa: c.mesa(), jl: c.jeanLuc() };
+    return { esperando: c.esperando(), prompt: c.prompt(), banco: c.banco(), jl: c.jeanLuc(), chamou: c.chamou(), walter: c.walter() };
   });
   const antesDoShow = await choco();
-  ok(!antesDoShow.mesa.visivel && !antesDoShow.prompt.enabled && !antesDoShow.jl.copia, 'antes do show, nada de mesinha nem de convite');
+  ok(!antesDoShow.esperando && !antesDoShow.prompt.enabled && !antesDoShow.jl.copia && antesDoShow.banco.deSempre === true, 'antes do show, ninguém no banco e o "Sentar no banco" de sempre');
   const assistir = async () => {
     await p.evaluate(() => {
       const g = window.jogo;
@@ -267,7 +269,7 @@ if (parte('kits')) {
     const falas = [];
     for (;;) {
       const r = await p.evaluate(() => (document.querySelector('.dialogue.show') ? 'fala' : window.jogo.player.locked || window.jogo.current.world.root.userData.showNoGelo.tocando() ? 'espera' : 'fim'));
-      if (r === 'fala') { const f = await passarFala(); if (f) falas.push(f); continue; }
+      if (r === 'fala') { const f = await passarFala(); if (f) { falas.push(f); if (process.env.VERBOSO) console.log('   ·', f.slice(0, 90)); } continue; }
       if (r === 'espera') { await p.waitForTimeout(250); continue; }
       break;
     }
@@ -276,33 +278,63 @@ if (parte('kits')) {
   };
   const f1 = await assistir();
   ok(!f1.some((f) => f.includes('Attendez') || f.includes('cisne branco') || f.includes('estilo de inverno')), 'com o quebra-nozes ganho, o show não dá kit nenhum');
-  ok(f1.some((f) => f.includes('chocolat chaud por minha conta')), 'o convite para o chocolate no fim do show');
+  ok(f1.some((f) => f.includes('banco do ping pong') && f.includes('Chocolat chaud')), 'o convite para o chocolate no banco do ping pong no fim do show');
   ok(f1.some((f) => f.includes('Amanhã tem de novo')), 'e o show acaba do jeito de sempre');
   await p.waitForTimeout(500);
   const esperando = await choco();
-  ok(esperando.mesa.visivel && esperando.esperando && esperando.jl.copia, `a mesinha na beira do lago com o Jean-Luc esperando (${JSON.stringify(esperando.jl)})`);
+  ok(esperando.esperando && esperando.jl.copia && Math.hypot(esperando.jl.x - esperando.banco.x, esperando.jl.z - esperando.banco.z) < 0.2 && esperando.jl.y > 0.5,
+    `o Jean-Luc descansando no banco do ping pong (${esperando.jl.x.toFixed(2)}, ${esperando.jl.y.toFixed(2)}, ${esperando.jl.z.toFixed(2)})`);
   ok(!esperando.jl.morador && esperando.jl.conversa !== true, 'um Jean-Luc só: o morador escondido e a conversa dele desligada');
-  ok(esperando.prompt.enabled && esperando.prompt.label.includes('chocolate'), `o prompt "${esperando.prompt.label}"`);
-  // a mesinha no mundo (de longe, a isométrica)
-  await p.evaluate(({ x, z }) => window.jogo.debugPlace(x, z + 0.6, 2.4), esperando.prompt);
-  await p.waitForTimeout(900);
-  await foto('k1-mesinha-esperando');
+  ok(esperando.banco.deSempre === false, 'o "Sentar no banco" de sempre dá lugar ao dele');
+  // ELE CHAMA: a dupla a uns 5 m
+  await p.evaluate(({ x, z }) => window.jogo.debugPlace(x + 3.5, z + 3.6, 2.4), esperando.banco);
+  let chamou = false;
+  for (let i = 0; i < 30 && !chamou; i++) { await p.waitForTimeout(150); chamou = (await choco()).chamou; }
+  ok(chamou, 'passando perto, ele chama ("Mes amis! Ici!")');
+  await foto('k1-chamando');
+  await p.evaluate(({ x, z }) => window.jogo.debugPlace(x, z + 1.0, Math.PI), esperando.banco);
   await p.waitForFunction(() => window.jogo.hot?.id === 'natal:dia:chocolate-com-o-jean-luc' && !window.jogo.transitioning);
+  ok((await p.evaluate(() => window.jogo.hot?.label)) === 'Sentar com o Jean-Luc', 'o prompt "Sentar com o Jean-Luc", na frente do banco');
+  await foto('k2-no-banco');
   await p.keyboard.press('KeyE');
   await p.waitForFunction(() => window.jogo.player.locked);
+  await p.evaluate(() => { window.jogo.current.world.root.userData.chocolateComOJeanLuc.ritmo.vezes = 3; });
   const fc = [];
-  let fotos = 0;
+  const tomadas = [];
+  let walterServiu = false, maosComCaneca = false, bigodeNaHora = false;
   for (;;) {
     const r = await p.evaluate(() => (document.querySelector('.dialogue.show') ? 'fala' : window.jogo.player.locked ? 'espera' : 'fim'));
-    if (r === 'fala') {
-      if (fotos < 2 && (fc.length === 0 || fc.length === 5)) { await p.waitForTimeout(700); await foto(`k${2 + fotos}-chocolate`); fotos++; }
-      const f = await passarFala(); if (f) fc.push(f); continue;
+    const t = await p.evaluate(() => window.jogo.current.world.root.userData.chocolateComOJeanLuc.tomada());
+    if (t && !tomadas.includes(t)) {
+      tomadas.push(t);
+      await p.waitForTimeout(t === 'walter' ? 1500 : 1100);
+      await foto(`k${3 + tomadas.length}-${t}`);
     }
-    if (r === 'espera') { await p.waitForTimeout(250); continue; }
+    if (r === 'fala') {
+      const estado = await p.evaluate(() => {
+        const c = window.jogo.current.world.root.userData.chocolateComOJeanLuc;
+        const t = document.querySelector('.dialogue.show .text')?.textContent ?? '';
+        return { t, w: c.walter(), bigode: c.bigode(), banco: c.banco(), maos: c.maos() };
+      });
+      const f = await passarFala();
+      if (f) {
+        fc.push(f);
+        if (f.includes('Au!') && estado.w && Math.hypot(estado.w.x - estado.banco.x, estado.w.z - (estado.banco.z + 1.2)) < 0.4 && estado.w.bandeja) walterServiu = true;
+        if (f.includes('chantilly no seu bico') && estado.bigode) bigodeNaHora = true;
+        if (f.includes('cuidado, tá quente') && estado.maos.every(Boolean)) maosComCaneca = true;
+      }
+      continue;
+    }
+    if (r === 'espera') { await p.waitForTimeout(200); continue; }
     break;
   }
-  const iParis = fc.findIndex((f) => f.includes('Hôtel de Ville')), iTenez = fc.findIndex((f) => f.includes('Tenez')), iMerci = fc.findIndex((f) => f.includes('Merci beaucoup'));
-  ok(fc.some((f) => f.includes('colher fica em pé')) && iParis > 0 && iTenez > iParis && iMerci > iTenez, `as falas do chocolate na ordem (${fc.length})`);
+  console.log(`  tomadas: ${tomadas.join(' → ')}`);
+  ok(['banco', 'chama', 'walter', 'servindo', 'paris', 'bigode', 'kit'].every((t) => tomadas.includes(t)), 'as sete tomadas da cena');
+  ok(walterServiu, 'o Walter chega na frente do banco com as três canecas na bandeja e oferece (o "Au! Au!")');
+  ok(maosComCaneca, 'as canecas passam para as mãos');
+  ok(bigodeNaHora, 'o bigode de chantilly na hora do "tem chantilly no seu bico"');
+  const iWalter = fc.findIndex((f) => f.includes('WALTEEER')), iParis = fc.findIndex((f) => f.includes('Hôtel de Ville')), iTenez = fc.findIndex((f) => f.includes('Tenez')), iMerci = fc.findIndex((f) => f.includes('Merci beaucoup'));
+  ok(iWalter > 0 && iParis > iWalter && iTenez > iParis && iMerci > iTenez && fc.filter((f) => /^\W*Walter:/.test(f)).length > 0 && fc.filter((f) => /^\W*Walter:/.test(f)).every((f) => /Walter: (Au[!,. ]*)+$/.test(f.trim())), `as falas do chocolate na ordem, e o Walter só late (${fc.length})`);
   await p.waitForTimeout(800);
   const kit = await p.evaluate((ids) => { const j = window.jogo; const de = (q) => ids.filter((id) => j.wardrobeItems(q).some((i) => i.id === id)).length;
     return { flag: !!j.flag('natal:2026:kit-inverno-em-paris'), ari: de('ari'), renan: de('renan'), anotado: ids.filter((id) => (j.save.premios ?? []).includes(id)).length,
@@ -311,10 +343,13 @@ if (parte('kits')) {
   ok(kit.memoria, 'a memória "Chocolate à la parisienne"');
   ok(kit.solto, 'a dupla solta no fim');
   const depois = await choco();
-  ok(depois.mesa.visivel && !depois.esperando && !depois.prompt.enabled && !depois.jl.copia, 'depois: a mesinha fica, sem o Jean-Luc da cópia e sem prompt');
-  await foto('k4-depois');
+  ok(!depois.esperando && !depois.prompt.enabled && !depois.jl.copia && depois.banco.deSempre === true,
+    'depois: sem o Jean-Luc da cópia, sem prompt, e o "Sentar no banco" de volta');
+  const maos = await p.evaluate(() => window.jogo.current.world.root.userData.chocolateComOJeanLuc.walter());
+  ok(maos && !maos.bandeja, 'as canecas da bandeja guardadas');
+  await foto('k11-depois');
   const f2 = await assistir();
-  ok(!f2.some((f) => f.includes('chocolat chaud') || f.includes('Attendez')), 'o show seguinte sem kit e sem convite');
+  ok(!f2.some((f) => f.includes('Chocolat chaud') || f.includes('Attendez')), 'o show seguinte sem kit e sem convite');
 }
 
 ok(erros.length === 0, `sem erro de console (${erros.slice(0, 3).join(' | ')})`);
