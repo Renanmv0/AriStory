@@ -11,6 +11,7 @@ import { fundir } from '../../world/fundir';
 import { TabladoDasCoelhas } from '../../world/natal/tabladoDasCoelhas';
 import type { EstadoDaGuerra } from './guerraDeNeve';
 import { falouNoDia } from '../Natal';
+import { KIT_ESTRELA_DA_PONTA } from '../../world/itens';
 import {
   FIM_DA_COREOGRAFIA, LUGAR_NO_TABLADO, MARCOS_DAS_COELHAS, PAPEIS, PARTES, TABLADO,
   VOLTA_DO_ENSAIO, poseDaCoelha, poseDoNoel, poseNoEnsaio, type Papel, type PoseDeCoelhaNaDanca,
@@ -41,6 +42,8 @@ const PLATEIA = { eu: { x: -0.35, z: 2.78 }, par: { x: 0.5, z: 2.82 }, gatito: {
 /** o ponto do "Ver a dança das irmãs", na frente do tablado */
 export const PONTO_DAS_IRMAS = { x: CX + 0.5, z: CZ + 2.6 } as const;
 export const MEMORIA_DAS_COELHAS = 'natal-2026-coreografia-das-coelhas';
+/** o kit ESTRELA DA PONTA, o prêmio da primeira apresentação vista (a escolha do Renan, 2026-12-18) */
+export const KIT_DAS_COELHAS = 'natal:2026:kit-estrela-da-ponta';
 /** o teste acelera o show por aqui */
 export const ritmoDasCoelhas = { vezes: 1 };
 
@@ -327,6 +330,19 @@ export function montarApresentacaoDasCoelhas(w: WorldBuilder, elenco: ElencoDasC
         [R, 'E a gente na primeira fila.'],
       ]);
       g.setFlag(falouNoDia('irmas'));
+      // a primeira vez (pela flag do kit: quem já tinha visto antes do kit existir ganha na próxima), o figurino das três
+      if (!g.flag(KIT_DAS_COELHAS)) {
+        await conversa(g, [
+          ['Luna', 'Esperem! A gente tem um presente para vocês dois.'],
+          ['Sol', 'A gente ensaiou vestida de árvore de Natal… e sobrou figurino!'],
+          ['Estrella', 'Um pinheiro verde e um nevado. E a estrela vai na ponta, que é a cabeça.'],
+          [A, 'Uma estrela acesa na cabeça! Eu vou ser a ponta da árvore.'],
+          [R, 'E as bolinhas balançam quando a gente anda. Obrigado, meninas!'],
+        ]);
+        for (const peca of KIT_ESTRELA_DA_PONTA) g.ganharPeca(peca);
+        g.setFlag(KIT_DAS_COELHAS);
+        g.toast('O kit Estrela da ponta foi para o guarda-roupa dos dois!', '🎄');
+      }
       if (!g.flag(MEMORIA_DAS_COELHAS)) {
         g.setFlag(MEMORIA_DAS_COELHAS);
         g.unlock({

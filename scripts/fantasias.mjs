@@ -41,6 +41,9 @@ const FANTASIAS = {
   cisneNegro: ['capuz-de-cisne-negro', 'vestido-de-cisne-negro', 'asinhas-de-cisne-negro', 'meia-calca-de-cisne-negra', 'botinhas-de-gala-prateadas'],
   paris: ['boina-de-paris-vermelha', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-vermelhas'],
   parisMarinho: ['boina-de-paris-marinho', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-marinho'],
+  // a Estrela da ponta, o prêmio das coelhinhas (`world/natal/estrelaDaPonta.ts`): o pinheiro verde e o nevado
+  estrela: ['estrela-da-ponta-dourada', 'arvore-de-natal-verde', 'meias-de-bengala', 'sapatinhos-de-presente', 'festao-dourado'],
+  estrelaNevada: ['estrela-da-ponta-prateada', 'arvore-de-natal-nevada', 'meias-de-bengala-de-gelo', 'sapatinhos-de-presente-de-gelo', 'festao-prateado'],
 };
 /** onde cada vaga pendura (o tronco também no braço, pela manga) */
 const PAI = { cabeca: ['cabeca'], tronco: ['corpo'], pernas: ['perna'], pes: ['perna'], maos: ['braco'], acessorio: ['corpo'] };

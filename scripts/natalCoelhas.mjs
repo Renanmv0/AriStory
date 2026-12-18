@@ -234,6 +234,14 @@ if (parte('show')) {
   console.log('  falas:\n   ' + falas.join('\n   '));
   const ordem = ['voluntário', 'Eu?!', 'Sobe', 'roteiro', 'Não estava', 'onze', 'melhor apresentação', 'primeira fila'].map((t) => falas.findIndex((f) => f.toLowerCase().includes(t.toLowerCase())));
   ok(ordem.every((i, k) => i >= 0 && (k === 0 || i > ordem[k - 1])), `as falas na ordem (${ordem.join(',')})`);
+  // o KIT ESTRELA DA PONTA (a escolha do Renan, 2026-12-18): na primeira vez, as três dão o figurino de árvore
+  const iPresente = falas.findIndex((f) => f.includes('sobrou figurino')), iObrigado = falas.findIndex((f) => f.includes('Obrigado, meninas'));
+  ok(iPresente > ordem[ordem.length - 1] && iObrigado > iPresente, `o presente das três depois da conversa (${iPresente}, ${iObrigado})`);
+  const KIT = ['estrela-da-ponta-dourada', 'estrela-da-ponta-prateada', 'arvore-de-natal-verde', 'arvore-de-natal-nevada', 'meias-de-bengala',
+    'meias-de-bengala-de-gelo', 'sapatinhos-de-presente', 'sapatinhos-de-presente-de-gelo', 'festao-dourado', 'festao-prateado'];
+  const kit = await p.evaluate((ids) => { const j = window.jogo; const de = (q) => ids.filter((id) => j.wardrobeItems(q).some((i) => i.id === id)).length;
+    return { flag: !!j.flag('natal:2026:kit-estrela-da-ponta'), ari: de('ari'), renan: de('renan'), anotado: ids.filter((id) => (j.save.premios ?? []).includes(id)).length }; }, KIT);
+  ok(kit.flag && kit.ari === 10 && kit.renan === 10 && kit.anotado === 10, `o kit Estrela da ponta (Ari ${kit.ari}/10, Renan ${kit.renan}/10, anotado ${kit.anotado}/10)`);
   // as três sempre em cima do tablado (os pés no piso ou acima) enquanto dançam
   const t = (await estado()).t;
   const fora = medidas.filter((m) => ['luna', 'sol', 'estrella'].some((q) => {

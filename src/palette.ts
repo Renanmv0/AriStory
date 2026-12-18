@@ -3815,6 +3815,47 @@ export const PALETTE = {
   narizDeRena: 0xff3b3b,
   elfoVerde: 0x3d9a52,
   elfoVermelho: 0xd9434c,
+  /*
+   * A ESTRELA DA PONTA (o kit das coelhinhas, `world/natal/estrelaDaPonta.ts`): o pinheiro verde e o nevado (a túnica
+   * e a manga), as bolinhas de cada um e a capinha de metal, a estrela de ouro e a de prata com o miolo de cristal, o
+   * arame da molinha, a bengala doce (vermelha e a de gelo, o fundo e os filetes), as caixinhas de presente e a fita,
+   * o festão de ouro e o de prata, e as luzinhas
+   */
+  estrelaPinho: 0x2f7d4b,
+  estrelaPinhoManga: 0x25653d,
+  estrelaPinhoNevado: 0xf1f5f8,
+  estrelaPinhoNevadoManga: 0xdde7ee,
+  estrelaBolaVermelha: 0xd8333f,
+  estrelaBolaDourada: 0xeab53f,
+  estrelaBolaAzul: 0x3e6fd2,
+  estrelaBolaBranca: 0xf6f2ea,
+  estrelaBolaPrata: 0xdde4ec,
+  estrelaBolaGelo: 0xa8dcf5,
+  estrelaBolaPerola: 0xf4ede2,
+  estrelaCapinhaDourada: 0xd9b04a,
+  estrelaCapinhaPrata: 0xb8c2cc,
+  estrelaOuro: 0xf6c847,
+  estrelaPrata: 0xdfe6ee,
+  estrelaCristal: 0xfff6d6,
+  estrelaCristalGelo: 0xd9f1ff,
+  estrelaArame: 0xb39a5a,
+  estrelaBengala: 0xd8343f,
+  estrelaBengalaFundo: 0xfbf7f0,
+  estrelaBengalaFilete: 0x2f8a55,
+  estrelaBengalaGelo: 0x7fbfe3,
+  estrelaBengalaFiletePrata: 0xb8c4d0,
+  estrelaPresente: 0xc93a44,
+  estrelaFita: 0xf0c24a,
+  estrelaPresenteGelo: 0xb9d4ea,
+  estrelaFitaPrata: 0xf4f7fa,
+  estrelaFestaoOuro: 0xe9b43a,
+  estrelaFestaoClaro: 0xfff0b0,
+  estrelaFestaoPrata: 0xc9d3de,
+  estrelaFestaoPrataClaro: 0xffffff,
+  estrelaLuzVermelha: 0xff5a5a,
+  estrelaLuzVerde: 0x6dea7d,
+  estrelaLuzAzul: 0x6aa8ff,
+  estrelaLuzAmarela: 0xffd86a,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

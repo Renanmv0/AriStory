@@ -75,6 +75,10 @@ import {
   asinhasDeCisne, boinaDeParis, botinhasDeGala, cachecolDeParis, capuzDeCisne, luvasSemDedos, mangaDoTrenchDeParis,
   meiaDeBailarina, punhoDeCisne, trenchDeParis, vestidoDeCisne,
 } from './natal/roupasDoShow';
+import {
+  BOLAS_DA_NEVE, BOLAS_DO_PINHEIRO, arvoreDeVestir, estrelaNaCabeca, festaoNoPeito, meiaDeBengala, punhoDePinho,
+  sapatinhosDePresente,
+} from './natal/estrelaDaPonta';
 import { cestaDeAbobora, mapinhaEnrolado } from './halloween/boutique';
 import { CHAVE_DA_CACA, mapinhaDaEstella, pistasDaCaca } from './halloween/mapinha';
 
@@ -2313,6 +2317,85 @@ export const ITENS = {
     nota: 'do Jean-Luc · de tricô, com o floquinho no dorso',
     extra: luvasSemDedos,
   },
+  /* ====================================================================
+   *  A ESTRELA DA PONTA, o kit das coelhinhas (`world/natal/estrelaDaPonta.ts`)
+   * ====================================================================
+   * O prêmio da primeira vez que a dupla assiste à coreografia de Natal das
+   * coelhinhas (pedido do Renan, 2026-12-18): a dupla vira a árvore de Natal.
+   * O PINHEIRO VERDE e o PINHEIRO NEVADO (branco e prata). É fantasia.
+   */
+  estrelaDaPontaDourada: {
+    id: 'estrela-da-ponta-dourada', nome: 'Estrela da ponta dourada', icone: '⭐',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.estrelaOuro, corDetalhe: P.estrelaCristal,
+    nota: 'das coelhinhas · acesa, numa molinha que balança',
+    extra: estrelaNaCabeca,
+  },
+  estrelaDaPontaPrateada: {
+    id: 'estrela-da-ponta-prateada', nome: 'Estrela da ponta prateada', icone: '🌟',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.estrelaPrata, corDetalhe: P.estrelaCristalGelo,
+    nota: 'das coelhinhas · acesa, numa molinha que balança',
+    extra: estrelaNaCabeca,
+  },
+  arvoreDeNatalVerde: {
+    id: 'arvore-de-natal-verde', nome: 'Árvore de Natal', icone: '🎄',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.estrelaPinho, corDetalhe: P.estrelaPinhoManga,
+    nota: 'das coelhinhas · três saias de galhos e as bolinhas balançando',
+    extra: arvoreDeVestir(BOLAS_DO_PINHEIRO), extraBraco: punhoDePinho,
+  },
+  arvoreDeNatalNevada: {
+    id: 'arvore-de-natal-nevada', nome: 'Árvore de Natal nevada', icone: '❄️',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.estrelaPinhoNevado, corDetalhe: P.estrelaPinhoNevadoManga,
+    nota: 'das coelhinhas · o pinheiro branco, com as bolinhas de prata e de gelo',
+    extra: arvoreDeVestir(BOLAS_DA_NEVE), extraBraco: punhoDePinho,
+  },
+  meiasDeBengala: {
+    id: 'meias-de-bengala', nome: 'Meias de bengala doce', icone: '🍭',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.estrelaBengala, corDetalhe: P.estrelaBengalaFundo,
+    nota: 'das coelhinhas · listradas em espiral, vermelho e branco',
+    extra: meiaDeBengala(P.estrelaBengalaFilete),
+  },
+  meiasDeBengalaDeGelo: {
+    id: 'meias-de-bengala-de-gelo', nome: 'Meias de bengala de gelo', icone: '🧦',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.estrelaBengalaGelo, corDetalhe: P.estrelaBengalaFundo,
+    nota: 'das coelhinhas · listradas em espiral, azul-gelo e branco',
+    extra: meiaDeBengala(P.estrelaBengalaFiletePrata),
+  },
+  sapatinhosDePresente: {
+    id: 'sapatinhos-de-presente', nome: 'Sapatinhos de presente', icone: '🎁',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.estrelaPresente, corDetalhe: P.estrelaFita,
+    substituiPe: true,
+    nota: 'das coelhinhas · uma caixinha em cada pé, com fita e laço',
+    extra: sapatinhosDePresente,
+  },
+  sapatinhosDePresenteDeGelo: {
+    id: 'sapatinhos-de-presente-de-gelo', nome: 'Sapatinhos de presente de gelo', icone: '🎁',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.estrelaPresenteGelo, corDetalhe: P.estrelaFitaPrata,
+    substituiPe: true,
+    nota: 'das coelhinhas · caixinhas azul-gelo com a fita prateada',
+    extra: sapatinhosDePresente,
+  },
+  festaoDourado: {
+    id: 'festao-dourado', nome: 'Festão dourado', icone: '✨',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.estrelaFestaoOuro, corDetalhe: P.estrelaFestaoClaro,
+    nota: 'das coelhinhas · atravessado no peito, com as luzinhas piscando',
+    extra: festaoNoPeito,
+  },
+  festaoPrateado: {
+    id: 'festao-prateado', nome: 'Festão prateado', icone: '✨',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.estrelaFestaoPrata, corDetalhe: P.estrelaFestaoPrataClaro,
+    nota: 'das coelhinhas · atravessado no peito, com as luzinhas piscando',
+    extra: festaoNoPeito,
+  },
   luvasSemDedosMarinho: {
     id: 'luvas-sem-dedos-marinho', nome: 'Luvas sem dedos marinho', icone: '🧤',
     tipo: 'vestivel', slot: 'maos',
@@ -2703,6 +2786,13 @@ export const KIT_INVERNO_EM_PARIS: readonly ItemDef[] = [
   ITENS.luvasSemDedosVermelhas, ITENS.luvasSemDedosMarinho,
 ];
 
+/** a ESTRELA DA PONTA, o prêmio da primeira vez que a dupla assiste à coreografia das coelhinhas: o pinheiro verde e o nevado */
+export const KIT_ESTRELA_DA_PONTA: readonly ItemDef[] = [
+  ITENS.estrelaDaPontaDourada, ITENS.estrelaDaPontaPrateada, ITENS.arvoreDeNatalVerde, ITENS.arvoreDeNatalNevada,
+  ITENS.meiasDeBengala, ITENS.meiasDeBengalaDeGelo, ITENS.sapatinhosDePresente, ITENS.sapatinhosDePresenteDeGelo,
+  ITENS.festaoDourado, ITENS.festaoPrateado,
+];
+
 /** o UNIFORME DA CABANA, o prêmio da primeira vitória no curling (`eventos/natal/jogoDeCurling.ts`): o vermelho e o verde */
 export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
   ITENS.gorroNordicoVermelho, ITENS.gorroNordicoVerde, ITENS.sueterDaCabanaVermelho, ITENS.sueterDaCabanaVerde,
@@ -2714,7 +2804,7 @@ export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
  * cinco da caça e as coroas do concurso do Halloween, e o boneco de neve, o
  * quebra-nozes e o cisne de inverno do Natal
  */
-export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE, ...KIT_QUEBRA_NOZES, ...KIT_CISNE_DE_INVERNO];
+export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE, ...KIT_QUEBRA_NOZES, ...KIT_CISNE_DE_INVERNO, ...KIT_ESTRELA_DA_PONTA];
 
 /**
  * UM CONJUNTO INTEIRO (pedido do Renan, 2026-12-17; e em 2026-12-18 a aba 🎃
@@ -2762,6 +2852,14 @@ export const CONJUNTOS: readonly ConjuntoDeRoupa[] = [
   {
     id: 'cisne-negro', nome: 'Cisne negro', icone: '🖤', de: 'Natal',
     pecas: [ITENS.capuzDeCisneNegro, ITENS.vestidoDeCisneNegro, ITENS.meiaCalcaDeCisneNegra, ITENS.botinhasDeGalaPrateadas, ITENS.asinhasDeCisneNegro],
+  },
+  {
+    id: 'estrela-da-ponta', nome: 'Estrela da ponta', icone: '🎄', de: 'Natal',
+    pecas: [ITENS.estrelaDaPontaDourada, ITENS.arvoreDeNatalVerde, ITENS.meiasDeBengala, ITENS.sapatinhosDePresente, ITENS.festaoDourado],
+  },
+  {
+    id: 'estrela-da-ponta-nevada', nome: 'Estrela da ponta nevada', icone: '❄️', de: 'Natal',
+    pecas: [ITENS.estrelaDaPontaPrateada, ITENS.arvoreDeNatalNevada, ITENS.meiasDeBengalaDeGelo, ITENS.sapatinhosDePresenteDeGelo, ITENS.festaoPrateado],
   },
   {
     id: 'paris-vermelho', nome: 'Inverno em Paris', icone: '🥖', de: 'Natal',

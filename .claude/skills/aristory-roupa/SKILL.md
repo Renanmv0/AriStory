@@ -944,7 +944,7 @@ mais andando), a cabeça do papagaio e a do corvinho. Teste:
 ### `natal/roupasDeInverno.ts` — os prêmios de Natal (kit por evento, em versões que combinam)
 
 O Uniforme da Cabana (a primeira vitória no curling) e o Kit Quebra-Nozes (o
-show do Jean-Luc, `PREMIOS_DO_SHOW`). Cada kit vem em DUAS VERSÕES que combinam
+show do Jean-Luc, `KIT_DO_SHOW`; o cisne vem da dança no gelo e o de Paris do chocolate com ele). Cada kit vem em DUAS VERSÕES que combinam
 (o pedido do Renan): a mesma geometria, duas fichas em `ITENS` com a cor
 trocada (o gorro, o suéter e a calça vermelhos e verdes; a jaqueta e a listra
 da calça vermelhas e azuis), e as peças neutras (bota, luva, sapato) numa ficha
@@ -992,6 +992,23 @@ Os kits 2 e 3 do show do Jean-Luc (o CISNE DE INVERNO, fantasia; o INVERNO EM PA
   aparece o fim dela, o recorte claro na borda.
 
 Teste: `FANTASIA=cisne|cisneNegro|paris|parisMarinho node scripts/fantasias.mjs`.
+
+### `natal/estrelaDaPonta.ts` — a árvore de vestir (as saias de galho e o que balança)
+
+O prêmio das coelhinhas (a ESTRELA DA PONTA, fantasia, pinheiro verde e nevado). O que ficou de kit:
+
+- **saia de galhos** (`camadaDePinho`): uma grade em ELIPSE (estreita dos lados, onde o braço passa; larga na frente
+  e atrás) cuja barra desce em bicos (`naPonta`), com a sombra entre os galhos na cor dos vértices — três dessas
+  empilhadas, cada uma nascendo debaixo da de cima, são a árvore; a pequena no pulso é o punho de galhinhos;
+- **o que se pendura balança num lote** (`bolinhasQueBalancam`): o pêndulo de cada cópia refeito no
+  `onBeforeRender`, com o passo medido (`medidorDePasso`); a cor da bola vem da versão (`BOLAS_DO_PINHEIRO`,
+  `BOLAS_DA_NEVE`), e o pano pela ficha;
+- **enfeite chato de lado vira palito**: a estrela nasceu extrudada e, de perfil, era um risco amarelo em pé. A
+  estrela LAPIDADA (dois bicos, frente e trás, cada face chata) lê de qualquer ângulo, e ela gira devagar;
+- **listra em espiral numa meia**: o `u` do torno em VOLTAS (um número inteiro de azulejos em volta da perna), e a
+  listra do canvas a 45° — a espiral fecha nas costas sem emenda.
+
+Teste: `FANTASIA=estrela|estrelaNevada node scripts/fantasias.mjs`.
 
 ## Regressão
 

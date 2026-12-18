@@ -1261,11 +1261,23 @@ Tudo em `eventos/natal/showNoGelo.ts`; as peças em `world/natal/palcoDoGelo.ts`
 - **Teste:** `scripts/natalShow.mjs` (`SO=sem|palco|show|kits`; `MARCOS=C_RACHA,C_SALTO…` fotografa só alguns momentos;
   `VEZES=4` acelera).
 
-**O prêmio do show: um kit de roupa por show assistido** (2026-12-15, pedido do Renan: "mais roupas de natal como
-premios … depois da apresentação do Jean-Luc"). No fim do show, depois do "E a gente de camarote", o Jean-Luc entrega
-o próximo kit que falta da lista `PREMIOS_DO_SHOW` (`eventos/natal/showNoGelo.ts`), cada um com a SUA flag — e não a
-memória do show: quem já tinha visto o show antes de o prêmio existir ganha no próximo. Hoje a lista tem TRÊS, um por
-show, nessa ordem (o quarto show em diante não dá mais nada). O primeiro é o **kit
+**Os prêmios do Jean-Luc: um kit de cada coisa do dia 25** (2026-12-15, pedido do Renan: "mais roupas de natal como
+premios … depois da apresentação do Jean-Luc"; e em 2026-12-18: "fica meio chato ter que assistir ao show 3 vezes",
+"cada kit vem de uma coisa diferente"). Eram um kit por show assistido; hoje são três coisas diferentes
+(`KIT_DO_SHOW`, `KIT_DA_DANCA`, `KIT_DO_CHOCOLATE` em `eventos/natal/showNoGelo.ts`), cada um com a SUA flag — a de
+antes, e não a memória: quem já ganhou não ganha de novo, e quem não ganhou ganha na próxima vez que fizer aquilo:
+
+- o **show** dá o quebra-nozes (no fim, depois do "E a gente de camarote");
+- a **dança dos dois no gelo** dá o cisne de inverno — a Valentina, jurada, entrega por ele (`dancaNoGelo.ts`);
+- o **chocolate quente com o Jean-Luc** dá o inverno em Paris (`eventos/natal/chocolateComOJeanLuc.ts`): no fim do
+  show ele convida para a mesinha da beira do lago (a de sorveteria, perto da placa, com três canecas e o
+  guarda-sol), a mesinha aparece e ele fica esperando do lado; o "☕ Tomar chocolate com o Jean-Luc" senta os dois
+  nas cadeirinhas, ele conta de Paris e entrega o kit, com a memória "Chocolate à la parisienne". UM JEAN-LUC SÓ NA
+  TELA: o da mesinha é uma cópia (como o fiscal da ceia), e enquanto ele espera o morador do parque some e a
+  conversa de sempre dele fica desligada; depois do kit tudo volta e a mesinha fica, com as canecas. As falas são
+  minhas (provisórias).
+
+O primeiro é o **kit
 quebra-nozes** (`KIT_QUEBRA_NOZES`, flag `natal:2026:kit-quebra-nozes`; as peças em `world/natal/roupasDeInverno.ts`):
 a barretina preta com o penacho fofo, a estrela e a roseta; a jaqueta de gala com os alamares, as dragonas, o cinto
 e a fivela; a calça branca de listra (que entra no cano da bota); as botas pretas com o aro e a borla dourados; e as
@@ -1626,6 +1638,22 @@ algo com o Noel também."
   `coreografia-das-coelhas` (120 bpm em sol: bumbo, palmas, sininho e guizo), e os sons caem nos momentos (os sinos
   de cada uma acordando, o quique do salto, o "fiu" da pirueta, os aplausos, o apito da queda e o "pof" do tombo). A
   memória "A coreografia de Natal". As falas são minhas (provisórias).
+- **O prêmio: o KIT ESTRELA DA PONTA** (a escolha do Renan, 2026-12-18, entre quatro ideias: "a dupla vira a árvore
+  de Natal"). Na primeira vez que a dupla assiste (pela flag `natal:2026:kit-estrela-da-ponta`: quem já tinha visto
+  antes do kit ganha na próxima), as três dão o figurino com que ensaiaram (`world/natal/estrelaDaPonta.ts`,
+  `KIT_ESTRELA_DA_PONTA` em `world/itens.ts`, dois conjuntos nos 👗 Conjuntos), em duas versões que combinam, o
+  PINHEIRO VERDE e o PINHEIRO NEVADO (branco e prata):
+  - **cabeça**: a ESTRELA ACESA (dourada ou prateada, estofada, com o miolo de cristal e o halo que respira) na ponta
+    de uma MOLINHA presa numa tiara — balança com o passo;
+  - **tronco**: a TÚNICA DE PINHEIRO, três saias de galhos de ponta em ponta (gorda para a frente e para trás, e
+    estreita dos lados, onde passa o braço), as agulhas em canvas e a sombra entre os galhos pela cor dos vértices, e
+    as BOLINHAS penduradas nos bicos (vermelhas, douradas e azuis; ou de prata, de gelo e de pérola), num lote que
+    balança como pêndulo — devagar parado e mais andando; o punho de galhinhos na manga;
+  - **pernas**: as MEIAS DE BENGALA DOCE, listradas em espiral (vermelho e branco; ou azul-gelo e branco);
+  - **pés**: os SAPATINHOS DE PRESENTE, uma caixinha em cada pé, de papel de estrelinhas, com a fita cruzada e o laço;
+  - **acessório**: o FESTÃO atravessado no peito (do ombro ao quadril, por cima da túnica, pelo `m.porBaixo`), de
+    fiapos brilhantes em lote, com as luzinhas piscando em quatro cores.
+  As falas da entrega são minhas (provisórias).
 - Peso (perto do tablado, no dia 25): 2030 → 2069 desenhos por quadro e 808,7 mil → 875,6 mil triângulos.
 - Teste: `scripts/natalCoelhas.mjs` (sem o tablado fora do dia 25; o tablado, o colisor e as três em cima ensaiando;
   o show parado em cada momento, com foto; as falas, a memória e tudo de volta; `FILME=1` fotografa de meio em meio
