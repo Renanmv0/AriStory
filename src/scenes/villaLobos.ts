@@ -888,6 +888,8 @@ export const villaLobos: SceneDef = {
         w.add(pato.group);
         // no gelo ninguém mergulha a cabeça (nem bica o fundo): ele anda, desconfiado
         if (congelado) pato.gestosDeAgua = false;
+        // e em pé: o corpo do pato do lago boia com a barriga dentro d'água, que no gelo ficava enterrada
+        if (congelado) pato.noChao = true;
         const filhote = pato.escala < 0.6;
         pato.aoSoar = () => g.som(filhote ? 'piado' : 'pato');
         pato.aoTocarAAgua = (forca) => {

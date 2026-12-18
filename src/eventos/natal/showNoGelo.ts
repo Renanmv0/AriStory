@@ -1383,6 +1383,14 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
 
   // ------------------------------------------------- a pose de tudo num instante
   const antes: PoseDoPatinho[] = todosOsPatos.map((p) => ({ x: p.group.position.x, z: p.group.position.z, y: 0, giro: p.group.rotation.y, tomba: 0, rola: 0 }));
+  const caixaDoPato = new T.Box3();
+  /** sobe o pato até a malha mais baixa dele encostar no gelo (a altura que o show pôs é o mínimo) */
+  const assentarNoGelo = (pato: PatoDoLago): void => {
+    if (!pato.group.visible) return;
+    pato.group.updateMatrixWorld(true);
+    caixaDoPato.setFromObject(pato.group, true);
+    if (caixaDoPato.min.y < 0.004) pato.group.position.y += 0.004 - caixaDoPato.min.y;
+  };
   const posarPatos = (C: number): void => {
     for (const [k, pato] of todosOsPatos.entries()) {
       const r = poseDoPato(k, C, antes[k]);
@@ -1456,6 +1464,8 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
     for (const [t, clima] of MUSICAS) if (antesC < t && C >= t) g0.trocarMusica(clima);
     // os patos vivem (respiram, mexem a cabeça) e a cena escreve onde estão
     for (const pato of todosOsPatos) pato.update(dtReal);
+    // nenhum pato dentro do gelo: tombado no dominó ou na mesura, ele sobe até o ponto mais baixo encostar no gelo
+    for (const pato of todosOsPatos) assentarNoGelo(pato);
     const dtc = andou ? dt * escala(C) : 0;
     neve.tique(dtc);
     lascas.tique(dtc);

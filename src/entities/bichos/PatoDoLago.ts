@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js';
 import { toon } from '../../core/materials';
 import { fundir } from '../../world/fundir';
 import { PALETTE as P } from '../../palette';
@@ -80,6 +81,16 @@ export class PatoDoLago extends Bicho {
    * parado na calçada mergulhava o bico no asfalto.
    */
   gestosDeAgua = true;
+  /**
+   * EM PÉ NO CHÃO (o lago congelado do dia 25: o show do Jean-Luc e o gelo do
+   * dia inteiro). O pato do lago nasce com o terço de baixo DEBAIXO da linha
+   * d'água — no gelo, esse terço ficava enterrado. Em pé, o corpo sobe até a
+   * barriga sair do chão e aparecem as duas patinhas laranja, que andam no
+   * passo (pela distância andada: o pé não escorrega). Quem decide é a cena.
+   */
+  private emPe = false;
+  private readonly pes: THREE.Group[] = [];
+  private passada = 0;
   private gesto: Gesto = 'nenhum';
   private tGesto = 0;
   private ateGesto = 2;
@@ -261,6 +272,49 @@ export class PatoDoLago extends Bicho {
     });
   }
 
+  /** quanto o corpo sobe em pé (unidades do bicho, antes da escala): a barriga mais a perna */
+  private get alturaEmPe(): number {
+    const filhote = this.ficha.escala < 0.6;
+    return filhote ? 0.085 + 0.05 : 0.07 + 0.06;
+  }
+
+  get noChao(): boolean {
+    return this.emPe;
+  }
+
+  /** liga ou desliga o pato EM PÉ (ver `emPe`) */
+  set noChao(sim: boolean) {
+    if (sim === this.emPe) return;
+    if (sim && this.pes.length === 0) this.montarOsPes();
+    // de uma vez, sem a subida aparecer (a pose base soma a altura daqui em diante)
+    this.corpo.position.y += (sim ? 1 : -1) * this.alturaEmPe;
+    this.emPe = sim;
+    for (const pe of this.pes) pe.visible = sim;
+  }
+
+  /** as duas patinhas: a perna e o pé de nadadeira numa malha só, num pivô na altura do corpo */
+  private montarOsPes(): void {
+    const alto = this.alturaEmPe;
+    const k = this.ficha.escala < 0.6 ? 0.75 : 1;
+    const perna = new THREE.CylinderGeometry(0.013 * k, 0.015 * k, alto, 6);
+    perna.translate(0, -alto / 2, 0);
+    const pe = new THREE.SphereGeometry(0.05 * k, 10, 6);
+    pe.scale(0.95, 0.22, 1.4);
+    pe.translate(0, -alto + 0.01, 0.035 * k);
+    const geo = mergeGeometries([perna.toNonIndexed(), pe.toNonIndexed()]);
+    for (const lado of [-1, 1]) {
+      const pivo = new THREE.Group();
+      pivo.name = lado < 0 ? 'pe-esquerdo' : 'pe-direito';
+      pivo.position.set(lado * 0.065 * k, alto, -0.01);
+      const malha = new THREE.Mesh(geo, toon(P.patoPe));
+      malha.castShadow = true;
+      pivo.add(malha);
+      pivo.visible = false;
+      this.group.add(pivo);
+      this.pes.push(pivo);
+    }
+  }
+
   /** a cena pediu um gesto (o teste mede um por um) */
   fazer(gesto: Exclude<Gesto, 'nenhum'>): void {
     this.gesto = gesto;
@@ -270,8 +324,20 @@ export class PatoDoLago extends Bicho {
 
   protected animar(dt: number, { andando, fase }: PoseDoBicho): void {
     const g = this.group.position;
-    this.velocidadeAgora += (Math.hypot(g.x - this.antes.x, g.z - this.antes.z) / Math.max(dt, 1e-4) - this.velocidadeAgora) * Math.min(1, dt * 6);
+    const andou = Math.hypot(g.x - this.antes.x, g.z - this.antes.z);
+    this.velocidadeAgora += (andou / Math.max(dt, 1e-4) - this.velocidadeAgora) * Math.min(1, dt * 6);
     this.antes.copy(g);
+    // em pé, as patinhas andam pela DISTÂNCIA (um passo a cada ~14 cm do bicho), e param juntas
+    if (this.emPe) {
+      const escala = this.group.scale.x || 1;
+      if (andou < 0.5) this.passada += andou / (0.14 * escala);
+      const forca = Math.min(1, this.velocidadeAgora / (0.25 * escala));
+      const ang = Math.sin(this.passada * Math.PI) * 0.6 * forca;
+      for (const [i, pe] of this.pes.entries()) {
+        const alvo = i === 0 ? ang : -ang;
+        pe.rotation.x += (alvo - pe.rotation.x) * Math.min(1, dt * 14);
+      }
+    }
 
     if (this.susto > 0) {
       this.susto -= dt;
@@ -298,7 +364,8 @@ export class PatoDoLago extends Bicho {
     }
 
     // --------------------------------------------------------- a pose base
-    const boia = Math.sin(fase * 2.1) * 0.006;
+    // em pé, nada de boiar: o corpo fica na altura das patinhas, com um tico de gingado no passo
+    const boia = this.emPe ? this.alturaEmPe + Math.abs(Math.sin(this.passada * Math.PI)) * 0.012 : Math.sin(fase * 2.1) * 0.006;
     let corpoX = Math.sin(fase * 1.3) * 0.02;
     let corpoY = boia;
     let pescocoX = 0.28 + (andando ? Math.sin(fase * 7) * 0.05 : Math.sin(fase * 0.8) * 0.03);
