@@ -16,10 +16,11 @@ import { fita, floco, folhaDeAzevinho } from './bonecoDeNeve';
 /**
  * ========================================= OS KITS DO SHOW DO JEAN-LUC (2 e 3)
  *
- * O show no lago congelado dá UM kit por show assistido
- * (`PREMIOS_DO_SHOW`, `eventos/natal/showNoGelo.ts`): o primeiro é o
- * quebra-nozes (`roupasDeInverno.ts`), e estes são o segundo e o terceiro —
- * pedido do Renan, 2026-12-16, com a descrição dele:
+ * Os três kits do Jean-Luc vêm de três coisas do dia 25 (`KIT_DO_SHOW`,
+ * `KIT_DA_DANCA`, `KIT_DO_CHOCOLATE` em `eventos/natal/showNoGelo.ts`): o show
+ * dá o quebra-nozes (`roupasDeInverno.ts`), a dança no gelo dá o cisne e o
+ * chocolate com ele dá o de Paris — estes dois, pedido do Renan, 2026-12-16,
+ * com a descrição dele:
  *
  * | kit               | as peças |
  * |-------------------|----------|

@@ -11,7 +11,7 @@ import {
   BRILHOS_DA_DANCA, FIM_DA_DANCA, MARCOS_DA_DANCA, PAUSA_DO_TOMBO, distanciaNaDanca, estadoDaDanca, ritmoDaDanca,
   type CorpoNaDanca, type EstadoDaDanca,
 } from './coreografiaNoGelo';
-import { MEMORIA_DO_SHOW, type LagoDoShow, type PalcoDoGelo, type PlateiaDoShow } from './showNoGelo';
+import { KIT_DA_DANCA, MEMORIA_DO_SHOW, darKitDoJeanLuc, type LagoDoShow, type PalcoDoGelo, type PlateiaDoShow } from './showNoGelo';
 
 /*
  * A DANÇA DOS DOIS NO GELO (docs/NATAL.md §5.11, parte 3; pedido do Renan: "animações muito fluidas, muito bonitas.
@@ -822,6 +822,16 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
         [A, 'Foi a dança mais linda do mundo. Mesmo com você de bunda no gelo.'],
       ]);
       g.soltarCoracoes(6);
+      // o kit cisne de inverno: o figurino do número do cisne do Jean-Luc, que a Valentina entrega por ele
+      if (!g.flag(KIT_DA_DANCA.flag)) {
+        await conversa(g, [
+          ['Valentina', 'E tem mais: o Jean-Luc mandou entregar depois de uma valsa dessas. O figurino do cisne dele!'],
+          ['Valentina', 'O capuz com o bico, as asinhas que batem, o tutu de penas e as botinhas de gala. Um cisne branco e um cisne negro.'],
+          [A, 'Asinhas que batem! Eu vou andar pela casa batendo asa.'],
+          [R, 'Eu fico com o cisne negro. Obrigado, Valentina!'],
+        ]);
+        darKitDoJeanLuc(g, KIT_DA_DANCA);
+      }
       if (primeiraVez) {
         g.setFlag(MEMORIA_DA_DANCA);
         g.unlock({

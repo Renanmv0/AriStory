@@ -63,61 +63,36 @@ import type { EstadoDaGuerra } from './guerraDeNeve';
 export const MEMORIA_DO_SHOW = 'natal-2026-show-no-gelo';
 
 /**
- * OS PRÊMIOS DO SHOW: o Jean-Luc dá UM kit por show assistido, na ordem da
- * lista — o primeiro show (ou o próximo, para quem já tinha visto antes de o
- * prêmio existir) dá o primeiro kit que falta. Cada kit tem a flag dele, e não
- * a memória do show: quem já tem a memória ainda ganha. Hoje são três: o
- * quebra-nozes, o cisne de inverno e o inverno em Paris (o terceiro show em
- * diante não dá mais nada). Kit novo é uma entrada a mais no fim.
- * As falas são PROVISÓRIAS (escritas aqui, não pelo Renan).
+ * OS TRÊS KITS DO JEAN-LUC, CADA UM DE UMA COISA DIFERENTE DO DIA 25 (pedido do Renan, 2026-12-18: "fica meio chato
+ * ter que assistir ao show 3 vezes"): o QUEBRA-NOZES é do show (`showNoGelo.ts`), o CISNE DE INVERNO é da dança dos
+ * dois no gelo (`dancaNoGelo.ts`, entregue pela Valentina em nome dele) e o INVERNO EM PARIS é do chocolate quente
+ * com ele na beira do lago (`chocolateComOJeanLuc.ts`). As flags são as de antes (quem já ganhou não ganha de
+ * novo, e quem não ganhou ganha na próxima vez que fizer aquilo). As falas de entrega são PROVISÓRIAS.
  */
-export const PREMIOS_DO_SHOW: readonly {
+export interface KitDoJeanLuc {
   flag: string;
   pecas: readonly ItemDef[];
-  falas: readonly (readonly [string, string])[];
   toast: string;
   icone: string;
-}[] = [
-  {
-    flag: 'natal:2026:kit-quebra-nozes',
-    pecas: KIT_QUEBRA_NOZES,
-    falas: [
-      ['Jean-Luc', 'Attendez! Um presente para o meu público mais fiel.'],
-      ['Jean-Luc', 'O uniforme do quebra-nozes do balé de Natal: a barretina, a jaqueta de gala, as botas… Um vermelho e um azul. Soldadinhos que combinam!'],
-      [ARI.name, 'A gente vai ficar igualzinho ao quebra-nozes do baú!'],
-      [RENAN.name, 'Merci, Jean-Luc!'],
-    ],
-    toast: 'O kit quebra-nozes foi para o guarda-roupa dos dois!',
-    icone: '💂',
-  },
-  {
-    flag: 'natal:2026:kit-cisne-de-inverno',
-    pecas: KIT_CISNE_DE_INVERNO,
-    falas: [
-      ['Jean-Luc', 'Vocês voltaram! Então merecem o figurino do meu número mais difícil: o cisne.'],
-      ['Jean-Luc', 'O capuz com o bico, as asinhas, o tutu de penas e as botinhas de gala. Um cisne branco e um cisne negro: o balé inteiro!'],
-      [ARI.name, 'Asinhas que batem! Eu vou andar pela casa batendo asa.'],
-      [RENAN.name, 'Eu fico com o cisne negro. Merci, Jean-Luc!'],
-    ],
-    toast: 'O kit cisne de inverno foi para o guarda-roupa dos dois!',
-    icone: '🦢',
-  },
-  {
-    flag: 'natal:2026:kit-inverno-em-paris',
-    pecas: KIT_INVERNO_EM_PARIS,
-    falas: [
-      ['Jean-Luc', 'Três shows! Vocês já são de casa. Este é o meu estilo de inverno, direto de Paris.'],
-      ['Jean-Luc', 'A boina com o azevinho, o cachecol azul, branco e vermelho, o trench creme e as luvas sem dedos — para aplaudir sem passar frio. Oh là là!'],
-      [ARI.name, 'A gente vai parecer dois parisienses passeando no Villa-Lobos.'],
-      [RENAN.name, 'Merci beaucoup, Jean-Luc!'],
-    ],
-    toast: 'O kit inverno em Paris foi para o guarda-roupa dos dois!',
-    icone: '🗼',
-  },
-];
-
-/** o próximo kit que o show dá (o primeiro da lista que ainda falta), ou nada */
-export const proximoPremioDoShow = (g: GameAPI) => PREMIOS_DO_SHOW.find((k) => !g.flag(k.flag)) ?? null;
+}
+export const KIT_DO_SHOW: KitDoJeanLuc = {
+  flag: 'natal:2026:kit-quebra-nozes', pecas: KIT_QUEBRA_NOZES,
+  toast: 'O kit quebra-nozes foi para o guarda-roupa dos dois!', icone: '💂',
+};
+export const KIT_DA_DANCA: KitDoJeanLuc = {
+  flag: 'natal:2026:kit-cisne-de-inverno', pecas: KIT_CISNE_DE_INVERNO,
+  toast: 'O kit cisne de inverno foi para o guarda-roupa dos dois!', icone: '🦢',
+};
+export const KIT_DO_CHOCOLATE: KitDoJeanLuc = {
+  flag: 'natal:2026:kit-inverno-em-paris', pecas: KIT_INVERNO_EM_PARIS,
+  toast: 'O kit inverno em Paris foi para o guarda-roupa dos dois!', icone: '🗼',
+};
+/** dá o kit (se ainda não deu): as peças nos dois guarda-roupas, a flag e o aviso */
+export function darKitDoJeanLuc(g: GameAPI, kit: KitDoJeanLuc): void {
+  for (const peca of kit.pecas) g.ganharPeca(peca);
+  g.setFlag(kit.flag);
+  g.toast(kit.toast, kit.icone);
+}
 
 type V2 = { x: number; z: number };
 
@@ -1622,13 +1597,15 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
           note: 'No dia de Natal o lago congelou, e o Jean-Luc saiu por um buraco no gelo para o maior show do parque: holofotes, o cisne, o corpo de baile de patos, o salto de quatro voltas e meia… e o gorro que acabou no patinho errado. "C\'était prévu."',
         });
       }
-      // o prêmio: um kit por show assistido
-      const premio = proximoPremioDoShow(g);
-      if (premio) {
-        await conversa(g, [...premio.falas]);
-        for (const peca of premio.pecas) g.ganharPeca(peca);
-        g.setFlag(premio.flag);
-        g.toast(premio.toast, premio.icone);
+      // o prêmio do show: o kit quebra-nozes (os outros dois são da dança e do chocolate)
+      if (!g.flag(KIT_DO_SHOW.flag)) {
+        await conversa(g, [
+          ['Jean-Luc', 'Attendez! Um presente para o meu público mais fiel.'],
+          ['Jean-Luc', 'O uniforme do quebra-nozes do balé de Natal: a barretina, a jaqueta de gala, as botas… Um vermelho e um azul. Soldadinhos que combinam!'],
+          [A, 'A gente vai ficar igualzinho ao quebra-nozes do baú!'],
+          [R, 'Merci, Jean-Luc!'],
+        ]);
+        darKitDoJeanLuc(g, KIT_DO_SHOW);
       }
       if (primeiraVez) {
         // a dança dos dois no gelo abre aqui (eventos/natal/dancaNoGelo.ts)
@@ -1637,6 +1614,13 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
           [R, 'Ouviu? A gente ganhou o lago.'],
         ]);
         g.toast('Dançar no gelo: no meio do lago', '⛸️');
+      }
+      if (!g.flag(KIT_DO_CHOCOLATE.flag)) {
+        // e o convite para o chocolate quente (eventos/natal/chocolateComOJeanLuc.ts)
+        await conversa(g, [
+          ['Jean-Luc', 'E depois passem na mesinha da beira do lago, perto da placa: chocolat chaud por minha conta. Eu tenho uma história de Paris.'],
+        ]);
+        g.toast('Chocolate com o Jean-Luc: na mesinha da beira do lago', '☕');
       }
       await g.escurecerTela(true);
     } finally {

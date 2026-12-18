@@ -351,6 +351,13 @@ if (parte('danca')) {
   const iguais = antes.assistem.every((a, i) => a.visivel === e.assistem[i].visivel && a.servindo === e.assistem[i].servindo);
   ok(iguais && !e.pausaDosPatos, `a turma e os patos de volta como estavam (de serviço e visíveis igual a antes; ${antes.assistem.length} bichos)`);
   ok(e.memoria, 'a memória "A valsa no gelo"');
+  // o kit cisne de inverno é da dança (pedido do Renan, 2026-12-18): a Valentina entrega por ele, depois dos jurados
+  const CISNE = ['capuz-de-cisne-branco', 'capuz-de-cisne-negro', 'vestido-de-cisne-branco', 'vestido-de-cisne-negro', 'asinhas-de-cisne-branco', 'asinhas-de-cisne-negro', 'meia-calca-de-cisne-branca', 'meia-calca-de-cisne-negra', 'botinhas-de-gala-prateadas'];
+  const cisne = await p.evaluate((ids) => { const j = window.jogo; const de = (q) => ids.filter((id) => j.wardrobeItems(q).some((i) => i.id === id)).length;
+    return { flag: !!j.flag('natal:2026:kit-cisne-de-inverno'), ari: de('ari'), renan: de('renan') }; }, CISNE);
+  ok(cisne.flag && cisne.ari === 9 && cisne.renan === 9, `a dança dá o kit cisne de inverno (Ari ${cisne.ari}/9, Renan ${cisne.renan}/9)`);
+  const iCisne = r.falas.findIndex((f) => f.includes('figurino do cisne')), iRocco = r.falas.findIndex((f) => f.includes('Pelo tombo'));
+  ok(iCisne > iRocco && iRocco >= 0, `a Valentina entrega o cisne depois dos jurados (${iRocco} → ${iCisne})`);
   ok(!e.dancando && e.solto && !e.poseLivre, `tudo de volta: a dupla solta e de pose de sempre (${JSON.stringify({ ...e, assistem: undefined })})`);
   ok(e.acesos === 0 && e.plaquinhas === 0, 'os holofotes apagados e as plaquinhas guardadas');
   const it = await prompt();

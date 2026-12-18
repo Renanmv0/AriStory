@@ -34,6 +34,7 @@ import { montarFotoNaArvore, type MoradorDoParque } from './fotoNaArvore';
 import { montarPresentinhos } from './presentinhosDoParque';
 import { montarProvadorNoParque } from './provadorNoParque';
 import { montarShowNoGelo, type LagoDoShow, type PlateiaDoShow } from './showNoGelo';
+import { montarChocolateComOJeanLuc } from './chocolateComOJeanLuc';
 import { montarDancaNoGelo } from './dancaNoGelo';
 import { JOSEFINA_NA_CABANA, montarOCurlingNoMundo, naPistaDeCurling, type RioDoCurling } from './curlingNoRio';
 import { alturaNaPassarela, beiraDoRio } from '../../world/beiraDoRio';
@@ -557,6 +558,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     const palco = montarShowNoGelo(w, pecas.lago, plateiaDoLago);
     // a dança dos dois no gelo (NATAL.md §5.11, parte 3): no mesmo palco, só depois de ver o show
     montarDancaNoGelo(w, pecas.lago, plateiaDoLago, palco);
+    // e o chocolate quente com o Jean-Luc na beira do lago, depois do show (o kit inverno em Paris)
+    montarChocolateComOJeanLuc(w, pecas.lago, plateiaDoLago, palco, vestirDoDia);
   }
 
   // ------------------------------------------------- o curling na beira do rio congelado (NATAL.md §5.12)
