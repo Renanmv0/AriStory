@@ -269,12 +269,12 @@ const cartoes = await visiveis('.armario .lista .conjunto');
 const conjuntos = await j(() => Object.keys(window.aristoryConjuntosPorId ?? {}).length || null);
 const vagasRepetidas = await j(() => Object.entries(window.aristoryConjuntosPorId).filter(([, ids]) => new Set(ids.map((id) => window.aristoryItens[id]?.slot)).size !== ids.length || ids.some((id) => !window.aristoryItens[id])).map(([id]) => id));
 ok(vagasRepetidas.length === 0, `todo conjunto tem uma peça por vaga, e todas existem (${vagasRepetidas.join(', ') || 'nenhum repete'})`);
-ok(cartoes === conjuntos && conjuntos >= 23, `um cartão por conjunto inteiro (${cartoes} à vista${conjuntos ? ` de ${conjuntos}` : ''})`);
+ok(cartoes === conjuntos && conjuntos >= 33, `um cartão por conjunto inteiro (${cartoes} à vista${conjuntos ? ` de ${conjuntos}` : ''})`);
 ok((await visiveis('.armario .lista .peca.de-conjunto')) === 0, 'no conjunto inteiro, as peças soltas ficam escondidas');
 await page.screenshot({ path: `${OUT}-inteiras.png` });
 // tocar no cartão veste a fantasia inteira; tocar de novo tira
 const corpo = () => j(() => window.jogo.wearables().filter(Boolean).map((v) => v.id));
-for (const id of ['quebra-nozes-vermelho', 'cisne-negro', 'cabana-verde', 'paris-vermelho', 'uniforme-dos-gatitos', 'garcom-do-mania', 'dama-do-xadrez', 'vampiro']) {
+for (const id of ['quebra-nozes-vermelho', 'cisne-negro', 'cabana-verde', 'paris-vermelho', 'uniforme-dos-gatitos', 'garcom-do-mania', 'dama-do-xadrez', 'noite-de-estrelas', 'jardineiro-da-josefina', 'churrasqueiro-do-mania', 'portaria-de-colete', 'gala-dourada', 'vampiro']) {
   const pecas = await j((id) => {
     const c = [...document.querySelectorAll('.armario .lista .conjunto')].find((b) => b.dataset.conjunto === id);
     c?.click();

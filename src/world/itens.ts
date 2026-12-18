@@ -1,4 +1,4 @@
-import { PECAS_DE_NATAL } from './figurinosDeNatal';
+import { NATAL_DO_ARI, NATAL_DO_RENAN, PECAS_DE_NATAL } from './figurinosDeNatal';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import type { HoldPose, ItemDef } from '../core/types';
@@ -2731,7 +2731,7 @@ export interface ConjuntoDeRoupa {
   nome: string;
   icone: string;
   /** de onde ele veio (o subtítulo do cartão) */
-  de: 'Halloween' | 'Natal' | 'Escola' | 'Parque' | 'Clube';
+  de: 'Halloween' | 'Natal' | 'Escola' | 'Parque' | 'Boutique' | 'Clube' | 'Estufa' | 'Casa';
   pecas: readonly ItemDef[];
 }
 
@@ -2744,6 +2744,9 @@ export const CONJUNTOS: readonly ConjuntoDeRoupa[] = [
   { id: 'espantalho', nome: 'Espantalho', icone: '🌾', de: 'Halloween', pecas: FANTASIAS_DA_CACA[8] },
   { id: 'bruxinho', nome: 'Bruxinho', icone: '🧙', de: 'Halloween', pecas: FANTASIAS_DA_CACA[10] },
   { id: 'boneco-de-neve', nome: 'Boneco de neve', icone: '⛄', de: 'Natal', pecas: KIT_DE_BONECO_DE_NEVE },
+  // a roupa de Natal do pedido do Papita (`world/figurinosDeNatal.ts`): a do Ari e a do Renan
+  { id: 'noite-de-estrelas', nome: 'Noite de Estrelas', icone: '🌟', de: 'Natal', pecas: NATAL_DO_ARI },
+  { id: 'rena-do-bosque', nome: 'Rena do Bosque', icone: '🦌', de: 'Natal', pecas: NATAL_DO_RENAN },
   {
     id: 'quebra-nozes-vermelho', nome: 'Quebra-nozes vermelho', icone: '💂', de: 'Natal',
     pecas: [ITENS.barretinaVermelha, ITENS.jaquetaDeGalaVermelha, ITENS.calcaDeGalaVermelha, ITENS.botasDeQuebraNozes, ITENS.luvasDeGala],
@@ -2781,6 +2784,10 @@ export const CONJUNTOS: readonly ConjuntoDeRoupa[] = [
     pecas: [ITENS.boneDosGatitos, ITENS.jaquetonaDosGatitos, ITENS.calcaDosGatitos, ITENS.tenisDosGatitos],
   },
   {
+    id: 'gatitos-de-camiseta-larga', nome: 'Gatitos de camiseta larga', icone: '🐾', de: 'Escola',
+    pecas: [ITENS.boneDosGatitos, ITENS.camisetaLargaDosGatitos, ITENS.calcaDosGatitos, ITENS.tenisDosGatitos],
+  },
+  {
     id: 'treino-dos-gatitos', nome: 'Treino dos Gatitos', icone: '👟', de: 'Escola',
     pecas: [ITENS.boneDosGatitos, ITENS.camisetaDosGatitos, ITENS.shortDosGatitos, ITENS.tenisDosGatitos],
   },
@@ -2792,9 +2799,27 @@ export const CONJUNTOS: readonly ConjuntoDeRoupa[] = [
     id: 'dama-do-xadrez', nome: 'Dama do xadrez', icone: '♛', de: 'Parque',
     pecas: [ITENS.coroaDaEstella, ITENS.blazerDaEstella, ITENS.calcaDaEstella, ITENS.botaDaEstella],
   },
+  // a vitrine que o Renan viu: o vestido e a gargantilha no pescoço do manequim
+  { id: 'vestido-da-vitrine', nome: 'Vestido da vitrine', icone: '🎀', de: 'Casa', pecas: [ITENS.gargantilhaDeLaco, ITENS.vestidoRosa] },
+  // o mezanino da Estella: a bota é "para usar com o vestido, e só com ele"; a calça, "o mesmo veludo da boina"
+  { id: 'gala-dourada', nome: 'Gala dourada', icone: '✨', de: 'Boutique', pecas: [ITENS.vestidoDeGala, ITENS.botaDeGala] },
+  { id: 'veludo-de-festa', nome: 'Veludo de festa', icone: '🍷', de: 'Boutique', pecas: [ITENS.boinaDeVeludo, ITENS.calcaDeVeludo] },
+  // os marcos da estufa: o chapéu das dez levas e o avental das vinte
+  {
+    id: 'jardineiro-da-josefina', nome: 'Jardineiro da Josefina', icone: '🌻', de: 'Estufa',
+    pecas: [ITENS.chapeuDeJardineira, ITENS.aventalDaJosefina],
+  },
   {
     id: 'garcom-do-mania', nome: 'Garçom do Mania', icone: '🍽️', de: 'Clube',
     pecas: [ITENS.gravataDoWalter, ITENS.coleteDeGarcom, ITENS.bloquinhoNaMao, ITENS.aventalDoMania],
+  },
+  {
+    id: 'garcom-de-comanda', nome: 'Garçom de comanda', icone: '📝', de: 'Clube',
+    pecas: [ITENS.gravataDoWalter, ITENS.coleteDeGarcom, ITENS.bloquinhoNaMao, ITENS.lapisNaOrelha],
+  },
+  {
+    id: 'churrasqueiro-do-mania', nome: 'Churrasqueiro do Mania', icone: '🔥', de: 'Clube',
+    pecas: [ITENS.bandanaDeChurrasqueiro, ITENS.dolmaDeCozinheiro],
   },
   {
     id: 'cozinheiro-do-mania', nome: 'Cozinheiro do Mania', icone: '👨‍🍳', de: 'Clube',
@@ -2803,6 +2828,10 @@ export const CONJUNTOS: readonly ConjuntoDeRoupa[] = [
   {
     id: 'uniforme-da-portaria', nome: 'Uniforme da portaria', icone: '🦒', de: 'Clube',
     pecas: [ITENS.quepeDaPortaria, ITENS.camisaDaPortaria, ITENS.calcaDaPortaria, ITENS.tenisDaPortaria, ITENS.pulseiraVipDaPortaria, ITENS.crachaDaPortaria],
+  },
+  {
+    id: 'portaria-de-colete', nome: 'Portaria de colete', icone: '🦺', de: 'Clube',
+    pecas: [ITENS.quepeDaPortaria, ITENS.coleteDaPortaria, ITENS.calcaDaPortaria, ITENS.tenisDaPortaria, ITENS.pulseiraVipDaPortaria, ITENS.apitoDaPortaria],
   },
 ];
 

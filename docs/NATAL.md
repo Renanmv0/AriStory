@@ -1557,6 +1557,15 @@ bem bonito e detalhado."
   Estella na arena), o garçom e o cozinheiro do Mania e o uniforme da portaria. Uma peça por vaga: o que tem duas
   versões vira dois cartões. A chave ficou "🎭 Conjunto inteiro" / "🧩 Peça por peça", e o provador abre nela
   (`g.abrirGuardaRoupa({ conjuntos: true })`). Os nomes dos conjuntos novos são meus (provisórios).
+- **Todos os conjuntos do jogo** (pedido do Renan, 2026-12-18: "queria que todas as roupas do jogo que formam um
+  conjunto apareçam lá, como churrasqueiro, ou o jardineiro que ganhamos na estufa da Josefina […] mas somente roupas
+  que realmente foram feitas para ser um conjunto"): mais 10, 33 ao todo — a roupa de Natal do pedido do Papita
+  (Noite de Estrelas, a do Ari; Rena do Bosque, a do Renan), o jardineiro da Josefina (o chapéu das dez levas e o
+  avental das vinte), o churrasqueiro do Mania (a bandana e o dólmã), as outras versões dos uniformes que já estavam
+  (os Gatitos de camiseta larga, o garçom de comanda com o lápis e o bloquinho, a portaria de colete com o apito), o
+  vestido da vitrine (o vestido rosa e a gargantilha do manequim), e, no mezanino da Estella, a gala dourada (a bota é
+  "para usar com o vestido, e só com ele") e o veludo de festa (a boina e a calça do mesmo veludo). Ficaram de fora
+  as peças que só combinam por tema (as luvas, pins e camisetas de bichinho da Josefina, a moda praia). Nomes meus.
 - **O provador** (`world/natal/provadorDeNatal.ts`, montado por `eventos/natal/provadorNoParque.ts` desde a PRIMEIRA
   NEVE, junto com a árvore grande): um chalezinho de tábuas pintadas de vermelho de trenó, forrado de creme, de
   2 × 1,6 m, aberto na frente por um ARCO (recortado na própria fachada), com as cortinas de veludo amarradas pela
