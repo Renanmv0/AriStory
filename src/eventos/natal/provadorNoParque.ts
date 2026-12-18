@@ -1,7 +1,7 @@
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { fundir, juntarPorCor } from '../../world/fundir';
 import { PROVADOR_DE_NATAL, ProvadorDeNatal } from '../../world/natal/provadorDeNatal';
-import { ehFantasia } from '../../world/itens';
+import { ehDeConjunto } from '../../world/itens';
 
 /*
  * O PROVADOR DE NATAL no Villa-Lobos (pedido do Renan, 2026-12-17: "um provador em algum lugar mais prático no
@@ -12,7 +12,7 @@ import { ehFantasia } from '../../world/itens';
  * chega pelo portão (o largo de entrada fica a ~7 m). De frente para o largo (`+X`). A câmera de sempre vem de
  * `+X/+Z`, e o ponto cego dele (~1,5 × a altura, para `−X/−Z`) cai na cerca e no muro — nada que se procura.
  *
- * Tocar nele abre o guarda-roupa já na aba das fantasias, no modo da fantasia inteira.
+ * Tocar nele abre o guarda-roupa já na aba 👗 Conjuntos, no modo do conjunto inteiro.
  */
 export const LUGAR_DO_PROVADOR = { x: -7.5, z: 30.4, giro: Math.PI / 2 } as const;
 
@@ -36,10 +36,10 @@ export function montarProvadorNoParque(w: WorldBuilder): void {
     icon: '🎭',
     highlight: provador.group,
     onInteract: (g) => {
-      // sem fantasia nenhuma ainda, o guarda-roupa abre no "Tudo" de sempre, e o aviso diz onde elas se ganham
-      const tem = [...g.wardrobeItems(), ...g.wearables()].some((i) => i && ehFantasia(i.id));
-      if (!tem) g.toast('Nenhuma fantasia no guarda-roupa ainda: elas se ganham nos eventos e nos shows', '🎭');
-      g.abrirGuardaRoupa({ fantasias: true });
+      // sem conjunto nenhum ainda, o guarda-roupa abre no "Tudo" de sempre, e o aviso diz onde eles se ganham
+      const tem = [...g.wardrobeItems(), ...g.wearables()].some((i) => i && ehDeConjunto(i.id));
+      if (!tem) g.toast('Nenhuma fantasia no guarda-roupa ainda: elas se ganham nos eventos, nos shows e nos prêmios', '🎭');
+      g.abrirGuardaRoupa({ conjuntos: true });
     },
   });
 }

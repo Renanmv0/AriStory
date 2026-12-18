@@ -2717,22 +2717,25 @@ export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
 export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE, ...KIT_QUEBRA_NOZES, ...KIT_CISNE_DE_INVERNO];
 
 /**
- * UMA FANTASIA INTEIRA (pedido do Renan, 2026-12-17): o filtro 🎃 do
- * guarda-roupa mostra as fantasias montadas, e um toque veste a fantasia
- * TODA de uma vez (`Game.vestirFantasiaInteira`) — ou tira, se ela já está no
- * corpo. A fantasia só aparece quando a pessoa tem todas as peças dela. As
- * peças continuam soltas no "peça por peça" do mesmo filtro.
+ * UM CONJUNTO INTEIRO (pedido do Renan, 2026-12-17; e em 2026-12-18 a aba 🎃
+ * Fantasias virou 👗 CONJUNTOS: "eu quero que tenha todos os conjuntos lá"):
+ * o filtro Conjuntos do guarda-roupa mostra cada conjunto completo — as
+ * fantasias, os uniformes, os kits de prêmio —, e um toque veste o conjunto
+ * TODO de uma vez (`Game.vestirConjuntoInteiro`) — ou tira, se ele já está no
+ * corpo. O conjunto só aparece quando a pessoa tem todas as peças dele. As
+ * peças continuam soltas no "peça por peça" do mesmo filtro. Uma peça por
+ * vaga: o conjunto de duas versões (o quebra-nozes, a Cabana) vira dois.
  */
-export interface ConjuntoDeFantasia {
+export interface ConjuntoDeRoupa {
   id: string;
   nome: string;
   icone: string;
-  /** de que evento ela veio (o subtítulo do cartão) */
-  de: 'Halloween' | 'Natal';
+  /** de onde ele veio (o subtítulo do cartão) */
+  de: 'Halloween' | 'Natal' | 'Escola' | 'Parque' | 'Clube';
   pecas: readonly ItemDef[];
 }
 
-export const CONJUNTOS_DE_FANTASIA: readonly ConjuntoDeFantasia[] = [
+export const CONJUNTOS: readonly ConjuntoDeRoupa[] = [
   { id: 'vampiro', nome: 'Vampiro', icone: '🧛', de: 'Halloween', pecas: FANTASIA_DE_VAMPIRO },
   { id: 'morceguinho', nome: 'Morceguinho', icone: '🦇', de: 'Halloween', pecas: FANTASIA_DE_MORCEGUINHO },
   { id: 'abobora', nome: 'Abóbora', icone: '🎃', de: 'Halloween', pecas: FANTASIAS_DA_CACA[2] },
@@ -2757,7 +2760,56 @@ export const CONJUNTOS_DE_FANTASIA: readonly ConjuntoDeFantasia[] = [
     id: 'cisne-negro', nome: 'Cisne negro', icone: '🖤', de: 'Natal',
     pecas: [ITENS.capuzDeCisneNegro, ITENS.vestidoDeCisneNegro, ITENS.meiaCalcaDeCisneNegra, ITENS.botinhasDeGalaPrateadas, ITENS.asinhasDeCisneNegro],
   },
+  {
+    id: 'paris-vermelho', nome: 'Inverno em Paris', icone: '🥖', de: 'Natal',
+    pecas: [ITENS.boinaDeParisVermelha, ITENS.trenchDeParis, ITENS.cachecolDeParis, ITENS.luvasSemDedosVermelhas],
+  },
+  {
+    id: 'paris-marinho', nome: 'Inverno em Paris (marinho)', icone: '🗼', de: 'Natal',
+    pecas: [ITENS.boinaDeParisMarinho, ITENS.trenchDeParis, ITENS.cachecolDeParis, ITENS.luvasSemDedosMarinho],
+  },
+  {
+    id: 'cabana-vermelho', nome: 'Uniforme da Cabana', icone: '🥌', de: 'Natal',
+    pecas: [ITENS.gorroNordicoVermelho, ITENS.sueterDaCabanaVermelho, ITENS.calcaDeCurlingVermelha, ITENS.sapatosDeCurling],
+  },
+  {
+    id: 'cabana-verde', nome: 'Uniforme da Cabana (verde)', icone: '🌲', de: 'Natal',
+    pecas: [ITENS.gorroNordicoVerde, ITENS.sueterDaCabanaVerde, ITENS.calcaDeCurlingVerde, ITENS.sapatosDeCurling],
+  },
+  {
+    id: 'uniforme-dos-gatitos', nome: 'Uniforme dos Gatitos', icone: '🏀', de: 'Escola',
+    pecas: [ITENS.boneDosGatitos, ITENS.jaquetonaDosGatitos, ITENS.calcaDosGatitos, ITENS.tenisDosGatitos],
+  },
+  {
+    id: 'treino-dos-gatitos', nome: 'Treino dos Gatitos', icone: '👟', de: 'Escola',
+    pecas: [ITENS.boneDosGatitos, ITENS.camisetaDosGatitos, ITENS.shortDosGatitos, ITENS.tenisDosGatitos],
+  },
+  {
+    id: 'torcida-dos-gatitos', nome: 'Torcida dos Gatitos', icone: '📣', de: 'Escola',
+    pecas: PREMIOS_DA_FESTA,
+  },
+  {
+    id: 'dama-do-xadrez', nome: 'Dama do xadrez', icone: '♛', de: 'Parque',
+    pecas: [ITENS.coroaDaEstella, ITENS.blazerDaEstella, ITENS.calcaDaEstella, ITENS.botaDaEstella],
+  },
+  {
+    id: 'garcom-do-mania', nome: 'Garçom do Mania', icone: '🍽️', de: 'Clube',
+    pecas: [ITENS.gravataDoWalter, ITENS.coleteDeGarcom, ITENS.bloquinhoNaMao, ITENS.aventalDoMania],
+  },
+  {
+    id: 'cozinheiro-do-mania', nome: 'Cozinheiro do Mania', icone: '👨‍🍳', de: 'Clube',
+    pecas: [ITENS.chapeuDeCozinheiro, ITENS.dolmaDeCozinheiro],
+  },
+  {
+    id: 'uniforme-da-portaria', nome: 'Uniforme da portaria', icone: '🦒', de: 'Clube',
+    pecas: [ITENS.quepeDaPortaria, ITENS.camisaDaPortaria, ITENS.calcaDaPortaria, ITENS.tenisDaPortaria, ITENS.pulseiraVipDaPortaria, ITENS.crachaDaPortaria],
+  },
 ];
+
+/** a peça faz parte de algum CONJUNTO (o filtro Conjuntos do guarda-roupa: as fantasias e as peças dos conjuntos) */
+export function ehDeConjunto(id: string): boolean {
+  return ehFantasia(id) || CONJUNTOS.some((c) => c.pecas.some((p) => p.id === id));
+}
 
 /** a peça é de FANTASIA de Halloween (o filtro 🎃 do guarda-roupa) */
 export function ehFantasia(id: string): boolean {

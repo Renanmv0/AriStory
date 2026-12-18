@@ -44,14 +44,17 @@ pipeline inteiro:
    `vestirConjunto` tira o corpo inteiro para o guarda-roupa (nada se perde)
    e veste cada peça na vaga dela.
 
-   **Fantasia nova (de qualquer evento) entra também em `CONJUNTOS_DE_FANTASIA`**
-   (`world/itens.ts`: id, nome, ícone, de onde veio e as peças). É a lista da
-   FANTASIA INTEIRA do filtro 🎃 (pedido do Renan, 2026-12-17): um cartão por
-   fantasia completa que a pessoa tem, e um toque veste tudo
-   (`Game.vestirFantasiaInteira`, por cima do `vestirConjunto`; tocar de novo
-   tira só as peças dela). Sem a entrada, a fantasia só aparece no "peça por
-   peça". Abrir o guarda-roupa já no 🎃: `g.abrirGuardaRoupa({ fantasias: true })`
-   (o provador de Natal do parque). Teste: a parte 5 do `scripts/fantasias.mjs`.
+   **Todo CONJUNTO novo (fantasia, uniforme, kit de prêmio de várias peças)
+   entra em `CONJUNTOS`** (`world/itens.ts`: id, nome, ícone, de onde veio e
+   as peças, UMA POR VAGA — duas versões viram dois conjuntos). É a lista da
+   aba 👗 CONJUNTOS do guarda-roupa (era a 🎃 Fantasias; pedido do Renan,
+   2026-12-17 e 18: "eu quero que tenha todos os conjuntos lá"): um cartão por
+   conjunto completo que a pessoa tem, e um toque veste tudo
+   (`Game.vestirConjuntoInteiro`, por cima do `vestirConjunto`; tocar de novo
+   tira só as peças dele). As peças de conjunto (`ehDeConjunto`) também
+   aparecem no "peça por peça" da aba. Abrir o guarda-roupa já nela:
+   `g.abrirGuardaRoupa({ conjuntos: true })` (o provador de Natal do parque).
+   Teste: a parte 5 do `scripts/fantasias.mjs`.
 5. `scripts/roupas.mjs` e `scripts/vestimenta.mjs` — asserções que provam que a
    roupa não quebrou a animação, não nasceu no lugar errado e não escapou das
    regras de armazenamento.
@@ -832,8 +835,8 @@ uma olhada rápida de frente.
 O presente da Estella (`docs/HALLOWEEN.md`, §2.3.1): o vampiro e o
 morceguinho, seis peças cada, em `FANTASIAS_DA_ESTELLA` (`world/itens.ts`) —
 presente (e, desde 2026-12-15, também se pinta no ateliê). O guarda-roupa ganhou o
-filtro **🎃 Fantasias** (`ehFantasia`, no `Ui`): ele aparece quando a lista
-tem alguma. O que ficou de kit:
+filtro **🎃 Fantasias** — hoje **👗 Conjuntos** (`ehDeConjunto`, no `Ui`; ver o
+item 4 do começo): ele aparece quando a lista tem alguma peça de conjunto. O que ficou de kit:
 
 - **`capaViva`**: a saia viva pendurada no PESCOÇO e aberta na frente. A
   largura que ela cobre muda com a altura (`cobre(t)`: abraça o pescoço e

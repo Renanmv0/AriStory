@@ -2040,18 +2040,18 @@ body.touch-device .dialogue .next { right: 84px; }
 .armario .lista[data-filtro='pes'] .grupo:not([data-slot='pes']),
 .armario .lista[data-filtro='maos'] .grupo:not([data-slot='maos']),
 .armario .lista[data-filtro='acessorio'] .grupo:not([data-slot='acessorio']) { display: none; }
-/* o filtro 🎃: só as peças de fantasia, de todas as partes */
-.armario .lista[data-filtro='fantasias'] .grupo:not(.tem-fantasia),
-.armario .lista[data-filtro='fantasias'] .peca:not(.fantasia) { display: none; }
+/* o filtro Conjuntos: só as peças de conjunto (as fantasias e as dos kits), de todas as partes */
+.armario .lista[data-filtro='conjuntos'] .grupo:not(.tem-conjunto),
+.armario .lista[data-filtro='conjuntos'] .peca:not(.de-conjunto) { display: none; }
 /*
- * AS FANTASIAS INTEIRAS (o filtro 🎃): a chave "Fantasia inteira / Peça por
- * peça" e os cartões das fantasias montadas. Fora do 🎃 a seção some; no modo
- * inteira as peças soltas somem, e no peça por peça os cartões.
+ * OS CONJUNTOS INTEIROS (o filtro Conjuntos): a chave "Conjunto inteiro / Peça
+ * por peça" e os cartões dos conjuntos montados. Fora do filtro a seção some; no
+ * modo inteira as peças soltas somem, e no peça por peça os cartões.
  */
-.armario .lista:not([data-filtro='fantasias']) .grupo.conjuntos { display: none; }
-.armario .lista[data-filtro='fantasias'][data-modo='inteira'] .grupo:not(.conjuntos) { display: none; }
-.armario .lista[data-modo='pecas'] .fantasias-inteiras { display: none; }
-.armario .modo-fantasia {
+.armario .lista:not([data-filtro='conjuntos']) .grupo.conjuntos { display: none; }
+.armario .lista[data-filtro='conjuntos'][data-modo='inteira'] .grupo:not(.conjuntos) { display: none; }
+.armario .lista[data-modo='pecas'] .conjuntos-inteiros { display: none; }
+.armario .modo-conjunto {
   display: flex;
   gap: 6px;
   margin: 0 0 12px;
@@ -2059,7 +2059,7 @@ body.touch-device .dialogue .next { right: 84px; }
   border-radius: 999px;
   background: rgba(120, 105, 150, 0.1);
 }
-.armario .modo-fantasia button {
+.armario .modo-conjunto button {
   flex: 1;
   display: flex;
   align-items: center;
@@ -2075,19 +2075,19 @@ body.touch-device .dialogue .next { right: 84px; }
   color: var(--ink-soft);
   cursor: pointer;
 }
-.armario .modo-fantasia button span {
+.armario .modo-conjunto button span {
   padding: 0 6px;
   border-radius: 999px;
   background: rgba(120, 105, 150, 0.14);
   font-size: 11px;
 }
-.armario .modo-fantasia button.ativo {
+.armario .modo-conjunto button.ativo {
   background: #fff;
   color: var(--ink);
   box-shadow: 0 2px 8px rgba(53, 48, 74, 0.14);
 }
-.armario .modo-fantasia button:disabled { opacity: 0.4; cursor: default; }
-.armario .fantasias-inteiras {
+.armario .modo-conjunto button:disabled { opacity: 0.4; cursor: default; }
+.armario .conjuntos-inteiros {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
   gap: 10px;

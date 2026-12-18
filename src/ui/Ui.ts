@@ -21,7 +21,7 @@ import { MesaDeXadrez, type ConviteDeXadrez, type FimDeXadrez } from './mesaDeXa
 import { MesaDaPortaria, type PainelDaPortaria } from './mesaDaPortaria';
 import type { SecaoDoCardapio } from '../world/cardapioData';
 import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosData';
-import { CONJUNTOS_DE_FANTASIA, PREMIOS_DA_ARENA, ehFantasia, type ConjuntoDeFantasia } from '../world/itens';
+import { CONJUNTOS, PREMIOS_DA_ARENA, ehDeConjunto, type ConjuntoDeRoupa } from '../world/itens';
 
 import { PainelDoAtelie, type ConteudoDoAtelie } from './atelie';
 
@@ -47,8 +47,8 @@ function preencherItens(lista: HTMLElement, l: LembreteDoDiario): void {
   lista.hidden = !l.itens?.length;
 }
 
-/** o que o filtro de cima da lista do guarda-roupa mostra: tudo, uma parte do corpo ou as fantasias */
-type FiltroDoArmario = SlotRoupa | 'tudo' | 'fantasias';
+/** o que o filtro de cima da lista do guarda-roupa mostra: tudo, uma parte do corpo ou os conjuntos */
+type FiltroDoArmario = SlotRoupa | 'tudo' | 'conjuntos';
 
 /**
  * O QUE O QUADRO SABE SOBRE OS PREMIOS, na hora em que ele abre.
@@ -2659,7 +2659,7 @@ export class Ui {
     this.filtroArmario = this.filtroNaAbertura ?? 'tudo';
     this.filtroNaAbertura = null;
     this.recemVestida = null;
-    this.fantasiaRecem = null;
+    this.conjuntoRecem = null;
     this.listaDoArmario.scrollTop = 0;
     this.rolagemDasPecasDoAtelie = 0;
     this.onAbrirArmario?.();
@@ -2773,17 +2773,18 @@ export class Ui {
   /** Tocou no nome do outro, no alto do painel: veste o outro (o T do celular). */
   onTrocarPessoaNoArmario: (() => void) | null = null;
 
-  /** Tocou numa FANTASIA INTEIRA no filtro 🎃: veste a fantasia toda (ou tira, se já está no corpo). */
-  onVestirFantasia: ((id: string) => void) | null = null;
+  /** Tocou num CONJUNTO INTEIRO no filtro Conjuntos: veste o conjunto todo (ou tira, se já está no corpo). */
+  onVestirConjunto: ((id: string) => void) | null = null;
 
   /**
-   * O filtro 🎃 tem dois jeitos (pedido do Renan, 2026-12-17): a FANTASIA
-   * INTEIRA (os cartões das fantasias montadas: um toque veste tudo) e PEÇA
-   * POR PEÇA (as peças soltas, como antes). A escolha fica até fechar o jogo.
+   * O filtro 👗 Conjuntos (era o 🎃 Fantasias; pedido do Renan, 2026-12-17 e
+   * 2026-12-18) tem dois jeitos: o CONJUNTO INTEIRO (os cartões dos conjuntos
+   * montados: um toque veste tudo) e PEÇA POR PEÇA (as peças soltas, como
+   * antes). A escolha fica até fechar o jogo.
    */
-  private modoFantasia: 'inteira' | 'pecas' = 'inteira';
-  /** a fantasia que acabou de ser vestida inteira (a legenda embaixo do boneco) */
-  private fantasiaRecem: string | null = null;
+  private modoConjunto: 'inteira' | 'pecas' = 'inteira';
+  /** o conjunto que acabou de ser vestido inteiro (a legenda embaixo do boneco) */
+  private conjuntoRecem: string | null = null;
 
   /**
    * O FILTRO POR PARTE DO CORPO, em cima da lista.
@@ -2797,12 +2798,12 @@ export class Ui {
 
   /**
    * A próxima abertura do guarda-roupa começa NESTE filtro (o provador de
-   * Natal abre direto no 🎃, na fantasia inteira). Se ele estiver vazio, o
+   * Natal abre direto nos Conjuntos, no conjunto inteiro). Se ele estiver vazio, o
    * desenho volta ao "Tudo" sozinho (`pintarFiltro`).
    */
   abrirNoFiltro(parte: FiltroDoArmario): void {
     this.filtroNaAbertura = parte;
-    if (parte === 'fantasias') this.modoFantasia = 'inteira';
+    if (parte === 'conjuntos') this.modoConjunto = 'inteira';
   }
   private filtroNaAbertura: FiltroDoArmario | null = null;
 
@@ -2827,19 +2828,19 @@ export class Ui {
   /**
    * Desenha os botões do filtro com quantas peças há em cada parte.
    *
-   * `fantasias` é quantas peças de FANTASIA (o Halloween) a lista tem: com
-   * alguma, entra o botão 🎃 Fantasias logo depois do "Tudo", que mostra só
-   * elas, de todas as partes (pedido do Renan: achar as fantasias rápido).
+   * `conjuntos` é quantos CONJUNTOS (ou peças deles) a lista tem: com algum,
+   * entra o botão 👗 Conjuntos logo depois do "Tudo" (era o 🎃 Fantasias;
+   * pedido do Renan: achar as fantasias rápido, e depois todos os conjuntos).
    */
-  private pintarFiltro(quantas: ReadonlyArray<number>, fantasias = 0): void {
+  private pintarFiltro(quantas: ReadonlyArray<number>, conjuntos = 0): void {
     // a parte filtrada ficou vazia (vestiu a última, trocou de aba): volta ao "Tudo"
     const i = SLOTS_ROUPA.indexOf(this.filtroArmario as SlotRoupa);
     if (i >= 0 && quantas[i] === 0) this.filtroArmario = 'tudo';
-    if (this.filtroArmario === 'fantasias' && fantasias === 0) this.filtroArmario = 'tudo';
+    if (this.filtroArmario === 'conjuntos' && conjuntos === 0) this.filtroArmario = 'tudo';
     const total = quantas.reduce((a, b) => a + b, 0);
     this.filtroDoArmario.innerHTML =
       `<button data-filtro="tudo" role="tab">Tudo <span>${total}</span></button>` +
-      (fantasias > 0 ? `<button data-filtro="fantasias" role="tab">🎃 Fantasias <span>${fantasias}</span></button>` : '') +
+      (conjuntos > 0 ? `<button data-filtro="conjuntos" role="tab">👗 Conjuntos <span>${conjuntos}</span></button>` : '') +
       SLOTS_ROUPA.map((slot, k) =>
         `<button data-filtro="${slot}" role="tab"${quantas[k] === 0 ? ' disabled' : ''}>` +
         `${ICONE_DA_PARTE[k]} ${PARTES[k]} <span>${quantas[k]}</span></button>`).join('');
@@ -2933,15 +2934,15 @@ export class Ui {
     // as FANTASIAS INTEIRAS que a pessoa tem (todas as peças, guardadas ou no corpo)
     const tem = new Set([...guardados.map((i) => i.id), ...vestindo.filter((v): v is ItemDef => v !== null).map((v) => v.id)]);
     const noCorpo = new Set(vestindo.filter((v): v is ItemDef => v !== null).map((v) => v.id));
-    const inteiras = CONJUNTOS_DE_FANTASIA.filter((c) => c.pecas.every((p) => tem.has(p.id)));
-    const soltas = guardados.filter((item) => ehFantasia(item.id)).length;
+    const inteiras = CONJUNTOS.filter((c) => c.pecas.every((p) => tem.has(p.id)));
+    const soltas = guardados.filter((item) => ehDeConjunto(item.id)).length;
     this.pintarFiltro(quantas, inteiras.length || soltas);
-    this.desenharFantasiasInteiras(inteiras, noCorpo, soltas);
-    if (this.fantasiaRecem) {
-      const c = inteiras.find((f) => f.id === this.fantasiaRecem);
+    this.desenharConjuntosInteiros(inteiras, noCorpo, soltas);
+    if (this.conjuntoRecem) {
+      const c = inteiras.find((f) => f.id === this.conjuntoRecem);
       if (c && c.pecas.every((p) => noCorpo.has(p.id))) {
         legenda.classList.remove('dica');
-        legenda.innerHTML = `<b>${c.icone} ${c.nome}</b> <small>· a fantasia inteira</small>`;
+        legenda.innerHTML = `<b>${c.icone} ${c.nome}</b> <small>· o conjunto inteiro</small>`;
       }
     }
     if (guardados.length === 0) {
@@ -2957,8 +2958,8 @@ export class Ui {
       const secao = document.createElement('section');
       secao.className = 'grupo';
       secao.dataset.slot = slot;
-      // a seção que tem fantasia continua de pé no filtro 🎃
-      secao.classList.toggle('tem-fantasia', doSlot.some((item) => ehFantasia(item.id)));
+      // a seção que tem peça de conjunto continua de pé no filtro Conjuntos
+      secao.classList.toggle('tem-conjunto', doSlot.some((item) => ehDeConjunto(item.id)));
       const titulo = document.createElement('h4');
       titulo.innerHTML = `${PARTES[i]} <span>${doSlot.length}</span>`;
       secao.appendChild(titulo);
@@ -2967,7 +2968,7 @@ export class Ui {
       for (const item of doSlot) {
         const peca = document.createElement('button');
         peca.className = 'peca';
-        peca.classList.toggle('fantasia', ehFantasia(item.id));
+        peca.classList.toggle('de-conjunto', ehDeConjunto(item.id));
         peca.dataset.id = item.id;
         // a nota inteira continua no cartão, para quem passa o mouse
         if (item.nota) peca.title = `${item.nome} — ${item.nota}`;
@@ -2981,24 +2982,24 @@ export class Ui {
   }
 
   /**
-   * AS FANTASIAS INTEIRAS, no alto do filtro 🎃: a chave "Fantasia inteira /
-   * Peça por peça" e um cartão por fantasia montada — o ícone, as cores das
-   * peças em fila, o nome e o evento. Tocar veste a fantasia toda; a que já
-   * está no corpo tem o ✓ e tocar tira. Fora do filtro 🎃 a seção não aparece
+   * OS CONJUNTOS INTEIROS, no alto do filtro Conjuntos: a chave "Conjunto
+   * inteiro / Peça por peça" e um cartão por conjunto montado — o ícone, as
+   * cores das peças em fila, o nome e de onde veio. Tocar veste o conjunto todo;
+   * o que já está no corpo tem o ✓ e tocar tira. Fora do filtro a seção não aparece
    * (CSS, `data-modo` na lista).
    */
-  private desenharFantasiasInteiras(inteiras: readonly ConjuntoDeFantasia[], noCorpo: ReadonlySet<string>, soltas: number): void {
-    const modo = inteiras.length === 0 ? 'pecas' : this.modoFantasia;
+  private desenharConjuntosInteiros(inteiras: readonly ConjuntoDeRoupa[], noCorpo: ReadonlySet<string>, soltas: number): void {
+    const modo = inteiras.length === 0 ? 'pecas' : this.modoConjunto;
     this.listaDoArmario.dataset.modo = modo;
     if (inteiras.length === 0 && soltas === 0) return;
     const secao = document.createElement('section');
-    secao.className = 'grupo conjuntos tem-fantasia';
+    secao.className = 'grupo conjuntos tem-conjunto';
     secao.dataset.slot = 'conjuntos';
     const chave = document.createElement('div');
-    chave.className = 'modo-fantasia';
+    chave.className = 'modo-conjunto';
     chave.setAttribute('role', 'tablist');
     chave.innerHTML =
-      `<button data-modo="inteira" role="tab"${inteiras.length === 0 ? ' disabled' : ''}>🎭 Fantasia inteira <span>${inteiras.length}</span></button>` +
+      `<button data-modo="inteira" role="tab"${inteiras.length === 0 ? ' disabled' : ''}>🎭 Conjunto inteiro <span>${inteiras.length}</span></button>` +
       `<button data-modo="pecas" role="tab">🧩 Peça por peça <span>${soltas}</span></button>`;
     for (const b of chave.querySelectorAll<HTMLElement>('[data-modo]')) {
       const ativo = b.dataset.modo === modo;
@@ -3007,7 +3008,7 @@ export class Ui {
     }
     secao.appendChild(chave);
     const grade = document.createElement('div');
-    grade.className = 'fantasias-inteiras';
+    grade.className = 'conjuntos-inteiros';
     for (const c of inteiras) {
       const vestida = c.pecas.every((p) => noCorpo.has(p.id));
       const cartao = document.createElement('button');
@@ -3019,7 +3020,7 @@ export class Ui {
         `<span class="icone">${c.icone}</span>` +
         `<span class="amostras">${c.pecas.map((p) => `<i style="--cor:${corDaPeca(p)}"></i>`).join('')}</span>` +
         `<b>${c.nome}</b>` +
-        `<small>${vestida ? '✓ vestida · tocar tira' : `${c.de} · ${c.pecas.length} peças`}</small>`;
+        `<small>${vestida ? '✓ vestido · tocar tira' : `${c.de} · ${c.pecas.length} peças`}</small>`;
       grade.appendChild(cartao);
     }
     secao.appendChild(grade);
@@ -3252,15 +3253,15 @@ export class Ui {
     });
     this.acervo.addEventListener('click', (e) => {
       const alvo = e.target as HTMLElement;
-      // a chave do filtro 🎃: a fantasia inteira ou peça por peça (o BOTÃO: a lista também leva `data-modo`, e
+      // a chave do filtro Conjuntos: o conjunto inteiro ou peça por peça (o BOTÃO: a lista também leva `data-modo`, e
       // qualquer toque dentro dela seria lido como a chave)
-      const modo = alvo.closest<HTMLElement>('.modo-fantasia [data-modo]')?.dataset.modo;
+      const modo = alvo.closest<HTMLElement>('.modo-conjunto [data-modo]')?.dataset.modo;
       if (modo === 'inteira' || modo === 'pecas') {
-        if (this.modoFantasia === modo) return;
-        this.modoFantasia = modo;
+        if (this.modoConjunto === modo) return;
+        this.modoConjunto = modo;
         this.listaDoArmario.dataset.modo = modo;
         this.listaDoArmario.scrollTop = 0;
-        for (const b of this.acervo.querySelectorAll<HTMLElement>('.modo-fantasia [data-modo]')) {
+        for (const b of this.acervo.querySelectorAll<HTMLElement>('.modo-conjunto [data-modo]')) {
           const ativo = b.dataset.modo === modo;
           b.classList.toggle('ativo', ativo);
           b.setAttribute('aria-selected', String(ativo));
@@ -3270,15 +3271,15 @@ export class Ui {
       }
       const conjunto = alvo.closest<HTMLElement>('.conjunto')?.dataset.conjunto;
       if (conjunto) {
-        this.fantasiaRecem = conjunto;
+        this.conjuntoRecem = conjunto;
         this.recemVestida = null;
-        this.onVestirFantasia?.(conjunto);
+        this.onVestirConjunto?.(conjunto);
         return;
       }
       const peca = alvo.closest('.peca') as HTMLElement | null;
       if (!peca?.dataset.id) return;
       this.recemVestida = peca.dataset.id;
-      this.fantasiaRecem = null;
+      this.conjuntoRecem = null;
       this.onVestirPeca?.(peca.dataset.id);
     });
   }

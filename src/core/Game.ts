@@ -39,7 +39,7 @@ import {
   type Vaga,
 } from './types';
 import {
-  CONJUNTOS_DE_FANTASIA, ITENS, MODA_PRAIA, MODA_PRAIA_ANTIGA, PECAS_DE_SEMPRE, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, PREMIOS_DA_PORTARIA, UNIFORMES_DA_ESCOLA, definirEstiloDoRegador, fichaDoItem, modeloDoItem, poseNaMao,
+  CONJUNTOS, ITENS, MODA_PRAIA, MODA_PRAIA_ANTIGA, PECAS_DE_SEMPRE, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, PREMIOS_DA_PORTARIA, UNIFORMES_DA_ESCOLA, definirEstiloDoRegador, fichaDoItem, modeloDoItem, poseNaMao,
 } from '../world/itens';
 import type {
   AcaoNaLoja, BotaoDoPosicionador, CartaNaTela, ConteudoDaLoja, ConteudoDoArsenal, ConteudoDoLivro, ContextoDaEscolha,
@@ -223,8 +223,8 @@ export class Game implements GameAPI {
       this.pintarArmario();
     };
     // a FANTASIA INTEIRA do filtro 🎃: um toque veste tudo (ou tira)
-    this.ui.onVestirFantasia = (id) => {
-      if (!this.vestirFantasiaInteira(id)) return;
+    this.ui.onVestirConjunto = (id) => {
+      if (!this.vestirConjuntoInteiro(id)) return;
       this.audio.play('escolha');
       this.pintarArmario();
     };
@@ -1270,13 +1270,13 @@ export class Game implements GameAPI {
   }
 
   /**
-   * Veste a FANTASIA INTEIRA (`CONJUNTOS_DE_FANTASIA`, o filtro 🎃 do
-   * guarda-roupa): o corpo vai para o armário e cada peça da fantasia entra na
-   * vaga dela. Se a fantasia já está toda no corpo, o toque TIRA as peças dela
+   * Veste o CONJUNTO INTEIRO (`CONJUNTOS`, o filtro Conjuntos do
+   * guarda-roupa): o corpo vai para o armário e cada peça do conjunto entra na
+   * vaga dela. Se o conjunto já está todo no corpo, o toque TIRA as peças dele
    * (o resto do corpo fica). Só vale com todas as peças: nada se ganha aqui.
    */
-  vestirFantasiaInteira(id: string, quem = this.playerId()): boolean {
-    const fantasia = CONJUNTOS_DE_FANTASIA.find((f) => f.id === id);
+  vestirConjuntoInteiro(id: string, quem = this.playerId()): boolean {
+    const fantasia = CONJUNTOS.find((f) => f.id === id);
     if (!fantasia) return false;
     const corpo = this.save.vestiveis(quem);
     const noCorpo = (pid: string): boolean => corpo.some((v) => v?.id === pid);
@@ -1507,8 +1507,8 @@ export class Game implements GameAPI {
    * O armario da cena chama isto, mas o painel nao depende dele: ele mostra o
    * inventario, e as pecas sao itens. Um dia o `I` pode abrir daqui tambem.
    */
-  abrirGuardaRoupa(opts: { fantasias?: boolean } = {}): void {
-    if (opts.fantasias) this.ui.abrirNoFiltro('fantasias');
+  abrirGuardaRoupa(opts: { conjuntos?: boolean } = {}): void {
+    if (opts.conjuntos) this.ui.abrirNoFiltro('conjuntos');
     this.herdarModaPraia();
     this.reporCompras();
     this.reporPremios();

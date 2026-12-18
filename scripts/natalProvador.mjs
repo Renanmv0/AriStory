@@ -5,7 +5,7 @@
  *   - PARQUE: com a neve (?natal&ate=dia) o provador no lugar, de frente para o largo, o colisor (a dupla não
  *     atravessa o tablado, e o ponto do prompt fica fora dele), nada do parque escondido atrás dele (nenhuma
  *     interação nem personagem no ponto cego da câmera de sempre), o pisca piscando, o peso;
- *   - PROMPT: andar até a frente dá o "Trocar de fantasia", e o E abre o guarda-roupa no 🎃, na fantasia inteira;
+ *   - PROMPT: andar até a frente dá o "Trocar de fantasia", e o E abre o guarda-roupa nos 👗 Conjuntos, no conjunto inteiro;
  *   - FOTOS: a câmera de sempre com a dupla do lado, e de perto (frente, três-quartos, lado, alto, dentro).
  *
  * node scripts/natalProvador.mjs /tmp/npv   (SO=sem|parque|prompt|fotos; CEL=1 no celular em pé)
@@ -170,7 +170,7 @@ if (parte('prompt')) {
     modo: document.querySelector('.armario .lista')?.dataset.modo ?? null,
     cartoes: [...document.querySelectorAll('.armario .lista .conjunto')].filter((c) => c.offsetParent !== null).length,
   }));
-  ok(painel.aberto && painel.filtro === 'fantasias' && painel.modo === 'inteira' && painel.cartoes >= 3, `o E abre o guarda-roupa no 🎃, na fantasia inteira (${JSON.stringify(painel)})`);
+  ok(painel.aberto && painel.filtro === 'conjuntos' && painel.modo === 'inteira' && painel.cartoes >= 3, `o E abre o guarda-roupa nos Conjuntos, no conjunto inteiro (${JSON.stringify(painel)})`);
   await foto('painel');
   // vestir uma fantasia inteira ali e ver no parque
   await j(() => document.querySelector('.armario .lista .conjunto')?.click());

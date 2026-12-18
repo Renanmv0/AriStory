@@ -11,7 +11,7 @@ import { SCENES, CENA_INICIAL } from './scenes';
 import { DUPLA } from './characters/cast';
 import { CLIMAS, Musica } from './audio/musica';
 import { EFEITOS } from './audio/efeitos';
-import { ARARAS_DA_ESTELLA, CHAPEUS_DA_ESTELLA, CONJUNTOS_DE_FANTASIA, ITENS, JOIAS_DA_ESTELLA, MODA_PRAIA, PREMIUM_DA_ESTELLA } from './world/itens';
+import { ARARAS_DA_ESTELLA, CHAPEUS_DA_ESTELLA, CONJUNTOS, ITENS, JOIAS_DA_ESTELLA, MODA_PRAIA, PREMIUM_DA_ESTELLA } from './world/itens';
 import { MEMORIAS } from './world/memoriasData';
 import { PRAGAS } from './world/bichosDoJardim';
 import { regadorDeJardim } from './world/regador';
@@ -333,9 +333,9 @@ if (carro && carro.length >= 2 && carro.slice(0, 2).every(Number.isFinite)) {
 (window as unknown as { aristoryItens: unknown }).aristoryItens = Object.fromEntries(
   Object.values(ITENS).map((i) => [i.id, i]),
 );
-// as fantasias inteiras do filtro 🎃 (id da fantasia -> ids das peças), para os testes
+// os conjuntos inteiros do filtro Conjuntos (id do conjunto -> ids das peças), para os testes
 (window as unknown as { aristoryConjuntosPorId: unknown }).aristoryConjuntosPorId = Object.fromEntries(
-  CONJUNTOS_DE_FANTASIA.map((f) => [f.id, f.pecas.map((p) => p.id)]),
+  CONJUNTOS.map((f) => [f.id, f.pecas.map((p) => p.id)]),
 );
 // as regras e a cartela do ateliê de tinta, para os testes
 (window as unknown as { aristoryTintas: unknown }).aristoryTintas = {

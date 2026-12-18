@@ -1542,13 +1542,21 @@ em algum lugar mais prático no Villa-Lobos durante o evento de Natal para poder
 facilmente no meio do parque, coloque em um lugar de fácil acesso porém sem tampar nada, deixe o modelo do provador
 bem bonito e detalhado."
 
-- **A fantasia inteira** (o filtro 🎃 do guarda-roupa, em TODO lugar que o abre): no alto da lista, a chave
+- **A fantasia inteira** (o filtro 🎃 do guarda-roupa — hoje 👗 Conjuntos, ver abaixo —, em TODO lugar que o abre): no alto da lista, a chave
   "🎭 Fantasia inteira" / "🧩 Peça por peça" (abre na inteira). Na inteira, um CARTÃO por fantasia completa que a
   pessoa tem (`CONJUNTOS_DE_FANTASIA` em `world/itens.ts`: as doze — vampiro, morceguinho, as cinco da caça, o boneco
   de neve, os dois quebra-nozes e os dois cisnes), com as bolinhas das cores das peças. Um toque veste tudo
   (`Game.vestirFantasiaInteira`, por cima do `vestirConjunto`: o corpo vai para o armário, nada se perde); tocar de
   novo na fantasia vestida tira só as peças dela. Peça por peça é a lista de antes. A fantasia que falta peça não
   aparece como cartão (as peças dela continuam no peça por peça).
+- **A aba virou 👗 CONJUNTOS** (pedido do Renan, 2026-12-18: "o uniforme da cabana, kit de inverno em Paris e outras
+  roupas que forem um conjunto completo com várias peças podem aparecer na aba Fantasias, que inclusive acho melhor
+  mudar o nome para a aba Conjuntos, pois eu quero que tenha todos os conjuntos lá"): `CONJUNTOS` em
+  `world/itens.ts` tem as 12 fantasias e mais 11 conjuntos (23 ao todo) — o inverno em Paris (vermelho e marinho), o uniforme da
+  Cabana (vermelho e verde), o uniforme e o treino dos Gatitos, a torcida dos Gatitos, a dama do xadrez (o prêmio da
+  Estella na arena), o garçom e o cozinheiro do Mania e o uniforme da portaria. Uma peça por vaga: o que tem duas
+  versões vira dois cartões. A chave ficou "🎭 Conjunto inteiro" / "🧩 Peça por peça", e o provador abre nela
+  (`g.abrirGuardaRoupa({ conjuntos: true })`). Os nomes dos conjuntos novos são meus (provisórios).
 - **O provador** (`world/natal/provadorDeNatal.ts`, montado por `eventos/natal/provadorNoParque.ts` desde a PRIMEIRA
   NEVE, junto com a árvore grande): um chalezinho de tábuas pintadas de vermelho de trenó, forrado de creme, de
   2 × 1,6 m, aberto na frente por um ARCO (recortado na própria fachada), com as cortinas de veludo amarradas pela
@@ -1558,8 +1566,8 @@ bem bonito e detalhado."
   e a capa no gancho; fora, o pinheirinho num barril, os presentes e os montinhos de neve.
 - **O lugar**: logo à esquerda de quem entra pelo portão (a ~7 m do largo), na neve entre a cerca e o muro do fundo,
   de frente para o largo. O ponto cego dele cai na cerca e no muro — nada que se procura (medido na foto da câmera de
-  sempre). "🎭 Trocar de fantasia" na frente do degrau abre o guarda-roupa direto no 🎃, na fantasia inteira
-  (`g.abrirGuardaRoupa({ fantasias: true })`).
+  sempre). "🎭 Trocar de fantasia" na frente do degrau abre o guarda-roupa direto nos Conjuntos, no conjunto inteiro
+  (`g.abrirGuardaRoupa({ conjuntos: true })`).
 - Peso (vista da entrada do parque, no dia 25): 536 → 569 desenhos por quadro e 250,8 mil → 284,2 mil triângulos
   (o provador pela `juntarPorCor` e pela `fundir`: eram 53 desenhos sem a junção por cor; as fotos de perto antes e depois
   dela são a mesma imagem).

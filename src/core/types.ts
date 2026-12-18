@@ -823,10 +823,11 @@ export interface GameAPI {
    * controlado. O movimento fica travado enquanto ele estiver aberto.
    */
   /**
-   * Abre o guarda-roupa. `{ fantasias: true }` abre direto no filtro 🎃 (o
-   * provador de Natal do parque: lá se vai para trocar de fantasia).
+   * Abre o guarda-roupa. `{ conjuntos: true }` abre direto no filtro 👗
+   * Conjuntos, no conjunto inteiro (o provador de Natal do parque: lá se vai
+   * para trocar de fantasia).
    */
-  abrirGuardaRoupa(opts?: { fantasias?: boolean }): void;
+  abrirGuardaRoupa(opts?: { conjuntos?: boolean }): void;
   /**
    * Abre o VESTIARIO do clube: o painel do guarda-roupa com o nome
    * "Vestiario" e duas abas — o guarda-roupa de sempre e as ROUPAS DE PISCINA
