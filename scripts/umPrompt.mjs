@@ -37,6 +37,8 @@ const CASOS = [
   { parte: 'capy', nome: 'Capy: a boia esperando', cena: 'clube', flags: presentes(5), grupo: ['natal:boia-do-capy', 'clube:salva-vidas'], espera: ['natal:boia-do-capy'] },
   { parte: 'capy', nome: 'Capy: tudo feito', cena: 'clube', flags: presentes(10), grupo: ['natal:boia-do-capy', 'clube:salva-vidas'], um: 'clube:salva-vidas', escolhas: 2 },
   { parte: 'pelusa', nome: 'Pelusa: o floco esperando', cena: 'casa', flags: presentes(9), grupo: ['natal:cortina', 'casa:janela'], espera: ['natal:cortina'] },
+  // bordado e não dado: "Dar o floco ao Pelusa" ainda é o passo do Natal (o natalToalha pegou o E abrindo um menu aqui)
+  { parte: 'pelusa', nome: 'Pelusa: o floco bordado esperando', cena: 'casa', flags: [...presentes(9), 'natal:2026:floco-bordado'], grupo: ['natal:cortina', 'casa:janela'], espera: ['natal:cortina'] },
   { parte: 'pelusa', nome: 'Pelusa: tudo feito', cena: 'casa', flags: presentes(10), grupo: ['natal:cortina', 'casa:janela'], um: 'natal:cortina', escolhas: 2 },
 ];
 

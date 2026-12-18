@@ -51,8 +51,9 @@ export function umPromptNoNatal(w: WorldBuilder, cena: 'villa-lobos' | 'clube' |
     casa: [
       {
         pergunta: 'O Pelusa está esperando no peitoril.',
-        // a janela é a mesma, dentro e fora do Natal: abrir a cortina e preparar o floco são os passos (`primeiraNeve.ts`)
-        evento: [{ id: 'natal:cortina', feito: (p) => !/^(Abrir a cortina|Preparar o floco)/.test(p.label) }],
+        // a janela é a mesma, dentro e fora do Natal: abrir a cortina, preparar o floco e dá-lo são os passos
+        // (`primeiraNeve.ts`, `flocoDoPelusa.ts`); "Ver a neve" e "Brincar com o floco" já são o de depois
+        evento: [{ id: 'natal:cortina', feito: (p) => !/^(Abrir a cortina|Preparar o floco|Dar o floco)/.test(p.label) }],
         deSempre: ['casa:janela'],
         anfitriao: 'evento',
       },

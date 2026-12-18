@@ -490,11 +490,18 @@ export const villaLobos: SceneDef = {
      * passagem. Os dois do lado de lá ficam: aquele lado não tem cabine nem
      * corredor, e sem nenhum canteiro a praça vira um prato de concreto.
      */
-    const canteirosPraca: Array<[number, number, number]> = [
-      [-6.4, -13.6, 1.15], [-8.6, -17.4, 0.95],
+    /*
+     * O DE (−6,4; −13,6) SAIU TAMBÉM (pedido do Renan, 2026-12-18: o Gatito sumia dentro dele no dia de Natal, e
+     * o lugar virou o do tablado das coelhinhas). O sorteio dele continua sorteado — o `w.rng()` da flor e o
+     * `w.range()` do giro —, só não entra no mundo: tirar as duas chamadas mudaria tudo o que é sorteado depois.
+     */
+    const canteirosPraca: Array<[number, number, number, boolean]> = [
+      [-6.4, -13.6, 1.15, false], [-8.6, -17.4, 0.95, true],
     ];
-    for (const [x, z, r] of canteirosPraca) {
-      w.add(w.place(canteiro(r, undefined, w.rng()), x, 0, z, w.range(0, 6.28)));
+    for (const [x, z, r, fica] of canteirosPraca) {
+      const peca = w.place(canteiro(r, undefined, w.rng()), x, 0, z, w.range(0, 6.28));
+      if (!fica) continue;
+      w.add(peca);
       w.blockCircle(x, z, r + 0.1);
     }
 
@@ -523,11 +530,13 @@ export const villaLobos: SceneDef = {
     luzesDosPostes.grupo.userData.luzes = luzesDosPostes;
     w.onUpdate((dt) => luzesDosPostes.update(dt, w.game.playerPosition()));
 
-    for (const [x, z, r] of [[-3.6, -12.2, 0.1], [3.6, -12.2, -0.1], [-13.2, -22.5, 1.1]] as const) {
+    // o banco de (−3,6; −12,2) e a lixeira de (−5,2; −11,6) foram para a beira da praça, do lado do gramado (pedido
+    // do Renan, 2026-12-18): o canto virou o tablado das coelhinhas no Natal, e o banco olha para ele de lado
+    for (const [x, z, r] of [[-8.6, -14.2, Math.PI / 2], [3.6, -12.2, -0.1], [-13.2, -22.5, 1.1]] as const) {
       w.banco(x, z, r);
     }
 
-    for (const [x, z] of [[6.9, -18.9], [-5.2, -11.6]] as const) {
+    for (const [x, z] of [[6.9, -18.9], [-9.1, -11.5]] as const) {
       w.add(w.place(bin(), x, 0, z));
       w.blockCircle(x, z, 0.35);
     }

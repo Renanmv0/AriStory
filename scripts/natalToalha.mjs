@@ -103,7 +103,8 @@ try {
       await usar(abrirLaco);
       await passarAte('O Jean-Luc perguntou'); await foto('maquina-embrulhada');
       await escolher('Deixar para depois');
-      await usar('Falar com o Cookie'); await escolher('🎁 Ver a máquina');
+      // com o passo do Natal esperando, o Cookie só tem o guichê (`eventos/natal/umPromptNoNatal.ts`): volta-se por ele
+      await usar(abrirLaco); await passarAte('O Jean-Luc perguntou');
       await escolher('🎀 Puxar a fita dourada');
       // A VIRADA (docs/NATAL.md §1.8): os dois na frente da cabine, a conversa e a decisão de verdade
       await passarAte('Até a máquina do Cookie'); await foto('a-virada-os-dois');
@@ -137,7 +138,8 @@ try {
       await passarAte('Primeiro nome riscado'); await foto('primeiro-riscado');
       await passarAte('mesinha do lado da sorveteria'); await foto('caminho-da-mesinha');
       await p.waitForFunction(flag=>{document.querySelector('.dialogue.show')?.click();return window.jogo.flag(flag);},entregue);
-      await abrir('?natal&cena=villa-lobos'); await usar('Ver a dedicatória do Cookie');
+      // feito o passo do Natal, o Cookie tem um prompt só: a dedicatória mora no menu dele
+      await abrir('?natal&cena=villa-lobos'); await usar('Falar com o Cookie'); await escolher('🎟️ Ver a dedicatória do Cookie');
       await passarAte('Deixei o meu'); await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.equal(await p.evaluate(()=>JSON.parse(localStorage.getItem('aristory.save.v1.natal-2026')).memories.filter(m=>m.id==='natal-2026-presente-cookie').length),1);
       await usar('Ajustar a colher do Mano'); await escolher('🍒 Vermelho-cereja'); await escolher('Guardar para depois');
@@ -219,7 +221,8 @@ try {
       assert.ok(await p.evaluate(()=>!window.jogo.player.riding && !window.jogo.parceiro.riding && !window.jogo.naMaoDaCena.size));
     }
     await abrir('?natal&cena=villa-lobos');
-    await usar('Rever a sobremesa da ceia');
+    // feita a sobremesa, o Mano tem um prompt só: o rever mora no menu dele
+    await usar('Pedir sorvete pro Mano'); await escolher('🍨 Rever a sobremesa da ceia');
     await passarAte(motivo?'calda de morango':'calda de maracujá');
     if(motivo){
       await escolher('🥭 Ver o globo de manga'); await passarAte('Os cubinhos');
