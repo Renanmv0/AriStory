@@ -57,6 +57,8 @@ const PECAS = [
   ['placar-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
   // o provador de Natal na beira do portão (NATAL.md §5.14)
   ['provador-de-natal', 'villa-lobos&ate=dia', [], 'natal'],
+  // o tablado das coelhinhas na praça da roda (`world/natal/tabladoDasCoelhas.ts`, só no dia 25)
+  ['tablado-das-coelhas', 'villa-lobos&ate=dia', [], 'natal'],
   ['corda-de-bandeirinhas', 'villa-lobos&ate=dia', [], 'natal'],
   ['placa-de-gelo-fino', 'villa-lobos&ate=dia', [], 'natal'],
   // a cerca, o arco e os enfeites na neve em volta da ceia (NATAL.md §1.5, a etapa 2): os enfeites são fundo

@@ -106,6 +106,10 @@ export abstract class Bicho {
   protected get deServico(): boolean {
     return this.servindo;
   }
+  /** se alguém mandou ele a algum lugar (`irPara`/`seguir`) e ele ainda não chegou */
+  get temMissao(): boolean {
+    return this.missao !== null;
+  }
 
   protected readonly area: AreaDoBicho;
   private readonly jeito: Required<JeitoDoBicho>;

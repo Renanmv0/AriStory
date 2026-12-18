@@ -38,6 +38,8 @@ import { montarDancaNoGelo } from './dancaNoGelo';
 import { JOSEFINA_NA_CABANA, montarOCurlingNoMundo, naPistaDeCurling, type RioDoCurling } from './curlingNoRio';
 import { alturaNaPassarela, beiraDoRio } from '../../world/beiraDoRio';
 import { montarJogoDeCurling } from './jogoDeCurling';
+import { montarApresentacaoDasCoelhas, TABLADO_NO_PARQUE, type ApresentacaoDasCoelhas } from './apresentacaoDasCoelhas';
+import { LUGAR_NO_TABLADO, TABLADO, type Papel } from './coreografiaDasCoelhas';
 
 /*
  * O DIA DE NATAL NO VILLA-LOBOS (`docs/NATAL.md`, §5; pedido do Renan: "no dia
@@ -230,15 +232,19 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     rocco.correr(true);
   };
 
-  // as irmãs dançando na praça da roda, e o Gatito de jurado
+  // as irmãs no tablado da praça da roda (ensaiando o dia inteiro; o show é `apresentacaoDasCoelhas.ts`), e o Gatito de
+  // jurado na frente, do lado de onde a dupla assiste
+  const noTablado = (p: Papel): V2 => ({ x: TABLADO_NO_PARQUE.x + LUGAR_NO_TABLADO[p].x, z: TABLADO_NO_PARQUE.z + LUGAR_NO_TABLADO[p].z });
   const IRMAS: Array<[V2, () => CoelhaDaTorcida]> = [
-    [{ x: -5.0, z: -15.0 }, () => new Luna(area({ x: -5.0, z: -15.0 }))],
-    [{ x: -3.6, z: -15.7 }, () => new Sol(area({ x: -3.6, z: -15.7 }))],
-    [{ x: -2.2, z: -15.0 }, () => new Estrella(area({ x: -2.2, z: -15.0 }))],
+    [noTablado('luna'), () => new Luna(area(noTablado('luna')))],
+    [noTablado('sol'), () => new Sol(area(noTablado('sol')))],
+    [noTablado('estrella'), () => new Estrella(area(noTablado('estrella')))],
   ];
-  const irmas = IRMAS.map(([p, f]) => por(f(), p.x, p.z, virarPara(p, camera)));
-  const GATITO = { x: -6.6, z: -12.9 };
-  const gatito = por(new Gatito(area(GATITO)), GATITO.x, GATITO.z, virarPara(GATITO, { x: -3.6, z: -15.4 }));
+  const irmas = IRMAS.map(([p, f]) => por(f(), p.x, p.z, 0));
+  for (const c of irmas) c.group.position.y = TABLADO.altura;
+  const GATITO = { x: TABLADO_NO_PARQUE.x - 1.6, z: TABLADO_NO_PARQUE.z + 2.5 };
+  const gatito = por(new Gatito(area(GATITO)), GATITO.x, GATITO.z, virarPara(GATITO, TABLADO_NO_PARQUE));
+  let apresentacao: ApresentacaoDasCoelhas | null = null;
 
   // a Valentina posando e o Pietro fotografando
   const VALENTINA = { x: -6.4, z: 12.4 }, PIETRO = { x: -4.9, z: 13.5 };
@@ -286,11 +292,13 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   }
 
   // ------------------------------------------------- o que cada um faz, no relógio do jogo
-  let proximaDanca = 0.5, proximoGatito = 3, proximaPose = 1, proximoLeque = 2, proximaLiz = 2.5;
+  let proximoGatito = 3, proximaPose = 1, proximoLeque = 2, proximaLiz = 2.5;
   let leque = false;
   /** a guerra de neve no campinho: enquanto ela dura, a turma está na arquibancada e ninguém brinca do jeito de sempre */
   const guerra: EstadoDaGuerra = { ativa: false };
   w.onUpdate((dt) => {
+    // a coreografia das irmãs anda antes: a pose de cada uma e o lugar dela são do mesmo instante
+    apresentacao?.antesDoQuadro(dt);
     for (const b of vivos) b.update(dt);
     if (guerra.ativa) return;
     tempo += dt;
@@ -309,12 +317,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
       flynn.seguir(C.x + Math.cos(aF + 0.5) * RAIO_DA_CORRIDA, C.z + Math.sin(aF + 0.5) * RAIO_DA_CORRIDA, 2.6);
       rocco.seguir(C.x + Math.cos(aR + 0.5) * RAIO_DA_CORRIDA, C.z + Math.sin(aR + 0.5) * RAIO_DA_CORRIDA, 2.6);
     }
-    // a dança das irmãs (a coreografia da festa da torcida, 10,8 s) e o jurado
-    proximaDanca -= dt;
-    if (proximaDanca <= 0) {
-      proximaDanca = 13;
-      irmas.forEach((c) => c.dancarAFesta());
-    }
+    // o jurado (as irmãs ensaiam no tablado: `apresentacaoDasCoelhas.ts`)
     proximoGatito -= dt;
     if (proximoGatito <= 0) { proximoGatito = 5.5; gatito.sixSeven(); }
     // a sessão de fotos
@@ -359,12 +362,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     ['Flynn', 'Volta número quarenta! O Rocco jura que tá na frente, mas eu tô uma volta inteira na frente dele.'],
     ['Rocco', 'Uma volta na frente? Você tá contando a volta que tropeçou no presente!'],
   ], () => { flynn.acenar(1.4); });
-  conversaCom('irmas', 'Ver a dança das irmãs', '💃', () => ({ x: -3.6, z: -13.6 }), () => [
-    ['Luna', 'É a coreografia de Natal! A Sol inventou o passo do floco de neve.'],
-    ['Sol', 'E a Estrella inventou o de não escorregar na neve!'],
-    ['Estrella', '…Feliz Natal.'],
-  ], () => { proximaDanca = 0; });
-  conversaCom('gatito', 'Feliz Natal, Gatito!', '📖', de(gatito, 0.7, 0.5), () => [
+  // as irmãs: o "Ver a dança das irmãs" é o show do tablado (`apresentacaoDasCoelhas.ts`, montado mais abaixo)
+  conversaCom('gatito', 'Feliz Natal, Gatito!', '📖', de(gatito, -0.45, 0.75), () => [
     ['Gatito', 'Six, seven! Elas me pediram para ser o jurado. Nota dez para as três: é Natal.'],
     [A, 'Jurado mais justo do Villa-Lobos.'],
   ], () => gatito.sixSeven());
@@ -535,6 +534,13 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
     },
   });
 
+  // ------------------------------------------------- a apresentação das irmãs no tablado da praça da roda (NATAL.md §5.15)
+  const [luna, sol, estrella] = irmas;
+  apresentacao = montarApresentacaoDasCoelhas(w, {
+    irmas: { luna, sol, estrella }, gatito, noel, deServico, ocupado: guerra,
+    tomadaDaIsometrica: (g) => zoom.tomadaDaIsometrica(g),
+  });
+
   // ------------------------------------------------- o show do Jean-Luc no lago congelado (NATAL.md §5.11)
   // antes dos enfeites da beira: os holofotes em volta do lago são do mundo, e os enfeites fogem deles.
   // A plateia é a turma sem o Capy e o Noel (os dois já têm a cena engraçada deles no Natal).
@@ -571,7 +577,7 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   enfeitarABeira(w, pecas, bengalas);
 
   // ------------------------------------------------- a neve (depois de tudo pronto: a camada acha o chão de cada um)
-  montarNeveNoParque(w, { agua: pecas.agua, doParque, limpas: [pecas.mesaDePiquenique] });
+  montarNeveNoParque(w, { agua: pecas.agua, doParque, limpas: [pecas.mesaDePiquenique, apresentacao.tablado] });
 
   // ------------------------------------------------- as bolinhas de neve: pegar em qualquer lugar de neve e jogar
   const beira = pecas.beira, agua = pecas.agua;

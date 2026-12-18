@@ -523,6 +523,28 @@ Meça a dança pelos picos (`medidaDoGesto`, `giroDaFesta`) num laço que corre
 até ela ACABAR, nunca por número de amostras: o navegador do teste roda o
 jogo a ~1/5 da velocidade (`scripts/festa.mjs`).
 
+## Coreografia de verdade: a POSE INTEIRA como conta pura (as coelhinhas no tablado)
+
+A coreografia de Natal das coelhinhas (`eventos/natal/coreografiaDasCoelhas.ts`) é o molde de dança LONGA e fluida,
+com vários bichos e um personagem de outra classe (o Noel) no mesmo número:
+
+- **Uma função pura do relógio devolve a pose inteira** (`poseDaCoelha(quem, t)`, `poseDoNoel(t)`): lugar, giro,
+  altura e cada junta. Nada de three e nada de estado — o teste sem navegador
+  (`scripts/coreografiaDasCoelhas.mjs`) varre o relógio de 5 em 5 ms atrás de salto (o passo de meio milésimo anda
+  pouco), velocidade, esbarrão (a folga entre dois corpos) e pé fora do palco, e fotografar um instante parado dá
+  sempre a mesma imagem.
+- **O bicho só VESTE a pose**: um campo `danca` (`CoelhaDaTorcida`, `Noel`) que, ligado, escreve as juntas no fim do
+  `animar` e sai; o grupo (lugar, giro, altura) quem escreve é a cena. O pivô de cada conta é o mesmo do bicho (o
+  tronco deita em volta do quadril e as pernas voltam; agachar desce o corpo o quanto o pé subiu).
+- **Fluida = passos suaves + troca misturada**: cada trecho é uma conta suave, e a troca de um para o outro mistura os
+  dois em meio segundo (`naFila`); o giro mistura pelo caminho curto (`desenrolar`) e mudar de direção andando mistura
+  VETORES, não ângulos (misturar ângulos dava um pulo de 2π).
+- **As orelhas e os pompons chegam depois**: a mesma conta lida um tico antes (0,09 s), e não uma mola — sem estado.
+- **O relógio anda ANTES dos bichos** no quadro (`antesDoQuadro`, chamado pela cena antes do `update` da turma): a
+  pose e o lugar são do mesmo instante.
+- **Empréstimo sem briga**: o ensaio de todo dia só manda nelas quando estão no lugar e livres (`temMissao` do
+  `Bicho`, a festa, a torcida); se outra cena move uma, ele larga na hora.
+
 ## Bicho de água (os patos, a garça e os tigres-d'água do lago)
 
 O lago do Villa Lobos tem três bichos que não pisam no chão, e eles pediram

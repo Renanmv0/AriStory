@@ -4,6 +4,7 @@ import { PALETTE as P } from '../../palette';
 import { letreiro } from '../../world/props';
 import { Bicho, type AreaDoBicho, type PoseDoBicho } from './Bicho';
 import type { VozDaFala } from '../../core/types';
+import type { PoseDeCoelhaNaDanca } from '../../eventos/natal/coreografiaDasCoelhas';
 
 /**
  * AS COELHAS DA TORCIDA: a LUNA e as irmãs dela, a SOL e a ESTRELLA — as três
@@ -200,6 +201,14 @@ export class CoelhaDaTorcida extends Bicho {
   private papelNaFesta: PapelNaFesta = 'luna';
   private sentidoDaFesta: 1 | -1 = 1;
   private maiorGiroDaFesta = 0;
+
+  /**
+   * A COREOGRAFIA DE NATAL (`eventos/natal/coreografiaDasCoelhas.ts`): com uma pose aqui, o corpo inteiro é ela —
+   * escrita direto, sem a suavização de sempre (a suavidade já é da conta, e a foto de um instante parado tem que ser
+   * sempre a mesma). O lugar no tablado e o giro são do GRUPO, e quem escreve é a cena. `null` devolve a coelha de
+   * sempre, que sai da última pose pela mistura de sempre.
+   */
+  danca: PoseDeCoelhaNaDanca | null = null;
 
   /** a cabeça (o conversível da Tia Liz pendura nela os óculos de sol da Luna) */
   get cabecaDaCoelha(): THREE.Group {
@@ -1040,6 +1049,11 @@ export class CoelhaDaTorcida extends Bicho {
     this.alturaAgora = 0;
     if (this.relogioDoSalto >= 0) this.poseDoSalto(this.relogioDoSalto);
     else if (this.relogioDaEstrelinha >= 0) this.poseDaEstrelinha(this.relogioDaEstrelinha);
+    // a coreografia de Natal manda no corpo inteiro
+    if (this.danca) {
+      this.posarDanca(this.danca, fase);
+      return;
+    }
 
     // ------------------------------------------------- a bolinha de neve
     if (this.relogioDePegar >= 0) {
@@ -1056,6 +1070,57 @@ export class CoelhaDaTorcida extends Bicho {
         b.rotation.x = Math.atan2(Math.sin(b.rotation.x), Math.cos(b.rotation.x));
       } else this.poseDoArremesso(this.relogioDoArremesso);
     }
+  }
+
+  /**
+   * A POSE DA COREOGRAFIA, escrita direto. Três contas de pivô, as mesmas do resto da coelha:
+   * - o tronco DEITA em volta do QUADRIL (`frente` e `lado`, como no abaixar da neve), e as pernas giram de volta — o pé
+   *   fica no chão; na estrelinha (`rola`) o pivô sobe até o meio do corpo (o `CENTRO_DA_VOLTA`), e as pernas vão junto;
+   * - AGACHAR é a perna indo para a frente (`−0,6 · agacha`) e o corpo descendo exatamente o que o pé subiu;
+   * - a perna da pose é medida contra o CHÃO: o que o tronco deitou é descontado dela.
+   */
+  private posarDanca(p: PoseDeCoelhaNaDanca, fase: number): void {
+    const e = this.ficha.escala;
+    const hQ = 0.2 * e;
+    const hL = hQ + (CENTRO_DA_VOLTA - 0.2) * e * Math.min(1, Math.abs(p.rola) / 0.3);
+    const roda = p.lado + p.rola;
+    const joelho = -0.6 * p.agacha;
+    const desce = 0.2 * e * (1 - Math.cos(joelho));
+    this.corpo.rotation.set(p.frente, 0, roda);
+    this.corpo.position.set(
+      hL * Math.sin(roda) + p.quadril * e,
+      hQ * (1 - Math.cos(p.frente)) + hL * (1 - Math.cos(roda)) - desce,
+      -hQ * Math.sin(p.frente),
+    );
+    for (const [i, perna] of this.pernas.entries()) {
+      const lado = i === 0 ? -1 : 1;
+      perna.rotation.x = p.pernas[i].frente - p.frente + joelho;
+      perna.rotation.z = lado * p.pernas[i].abre - p.lado;
+    }
+    for (const [i, braco] of this.bracos.entries()) {
+      const lado = i === 0 ? -1 : 1;
+      braco.rotation.z = lado * p.bracos[i].abre;
+      braco.rotation.x = p.bracos[i].frente;
+    }
+    for (const [i, pompom] of this.pompons.entries()) {
+      pompom.position.y = -0.2 - 0.07 * p.estica;
+      const chacoalha = Math.sin(p.ritmo * 26 + i * 1.7) * p.sacode;
+      pompom.rotation.z = chacoalha;
+      pompom.rotation.x = chacoalha * 0.6;
+      pompom.scale.setScalar(1 + Math.abs(Math.sin(p.ritmo * 26 + i)) * 0.22 * p.sacode);
+    }
+    this.cabeca.rotation.set(p.cabeca.frente, p.cabeca.vira, p.cabeca.lado);
+    for (const [i, orelha] of this.orelhas.entries()) {
+      const lado = i === 0 ? -1 : 1;
+      orelha.rotation.x = p.orelhas.tras;
+      orelha.rotation.z = -lado * (this.aberturaDaOrelha + p.orelhas.abre) + p.orelhas.lado;
+    }
+    if (this.temPontaDobrada) this.pontaDaOrelha.rotation.x = 0.55 - 0.35 * p.orelhas.tras;
+    // os olhos da pose, com a piscada de sempre por cima
+    const piscando = Math.max(0, Math.sin(fase * 1.8) - 0.985) * 60;
+    const aberto = this.ficha.olhoSereno ? ABERTURA_SERENA : 1;
+    for (const olho of this.olhos) olho.scale.y = Math.max(0.12, aberto * p.olhos - Math.min(1, piscando));
+    this.alturaAgora = p.y;
   }
 
   /**

@@ -177,6 +177,25 @@ export const CLIMAS: Record<string, Clima> = {
     palmas: true,
   },
   /**
+   * A COREOGRAFIA DE NATAL DAS COELHINHAS (o show do tablado na praça da roda, `eventos/natal/apresentacaoDasCoelhas.ts`):
+   * a festa da torcida vestida de dezembro — os mesmos 120 por minuto da contagem delas (um tempo a cada meio segundo),
+   * reto, bumbo e palmas no 2 e no 4, com a melodia no sininho e o guizo de trenó no contratempo. Em sol, o giro
+   * I–vi–ii–V das canções de Natal.
+   */
+  'coreografia-das-coelhas': {
+    bpm: 120,
+    tonica: 43, // sol
+    giro: [maj7(0), m7(9), m7(2), dom7(7)],
+    melodia: 0.9,
+    chocalho: false,
+    escala: PENTA,
+    reto: true,
+    bumbo: true,
+    palmas: true,
+    sinos: true,
+    guizo: true,
+  },
+  /**
    * A MONTAGEM DE NATAL (a abertura do Natal, `eventos/natal/montagemDaCasa.ts`): os dois enfeitando a casa, sem
    * fala — a música é que conta. Caixinha de música de dezembro: 104 bpm em fá, o giro I–IV–ii–V que volta para
    * casa, o arpejo de caixinha correndo, a marimba cantando bastante e o chocalho de guizo no contratempo. Sem

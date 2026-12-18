@@ -3,6 +3,7 @@ import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { Bicho, type AreaDoBicho, type PoseDoBicho } from './Bicho';
 import type { VozDaFala } from '../../core/types';
+import type { PoseDoNoelNaDanca } from '../../eventos/natal/coreografiaDasCoelhas';
 
 /**
  * O NOEL, o peru que trabalha no bar de sucos do clube. O nome e do Renan.
@@ -366,7 +367,37 @@ export class Noel extends Bicho {
     // no carinho ele aperta os olhos de contente
     const olhoAberto = 1 - carinho * 0.7;
     for (const olho of this.olhos) olho.scale.y = Math.max(0.2, olhoAberto);
-    if (this.cena) this.posarCena(this.cena.nome, this.cena.t);
+    if (this.danca) this.posarDanca(this.danca);
+    else if (this.cena) this.posarCena(this.cena.nome, this.cena.t);
+  }
+
+  /**
+   * A COREOGRAFIA DE NATAL DAS COELHINHAS (o número dele no fim, `eventos/natal/coreografiaDasCoelhas.ts`): com uma
+   * pose aqui, o corpo é ela, escrito direto (a suavidade é da conta). O lugar e o giro são do grupo (a cena escreve).
+   */
+  danca: PoseDoNoelNaDanca | null = null;
+
+  private posarDanca(p: PoseDoNoelNaDanca): void {
+    const k = p.sentar;
+    // sentado no chão: a mesma conta da entrada dele na ceia (o traseiro na neve, o peito para cima, as patas à frente)
+    this.corpo.position.y = -0.165 * k;
+    this.corpo.rotation.set(-0.3 * k + p.frente, 0, p.lado);
+    for (let i = 0; i < this.patas.length; i++) {
+      this.patas[i].rotation.x = -1.35 * k + p.patas[i];
+      this.patas[i].rotation.z = (i === 0 ? -1 : 1) * 0.35 * k;
+    }
+    for (let i = 0; i < this.asas.length; i++) {
+      this.asas[i].rotation.z = (i === 0 ? -1 : 1) * p.asas[i].abre;
+      this.asas[i].rotation.x = p.asas[i].frente;
+    }
+    for (let i = 0; i < this.penasDoLeque.length; i++) {
+      const kk = i / (this.penasDoLeque.length - 1) - 0.5;
+      this.penasDoLeque[i].rotation.z = kk * 2.6 * p.leque;
+    }
+    this.leque.rotation.x = p.lequeInclina;
+    this.pescoco.rotation.set(p.pescoco.frente, p.pescoco.vira, p.pescoco.lado);
+    this.cabeca.rotation.set(p.cabeca.frente, 0, p.cabeca.lado);
+    for (const olho of this.olhos) olho.scale.y = p.olhos;
   }
 
   /** a pose de cena por cima da de sempre (ver `cena`) */

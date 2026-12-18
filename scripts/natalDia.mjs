@@ -244,11 +244,19 @@ async function terminar(fotoNome) {
   for (;;) {
     const fim = await p.waitForFunction(() => {
       const d = document.querySelector('.dialogue.show');
+      // a pergunta do fim (a das irmãs: ver a apresentação agora?): "Daqui a pouco" (o show é o natalCoelhas.mjs)
+      if (document.querySelector('.escolhas.show button')) return 'escolha';
       if (d && d.textContent !== window.__ultima) return 'fala';
       if (!d && !window.jogo.player.locked) return 'fim';
       return false;
     }, null, { polling: 250 }).then((h) => h.jsonValue());
     if (fim === 'fim') return;
+    if (fim === 'escolha') {
+      await p.waitForTimeout(500);
+      await p.evaluate(() => { const bs = [...document.querySelectorAll('.escolhas.show button')]; bs[bs.length - 1]?.click(); });
+      await p.waitForTimeout(400);
+      continue;
+    }
     await p.waitForTimeout(700);
     if (fotoNome && n === 0) await foto(fotoNome);
     n++;

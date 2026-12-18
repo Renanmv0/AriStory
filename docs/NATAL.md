@@ -1585,6 +1585,52 @@ bem bonito e detalhado."
   🎃, e as fotos).
 
 
+### 5.15 A coreografia de Natal das coelhinhas, no tablado da roda (FEITO, 2026-12-18)
+
+Pedido do Renan: "perto da roda gigante, o Gatito ficou escondido dentro do canteiro, pode tirar esse canteiro dali
+[…] queria que as coelhinhas tivessem realmente uma coreografia de Natal, uma animação bem feita, com uma câmera
+olhando elas diferente e mais alguns ângulos dinâmicos […] foque em deixar a animação da coreografia bem fluida e
+bonita; o Gatito assiste com a gente e mais alguns personagens que estiverem ali perto, como o Noel. Pode adicionar
+uma faixa no chão ou um tablado […] Pode colocar os bancos e a lixeira que estão ali em outro lugar […] pode também ter
+uma participação engraçada do Noel […] a maioria da coreografia será só das coelhinhas, mas no final elas ensaiaram
+algo com o Noel também."
+
+- **A praça da roda** (`scenes/villaLobos.ts`, para sempre, dentro e fora do Natal): o canteiro de (−6,4; −13,6) saiu
+  (o sorteio dele continua sorteado: nada mais do parque andou), o banco foi para a beira da praça, de lado, e a
+  lixeira para perto do poste.
+- **O tablado** (`world/natal/tabladoDasCoelhas.ts`, só no dia 25, no lugar do canteiro, com colisor): 4,6 × 3,2 m e
+  20 cm de altura, piso de réguas de deque com a tampa de bisel, a saia de veludo vermelho PREGUEADA com o vivo
+  dourado, o festão em barriguinhas com o pisca-pisca correndo, o arco do fundo em colunas de bengala com a estrela
+  dourada acesa, dois pinheirinhos enfeitados com os presentes, a escadinha (por onde o Noel sobe) e a ribalta de
+  lampiõezinhos com a luz pintada no piso. A neve não cai em cima dele.
+- **O ensaio de sempre**: o dia inteiro as três ensaiam em cima do tablado (uma volta de 12 s: os sinos e a onda),
+  e o Gatito fica de jurado na frente. O ensaio só manda nelas quando estão no lugar e livres: a guerra de neve, o
+  show do Jean-Luc, o curling e a foto da turma levam as três como antes, e o ensaio pega de novo quando elas voltam.
+- **A coreografia** (`eventos/natal/coreografiaDasCoelhas.ts`, sem three: uma CONTA do relógio do show, a 120 por
+  minuto; ~50 s): dormindo, acordando em cânone, os sinos, a onda, a troca, o FLOCO (a roda girando, as três
+  viradas para fora), os destaques (o salto da Sol, a pirueta dupla da Luna, a estrelinha da Estrella), a fila dos
+  chutes em onda, o chamado ao Noel ("Eu?!"), o TRENÓ (as três de renas e o Noel de cocheiro dando a volta no
+  tablado), a ÁRVORE (o Noel abre o leque inteiro, a Sol e a Estrella penduram os pompons nele no tempo da música, e a
+  Luna, escondida atrás, pula de estrela aberta por cima dele: a estrela da ponta), a pirueta do Noel todo prosa… o
+  Noel tonto, cambaleando, e o tombo sentado no tablado, com as três tapando a cara; e o final, a mesura dos quatro.
+  É fluida porque cada trecho é uma conta suave e a troca de um para o outro é uma mistura de meio segundo; as orelhas
+  e os pompons chegam depois do corpo (a mesma conta lida um tico antes). O `scripts/coreografiaDasCoelhas.mjs` varre
+  o relógio inteiro de 5 em 5 ms: nenhum salto, velocidade de gente, ninguém encosta em ninguém, todo mundo em cima do
+  tablado, e cada momento acontecendo.
+- **A apresentação** (`eventos/natal/apresentacaoDasCoelhas.ts`): "Ver a dança das irmãs" na frente do tablado (a
+  conversa conta na listinha do dia), e "Ver a apresentação": a dupla na primeira fila, o Gatito do lado, e o Noel,
+  que vem do bar. A câmera nasce na isométrica e passeia: por cima dos ombros dos dois, rente ao chão, andando de lado
+  nos sinos, de cima na onda e no floco (girando com a roda), de perto em cada destaque, o contraplano de trás delas
+  no chamado (a plateia e o Noel), aberta no trenó, de baixo para a estrela, torta no Noel tonto. Quando ela passa da
+  plateia para a frente, ela CORTA (deslizando, atravessava a cabeça dos dois). A música é a
+  `coreografia-das-coelhas` (120 bpm em sol: bumbo, palmas, sininho e guizo), e os sons caem nos momentos (os sinos
+  de cada uma acordando, o quique do salto, o "fiu" da pirueta, os aplausos, o apito da queda e o "pof" do tombo). A
+  memória "A coreografia de Natal". As falas são minhas (provisórias).
+- Peso (perto do tablado, no dia 25): 2030 → 2069 desenhos por quadro e 808,7 mil → 875,6 mil triângulos.
+- Teste: `scripts/natalCoelhas.mjs` (sem o tablado fora do dia 25; o tablado, o colisor e as três em cima ensaiando;
+  o show parado em cada momento, com foto; as falas, a memória e tudo de volta; `FILME=1` fotografa de meio em meio
+  segundo).
+
 ### Um prompt por personagem (FEITO, 2026-12-18)
 
 Pedido do Renan: "quando tem alguma interação nova com certo personagem em um evento, as outras interações continuam
