@@ -203,12 +203,12 @@ const dancar = async (rotulo, soMarcos) => {
     if (r === 'espera') { await p.waitForTimeout(200); continue; }
     break;
   }
-  return { falas, medidas };
+  return { falas, medidas, barrinha };
 };
 
-const conferirDanca = (rotulo, { falas, medidas }, soMarcos) => {
+const conferirDanca = (rotulo, { falas, medidas, barrinha }, soMarcos) => {
   console.log('  falas:\n   ' + falas.join('\n   '));
-  const ordem = ['concede', 'derrubar', 'tá bem', 'propósito', 'Pouso de bunda', 'Técnica|Bonito', 'Capa de revista', 'Pelo tombo', 'mais linda'].map((t) => falas.findIndex((f) => new RegExp(t).test(f)));
+  const ordem = ['concede', 'derrubar', 'tá bem', 'propósito', 'Pouso de bunda', 'impecável', 'Tirei um décimo', 'PELO tombo', 'Pra mim foi dez'].map((t) => falas.findIndex((f) => new RegExp(t).test(f)));
   ok(ordem.every((i, k) => i >= 0 && (k === 0 || i > ordem[k - 1])), `${rotulo}: as falas na ordem (${ordem.join(',')})`);
   const nomes = Object.keys(medidas).filter((k) => k !== 'jurados');
   const piorPe = Math.min(...nomes.map((k) => Math.min(medidas[k].peR, medidas[k].peA)));
@@ -338,7 +338,7 @@ if (parte('danca')) {
   const cisne = await p.evaluate((ids) => { const j = window.jogo; const de = (q) => ids.filter((id) => j.wardrobeItems(q).some((i) => i.id === id)).length;
     return { flag: !!j.flag('natal:2026:kit-cisne-de-inverno'), ari: de('ari'), renan: de('renan') }; }, CISNE);
   ok(cisne.flag && cisne.ari === 9 && cisne.renan === 9, `a dança dá o kit cisne de inverno (Ari ${cisne.ari}/9, Renan ${cisne.renan}/9)`);
-  const iCisne = r.falas.findIndex((f) => f.includes('figurino do cisne')), iRocco = r.falas.findIndex((f) => f.includes('Pelo tombo'));
+  const iCisne = r.falas.findIndex((f) => f.includes('figurino do cisne')), iRocco = r.falas.findIndex((f) => f.includes('PELO tombo'));
   ok(iCisne > iRocco && iRocco >= 0, `a Valentina entrega o cisne depois dos jurados (${iRocco} → ${iCisne})`);
   ok(!e.dancando && e.solto && !e.poseLivre, `tudo de volta: a dupla solta e de pose de sempre (${JSON.stringify({ ...e, assistem: undefined })})`);
   ok(e.acesos === 0 && e.plaquinhas === 0, 'os holofotes apagados e as plaquinhas guardadas');
