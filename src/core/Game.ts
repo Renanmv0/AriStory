@@ -3,7 +3,7 @@ import { IsoCamera } from './IsoCamera';
 import { Input } from './Input';
 import { SaveState } from './SaveState';
 import { matrizSoQuandoMexe } from './matrizSoQuandoMexe';
-import { Ui } from '../ui/Ui';
+import { Ui, type LembreteDoDiario } from '../ui/Ui';
 import { Player } from '../entities/Player';
 import { Companion } from '../entities/Companion';
 import { Beijo } from '../entities/Beijo';
@@ -14,6 +14,7 @@ import { MaosDadas } from '../entities/MaosDadas';
 import { Som } from '../audio/Som';
 import type { SomNome } from '../audio/efeitos';
 import { CharacterRig } from '../characters/CharacterRig';
+import type { PoseLivre } from '../characters/poseLivre';
 import { Previa } from '../characters/Previa';
 import { VOZES } from '../characters/vozes';
 import {
@@ -24,6 +25,8 @@ import type { Interactable } from '../world/Interactable';
 import {
   SLOTS_ROUPA,
   type Coleta,
+  type DadosDaViagem,
+  type Bounds,
   type DecoracaoNoSave,
   type GameAPI,
   type HoldPose,
@@ -36,12 +39,16 @@ import {
   type Vaga,
 } from './types';
 import {
-  ITENS, MODA_PRAIA, MODA_PRAIA_ANTIGA, PECAS_DE_SEMPRE, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, UNIFORMES_DA_ESCOLA, definirEstiloDoRegador, fichaDoItem, modeloDoItem, poseNaMao,
+  CONJUNTOS, ITENS, MODA_PRAIA, MODA_PRAIA_ANTIGA, PECAS_DE_SEMPRE, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, PREMIOS_DA_PORTARIA, UNIFORMES_DA_ESCOLA, definirEstiloDoRegador, fichaDoItem, modeloDoItem, poseNaMao,
 } from '../world/itens';
 import type {
   AcaoNaLoja, BotaoDoPosicionador, CartaNaTela, ConteudoDaLoja, ConteudoDoArsenal, ConteudoDoLivro, ContextoDaEscolha,
   EstadoDoPosicionador, FimDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
+import type { ConteudoDoCaderno } from '../ui/cadernoDeFigurinos';
+import { CADERNO_DE_FIGURINOS, FIGURINOS, lookAberto, vestirFigurinos, guardarLook, lookGuardado, nuvemDeBrilho, trocarLook, turmaNaCena } from '../eventos/figurinos';
+import type { Bicho } from '../entities/bichos/Bicho';
+import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
 import { Oclusao, type VigiaDaOclusao } from './Oclusao';
 import { PosProcessamento, type EfeitosDeTela } from './posProcessamento';
 import { Apontador } from './Apontador';
@@ -58,12 +65,17 @@ import { ARI, RENAN } from '../characters/cast';
 import { retratoDaDecoracao } from '../world/decoracoes';
 import { ChessEngine, type Cor } from '../entities/ChessEngine';
 import type { ConviteDeXadrez, FimDeXadrez } from '../ui/mesaDeXadrez';
+import type { PainelDaPortaria } from '../ui/mesaDaPortaria';
+import { codigoDoSave, saveDoCodigo } from './codigoDoSave';
 import { CARDAPIO } from '../world/cardapioData';
 import { INSCRITOS } from '../world/adversariosData';
 import { CHAVE, MELHORIAS, ROSTO_DO_CLIENTE, TURNOS, comprarMelhoria, turnoAberto } from '../minigames/turnosDoMania';
 import type { ConteudoDaEscala, TurnoNaEscala } from '../ui/escalaDoWalter';
 import type { CharacterSpec } from '../characters/spec';
+import type { FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
 import type { JeitoDeSentar } from '../characters/CharacterRig';
+import type { Nuvem } from './nuvem/Nuvem';
+import { PainelDaConta } from '../ui/painelDaConta';
 
 interface LoadedScene {
   def: SceneDef;
@@ -101,6 +113,8 @@ export class Game implements GameAPI {
   /** o beijo DEITADO (a barraca da clareira): da cena, por `beijarDeitados` */
   private readonly beijoDeitado: BeijoDeitado;
   private readonly dancaLentaDaDupla = new DancaLenta();
+  /** os dois de patins na marra, durante uma cena (a dança no gelo): ver `patinsNaCena` */
+  private patinsDaCena = false;
   /** o id da cena de agora — já vale DURANTE o `build` dela (o `current` só muda no fim) */
   private idDaCena = '';
   private readonly maos: MaosDadas;
@@ -109,6 +123,8 @@ export class Game implements GameAPI {
   private readonly hemi: THREE.HemisphereLight;
   private readonly sun: THREE.DirectionalLight;
   /** a altura do piso onde a cena tem relevo (o trapiche do lago); `null` = chão em `y = 0` */
+  /** o céu de base de um evento por cima do `ambient` da cena (o inverno do dia de Natal); some na troca de cena */
+  private ceuDeBase: Partial<SceneAmbient> | null = null;
   private relevoDaCena: ((x: number, z: number) => number) | null = null;
 
   private current: LoadedScene | null = null;
@@ -132,6 +148,8 @@ export class Game implements GameAPI {
   private elapsed = 0;
   private shadowSpan = 0;
   private traje: 'normal' | 'banho' = 'normal';
+  /** o traje de cada corpo, quando os dois estão diferentes (no clube nevado, só quem está na água fica de banho) */
+  private readonly trajeDoCorpo = new Map<object, 'normal' | 'banho'>();
 
   private readonly moveDir = new THREE.Vector3();
   private readonly camAim = new THREE.Vector3();
@@ -180,6 +198,7 @@ export class Game implements GameAPI {
     this.ui.setMemories(this.save.memories);
     this.ui.onTouchAction = () => this.input.tapAction();
     this.ui.onTouchSwap = () => this.input.tapSwap();
+    this.ui.onAbrirCaderno = () => this.abrirCaderno();
     this.ui.aoPedirAjuda = () => { if (this.jardimNaTela) this.ajudaPedida = true; };
     this.ui.onTouchGirar = (dir) => this.input.tapGirar(dir);
     // clique numa vaga da mochila escolhe qual item fica na mao
@@ -200,6 +219,12 @@ export class Game implements GameAPI {
     };
     this.ui.onVestirPeca = (id) => {
       if (!this.vestirPeca(this.playerId(), id)) return;
+      this.audio.play('escolha');
+      this.pintarArmario();
+    };
+    // a FANTASIA INTEIRA do filtro 🎃: um toque veste tudo (ou tira)
+    this.ui.onVestirConjunto = (id) => {
+      if (!this.vestirConjuntoInteiro(id)) return;
       this.audio.play('escolha');
       this.pintarArmario();
     };
@@ -256,6 +281,15 @@ export class Game implements GameAPI {
       }
     };
     this.ui.onRestart = () => this.restart();
+    // o backup do progresso no menu: copiar o código e restaurar um colado
+    this.ui.onCopiarProgresso = () => codigoDoSave(this.save.emTexto());
+    this.ui.onRestaurarProgresso = async (codigo) => {
+      const texto = await saveDoCodigo(codigo);
+      if (!texto || !this.save.substituirPor(texto)) return false;
+      // o save novo já está gravado (e o jogo congelado): recarregar põe ele em tudo
+      setTimeout(() => location.reload(), 1200);
+      return true;
+    };
     this.ui.som = (nome) => this.audio.play(nome);
     this.ui.onToggleSom = () => {
       this.audio.setMudo(this.audio.ligado);
@@ -328,6 +362,20 @@ export class Game implements GameAPI {
    * mostrar o jogo do zero para alguém. Zera diário, flags e contadores, põe o
    * Ari de volta no comando e leva os dois para a cena inicial.
    */
+  /**
+   * A CONTA NA NUVEM troca o save por este (o da conta, que veio de outro
+   * aparelho): o de agora fica na cópia `…antes` e o jogo congela até a página
+   * recarregar (`core/nuvem/Nuvem.ts`).
+   */
+  trocarSaveDaNuvem(texto: string, guardarCopia = true): boolean {
+    return this.save.substituirPor(texto, guardarCopia);
+  }
+
+  /** o painel "☁️ Conta" no menu (`ui/painelDaConta.ts`) */
+  ligarPainelDaConta(nuvem: Nuvem): void {
+    new PainelDaConta(this.ui, nuvem, (nome) => this.audio.play(nome));
+  }
+
   restart(): void {
     this.save.reset();
     this.ui.setMemories(this.save.memories);
@@ -357,16 +405,19 @@ export class Game implements GameAPI {
     this.apontador.soltarTudo();
     // o relevo (o trapiche do lago) é da cena: a próxima começa no chão
     this.relevoDaCena = null;
+    // o céu de base trocado por um evento (o inverno do dia de Natal) também é da cena
+    this.ceuDeBase = null;
 
     const world = new WorldBuilder(this);
     world.setSeed(hashSeed(id));
     // a cena que está de pé (ou subindo): quem pergunta no meio do `build` quer esta, e não a velha
     this.idDaCena = id;
     def.build(world);
+    if (def.figurinos) vestirFigurinos(world);
     this.scene.add(world.root);
     this.current = { def, world };
 
-    this.applyAmbient(def.ambient);
+    this.applyAmbient(this.ambienteDaCena(def.ambient));
 
     const spawn = (entry && def.entries?.[entry]) || def.spawn;
     /*
@@ -383,11 +434,18 @@ export class Game implements GameAPI {
     this.player.teleport(spawn.x, spawn.z, spawn.facing ?? 0);
     this.player.locked = false;
     this.player.riding = false;
+    // a pose de carro morre com a cena (rede de segurança: nenhum dos dois sai de volante na mão)
+    this.player.rig.setNoCarro(null);
+    this.parceiro.rig.setNoCarro(null);
+    // e a cabeça (a câmera de dentro do carro a esconde): nenhum dos dois entra em outra cena sem rosto
+    this.player.rig.mostrarCabeca(true);
+    this.parceiro.rig.mostrarCabeca(true);
     this.player.setVisible(true);
     // o que a rodada do jardim liga morre com a cena
     this.player.mira = null;
     this.player.multiplicador = 1;
     this.trocaBloqueada = false;
+    this.limitesDoJogador = null;
     // a bandeja e o tênis do turno são da cena: não atravessam a porta
     if (this.naMaoDaCena.size || this.roupaDaCena.size) {
       for (const quem of this.naMaoDaCena.keys()) this.naMao.delete(quem);
@@ -410,6 +468,10 @@ export class Game implements GameAPI {
     this.beijo.cancelar(this.player, this.parceiro);
     this.beijoDeitado.cancelar(this.player, this.parceiro);
     this.dancaLentaDaDupla.cancelar(this.player, this.parceiro);
+    // a pose livre e os patins da cena não sobrevivem a uma troca de cena
+    this.player.rig.setPoseLivre(null);
+    this.parceiro.rig.setPoseLivre(null);
+    this.patinsDaCena = false;
     this.maos.soltar(this.player, this.parceiro);
     this.coracoes.limpar();
     this.podeBeijar = false;
@@ -417,6 +479,9 @@ export class Game implements GameAPI {
     this.ui.showPlacar(null);
     this.ui.showTurno(null);
     this.ui.mostrarCesta(null);
+    this.ui.visorDeFoto(false);
+    this.ui.painelDaViagem(null);
+    this.ui.mostrarBotaoDaViagem(null);
     this.parceiro.clearOrder();
     this.setSitting(false);
     // nenhuma pose de cutscene atravessa uma troca de cena: sair da praca de
@@ -424,10 +489,10 @@ export class Game implements GameAPI {
     this.setSaboreando(false);
     this.comendo = null;
     this.promptDeComer = false;
-    this.setOutfit(def.outfit ?? 'normal');
+    this.setOutfit((typeof def.outfit === 'function' ? def.outfit(this) : def.outfit) ?? 'normal');
     this.ui.hidePrompt();
     this.ui.sceneCard(def.name, def.subtitle);
-    this.audio.setClima(id);
+    this.audio.setClima(this.climaDaCena(def));
     // o mundo novo não tem as malhas esmaecidas do velho
     this.oclusao.esquecer();
     // a barra do modo de decorar é da cena que saiu
@@ -538,10 +603,13 @@ export class Game implements GameAPI {
       this.ui.livroOpen ||
       this.ui.fimOpen ||
       this.ui.lojaJosefinaOpen ||
+      this.ui.quintalOpen ||
       this.ui.apostilaOpen ||
       this.ui.bebitoOpen ||
+      this.ui.cadernoOpen ||
       this.transitioning;
     this.input.blocked = busy || this.player.locked;
+    this.ui.mostrarProximoPasso(!busy && !this.player.locked && !this.cameraDeCena());
 
     // com a apostila ou o Bebito book abertos, J e I não abrem nada por cima do livro
     const livroAberto = this.ui.apostilaOpen || this.ui.bebitoOpen;
@@ -559,6 +627,10 @@ export class Game implements GameAPI {
     // Esc fecha o guarda-roupa: ele trava o movimento, então precisa de uma
     // saída de teclado além do botão
     if (this.ui.armarioOpen && this.input.justPressed('Escape')) this.ui.fecharArmario();
+    // o caderno de figurinos da Estella: o C abre e fecha, o Escape fecha
+    this.ui.mostrarCaderno(this.flag(CADERNO_DE_FIGURINOS));
+    if (this.ui.cadernoOpen && (this.input.justPressed('KeyC') || this.input.justPressed('Escape'))) this.ui.fecharCaderno();
+    else if (this.input.justPressed('KeyC') && !busy && !this.player.locked) this.abrirCaderno();
     // o quadro trava o movimento igual ao guarda-roupa, então precisa da mesma
     // saída de teclado
     if (this.ui.memoriasOpen && this.input.justPressed('Escape')) this.ui.fecharMemorias();
@@ -578,6 +650,8 @@ export class Game implements GameAPI {
     if (this.ui.fimOpen && this.input.justPressed('Escape')) this.ui.fecharFim();
     // a banca da Josefina trava o movimento como a arara, e sai pela mesma tecla
     if (this.ui.lojaJosefinaOpen && this.input.justPressed('Escape')) this.ui.fecharLojaDaJosefina();
+    // o computador do quarto e o baú da garagem também
+    if (this.ui.quintalOpen && this.input.justPressed('Escape')) this.ui.fecharQuintal();
     // a apostila é leitura e exercício: o Escape fecha, e quem esperava por ela (a aula) segue
     if (this.ui.apostilaOpen && this.input.justPressed('Escape')) this.ui.fecharApostila();
     // o caderninho da barraca também: o Escape fecha a capa, e a cena segue
@@ -672,7 +746,7 @@ export class Game implements GameAPI {
     const m = this.input.move();
     this.iso.screenToWorld(m.x, m.y, this.moveDir);
     const antes = this.player.position.clone();
-    this.player.update(this.moveDir, dt, world.colliders, world.bounds);
+    this.player.update(this.moveDir, dt, world.colliders, this.limitesDoJogador ?? world.bounds);
     this.ouvirPassos(antes);
     this.parceiro.update(this.player.position, dt, world.colliders, world.bounds);
     // o piso de cada um, onde a cena tem relevo (o trapiche do lago): cada um
@@ -726,15 +800,26 @@ export class Game implements GameAPI {
     // o mouse e o dedo no mundo: nada de clique com painel, fala, troca de
     // cena, cutscene ou drone no ar
     const ocupado =
-      pausado || this.transitioning || this.player.locked || this.drone !== null ||
+      pausado || this.transitioning || this.drone !== null ||
+      (this.player.locked && !world.clicaveis.some(c => c.def.duranteTrava && c.ligado)) ||
       this.ui.dialogueOpen || this.ui.journalOpen || this.ui.mochilaOpen || this.ui.armarioOpen ||
       this.ui.memoriasOpen || this.ui.cardapioOpen || this.ui.quadroOpen || this.ui.lojaOpen ||
       this.ui.cartasOpen || this.ui.livroOpen || this.ui.fimOpen || this.ui.lojaJosefinaOpen ||
-      this.ui.apostilaOpen || this.ui.xadrezOpen || this.ui.bebitoOpen;
-    this.apontador.atualizar(camera, world.clicaveis, ocupado);
+      this.ui.apostilaOpen || this.ui.xadrezOpen || this.ui.bebitoOpen || this.ui.quintalOpen;
+    this.apontador.atualizar(camera, this.player.locked ? world.clicaveis.filter(c => c.def.duranteTrava) : world.clicaveis, ocupado);
 
-    if (this.pos?.ativo) this.pos.desenhar(camera, dt);
+    if (this.pos?.ativo) {
+      this.pos.desenhar(camera, dt);
+      // o flashback desbotou sozinho: sem nada mais na fila, volta o desenho puro
+      if (this.pos.lembrancaAcabou) this.pos.configurar(null, camera);
+    }
     else this.renderer.render(this.scene, camera);
+    // a foto da tela: lida AGORA, no mesmo quadro do desenho (sem `preserveDrawingBuffer` o buffer some depois)
+    if (this.pedidosDeFoto.length) {
+      let url = '';
+      try { url = this.renderer.domElement.toDataURL('image/jpeg', 0.92); } catch { url = ''; }
+      for (const pronta of this.pedidosDeFoto.splice(0)) pronta(url);
+    }
 
     // O boneco tem canvas proprio, dentro do painel; so gasta quadro quando o
     // painel esta aberto
@@ -765,6 +850,46 @@ export class Game implements GameAPI {
   }
 
   /** Liga ou solta as maos. E o toggle, do H e do E de contexto. */
+  /**
+   * O CADERNO DE FIGURINOS (`docs/NATAL.md`, §3): a lista da turma com o look
+   * guardado de cada um, quem está nesta cena primeiro. Escolher guarda no save
+   * e, se a pessoa está aqui (e a cena é um lugar onde a roupa vale), troca na
+   * hora, com a nuvenzinha de brilho.
+   */
+  private abrirCaderno(): void {
+    if (!this.flag(CADERNO_DE_FIGURINOS) || this.transitioning || this.player.locked || this.ui.cadernoOpen) return;
+    // só nos passeios: no meio da rodada do jardim, do turno do Mania ou da estrada a
+    // folha travaria os comandos sem pausar o jogo
+    if (!this.current?.world.root.userData.figurinosValem) {
+      this.ui.toast('O caderno de figurinos abre nos passeios: o parque, o clube, a escola, a casa…', '📒');
+      return;
+    }
+    const montar = (): { conteudo: ConteudoDoCaderno; aqui: Map<string, Bicho> } => {
+      const raiz = this.current?.world.root;
+      const vale = !!raiz?.userData.figurinosValem;
+      const aqui = vale && raiz ? turmaNaCena(raiz) : new Map<string, Bicho>();
+      return {
+        aqui,
+        conteudo: {
+          valeAqui: vale,
+          linhas: FIGURINOS.map((f) => ({
+            etiqueta: f.etiqueta, nome: f.nome, icone: f.icone, aqui: aqui.has(f.etiqueta),
+            atual: lookGuardado(this, f.etiqueta), looks: f.looks.filter((l) => lookAberto(this, l)).map((l) => ({ id: l.id, nome: l.nome, icone: l.icone })),
+          })),
+        },
+      };
+    };
+    this.ui.abrirCaderno(montar().conteudo, (etiqueta, look) => {
+      guardarLook(this, etiqueta, look);
+      const bicho = montar().aqui.get(etiqueta);
+      if (bicho && trocarLook(bicho, look)) {
+        nuvemDeBrilho(bicho.group);
+        this.audio.play('constelacao');
+      } else this.audio.play('confirma');
+      return montar().conteudo;
+    });
+  }
+
   private maoNaMao(): void {
     if (this.maos.ativo) {
       this.maos.soltar(this.player, this.parceiro);
@@ -826,11 +951,11 @@ export class Game implements GameAPI {
       // nada do cenário por perto: com um lanche na mão, o prompt é o de comer
       const lanche = this.comendo ? null : this.comivelNaMao();
       if (lanche) {
-        this.ui.showPrompt(lanche.icone, `${lanche.comivel === 'beber' ? 'Beber' : 'Comer'} o ${this.nomeMiudo(lanche)}`);
+        this.ui.showPrompt(lanche.icone, `${lanche.comivel === 'beber' ? 'Beber' : 'Comer'} ${lanche.artigo ?? 'o'} ${this.nomeMiudo(lanche)}`);
         this.promptDeComer = true;
       } else if (this.leituraNaMao()) {
         const papel = this.leituraNaMao()!;
-        this.ui.showPrompt(papel.icone, `Ler o ${this.nomeMiudo(papel)}`);
+        this.ui.showPrompt(papel.icone, `Ler ${papel.artigo ?? 'o'} ${this.nomeMiudo(papel)}`);
         this.promptDeComer = true;
       } else if (this.promptDeComer) {
         this.ui.hidePrompt();
@@ -861,8 +986,8 @@ export class Game implements GameAPI {
   /**
    * O GESTO DE COMER: duas mordidas, o braço levando o lanche à boca
    * (`morder`, no corpo) — e o item só sai da mochila no fim — até lá ele está na
-   * mão, que é onde a pessoa está olhando. O artigo é "o" porque todo comível
-   * de hoje é masculino (biscoito, chocolatinho, suco, salgadinho).
+   * mão, que é onde a pessoa está olhando. O artigo é "o", a não ser que o item
+   * diga outro (`artigo`: a arepita da Tia Liz é "a").
    */
   private comecarAComer(): void {
     const item = this.comivelNaMao();
@@ -888,7 +1013,7 @@ export class Game implements GameAPI {
     this.removeItem(item.id);
     this.audio.play('nhac');
     const fez = item.comivel === 'beber' ? 'bebeu' : 'comeu';
-    this.ui.toast(`${this.player.name} ${fez} o ${this.nomeMiudo(item)}`, '😋');
+    this.ui.toast(`${this.player.name} ${fez} ${item.artigo ?? 'o'} ${this.nomeMiudo(item)}`, '😋');
   }
 
   // ------------------------------------------------------------- GameAPI
@@ -897,8 +1022,18 @@ export class Game implements GameAPI {
     return this.parceiro.object;
   }
 
-  say(lines: string | string[], speaker?: string): Promise<void> {
-    return this.ui.say(Array.isArray(lines) ? lines : [lines], speaker ?? this.player.name);
+  say(lines: string | string[], speaker?: string, opcoes?: { rapido?: boolean }): Promise<void> {
+    return this.ui.say(Array.isArray(lines) ? lines : [lines], speaker ?? this.player.name, opcoes);
+  }
+
+  visorDeFoto(ligado: boolean): void {
+    this.ui.visorDeFoto(ligado);
+  }
+
+  async baterFoto(): Promise<void> {
+    this.audio.play('obturador');
+    const url = await this.fotografarATela();
+    this.ui.baterFotoNoVisor(url);
   }
 
   emDialogo(): boolean {
@@ -944,7 +1079,7 @@ export class Game implements GameAPI {
    * longe — em ortográfica a bolinha do outro lado da mesa tem exatamente o
    * mesmo tamanho da que está no seu nariz.
    */
-  setCameraOmbro(de: THREE.Vector3 | null, para?: THREE.Vector3): void {
+  setCameraOmbro(de: THREE.Vector3 | null, para?: THREE.Vector3, campoDeVisao = 58, rolar = 0): void {
     if (!de) {
       this.camOmbro = null;
       return;
@@ -952,9 +1087,12 @@ export class Game implements GameAPI {
     if (!this.camOmbro) {
       this.camOmbro = new THREE.PerspectiveCamera(58, window.innerWidth / window.innerHeight, 0.1, 400);
     }
+    this.camOmbro.fov = campoDeVisao;
     this.camOmbro.aspect = window.innerWidth / window.innerHeight;
     this.camOmbro.position.copy(de);
     if (para) this.camOmbro.lookAt(para);
+    // o plano HOLANDÊS (a câmera torta das cenas de pânico): gira em volta do próprio eixo de visão
+    if (rolar) this.camOmbro.rotateZ(rolar);
     this.camOmbro.updateProjectionMatrix();
   }
 
@@ -989,6 +1127,19 @@ export class Game implements GameAPI {
     this.ui.mostrarCesta(dados);
   }
 
+  painelDaViagem(dados: DadosDaViagem | null): void {
+    this.ui.painelDaViagem(dados);
+  }
+
+  botaoDaViagem(dados: { icone: string; rotulo: string; ativo: boolean } | null, aoTocar?: () => void): void {
+    this.ui.mostrarBotaoDaViagem(dados, aoTocar);
+  }
+
+  acaoCrua(): boolean {
+    if (this.telaDeLeitura || this.ui.dialogueOpen) return false;
+    return this.input.justPressed('KeyE') || this.input.justPressed('Space');
+  }
+
   horaCerta(texto: string, speaker?: string, opts?: { periodo?: number; zona?: number }): Promise<number> {
     return this.ui.horaCerta(texto, speaker ?? this.player.name, opts);
   }
@@ -997,8 +1148,8 @@ export class Game implements GameAPI {
     this.iso.setViewSize(viewSize);
   }
 
-  enquadrar(largura: number, altura: number): void {
-    this.iso.setViewSizeParaCaber(largura, altura);
+  enquadrar(largura: number, altura: number, opcoes?: { rente?: boolean }): void {
+    this.iso.setViewSizeParaCaber(largura, altura, opcoes?.rente ?? false);
   }
 
   lockPlayer(locked: boolean): void {
@@ -1008,6 +1159,14 @@ export class Game implements GameAPI {
 
   setPlayerVisible(visible: boolean): void {
     this.player.setVisible(visible);
+  }
+
+  /**
+   * O LEMBRETE do topo do diário (o próximo passo de um evento, `ui/Ui.ts`). Não é da cena: quem liga é o `main.ts`
+   * (o caminho do Natal, `eventos/natal/proximoPasso.ts`).
+   */
+  definirLembreteDoDiario(fn: (() => LembreteDoDiario | null) | null): void {
+    this.ui.definirLembrete(fn);
   }
 
   flag(key: string): boolean {
@@ -1110,6 +1269,29 @@ export class Game implements GameAPI {
     this.repintarMochila();
   }
 
+  /**
+   * Veste o CONJUNTO INTEIRO (`CONJUNTOS`, o filtro Conjuntos do
+   * guarda-roupa): o corpo vai para o armário e cada peça do conjunto entra na
+   * vaga dela. Se o conjunto já está todo no corpo, o toque TIRA as peças dele
+   * (o resto do corpo fica). Só vale com todas as peças: nada se ganha aqui.
+   */
+  vestirConjuntoInteiro(id: string, quem = this.playerId()): boolean {
+    const fantasia = CONJUNTOS.find((f) => f.id === id);
+    if (!fantasia) return false;
+    const corpo = this.save.vestiveis(quem);
+    const noCorpo = (pid: string): boolean => corpo.some((v) => v?.id === pid);
+    if (fantasia.pecas.every((p) => noCorpo(p.id))) {
+      corpo.forEach((v, vaga) => {
+        if (v && fantasia.pecas.some((p) => p.id === v.id)) this.tirarPeca(quem, vaga);
+      });
+      this.repintarMochila();
+      return true;
+    }
+    if (!fantasia.pecas.every((p) => this.save.achouItem(quem, p.id))) return false;
+    this.vestirConjunto(fantasia.pecas, quem);
+    return true;
+  }
+
   unequipWearable(slot: number, quem = this.playerId()): void {
     this.save.despir(quem, slot);
     this.repintarMochila();
@@ -1209,7 +1391,10 @@ export class Game implements GameAPI {
         (i) => i?.tipo === 'vestivel' && i.slot === 'pes' && i.funcional === true,
       ) ?? null;
       quem.patins = calcado !== null;
-      quem.rig.setPatins(calcado !== null, calcado);
+      // a cena pode calçar os dois na marra (a dança no gelo): sem par no pé, o da lojinha
+      // no gelo (o piso escorregadio que a cena diz, ou a dança, que calça na marra) o par vira a bota de lâmina
+      const noGelo = this.patinsDaCena || quem.derrapagem > 0.5;
+      quem.rig.setPatins(calcado !== null || this.patinsDaCena, calcado ?? (this.patinsDaCena ? ITENS.patins : null), noGelo);
 
       // A roupa sai das MESMAS vagas: a vaga é o loadout, não há um segundo
       // armazenamento. Com o cache, `vestirRoupa` só roda quando algo mudou —
@@ -1322,7 +1507,8 @@ export class Game implements GameAPI {
    * O armario da cena chama isto, mas o painel nao depende dele: ele mostra o
    * inventario, e as pecas sao itens. Um dia o `I` pode abrir daqui tambem.
    */
-  abrirGuardaRoupa(): void {
+  abrirGuardaRoupa(opts: { conjuntos?: boolean } = {}): void {
+    if (opts.conjuntos) this.ui.abrirNoFiltro('conjuntos');
     this.herdarModaPraia();
     this.reporCompras();
     this.reporPremios();
@@ -1501,6 +1687,11 @@ export class Game implements GameAPI {
    * espelho do mezanino da Estella, que abrem o mesmo painel.
    */
   private reporPremios(): void {
+    // Quem já tinha três estrelas antes dos presentes ganha as peças ao abrir qualquer armário.
+    for (const [dia, pecas] of Object.entries(PREMIOS_DA_PORTARIA)) {
+      if (this.save.stat(`portaria:dia:${dia}:estrelas`) < 3) continue;
+      for (const p of pecas) this.save.registrarPremio(p.id);
+    }
     // O prêmio de lição da apostila vale para quem já tinha concluído a lição
     // antes de ele existir: a lição com estrela conta como prêmio entregue
     for (const [licao, pecas] of Object.entries(PREMIOS_DA_APOSTILA)) {
@@ -1616,7 +1807,7 @@ export class Game implements GameAPI {
         nota: p.nota,
         slot: p.slot ?? 'tronco',
         preco: 0,
-        cor: css(p.cor ?? p.corBanho ?? p.amostra ?? 0xcccccc),
+        cor: css(p.tintaDoModelo ?? p.cor ?? p.corBanho ?? p.amostra ?? 0xcccccc),
         jaTem: this.temUniforme(p.id),
         vestida: vestindo.some((v) => v?.id === p.id),
         comoGanhar,
@@ -1887,6 +2078,14 @@ export class Game implements GameAPI {
     return this.ui.abrirLojaDaJosefina(conteudo, retratoDaDecoracao, agir);
   }
 
+  abrirComputador(conteudo: ConteudoDoComputador, pedir: (id: string) => ConteudoDoComputador): Promise<SaidaDoComputador> {
+    return this.ui.abrirComputador(conteudo, retratoDaDecoracao, pedir);
+  }
+
+  abrirBauDoQuintal(conteudo: ConteudoDoBau): Promise<SaidaDoBau> {
+    return this.ui.abrirBauDoQuintal(conteudo, retratoDaDecoracao);
+  }
+
   posicionador(estado: EstadoDoPosicionador | null, aoBotao?: (b: BotaoDoPosicionador) => void): void {
     this.ui.mostrarPosicionador(estado, aoBotao ?? null);
   }
@@ -1900,6 +2099,12 @@ export class Game implements GameAPI {
    */
   lerCarta(carta: MemoriaPintada): Promise<void> {
     return new Promise((fechou) => this.ui.abrirMemorias([carta], 0, fechou));
+  }
+
+  /** quem espera a foto do próximo quadro (`fotografarATela`) */
+  private pedidosDeFoto: Array<(url: string) => void> = [];
+  fotografarATela(): Promise<string> {
+    return new Promise((pronta) => this.pedidosDeFoto.push(pronta));
   }
 
   abrirMemoria(id: string): void {
@@ -1980,6 +2185,14 @@ export class Game implements GameAPI {
    * é gravado inteiro um tiquinho depois de cada letra (`aoSalvar`), então
    * fechar a aba no meio de uma frase não perde a frase.
    */
+  fichaDoBebitoMobile(): FichaDoBebitoMobile {
+    return this.save.fichaDoBebitoMobile();
+  }
+
+  salvarFichaDoBebitoMobile(ficha: FichaDoBebitoMobile): void {
+    this.save.salvarFichaDoBebitoMobile(ficha);
+  }
+
   vagaLumesSoltos(): ReadonlyArray<{ x: number; z: number; n: number }> {
     return this.save.vagaLumesSoltos.filter((p) => p.cena === this.idDaCena);
   }
@@ -2020,7 +2233,13 @@ export class Game implements GameAPI {
   }
 
   trocarMusica(clima: string | null): void {
-    this.audio.setClima(clima ?? this.save.scene);
+    const cena = this.scenes[this.save.scene];
+    this.audio.setClima(clima ?? (cena ? this.climaDaCena(cena) : this.save.scene));
+  }
+
+  /** o clima de uma cena: a conta dela (`SceneDef.musica`, relida agora) ou o id */
+  private climaDaCena(def: SceneDef): string {
+    return def.musica?.(this) ?? def.id;
   }
 
   /** o clima da música tocando agora — o teste confere a troca por aqui */
@@ -2057,6 +2276,10 @@ export class Game implements GameAPI {
     return this.iso.angle;
   }
 
+  emCameraDeCena(): boolean {
+    return !!this.camOmbro || !!this.drone;
+  }
+
   pularJogador(altura?: number, duracao?: number): void {
     this.player.pular(altura, duracao);
   }
@@ -2064,11 +2287,18 @@ export class Game implements GameAPI {
   /** a rodada do jardim trava o T (ver `GameAPI.bloquearTroca`) */
   private trocaBloqueada = false;
 
+  /** o retângulo só de quem é controlado (ver `GameAPI.limitarJogador`) */
+  private limitesDoJogador: Bounds | null = null;
+
+  limitarJogador(limites: Bounds | null): void {
+    this.limitesDoJogador = limites ? { ...limites } : null;
+  }
+
   bloquearTroca(bloqueado: boolean): void {
     this.trocaBloqueada = bloqueado;
   }
 
-  soltarCoracoes(quantos = 3): void {
+  soltarCoracoes(quantos = 3, quem: 'jogador' | 'parceiro' = 'jogador'): void {
     /*
      * Em cima da CABEÇA, no mundo — e não do `player.position`. Montado numa
      * âncora (deitado na barraca, sentado no banco), a posição do corpo é
@@ -2076,7 +2306,7 @@ export class Game implements GameAPI {
      * meio do mapa, longe de tudo. E a altura sai da cabeça, para valer de pé
      * (a mesma de antes, ~1,7), deitado ou num andar de cima.
      */
-    const p = this.player.rig.cabecaNoMundo(new THREE.Vector3());
+    const p = this.cabecaDe(quem);
     for (let i = 0; i < quantos; i++) {
       const a = (i / Math.max(1, quantos)) * Math.PI * 2 + Math.random() * 0.6;
       this.coracoes.soltar(p, Math.cos(a) * 0.35, Math.sin(a) * 0.35, p.y + 0.4 + i * 0.12);
@@ -2224,6 +2454,10 @@ export class Game implements GameAPI {
    * O SOM ENTRA AQUI, e nao na tela: a mesa avisa "peca", "captura" ou "fala" e
    * quem conhece o motor de audio e o Game.
    */
+  mesaDaPortaria(): PainelDaPortaria {
+    return this.ui.mesaDaPortaria();
+  }
+
   abrirXadrez(motor: ChessEngine, convite: ConviteDeXadrez): Promise<FimDeXadrez> {
     return this.ui.abrirXadrez(motor, {
       ...convite,
@@ -2262,6 +2496,10 @@ export class Game implements GameAPI {
     (quem === 'jogador' ? this.player : this.parceiro).rig.arremessar();
   }
 
+  abaixarParaPegar(quem: 'jogador' | 'parceiro'): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.abaixarParaPegar();
+  }
+
   elevarDupla(altura: number): void {
     /*
      * QUEM ESTÁ DE CARONA NÃO SE ELEVA, e isto é a correção de um defeito que
@@ -2283,6 +2521,8 @@ export class Game implements GameAPI {
     this.player.position.y = altura;
     this.parceiro.position.y = altura;
   }
+
+  temMemoria(id: string): boolean { return this.save.hasMemory(id); }
 
   unlock(memory: Memory): void {
     if (this.save.addMemory(memory)) {
@@ -2315,8 +2555,8 @@ export class Game implements GameAPI {
     );
   }
 
-  keyPressed(code: string): boolean {
-    if (this.telaDeLeitura || this.player.locked) return false;
+  keyPressed(code: string, mesmoTravado = false): boolean {
+    if (this.telaDeLeitura || (this.player.locked && !mesmoTravado)) return false;
     return this.input.justPressed(code);
   }
 
@@ -2397,7 +2637,8 @@ export class Game implements GameAPI {
     const doJogador = this.player.rig;
     this.player.swapRig(this.parceiro.rig);
     this.parceiro.swapRig(doJogador);
-    this.setOutfit(this.traje);
+    // cada corpo continua com o traje dele (quem estava na água segue de banho)
+    for (const rig of [this.player.rig, this.parceiro.rig]) rig.setOutfit(this.trajeDoCorpo.get(rig) ?? this.traje);
     this.maos.trocouCorpos(this.player, this.parceiro);
     this.audio.play('trocar');
     this.ui.toast(`Agora você é ${this.player.name}`, '🔁');
@@ -2444,6 +2685,96 @@ export class Game implements GameAPI {
     this.parceiro.rig.group.rotation.y = facing;
     this.parceiro.rig.setFacing(facing);
     this.parceiro.riding = true;
+  }
+
+  setCompanionVisible(visible: boolean): void {
+    this.parceiro.setVisible(visible);
+  }
+
+  poseNoCarro(quem: 'jogador' | 'parceiro', pose: 'dirigindo' | 'passageiro' | null, volante = 0): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.setNoCarro(pose, volante);
+  }
+
+  cabecaDe(quem: 'jogador' | 'parceiro'): THREE.Vector3 {
+    return (quem === 'jogador' ? this.player : this.parceiro).rig.cabecaNoMundo(new THREE.Vector3());
+  }
+
+  encostarNoCarro(quem: 'jogador' | 'parceiro', quanto: number): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.encostarNoCarro(quanto);
+  }
+
+  bracoPelaJanela(quem: 'jogador' | 'parceiro', quanto: number, tapa = 0): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.bracoPelaJanela(quanto, tapa);
+  }
+
+  lavarNaCena(quem: 'jogador' | 'parceiro', pose: 'esponja' | 'mangueira' | null, alto = 0): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.lavar(pose, alto);
+  }
+
+  curlingNaCena(quem: 'jogador' | 'parceiro', pose: 'varrer' | 'lancar' | null, forca = 0): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.curling(pose, forca);
+  }
+
+  maosDe(quem: 'jogador' | 'parceiro', soADireita = false): THREE.Vector3 {
+    const rig = (quem === 'jogador' ? this.player : this.parceiro).rig;
+    return soADireita ? rig.maoDireitaNoMundo(new THREE.Vector3()) : rig.maosNoMundo(new THREE.Vector3());
+  }
+
+  maosDadasNaCena(pares: ReadonlyArray<{ a: 'jogador' | 'parceiro'; ladoA: 'E' | 'D'; b: 'jogador' | 'parceiro'; ladoB: 'E' | 'D'; peso: number }>): void {
+    const rig = (q: 'jogador' | 'parceiro') => (q === 'jogador' ? this.player : this.parceiro).rig;
+    for (const par of pares) CharacterRig.darAsMaos(rig(par.a), par.ladoA, rig(par.b), par.ladoB, par.peso);
+  }
+
+  poseLivreNaCena(quem: 'jogador' | 'parceiro', p: PoseLivre | null): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.setPoseLivre(p);
+  }
+
+  moverNaCena(quem: 'jogador' | 'parceiro', x: number, y: number, z: number, giro: number): void {
+    const c = quem === 'jogador' ? this.player : this.parceiro;
+    if (!c.riding) return;
+    c.object.position.set(x, y, z);
+    c.rig.group.rotation.y = giro;
+    c.rig.setFacing(giro);
+    c.rig.sombraEmbaixo(y);
+  }
+
+  patinsNaCena(sim: boolean): void {
+    this.patinsDaCena = sim;
+  }
+
+  alturaDoQuadrilDe(quem: 'jogador' | 'parceiro'): number {
+    return (quem === 'jogador' ? this.player : this.parceiro).rig.alturaDoQuadril;
+  }
+
+  comemorar(quem: 'jogador' | 'parceiro'): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.cheer();
+  }
+
+  cocurutoDe(quem: 'jogador' | 'parceiro'): THREE.Vector3 {
+    return (quem === 'jogador' ? this.player : this.parceiro).rig.cocurutoNoMundo(new THREE.Vector3());
+  }
+
+  andandoLivre(quem: 'jogador' | 'parceiro'): boolean {
+    if (this.player.locked) return false;
+    const e = quem === 'jogador' ? this.player : this.parceiro;
+    return !e.riding && e.rig.cabecaAVista;
+  }
+
+  emCena(quem: 'jogador' | 'parceiro'): boolean {
+    const e = quem === 'jogador' ? this.player : this.parceiro;
+    return !e.riding && e.rig.cabecaAVista;
+  }
+
+  sacudirNeve(quem: 'jogador' | 'parceiro'): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.sacudirNeve();
+  }
+
+  maoDaJanela(quem: 'jogador' | 'parceiro'): THREE.Vector3 {
+    return (quem === 'jogador' ? this.player : this.parceiro).rig.maoEsquerdaNoMundo(new THREE.Vector3());
+  }
+
+  mostrarCabeca(quem: 'jogador' | 'parceiro', sim: boolean): void {
+    (quem === 'jogador' ? this.player : this.parceiro).rig.mostrarCabeca(sim);
   }
 
   commandCompanion(x: number, z: number): void {
@@ -2540,7 +2871,15 @@ export class Game implements GameAPI {
   setOutfit(traje: 'normal' | 'banho'): void {
     this.player.rig.setOutfit(traje);
     this.parceiro.rig.setOutfit(traje);
+    this.trajeDoCorpo.set(this.player.rig, traje);
+    this.trajeDoCorpo.set(this.parceiro.rig, traje);
     this.traje = traje;
+  }
+
+  vestirTraje(quem: 'jogador' | 'parceiro', traje: 'normal' | 'banho'): void {
+    const rig = quem === 'jogador' ? this.player.rig : this.parceiro.rig;
+    rig.setOutfit(traje);
+    this.trajeDoCorpo.set(rig, traje);
   }
 
   releaseCompanion(x: number, z: number, facing = 0): void {
@@ -2612,13 +2951,26 @@ export class Game implements GameAPI {
     this.pos.configurar(efeitos, this.drone?.camera ?? this.camOmbro ?? this.iso.camera);
   }
 
-  efeitosDeTela(): { efeitos: EfeitosDeTela | null; passes: readonly string[] } {
-    return { efeitos: this.pos?.efeitos ?? null, passes: this.pos?.passes ?? [] };
+  efeitosDeTela(): { efeitos: EfeitosDeTela | null; passes: readonly string[]; lembranca: number | null } {
+    return { efeitos: this.pos?.efeitos ?? null, passes: this.pos?.passes ?? [], lembranca: this.pos?.forcaDaLembranca ?? null };
+  }
+
+  /** o `ambient` da cena com o céu de base do evento por cima (`ceuDaCena`) */
+  private ambienteDaCena(a: SceneAmbient): SceneAmbient {
+    return this.ceuDeBase ? { ...a, ...this.ceuDeBase } : a;
+  }
+
+  ceuDaCena(ajuste: Partial<SceneAmbient> | null): void {
+    this.ceuDeBase = ajuste;
+    // no `build` o motor ainda vai aplicar o céu da cena (e já com este por cima);
+    // depois dele, a troca vale na hora
+    if (this.current && this.idDaCena === this.current.def.id && this.current.world.root.parent) this.applyAmbient(this.ambienteDaCena(this.current.def.ambient));
   }
 
   luzDoCeu(ajuste: Partial<SceneAmbient> | null): void {
-    const base = this.current?.def.ambient;
-    if (!base) return;
+    const cena = this.current?.def.ambient;
+    if (!cena) return;
+    const base = this.ambienteDaCena(cena);
     const a: SceneAmbient = ajuste ? { ...base, ...ajuste } : base;
     // sem alocar nada: isto pode rodar todo quadro (o ciclo do dia)
     const fundo = this.scene.background;

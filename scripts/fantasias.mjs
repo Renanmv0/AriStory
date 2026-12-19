@@ -3,18 +3,18 @@
  * a abóbora, o pirata, o gato preto, o espantalho e o bruxinho, seis peças
  * cada (`world/fantasiasDaCaca.ts`) — nos dois.
  *
- *   1. toda peça existe, é fantasia (o filtro 🎃) e é presente (fora do ateliê);
+ *   1. toda peça existe, é de conjunto (o filtro 👗 Conjuntos) e é presente (e se pinta no ateliê, desde 2026-12-15);
  *   2. cada fantasia inteira nos dois: cada peça no pai certo (cabeça, corpo,
  *      braço, perna), o pé do rig sumindo nas que o substituem, nada abaixo
  *      do chão, e as fotos — de frente, de costas, de lado, andando, sentados
  *      no banco e de perto (a cabeça, o tronco, os pés);
  *   3. as peças que se mexem mexem: o rabo do gato balança, o papagaio e o
  *      corvinho mexem a cabeça;
- *   4. o boneco do guarda-roupa com cada uma, e o filtro 🎃 mostrando as
- *      fantasias guardadas (a vestida mora no corpo, fora da lista).
+ *   4. o boneco do guarda-roupa com cada uma, e o filtro 👗 Conjuntos (era o 🎃): um cartão por
+ *      conjunto completo (fantasias, uniformes e kits), vestir e tirar num toque, e o peça por peça.
  *
  *   node scripts/fantasias.mjs /tmp/fa
- *   FANTASIA=pirata node scripts/fantasias.mjs /tmp/fa   (uma só)
+ *   FANTASIA=pirata node scripts/fantasias.mjs /tmp/fa   (uma só; FANTASIA=neve é o boneco de neve do Natal)
  */
 import { chromium } from 'playwright';
 
@@ -29,6 +29,21 @@ const FANTASIAS = {
   gato: ['orelhinhas-de-gato', 'moletom-de-gato', 'legging-de-gato', 'patinhas-de-gato', 'luvas-de-patinha', 'rabo-de-gato'],
   espantalho: ['chapeu-de-espantalho', 'camisa-de-espantalho', 'calca-de-espantalho', 'botas-de-espantalho', 'luvas-de-espantalho', 'bandana-de-espantalho'],
   bruxinho: ['chapeu-de-bruxo', 'tunica-de-bruxo', 'meia-listrada-de-bruxo', 'botinha-de-bruxo', 'vassoura-de-bruxo', 'capa-de-estrelinhas'],
+  // o kit de boneco de neve, o prêmio da guerra de neve do Natal (`world/natal/bonecoDeNeve.ts`)
+  neve: ['cartola-de-boneco-de-neve', 'barriga-de-boneco-de-neve', 'calca-de-neve', 'botinha-de-neve', 'luvinhas-de-floco', 'cachecol-de-boneco-de-neve'],
+  // as roupas de inverno do Natal (`world/natal/roupasDeInverno.ts`): o quebra-nozes do show do Jean-Luc e o uniforme
+  // da Cabana do curling, cada um nas duas versões
+  quebraNozes: ['barretina-quebra-nozes-vermelha', 'jaqueta-quebra-nozes-vermelha', 'calca-quebra-nozes-vermelha', 'botas-quebra-nozes', 'luvas-quebra-nozes'],
+  quebraNozesAzul: ['barretina-quebra-nozes-azul', 'jaqueta-quebra-nozes-azul', 'calca-quebra-nozes-azul', 'botas-quebra-nozes', 'luvas-quebra-nozes'],
+  cabana: ['gorro-da-cabana-vermelho', 'sueter-da-cabana-vermelho', 'calca-de-curling-vermelha', 'sapatos-de-curling'],
+  cabanaVerde: ['gorro-da-cabana-verde', 'sueter-da-cabana-verde', 'calca-de-curling-verde', 'sapatos-de-curling'],
+  cisne: ['capuz-de-cisne-branco', 'vestido-de-cisne-branco', 'asinhas-de-cisne-branco', 'meia-calca-de-cisne-branca', 'botinhas-de-gala-prateadas'],
+  cisneNegro: ['capuz-de-cisne-negro', 'vestido-de-cisne-negro', 'asinhas-de-cisne-negro', 'meia-calca-de-cisne-negra', 'botinhas-de-gala-prateadas'],
+  paris: ['boina-de-paris-vermelha', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-vermelhas'],
+  parisMarinho: ['boina-de-paris-marinho', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-marinho'],
+  // a Estrela da ponta, o prêmio das coelhinhas (`world/natal/estrelaDaPonta.ts`): o pinheiro verde e o nevado
+  estrela: ['estrela-da-ponta-dourada', 'arvore-de-natal-verde', 'meias-de-bengala', 'sapatinhos-de-presente', 'festao-dourado'],
+  estrelaNevada: ['estrela-da-ponta-prateada', 'arvore-de-natal-nevada', 'meias-de-bengala-de-gelo', 'sapatinhos-de-presente-de-gelo', 'festao-prateado'],
 };
 /** onde cada vaga pendura (o tronco também no braço, pela manga) */
 const PAI = { cabeca: ['cabeca'], tronco: ['corpo'], pernas: ['perna'], pes: ['perna'], maos: ['braco'], acessorio: ['corpo'] };
@@ -60,7 +75,8 @@ await abrir('cena=escola-ginasio&em=5,6&olhar=0.35');
 
 // ============================================== 1. as fichas
 console.log('\n1. as fichas');
-const todas = Object.values(FANTASIAS).flat();
+const todas = [...new Set(Object.values(FANTASIAS).flat())];
+const KIT_INTEIRO = new Set(['abobora', 'pirata', 'gato', 'espantalho', 'bruxinho', 'neve']);
 const fichas = await j((ids) => ids.map((id) => {
   const f = window.aristoryItens[id];
   return { id, existe: !!f, slot: f?.slot, extra: typeof f?.extra === 'function', preco: f?.preco };
@@ -69,7 +85,8 @@ ok(fichas.every((f) => f.existe && f.extra && !f.preco), `as ${todas.length} pe�
 const slots = Object.fromEntries(fichas.map((f) => [f.id, f.slot]));
 for (const [nome, ids] of Object.entries(FANTASIAS)) {
   const vagas = ids.map((id) => slots[id]).sort().join(',');
-  ok(vagas === 'acessorio,cabeca,maos,pernas,pes,tronco', `${nome}: uma peça por vaga (${vagas})`);
+  const semRepetir = new Set(ids.map((id) => slots[id])).size === ids.length;
+  ok(KIT_INTEIRO.has(nome) ? vagas === 'acessorio,cabeca,maos,pernas,pes,tronco' : semRepetir, `${nome}: uma peça por vaga (${vagas})`);
 }
 
 /** veste a lista inteira em quem, tirando o que havia */
@@ -93,9 +110,16 @@ const medir = () => j(() => {
       o.traverse((m) => {
         if (!m.isMesh || !m.geometry?.attributes?.position) return;
         const pos = m.geometry.attributes.position;
-        for (let i = 0; i < pos.count; i += 7) {
-          caixa.fromBufferAttribute(pos, i).applyMatrix4(m.matrixWorld);
-          baixo = Math.min(baixo, caixa.y);
+        // o lote (a franja do cachecol): cada cópia vale pela matriz dela
+        const copias = m.isInstancedMesh ? m.count : 1;
+        const mi = new m.matrixWorld.constructor();
+        for (let k = 0; k < copias; k++) {
+          if (m.isInstancedMesh) m.getMatrixAt(k, mi), mi.premultiply(m.matrixWorld);
+          else mi.copy(m.matrixWorld);
+          for (let i = 0; i < pos.count; i += m.isInstancedMesh ? 1 : 7) {
+            caixa.fromBufferAttribute(pos, i).applyMatrix4(mi);
+            baixo = Math.min(baixo, caixa.y);
+          }
         }
       });
     });
@@ -142,7 +166,8 @@ for (const [nome, ids] of Object.entries(FANTASIAS)) {
   for (const quem of ['ari', 'renan']) {
     const erradas = ids.filter((id) => !(PAI[slots[id]] ?? []).every((p) => (m[quem].pais[id] ?? []).includes(p)));
     ok(erradas.length === 0, `${nome} no ${quem}: cada peça no pai certo (${erradas.map((id) => `${id}→${m[quem].pais[id]}`).join(', ') || 'todas'})`);
-    ok(m[quem].pe.every((v) => !v), `${nome} no ${quem}: o pé do rig some dentro do calçado (${m[quem].pe})`);
+    // (o inverno em Paris não tem calçado: o pé é o de sempre)
+    if (ids.some((id) => slots[id] === 'pes')) ok(m[quem].pe.every((v) => !v), `${nome} no ${quem}: o pé do rig some dentro do calçado (${m[quem].pe})`);
     ok(m[quem].baixo > -0.01, `${nome} no ${quem}: nada abaixo do chão (${m[quem].baixo})`);
   }
   const posar = (olhar) => j((olhar) => { window.jogo.debugPlace(5, 6, olhar); window.jogo.setZoom(1.0); }, olhar);
@@ -229,17 +254,91 @@ for (const nome of (SO ? [SO] : Object.keys(FANTASIAS))) {
   await page.keyboard.press('Escape');
   await espera(500);
 }
+// todos os conjuntos (as fantasias, os uniformes e os kits), para ter um cartão de cada
+await j(() => { for (const pecas of Object.values(window.aristoryConjuntosPorId)) for (const id of pecas) window.jogo.ganharPeca(window.aristoryItens[id]); });
 await j(() => window.jogo.abrirGuardaRoupa());
 await espera(800);
 const filtro = await j(() => {
-  const b = [...document.querySelectorAll('.armario .filtro button')].find((x) => /🎃|Fantasia/.test(x.textContent));
+  const b = [...document.querySelectorAll('.armario .filtro button')].find((x) => /Conjuntos/.test(x.textContent));
   b?.click();
   return b?.textContent ?? null;
 });
 await espera(800);
-const naLista = await j(() => [...document.querySelectorAll('.armario .lista .peca.fantasia')].filter((p) => p.offsetParent !== null).length);
-ok(!!filtro && naLista >= todas.length - 6, `o filtro 🎃 mostra as fantasias guardadas (${filtro}: ${naLista} peças à vista)`);
+// o 👗 Conjuntos abre no CONJUNTO INTEIRO (pedido do Renan, 2026-12-17 e 18): um cartão por conjunto completo, e um toque veste tudo
+const visiveis = (sel) => j((sel) => [...document.querySelectorAll(sel)].filter((p) => p.offsetParent !== null).length, sel);
+const modoAtivo = () => j(() => document.querySelector('.armario .modo-conjunto button.ativo')?.dataset.modo ?? document.querySelector('.armario .lista')?.dataset.modo ?? null);
+ok((await modoAtivo()) === 'inteira', `o Conjuntos abre no modo do conjunto inteiro (${await modoAtivo()})`);
+const cartoes = await visiveis('.armario .lista .conjunto');
+const conjuntos = await j(() => Object.keys(window.aristoryConjuntosPorId ?? {}).length || null);
+const vagasRepetidas = await j(() => Object.entries(window.aristoryConjuntosPorId).filter(([, ids]) => new Set(ids.map((id) => window.aristoryItens[id]?.slot)).size !== ids.length || ids.some((id) => !window.aristoryItens[id])).map(([id]) => id));
+ok(vagasRepetidas.length === 0, `todo conjunto tem uma peça por vaga, e todas existem (${vagasRepetidas.join(', ') || 'nenhum repete'})`);
+ok(cartoes === conjuntos && conjuntos >= 33, `um cartão por conjunto inteiro (${cartoes} à vista${conjuntos ? ` de ${conjuntos}` : ''})`);
+ok((await visiveis('.armario .lista .peca.de-conjunto')) === 0, 'no conjunto inteiro, as peças soltas ficam escondidas');
+await page.screenshot({ path: `${OUT}-inteiras.png` });
+// tocar no cartão veste a fantasia inteira; tocar de novo tira
+const corpo = () => j(() => window.jogo.wearables().filter(Boolean).map((v) => v.id));
+for (const id of ['quebra-nozes-vermelho', 'cisne-negro', 'cabana-verde', 'paris-vermelho', 'uniforme-dos-gatitos', 'garcom-do-mania', 'dama-do-xadrez', 'noite-de-estrelas', 'jardineiro-da-josefina', 'churrasqueiro-do-mania', 'portaria-de-colete', 'gala-dourada', 'vampiro']) {
+  const pecas = await j((id) => {
+    const c = [...document.querySelectorAll('.armario .lista .conjunto')].find((b) => b.dataset.conjunto === id);
+    c?.click();
+    return c ? 1 : 0;
+  }, id);
+  await espera(600);
+  const vestidas = await corpo();
+  const esperadas = await j((id) => (window.aristoryConjuntosPorId?.[id] ?? []), id);
+  const todasNoCorpo = esperadas.length ? esperadas.every((p) => vestidas.includes(p)) : vestidas.length >= 4;
+  ok(pecas === 1 && todasNoCorpo, `${id}: um toque veste o conjunto inteiro (${vestidas.join(', ')})`);
+  const marcado = await j((id) => document.querySelector(`.armario .conjunto[data-conjunto="${id}"]`)?.classList.contains('vestida') ?? false, id);
+  ok(marcado, `${id}: o cartão fica marcado como vestida`);
+  await page.screenshot({ path: `${OUT}-inteira-${id}.png` });
+}
+await j(() => document.querySelector('.armario .conjunto[data-conjunto="vampiro"]')?.click());
+await espera(600);
+const depoisDeTirar = await corpo();
+const doVampiro = await j(() => window.aristoryConjuntosPorId?.vampiro ?? []);
+ok(doVampiro.length > 0 && doVampiro.every((p) => !depoisDeTirar.includes(p)), `tocar de novo tira o conjunto (sobrou ${depoisDeTirar.join(', ') || 'nada'})`);
+// o cartão veste quem está no painel: trocar para o outro (o nome no alto) e vestir nele
+const outro = await j(() => {
+  const b = [...document.querySelectorAll('.armario .quem button')].find((x) => !x.classList.contains('ativo') && !x.classList.contains('ativa') && x.getAttribute('aria-selected') !== 'true');
+  b?.click();
+  return b?.textContent?.trim() ?? null;
+});
+await espera(700);
+const idDoOutro = await j(() => window.jogo.playerId());
+await j(() => document.querySelector('.armario .conjunto[data-conjunto="cisne-branco"]')?.click());
+await espera(600);
+const doCisne = await j(() => window.aristoryConjuntosPorId['cisne-branco']);
+const noOutro = await j((q) => window.jogo.wearables(q).filter(Boolean).map((v) => v.id), idDoOutro);
+ok(!!outro && doCisne.every((p) => noOutro.includes(p)), `trocando para ${outro} no painel, o cartão veste ${idDoOutro} (${noOutro.join(', ')})`);
+await page.screenshot({ path: `${OUT}-inteira-outro.png` });
+// e o PEÇA POR PEÇA continua lá, e um toque numa peça veste só ela
+await j(() => document.querySelector('.armario .modo-conjunto [data-modo="pecas"]')?.click());
+await espera(600);
+const umaPeca = await j(() => {
+  const p = [...document.querySelectorAll('.armario .lista .peca.de-conjunto')].find((x) => x.offsetParent !== null);
+  p?.click();
+  return p?.dataset.id ?? null;
+});
+await espera(600);
+const comUma = await corpo();
+ok(!!umaPeca && comUma.includes(umaPeca), `peça por peça: um toque veste só a peça (${umaPeca})`);
+const naLista = await visiveis('.armario .lista .peca.de-conjunto');
+ok(!!filtro && naLista >= todas.length - 6, `peça por peça: o filtro Conjuntos mostra as peças guardadas (${filtro}: ${naLista} peças à vista)`);
+ok((await visiveis('.armario .lista .conjunto')) === 0, 'peça por peça: os cartões do conjunto inteiro somem');
 await page.screenshot({ path: `${OUT}-filtro.png` });
+await page.keyboard.press('Escape');
+await espera(500);
+// o provador do parque abre direto no 🎃, na fantasia inteira
+await j(() => window.jogo.abrirGuardaRoupa({ conjuntos: true }));
+await espera(900);
+const abriuNo = await j(() => document.querySelector('.armario .lista')?.dataset.filtro ?? null);
+ok(abriuNo === 'conjuntos' && (await modoAtivo()) === 'inteira', `abrir pelo provador cai nos Conjuntos, no conjunto inteiro (${abriuNo}, ${await modoAtivo()})`);
+await page.keyboard.press('Escape');
+await espera(500);
+await j(() => window.jogo.abrirGuardaRoupa());
+await espera(900);
+ok((await j(() => document.querySelector('.armario .lista')?.dataset.filtro)) === 'tudo', 'o guarda-roupa de sempre continua abrindo em Tudo');
+await page.keyboard.press('Escape');
 
 console.log(erros.length ? '\nERROS:\n' + erros.join('\n') : '\nsem erros');
 await browser.close();

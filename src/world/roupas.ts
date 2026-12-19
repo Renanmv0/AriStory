@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import { toon } from '../core/materials';
 import type { ItemDef, MedidasCorpo } from '../core/types';
+import { tomDerivado } from './tintas';
 
 /**
  * O CORPO das pecas de roupa que tem geometria propria.
@@ -125,7 +126,7 @@ function canoDaBota(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.O
  * Aparece tres vezes no vestido (peito, cintura, barra) e uma na gargantilha,
  * entao vale a funcao. `escala` e a meia-largura do laco em unidades de mundo.
  */
-function laco(escala: number, cor: number, corNo = cor): THREE.Group {
+export function laco(escala: number, cor: number, corNo = cor): THREE.Group {
   const g = new THREE.Group();
   for (const lado of [-1, 1] as const) {
     // as alcas mandam na leitura: pequenas demais e o laco vira duas barras
@@ -1408,13 +1409,14 @@ function gargantilhaDeLaco(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): 
  * As cores sao as MESMAS do Walter (`P.gravataBorboleta`/`P.gravataNo`), e nao
  * um vermelho parecido: e para ser a gravata dele, e nao uma igual.
  */
-function gravataDoWalter(m: MedidasCorpo): THREE.Object3D {
+function gravataDoWalter(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
   const g = new THREE.Group();
+  const corDaFita = peca?.cor ?? P.gravataBorboleta;
   // a mesma altura e a mesma medida de peito da gargantilha — as duas contas
   // moram no bloco de `Y_PESCOCO`, logo acima
   const y = m.headR * Y_PESCOCO;
   const peito = peitoNaAlturaDoPescoco(m);
-  const fita = toon(P.gravataBorboleta);
+  const fita = toon(corDaFita);
 
   // a tira em volta do pescoco, aberta (casca de cilindro) para nao virar um
   // colar macico visto de cima
@@ -1425,7 +1427,7 @@ function gravataDoWalter(m: MedidasCorpo): THREE.Object3D {
     // baixa e justa: alta e larga ela lia como uma bandana no peito, e quem
     // tem que puxar o olho aqui e o laco, nao a tira
     new THREE.CylinderGeometry(peito * 1.04, peito * 1.07, m.h * 0.018, 16, 1, true),
-    toon(P.gravataBorboleta, { doubleSide: true }),
+    toon(corDaFita, { doubleSide: true }),
   );
   colarinho.position.y = y;
   g.add(colarinho);
@@ -1458,7 +1460,7 @@ function gravataDoWalter(m: MedidasCorpo): THREE.Object3D {
   // o no, no meio das duas asas e um fio a frente delas
   const no = new THREE.Mesh(
     new THREE.BoxGeometry(m.h * 0.022, m.h * 0.028, m.h * 0.022),
-    toon(P.gravataNo),
+    toon(peca?.corDetalhe ?? tomDerivado(corDaFita, P.gravataBorboleta, P.gravataNo, 0.7)),
   );
   no.position.set(0, y + m.h * 0.004, frente + m.h * 0.008);
   g.add(no);
@@ -1976,9 +1978,12 @@ function aventalDaJosefina(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): 
   const hipY = m.legH;
   const raioTorso = h * 0.105 * w;
   const ACHATA = 0.93;
-  const pano = toon(peca?.cor ?? P.aventalVerde, { doubleSide: true });
-  const bolso = toon(P.aventalBolso, { doubleSide: true });
-  const alca = toon(P.aventalAlca, { doubleSide: true });
+  // `tintaDoModelo`/`detalheDoModelo`, e não `cor`: no tronco a `cor` pintaria a camiseta
+  const corDoPano = peca?.tintaDoModelo ?? P.aventalVerde;
+  const pano = toon(corDoPano, { doubleSide: true });
+  const bolso = toon(tomDerivado(corDoPano, P.aventalVerde, P.aventalBolso, 0.79), { doubleSide: true });
+  const corDaAlca = peca?.detalheDoModelo ?? P.aventalAlca;
+  const alca = toon(corDaAlca, { doubleSide: true });
 
   // a SAIA: um pedaço de cone na frente, da cintura até o meio da coxa
   const cintura = hipY + m.torsoH * 0.18;
@@ -2011,7 +2016,7 @@ function aventalDaJosefina(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): 
   cinta.position.y = cintura;
   cinta.scale.z = ACHATA;
   g.add(cinta);
-  const lacoAtras = laco(h * 0.04, P.aventalAlca);
+  const lacoAtras = laco(h * 0.04, corDaAlca);
   lacoAtras.position.set(0, cintura, -raioTorso * 1.12 * ACHATA - h * 0.004);
   lacoAtras.rotation.y = Math.PI;
   g.add(lacoAtras);

@@ -6,6 +6,7 @@ import { novaTextura, sorteio } from './texturasDeChao';
 import { fundir } from './fundir';
 import { alturaDaAba, torneada, veludo } from './roupasDaBoutique';
 import { chapa, feltro } from './fantasias';
+import { tomDerivado } from './tintas';
 
 /*
  * AS COROAS DO CONCURSO DE FANTASIAS (`docs/HALLOWEEN.md`, §7.1, G — a 6d):
@@ -25,8 +26,9 @@ import { chapa, feltro } from './fantasias';
  * Os paineis ficam em volta de um polígono, inclinados para fora como coroa
  * de verdade (`rotation.x` positivo leva o alto do painel para fora); a
  * chapa tem bisel, e o aro de baixo e o de cima fecham a quina. Presente do
- * concurso: fora do ateliê de tinta (entra em `TODAS_AS_FANTASIAS`), e a cor
- * da ficha só repete a do modelo.
+ * concurso (entra em `TODAS_AS_FANTASIAS`); a cor da ficha é a do modelo, e o
+ * ateliê pinta o ouro (`cor`) e a pedra/o veludo (`corDetalhe`) — liberado em
+ * 2026-12-15.
  */
 
 /** o painel de uma coroa: a base reta, os lados subindo e a ponta (o arco ou a ponta reta) */
@@ -185,8 +187,10 @@ function morceguinho(largo: number): THREE.Group {
 function coroaDeRainha(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
   const g = new THREE.Group();
   const r = m.headR;
-  const ouro = toon(peca?.cor ?? P.coroaOuro);
-  const sombra = toon(P.coroaOuroSombra);
+  const corDoOuro = peca?.cor ?? P.coroaOuro;
+  const ouro = toon(corDoOuro);
+  const sombra = toon(tomDerivado(corDoOuro, P.coroaOuro, P.coroaOuroSombra, 0.72));
+  const pedraPrincipal = peca?.corDetalhe ?? P.coroaPedraRoxa;
   const coroa = new THREE.Group();
   // pousada no alto dos cachos, um tico de lado e para trás: coquete
   coroa.rotation.set(-0.1, 0, 0.14);
@@ -218,7 +222,7 @@ function coroaDeRainha(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THRE
       meio.add(ab);
       return;
     }
-    const pedra = pedrinha(r * 0.05, k % 2 ? P.coroaPedraRoxa : P.coroaPedraLaranja);
+    const pedra = pedrinha(r * 0.05, k % 2 ? pedraPrincipal : P.coroaPedraLaranja);
     pedra.position.z = r * 0.01;
     meio.add(pedra);
   });

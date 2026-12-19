@@ -49,6 +49,35 @@ export class Walter extends Bicho {
    */
   salto = 0;
 
+  /**
+   * O GESTO da vez. O Walter NÃO FALA (o Renan reforçou: "ele só late") — tudo que ele quer dizer é latido e
+   * corpo, e quem está do lado traduz. Os gestos são a parte "corpo":
+   *
+   * - `latir`: cada "au" é um tranco — a cabeça sobe e volta, as orelhas pulam e o peito dá um coice para trás;
+   * - `reverencia`: a mesura de garçom — o peito desce sobre as patas da frente dobradas, a cabeça abaixa e volta,
+   *   e o rabo abana desabalado (é como ele oferece o que traz na bandeja);
+   * - `murchar`: ai, não — a cabeça baixa, as orelhas grudam e o rabo quase para;
+   * - `sacudir`: a sacudida de cachorro molhado (a bolinha de neve), o corpo e as orelhas chacoalhando e parando.
+   *
+   * Tudo POR CIMA da pose de sempre (o passo, o sentar, o carinho), no relógio do bicho: nenhum gesto acumula na
+   * rotação, porque o acréscimo do quadro anterior é tirado antes de a pose ser recalculada.
+   */
+  private gestoDaVez: { qual: GestoDoWalter; t: number; dur: number; vezes: number; depois?: GestoDoWalter } | null = null;
+  private acrescimo = { corpoX: 0, corpoZ: 0, frente: 0 };
+
+  /** começa um gesto (`vezes` só conta no `latir`: quantos "au"; `depois`, o gesto que emenda quando este acaba) */
+  gesto(qual: GestoDoWalter, vezes = 1, depois?: GestoDoWalter): void {
+    const dur = qual === 'latir' ? 0.3 * Math.max(1, vezes) : qual === 'reverencia' ? 1.7 : qual === 'murchar' ? 2.4 : 1.1;
+    this.gestoDaVez = { qual, t: 0, dur, vezes: Math.max(1, vezes), depois };
+    // gesto se faz parado: o latido com a mesura não sai andando pelo parque
+    this.pararUmPouco(dur + (depois ? 1.8 : 0) + 0.6);
+  }
+
+  /** o gesto que está tocando agora (os testes leem) */
+  get gestoAtual(): GestoDoWalter | null {
+    return this.gestoDaVez?.qual ?? null;
+  }
+
   constructor(area: AreaDoBicho) {
     super(area, {
       // mais rapido que o gato: cachorro em servico anda decidido
@@ -236,6 +265,12 @@ export class Walter extends Bicho {
    * viram um cavalinho de balanco.
    */
   protected animar(dt: number, { andando, sentado, carinho, fase }: PoseDoBicho): void {
+    // tira o acréscimo do gesto do quadro anterior: a pose de baixo é recalculada limpa
+    this.corpo.rotation.x -= this.acrescimo.corpoX;
+    this.corpo.rotation.z -= this.acrescimo.corpoZ;
+    this.pernas[0].rotation.x -= this.acrescimo.frente;
+    this.pernas[1].rotation.x -= this.acrescimo.frente;
+    this.acrescimo.corpoX = this.acrescimo.corpoZ = this.acrescimo.frente = 0;
     if (this.salto > 0) {
       // `rotation.x` positivo leva a pata (o `-Y`) para TRÁS: a da frente
       // estica com o sinal negativo, a de trás com o positivo
@@ -312,5 +347,78 @@ export class Walter extends Bicho {
     // no carinho ele aperta os olhos de contente
     const abertura = 1 - carinho * 0.8;
     for (const olho of this.olhos) olho.scale.y = Math.max(0.15, abertura);
+
+    this.animarGesto(dt, fase);
+  }
+
+  /** o gesto por cima da pose (ver `gesto()`) */
+  private animarGesto(dt: number, fase: number): void {
+    const g = this.gestoDaVez;
+    if (!g) return;
+    g.t += dt;
+    if (g.t >= g.dur) {
+      this.gestoDaVez = null;
+      if (g.depois) this.gesto(g.depois);
+      return;
+    }
+    // a entrada e a saída macias do gesto inteiro
+    const env = Math.min(1, g.t / 0.18, (g.dur - g.t) / 0.25);
+    const ac = this.acrescimo;
+    if (g.qual === 'latir') {
+      // cada "au" é um pulso de 0,3 s: sobe rápido e volta devagar
+      const u = (g.t % 0.3) / 0.3;
+      const pulso = Math.sin(Math.min(1, u * 2.2) * Math.PI) * (u < 0.45 ? 1 : 1 - (u - 0.45) / 0.55);
+      // o focinho sobe, o peito dá o coice para trás e as patas da frente desgrudam um tico do chão
+      this.cabeca.rotation.x += -0.6 * pulso;
+      ac.corpoX = -0.14 * pulso;
+      ac.frente = -0.18 * pulso;
+      for (let i = 0; i < this.orelhas.length; i++) {
+        const lado = i === 0 ? -1 : 1;
+        this.orelhas[i].rotation.z += lado * 0.55 * pulso;
+        this.orelhas[i].rotation.x += -0.3 * pulso;
+      }
+    } else if (g.qual === 'reverencia') {
+      // desce, segura e sobe: a curva é um platô
+      const k = env * env * (3 - 2 * env);
+      ac.corpoX = 0.3 * k;
+      ac.frente = -0.55 * k;
+      this.cabeca.rotation.x += 0.34 * k;
+      this.cabeca.rotation.y *= 1 - k;
+      // o rabo desabalado
+      for (let i = 0; i < this.gomosDoRabo.length; i++) {
+        this.gomosDoRabo[i].rotation.z = Math.sin(fase * (14 + i * 2)) * (0.3 + i * 0.14) * Math.max(0.4, k);
+      }
+    } else if (g.qual === 'murchar') {
+      const k = env * env * (3 - 2 * env);
+      // a cabeça cai, o peito afunda um pouco nas patas da frente, as orelhas grudam
+      this.cabeca.rotation.x += 0.6 * k;
+      this.cabeca.rotation.y *= 1 - k;
+      ac.corpoX = 0.1 * k;
+      ac.frente = -0.12 * k;
+      for (let i = 0; i < this.orelhas.length; i++) {
+        const lado = i === 0 ? -1 : 1;
+        this.orelhas[i].rotation.z -= lado * 0.22 * k;
+        this.orelhas[i].rotation.x += 0.35 * k;
+      }
+      for (const gomo of this.gomosDoRabo) gomo.rotation.z *= 1 - 0.85 * k;
+      for (const olho of this.olhos) olho.scale.y = Math.min(olho.scale.y, 1 - 0.45 * k);
+    } else {
+      // a sacudida: rápida, de amplitude caindo, a cabeça indo junto e as orelhas atrasadas
+      const cai = Math.max(0, 1 - g.t / g.dur);
+      const s = Math.sin(g.t * 38) * cai * Math.min(1, g.t / 0.08);
+      ac.corpoZ = 0.2 * s;
+      this.cabeca.rotation.y += 0.55 * s;
+      for (let i = 0; i < this.orelhas.length; i++) {
+        const lado = i === 0 ? -1 : 1;
+        this.orelhas[i].rotation.z += lado * 0.5 * Math.abs(Math.sin(g.t * 38 - 0.9)) * cai;
+      }
+    }
+    this.corpo.rotation.x += ac.corpoX;
+    this.corpo.rotation.z += ac.corpoZ;
+    this.pernas[0].rotation.x += ac.frente;
+    this.pernas[1].rotation.x += ac.frente;
   }
 }
+
+/** os gestos do Walter (ele não fala: late e mostra) */
+export type GestoDoWalter = 'latir' | 'reverencia' | 'murchar' | 'sacudir';

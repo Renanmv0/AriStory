@@ -1,3 +1,5 @@
+import { presenteNaEstufa } from '../eventos/Natal';
+import { BANDEJA_DE_NATAL, montarPresenteDaJosefina } from '../eventos/natal/presenteDaJosefina';
 import { ausentarNaCena } from '../eventos/halloween/ausentes';
 import { RECADOS_DO_CLUBE } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -697,6 +699,7 @@ export const estufa: SceneDef = {
     for (let i = 0; i < 12; i++) {
       const x = -11.6 + i * 2.1;
       if (!podePlantar(x, 7.5, 0.3)) continue;
+      if (presenteNaEstufa(g) && Math.abs(x-BANDEJA_DE_NATAL.x)<.9) continue;
       w.add(w.place(planta(i % 2 ? 'alface' : 'girassol', 1.5, (i * 0.23) % 1), x, 0, 7.5));
       moitasDaFrente.push({ x, z: 7.5, r: 0.5 });
     }
@@ -759,6 +762,13 @@ export const estufa: SceneDef = {
       x: peca.position.x + Math.sign(peca.position.x || 1) * -afasta,
       z: peca.position.z,
     });
+
+    // Na visita de Natal a porta recebe a dupla mesmo antes da missão do adubo.
+    // O jardim e a saída estão montados. O minigame segue a sua progressão normal.
+    if (presenteNaEstufa(g) && !g.flag('adubo-entregue')) {
+      montarPresenteDaJosefina(w);
+      return;
+    }
 
     /**
      * O LIVRO DAS CARTAS, na ponta da bancada (pedido do Renan). É a coleção
@@ -2089,6 +2099,12 @@ export const estufa: SceneDef = {
     };
     const decorador = new Decorador(w, regrasDoLugar, girassois);
     decoradorOcupado = () => decorador.ocupado;
+    if (presenteNaEstufa(g)) {
+      const placas = montarPresenteDaJosefina(w, josefina);
+      w.onUpdate(() => {
+        placas.enabled = !ocupada && !preparandoARodada && !rodada.rodando && !decorador.ocupado;
+      });
+    }
     /*
      * NA RODADA, ENFEITE NÃO TEM CORPO: a partir da hora em que a dupla aceita
      * (os postos) até a Josefina fechar a conta. O parceiro atravessa o

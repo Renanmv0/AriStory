@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { toon, flat } from '../core/materials';
 import { BUILD_WIDTH, type CharacterSpec } from './spec';
 import { patins as patinsMesh } from '../world/props';
+import { patinsDeGelo as patinsDeGeloMesh, SOLA_DO_PATINS_DE_GELO } from '../world/patinsDeGelo';
 import { fundir } from '../world/fundir';
 import {
   SLOTS_ROUPA,
@@ -14,6 +15,7 @@ import {
 import { fichaDoItem } from '../world/itens';
 import { chaveDaTinta, fichaTingida, type TintaDaPeca } from '../world/tintas';
 import { PALETTE as P } from '../palette';
+import type { Membro, PoseLivre } from './poseLivre';
 
 /**
  * Abertura do braco que segura a mao do outro, em radianos (~43°).
@@ -30,11 +32,19 @@ const ABRE_MAO = 0.75;
  * tronco. 0,17 é só o bastante para a mão sair da cápsula do corpo: a de
  * patins (0,34) e a do provador (0,36) abrem bem mais.
  */
+/** no carro: quem dirige (as mãos no volante) ou quem vai de passageiro (as mãos no colo) */
+export type PoseNoCarro = 'dirigindo' | 'passageiro';
+
 /** sentado no banco (as pernas para a frente) ou na beirada (penduradas) */
 export type JeitoDeSentar = 'banco' | 'beirada';
 /** a duração do arremesso de lado, e o instante (fração) em que a pedra sai da mão */
 export const ARREMESSO = 0.62;
 export const SOLTA_DO_ARREMESSO = 0.55;
+/** a duração do abaixar para pegar neve, e o instante (fração) em que as mãos chegam ao chão */
+export const ABAIXAR = 0.75;
+/** quanto dura a sacudida de quem levou neve do galho na cabeça */
+const SACUDIDA = 0.8;
+export const MAOS_NO_CHAO = 0.5;
 const BRACO_SOLTO = 0.17;
 
 /**
@@ -157,9 +167,15 @@ export class CharacterRig {
   private readonly blob: THREE.Mesh;
   /** troféu de ping pong: montado sempre, escondido até alguém ganhar */
   private readonly chapeu = new THREE.Group();
+  /** As três partes do chapéu de campeão, repintadas pela tinta do ateliê (`aplicarVisual`). */
+  private chapeuAba?: THREE.Mesh;
+  private chapeuCone?: THREE.Mesh;
+  private chapeuEstrela?: THREE.Mesh;
 
   private phase = 0;
   private bounce = 0;
+  /** a sacudida de cabeça de quem levou neve do galho (`sacudirNeve`), em segundos que faltam */
+  private sacode = 0;
   private beijo = 0;
   /** -1 segura com o braco em -X, 1 com o de +X, 0 nao esta de maos dadas */
   private maos: -1 | 0 | 1 = 0;
@@ -173,6 +189,10 @@ export class CharacterRig {
   private alturaDaPerna = 0;
   private readonly pes: THREE.Mesh[] = [];
   private readonly patins: THREE.Group[] = [];
+  /** o mesmo par, no modelo de gelo (a bota com a lâmina): um por perna, o rig mostra este no gelo */
+  private readonly patinsDeGelo: THREE.Group[] = [];
+  /** no gelo agora? (quem diz é o `Game`, pelo piso escorregadio da cena ou pela dança) */
+  private noGelo = false;
   /** os pivos das pernas com o lado de cada um, para remontar o patins */
   private readonly pernas: Array<[THREE.Object3D, -1 | 1]> = [];
   /** quanto o patins encolhe para caber em quem e mais baixo */
@@ -188,8 +208,32 @@ export class CharacterRig {
    * com o pé dentro d'água, balançando mais — é o chutinho na água.
    */
   private jeitoDeSentar: JeitoDeSentar = 'banco';
+  /**
+   * NO CARRO (o Bebito Mobile): sentado no banco, mas cada um do seu jeito —
+   * quem DIRIGE leva as duas mãos ao volante (e elas acompanham o giro dele),
+   * e o PASSAGEIRO descansa as mãos no colo. Diferente do `sitting`, é por
+   * pessoa: um dirige enquanto o outro espera de pé no jardim.
+   */
+  private noCarro: PoseNoCarro | null = null;
+  private volante = 0;
+  private carinhoNoCarro = 0;
+  /** o braço de quem vai de carona pela janela (o toca aqui do Flynn): 0 no colo, 1 para fora; e o tapa (0 a 1) */
+  private pelaJanela = 0;
+  private tapaNaJanela = 0;
+  /**
+   * A LAVAGEM DO ÔNIBUS (o mutirão do Gatito, `eventos/mutiraoDaLavagem.ts`): de pé, esfregando a lataria em roda com
+   * a esponja, ou com as duas mãos na pistola da mangueira. `miraAlta` (0 a 1) ergue a mangueira para o céu. O peso
+   * entra e sai devagar, por cima da pose de parado.
+   */
+  private lavagem: 'esponja' | 'mangueira' | 'varrer' | 'lancar' | null = null;
+  private lavagemAlvo = 0;
+  private lavagemPeso = 0;
+  private miraAlta = 0;
+  private relogioDaLavagem = 0;
   /** o arremesso de lado (a pedrinha no lago): o relógio, em segundos; 0 = parado */
   private arremesso = 0;
+  /** abaixar para pegar neve (as bolinhas do Natal): o relógio, em segundos; 0 = de pé */
+  private abaixar = 0;
   private deitado = false;
   /**
    * Deitado DE LADO, de frente para quem está ao lado: 0 de barriga para
@@ -210,6 +254,8 @@ export class CharacterRig {
    * do outro. Quem anima é o `entities/DancaLenta.ts`.
    */
   private danca = 0;
+  /** a POSE LIVRE (a dança no gelo): o corpo inteiro escrito pela cena a cada quadro; `null` é o rig de sempre */
+  private livre: PoseLivre | null = null;
   private papelNaDanca: PapelNaDanca = 'ombros';
   private faseDaDanca = 0;
   private voltinhaDaDanca = 0;
@@ -402,6 +448,13 @@ export class CharacterRig {
       roda.visible = false;
       pivot.add(roda);
       this.patins.push(roda);
+      // e o de gelo, que no gelo toma o lugar dele: a lâmina é mais baixa que as rodas, então ele desce menos
+      const lamina = patinsDeGeloMesh(spec.shoes);
+      lamina.scale.setScalar(escalaPatins);
+      lamina.position.y = -legH - SOLA_DO_PATINS_DE_GELO * escalaPatins;
+      lamina.visible = false;
+      pivot.add(lamina);
+      this.patinsDeGelo.push(lamina);
       this.pernas.push([pivot, side]);
 
       this.body.add(pivot);
@@ -1082,9 +1135,10 @@ export class CharacterRig {
       // ~1.35 × headR, e chapéu apoiado no crânio simplesmente some dentro dela.
       const aba = new THREE.Mesh(
         new THREE.CylinderGeometry(headR * 0.7, headR * 0.7, headR * 0.11, 16),
-        toon(0xfff3d0),
+        toon(P.chapeuCampeaoCreme),
       );
       aba.position.y = headR * 1.42;
+      this.chapeuAba = aba;
       this.chapeu.add(aba);
 
       const cone = new THREE.Mesh(
@@ -1093,8 +1147,10 @@ export class CharacterRig {
       );
       cone.position.y = headR * 1.98;
       this.chapeu.add(cone);
+      this.chapeuCone = cone;
 
-      const pompom = estrela(headR * 0.3, headR * 0.07, toon(0xfff3d0));
+      const pompom = estrela(headR * 0.3, headR * 0.07, toon(P.chapeuCampeaoCreme));
+      this.chapeuEstrela = pompom;
       pompom.position.y = headR * 2.62;
       this.chapeu.add(pompom);
 
@@ -1303,6 +1359,16 @@ export class CharacterRig {
   }
 
   /**
+   * A SACUDIDA DE QUEM LEVOU NEVE NA CABEÇA (o galho nevado do Natal,
+   * `eventos/natal/vidaNaNeve.ts`): a cabeça vai de um lado para o outro,
+   * rápida, como um cachorro saindo da água, e os ombros acompanham um tico.
+   * Por cima de qualquer pose de pé; dura `SACUDIDA` segundos.
+   */
+  sacudirNeve(): void {
+    this.sacode = SACUDIDA;
+  }
+
+  /**
    * O ARREMESSO DE LADO, o de quicar pedrinha: o braço direito vai para trás
    * e abre, o tronco gira junto, e o braço varre baixo e de lado para a
    * frente, soltando na altura do quadril. Dura `ARREMESSO` segundos; a cena
@@ -1310,6 +1376,15 @@ export class CharacterRig {
    */
   arremessar(): void {
     this.arremesso = ARREMESSO;
+  }
+
+  /**
+   * ABAIXAR PARA PEGAR NEVE: o tronco desce para a frente, a cabeça olha o
+   * chão e as duas mãos vão juntas lá embaixo, e volta. Dura `ABAIXAR`
+   * segundos; as mãos estão no chão em `MAOS_NO_CHAO` do caminho.
+   */
+  abaixarParaPegar(): void {
+    this.abaixar = ABAIXAR;
   }
 
   /** o arremesso em curso (0 = nenhum), em fração de 0 a 1 */
@@ -1399,6 +1474,14 @@ export class CharacterRig {
       t.mesh.material = cor === undefined ? t.normal : toon(cor);
     }
 
+    // O chapéu de campeão mora no rig (não é `extra`): a tinta do ateliê chega
+    // pela ficha tingida na vaga da cabeça. Sem tinta, os mesmos materiais de sempre.
+    const campeao = this.roupa.cabeca?.id === 'chapeu-ping-pong' ? this.roupa.cabeca : undefined;
+    const creme = toon(campeao?.detalheDoModelo ?? P.chapeuCampeaoCreme);
+    if (this.chapeuCone) this.chapeuCone.material = toon(campeao?.tintaDoModelo ?? P.gold);
+    if (this.chapeuAba) this.chapeuAba.material = creme;
+    if (this.chapeuEstrela) this.chapeuEstrela.material = creme;
+
     for (const peca of this.soVestido) peca.visible = !banho;
     for (const peca of this.soBanho) peca.visible = banho;
     if (deShort) {
@@ -1447,7 +1530,8 @@ export class CharacterRig {
     // some e o `extra` é o sapato inteiro — a mesma troca do patins
     const tenisNoLugar = !banho && this.roupa.pes?.substituiPe === true;
     for (const pe of this.pes) pe.visible = !this.patinando && !tenisNoLugar;
-    for (const p of this.patins) p.visible = this.patinando;
+    for (const p of this.patins) p.visible = this.patinando && !this.noGelo;
+    for (const p of this.patinsDeGelo) p.visible = this.patinando && this.noGelo;
 
     // gorro achata o cabelo, pelo mesmo motivo que o patins engole o pe
     const daCabeca = this.roupa.cabeca;
@@ -1718,6 +1802,101 @@ export class CharacterRig {
 
   // --- fim guarda-roupa -----------------------------------------------------
 
+  /**
+   * A pose de carro desta pessoa (`null` desfaz). `volante` é o giro do
+   * volante agora, em radianos (o do `BebitoMobile.estercar`): as mãos de
+   * quem dirige sobem e descem com ele.
+   */
+  /** esconde (ou mostra) a cabeça inteira: o cabelo, o rosto, o chapéu. A primeira pessoa não pode nascer dentro da própria cabeça */
+  mostrarCabeca(sim: boolean): void {
+    this.head.visible = sim;
+  }
+
+  /** a cabeça está à vista (fora da primeira pessoa) */
+  get cabecaAVista(): boolean {
+    return this.head.visible;
+  }
+
+  setNoCarro(pose: PoseNoCarro | null, volante = 0): void {
+    const saiu = this.noCarro !== null && pose === null;
+    this.noCarro = pose;
+    this.volante = volante;
+    if (pose !== 'passageiro') this.encostarNoCarro(0);
+    if (saiu) {
+      this.poeAltura(0);
+      this.legL.rotation.x = 0;
+      this.legR.rotation.x = 0;
+      this.armL.rotation.set(0, 0, -BRACO_SOLTO);
+      this.armR.rotation.set(0, 0, BRACO_SOLTO);
+      this.body.rotation.x = 0;
+    }
+  }
+
+  /**
+   * O BRAÇO PELA JANELA (o toca aqui do Flynn na estrada): só de carona, o
+   * braço do lado da porta (o `armL`, em `-X`, que é o lado da janela do
+   * passageiro) sai pela janela aberta e sobe, a mão aberta; o `tapa` (0 a 1)
+   * leva a mão para fora e para a frente, até a pata dele. A janela é da cena.
+   */
+  bracoPelaJanela(quanto: number, tapa = 0): void {
+    this.pelaJanela = THREE.MathUtils.clamp(quanto, 0, 1);
+    this.tapaNaJanela = THREE.MathUtils.clamp(tapa, 0, 1);
+  }
+
+  /**
+   * LAVANDO O ÔNIBUS: `'esponja'` esfrega a lataria em roda (o braço direito, com a esponja que a cena põe na mão, e o
+   * esquerdo apoiado nela); `'mangueira'` segura a pistola com as duas mãos na altura do peito, e `alto` (0 a 1) ergue
+   * a mira para o céu. `null` devolve os braços devagar. Só de pé (sentado, nadando ou deitado não vale).
+   */
+  lavar(pose: 'esponja' | 'mangueira' | null, alto = 0): void {
+    if (pose) this.lavagem = pose;
+    this.lavagemAlvo = pose ? 1 : 0;
+    this.miraAlta = THREE.MathUtils.clamp(alto, 0, 1);
+  }
+
+  /**
+   * O CURLING (o rio congelado do Natal, `eventos/natal/jogoDeCurling.ts`), no mesmo trilho da lavagem: `'lancar'` é
+   * o DESLIZE da largada (o abre-pernas baixo — a esquerda na frente, a direita esticada atrás —, o tronco debruçado,
+   * a mão direita na frente, na alça da pedra, e a esquerda aberta de lado); `'varrer'` é a VARRIDA (debruçado, as
+   * duas mãos no cabo da vassoura, que é da cena, os braços indo e vindo e os pés arrastando no ritmo). `forca` (0 a
+   * 1) é a pressa da varrida. `null` devolve devagar.
+   */
+  curling(pose: 'varrer' | 'lancar' | null, forca = 0): void {
+    if (pose) this.lavagem = pose;
+    this.lavagemAlvo = pose ? 1 : 0;
+    this.miraAlta = THREE.MathUtils.clamp(forca, 0, 1);
+  }
+
+  /** o meio das duas mãos no mundo (onde a cena encaixa o cabo da vassoura) */
+  maosNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
+    const ponta = this.spec.height * 0.3 * 0.98;
+    this.armL.updateWorldMatrix(true, false);
+    this.armR.updateWorldMatrix(true, false);
+    const a = this.armL.localToWorld(new THREE.Vector3(0, -ponta, 0));
+    const b = this.armR.localToWorld(alvo.set(0, -ponta, 0));
+    return b.add(a).multiplyScalar(0.5);
+  }
+
+  /** a ponta da mão direita no mundo (onde vai a alça da pedra, no deslize) */
+  maoDireitaNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
+    this.armR.updateWorldMatrix(true, false);
+    return this.armR.localToWorld(alvo.set(0, -this.spec.height * 0.3 * 0.98, 0));
+  }
+
+  /** a ponta da mão do lado `-X` (o `armL`) no mundo: o toca aqui mede o encontro com a pata do Flynn */
+  maoEsquerdaNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
+    this.armL.updateWorldMatrix(true, false);
+    return this.armL.localToWorld(alvo.set(0, -this.spec.height * 0.3 * 0.98, 0));
+  }
+
+  encostarNoCarro(quanto: number): void {
+    this.carinhoNoCarro = THREE.MathUtils.clamp(quanto, 0, 1);
+    if (this.carinhoNoCarro === 0) {
+      this.body.rotation.z = 0;
+      this.head.rotation.z = 0;
+    }
+  }
+
   /** Sentado: pernas para a frente e corpo mais baixo. */
   setSitting(v: boolean, jeito: JeitoDeSentar = 'banco'): void {
     this.sitting = v;
@@ -1761,13 +1940,18 @@ export class CharacterRig {
    * Quem manda e o inventario: o `Game` le a vaga de acessorio e carimba isto
    * todo quadro. O rig so obedece — nao ha estado de patins fora do save.
    */
-  setPatins(v: boolean, peca: ItemDef | null = null): void {
+  setPatins(v: boolean, peca: ItemDef | null = null, gelo = false): void {
     this.trocarModeloDoPatins(peca);
-    if (this.patinando === v) return;
+    if (this.patinando === v && this.noGelo === gelo) return;
     this.patinando = v;
-    // a peca desce ate o chao novo: o corpo sobe `altoDoPatins`, entao no
-    // referencial da perna o chao ficou essa distancia mais para baixo
-    for (const p of this.patins) p.position.y = -this.alturaDaPerna - this.altoDoPatins;
+    /*
+     * NO GELO, A BOTA DE LÂMINA (pedido do Renan): o mesmo par, o outro modelo. Ela é mais baixa que as rodas, então
+     * a pessoa sobe menos — e cada modelo mora na altura em que pisa no chão quando é o dele que aparece.
+     */
+    this.noGelo = gelo;
+    this.altoDoPatins = (gelo ? SOLA_DO_PATINS_DE_GELO : SOLA_PATINS) * this.escalaPatins;
+    for (const p of this.patins) p.position.y = -this.alturaDaPerna - SOLA_PATINS * this.escalaPatins;
+    for (const p of this.patinsDeGelo) p.position.y = -this.alturaDaPerna - SOLA_DO_PATINS_DE_GELO * this.escalaPatins;
     // quem liga e desliga a visibilidade do pe, do patins e da bota do acervo e
     // o `aplicarVisual`, para os tres nao brigarem pelo mesmo campo
     this.aplicarVisual();
@@ -1775,6 +1959,11 @@ export class CharacterRig {
 
   get patinandoAgora(): boolean {
     return this.patinando;
+  }
+
+  /** de patins de gelo agora (calçado e no gelo)? */
+  get patinsDeGeloAgora(): boolean {
+    return this.patinando && this.noGelo;
   }
 
   /**
@@ -1794,25 +1983,30 @@ export class CharacterRig {
     if (this.patinsMontado === id) return;
     this.patinsMontado = id;
     for (const [i, [pivot, lado]] of this.pernas.entries()) {
-      const velho = this.patins[i];
-      pivot.remove(velho);
-      const novo = peca?.cor === undefined
-        ? patinsMesh(this.spec.shoes)
-        : patinsMesh(peca.cor, peca.corDetalhe ?? P.frisbee, peca.enfeite === 'sorvete', lado);
-      novo.scale.setScalar(this.escalaPatins);
-      // a peca tem a sola das rodas em y = 0, entao ela desce ate o chao novo
-      novo.position.y = -this.alturaDaPerna - this.altoDoPatins;
-      novo.visible = this.patinando;
-      // o `traverse` que liga sombra roda no CONSTRUTOR: nada criado depois
-      // herda isso sozinho — a mesma nota que ja existe em `porExtras`
-      novo.traverse((n: THREE.Object3D) => {
-        if ((n as THREE.Mesh).isMesh) {
-          n.castShadow = true;
-          n.receiveShadow = false;
-        }
-      });
-      pivot.add(novo);
-      this.patins[i] = novo;
+      // os DOIS modelos do par (o de rodinha e o de gelo), cada um na altura em que pisa no chão
+      for (const [lista, monta, sola, visivel] of [
+        [this.patins, patinsMesh, SOLA_PATINS, this.patinando && !this.noGelo],
+        [this.patinsDeGelo, patinsDeGeloMesh, SOLA_DO_PATINS_DE_GELO, this.patinando && this.noGelo],
+      ] as const) {
+        pivot.remove(lista[i]);
+        const novo = peca?.cor === undefined
+          ? monta(this.spec.shoes)
+          : monta(peca.cor, peca.corDetalhe ?? P.frisbee, peca.enfeite === 'sorvete', lado);
+        novo.scale.setScalar(this.escalaPatins);
+        // a peca tem o chao dela em y = 0, entao ela desce ate o chao novo
+        novo.position.y = -this.alturaDaPerna - sola * this.escalaPatins;
+        novo.visible = visivel;
+        // o `traverse` que liga sombra roda no CONSTRUTOR: nada criado depois
+        // herda isso sozinho — a mesma nota que ja existe em `porExtras`
+        novo.traverse((n: THREE.Object3D) => {
+          if ((n as THREE.Mesh).isMesh) {
+            n.castShadow = true;
+            n.receiveShadow = false;
+          }
+        });
+        pivot.add(novo);
+        lista[i] = novo;
+      }
     }
   }
 
@@ -1953,6 +2147,144 @@ export class CharacterRig {
   }
 
   /**
+   * A POSE LIVRE (`characters/poseLivre.ts`): a cena escreve o corpo inteiro, e o rig só obedece — manda em tudo
+   * enquanto dura (nem a caminhada, nem o sentar, nem a dança lenta mexem). `null` devolve o rig de sempre, desfazendo
+   * tudo o que ela escreveu: o tronco, a posição dele, os membros, a cabeça e os olhos.
+   */
+  setPoseLivre(p: PoseLivre | null): void {
+    if (!p && this.livre) {
+      this.body.quaternion.identity();
+      this.body.position.set(0, 0, 0);
+      this.poeAltura(0);
+      this.head.rotation.set(0, 0, 0);
+      this.legL.rotation.set(0, 0, 0);
+      this.legR.rotation.set(0, 0, 0);
+      this.armL.rotation.set(0, 0, -BRACO_SOLTO);
+      this.armR.rotation.set(0, 0, BRACO_SOLTO);
+      this.maoDir.rotation.set(0, 0, 0);
+      for (const olho of this.olhos) olho.scale.y = 1.25;
+      this.sombraEmbaixo(0);
+    }
+    this.livre = p;
+    if (p) this.aplicarPoseLivre(p);
+  }
+
+  /**
+   * A SOMBRA NO GELO: quem sobe no ar (o salto lançado, o levantamento) leva o corpo inteiro para cima, e a sombra é
+   * filha dele — sem isto ela subia junto. Ela fica no chão, e encolhe e clareia com a altura.
+   */
+  sombraEmbaixo(alturaDoCorpo: number): void {
+    const h = Math.max(0, alturaDoCorpo);
+    this.blob.position.y = 0.02 - h;
+    this.blob.scale.setScalar(1 / (1 + h * 0.6));
+  }
+
+  get emPoseLivre(): boolean {
+    return this.livre !== null;
+  }
+
+  /** a altura do quadril (o pivô das pernas) acima do pé: a régua de quem posiciona o corpo no ar */
+  get alturaDoQuadril(): number {
+    return this.alturaDaPerna;
+  }
+
+  /**
+   * DE MÃOS DADAS COM OUTRO CORPO (a dança no gelo): os dois braços (este, do `lado`, e o do outro) apontam para um
+   * ponto que os dois alcançam, e as mãos se encontram — seja qual for a altura de cada um. O braço do chibi é um pivô
+   * só (sem cotovelo): a mão mora numa esfera em volta do ombro, e o encontro é o ponto do círculo onde as duas
+   * esferas se cortam mais perto de onde as mãos da pose já estavam. Longe demais, os dois se esticam um para o
+   * outro. `peso` mistura com a pose (0 é a pose, 1 as mãos juntas). Chame DEPOIS de pôr a pose dos dois no quadro.
+   */
+  static darAsMaos(a: CharacterRig, ladoA: 'E' | 'D', b: CharacterRig, ladoB: 'E' | 'D', peso: number): void {
+    if (peso <= 0.001) return;
+    const V = THREE.Vector3;
+    a.group.updateMatrixWorld(true);
+    b.group.updateMatrixWorld(true);
+    const bracoA = ladoA === 'E' ? a.armL : a.armR, bracoB = ladoB === 'E' ? b.armL : b.armR;
+    const sa = bracoA.getWorldPosition(new V()), sb = bracoB.getWorldPosition(new V());
+    // onde a mão de cada um está na pose (a ponta do braço) e o alcance (o meio da mão)
+    const alcanceA = a.medidas.armLen * 0.92 * a.group.getWorldScale(new V()).y;
+    const alcanceB = b.medidas.armLen * 0.92 * b.group.getWorldScale(new V()).y;
+    const maoA = bracoA.localToWorld(new V(0, -a.medidas.armLen * 0.92, 0));
+    const maoB = bracoB.localToWorld(new V(0, -b.medidas.armLen * 0.92, 0));
+    const perto = maoA.clone().add(maoB).multiplyScalar(0.5);
+    const u = sb.clone().sub(sa);
+    const d = Math.max(1e-4, u.length());
+    u.divideScalar(d);
+    // as mãos não se atravessam: cada uma para meia mão antes do encontro
+    const meiaMao = 0.022 * (a.medidas.h + b.medidas.h) / 2;
+    let alvoA: InstanceType<typeof V>, alvoB: InstanceType<typeof V>;
+    if (d >= alcanceA + alcanceB - 2 * meiaMao) {
+      alvoA = sa.clone().addScaledVector(u, alcanceA);
+      alvoB = sb.clone().addScaledVector(u, -alcanceB);
+    } else {
+      const ra = alcanceA + meiaMao, rb = alcanceB + meiaMao;
+      const x = (ra * ra - rb * rb + d * d) / (2 * d);
+      const raio = Math.sqrt(Math.max(0, ra * ra - x * x));
+      const meio = sa.clone().addScaledVector(u, x);
+      // a direção, no plano do círculo, de onde as mãos da pose estavam (ou para baixo, se não der para saber)
+      const lado = perto.clone().sub(meio);
+      lado.addScaledVector(u, -lado.dot(u));
+      if (lado.lengthSq() < 1e-6) { lado.set(0, -1, 0); lado.addScaledVector(u, -lado.dot(u)); }
+      lado.normalize();
+      const m = meio.addScaledVector(lado, raio);
+      alvoA = m.clone().addScaledVector(u, -meiaMao);
+      alvoB = m.clone().addScaledVector(u, meiaMao);
+    }
+    a.apontarBraco(bracoA, sa, alvoA, peso);
+    b.apontarBraco(bracoB, sb, alvoB, peso);
+  }
+
+  /** o braço (um pivô) apontado do ombro para `alvo` no mundo, misturado com o giro que ele já tinha */
+  private apontarBraco(braco: THREE.Group, ombro: THREE.Vector3, alvo: THREE.Vector3, peso: number): void {
+    const dir = alvo.clone().sub(ombro);
+    if (dir.lengthSq() < 1e-8) return;
+    const pai = braco.parent ?? this.body;
+    const qPai = pai.getWorldQuaternion(new THREE.Quaternion()).invert();
+    dir.applyQuaternion(qPai).normalize();
+    const mira = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, -1, 0), dir);
+    braco.quaternion.slerp(mira, Math.min(1, peso));
+    braco.updateMatrixWorld(true);
+  }
+
+  /**
+   * Escreve a pose livre. O TRONCO gira em volta do QUADRIL (o corpo nasce com a origem nos pés: girar só a rotação
+   * levaria o quadril para a frente) e o corpo desce até o pé mais baixo encostar no chão — com a perna de trás no
+   * alto, o quadril fica em cima da de apoio. As PERNAS são do mundo: cada uma desconta o giro do tronco.
+   * A pegadinha do sinal mora aqui: o esquerdo nasce em −X, então "abrir" nele é `rotation.z` NEGATIVO.
+   */
+  private aplicarPoseLivre(p: PoseLivre): void {
+    const Q = THREE.Quaternion, E = THREE.Euler, V = THREE.Vector3;
+    const tronco = new Q().setFromEuler(new E(p.tronco.frente, p.tronco.torce, -p.tronco.lado, 'YXZ'));
+    this.body.quaternion.copy(tronco);
+    const inv = tronco.clone().invert();
+    const perna = this.alturaDaPerna;
+    // os membros: (frente, abre, torce) para a rotação local, com o sinal de cada lado
+    // primeiro abre para o lado, depois vai para a frente, por último o giro em volta do vertical (que leva o braço
+    // aberto para a frente sem fechar)
+    const giroDoMembro = (m: Membro, lado: -1 | 1): InstanceType<typeof E> => new E(-m.frente, -m.torce * lado, m.abre * lado, 'YXZ');
+    let pe = Infinity;
+    for (const [pivo, m, lado] of [[this.legL, p.pernaE, -1], [this.legR, p.pernaD, 1]] as const) {
+      const mundo = new Q().setFromEuler(giroDoMembro(m, lado));
+      pivo.quaternion.copy(inv).multiply(mundo);
+      // o pé em relação ao meio do quadril: o lado do quadril (que gira com o tronco) mais a perna (do mundo)
+      const ladoDoQuadril = new V(pivo.position.x, 0, 0).applyQuaternion(tronco);
+      const ponta = new V(0, -perna, 0).applyQuaternion(mundo);
+      pe = Math.min(pe, ladoDoQuadril.y + ponta.y);
+    }
+    // o meio do quadril: em cima da origem, na altura que deixa o pé mais baixo no chão (e o salto por cima)
+    const quadril = new V(0, perna, 0).applyQuaternion(tronco);
+    // no chão, o pé mais baixo encosta (e o salto soma); no colo de alguém, o quadril fica onde a cena mandar
+    const alturaDoQuadril = (-pe + p.sobe) * (1 - p.noAr) + p.sobe * p.noAr;
+    this.body.position.set(-quadril.x, alturaDoQuadril - quadril.y + this.altoDoPatins * (this.patinando ? 1 : 0), -quadril.z);
+    this.armL.rotation.copy(giroDoMembro(p.bracoE, -1));
+    this.armR.rotation.copy(giroDoMembro(p.bracoD, 1));
+    this.head.rotation.set(p.cabeca.frente, p.cabeca.torce, -p.cabeca.lado, 'YXZ');
+    this.maoDir.rotation.set(0, 0, 0);
+    for (const olho of this.olhos) olho.scale.y = 1.25 * (1 - 0.86 * p.olhos);
+  }
+
+  /**
    * A POSE DA DANÇA LENTA, por cima de quem está parado de pé (misturada pelo
    * `danca`, para entrar e sair sem tranco).
    *
@@ -2031,6 +2363,28 @@ export class CharacterRig {
     this.abracando = abraca;
   }
 
+  /**
+   * O COCURUTO no mundo: o meio da cabeça em x e z, e o ponto mais alto dela
+   * em y — com o cabelo e o que estiver na cabeça (o chapéu, o gorro). É onde
+   * pousa a neve que cai do galho (`eventos/natal/vidaNaNeve.ts`): o cachinho
+   * do Ari sobe bem acima do crânio.
+   */
+  cocurutoNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
+    // só o que se vê: o chapéu guardado (escondido) e o que não está na cabeça agora não contam
+    this.head.updateWorldMatrix(true, true);
+    const caixa = new THREE.Box3();
+    const pedaco = new THREE.Box3();
+    this.head.traverseVisible((o) => {
+      const m = o as THREE.Mesh;
+      if (!m.isMesh || !m.geometry) return;
+      if (!m.geometry.boundingBox) m.geometry.computeBoundingBox();
+      if (m.geometry.boundingBox) caixa.union(pedaco.copy(m.geometry.boundingBox).applyMatrix4(m.matrixWorld));
+    });
+    this.head.getWorldPosition(alvo);
+    alvo.y = caixa.isEmpty() ? alvo.y : caixa.max.y;
+    return alvo;
+  }
+
   /** onde está o centro da cabeça, no mundo (os corações do beijo deitado) */
   cabecaNoMundo(alvo: THREE.Vector3): THREE.Vector3 {
     return this.head.getWorldPosition(alvo);
@@ -2066,6 +2420,12 @@ export class CharacterRig {
     let delta = this.targetFacing - this.group.rotation.y;
     delta = Math.atan2(Math.sin(delta), Math.cos(delta));
     this.group.rotation.y += delta * Math.min(1, dt * 14);
+
+    // a pose livre (a dança no gelo) manda em tudo: a cena escreve o corpo a cada quadro
+    if (this.livre) {
+      this.aplicarPoseLivre(this.livre);
+      return;
+    }
 
     // o beijo manda em tudo enquanto dura: inclina o tronco e a cabeca para a
     // frente e recolhe os bracos, sem passo nenhum
@@ -2125,6 +2485,49 @@ export class CharacterRig {
       // os olhos fecham no beijo (achatados viram um risquinho)
       const fecha = this.deLado > 0.001 ? this.beijo : 0;
       for (const olho of this.olhos) olho.scale.y = 1.25 * (1 - 0.86 * fecha);
+      return;
+    }
+
+    if (this.noCarro) {
+      this.phase += dt * 0.9;
+      // as pernas para a frente, quietas (no carro não se balança o pé): o joelho de quem dirige um tico mais aberto
+      this.legL.rotation.x = -Math.PI / 2 + 0.05;
+      this.legR.rotation.x = -Math.PI / 2 + (this.noCarro === 'dirigindo' ? 0.12 : 0.03);
+      if (this.noCarro === 'dirigindo') {
+        /*
+         * AS MÃOS NO VOLANTE: os dois braços para a frente, quase na
+         * horizontal, e fechando um pouco para DENTRO (as mãos pegam o aro
+         * às dez e dez). A pegadinha de sempre: o braço esquerdo nasce em
+         * `-X`, e nele `rotation.z` POSITIVO é que vai para dentro; no
+         * direito, negativo. Com o volante girando, uma mão sobe e a outra
+         * desce.
+         */
+        const gira = THREE.MathUtils.clamp(this.volante, -1.4, 1.4) * 0.22;
+        this.armL.rotation.set(-1.32 + gira, 0, 0.1);
+        this.armR.rotation.set(-1.32 - gira, 0, -0.1);
+        this.body.rotation.x = 0.03;
+      } else {
+        // o passageiro: as mãos no colo, os braços soltos e um tico para a frente
+        this.armL.rotation.set(-0.5, 0, 0.12);
+        this.armR.rotation.set(-0.5, 0, -0.12);
+        this.body.rotation.x = -0.04;
+        // o braço pela janela: o do lado da porta (`-X`) abre para FORA (no esquerdo, `rotation.z` negativo) e
+        // sobe acima do ombro; no tapa, desce um tico e vai para a frente, até a pata do Flynn
+        const k = this.pelaJanela;
+        if (k > 0) {
+          const tapa = this.tapaNaJanela;
+          // (com o braço deitado para fora, quem leva a mão para a FRENTE é o `rotation.y`, não o `x`: o `x` só o gira em
+          // volta de si mesmo)
+          this.armL.rotation.set(-0.5 + 0.55 * k, (0.1 + 0.35 * tapa) * k, 0.12 + (-2.0 + 0.3 * tapa - 0.12) * k);
+        }
+      }
+      this.poeAltura(Math.sin(this.phase) * 0.008);
+      this.head.rotation.x = Math.sin(this.phase * 0.7) * 0.03;
+      // O passageiro fica em −X: inclinar em Z negativo aproxima do motorista.
+      const carinho = this.noCarro === 'passageiro' ? this.carinhoNoCarro : 0;
+      // (com o braço pela janela, o corpo pende um tico para a porta: `rotation.z` positivo vai para o `-X`)
+      this.body.rotation.z = -0.29 * carinho + (this.noCarro === 'passageiro' ? 0.1 * this.pelaJanela : 0);
+      this.head.rotation.z = -0.13 * carinho;
       return;
     }
 
@@ -2294,6 +2697,124 @@ export class CharacterRig {
 
     this.body.rotation.x = walking ? (this.patinando ? 0.16 : 0.06) : 0;
     this.head.rotation.x = walking ? -0.05 : Math.sin(this.phase * 0.6) * 0.03;
+
+    // abaixar para pegar neve: por cima da pose de pé (o tronco, a cabeça e os dois braços)
+    if (this.abaixar > 0) {
+      this.abaixar = Math.max(0, this.abaixar - dt);
+      const k = 1 - this.abaixar / ABAIXAR;
+      // desce até as mãos no chão, fica um tico (a neve apertada) e sobe
+      const s = k < MAOS_NO_CHAO ? Math.sin((k / MAOS_NO_CHAO) * Math.PI / 2) : k < 0.68 ? 1 : Math.cos(((k - 0.68) / 0.32) * Math.PI / 2);
+      this.body.rotation.x = s * 0.62;
+      this.head.rotation.x = s * 0.2;
+      // `rotation.x` negativo leva o braço para a FRENTE; as mãos se juntam no meio
+      this.armL.rotation.x = -s * 0.75;
+      this.armR.rotation.x = -s * 0.75;
+      this.armL.rotation.z = -BRACO_SOLTO + s * 0.12;
+      this.armR.rotation.z = BRACO_SOLTO - s * 0.12;
+    }
+
+    // a sacudida da neve na cabeça: só o giro em Y da cabeça (ninguém mais escreve nele) e um tico do tronco
+    if (this.sacode > 0) {
+      this.sacode = Math.max(0, this.sacode - dt);
+      const k = 1 - this.sacode / SACUDIDA;
+      const forca = Math.sin(k * Math.PI);
+      this.head.rotation.y = this.sacode > 0 ? Math.sin(k * Math.PI * 7) * 0.55 * forca : 0;
+      this.body.rotation.z = Math.sin(k * Math.PI * 7 + 0.6) * 0.05 * forca;
+    }
+
+    // a lavagem do ônibus: por cima de TUDO da pose de pé (até do tronco e da cabeça, escritos logo acima)
+    this.lavagemPeso += (this.lavagemAlvo - this.lavagemPeso) * Math.min(1, dt * 5);
+    if (this.lavagem && this.lavagemPeso > 0.002) this.poseDeLavar(dt);
+    else if (this.lavagemAlvo === 0) this.lavagem = null;
+  }
+
+  /**
+   * A POSE DA LAVAGEM, misturada pelo peso (o braço vai da pose de parado até a de lavar, sem estalo).
+   *
+   * ESPONJA: o braço direito erguido para a frente e um tico para fora (de lado, a cabeça chibi não tapa a esponja
+   * da câmera), fazendo a RODA da esponja — o `x` sobe e desce
+   * e o `z` abre e fecha, defasados de um quarto de volta (no direito, `z` positivo abre para FORA). O esquerdo apoia
+   * a mão na lataria, um tico mais baixo e fechando para dentro (no esquerdo, `z` POSITIVO é para dentro). O tronco
+   * ginga com a roda e debruça um tico.
+   *
+   * MANGUEIRA: as duas mãos juntas na pistola, na frente do peito (o direito fecha com `z` negativo, o esquerdo com
+   * positivo), tremendo de leve com a pressão; o tronco recua um tico (é a força da água). A mira alta ergue os dois.
+   *
+   * A mão desfaz o giro do braço (como na pose de segurar): a esponja fica de pé com a face para a lataria, e a
+   * pistola aponta para a frente, inclinando para cima com a mira.
+   */
+  private poseDeLavar(dt: number): void {
+    const k = this.lavagemPeso;
+    this.relogioDaLavagem += dt;
+    const mix = (o: THREE.Euler, x: number, y: number, z: number): void => {
+      o.x += (x - o.x) * k;
+      o.y += (y - o.y) * k;
+      o.z += (z - o.z) * k;
+    };
+    if (this.lavagem === 'esponja') {
+      const t = this.relogioDaLavagem * 6.5;
+      mix(this.armR.rotation, -2.0 + Math.sin(t) * 0.24, 0, 0.42 + Math.cos(t) * 0.26);
+      mix(this.armL.rotation, -1.55 + Math.sin(t * 0.5) * 0.05, 0, 0.18);
+      this.body.rotation.z += Math.cos(t) * 0.04 * k;
+      this.body.rotation.x += 0.05 * k;
+      this.head.rotation.x += 0.06 * k;
+      this.head.rotation.z += Math.cos(t) * 0.05 * k;
+      this.maoDir.rotation.set(-this.armR.rotation.x, 0, -this.armR.rotation.z);
+    } else if (this.lavagem === 'lancar' || this.lavagem === 'varrer') {
+      this.poseDeCurling(k);
+    } else {
+      const a = this.miraAlta;
+      const tremor = Math.sin(this.relogioDaLavagem * 23) * 0.018;
+      mix(this.armR.rotation, -1.16 - 0.62 * a + tremor, 0, -0.24);
+      mix(this.armL.rotation, -1.02 - 0.6 * a + tremor, 0, 0.4);
+      this.body.rotation.x += (-0.07 - 0.05 * a) * k;
+      this.head.rotation.x += (-0.04 - 0.22 * a) * k;
+      this.maoDir.rotation.set(-this.armR.rotation.x - 0.62 * a - 0.04, 0, -this.armR.rotation.z);
+    }
+  }
+
+  /**
+   * O DESLIZE E A VARRIDA DO CURLING (ver `curling`). Os ângulos das pernas e dos braços são do MUNDO: os membros são
+   * filhos do corpo, e o corpo debruça em volta dos pés — então cada membro desconta a dobra. E o corpo desce o tanto
+   * que o abre-pernas encurta a altura do quadril, para os pés ficarem no gelo.
+   */
+  private poseDeCurling(k: number): void {
+    const lanca = this.lavagem === 'lancar';
+    const forca = this.miraAlta;
+    const t = this.relogioDaLavagem * (lanca ? 1 : 7 + 9 * forca);
+    const perna = this.alturaDaPerna;
+    const dobra = lanca ? 0.55 : 0.4;
+    // [esquerda, direita] no mundo; varrendo, os pés arrastam no ritmo da vassoura (meia volta por varrida)
+    const arrasta = lanca ? 0 : Math.sin(t * 0.5) * 0.2;
+    const pernas = lanca ? [-0.97, 0.97] : [-0.3 + arrasta, 0.3 - arrasta];
+    const abre = Math.max(Math.abs(pernas[0]), Math.abs(pernas[1]));
+    const mix = (o: THREE.Euler, x: number, z: number): void => {
+      o.x += (x - o.x) * k;
+      o.y += (0 - o.y) * k;
+      o.z += (z - o.z) * k;
+    };
+    this.body.rotation.x += (dobra - this.body.rotation.x) * k;
+    mix(this.legL.rotation, pernas[0] - dobra, 0);
+    mix(this.legR.rotation, pernas[1] - dobra, 0);
+    // o quadril sobe com a dobra (o corpo gira nos pés) e desce com o abre-pernas
+    const desce = perna * Math.cos(dobra) - perna * Math.cos(abre);
+    this.body.position.y -= desce * k;
+    // (ninguém mais escreve o `z` do corpo: ele é escrito inteiro aqui, e volta a zero com o peso)
+    this.body.position.z = -perna * Math.sin(dobra) * 0.6 * k;
+    if (lanca) {
+      // a direita na frente, baixa (na pedra); a esquerda aberta de lado (o equilíbrio)
+      mix(this.armR.rotation, -1.12 - dobra, -0.08);
+      mix(this.armL.rotation, -0.25 - dobra, -1.25);
+      this.head.rotation.x += -0.48 * k;
+    } else {
+      // as duas no cabo, a direita embaixo e a esquerda em cima, indo e vindo juntas
+      const vai = Math.sin(t) * (0.16 + 0.12 * forca);
+      mix(this.armR.rotation, -0.7 + vai - dobra, -0.3);
+      mix(this.armL.rotation, -1.12 + vai - dobra, 0.36);
+      this.body.rotation.z += Math.sin(t) * 0.035 * k;
+      this.head.rotation.x += -0.3 * k;
+    }
+    this.maoDir.rotation.set(0, 0, 0);
   }
 
   /**

@@ -1,7 +1,9 @@
+import { NATAL_DO_ARI, NATAL_DO_RENAN, PECAS_DE_NATAL } from './figurinosDeNatal';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import type { HoldPose, ItemDef } from '../core/types';
-import { biscoitoDaEstella, copoDeSuco, frisbee, iceCream, lancheDaMaquina, osso, type LancheDaMaquina } from './props';
+import { biscoitoDaEstella, copoDeSuco, docinhoDoCookie, frisbee, iceCream, lancheDaMaquina, osso, type LancheDaMaquina } from './props';
+import { miniArepa } from './cozinhaDeAcampamento';
 import { borrifadorDeJardim, esguichoDeMangueira, pistolaDagua, regadorDeJardim, type EstiloDeRegador } from './regador';
 import {
   bermudaListrada, bermudaDeBolinhas, bermudaHavaiana, bermudaDeAbacaxi, bermudaDeMelancia, bermudaDeOndinhas,
@@ -54,12 +56,29 @@ import {
 } from './fantasias';
 import { coroaDeRainha, coroaDeRei } from './coroasDoConcurso';
 import {
+  crachaDaPortaria, apitoDaPortaria, quepeDaPortaria, coleteDaPortaria, pulseiraVipDaPortaria,
+  camisaDaPortaria, mangaDaPortaria, calcaDaPortaria, cosDaPortaria, tenisDaPortaria,
+} from './roupasDaPortaria';
+import {
   chapeuDeAbobora, macacaoDeAbobora, mangaDeAbobora, meiaCalcaVerde, botinhaVerde, luvinhasVerdes, golaDeFolhas,
   tricornio, camisaDePirata, mangaDePirata, calcaBufante, botasDePirata, luvasDePirata, papagaio,
   orelhasDeGato, moletomDeGato, mangaDeGato, leggingPreta, patinhasDeGato, luvasDePatinha, raboDeGato,
   chapeuDePalhaAmassado, camisaXadrez, mangaXadrez, calcaDeRemendo, cintoDeCorda, botasGastas, luvasComPalha, bandanaDePoa,
   chapeuDeBruxo, tunicaDeBruxo, mangaDeBruxo, meiaListradaDeBruxo, botinhaDeBicoCurvo, vassoura, capaDeEstrelinhas,
 } from './fantasiasDaCaca';
+import { barrigaDeNeve, botinhaDeNeve, cachecolDeNeve, calcaDeNeve, cartolaDeNeve, luvinhasDeNeve, mangaDeNeve } from './natal/bonecoDeNeve';
+import {
+  barretina, botasDeQuebraNozes, calcaDeGala, calcaXadrezDeCurling, gorroNordico, jaquetaDeQuebraNozes, luvasDeGala,
+  mangaDeQuebraNozes, mangaNordica, sapatoDeCurling, sueterNordico,
+} from './natal/roupasDeInverno';
+import {
+  asinhasDeCisne, boinaDeParis, botinhasDeGala, cachecolDeParis, capuzDeCisne, luvasSemDedos, mangaDoTrenchDeParis,
+  meiaDeBailarina, punhoDeCisne, trenchDeParis, vestidoDeCisne,
+} from './natal/roupasDoShow';
+import {
+  BOLAS_DA_NEVE, BOLAS_DO_PINHEIRO, arvoreDeVestir, estrelaNaCabeca, festaoNoPeito, meiaDeBengala, punhoDePinho,
+  sapatinhosDePresente,
+} from './natal/estrelaDaPonta';
 import { cestaDeAbobora, mapinhaEnrolado } from './halloween/boutique';
 import { CHAVE_DA_CACA, mapinhaDaEstella, pistasDaCaca } from './halloween/mapinha';
 
@@ -77,6 +96,7 @@ import { CHAVE_DA_CACA, mapinhaDaEstella, pistasDaCaca } from './halloween/mapin
 
 /** so para nao escrever a mesma string em quatro lugares */
 export const ITENS = {
+  ...PECAS_DE_NATAL,
   sorveteMorango: {
     id: 'sorvete-morango',
     nome: 'Sorvete de morango',
@@ -134,6 +154,35 @@ export const ITENS = {
     holdPose: 'upright',
   },
   /**
+   * O BRIGADEIRINHO DO COOKIE: o docinho pequenininho que ele passa com a
+   * tromba quando cruza o Bebito de carrinho (`docs/CARRINHO-DO-COOKIE.md`).
+   * Um para cada um, como o biscoitinho da Estella.
+   */
+  /**
+   * A AREPITA DA TIA LIZ: a que ela passa pela janela do conversível na
+   * estrada, uma para cada um (`docs/CARROS-DA-ESCOLA.md` §2). É a mini arepa
+   * do budare da clareira, no tamanho de mão.
+   */
+  arepitaDaTiaLiz: {
+    id: 'arepita-tia-liz',
+    nome: 'Arepita da Tia Liz',
+    icone: '🫓',
+    tipo: 'mao',
+    nota: 'da Tia Liz · feita de manhã, ainda morninha',
+    holdPose: 'upright',
+    comivel: 'comer',
+    artigo: 'a',
+  },
+  docinhoDoCookie: {
+    id: 'docinho-cookie',
+    nome: 'Brigadeirinho do Cookie',
+    icone: '🍫',
+    tipo: 'mao',
+    nota: 'do Cookie · pequenininho, do jeito que ele gosta',
+    holdPose: 'upright',
+    comivel: 'comer',
+  },
+  /**
    * O BRINDE DA ESTELLA. Ela nao vende doce — ela DA, junto com a roupa, e foi
    * assim que o Cookie ganhou o dele no dia do uniforme. Um so para os dois,
    * cada um com o seu: e a mesma regra dos sorvetes do Mano, e o que decide nao
@@ -178,6 +227,8 @@ export const ITENS = {
     icone: '👑',
     tipo: 'vestivel',
     slot: 'cabeca',
+    tintaDoModelo: P.gold,
+    detalheDoModelo: P.chapeuCampeaoCreme,
     nota: 'ping pong, 5 a 0',
   },
   patins: {
@@ -360,9 +411,75 @@ export const ITENS = {
     slot: 'tronco',
     // SEM `cor` e SEM `corDetalhe`: numa peça de tronco elas pintam a camiseta
     // e a MANGA — com `corDetalhe` verde, a primeira foto saiu de manga verde.
-    // O avental vai por cima e não mexe no que está embaixo
+    // O avental vai por cima e não mexe no que está embaixo; a tinta do
+    // ateliê chega pelo `tintaDoModelo` (o pano) e o `detalheDoModelo` (as alças)
+    tintaDoModelo: P.aventalVerde,
+    detalheDoModelo: P.aventalAlca,
     nota: 'da Josefina, pelas vinte levas',
     extra: aventalDaJosefina,
+  },
+  /*
+   * Presentes da Gina pelas três estrelas de cada dia. São roupas permanentes
+   * dos dois, sem preço; a entrega usa `PREMIOS_DA_PORTARIA` lá embaixo.
+   */
+  crachaDaPortaria: {
+    id: 'cracha-da-portaria', nome: 'Crachá da portaria', icone: '🪪',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', amostra: P.portariaCreme,
+    tintaDoModelo: P.portariaCreme,
+    detalheDoModelo: P.portariaVerde,
+    nota: 'da Gina · dia 1 com três estrelas · cordão costurado, girafinha e três estrelinhas',
+    extra: crachaDaPortaria,
+  },
+  apitoDaPortaria: {
+    id: 'apito-da-portaria', nome: 'Apito dourado da Gina', icone: '📯',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', amostra: P.portariaOuro,
+    tintaDoModelo: P.portariaOuro,
+    detalheDoModelo: P.portariaMenta,
+    nota: 'da Gina · dia 2 com três estrelas · latão polido, cordão menta e coraçãozinho',
+    extra: apitoDaPortaria,
+  },
+  quepeDaPortaria: {
+    id: 'quepe-da-portaria', nome: 'Quepe da portaria', icone: '🧢',
+    tipo: 'vestivel', slot: 'cabeca', amostra: P.portariaVerde,
+    tintaDoModelo: P.portariaVerde,
+    detalheDoModelo: P.portariaCreme,
+    nota: 'da Gina · dia 3 com três estrelas · copa creme, aba verde e escudo esmaltado',
+    extra: quepeDaPortaria,
+  },
+  coleteDaPortaria: {
+    id: 'colete-da-portaria', nome: 'Colete refletivo da portaria', icone: '🦺',
+    tipo: 'vestivel', slot: 'tronco', cor: P.portariaCreme, corDetalhe: P.portariaCreme,
+    tintaDoModelo: P.portariaVerde,
+    detalheDoModelo: P.portariaOuro,
+    nota: 'da Gina · dia 4 com três estrelas · sarja verde, bolsos e faixas refletivas',
+    extra: coleteDaPortaria,
+  },
+  pulseiraVipDaPortaria: {
+    id: 'pulseira-vip-da-portaria', nome: 'Pulseira VIP do clube', icone: '🎟️',
+    tipo: 'vestivel', slot: 'maos', amostra: P.portariaMenta, praia: true,
+    tintaDoModelo: P.portariaMenta,
+    detalheDoModelo: P.portariaOuro,
+    nota: 'da Gina · dia 5 com três estrelas · no pulso esquerdo, com estrelinhas e coração',
+    extra: pulseiraVipDaPortaria,
+  },
+  camisaDaPortaria: {
+    id: 'camisa-da-portaria', nome: 'Camisa do uniforme da portaria', icone: '👔',
+    tipo: 'vestivel', slot: 'tronco', cor: P.portariaVerde, corDetalhe: P.portariaCreme,
+    nota: 'da Gina · dia 6 com três estrelas · gola creme, botões dourados e bordado nas costas',
+    extra: camisaDaPortaria, extraBraco: mangaDaPortaria,
+  },
+  calcaDaPortaria: {
+    id: 'calca-da-portaria', nome: 'Calça do uniforme da portaria', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas', cor: P.portariaVerdeEscuro, corDetalhe: P.portariaMenta,
+    nota: 'da Gina · dia 6 com três estrelas · bolso lateral, filetes e barra dobrada',
+    extra: calcaDaPortaria, extraQuadril: cosDaPortaria,
+  },
+  tenisDaPortaria: {
+    id: 'tenis-da-portaria', nome: 'Tênis do uniforme da portaria', icone: '👟',
+    tipo: 'vestivel', slot: 'pes', cor: P.portariaCreme, corDetalhe: P.portariaVerde,
+    substituiPe: true,
+    nota: 'da Gina · dia 6 com três estrelas · sola em camadas, cadarço menta e forrinho rosa',
+    extra: tenisDaPortaria,
   },
   /*
    * OS PRÊMIOS DA TEMPORADA DE TURNOS DO MANIA (`PREMIOS_DO_MANIA`, lá
@@ -381,6 +498,8 @@ export const ITENS = {
     icone: '🍽️',
     tipo: 'vestivel',
     slot: 'acessorio',
+    tintaDoModelo: P.aventalGarcom,
+    detalheDoModelo: P.aventalGarcomBordado,
     presoEm: 'corpo',
     nota: 'do Walter, pelas três estrelas do turno 2',
     extra: aventalDeGarcom,
@@ -393,6 +512,8 @@ export const ITENS = {
     icone: '✏️',
     tipo: 'vestivel',
     slot: 'acessorio',
+    tintaDoModelo: P.churrascoLapis,
+    detalheDoModelo: P.churrascoBorracha,
     presoEm: 'cabeca',
     nota: 'do Walter, pelas três estrelas do turno 3',
     extra: lapisNaOrelha,
@@ -403,6 +524,8 @@ export const ITENS = {
     icone: '📒',
     tipo: 'vestivel',
     slot: 'maos',
+    tintaDoModelo: P.churrascoCouro,
+    detalheDoModelo: P.churrascoLapis,
     nota: 'do Walter, pelas três estrelas do turno 3',
     extra: bloquinhoNaMao,
   },
@@ -416,6 +539,8 @@ export const ITENS = {
     icone: '🦺',
     tipo: 'vestivel',
     slot: 'tronco',
+    tintaDoModelo: P.coleteGarcom,
+    detalheDoModelo: P.aventalGarcomBordado,
     cor: P.camisaDeGarcom,
     corDetalhe: P.camisaDeGarcom,
     nota: 'do Walter, pelas três estrelas do turno 4 — a Estella que costurou',
@@ -427,6 +552,8 @@ export const ITENS = {
     icone: '🧣',
     tipo: 'vestivel',
     slot: 'cabeca',
+    tintaDoModelo: P.bandanaChurrasco,
+    detalheDoModelo: P.bandanaChurrascoEstampa,
     nota: 'do Walter, pelas três estrelas do turno 5',
     extra: bandanaDeChurrasqueiro,
   },
@@ -449,6 +576,8 @@ export const ITENS = {
     icone: '🍳',
     tipo: 'vestivel',
     slot: 'cabeca',
+    tintaDoModelo: P.dolmaBranco,
+    detalheDoModelo: P.dolmaVivo,
     nota: 'do Walter, pelas três estrelas do turno 6',
     extra: chapeuDeCozinheiro,
   },
@@ -1731,6 +1860,7 @@ export const ITENS = {
   uniformeDeTorcida: {
     id: 'uniforme-de-torcida', nome: 'Uniforme de cheerleader', icone: '📣',
     tipo: 'vestivel', slot: 'tronco',
+    corDetalhe: P.gatitosAmarelo,
     // o top pinta o tronco do rig; o braço e a perna saem de pele (sem manga, de saia)
     cor: P.gatitosAzul,
     bracosNus: true, pernasNuas: true,
@@ -1756,6 +1886,8 @@ export const ITENS = {
   pomponsDeTorcida: {
     id: 'pompons-de-torcida', nome: 'Pompons dos Gatitos', icone: '✨',
     tipo: 'vestivel', slot: 'maos',
+    tintaDoModelo: P.lunaPomponAmarelo,
+    detalheDoModelo: P.lunaPomponAzul,
     amostra: P.lunaPomponAmarelo,
     nota: 'das coelhinhas · um em cada mão, amarelo e azul',
     extra: pomponsDeTorcida,
@@ -1768,7 +1900,8 @@ export const ITENS = {
    * a Estella costurou, uma para cada um — o vampiro na do Ari e o
    * morceguinho na do Renan —, seis peças cada, uma por vaga do corpo. Ficam
    * para sempre no guarda-roupa dos dois (`FANTASIAS_DA_ESTELLA`, pelo
-   * `g.ganharPeca`), e são presente: não se pintam no ateliê.
+   * `g.ganharPeca`); se pintam no ateliê como qualquer roupa (o Renan liberou
+   * em 2026-12-15).
    */
   /**
    * A CESTINHA DE ABÓBORA e o MAPINHA, que a Estella dá junto com as
@@ -1792,7 +1925,7 @@ export const ITENS = {
   presinhasDeVampiro: {
     id: 'presinhas-de-vampiro', nome: 'Presinhas de vampiro', icone: '🧛',
     tipo: 'vestivel', slot: 'cabeca',
-    amostra: P.vampiroPresa,
+    cor: P.vampiroPresa,
     nota: 'da Estella · duas presinhas no sorriso',
     extra: presinhasDeVampiro,
   },
@@ -1883,7 +2016,7 @@ export const ITENS = {
    * A 6d do Halloween (`docs/HALLOWEEN.md`, §7.1, F e G): o prêmio do
    * concurso de fantasias no salão da abóbora. A Estella põe a de rainha no
    * Ari e a de rei no Renan, e as duas vão para o guarda-roupa dos dois
-   * (`g.ganharPeca`), no filtro 🎃 e fora do ateliê de tinta.
+   * (`g.ganharPeca`), no filtro 🎃; se pintam no ateliê (liberado em 2026-12-15).
    */
   coroaDeRainha: {
     id: 'coroa-de-rainha', nome: 'Coroa de rainha', icone: '👑',
@@ -1901,6 +2034,377 @@ export const ITENS = {
   },
 
   /* ====================================================================
+   *      O KIT DE BONECO DE NEVE (`world/natal/bonecoDeNeve.ts`)
+   * ====================================================================
+   * O prêmio da primeira vitória na guerra de neve do Natal (`docs/NATAL.md`
+   * §5.3), desenhado pela Valentina: as seis vagas do corpo, para os dois, pelo
+   * `g.ganharPeca` (`KIT_DE_BONECO_DE_NEVE`). Aparece no filtro 🎃 Fantasias e,
+   * como todo prêmio, se pinta no ateliê (o Renan liberou em 2026-12-15).
+   */
+  cartolaDeNeve: {
+    id: 'cartola-de-boneco-de-neve', nome: 'Cartola de boneco de neve', icone: '🎩',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.bonecoCartola, corDetalhe: P.bonecoFita,
+    nota: 'da Valentina · a fita, o azevinho, a cenoura de reserva e a neve em cima',
+    extra: cartolaDeNeve,
+  },
+  barrigaDeNeve: {
+    id: 'barriga-de-boneco-de-neve', nome: 'Barriga de boneco de neve', icone: '⛄',
+    tipo: 'vestivel', slot: 'tronco',
+    // `cor` e `corDetalhe` pintam o tronco e a manga do rig de branco-neve, por baixo da casca
+    cor: P.bonecoNeve, corDetalhe: P.bonecoNeve,
+    nota: 'da Valentina · duas bolas de neve, três carvõezinhos e os galhinhos',
+    extra: barrigaDeNeve, extraBraco: mangaDeNeve,
+  },
+  calcaDeNeve: {
+    id: 'calca-de-neve', nome: 'Calça de neve fofinha', icone: '❄️',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.bonecoNeve, corDetalhe: P.bonecoFloco,
+    nota: 'da Valentina · com o floco bordado e a barra de pelúcia',
+    extra: calcaDeNeve,
+  },
+  botinhaDeNeve: {
+    id: 'botinha-de-neve', nome: 'Botinha de neve', icone: '🥾',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.bonecoBota, corDetalhe: P.bonecoBotaSola,
+    substituiPe: true,
+    nota: 'da Valentina · punho de pelúcia e dois pompons',
+    extra: botinhaDeNeve,
+  },
+  luvinhasDeNeve: {
+    id: 'luvinhas-de-floco', nome: 'Luvinhas de floco', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.bonecoLuva, corDetalhe: P.bonecoNeve,
+    nota: 'da Valentina · de tricô, com o floco de neve no dorso',
+    extra: luvinhasDeNeve,
+  },
+  cachecolDeNeve: {
+    id: 'cachecol-de-boneco-de-neve', nome: 'Cachecol de boneco de neve', icone: '🧣',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.bonecoCachecol, corDetalhe: P.bonecoCachecolListra,
+    nota: 'da Valentina · listrado, duas voltas e a franja',
+    extra: cachecolDeNeve,
+  },
+
+  /* ====================================================================
+   *      AS ROUPAS DE INVERNO DO NATAL (`world/natal/roupasDeInverno.ts`)
+   * ====================================================================
+   * Prêmios dos eventos do dia 25 (pedido do Renan, 2026-12-15), em DUAS
+   * versões que combinam (a mesma geometria, duas fichas). O QUEBRA-NOZES vem
+   * do show do Jean-Luc no gelo e é fantasia (filtro 🎃); o UNIFORME DA
+   * CABANA vem da primeira vitória no curling e é roupa. Os dois se pintam
+   * no ateliê (o Renan liberou prêmio e fantasia em 2026-12-15).
+   */
+  barretinaVermelha: {
+    id: 'barretina-quebra-nozes-vermelha', nome: 'Barretina do quebra-nozes (vermelha)', icone: '💂',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.quebraNozesVermelho, corDetalhe: P.quebraNozesDourado,
+    nota: 'do Jean-Luc · envernizada, com a estrela, a roseta e o penacho',
+    extra: barretina,
+  },
+  barretinaAzul: {
+    id: 'barretina-quebra-nozes-azul', nome: 'Barretina do quebra-nozes (azul)', icone: '💂',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.quebraNozesAzul, corDetalhe: P.quebraNozesDourado,
+    nota: 'do Jean-Luc · envernizada, com a estrela, a roseta e o penacho',
+    extra: barretina,
+  },
+  jaquetaDeGalaVermelha: {
+    id: 'jaqueta-quebra-nozes-vermelha', nome: 'Jaqueta de gala vermelha', icone: '🎖️',
+    tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.quebraNozesDourado,
+    cor: P.quebraNozesVermelho, corDetalhe: P.quebraNozesVermelho,
+    nota: 'do Jean-Luc · alamares dourados, dragonas e cinturão',
+    extra: jaquetaDeQuebraNozes, extraBraco: mangaDeQuebraNozes,
+  },
+  jaquetaDeGalaAzul: {
+    id: 'jaqueta-quebra-nozes-azul', nome: 'Jaqueta de gala azul', icone: '🎖️',
+    tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.quebraNozesDourado,
+    cor: P.quebraNozesAzul, corDetalhe: P.quebraNozesAzul,
+    nota: 'do Jean-Luc · alamares dourados, dragonas e cinturão',
+    extra: jaquetaDeQuebraNozes, extraBraco: mangaDeQuebraNozes,
+  },
+  calcaDeGalaVermelha: {
+    id: 'calca-quebra-nozes-vermelha', nome: 'Calça de gala de listra vermelha', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.quebraNozesBranco, corDetalhe: P.quebraNozesVermelho,
+    nota: 'do Jean-Luc · branca, com a listra do lado',
+    extra: calcaDeGala,
+  },
+  calcaDeGalaAzul: {
+    id: 'calca-quebra-nozes-azul', nome: 'Calça de gala de listra azul', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.quebraNozesBranco, corDetalhe: P.quebraNozesAzul,
+    nota: 'do Jean-Luc · branca, com a listra do lado',
+    extra: calcaDeGala,
+  },
+  botasDeQuebraNozes: {
+    id: 'botas-quebra-nozes', nome: 'Botas de verniz do quebra-nozes', icone: '👢',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.quebraNozesPreto, corDetalhe: P.quebraNozesDourado,
+    substituiPe: true,
+    nota: 'do Jean-Luc · altas, com o aro e a borla dourados',
+    extra: botasDeQuebraNozes,
+  },
+  luvasDeGala: {
+    id: 'luvas-quebra-nozes', nome: 'Luvas brancas de gala', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.quebraNozesBranco, corDetalhe: P.quebraNozesDourado,
+    nota: 'do Jean-Luc · de cano largo, com o vivo dourado',
+    extra: luvasDeGala,
+  },
+  gorroNordicoVermelho: {
+    id: 'gorro-da-cabana-vermelho', nome: 'Gorro nórdico vermelho', icone: '🧶',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.cabanaVermelho, corDetalhe: P.cabanaCreme,
+    nota: 'da Josefina · punho de flocos e pinheirinhos, pompom fofo',
+    extra: gorroNordico,
+  },
+  gorroNordicoVerde: {
+    id: 'gorro-da-cabana-verde', nome: 'Gorro nórdico verde', icone: '🧶',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.cabanaVerde, corDetalhe: P.cabanaCreme,
+    nota: 'da Josefina · punho de flocos e pinheirinhos, pompom fofo',
+    extra: gorroNordico,
+  },
+  sueterDaCabanaVermelho: {
+    id: 'sueter-da-cabana-vermelho', nome: 'Suéter nórdico da Cabana (vermelho)', icone: '🧶',
+    tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.cabanaCreme,
+    cor: P.cabanaVermelho, corDetalhe: P.cabanaVermelho,
+    nota: 'tricotado pela Josefina · flocos e pinheirinhos no peito',
+    extra: sueterNordico, extraBraco: mangaNordica,
+  },
+  sueterDaCabanaVerde: {
+    id: 'sueter-da-cabana-verde', nome: 'Suéter nórdico da Cabana (verde)', icone: '🧶',
+    tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.cabanaCreme,
+    cor: P.cabanaVerde, corDetalhe: P.cabanaVerde,
+    nota: 'tricotado pela Josefina · flocos e pinheirinhos no peito',
+    extra: sueterNordico, extraBraco: mangaNordica,
+  },
+  calcaDeCurlingVermelha: {
+    id: 'calca-de-curling-vermelha', nome: 'Calça xadrez de curling (vermelha)', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.cabanaVermelho, corDetalhe: P.cabanaVerde,
+    nota: 'do Rocco · calça de time de curling, é tradição',
+    extra: calcaXadrezDeCurling,
+  },
+  calcaDeCurlingVerde: {
+    id: 'calca-de-curling-verde', nome: 'Calça xadrez de curling (verde)', icone: '👖',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.cabanaVerde, corDetalhe: P.cabanaVermelho,
+    nota: 'do Rocco · calça de time de curling, é tradição',
+    extra: calcaXadrezDeCurling,
+  },
+  sapatosDeCurling: {
+    id: 'sapatos-de-curling', nome: 'Sapatos de curling', icone: '👟',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.cabanaSapato, corDetalhe: P.cabanaDourado,
+    substituiPe: true,
+    nota: 'da Cabana · um pé desliza, o outro segura',
+    extra: sapatoDeCurling,
+  },
+  /* ====================================================================
+   *      OS KITS DO SHOW DO JEAN-LUC, 2 e 3 (`world/natal/roupasDoShow.ts`)
+   * ====================================================================
+   * O CISNE DE INVERNO (fantasia, o filtro 🎃: o cisne branco e o cisne
+   * negro, e as botinhas de gala prateadas para os dois) e o INVERNO EM PARIS
+   * (roupa: a boina e as luvas em vermelho e em marinho, o trench creme e o
+   * cachecol tricolor). Pedido do Renan, 2026-12-16.
+   */
+  capuzDeCisneBranco: {
+    id: 'capuz-de-cisne-branco', nome: 'Capuz de cisne branco', icone: '🦢',
+    tipo: 'vestivel', slot: 'cabeca', cobreCabelo: true,
+    cor: P.cisneBranco, corDetalhe: P.cisneBicoLaranja,
+    nota: 'do Jean-Luc · com o bico, os olhinhos e a gola de penas',
+    extra: capuzDeCisne,
+  },
+  capuzDeCisneNegro: {
+    id: 'capuz-de-cisne-negro', nome: 'Capuz de cisne negro', icone: '🦢',
+    tipo: 'vestivel', slot: 'cabeca', cobreCabelo: true,
+    cor: P.cisneNegro, corDetalhe: P.cisneBicoVermelho,
+    nota: 'do Jean-Luc · com o bico vermelho, os olhinhos e a gola de penas',
+    extra: capuzDeCisne,
+  },
+  vestidoDeCisneBranco: {
+    id: 'vestido-de-cisne-branco', nome: 'Vestido de cisne branco', icone: '🩰',
+    tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.cisnePrata,
+    cor: P.cisneBranco, corDetalhe: P.cisneBranco,
+    bracosNus: true, pernasNuas: true, peitoNu: true,
+    nota: 'do Jean-Luc · o tutu de penas fofas e o cós de cristal',
+    extra: vestidoDeCisne, extraBraco: punhoDeCisne,
+  },
+  vestidoDeCisneNegro: {
+    id: 'vestido-de-cisne-negro', nome: 'Vestido de cisne negro', icone: '🩰',
+    tipo: 'vestivel', slot: 'tronco',
+    detalheDoModelo: P.cisnePrata,
+    cor: P.cisneNegro, corDetalhe: P.cisneNegro,
+    bracosNus: true, pernasNuas: true, peitoNu: true,
+    nota: 'do Jean-Luc · o tutu de penas fofas e o cós de cristal',
+    extra: vestidoDeCisne, extraBraco: punhoDeCisne,
+  },
+  asinhasDeCisneBranco: {
+    id: 'asinhas-de-cisne-branco', nome: 'Asinhas de cisne branco', icone: '🪽',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', nasCostas: true,
+    cor: P.cisneBranco, corDetalhe: P.cisnePontaClara,
+    nota: 'do Jean-Luc · batem devagar parado e depressa andando',
+    extra: asinhasDeCisne,
+  },
+  asinhasDeCisneNegro: {
+    id: 'asinhas-de-cisne-negro', nome: 'Asinhas de cisne negro', icone: '🪽',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo', nasCostas: true,
+    cor: P.cisneNegro, corDetalhe: P.cisneBranco,
+    nota: 'do Jean-Luc · pretas, com a ponta branca',
+    extra: asinhasDeCisne,
+  },
+  meiaCalcaDeCisneBranca: {
+    id: 'meia-calca-de-cisne-branca', nome: 'Meia-calça de cisne branca', icone: '🧦',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.cisneBranco,
+    nota: 'do Jean-Luc · de bailarina, com os cristaizinhos do lado',
+    extra: meiaDeBailarina,
+  },
+  meiaCalcaDeCisneNegra: {
+    id: 'meia-calca-de-cisne-negra', nome: 'Meia-calça de cisne negra', icone: '🧦',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.cisneNegro,
+    nota: 'do Jean-Luc · de bailarina, com os cristaizinhos do lado',
+    extra: meiaDeBailarina,
+  },
+  botinhasDeGalaPrateadas: {
+    id: 'botinhas-de-gala-prateadas', nome: 'Botinhas de gala prateadas', icone: '⛸️',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.cisnePrata, corDetalhe: P.cisneBranco,
+    substituiPe: true,
+    nota: 'do Jean-Luc · de patinação, com a gola de penas',
+    extra: botinhasDeGala,
+  },
+  boinaDeParisVermelha: {
+    id: 'boina-de-paris-vermelha', nome: 'Boina vermelha de Paris', icone: '🇫🇷',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.parisBoinaVermelha, corDetalhe: P.parisFaixaDaBoina,
+    nota: 'do Jean-Luc · com o raminho de azevinho',
+    extra: boinaDeParis,
+  },
+  boinaDeParisMarinho: {
+    id: 'boina-de-paris-marinho', nome: 'Boina marinho de Paris', icone: '🇫🇷',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.parisBoinaMarinho, corDetalhe: P.parisFaixaDaBoina,
+    nota: 'do Jean-Luc · com o raminho de azevinho',
+    extra: boinaDeParis,
+  },
+  trenchDeParis: {
+    id: 'trench-de-paris', nome: 'Trench creme de Paris', icone: '🧥',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.parisTrenchCreme, corDetalhe: P.parisTrenchCremeEscuro,
+    nota: 'do Jean-Luc · com a torre Eiffel na lapela',
+    extra: trenchDeParis, extraBraco: mangaDoTrenchDeParis,
+  },
+  cachecolDeParis: {
+    id: 'cachecol-de-paris', nome: 'Cachecol de Paris', icone: '🧣',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.parisAzul, corDetalhe: P.parisVermelho,
+    nota: 'do Jean-Luc · azul, branco e vermelho, com floquinhos',
+    extra: cachecolDeParis,
+  },
+  luvasSemDedosVermelhas: {
+    id: 'luvas-sem-dedos-vermelhas', nome: 'Luvas sem dedos vermelhas', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.parisBoinaVermelha, corDetalhe: P.parisBranco,
+    nota: 'do Jean-Luc · de tricô, com o floquinho no dorso',
+    extra: luvasSemDedos,
+  },
+  /* ====================================================================
+   *  A ESTRELA DA PONTA, o kit das coelhinhas (`world/natal/estrelaDaPonta.ts`)
+   * ====================================================================
+   * O prêmio da primeira vez que a dupla assiste à coreografia de Natal das
+   * coelhinhas (pedido do Renan, 2026-12-18): a dupla vira a árvore de Natal.
+   * O PINHEIRO VERDE e o PINHEIRO NEVADO (branco e prata). É fantasia.
+   */
+  estrelaDaPontaDourada: {
+    id: 'estrela-da-ponta-dourada', nome: 'Estrela da ponta dourada', icone: '⭐',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.estrelaOuro, corDetalhe: P.estrelaCristal,
+    nota: 'das coelhinhas · acesa, numa molinha que balança',
+    extra: estrelaNaCabeca,
+  },
+  estrelaDaPontaPrateada: {
+    id: 'estrela-da-ponta-prateada', nome: 'Estrela da ponta prateada', icone: '🌟',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.estrelaPrata, corDetalhe: P.estrelaCristalGelo,
+    nota: 'das coelhinhas · acesa, numa molinha que balança',
+    extra: estrelaNaCabeca,
+  },
+  arvoreDeNatalVerde: {
+    id: 'arvore-de-natal-verde', nome: 'Árvore de Natal', icone: '🎄',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.estrelaPinho, corDetalhe: P.estrelaPinhoManga,
+    nota: 'das coelhinhas · três saias de galhos e as bolinhas balançando',
+    extra: arvoreDeVestir(BOLAS_DO_PINHEIRO), extraBraco: punhoDePinho,
+  },
+  arvoreDeNatalNevada: {
+    id: 'arvore-de-natal-nevada', nome: 'Árvore de Natal nevada', icone: '❄️',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.estrelaPinhoNevado, corDetalhe: P.estrelaPinhoNevadoManga,
+    nota: 'das coelhinhas · o pinheiro branco, com as bolinhas de prata e de gelo',
+    extra: arvoreDeVestir(BOLAS_DA_NEVE), extraBraco: punhoDePinho,
+  },
+  meiasDeBengala: {
+    id: 'meias-de-bengala', nome: 'Meias de bengala doce', icone: '🍭',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.estrelaBengala, corDetalhe: P.estrelaBengalaFundo,
+    nota: 'das coelhinhas · listradas em espiral, vermelho e branco',
+    extra: meiaDeBengala(P.estrelaBengalaFilete),
+  },
+  meiasDeBengalaDeGelo: {
+    id: 'meias-de-bengala-de-gelo', nome: 'Meias de bengala de gelo', icone: '🧦',
+    tipo: 'vestivel', slot: 'pernas',
+    cor: P.estrelaBengalaGelo, corDetalhe: P.estrelaBengalaFundo,
+    nota: 'das coelhinhas · listradas em espiral, azul-gelo e branco',
+    extra: meiaDeBengala(P.estrelaBengalaFiletePrata),
+  },
+  sapatinhosDePresente: {
+    id: 'sapatinhos-de-presente', nome: 'Sapatinhos de presente', icone: '🎁',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.estrelaPresente, corDetalhe: P.estrelaFita,
+    substituiPe: true,
+    nota: 'das coelhinhas · uma caixinha em cada pé, com fita e laço',
+    extra: sapatinhosDePresente,
+  },
+  sapatinhosDePresenteDeGelo: {
+    id: 'sapatinhos-de-presente-de-gelo', nome: 'Sapatinhos de presente de gelo', icone: '🎁',
+    tipo: 'vestivel', slot: 'pes',
+    cor: P.estrelaPresenteGelo, corDetalhe: P.estrelaFitaPrata,
+    substituiPe: true,
+    nota: 'das coelhinhas · caixinhas azul-gelo com a fita prateada',
+    extra: sapatinhosDePresente,
+  },
+  festaoDourado: {
+    id: 'festao-dourado', nome: 'Festão dourado', icone: '✨',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.estrelaFestaoOuro, corDetalhe: P.estrelaFestaoClaro,
+    nota: 'das coelhinhas · atravessado no peito, com as luzinhas piscando',
+    extra: festaoNoPeito,
+  },
+  festaoPrateado: {
+    id: 'festao-prateado', nome: 'Festão prateado', icone: '✨',
+    tipo: 'vestivel', slot: 'acessorio', presoEm: 'corpo',
+    cor: P.estrelaFestaoPrata, corDetalhe: P.estrelaFestaoPrataClaro,
+    nota: 'das coelhinhas · atravessado no peito, com as luzinhas piscando',
+    extra: festaoNoPeito,
+  },
+  luvasSemDedosMarinho: {
+    id: 'luvas-sem-dedos-marinho', nome: 'Luvas sem dedos marinho', icone: '🧤',
+    tipo: 'vestivel', slot: 'maos',
+    cor: P.parisBoinaMarinho, corDetalhe: P.parisBranco,
+    nota: 'do Jean-Luc · de tricô, com o floquinho no dorso',
+    extra: luvasSemDedos,
+  },
+
+  /* ====================================================================
    *      AS FANTASIAS DA CAÇA (`world/fantasiasDaCaca.ts`)
    * ====================================================================
    * A etapa 5b do Halloween (`docs/HALLOWEEN.md`, §5.2): uma fantasia INTEIRA
@@ -1908,8 +2412,8 @@ export const ITENS = {
    * Estella e entregue por quem está na parada — a ABÓBORA (o Cookie), o
    * PIRATA (o Jean-Luc), o GATO PRETO (as coelhinhas), o ESPANTALHO (a
    * Josefina) e o BRUXINHO (o Noel). Vão para o guarda-roupa dos dois pelo
-   * `g.ganharPeca` (`FANTASIAS_DA_CACA`), aparecem no filtro 🎃 e, como todo
-   * presente, não se pintam no ateliê.
+   * `g.ganharPeca` (`FANTASIAS_DA_CACA`), aparecem no filtro 🎃 e se pintam
+   * no ateliê (o Renan liberou em 2026-12-15).
    */
   chapeuDeAbobora: {
     id: 'chapeu-de-abobora', nome: 'Chapeuzinho de abóbora', icone: '🎃',
@@ -2053,6 +2557,8 @@ export const ITENS = {
     id: 'camisa-de-espantalho', nome: 'Camisa xadrez de remendos', icone: '🌾',
     tipo: 'vestivel', slot: 'tronco',
     cor: P.espantalhoXadrez, corDetalhe: P.espantalhoXadrez,
+    // o detalhe do ATELIÊ é a faixa clara do xadrez (a manga do rig fica por baixo da flanela)
+    detalheDoModelo: P.espantalhoXadrezClaro,
     nota: 'da Josefina · flanela, remendos e palha saindo das mangas',
     extra: camisaXadrez, extraBraco: mangaXadrez,
   },
@@ -2096,6 +2602,8 @@ export const ITENS = {
     id: 'tunica-de-bruxo', nome: 'Túnica de bruxo', icone: '🧙',
     tipo: 'vestivel', slot: 'tronco',
     cor: P.bruxoRoxo, corDetalhe: P.bruxoRoxo,
+    // o detalhe do ATELIÊ é o dourado (a barra, a fivela, os pompons e o vivo da manga)
+    detalheDoModelo: P.bruxoDourado,
     nota: 'do Noel · manga larga, a gola de pontas e a lua bordada',
     extra: tunicaDeBruxo, extraBraco: mangaDeBruxo,
   },
@@ -2163,6 +2671,16 @@ export const PREMIOS_DO_MANIA: Readonly<Record<number, readonly ItemDef[]>> = {
   4: [ITENS.coleteDeGarcom],
   5: [ITENS.bandanaDeChurrasqueiro],
   6: [ITENS.dolmaDeCozinheiro, ITENS.chapeuDeCozinheiro],
+};
+
+/** Os três pontos de cada dia dão peças permanentes para os DOIS guarda-roupas. */
+export const PREMIOS_DA_PORTARIA: Readonly<Record<number, readonly ItemDef[]>> = {
+  1: [ITENS.crachaDaPortaria],
+  2: [ITENS.apitoDaPortaria],
+  3: [ITENS.quepeDaPortaria],
+  4: [ITENS.coleteDaPortaria],
+  5: [ITENS.pulseiraVipDaPortaria],
+  6: [ITENS.camisaDaPortaria, ITENS.calcaDaPortaria, ITENS.tenisDaPortaria],
 };
 
 /**
@@ -2244,8 +2762,181 @@ export const FANTASIAS_DA_CACA: Readonly<Record<number, readonly ItemDef[]>> = {
 /** as coroas do concurso de fantasias (a 6d): a de rainha é do Ari, a de rei, do Renan */
 export const COROAS_DO_CONCURSO: readonly ItemDef[] = [ITENS.coroaDeRainha, ITENS.coroaDeRei];
 
-/** todas as fantasias do Halloween: as duas da Estella, as cinco da caça e as coroas do concurso */
-export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO];
+/** o kit de boneco de neve, o prêmio da primeira vitória na guerra de neve do Natal (`eventos/natal/guerraDeNeve.ts`) */
+export const KIT_DE_BONECO_DE_NEVE: readonly ItemDef[] = [
+  ITENS.cartolaDeNeve, ITENS.barrigaDeNeve, ITENS.calcaDeNeve, ITENS.botinhaDeNeve, ITENS.luvinhasDeNeve, ITENS.cachecolDeNeve,
+];
+
+/** o kit QUEBRA-NOZES, o prêmio do show do Jean-Luc no gelo (`eventos/natal/showNoGelo.ts`): a versão vermelha e a azul */
+export const KIT_QUEBRA_NOZES: readonly ItemDef[] = [
+  ITENS.barretinaVermelha, ITENS.barretinaAzul, ITENS.jaquetaDeGalaVermelha, ITENS.jaquetaDeGalaAzul,
+  ITENS.calcaDeGalaVermelha, ITENS.calcaDeGalaAzul, ITENS.botasDeQuebraNozes, ITENS.luvasDeGala,
+];
+
+/** o kit CISNE DE INVERNO, o segundo prêmio do show do Jean-Luc: o cisne branco, o cisne negro e as botinhas de gala */
+export const KIT_CISNE_DE_INVERNO: readonly ItemDef[] = [
+  ITENS.capuzDeCisneBranco, ITENS.capuzDeCisneNegro, ITENS.vestidoDeCisneBranco, ITENS.vestidoDeCisneNegro,
+  ITENS.asinhasDeCisneBranco, ITENS.asinhasDeCisneNegro, ITENS.meiaCalcaDeCisneBranca, ITENS.meiaCalcaDeCisneNegra,
+  ITENS.botinhasDeGalaPrateadas,
+];
+
+/** o INVERNO EM PARIS, o terceiro prêmio do show do Jean-Luc: o estilo dele, a boina e as luvas em vermelho e em marinho */
+export const KIT_INVERNO_EM_PARIS: readonly ItemDef[] = [
+  ITENS.boinaDeParisVermelha, ITENS.boinaDeParisMarinho, ITENS.trenchDeParis, ITENS.cachecolDeParis,
+  ITENS.luvasSemDedosVermelhas, ITENS.luvasSemDedosMarinho,
+];
+
+/** a ESTRELA DA PONTA, o prêmio da primeira vez que a dupla assiste à coreografia das coelhinhas: o pinheiro verde e o nevado */
+export const KIT_ESTRELA_DA_PONTA: readonly ItemDef[] = [
+  ITENS.estrelaDaPontaDourada, ITENS.estrelaDaPontaPrateada, ITENS.arvoreDeNatalVerde, ITENS.arvoreDeNatalNevada,
+  ITENS.meiasDeBengala, ITENS.meiasDeBengalaDeGelo, ITENS.sapatinhosDePresente, ITENS.sapatinhosDePresenteDeGelo,
+  ITENS.festaoDourado, ITENS.festaoPrateado,
+];
+
+/** o UNIFORME DA CABANA, o prêmio da primeira vitória no curling (`eventos/natal/jogoDeCurling.ts`): o vermelho e o verde */
+export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
+  ITENS.gorroNordicoVermelho, ITENS.gorroNordicoVerde, ITENS.sueterDaCabanaVermelho, ITENS.sueterDaCabanaVerde,
+  ITENS.calcaDeCurlingVermelha, ITENS.calcaDeCurlingVerde, ITENS.sapatosDeCurling,
+];
+
+/**
+ * todas as FANTASIAS (o filtro 🎃 do guarda-roupa): as duas da Estella, as
+ * cinco da caça e as coroas do concurso do Halloween, e o boneco de neve, o
+ * quebra-nozes e o cisne de inverno do Natal
+ */
+export const TODAS_AS_FANTASIAS: readonly ItemDef[] = [...FANTASIAS_DA_ESTELLA, ...Object.values(FANTASIAS_DA_CACA).flat(), ...COROAS_DO_CONCURSO, ...KIT_DE_BONECO_DE_NEVE, ...KIT_QUEBRA_NOZES, ...KIT_CISNE_DE_INVERNO, ...KIT_ESTRELA_DA_PONTA];
+
+/**
+ * UM CONJUNTO INTEIRO (pedido do Renan, 2026-12-17; e em 2026-12-18 a aba 🎃
+ * Fantasias virou 👗 CONJUNTOS: "eu quero que tenha todos os conjuntos lá"):
+ * o filtro Conjuntos do guarda-roupa mostra cada conjunto completo — as
+ * fantasias, os uniformes, os kits de prêmio —, e um toque veste o conjunto
+ * TODO de uma vez (`Game.vestirConjuntoInteiro`) — ou tira, se ele já está no
+ * corpo. O conjunto só aparece quando a pessoa tem todas as peças dele. As
+ * peças continuam soltas no "peça por peça" do mesmo filtro. Uma peça por
+ * vaga: o conjunto de duas versões (o quebra-nozes, a Cabana) vira dois.
+ */
+export interface ConjuntoDeRoupa {
+  id: string;
+  nome: string;
+  icone: string;
+  /** de onde ele veio (o subtítulo do cartão) */
+  de: 'Halloween' | 'Natal' | 'Escola' | 'Parque' | 'Boutique' | 'Clube' | 'Estufa' | 'Casa';
+  pecas: readonly ItemDef[];
+}
+
+export const CONJUNTOS: readonly ConjuntoDeRoupa[] = [
+  { id: 'vampiro', nome: 'Vampiro', icone: '🧛', de: 'Halloween', pecas: FANTASIA_DE_VAMPIRO },
+  { id: 'morceguinho', nome: 'Morceguinho', icone: '🦇', de: 'Halloween', pecas: FANTASIA_DE_MORCEGUINHO },
+  { id: 'abobora', nome: 'Abóbora', icone: '🎃', de: 'Halloween', pecas: FANTASIAS_DA_CACA[2] },
+  { id: 'pirata', nome: 'Pirata', icone: '🏴‍☠️', de: 'Halloween', pecas: FANTASIAS_DA_CACA[4] },
+  { id: 'gato-preto', nome: 'Gato preto', icone: '🐈‍⬛', de: 'Halloween', pecas: FANTASIAS_DA_CACA[6] },
+  { id: 'espantalho', nome: 'Espantalho', icone: '🌾', de: 'Halloween', pecas: FANTASIAS_DA_CACA[8] },
+  { id: 'bruxinho', nome: 'Bruxinho', icone: '🧙', de: 'Halloween', pecas: FANTASIAS_DA_CACA[10] },
+  { id: 'boneco-de-neve', nome: 'Boneco de neve', icone: '⛄', de: 'Natal', pecas: KIT_DE_BONECO_DE_NEVE },
+  // a roupa de Natal do pedido do Papita (`world/figurinosDeNatal.ts`): a do Ari e a do Renan
+  { id: 'noite-de-estrelas', nome: 'Noite de Estrelas', icone: '🌟', de: 'Natal', pecas: NATAL_DO_ARI },
+  { id: 'rena-do-bosque', nome: 'Rena do Bosque', icone: '🦌', de: 'Natal', pecas: NATAL_DO_RENAN },
+  {
+    id: 'quebra-nozes-vermelho', nome: 'Quebra-nozes vermelho', icone: '💂', de: 'Natal',
+    pecas: [ITENS.barretinaVermelha, ITENS.jaquetaDeGalaVermelha, ITENS.calcaDeGalaVermelha, ITENS.botasDeQuebraNozes, ITENS.luvasDeGala],
+  },
+  {
+    id: 'quebra-nozes-azul', nome: 'Quebra-nozes azul', icone: '💂', de: 'Natal',
+    pecas: [ITENS.barretinaAzul, ITENS.jaquetaDeGalaAzul, ITENS.calcaDeGalaAzul, ITENS.botasDeQuebraNozes, ITENS.luvasDeGala],
+  },
+  {
+    id: 'cisne-branco', nome: 'Cisne branco', icone: '🦢', de: 'Natal',
+    pecas: [ITENS.capuzDeCisneBranco, ITENS.vestidoDeCisneBranco, ITENS.meiaCalcaDeCisneBranca, ITENS.botinhasDeGalaPrateadas, ITENS.asinhasDeCisneBranco],
+  },
+  {
+    id: 'cisne-negro', nome: 'Cisne negro', icone: '🖤', de: 'Natal',
+    pecas: [ITENS.capuzDeCisneNegro, ITENS.vestidoDeCisneNegro, ITENS.meiaCalcaDeCisneNegra, ITENS.botinhasDeGalaPrateadas, ITENS.asinhasDeCisneNegro],
+  },
+  {
+    id: 'estrela-da-ponta', nome: 'Estrela da ponta', icone: '🎄', de: 'Natal',
+    pecas: [ITENS.estrelaDaPontaDourada, ITENS.arvoreDeNatalVerde, ITENS.meiasDeBengala, ITENS.sapatinhosDePresente, ITENS.festaoDourado],
+  },
+  {
+    id: 'estrela-da-ponta-nevada', nome: 'Estrela da ponta nevada', icone: '❄️', de: 'Natal',
+    pecas: [ITENS.estrelaDaPontaPrateada, ITENS.arvoreDeNatalNevada, ITENS.meiasDeBengalaDeGelo, ITENS.sapatinhosDePresenteDeGelo, ITENS.festaoPrateado],
+  },
+  {
+    id: 'paris-vermelho', nome: 'Inverno em Paris', icone: '🥖', de: 'Natal',
+    pecas: [ITENS.boinaDeParisVermelha, ITENS.trenchDeParis, ITENS.cachecolDeParis, ITENS.luvasSemDedosVermelhas],
+  },
+  {
+    id: 'paris-marinho', nome: 'Inverno em Paris (marinho)', icone: '🗼', de: 'Natal',
+    pecas: [ITENS.boinaDeParisMarinho, ITENS.trenchDeParis, ITENS.cachecolDeParis, ITENS.luvasSemDedosMarinho],
+  },
+  {
+    id: 'cabana-vermelho', nome: 'Uniforme da Cabana', icone: '🥌', de: 'Natal',
+    pecas: [ITENS.gorroNordicoVermelho, ITENS.sueterDaCabanaVermelho, ITENS.calcaDeCurlingVermelha, ITENS.sapatosDeCurling],
+  },
+  {
+    id: 'cabana-verde', nome: 'Uniforme da Cabana (verde)', icone: '🌲', de: 'Natal',
+    pecas: [ITENS.gorroNordicoVerde, ITENS.sueterDaCabanaVerde, ITENS.calcaDeCurlingVerde, ITENS.sapatosDeCurling],
+  },
+  {
+    id: 'uniforme-dos-gatitos', nome: 'Uniforme dos Gatitos', icone: '🏀', de: 'Escola',
+    pecas: [ITENS.boneDosGatitos, ITENS.jaquetonaDosGatitos, ITENS.calcaDosGatitos, ITENS.tenisDosGatitos],
+  },
+  {
+    id: 'gatitos-de-camiseta-larga', nome: 'Gatitos de camiseta larga', icone: '🐾', de: 'Escola',
+    pecas: [ITENS.boneDosGatitos, ITENS.camisetaLargaDosGatitos, ITENS.calcaDosGatitos, ITENS.tenisDosGatitos],
+  },
+  {
+    id: 'treino-dos-gatitos', nome: 'Treino dos Gatitos', icone: '👟', de: 'Escola',
+    pecas: [ITENS.boneDosGatitos, ITENS.camisetaDosGatitos, ITENS.shortDosGatitos, ITENS.tenisDosGatitos],
+  },
+  {
+    id: 'torcida-dos-gatitos', nome: 'Torcida dos Gatitos', icone: '📣', de: 'Escola',
+    pecas: PREMIOS_DA_FESTA,
+  },
+  {
+    id: 'dama-do-xadrez', nome: 'Dama do xadrez', icone: '♛', de: 'Parque',
+    pecas: [ITENS.coroaDaEstella, ITENS.blazerDaEstella, ITENS.calcaDaEstella, ITENS.botaDaEstella],
+  },
+  // a vitrine que o Renan viu: o vestido e a gargantilha no pescoço do manequim
+  { id: 'vestido-da-vitrine', nome: 'Vestido da vitrine', icone: '🎀', de: 'Casa', pecas: [ITENS.gargantilhaDeLaco, ITENS.vestidoRosa] },
+  // o mezanino da Estella: a bota é "para usar com o vestido, e só com ele"; a calça, "o mesmo veludo da boina"
+  { id: 'gala-dourada', nome: 'Gala dourada', icone: '✨', de: 'Boutique', pecas: [ITENS.vestidoDeGala, ITENS.botaDeGala] },
+  { id: 'veludo-de-festa', nome: 'Veludo de festa', icone: '🍷', de: 'Boutique', pecas: [ITENS.boinaDeVeludo, ITENS.calcaDeVeludo] },
+  // os marcos da estufa: o chapéu das dez levas e o avental das vinte
+  {
+    id: 'jardineiro-da-josefina', nome: 'Jardineiro da Josefina', icone: '🌻', de: 'Estufa',
+    pecas: [ITENS.chapeuDeJardineira, ITENS.aventalDaJosefina],
+  },
+  {
+    id: 'garcom-do-mania', nome: 'Garçom do Mania', icone: '🍽️', de: 'Clube',
+    pecas: [ITENS.gravataDoWalter, ITENS.coleteDeGarcom, ITENS.bloquinhoNaMao, ITENS.aventalDoMania],
+  },
+  {
+    id: 'garcom-de-comanda', nome: 'Garçom de comanda', icone: '📝', de: 'Clube',
+    pecas: [ITENS.gravataDoWalter, ITENS.coleteDeGarcom, ITENS.bloquinhoNaMao, ITENS.lapisNaOrelha],
+  },
+  {
+    id: 'churrasqueiro-do-mania', nome: 'Churrasqueiro do Mania', icone: '🔥', de: 'Clube',
+    pecas: [ITENS.bandanaDeChurrasqueiro, ITENS.dolmaDeCozinheiro],
+  },
+  {
+    id: 'cozinheiro-do-mania', nome: 'Cozinheiro do Mania', icone: '👨‍🍳', de: 'Clube',
+    pecas: [ITENS.chapeuDeCozinheiro, ITENS.dolmaDeCozinheiro],
+  },
+  {
+    id: 'uniforme-da-portaria', nome: 'Uniforme da portaria', icone: '🦒', de: 'Clube',
+    pecas: [ITENS.quepeDaPortaria, ITENS.camisaDaPortaria, ITENS.calcaDaPortaria, ITENS.tenisDaPortaria, ITENS.pulseiraVipDaPortaria, ITENS.crachaDaPortaria],
+  },
+  {
+    id: 'portaria-de-colete', nome: 'Portaria de colete', icone: '🦺', de: 'Clube',
+    pecas: [ITENS.quepeDaPortaria, ITENS.coleteDaPortaria, ITENS.calcaDaPortaria, ITENS.tenisDaPortaria, ITENS.pulseiraVipDaPortaria, ITENS.apitoDaPortaria],
+  },
+];
+
+/** a peça faz parte de algum CONJUNTO (o filtro Conjuntos do guarda-roupa: as fantasias e as peças dos conjuntos) */
+export function ehDeConjunto(id: string): boolean {
+  return ehFantasia(id) || CONJUNTOS.some((c) => c.pecas.some((p) => p.id === id));
+}
 
 /** a peça é de FANTASIA de Halloween (o filtro 🎃 do guarda-roupa) */
 export function ehFantasia(id: string): boolean {
@@ -2438,6 +3129,9 @@ const MODELOS: Record<string, () => THREE.Object3D> = {
   'cesta-de-abobora': () => cestaDeAbobora(),
   'mapinha-da-estella': () => mapinhaEnrolado(),
   'biscoito-estella': () => biscoitoDaEstella(),
+  // (na mão ele vai maior que o de verdade: do tamanho real, some entre os dedos)
+  'docinho-cookie': () => { const d = docinhoDoCookie(); d.scale.setScalar(1.7); return d; },
+  'arepita-tia-liz': () => { const a = miniArepa(); a.scale.setScalar(3.6); a.rotation.x = 0.9; return a; },
   'lanche-biscoito': () => lancheDaMaquina('biscoito'),
   'lanche-chocolate': () => lancheDaMaquina('chocolate'),
   'lanche-suco': () => lancheDaMaquina('suco'),

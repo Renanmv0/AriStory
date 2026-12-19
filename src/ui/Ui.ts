@@ -1,11 +1,13 @@
 import type { SavedMemory } from '../core/SaveState';
-import { SLOTS_ROUPA, type ItemDef, type SlotRoupa, type Vaga, type VozDaFala } from '../core/types';
+import { SLOTS_ROUPA, type DadosDaViagem, type ItemDef, type SlotRoupa, type Vaga, type VozDaFala } from '../core/types';
 import type { SomNome } from '../audio/efeitos';
 import { TelaDeCartas, escapar } from './telaDeCartas';
 import { LivroDeCartas, TelaDoFim } from './livroDeCartas';
 import { Arsenal } from './arsenal';
 import { EscalaDoWalter, type ConteudoDaEscala } from './escalaDoWalter';
 import { LojaDaJosefina } from './lojaDaJosefina';
+import { CadernoDeFigurinos, type ConteudoDoCaderno } from './cadernoDeFigurinos';
+import { PainelDoQuintal, type ConteudoDoBau, type ConteudoDoComputador, type SaidaDoBau, type SaidaDoComputador } from './painelDoQuintal';
 import { Apostila, type PedidoDaApostila } from './apostila';
 import { BebitoBook, type PedidoDoBebitoBook, type ResultadoDoBebitoBook } from './bebitoBook';
 import type { ResultadoDaApostila } from '../minigames/aula/tipos';
@@ -16,13 +18,37 @@ import type {
 import type { MemoriaPintada } from '../world/memoriasData';
 import type { ChessEngine } from '../entities/ChessEngine';
 import { MesaDeXadrez, type ConviteDeXadrez, type FimDeXadrez } from './mesaDeXadrez';
+import { MesaDaPortaria, type PainelDaPortaria } from './mesaDaPortaria';
 import type { SecaoDoCardapio } from '../world/cardapioData';
 import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosData';
-import { PREMIOS_DA_ARENA, ehFantasia } from '../world/itens';
+import { CONJUNTOS, PREMIOS_DA_ARENA, ehDeConjunto, type ConjuntoDeRoupa } from '../world/itens';
+
 import { PainelDoAtelie, type ConteudoDoAtelie } from './atelie';
 
-/** o que o filtro de cima da lista do guarda-roupa mostra: tudo, uma parte do corpo ou as fantasias */
-type FiltroDoArmario = SlotRoupa | 'tudo' | 'fantasias';
+/** o cartão do topo do diário (`Ui.definirLembrete`) */
+export interface LembreteDoDiario {
+  icone: string;
+  titulo: string;
+  texto: string;
+  /** uma listinha com ✓ (o dia 25 do Natal: o que já foi feito e o que falta), embaixo do texto */
+  itens?: ReadonlyArray<{ texto: string; feito: boolean }>;
+  /** a listinha só no diário: o cartãozinho do canto mostra o título e o texto (a lista de presentes do Natal, comprida) */
+  itensSoNoDiario?: boolean;
+}
+
+/** preenche a listinha do lembrete (uma linha por item, ✓ no que já foi feito) e esconde quando não tem */
+function preencherItens(lista: HTMLElement, l: LembreteDoDiario): void {
+  lista.replaceChildren(...(l.itens ?? []).map((i) => {
+    const li = document.createElement('span');
+    li.className = i.feito ? 'feito' : '';
+    li.textContent = `${i.feito ? '✓' : '•'} ${i.texto}`;
+    return li;
+  }));
+  lista.hidden = !l.itens?.length;
+}
+
+/** o que o filtro de cima da lista do guarda-roupa mostra: tudo, uma parte do corpo ou os conjuntos */
+type FiltroDoArmario = SlotRoupa | 'tudo' | 'conjuntos';
 
 /**
  * O QUE O QUADRO SABE SOBRE OS PREMIOS, na hora em que ele abre.
@@ -86,7 +112,7 @@ const ICONE_DA_PARTE = ['🧢', '👕', '👖', '👟', '🧤', '💍'];
  * peça que não pinta nada.
  */
 function corDaPeca(item: ItemDef): string {
-  const cor = item.cor ?? item.corBanho ?? item.amostra;
+  const cor = item.tintaDoModelo ?? item.cor ?? item.corBanho ?? item.amostra;
   return cor === undefined ? '#efe8f6' : `#${cor.toString(16).padStart(6, '0')}`;
 }
 
@@ -105,7 +131,17 @@ export class Ui {
   private readonly toasts: HTMLDivElement;
   private readonly journal: HTMLDivElement;
   private readonly journalGrid: HTMLDivElement;
+  private readonly lembreteDoDiario: HTMLDivElement;
+  /** quem diz o lembrete do topo do diário (o próximo passo de um evento); `null` esconde o cartão */
+  private lembrete: (() => LembreteDoDiario | null) | null = null;
   private readonly hints: HTMLDivElement;
+  /** o cartãozinho do próximo passo no canto da tela: o mesmo lembrete do diário, sem abrir nada */
+  private readonly proximoPasso: HTMLButtonElement;
+  private proximoPassoLidoEm = -Infinity;
+  private proximoPassoTexto = '';
+  /** no celular ele fecha sozinho numa pílula: o tempo (ms) que ainda fica aberto, contado só à vista */
+  private proximoPassoRestante = 0;
+  private proximoPassoUltimo = 0;
   private readonly veil: HTMLDivElement;
   /** a dica que flutua em cima da peça apontada (ver `core/Apontador.ts`) */
   private readonly dica: HTMLDivElement;
@@ -114,6 +150,13 @@ export class Ui {
   private readonly menu: HTMLDivElement;
   private readonly placar: HTMLDivElement;
   private readonly cesta: HTMLDivElement;
+  private readonly visor: HTMLDivElement;
+  /** a fala de agora é ACELERADA (o Noel ansioso): letra mais rápida e a caixa tremendo */
+  private rapido = false;
+  private readonly viagem: HTMLDivElement;
+  private readonly avisoDaViagem: HTMLDivElement;
+  private readonly botaoDaViagemEl: HTMLButtonElement;
+  private aoTocarNoBotaoDaViagem: (() => void) | null = null;
   private readonly horaCertaEl: HTMLDivElement;
   private readonly turno: HTMLDivElement;
   private readonly mochila: HTMLDivElement;
@@ -149,12 +192,18 @@ export class Ui {
    * entrada (o `abrirXadrez` esta logo abaixo); quem guarda o tabuleiro e ela.
    */
   private readonly mesaDeXadrez: MesaDeXadrez;
+  /** a mesa da Portaria do Clube (`mesaDaPortaria.ts`): o HUD do dia inteiro na guarita */
+  private readonly mesaPortaria: MesaDaPortaria;
   private readonly telaDeCartas: TelaDeCartas;
   private readonly livroDeCartas: LivroDeCartas;
   private readonly arsenal: Arsenal;
   private readonly escala: EscalaDoWalter;
   private readonly telaDoFim: TelaDoFim;
   private readonly lojaDaJosefina: LojaDaJosefina;
+  private readonly painelDoQuintal: PainelDoQuintal;
+  private readonly caderno: CadernoDeFigurinos;
+  /** a tecla C, o 📒 e o menu pedem o caderno de figurinos (o jogo monta o conteúdo) */
+  onAbrirCaderno: (() => void) | null = null;
   /** a apostila da aula do Gatito: o livro de folhear (`apostila.ts`) */
   private readonly apostila: Apostila;
   /** o caderninho dos planos da barraca (`bebitoBook.ts`) */
@@ -212,6 +261,10 @@ export class Ui {
   onTouchHold: ((down: boolean) => void) | null = null;
   /** o jogador confirmou "recomecar do zero" no menu */
   onRestart: (() => void) | null = null;
+  /** o backup do progresso: o código do save de agora (`core/codigoDoSave.ts`) */
+  onCopiarProgresso: (() => Promise<string>) | null = null;
+  /** restaurar um código colado; `false` se ele não for um save válido */
+  onRestaurarProgresso: ((codigo: string) => Promise<boolean>) | null = null;
   /** ligar/desligar o som pelo menu */
   onToggleSom: (() => void) | null = null;
   /** a UI pede sons por aqui; o Game liga isto no motor de audio */
@@ -224,6 +277,7 @@ export class Ui {
     ui.id = 'ui';
     ui.innerHTML = `
       <div class="veil"></div>
+      <div class="visor-de-foto"><i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i><span class="rec"><i></i>REC</span><span class="info">ISO 400 · f/2.8 · 1/125</span><i class="foco"></i><span class="contador">0</span><div class="clarao"></div><div class="pilha"></div></div>
       <div class="dica-3d"></div>
       <div class="scene-card"><b></b><span></span></div>
       <div class="toasts"></div>
@@ -235,9 +289,13 @@ export class Ui {
         <div class="toque">arraste para andar · ✨ interagir</div>
         <div class="toque">☰ tem a lista de controles</div>
       </div>
+      <button class="proximo-passo" aria-label="próximo passo"><span class="icon"></span><span class="corpo"><b></b><span class="texto"></span><span class="itens" hidden></span></span><span class="seta">▸</span></button>
       <div class="carga"><div class="barra"></div><i class="zona"></i><i class="alvo"></i></div>
       <div class="placar"><b class="eu"></b><span class="nums"></span><b class="ele"></b></div>
       <div class="cesta-de-balas"><span class="icone">🎃</span><span class="bala">🍬</span><b class="nums">0</b><span class="meta">/25</span></div>
+      <div class="painel-da-viagem"><span class="cor">❤</span><b class="nums">0</b><div class="trilho"><i class="feito"></i><span class="carrinho">🚙</span></div><span class="destino">🌳</span></div>
+      <div class="aviso-da-viagem"><span class="icone"></span><b class="texto"></b></div>
+      <button class="botao-da-viagem" aria-label="Trocar de visão"><span class="icone"></span></button>
       <div class="turno">
         <div class="linha">
           <span class="relogio">3:00</span>
@@ -251,6 +309,7 @@ export class Ui {
       <div class="journal"><div class="sheet">
         <h2>Diário de memórias</h2>
         <p class="sub">Os momentos que a gente já viveu — e os que ainda faltam.</p>
+        <div class="lembrete" hidden><span class="icon"></span><div><b></b><p></p><span class="itens" hidden></span></div></div>
         <div class="grid"></div>
         <button class="close">fechar</button>
       </div></div>
@@ -260,6 +319,8 @@ export class Ui {
         <p class="sub">um passeio pelos lugares da gente</p>
         <button class="som-btn">🔊 Som ligado</button>
         <button class="controles-btn">🎮 Controles</button>
+        <button class="caderno-btn">📒 Caderno de figurinos</button>
+        <button class="backup-btn">💾 Backup do progresso</button>
         <button class="recomecar">🔄 Recomeçar o jogo</button>
         <div class="confirma">
           <p>Isso apaga o diário de memórias e leva os dois de volta pro começo, na casa do Ari.</p>
@@ -278,6 +339,7 @@ export class Ui {
             <li><b>H</b><span>dar a mão para quem está com você</span></li>
             <li><b>I</b> <b>Tab</b><span>abrir a mochila</span></li>
             <li><b>J</b><span>abrir o diário de memórias</span></li>
+            <li><b>C</b><span>abrir o caderno de figurinos (o presente da Estella)</span></li>
             <li><b>F</b><span>segurar para carregar o frisbee — solte no traço da barra</span></li>
             <li><b>roda</b><span>aproximar e afastar a câmera</span></li>
           </ul>
@@ -288,6 +350,7 @@ export class Ui {
             <li><b>🔁</b><span>trocar de personagem</span></li>
             <li><b>🎒</b><span>abrir a mochila</span></li>
             <li><b>📖</b><span>abrir o diário</span></li>
+            <li><b>📒</b><span>abrir o caderno de figurinos, quando a Estella der</span></li>
             <li><b>↺ ↻</b><span>girar a câmera — no alto, abaixo do menu</span></li>
           </ul>
           <div class="carinho">
@@ -299,6 +362,18 @@ export class Ui {
             </ul>
             <p>Para soltar as mãos, é só apertar de novo.</p>
           </div>
+          <button class="voltar">voltar</button>
+        </div>
+        <div class="backup">
+          <h3>Backup do progresso</h3>
+          <p class="explica">O progresso fica guardado só neste aparelho, e o navegador pode apagar sozinho (o Safari do iPhone limpa depois de uma semana sem abrir o jogo). De vez em quando, copie o código e guarde numa conversa com você mesmo ou nas notas.</p>
+          <button class="copiar">📋 Copiar o meu progresso</button>
+          <button class="baixar">⬇️ Baixar como arquivo</button>
+          <p class="estado" aria-live="polite"></p>
+          <h3>Restaurar um backup</h3>
+          <textarea class="codigo" rows="3" spellcheck="false" autocomplete="off" placeholder="Cole aqui o código do backup (começa com ARISTORY)"></textarea>
+          <button class="restaurar">♻️ Restaurar este progresso</button>
+          <p class="aviso">Isso troca o progresso deste aparelho pelo do código. O de agora fica guardado como cópia.</p>
           <button class="voltar">voltar</button>
         </div>
         <button class="close">voltar pro jogo</button>
@@ -402,6 +477,7 @@ export class Ui {
       </div>
       <div class="escala-do-walter"></div>
       <div class="xadrez"></div>
+      <div class="portaria"></div>
       <div class="experiencia"><span class="nv">Nv <b>0</b></span><span class="trilho"><i class="enchido"></i></span><span class="conta">0/5</span></div>
       <div class="painel-jardim"><span class="onda">Onda <b>1</b><small>/5</small></span><span class="tanque" title="água no regador"><i class="agua"></i><i class="marcas"></i><em>💧 <b>12</b></em></span><span class="canteiros" title="canteiros de pé">🌱 <b>8</b><small>/8</small></span></div>
       <button class="ajuda-do-par" aria-label="chamar o par para ajudar"><span class="anel" aria-hidden="true"></span><span class="rosto" aria-hidden="true">💦</span><span class="rotulo"><b class="nome"></b><small class="estado"></small></span><kbd>F</kbd></button>
@@ -410,6 +486,8 @@ export class Ui {
       <div class="livro-de-cartas arsenal"></div>
       <div class="fim-do-jardim"></div>
       <div class="loja-da-josefina"></div>
+      <div class="painel-do-quintal"></div>
+      <div class="caderno-de-figurinos"></div>
       <div class="apostila"></div>
       <div class="bebito-book"></div>
       <div class="posicionador" role="toolbar"></div>
@@ -430,6 +508,7 @@ export class Ui {
         <button class="swap-btn" aria-label="trocar de personagem">🔁</button>
         <button class="bag-btn" aria-label="mochila">🎒</button>
         <button class="journal-btn" aria-label="diário">📖</button>
+        <button class="caderno-touch" aria-label="caderno de figurinos">📒</button>
         <button class="girar-btn esq" aria-label="girar a câmera para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 0 6.2 4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.6v7.6l-4.2-3.8z" fill="currentColor"/></svg></button>
         <button class="girar-btn dir" aria-label="girar a câmera para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 0 6.2 4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.6v7.6l-4.2-3.8z" fill="currentColor"/></svg></button>
       </div>
@@ -451,7 +530,15 @@ export class Ui {
     this.toasts = ui.querySelector('.toasts')!;
     this.journal = ui.querySelector('.journal')!;
     this.journalGrid = ui.querySelector('.journal .grid')!;
+    this.lembreteDoDiario = ui.querySelector('.journal .lembrete')!;
     this.hints = ui.querySelector('.hints')!;
+    this.proximoPasso = ui.querySelector('.proximo-passo')!;
+    this.proximoPasso.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const fechar = !this.proximoPasso.classList.contains('fechado');
+      this.proximoPasso.classList.toggle('fechado', fechar);
+      if (!fechar) this.proximoPassoRestante = 8000;
+    });
     this.veil = ui.querySelector('.veil')!;
     this.dica = ui.querySelector('.dica-3d')!;
     this.escolhas = ui.querySelector('.escolhas')!;
@@ -459,6 +546,16 @@ export class Ui {
     this.menu = ui.querySelector('.menu')!;
     this.placar = ui.querySelector('.placar')!;
     this.cesta = ui.querySelector('.cesta-de-balas')!;
+    this.visor = ui.querySelector('.visor-de-foto')!;
+    this.viagem = ui.querySelector('.painel-da-viagem')!;
+    this.avisoDaViagem = ui.querySelector('.aviso-da-viagem')!;
+    this.botaoDaViagemEl = ui.querySelector('.botao-da-viagem')!;
+    // (o toque no botão não vira joystick nem clique no mundo)
+    for (const ev of ['pointerdown', 'touchstart', 'mousedown']) this.botaoDaViagemEl.addEventListener(ev, (e) => e.stopPropagation());
+    this.botaoDaViagemEl.addEventListener('click', (e) => {
+      e.stopPropagation();
+      this.aoTocarNoBotaoDaViagem?.();
+    });
     this.horaCertaEl = ui.querySelector('.dialogue .hora-certa')!;
     this.turno = ui.querySelector('.turno')!;
     this.mochila = ui.querySelector('.mochila')!;
@@ -483,6 +580,9 @@ export class Ui {
     this.fichasDoQuadro = ui.querySelector('.quadro-de-inscricoes .fichas')!;
     this.cardDoCampeao = ui.querySelector('.quadro-de-inscricoes .campeao')!;
     this.mesaDeXadrez = new MesaDeXadrez(ui.querySelector('.xadrez')!);
+    this.mesaPortaria = new MesaDaPortaria(ui.querySelector('.portaria')!);
+    this.mesaPortaria.som = (nome) => this.som?.(nome);
+    this.mesaPortaria.aoMudar = () => this.marcarTelaAberta();
     this.telaDeCartas = new TelaDeCartas(ui.querySelector('.cartas-do-jardim')!);
     this.telaDeCartas.som = (nome) => this.som?.(nome);
     this.livroDeCartas = new LivroDeCartas(ui.querySelector('.livro-de-cartas')!);
@@ -495,6 +595,10 @@ export class Ui {
     this.telaDoFim.som = (nome) => this.som?.(nome);
     this.lojaDaJosefina = new LojaDaJosefina(ui.querySelector('.loja-da-josefina')!);
     this.lojaDaJosefina.som = (nome) => this.som?.(nome);
+    this.painelDoQuintal = new PainelDoQuintal(ui.querySelector('.painel-do-quintal')!);
+    this.painelDoQuintal.som = (nome) => this.som?.(nome);
+    this.caderno = new CadernoDeFigurinos(ui.querySelector('.caderno-de-figurinos')!);
+    this.caderno.som = (nome) => this.som?.(nome);
     this.apostila = new Apostila(ui.querySelector('.apostila')!);
     this.apostila.som = (nome) => this.som?.(nome);
     this.bebitoBook = new BebitoBook(ui.querySelector('.bebito-book')!);
@@ -598,6 +702,14 @@ export class Ui {
     ui.querySelector('.girar-btn.esq')!.addEventListener('click', () => this.onTouchGirar?.(-1));
     ui.querySelector('.girar-btn.dir')!.addEventListener('click', () => this.onTouchGirar?.(1));
     ui.querySelector('.journal-btn')!.addEventListener('click', () => this.toggleJournal());
+    ui.querySelector('.caderno-touch')!.addEventListener('click', () => {
+      if (this.caderno.aberto) this.fecharCaderno();
+      else this.onAbrirCaderno?.();
+    });
+    ui.querySelector('.menu .caderno-btn')!.addEventListener('click', () => {
+      this.closeMenu();
+      this.onAbrirCaderno?.();
+    });
     ui.querySelector('.bag-btn')!.addEventListener('click', () => this.toggleMochila());
     ui.querySelector('.mochila .close')!.addEventListener('click', () => this.closeMochila());
     ui.querySelector('.armario .close')!.addEventListener('click', () => this.fecharArmario());
@@ -707,6 +819,7 @@ export class Ui {
       this.menu.classList.remove('vendo-controles');
     });
     ui.querySelector('.menu .close')!.addEventListener('click', () => this.closeMenu());
+    this.ligarBackup(ui);
     ui.querySelector('.menu .recomecar')!.addEventListener('click', () => {
       this.menu.classList.add('perguntando');
     });
@@ -723,6 +836,89 @@ export class Ui {
 
     if (matchMedia('(hover: none)').matches) document.body.classList.add('touch-device');
     this.showHints();
+  }
+
+  // ----------------------------------------------------------------- backup
+
+  /**
+   * O BACKUP DO PROGRESSO no menu: copiar o código (ou baixar como arquivo) e
+   * colar um código para restaurar. Restaurar pede um segundo toque, troca o
+   * save (o de antes fica numa cópia) e recarrega a página.
+   */
+  private ligarBackup(ui: HTMLElement): void {
+    const caixa = ui.querySelector<HTMLElement>('.menu .backup')!;
+    const estado = caixa.querySelector<HTMLElement>('.estado')!;
+    const codigo = caixa.querySelector<HTMLTextAreaElement>('.codigo')!;
+    const restaurar = caixa.querySelector<HTMLButtonElement>('.restaurar')!;
+    const avisar = (texto: string, erro = false): void => {
+      estado.textContent = texto;
+      estado.classList.toggle('erro', erro);
+    };
+    let confirmando = false;
+    const desconfirmar = (): void => {
+      confirmando = false;
+      restaurar.textContent = '♻️ Restaurar este progresso';
+      restaurar.classList.remove('confirmando');
+    };
+    ui.querySelector('.menu .backup-btn')!.addEventListener('click', () => {
+      this.som?.('escolha');
+      avisar('');
+      desconfirmar();
+      this.menu.classList.add('vendo-backup');
+    });
+    caixa.querySelector('.voltar')!.addEventListener('click', () => {
+      this.som?.('escolha');
+      this.menu.classList.remove('vendo-backup');
+    });
+    caixa.querySelector('.copiar')!.addEventListener('click', async () => {
+      const texto = await this.onCopiarProgresso?.();
+      if (!texto) return;
+      codigo.value = '';
+      try {
+        await navigator.clipboard.writeText(texto);
+        avisar('Copiado! Cole numa conversa com você mesmo ou nas notas para guardar.');
+      } catch {
+        // sem permissão de área de transferência: o código aparece no campo, selecionado, para copiar à mão
+        codigo.value = texto;
+        codigo.select();
+        avisar('Não deu para copiar sozinho: o código está no campo abaixo, é só copiar.');
+      }
+      this.som?.('confirma');
+    });
+    caixa.querySelector('.baixar')!.addEventListener('click', async () => {
+      const texto = await this.onCopiarProgresso?.();
+      if (!texto) return;
+      const hoje = new Date();
+      const dia = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+      const link = document.createElement('a');
+      link.href = URL.createObjectURL(new Blob([texto], { type: 'text/plain' }));
+      link.download = `aristory-backup-${dia}.txt`;
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(link.href), 4000);
+      avisar('Arquivo baixado. Para restaurar, abra o arquivo e cole o texto aqui.');
+    });
+    codigo.addEventListener('input', desconfirmar);
+    restaurar.addEventListener('click', async () => {
+      if (!codigo.value.trim()) {
+        avisar('Cole o código do backup no campo acima.', true);
+        return;
+      }
+      // o primeiro toque só pergunta: restaurar troca o progresso deste aparelho
+      if (!confirmando) {
+        confirmando = true;
+        restaurar.textContent = 'Toque de novo para restaurar';
+        restaurar.classList.add('confirmando');
+        return;
+      }
+      desconfirmar();
+      const deu = await this.onRestaurarProgresso?.(codigo.value);
+      if (deu) {
+        avisar('Progresso restaurado! O jogo vai recomeçar daqui a pouco…');
+        this.som?.('memoria');
+      } else avisar('Esse código não é um backup do AriStory (ou veio cortado). Confira se copiou tudo.', true);
+    });
   }
 
   // ----------------------------------------------------------------- menu
@@ -746,6 +942,8 @@ export class Ui {
     this.menu.classList.remove('show');
     this.menu.classList.remove('perguntando');
     this.menu.classList.remove('vendo-controles');
+    this.menu.classList.remove('vendo-backup');
+    this.menu.classList.remove('vendo-conta');
     this.marcarTelaAberta();
   }
 
@@ -759,7 +957,8 @@ export class Ui {
       this.menuOpen || this.journalOpen || this.mochilaOpen || this.armarioOpen ||
       this.memoriasOpen || this.cardapioOpen || this.xadrezOpen ||
       this.lojaOpen || this.quadroOpen || this.cartasOpen || this.livroOpen || this.fimOpen ||
-      this.lojaJosefinaOpen || this.apostilaOpen || this.bebitoOpen,
+      this.lojaJosefinaOpen || this.apostilaOpen || this.bebitoOpen || this.quintalOpen || this.mesaPortaria.aberta ||
+      this.cadernoOpen,
     );
   }
 
@@ -875,6 +1074,105 @@ export class Ui {
       void this.cesta.offsetWidth;
       this.cesta.classList.add('pulo');
     }
+  }
+
+  /**
+   * O VISOR DA SESSÃO DE FOTOS: as quatro cantoneiras da câmera, o REC
+   * piscando, a linha do ISO e o quadradinho do foco no meio. Por cima de tudo
+   * menos da fala, e sem pegar clique (a fala avança no clique). Desligar leva
+   * junto a pilha de fotos do canto.
+   */
+  visorDeFoto(ligado: boolean): void {
+    this.visor.classList.toggle('show', ligado);
+    // no celular, os botões de girar e os do lado (a dupla está presa na cena) saem da frente do visor
+    this.visor.parentElement?.classList.toggle('com-visor', ligado);
+    if (!ligado) {
+      this.visor.querySelector('.pilha')!.innerHTML = '';
+      this.visor.querySelector('.contador')!.textContent = '0';
+    }
+  }
+
+  /**
+   * O CLIQUE: o clarão branco do flash, o foco apertando, e a foto (a tela de
+   * verdade, `url`) entrando na pilha de polaroides do canto, cada uma
+   * tortinha para um lado. Guarda as seis últimas.
+   */
+  baterFotoNoVisor(url: string): void {
+    const clarao = this.visor.querySelector('.clarao') as HTMLElement;
+    clarao.classList.remove('flash');
+    void clarao.offsetWidth;
+    clarao.classList.add('flash');
+    const foco = this.visor.querySelector('.foco') as HTMLElement;
+    foco.classList.remove('aperta');
+    void foco.offsetWidth;
+    foco.classList.add('aperta');
+    const contador = this.visor.querySelector('.contador') as HTMLElement;
+    const n = Number(contador.textContent ?? '0') + 1;
+    contador.textContent = String(n);
+    const pilha = this.visor.querySelector('.pilha') as HTMLElement;
+    const foto = document.createElement('div');
+    foto.className = 'polaroide';
+    foto.style.setProperty('--giro', `${((n * 37) % 15) - 7}deg`);
+    const img = document.createElement('img');
+    img.src = url;
+    img.alt = '';
+    foto.appendChild(img);
+    pilha.appendChild(foto);
+    while (pilha.children.length > 6) pilha.firstElementChild!.remove();
+  }
+
+  /**
+   * O PAINEL DA VIAGEM DE CARRO: no alto, os corações pegos e o carrinho
+   * andando no trilho até o destino; no meio da tela, o aviso do que a pista
+   * pede agora (some quando o texto vem vazio). O coração dá um pulinho
+   * quando o número sobe. `null` esconde os dois.
+   */
+  painelDaViagem(dados: DadosDaViagem | null): void {
+    if (!dados) {
+      this.viagem.classList.remove('show');
+      this.avisoDaViagem.classList.remove('show');
+      return;
+    }
+    const nums = this.viagem.querySelector('.nums') as HTMLElement;
+    const antes = Number(nums.textContent ?? '0');
+    if (antes !== dados.coracoes) nums.textContent = String(dados.coracoes);
+    const k = Math.max(0, Math.min(1, dados.progresso));
+    (this.viagem.querySelector('.feito') as HTMLElement).style.width = `${(k * 100).toFixed(1)}%`;
+    (this.viagem.querySelector('.carrinho') as HTMLElement).style.left = `${(k * 100).toFixed(1)}%`;
+    const destino = this.viagem.querySelector('.destino') as HTMLElement;
+    if (destino.textContent !== dados.destino) destino.textContent = dados.destino;
+    this.viagem.classList.add('show');
+    if (dados.coracoes > antes) {
+      this.viagem.classList.remove('pulo');
+      void this.viagem.offsetWidth;
+      this.viagem.classList.add('pulo');
+    }
+    const aviso = dados.aviso ?? '';
+    const texto = this.avisoDaViagem.querySelector('.texto') as HTMLElement;
+    if (aviso) {
+      if (texto.textContent !== aviso) texto.textContent = aviso;
+      const icone = this.avisoDaViagem.querySelector('.icone') as HTMLElement;
+      if (icone.textContent !== (dados.icone ?? '')) icone.textContent = dados.icone ?? '';
+      this.avisoDaViagem.dataset.tom = dados.tom ?? 'atencao';
+    }
+    this.avisoDaViagem.classList.toggle('show', aviso !== '');
+  }
+
+  /**
+   * O BOTÃO DA VIAGEM (o 👀 da visão do passageiro, sempre na tela durante a
+   * viagem): `null` esconde. `ativo` o deixa marcado (a visão de dentro está ligada).
+   */
+  mostrarBotaoDaViagem(dados: { icone: string; rotulo: string; ativo: boolean } | null, aoTocar?: () => void): void {
+    this.aoTocarNoBotaoDaViagem = aoTocar ?? null;
+    if (!dados) {
+      this.botaoDaViagemEl.classList.remove('show');
+      return;
+    }
+    (this.botaoDaViagemEl.querySelector('.icone') as HTMLElement).textContent = dados.icone;
+    this.botaoDaViagemEl.setAttribute('aria-label', dados.rotulo);
+    this.botaoDaViagemEl.title = dados.rotulo;
+    this.botaoDaViagemEl.classList.toggle('ativo', dados.ativo);
+    this.botaoDaViagemEl.classList.add('show');
   }
 
   /**
@@ -1101,9 +1399,11 @@ export class Ui {
   }
 
   /** Mostra as falas em sequencia. Resolve quando a ultima e fechada. */
-  say(lines: string[], speaker = ''): Promise<void> {
+  say(lines: string[], speaker = '', opcoes?: { rapido?: boolean }): Promise<void> {
     return new Promise((resolve) => {
       let i = 0;
+      this.rapido = !!opcoes?.rapido;
+      this.dialogue.classList.toggle('acelerada', this.rapido);
       this.dialogueWho.textContent = speaker;
       this.dialogueWho.style.display = speaker ? '' : 'none';
       this.pintarVoz(speaker);
@@ -1124,6 +1424,8 @@ export class Ui {
         i += 1;
         if (i >= lines.length) {
           this.dialogue.classList.remove('show');
+          this.dialogue.classList.remove('acelerada');
+          this.rapido = false;
           this.advance = null;
           resolve();
           return;
@@ -1139,16 +1441,18 @@ export class Ui {
     if (this.typing !== null) window.clearInterval(this.typing);
     this.dialogueText.textContent = '';
     let n = 0;
+    // a fala acelerada (o Noel ansioso): duas letras por tique, num tique mais curto
+    const passo = this.rapido ? 2 : 1;
     this.typing = window.setInterval(() => {
-      n += 1;
+      n += passo;
       // uma nota a cada três letras: uma por letra vira metralhadora
-      if (n % 3 === 1 && text[n - 1] !== ' ') this.som?.('fala');
+      if (n % 3 < passo && text[n - 1] !== ' ') this.som?.('fala');
       this.dialogueText.textContent = text.slice(0, n);
       if (n >= text.length) {
         window.clearInterval(this.typing!);
         this.typing = null;
       }
-    }, 18);
+    }, this.rapido ? 12 : 18);
   }
 
   /**
@@ -1181,7 +1485,18 @@ export class Ui {
         const botao = document.createElement('button');
         botao.type = 'button';
         botao.textContent = texto;
-        botao.addEventListener('click', () => this.escolher?.(i));
+        botao.addEventListener('click', (e) => {
+          /*
+           * O clique PARA AQUI. Escolher limpa os botões e resolve a pergunta; se a
+           * cena faz OUTRA pergunta logo em seguida (o "Vamos!" e depois o "Quem
+           * dirige dessa vez?" do Bebito Mobile), o mesmo clique, ainda subindo,
+           * chegava à caixa da fala com o botão já fora da página — o teste do
+           * `.closest('.escolhas')` lá embaixo não reconhecia mais — e respondia a
+           * pergunta nova sozinho, com a primeira opção.
+           */
+          e.stopPropagation();
+          this.escolher?.(i);
+        });
         this.escolhas.appendChild(botao);
       });
       this.escolhas.classList.add('show');
@@ -1238,6 +1553,63 @@ export class Ui {
     }
   }
 
+  /**
+   * O LEMBRETE do topo do diário: um cartão com o próximo passo de um evento (o caminho do Natal até a ceia), lido de
+   * novo a cada vez que o diário abre. Genérico: quem sabe o que dizer é quem liga (`main.ts`).
+   */
+  definirLembrete(fn: (() => LembreteDoDiario | null) | null): void {
+    this.lembrete = fn;
+    if (this.journalOpen) this.desenharLembrete();
+  }
+
+  /**
+   * O CARTÃOZINHO do próximo passo, no canto de cima da tela (pedido do Renan, 2026-12-04: "um cartãozinho de
+   * próximo passo seria bom!"): lê o MESMO lembrete do diário (`definirLembrete`), no máximo a cada 0,4 s, e só
+   * aparece com o jogo livre (`livre`: sem fala, cutscene, painel nem troca de cena). Quando o passo muda ele dá um
+   * pulinho e abre; no celular fecha sozinho numa pílula depois de 8 s à vista, e um toque abre e fecha.
+   */
+  mostrarProximoPasso(livre: boolean): void {
+    const agora = performance.now();
+    if (agora - this.proximoPassoLidoEm > 400) {
+      this.proximoPassoLidoEm = agora;
+      const l = this.lembrete?.() ?? null;
+      const texto = l ? `${l.icone}\n${l.titulo}\n${l.texto}\n${(l.itens ?? []).map((i) => `${i.feito}${i.texto}`).join('|')}` : '';
+      if (texto !== this.proximoPassoTexto) {
+        this.proximoPassoTexto = texto;
+        if (l) {
+          this.proximoPasso.querySelector('.icon')!.textContent = l.icone;
+          this.proximoPasso.querySelector('b')!.textContent = l.titulo;
+          this.proximoPasso.querySelector('.texto')!.textContent = l.texto;
+          preencherItens(this.proximoPasso.querySelector('.itens')!, l.itensSoNoDiario ? { ...l, itens: undefined } : l);
+          this.proximoPasso.classList.remove('fechado', 'novo');
+          void this.proximoPasso.offsetWidth; // recomeça o pulinho
+          this.proximoPasso.classList.add('novo');
+          this.proximoPassoRestante = 8000;
+        }
+      }
+    }
+    // com placar na tela (a guerra de neve, o ping pong) ele some: no celular os dois disputavam o topo, e o placar
+    // tapava o texto do cartão
+    const mostra = livre && this.proximoPassoTexto !== '' && !this.placar.classList.contains('show') && !this.turno.classList.contains('show');
+    this.proximoPasso.classList.toggle('show', mostra);
+    const passou = agora - this.proximoPassoUltimo;
+    this.proximoPassoUltimo = agora;
+    if (mostra && document.body.classList.contains('touch-device') && !this.proximoPasso.classList.contains('fechado')) {
+      this.proximoPassoRestante -= Math.min(passou, 100);
+      if (this.proximoPassoRestante <= 0) this.proximoPasso.classList.add('fechado');
+    }
+  }
+
+  private desenharLembrete(): void {
+    const l = this.lembrete?.() ?? null;
+    this.lembreteDoDiario.hidden = !l;
+    if (!l) return;
+    this.lembreteDoDiario.querySelector('.icon')!.textContent = l.icone;
+    this.lembreteDoDiario.querySelector('b')!.textContent = l.titulo;
+    this.lembreteDoDiario.querySelector('p')!.textContent = l.texto;
+    preencherItens(this.lembreteDoDiario.querySelector('.itens')!, l);
+  }
+
   get journalOpen(): boolean {
     return this.journal.classList.contains('show');
   }
@@ -1247,6 +1619,7 @@ export class Ui {
     if (this.journalOpen) this.closeJournal();
     else {
       this.closeMochila();
+      this.desenharLembrete();
       this.journal.classList.add('show');
     }
     this.marcarTelaAberta();
@@ -1318,6 +1691,59 @@ export class Ui {
     this.lojaDaJosefina.fechar();
   }
 
+  // ---------------------- o caderno de figurinos da Estella (`docs/NATAL.md`, §3)
+
+  get cadernoOpen(): boolean {
+    return this.caderno.aberto;
+  }
+
+  /** o 📒 e o botão do menu só aparecem depois de a Estella dar o caderno */
+  mostrarCaderno(sim: boolean): void {
+    document.body.classList.toggle('com-caderno', sim);
+  }
+
+  abrirCaderno(conteudo: ConteudoDoCaderno, escolher: (etiqueta: string, look: string) => ConteudoDoCaderno): void {
+    this.closeMenu();
+    this.closeJournal();
+    this.closeMochila();
+    this.caderno.abrir(conteudo, escolher, () => this.marcarTelaAberta());
+    this.marcarTelaAberta();
+  }
+
+  fecharCaderno(): void {
+    this.caderno.fechar();
+  }
+
+  // ---------------------- o computador do quarto e o baú da garagem (o quintal)
+
+  get quintalOpen(): boolean {
+    return this.painelDoQuintal.aberto;
+  }
+
+  abrirComputador(
+    conteudo: ConteudoDoComputador, retrato: (id: string) => string, pedir: (id: string) => ConteudoDoComputador,
+  ): Promise<SaidaDoComputador> {
+    const pedido = this.painelDoQuintal.abrirComputador(conteudo, retrato, pedir);
+    this.marcarTelaAberta();
+    return pedido.then((saida) => {
+      this.marcarTelaAberta();
+      return saida;
+    });
+  }
+
+  abrirBauDoQuintal(conteudo: ConteudoDoBau, retrato: (id: string) => string): Promise<SaidaDoBau> {
+    const pedido = this.painelDoQuintal.abrirBau(conteudo, retrato);
+    this.marcarTelaAberta();
+    return pedido.then((saida) => {
+      this.marcarTelaAberta();
+      return saida;
+    });
+  }
+
+  fecharQuintal(): void {
+    this.painelDoQuintal.fechar();
+  }
+
   /**
    * A BARRA DO DECORADOR, embaixo da tela — a de colocar um enfeite e a do
    * modo de edição. Não é painel: a dupla anda com ela aberta (é andando que se
@@ -1339,10 +1765,17 @@ export class Ui {
         <button data-botao="pronto" class="colocar">✓ pronto <kbd>X</kbd></button>`;
     } else {
       const aviso = estado.valido ? '✓ aqui dá' : `✗ ${escapar(estado.motivo ?? 'aqui não dá')}`;
+      // a parede ganha ▲ e ▼ (o Ari escolhe a altura); a ponta a ponta diz qual ponta é
+      const altura = estado.altura === undefined ? '' : `
+        <span class="altura">${estado.altura.toFixed(2).replace('.', ',')} m</span>
+        <button data-botao="subir">▲ <kbd>+</kbd></button>
+        <button data-botao="descer">▼ <kbd>−</kbd></button>`;
+      const ponta = estado.ponta ? ` <small class="ponta">· ${escapar(estado.ponta)}</small>` : '';
       html = `
-        <span class="enfeite"><span class="icone">${estado.icone}</span><b>${escapar(estado.nome)}</b>
+        <span class="enfeite"><span class="icone">${estado.icone}</span><b>${escapar(estado.nome)}</b>${ponta}
           <small class="${estado.valido ? 'pode' : 'nao-pode'}">${aviso}</small></span>
-        <button data-botao="girar">↻ girar <kbd>G</kbd></button>
+        ${altura}
+        ${estado.giravel === false ? '' : '<button data-botao="girar">↻ girar <kbd>G</kbd></button>'}
         <button data-botao="colocar" class="colocar" ${estado.valido ? '' : 'disabled'}>✓ colocar <kbd>E</kbd></button>
         <button data-botao="cancelar">✕ <kbd>X</kbd></button>`;
     }
@@ -1828,6 +2261,13 @@ export class Ui {
     return caixa;
   }
 
+  // ---------------------------------------------------------------- a portaria
+
+  /** a mesa da Portaria do Clube; a cena abre, desenha e fecha (ver `mesaDaPortaria.ts`) */
+  mesaDaPortaria(): PainelDaPortaria {
+    return this.mesaPortaria;
+  }
+
   // ---------------------------------------------------------------- xadrez
 
   get xadrezOpen(): boolean {
@@ -2216,8 +2656,10 @@ export class Ui {
     this.armario.querySelector('.titulo')!.textContent =
       modo === 'casa' ? 'Guarda-roupa' : modo === 'atelie' ? 'Ateliê de tingimento' : 'Vestiário';
     this.armario.querySelector('.aba-segunda')!.textContent = modo === 'escola' ? '🐱 Uniformes' : '🩳 Roupas de piscina';
-    this.filtroArmario = 'tudo';
+    this.filtroArmario = this.filtroNaAbertura ?? 'tudo';
+    this.filtroNaAbertura = null;
     this.recemVestida = null;
+    this.conjuntoRecem = null;
     this.listaDoArmario.scrollTop = 0;
     this.rolagemDasPecasDoAtelie = 0;
     this.onAbrirArmario?.();
@@ -2331,6 +2773,19 @@ export class Ui {
   /** Tocou no nome do outro, no alto do painel: veste o outro (o T do celular). */
   onTrocarPessoaNoArmario: (() => void) | null = null;
 
+  /** Tocou num CONJUNTO INTEIRO no filtro Conjuntos: veste o conjunto todo (ou tira, se já está no corpo). */
+  onVestirConjunto: ((id: string) => void) | null = null;
+
+  /**
+   * O filtro 👗 Conjuntos (era o 🎃 Fantasias; pedido do Renan, 2026-12-17 e
+   * 2026-12-18) tem dois jeitos: o CONJUNTO INTEIRO (os cartões dos conjuntos
+   * montados: um toque veste tudo) e PEÇA POR PEÇA (as peças soltas, como
+   * antes). A escolha fica até fechar o jogo.
+   */
+  private modoConjunto: 'inteira' | 'pecas' = 'inteira';
+  /** o conjunto que acabou de ser vestido inteiro (a legenda embaixo do boneco) */
+  private conjuntoRecem: string | null = null;
+
   /**
    * O FILTRO POR PARTE DO CORPO, em cima da lista.
    *
@@ -2340,6 +2795,17 @@ export class Ui {
    * quem procura pelo nome continua achando a peça no "Tudo".
    */
   private filtroArmario: FiltroDoArmario = 'tudo';
+
+  /**
+   * A próxima abertura do guarda-roupa começa NESTE filtro (o provador de
+   * Natal abre direto nos Conjuntos, no conjunto inteiro). Se ele estiver vazio, o
+   * desenho volta ao "Tudo" sozinho (`pintarFiltro`).
+   */
+  abrirNoFiltro(parte: FiltroDoArmario): void {
+    this.filtroNaAbertura = parte;
+    if (parte === 'conjuntos') this.modoConjunto = 'inteira';
+  }
+  private filtroNaAbertura: FiltroDoArmario | null = null;
 
   private filtrarArmario(parte: FiltroDoArmario): void {
     if (this.filtroArmario !== parte) this.listaDoArmario.scrollTop = 0;
@@ -2362,19 +2828,19 @@ export class Ui {
   /**
    * Desenha os botões do filtro com quantas peças há em cada parte.
    *
-   * `fantasias` é quantas peças de FANTASIA (o Halloween) a lista tem: com
-   * alguma, entra o botão 🎃 Fantasias logo depois do "Tudo", que mostra só
-   * elas, de todas as partes (pedido do Renan: achar as fantasias rápido).
+   * `conjuntos` é quantos CONJUNTOS (ou peças deles) a lista tem: com algum,
+   * entra o botão 👗 Conjuntos logo depois do "Tudo" (era o 🎃 Fantasias;
+   * pedido do Renan: achar as fantasias rápido, e depois todos os conjuntos).
    */
-  private pintarFiltro(quantas: ReadonlyArray<number>, fantasias = 0): void {
+  private pintarFiltro(quantas: ReadonlyArray<number>, conjuntos = 0): void {
     // a parte filtrada ficou vazia (vestiu a última, trocou de aba): volta ao "Tudo"
     const i = SLOTS_ROUPA.indexOf(this.filtroArmario as SlotRoupa);
     if (i >= 0 && quantas[i] === 0) this.filtroArmario = 'tudo';
-    if (this.filtroArmario === 'fantasias' && fantasias === 0) this.filtroArmario = 'tudo';
+    if (this.filtroArmario === 'conjuntos' && conjuntos === 0) this.filtroArmario = 'tudo';
     const total = quantas.reduce((a, b) => a + b, 0);
     this.filtroDoArmario.innerHTML =
       `<button data-filtro="tudo" role="tab">Tudo <span>${total}</span></button>` +
-      (fantasias > 0 ? `<button data-filtro="fantasias" role="tab">🎃 Fantasias <span>${fantasias}</span></button>` : '') +
+      (conjuntos > 0 ? `<button data-filtro="conjuntos" role="tab">👗 Conjuntos <span>${conjuntos}</span></button>` : '') +
       SLOTS_ROUPA.map((slot, k) =>
         `<button data-filtro="${slot}" role="tab"${quantas[k] === 0 ? ' disabled' : ''}>` +
         `${ICONE_DA_PARTE[k]} ${PARTES[k]} <span>${quantas[k]}</span></button>`).join('');
@@ -2465,7 +2931,20 @@ export class Ui {
     // quer trocar. Parte sem nenhuma peça nem aparece — seção vazia é ruído.
     this.acervo.innerHTML = '';
     const quantas = SLOTS_ROUPA.map((slot) => guardados.filter((item) => item.slot === slot).length);
-    this.pintarFiltro(quantas, guardados.filter((item) => ehFantasia(item.id)).length);
+    // as FANTASIAS INTEIRAS que a pessoa tem (todas as peças, guardadas ou no corpo)
+    const tem = new Set([...guardados.map((i) => i.id), ...vestindo.filter((v): v is ItemDef => v !== null).map((v) => v.id)]);
+    const noCorpo = new Set(vestindo.filter((v): v is ItemDef => v !== null).map((v) => v.id));
+    const inteiras = CONJUNTOS.filter((c) => c.pecas.every((p) => tem.has(p.id)));
+    const soltas = guardados.filter((item) => ehDeConjunto(item.id)).length;
+    this.pintarFiltro(quantas, inteiras.length || soltas);
+    this.desenharConjuntosInteiros(inteiras, noCorpo, soltas);
+    if (this.conjuntoRecem) {
+      const c = inteiras.find((f) => f.id === this.conjuntoRecem);
+      if (c && c.pecas.every((p) => noCorpo.has(p.id))) {
+        legenda.classList.remove('dica');
+        legenda.innerHTML = `<b>${c.icone} ${c.nome}</b> <small>· o conjunto inteiro</small>`;
+      }
+    }
     if (guardados.length === 0) {
       const vazio = document.createElement('p');
       vazio.className = 'nada';
@@ -2479,8 +2958,8 @@ export class Ui {
       const secao = document.createElement('section');
       secao.className = 'grupo';
       secao.dataset.slot = slot;
-      // a seção que tem fantasia continua de pé no filtro 🎃
-      secao.classList.toggle('tem-fantasia', doSlot.some((item) => ehFantasia(item.id)));
+      // a seção que tem peça de conjunto continua de pé no filtro Conjuntos
+      secao.classList.toggle('tem-conjunto', doSlot.some((item) => ehDeConjunto(item.id)));
       const titulo = document.createElement('h4');
       titulo.innerHTML = `${PARTES[i]} <span>${doSlot.length}</span>`;
       secao.appendChild(titulo);
@@ -2489,7 +2968,7 @@ export class Ui {
       for (const item of doSlot) {
         const peca = document.createElement('button');
         peca.className = 'peca';
-        peca.classList.toggle('fantasia', ehFantasia(item.id));
+        peca.classList.toggle('de-conjunto', ehDeConjunto(item.id));
         peca.dataset.id = item.id;
         // a nota inteira continua no cartão, para quem passa o mouse
         if (item.nota) peca.title = `${item.nome} — ${item.nota}`;
@@ -2500,6 +2979,52 @@ export class Ui {
       secao.appendChild(grade);
       this.acervo.appendChild(secao);
     });
+  }
+
+  /**
+   * OS CONJUNTOS INTEIROS, no alto do filtro Conjuntos: a chave "Conjunto
+   * inteiro / Peça por peça" e um cartão por conjunto montado — o ícone, as
+   * cores das peças em fila, o nome e de onde veio. Tocar veste o conjunto todo;
+   * o que já está no corpo tem o ✓ e tocar tira. Fora do filtro a seção não aparece
+   * (CSS, `data-modo` na lista).
+   */
+  private desenharConjuntosInteiros(inteiras: readonly ConjuntoDeRoupa[], noCorpo: ReadonlySet<string>, soltas: number): void {
+    const modo = inteiras.length === 0 ? 'pecas' : this.modoConjunto;
+    this.listaDoArmario.dataset.modo = modo;
+    if (inteiras.length === 0 && soltas === 0) return;
+    const secao = document.createElement('section');
+    secao.className = 'grupo conjuntos tem-conjunto';
+    secao.dataset.slot = 'conjuntos';
+    const chave = document.createElement('div');
+    chave.className = 'modo-conjunto';
+    chave.setAttribute('role', 'tablist');
+    chave.innerHTML =
+      `<button data-modo="inteira" role="tab"${inteiras.length === 0 ? ' disabled' : ''}>🎭 Conjunto inteiro <span>${inteiras.length}</span></button>` +
+      `<button data-modo="pecas" role="tab">🧩 Peça por peça <span>${soltas}</span></button>`;
+    for (const b of chave.querySelectorAll<HTMLElement>('[data-modo]')) {
+      const ativo = b.dataset.modo === modo;
+      b.classList.toggle('ativo', ativo);
+      b.setAttribute('aria-selected', String(ativo));
+    }
+    secao.appendChild(chave);
+    const grade = document.createElement('div');
+    grade.className = 'conjuntos-inteiros';
+    for (const c of inteiras) {
+      const vestida = c.pecas.every((p) => noCorpo.has(p.id));
+      const cartao = document.createElement('button');
+      cartao.className = 'conjunto';
+      cartao.classList.toggle('vestida', vestida);
+      cartao.dataset.conjunto = c.id;
+      cartao.title = `${c.nome} — ${c.pecas.map((p) => p.nome).join(', ')}`;
+      cartao.innerHTML =
+        `<span class="icone">${c.icone}</span>` +
+        `<span class="amostras">${c.pecas.map((p) => `<i style="--cor:${corDaPeca(p)}"></i>`).join('')}</span>` +
+        `<b>${c.nome}</b>` +
+        `<small>${vestida ? '✓ vestido · tocar tira' : `${c.de} · ${c.pecas.length} peças`}</small>`;
+      grade.appendChild(cartao);
+    }
+    secao.appendChild(grade);
+    this.acervo.appendChild(secao);
   }
 
   /**
@@ -2727,9 +3252,34 @@ export class Ui {
       this.onTirarParte?.(Number(vaga.dataset.parte));
     });
     this.acervo.addEventListener('click', (e) => {
-      const peca = (e.target as HTMLElement).closest('.peca') as HTMLElement | null;
+      const alvo = e.target as HTMLElement;
+      // a chave do filtro Conjuntos: o conjunto inteiro ou peça por peça (o BOTÃO: a lista também leva `data-modo`, e
+      // qualquer toque dentro dela seria lido como a chave)
+      const modo = alvo.closest<HTMLElement>('.modo-conjunto [data-modo]')?.dataset.modo;
+      if (modo === 'inteira' || modo === 'pecas') {
+        if (this.modoConjunto === modo) return;
+        this.modoConjunto = modo;
+        this.listaDoArmario.dataset.modo = modo;
+        this.listaDoArmario.scrollTop = 0;
+        for (const b of this.acervo.querySelectorAll<HTMLElement>('.modo-conjunto [data-modo]')) {
+          const ativo = b.dataset.modo === modo;
+          b.classList.toggle('ativo', ativo);
+          b.setAttribute('aria-selected', String(ativo));
+        }
+        this.som?.('menu');
+        return;
+      }
+      const conjunto = alvo.closest<HTMLElement>('.conjunto')?.dataset.conjunto;
+      if (conjunto) {
+        this.conjuntoRecem = conjunto;
+        this.recemVestida = null;
+        this.onVestirConjunto?.(conjunto);
+        return;
+      }
+      const peca = alvo.closest('.peca') as HTMLElement | null;
       if (!peca?.dataset.id) return;
       this.recemVestida = peca.dataset.id;
+      this.conjuntoRecem = null;
       this.onVestirPeca?.(peca.dataset.id);
     });
   }

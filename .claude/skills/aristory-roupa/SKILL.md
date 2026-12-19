@@ -43,6 +43,18 @@ pipeline inteiro:
    a capa de vampiro por cima (só as vagas vazias receberam a fantasia). O
    `vestirConjunto` tira o corpo inteiro para o guarda-roupa (nada se perde)
    e veste cada peça na vaga dela.
+
+   **Todo CONJUNTO novo (fantasia, uniforme, kit de prêmio de várias peças)
+   entra em `CONJUNTOS`** (`world/itens.ts`: id, nome, ícone, de onde veio e
+   as peças, UMA POR VAGA — duas versões viram dois conjuntos). É a lista da
+   aba 👗 CONJUNTOS do guarda-roupa (era a 🎃 Fantasias; pedido do Renan,
+   2026-12-17 e 18: "eu quero que tenha todos os conjuntos lá"): um cartão por
+   conjunto completo que a pessoa tem, e um toque veste tudo
+   (`Game.vestirConjuntoInteiro`, por cima do `vestirConjunto`; tocar de novo
+   tira só as peças dele). As peças de conjunto (`ehDeConjunto`) também
+   aparecem no "peça por peça" da aba. Abrir o guarda-roupa já nela:
+   `g.abrirGuardaRoupa({ conjuntos: true })` (o provador de Natal do parque).
+   Teste: a parte 5 do `scripts/fantasias.mjs`.
 5. `scripts/roupas.mjs` e `scripts/vestimenta.mjs` — asserções que provam que a
    roupa não quebrou a animação, não nasceu no lugar errado e não escapou das
    regras de armazenamento.
@@ -82,6 +94,22 @@ patins: {
 
 Sem a marca, a peça nasce **cosmética** — que é o caso comum e o certo para
 qualquer roupa nova vinda de foto.
+
+### Os patins têm DOIS modelos: rodinha no chão, lâmina no gelo
+
+Pedido do Renan (2026-12-16): no gelo, patins de gelo. Não é uma peça nova:
+é o outro MODELO do mesmo par (os da lojinha e os do Mano). O rig monta os
+dois em cada perna — o de rodinha (`patins`, `world/props.ts`) e a bota de
+lâmina (`patinsDeGelo`, `world/patinsDeGelo.ts`) — e mostra um ou outro:
+`rig.setPatins(calcado, peca, gelo)`, com o `gelo` vindo do `Game` (o piso
+escorregadio que a cena diz, `derrapagem > 0,5`, ou a dança, que calça na
+marra). Cada modelo mora na altura em que pisa no chão, e a pessoa sobe o
+do modelo que aparece (`altoDoPatins`: 0,13 de rodinha, 0,095 de lâmina).
+Os dois leem a mesma ficha: `cor` é a bota, `corDetalhe` as rodas/o
+cadarço e a gola, `enfeite: 'sorvete'` a casquinha (`casquinhaDoPatins`).
+A bota de lâmina é uma casca de seções (superelipse por altura: a biqueira,
+o peito do pé inclinado, o cano) e SUBSTITUI o pé: a boca tem de passar a
+perna (raio ~0,061 nativo) com folga. Teste: `scripts/patinsDeGelo.mjs`.
 
 ### O que isso muda para quem escreve uma peça nova
 
@@ -345,14 +373,18 @@ do guarda-roupa em modo `atelie` (`ui/atelie.ts`), com as roupas da pessoa,
 a cartela de 57 tintas (`CARTELA_DE_TINTAS`, cores `P.tinta…`) e os botões
 "Cor principal" e "Detalhes". As regras (`world/tintas.ts`):
 
-- tingir é vestir uma CÓPIA da ficha com `cor` (ou o `corBanho` da
-  bermuda) e/ou `corDetalhe` trocados (`fichaTingida`). O id não muda;
+- tingir é vestir uma CÓPIA da ficha com a cor principal e/ou o detalhe
+  trocados (`fichaTingida`). O id não muda. Qual campo é a "principal" e
+  qual é o "detalhe" decide `campoPrincipal`/`campoDetalhe`, nesta ordem:
+  `tintaDoModelo` → `cor` → `corBanho`, e `detalheDoModelo` → `corDetalhe`;
 - a tinta é POR PESSOA (`save.tintas[quem][id]`), e o rig refaz só a vaga
   que mudou (`tintaNaVaga`, `chaveDaTinta`);
 - desbloqueia uma vez, por R$ 50 (`FLAG_DO_ATELIE`);
-- prêmio de personagem e uniforme não se pintam (`PECAS_SEM_TINTA`, que lê
-  as listas de prêmio — prêmio novo numa delas já fica de fora sozinho), e
-  nem as temáticas de cor cravada (tiara do Walter, boné da Gina);
+- **prêmio, uniforme e fantasia também se pintam** (decisão do Renan,
+  2026-12-15: "libere todos… para caso quisermos tingir as fantasias"). Fora
+  do ateliê só ficam as quatro temáticas de cor cravada (`PECAS_SEM_TINTA`:
+  tiara do Walter, tiara do Pelusa, boné da Gina, chapéu joaninha) — e o que é
+  `funcional` (os patins);
 - o botão "Detalhes" só aparece se a peça tem `corDetalhe` E o modelo pinta
   com ela (`DETALHE_FIXO` lista as que desenham o detalhe fixo).
 
@@ -361,8 +393,36 @@ a cartela de 57 tintas (`CARTELA_DE_TINTAS`, cores `P.tinta…`) e os botões
 seção de baixo. Peça que crava `P.algumaCor` por dentro aparece no ateliê e
 não muda: o `scripts/tinta.mjs` veste cada peça, pinta e reprova a que não
 responde (a gargantilha e o chinelo slide eram assim, e foram corrigidos).
-Prêmio novo entra numa lista de prêmio; peça de cor-identidade, em
+Prêmio novo já nasce no ateliê; só peça de cor-identidade vai para
 `PECAS_SEM_TINTA`.
+
+**A cor do MODELO quando ela não pode ser a `cor`**: `tintaDoModelo` e
+`detalheDoModelo` na ficha. Numa peça de tronco a `cor` repinta a camiseta
+do rig; peça que vai POR CIMA (o avental da Josefina, o colete de garçom,
+o colete da portaria) não pode ter `cor` — senão a camiseta muda junto. Ela
+declara a cor do próprio modelo em `tintaDoModelo` (e o segundo tom em
+`detalheDoModelo`), que NUNCA pinta o corpo; o ateliê tinge por esses
+campos, e a amostra do cartão também os lê. Vale ainda para peça que tem
+três cores e a do ateliê não é a do corpo (a faixa clara do xadrez do
+espantalho, o dourado do bruxo, o creme do crachá). Quando o detalhe do
+ateliê é o `detalheDoModelo` e a manga do rig era da cor da peça
+(`corDetalhe === cor`, a jaqueta do Quebra-Nozes, o suéter), a
+`fichaTingida` leva a principal para a manga também — senão o braço ficava
+na cor de antes. O `tinta.mjs` exige que a peça de modelo mude NO MODELO;
+só as da lista `CORPO_E_A_PECA`/`DETALHE_NO_CORPO` (a camiseta de estampa,
+a meia: o corpo pintado é a peça) passam pelo corpo, e peça nova não entra
+nelas.
+
+**Sem tinta, a MESMA imagem** — a regra de ouro do `CLAUDE.md`. A geometria
+lê `peca?.tintaDoModelo ?? P.x`, e a ficha declara exatamente `P.x`. O tom
+derivado (a sombra do ouro, a barra mais escura) sai de
+`tomDerivado(cor, P.x, P.xEscuro, fator)` (`world/tintas.ts`): na cor de
+sempre ela devolve o tom EXATO da paleta, e pintada ela escurece (`fator`
+< 1) ou clareia (> 1). Textura de canvas que leva a cor vai num `Map` pela
+cor (desenhada uma vez por cor). O chapéu de campeão do ping pong mora no
+rig e é repintado no `aplicarVisual` pela ficha da cabeça. Prova: a
+impressão digital de cada peça sem tinta (material, textura e vértices)
+igual antes e depois.
 
 **Acessório e peça de mão também levam `cor`** (pedido do Ari: pintar pins,
 óculos e pulseiras). Na vaga `acessorio` e `maos` a `cor` não pinta o corpo —
@@ -774,9 +834,9 @@ uma olhada rápida de frente.
 
 O presente da Estella (`docs/HALLOWEEN.md`, §2.3.1): o vampiro e o
 morceguinho, seis peças cada, em `FANTASIAS_DA_ESTELLA` (`world/itens.ts`) —
-presente, então fora do ateliê (`PECAS_SEM_TINTA`). O guarda-roupa ganhou o
-filtro **🎃 Fantasias** (`ehFantasia`, no `Ui`): ele aparece quando a lista
-tem alguma. O que ficou de kit:
+presente (e, desde 2026-12-15, também se pinta no ateliê). O guarda-roupa ganhou o
+filtro **🎃 Fantasias** — hoje **👗 Conjuntos** (`ehDeConjunto`, no `Ui`; ver o
+item 4 do começo): ele aparece quando a lista tem alguma peça de conjunto. O que ficou de kit:
 
 - **`capaViva`**: a saia viva pendurada no PESCOÇO e aberta na frente. A
   largura que ela cobre muda com a altura (`cobre(t)`: abraça o pescoço e
@@ -814,7 +874,7 @@ doze peças), e as fotos de perto como no `uniforme.mjs`.
 
 A coroa de rainha (o Ari) e a de rei (o Renan), o prêmio do concurso de
 fantasias no salão da abóbora (`COROAS_DO_CONCURSO`, dentro de
-`TODAS_AS_FANTASIAS`: filtro 🎃 e fora do ateliê). Coroa é **painéis em
+`TODAS_AS_FANTASIAS`: filtro 🎃; o ateliê pinta o ouro e a pedra). Coroa é **painéis em
 volta de um polígono** (`anelDePaineis`): cada painel é uma `chapa` com
 bisel, girada para a sua face e inclinada para FORA (`rotation.x`
 positivo, ordem `YXZ`), e o aro de baixo e o de cima fecham a quina. O
@@ -880,6 +940,75 @@ para qualquer desenho de sola.
 com nome, que a `fundir()` não junta): o rabo do gato (`rabo-0…8`, balança
 mais andando), a cabeça do papagaio e a do corvinho. Teste:
 `scripts/fantasias.mjs`.
+
+### `natal/roupasDeInverno.ts` — os prêmios de Natal (kit por evento, em versões que combinam)
+
+O Uniforme da Cabana (a primeira vitória no curling) e o Kit Quebra-Nozes (o
+show do Jean-Luc, `KIT_DO_SHOW`; o cisne vem da dança no gelo e o de Paris do chocolate com ele). Cada kit vem em DUAS VERSÕES que combinam
+(o pedido do Renan): a mesma geometria, duas fichas em `ITENS` com a cor
+trocada (o gorro, o suéter e a calça vermelhos e verdes; a jaqueta e a listra
+da calça vermelhas e azuis), e as peças neutras (bota, luva, sapato) numa ficha
+só. O que ficou de kit:
+
+- **faixa de tricô em canvas** (`texturaDeFaixa`, que repete só em `u`, e
+  `palaNordica`/`barrinhaNordica`: losangos, flocos e pinheirinhos no ponto de
+  meia) e **`anelNoTronco(raio(y), y0, y1, vezes)`**: um anel que segue o raio
+  da roupa em cada altura com `u` dando a volta `vezes` e `v` de 0 a 1 — a pala
+  do suéter e a barra do gorro saem disso, sem esticar o desenho;
+- **penacho fofo**: bolotas (`bolaFofa` do boneco de neve) em fila numa curva,
+  encolhendo para a ponta. Um tubo fino de pena, da câmera de cima, lia como
+  pauzinho branco;
+- **calça que entra na bota**: com a bota alta (cano a `h·0,13`), o tubo da
+  calça afina logo acima da boca do cano (`0,68·R`). Do mesmo raio, a calça e o
+  cano brigavam e saía uma faixa branca serrilhada em volta da bota. Faixa
+  colada na calça (a listra) para no mesmo ponto;
+- **risco de "brilho"** (cápsula cinza no verniz) lia como arranhão: saiu.
+
+Quem é fantasia (o quebra-nozes) entra em `TODAS_AS_FANTASIAS`; roupa de
+inverno de verdade (o uniforme) fica fora do 🎃. Os dois se pintam no ateliê
+(o detalhe é `detalheDoModelo`: o dourado da jaqueta, o creme do suéter).
+Entrega: `g.ganharPeca` de cada peça e uma flag PRÓPRIA do kit (nunca a
+memória do evento: quem já tinha a memória antes do prêmio ganha na próxima).
+Teste: `FANTASIA=quebraNozes|quebraNozesAzul|cabana|cabanaVerde node
+scripts/fantasias.mjs`.
+
+### `natal/roupasDoShow.ts` — o cisne e Paris (a pena em lote e a boa de plumas)
+
+Os kits 2 e 3 do show do Jean-Luc (o CISNE DE INVERNO, fantasia; o INVERNO EM PARIS, roupa). O que ficou de kit:
+
+- **a pena** (`geoPena`, uma geometria só) em **lote** (`lotePenas`: base, direção, face, comprimento e a cor
+  por cópia, que vem da ficha — o ateliê pinta): o tutu, a gola do decote e as três fileiras de cada asa;
+- **pena solta na BEIRA lê como dente**: na beira do capuz, no punho e na boca da botinha ela virou a
+  **boa de plumas** (`boaFofa`: um tubo ao longo de pontos que incha em bolotas e é amassado em volta);
+- **capuz de bichinho inteiro esconde o cabelo** (`cobreCabelo: true`) e abraça o CRÂNIO, com a abertura do
+  rosto: por cima da juba medida do Ari (`m.cabelo`) ele virava um guarda-chuva com franja;
+- **calçado de patinação sem lâmina**: a peça de pé pisa no chão do rig, e a lâmina furaria o chão (no gelo o
+  jogo já calça os patins de gelo);
+- **o cachecol por cima de qualquer coisa** (acessório do corpo): a volta usa `m.porBaixo` em cada ângulo, então
+  passa por cima da gola do trench; enfeite de lapela vai do lado oposto ao das pontas do cachecol;
+- **asinha nas costas: de costas, o capuz tapa a metade de dentro da asa** e só o leque da ponta fica à vista.
+  Com as rêmiges inteiras na cor do detalhe, o cisne negro parecia ter asa branca. A ponta é uma pena mais
+  comprida ENSANDUICHADA entre duas cópias da rêmige escura (uma de cada lado): de frente e de costas só
+  aparece o fim dela, o recorte claro na borda.
+
+Teste: `FANTASIA=cisne|cisneNegro|paris|parisMarinho node scripts/fantasias.mjs`.
+
+### `natal/estrelaDaPonta.ts` — a árvore de vestir (as saias de galho e o que balança)
+
+O prêmio das coelhinhas (a ESTRELA DA PONTA, fantasia, pinheiro verde e nevado). O que ficou de kit:
+
+- **saia de galhos** (`camadaDePinho`): uma grade em ELIPSE (estreita dos lados, onde o braço passa; larga na frente
+  e atrás) cuja barra desce em bicos (`naPonta`), com a sombra entre os galhos na cor dos vértices — três dessas
+  empilhadas, cada uma nascendo debaixo da de cima, são a árvore; a pequena no pulso é o punho de galhinhos;
+- **o que se pendura balança num lote** (`bolinhasQueBalancam`): o pêndulo de cada cópia refeito no
+  `onBeforeRender`, com o passo medido (`medidorDePasso`); a cor da bola vem da versão (`BOLAS_DO_PINHEIRO`,
+  `BOLAS_DA_NEVE`), e o pano pela ficha;
+- **enfeite chato de lado vira palito**: a estrela nasceu extrudada e, de perfil, era um risco amarelo em pé. A
+  estrela LAPIDADA (dois bicos, frente e trás, cada face chata) lê de qualquer ângulo, e ela gira devagar;
+- **listra em espiral numa meia**: o `u` do torno em VOLTAS (um número inteiro de azulejos em volta da perna), e a
+  listra do canvas a 45° — a espiral fecha nas costas sem emenda.
+
+Teste: `FANTASIA=estrela|estrelaNevada node scripts/fantasias.mjs`.
 
 ## Regressão
 
