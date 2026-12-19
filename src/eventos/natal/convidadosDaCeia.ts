@@ -7,7 +7,7 @@ import { Gina } from '../../entities/bichos/Gina';
 import { Pelusa } from '../../entities/bichos/Pelusa';
 import { Walter } from '../../entities/bichos/Walter';
 import { bandejaDaCeia } from './presenteDoWalter';
-import { caixa,bola } from './mesaDaCeia';
+import { caixa,bola,lugarNaMesa,PONTA_DA_MESA_ANDOU as PONTA } from './mesaDaCeia';
 
 
 export function convidados(w:WorldBuilder){
@@ -57,7 +57,7 @@ export function convidados(w:WorldBuilder){
     }
     w.aoDesmontar(()=>m.dispose());
   }
-  mesa.forEach((id,i)=>colocar(id,(i-3)*.96,-1.03,.61,id==='cookie'?.94:.73,true));
+  mesa.forEach((id,i)=>colocar(id,lugarNaMesa(i),-1.03,.61,id==='cookie'?.94:.73,true));
   const talheres=new T.Group();
   for(const lado of [-1,1]){
     const colher=new T.Group();
@@ -84,13 +84,13 @@ export function convidados(w:WorldBuilder){
     colocar(id,x,z,.48,.88,id==='tializ');
   });
   const area={minX:-7,minZ:-7,maxX:7,maxZ:7};
-  const gina=new Gina(area);gina.sentarEm(-4.18,-1.38,.42);gina.levantar();w.add(gina.group);
+  const gina=new Gina(area);gina.sentarEm(-4.18-PONTA,-1.38,.42);gina.levantar();w.add(gina.group);
   // o Walter fica atrás da cabeceira, entre a mesa e a barraca do chocolate: em (-3.81, .22) a moto do Capy, estacionada
   // depois da chegada, tapava ele inteiro na isométrica de sempre
-  const walter=new Walter(area);walter.sentarEm(-4.30,-.30,-.20);walter.levantar();w.add(walter.group);
+  const walter=new Walter(area);walter.sentarEm(-4.30-PONTA,-.42,-.20);walter.levantar();w.add(walter.group);
   const {bandeja,guarda}=bandejaDaCeia();guarda.visible=false;walter.bandeja.add(bandeja);
-  const pelusa=new Pelusa(area);pelusa.sentarEm(3.77,.37,-.80,.36);w.add(pelusa.group);
-  bola(cadeiras,3.77,.22,.37,.38,.17,.32,0xbf6566);
+  const pelusa=new Pelusa(area);pelusa.sentarEm(3.77+PONTA,.37,-.80,.36);w.add(pelusa.group);
+  bola(cadeiras,3.77+PONTA,.22,.37,.38,.17,.32,0xbf6566);
   w.add(fundir(cadeiras));
   w.onUpdate(dt=>{gina.update(dt);walter.update(dt);pelusa.update(dt);});
   /**

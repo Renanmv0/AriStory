@@ -7,6 +7,7 @@ import { ITENS } from '../../world/itens';
 import { ARI, RENAN } from '../../characters/cast';
 import type { Gina } from '../../entities/bichos/Gina';
 import { FEIRA_DA_CEIA, naBarraquinha } from './clareiraDaCeia';
+import { PONTA_DA_MESA_ANDOU } from './mesaDaCeia';
 
 /*
  * A TURMA DE PÉ NA CEIA (a etapa 3 da ceia viva, `docs/NATAL.md` §1.5; o Renan pediu "alguns da turma de pé", e
@@ -25,7 +26,7 @@ import { FEIRA_DA_CEIA, naBarraquinha } from './clareiraDaCeia';
  */
 
 /** o lugar da Gina ao lado da mesa (o de sempre, o da foto) e o posto dela no arco */
-const GINA_NA_MESA = { x: -4.18, z: -1.38, giro: 0.42 };
+const GINA_NA_MESA = { x: -4.18 - PONTA_DA_MESA_ANDOU, z: -1.38, giro: 0.42 };
 const GINA_NO_ARCO = { x: -2.45, z: 5.55, giro: 2.2 };
 /** o Dogão de pé do lado da fogueira, olhando o fogo */
 const DOGAO_NO_FOGO = { x: 6.85, z: 4.55 };

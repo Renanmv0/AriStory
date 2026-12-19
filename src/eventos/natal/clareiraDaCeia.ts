@@ -11,7 +11,7 @@ import { FerrisWheel } from '../../world/ferrisWheel';
 import { arvore } from '../../world/arvores';
 import { estrela } from '../../world/uniformeDosGatitos';
 import { texturaDePlaca } from '../../world/moveisDaBoutique';
-import { bola,caixa,fio,peca,mesaLateral } from './mesaDaCeia';
+import { bola,caixa,fio,peca,mesaLateral,VELAS_DA_MESA,PONTA_DA_MESA_ANDOU } from './mesaDaCeia';
 import { nevar } from './neve';
 import { PALETTE as P } from '../../palette';
 import { flat, luzNoChao, sombraDaNoite } from '../../core/materials';
@@ -207,7 +207,8 @@ export function clareira(w:WorldBuilder){
   }
   // A árvore da festa tem fitas, neve nos andares e bolas nos cachos.
   // (a 6,45 da linha do meio: a 5,5 a primeira cadeira de cada mesa de trás ficava dentro do pinheiro)
-  for(const lado of [-1,1]){
+  // Só a da esquerda: no lugar da da direita mora a ÁRVORE DOS DESEJOS, com as cartinhas da turma (`desejosNaCeia.ts`).
+  for(const lado of [-1]){
     // a ÁRVORE DO NOEL (a da esquerda) é um grupo próprio, com a origem no pé: é por ela que ele entra na noite dos
     // presentes, entalado nos galhos, e ela BALANÇA inteira (`eventos/natal/entradaDoNoel.ts`); as luzinhas dela têm o
     // próprio lote de halos, que balança junto, e a estrela mora num grupo com nome (ela pisca no show)
@@ -236,8 +237,8 @@ export function clareira(w:WorldBuilder){
     if(doNoel){const h=halos(w,brilhos,.22,pai);h.name='halos-da-arvore-do-noel';}
     luzes.push([lado*6.45,.012,-3.65,1.9,.30]);
   }
-  // Pacotes com alças, fitas cruzadas e laços de duas voltas sob os pinheiros.
-  for(const lado of [-1,1])for(let i=0;i<5;i++){
+  // Pacotes com alças, fitas cruzadas e laços de duas voltas sob o pinheiro (o da árvore dos desejos tem a caixinha).
+  for(const lado of [-1])for(let i=0;i<5;i++){
     const x=lado*(5.67+(i%3)*.40),z=-2.86-Math.floor(i/3)*.35,h=.22+(i%3)*.10;
     const cor=[0xad4e5e,0x568b83,0xce9667][i%3];
     caixa(decor,x,h/2,z,.38,h,.32,cor);
@@ -263,13 +264,13 @@ export function clareira(w:WorldBuilder){
     }
   }
   // as velas da mesa principal (`mesaDaCeia.ts`): o halo na chama e a luz na toalha
-  for(const x of [-2.85,1.89]){miudas.push(x,1.03,-.30);luzes.push([x,.85,-.30,.55,.40]);}
+  for(const x of VELAS_DA_MESA){miudas.push(x,1.03,-.30);luzes.push([x,.85,-.30,.55,.40]);}
   halos(w,luzinhas);halos(w,miudas,.22);
   cercaEEnfeites(w,luzes);feiraDaCeia(w,luzes);
   escuroEmVolta(w);pocas(w,luzes);
   // Pegadinhas do Pelusa levam do caminho de lanternas até a almofada.
   for(let i=0;i<14;i++){
-    const t=i/13,x=.34+3.42*t+.10*Math.sin(i*2.1),z=5.7-5.25*t+.29*Math.sin(t*Math.PI*2);
+    const t=i/13,x=.34+(3.42+PONTA_DA_MESA_ANDOU)*t+.10*Math.sin(i*2.1),z=5.7-5.25*t+.29*Math.sin(t*Math.PI*2);
     const pata=new T.Group();pata.position.set(x,.003,z);pata.rotation.y=2.45+.24*Math.sin(i);
     bola(pata,0,.002,0,.042,.004,.033,0xc5d2df);
     for(let j=-1;j<=1;j++)bola(pata,j*.028,.002,.040-.010*Math.abs(j),.012,.003,.015,0xc5d2df);

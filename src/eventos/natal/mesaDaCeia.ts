@@ -96,34 +96,53 @@ function copo(p:T.Group,x:number,z:number,cor:number){
   const m=peca(p,new T.CylinderGeometry(.044,.034,.095,14),cor,x,.059,z);
   aro(p,x,.107,z,.043,.004,mel);bola(p,x+.018,.113,z,.018,.006,.014,0xffd985);return m;
 }
+/**
+ * O PASSO entre os lugares da mesa principal (o centro de uma cadeira ao da outra). Era 0,96, e o Renan pediu a mesa um
+ * pouco mais comprida, para os convidados não ficarem colados (2026-12-19): tudo o que mora na mesa (as travessas, os
+ * pratos, as velas) e em volta dela (a Gina, o Walter, o Pelusa, o caminho do Noel) sai desta conta.
+ */
+export const LUGAR_NA_MESA=1.08;
+/** quanto a mesa esticou em relação à de antes (o que estava na mesa anda junto com os lugares) */
+export const ESTICA_A_MESA=LUGAR_NA_MESA/.96;
+/** o comprimento do tampo: os sete lugares e a sobra de 57 cm em cada ponta, como antes */
+export const COMPRIMENTO_DA_MESA=6*LUGAR_NA_MESA+1.14;
+/** o quanto cada ponta da mesa andou para fora (o que fica do lado dela anda isso) */
+export const PONTA_DA_MESA_ANDOU=(COMPRIMENTO_DA_MESA-6.9)/2;
+/** o x de cada lugar da fila de trás (0 a 6: o Noel, a Josefina, o Mano, o Jean-Luc, o Gatito, a Estella e o Cookie) */
+export const lugarNaMesa=(i:number)=>(i-3)*LUGAR_NA_MESA;
+/** as duas velas da mesa (o x): a cena acende o halo e a poça de luz em cima delas */
+export const VELAS_DA_MESA=[-2.85*ESTICA_A_MESA,1.89*ESTICA_A_MESA];
 export function mesaPrincipal(w:WorldBuilder,floco:boolean){
-  const mesa=new T.Group(), l=6.9, d=1.52;
+  const mesa=new T.Group(), l=COMPRIMENTO_DA_MESA, d=1.52, k=ESTICA_A_MESA;
   caixa(mesa,0,.754,0,l,.11,d,0x8c5744);
-  for(const x of [-2.9,0,2.9])for(const z of [-.55,.55])caixa(mesa,x,.36,z,.14,.72,.14,0x785448);
+  for(const x of [-(l/2-.55),0,l/2-.55])for(const z of [-.55,.55])caixa(mesa,x,.36,z,.14,.72,.14,0x785448);
   caixa(mesa,0,.80,.015,l+.04,.07,d+.065,0x9b4350);
-  const mapa=toalhaPronta(floco),mat=new T.MeshStandardMaterial({map:mapa,roughness:.95});
-  for(const x of [-2.30,0,2.30]){
-    const pano=new T.Mesh(new T.PlaneGeometry(2.294,d+.035),mat);
+  // a toalha bordada são três panos lado a lado: mais compridos com a mesa (o desenho da Estella é 16 × 9, e o pano
+  // de antes o espremia; o de agora o espreme menos)
+  const mapa=toalhaPronta(floco),mat=new T.MeshStandardMaterial({map:mapa,roughness:.95}),pano3=l/3;
+  for(const x of [-pano3,0,pano3]){
+    const pano=new T.Mesh(new T.PlaneGeometry(pano3-.006,d+.035),mat);
     pano.rotation.x=-Math.PI/2;pano.position.set(x,.837,.015);mesa.add(pano);
   }
   caixa(mesa,0,.748,.793,l+.03,.17,.021,0xb34952);
   caixa(mesa,0,.688,.807,l,.014,.01,mel);
-  for(let i=-9;i<=9;i++){const e=estrela(.03,0xffe4aa);e.position.set(i*.355,.756,.808);mesa.add(e);}
+  const estrelas=Math.round((l/2-.25)/.355);
+  for(let i=-estrelas;i<=estrelas;i++){const e=estrela(.03,0xffe4aa);e.position.set(i*.355,.756,.808);mesa.add(e);}
   const louca=new T.Group();louca.position.y=.841;mesa.add(louca);
-  rocambole(prato(louca,-2.28,.015,.41,1.02));
-  const pratoDoPudim=prato(louca,1.31,.065,.37);
+  rocambole(prato(louca,-2.28*k,.015,.41,1.02));
+  const pratoDoPudim=prato(louca,1.31*k,.065,.37);
   const gelatina=new T.Group();gelatina.name='pudim-do-noel';pudim(gelatina);pratoDoPudim.add(gelatina);
-  rabanadas(prato(louca,2.37,-.12,.355,.75));
-  arrozNatalino(prato(louca,-1.18,-.06,.395,.76));paes(prato(louca,3,.21,.34,.76));
+  rabanadas(prato(louca,2.37*k,-.12,.355,.75));
+  arrozNatalino(prato(louca,-1.18*k,-.06,.395,.76));paes(prato(louca,3*k,.21,.34,.76));
   for(const z of [-.56,.55])for(let i=0;i<8;i++){
-    const x=-3.03+i*.85;
+    const x=(-3.03+i*.85)*k;
     prato(louca,x,z,.127,.96);
     caixa(louca,x+.164,.045,z,.049,.018,.125,i%2?pinho:cereja).rotation.y=-.14;
     const colher=bola(louca,x-.166,.050,z-.036,.021,.006,.03,mel);
     caixa(louca,colher.position.x,.05,z+.017,.008,.009,.089,mel);
     if(i%2===0)copo(louca,x+.257,z*.73,i%4===0?0xe9a657:0xd77b88);
   }
-  for(const x of [-2.85,1.89]){
+  for(const x of VELAS_DA_MESA){
     const z=-.30;aro(louca,x,.05,z,.055,.013,mel);
     peca(louca,new T.CylinderGeometry(.037,.04,.135,16),creme,x,.102,z);
     // a chama acesa (`flat`: de noite o toon apagaria ela)

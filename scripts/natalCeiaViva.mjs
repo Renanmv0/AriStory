@@ -297,7 +297,7 @@ const turma = () => p.evaluate(() => {
   return { naMesa: t.naMesa(), dePe: t.dePe(), gina: t.gina() };
 });
 const perto = (a, b, tol = 0.05) => Math.abs(a.x - b.x) < tol && Math.abs(a.z - b.z) < tol;
-const GINA_NA_MESA = { x: -4.18, z: -1.38 }, GINA_NO_ARCO = { x: -2.45, z: 5.55 };
+const GINA_NA_MESA = { x: -4.18 - 0.36, z: -1.38 }, GINA_NO_ARCO = { x: -2.45, z: 5.55 };
 /** de pé e nos postos: os modelos de pé à vista, as cadeiras deles vazias, a Gina no arco */
 function nosPostos(t, quando) {
   ok(!t.naMesa && t.dePe.length === 3 && t.dePe.every((d) => d.visivel && !d.sentado),

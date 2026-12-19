@@ -12,6 +12,7 @@ import { arvore } from '../../world/arvores';
 import { fundirComoFundo } from '../../world/fundir';
 import { CHEGADA_DO_CAPY } from '../Natal';
 import type { ModeloDeVisitante } from '../../world/visitantesDaPortaria';
+import { lugarNaMesa } from './mesaDaCeia';
 import {
   C_EMENDA, C_INI, MARCOS_DO_PRELUDIO, SEM_ESTILO, SONS_DO_PRELUDIO, escalaNoPreludio, estiloNoPreludio, flocosDoPreludio,
   montarOBosque, planoNoPreludio, poseNoPreludio, type FlocoDaChegada,
@@ -511,7 +512,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
       // no canto (o rosto da tartaruga é para onde a cabeça sai do casco)
       josefina?.group.updateMatrixWorld(true);
       const cabeca = josefina?.group.getObjectByName('cabeca');
-      const corpo = josefina ? josefina.group.getWorldPosition(v(0, 0, 0)) : v(-1.98, 0, -1.03);
+      const corpo = josefina ? josefina.group.getWorldPosition(v(0, 0, 0)) : v(lugarNaMesa(1) - 0.02, 0, -1.03);
       const rosto = cabeca ? cabeca.getWorldPosition(v(0, 0, 0)) : corpo.clone().add(v(0, .8, .3));
       const frente = rosto.clone().sub(corpo).setY(0);
       if (frente.lengthSq() < 1e-4) frente.set(0, 0, 1);

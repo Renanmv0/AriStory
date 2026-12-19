@@ -42,6 +42,8 @@ const PECAS = [
   // a chegada do Capy na ceia (`eventos/natal/chegadaDoCapy.ts`): a moto enfeitada estacionada e o montinho furado
   ['moto-do-capy', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
   ['montinho-de-neve', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  // a árvore dos desejos da ceia (`world/natal/arvoreDosDesejos.ts`): a caixinha de correio é de caixa reta
+  ['arvore-dos-desejos', 'ceia-de-natal&ate=presentes', [], 'natal'],
   // o presente dourado do parque nevado (NATAL.md §5.10): a fita, o forro e as fitas da tampa são caixa reta
   ['presente-dourado', 'villa-lobos&ate=ceia', [], 'natal'],
   // o palco do show do Jean-Luc no lago congelado (dia 25): o holofote, o camarote e a plaquinha

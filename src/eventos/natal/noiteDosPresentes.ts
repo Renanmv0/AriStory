@@ -13,6 +13,7 @@ import { CADERNO_DE_FIGURINOS, guardarLook, nuvemDeBrilho, trocarLook } from '..
 import { SACO_DA_ESCOLA } from '../Natal';
 import type { Noel } from '../../entities/bichos/Noel';
 import { entradaDoNoel, type EntradaDoNoel } from './entradaDoNoel';
+import { PONTA_DA_MESA_ANDOU } from './mesaDaCeia';
 
 /*
  * A NOITE DOS PRESENTES NA CEIA (`docs/NATAL.md`, §2): depois do brinde, o
@@ -165,7 +166,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     let seguindo = true;
     w.onUpdate(() => { if (seguindo && c.viva()) camera(seguida()); });
     try {
-      for (const [x, z] of [[-5.05, -0.35], [-4.7, 1.3], [-4.6, 3.7], [-3.55, 4.45], [-2.4, 3.55], [PALCO.x, PALCO.z]]) {
+      for (const [x, z] of [[-5.05 - PONTA_DA_MESA_ANDOU, -0.55], [-4.7, 1.3], [-4.6, 3.7], [-3.55, 4.45], [-2.4, 3.55], [PALCO.x, PALCO.z]]) {
         await anda(x, z);
         if (!c.viva()) return;
       }

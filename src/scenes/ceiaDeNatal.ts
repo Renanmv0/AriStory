@@ -8,11 +8,12 @@ import { chegadaDoCapy,PARADA } from '../eventos/natal/chegadaDoCapy';
 import { globoParaAMesa,saborDaCeia } from '../eventos/natal/globoDoMano';
 import { clareira,letreiroCeia,NOITE_DA_CEIA } from '../eventos/natal/clareiraDaCeia';
 import { luzDoMomento } from '../world/noite';
-import { bola,caixa,mesaPrincipal } from '../eventos/natal/mesaDaCeia';
+import { bola,caixa,mesaPrincipal,ESTICA_A_MESA,lugarNaMesa } from '../eventos/natal/mesaDaCeia';
 import { texturaDePlaca } from '../world/moveisDaBoutique';
 import { copoDoNoel,MORANGO } from '../eventos/natal/presenteDoNoel';
 import { convidados } from '../eventos/natal/convidadosDaCeia';
 import { turmaDePe } from '../eventos/natal/turmaDePe';
+import { arvoreDosDesejosNaCeia } from '../eventos/natal/desejosNaCeia';
 import { coisasDaCeia } from '../eventos/natal/coisasDaCeia';
 import { panDeJamon,TresLechesDeNatal } from '../eventos/natal/pratosDaTiaLiz';
 import { fundir } from '../world/fundir';
@@ -32,7 +33,7 @@ const vista=(x:number,y:number,z:number,dx:number,dy:number,dz:number,abre=1):{a
 // de fora (a 10,45 da mesa), o festão e o laço do arco tapavam a parte de baixo da foto
 const grupo=vista(0,1.03,-1.12,.27,1.94,7.45,10.82/7.72);
 const tchim=vista(0,1.23,1.32,-.09,.28,2.40);
-const anfitriao=vista(-.96,1.12,-1.03,-.16,.22,1.0);
+const anfitriao=vista(lugarNaMesa(2),1.12,-1.03,-.16,.22,1.0);
 const doce=vista(0,1.17,-.04,.15,.42,1.32), pato=vista(.0,1.14,-1.04,.82,.4,.95);
 const suave=(t:number)=>T.MathUtils.smoothstep(t,0,1);
 
@@ -61,6 +62,8 @@ export const ceiaDeNatal:SceneDef={
     if(!noelNaMesa())destaques.get('noel')!.group.visible=false;
     // e as coisas para a dupla fazer: a fogueira, o chocolate do Tatá, a foto no trenó e o boneco de neve
     coisasDaCeia(w,g,dePe);
+    // a árvore dos desejos, com as cartinhas da turma (docs/NATAL.md §1.9)
+    arvoreDosDesejosNaCeia(w,g);
     const {prato,vidro}=globoParaAMesa(g);w.add(prato);
     const mesa=v(0,.846,0),partida=v(-.36,1.06,.87);
     const reduz=matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -70,7 +73,7 @@ export const ceiaDeNatal:SceneDef={
     const cristais=new T.InstancedMesh(new T.IcosahedronGeometry(.009,0),toon(0xfff6de),45);
     cristais.frustumCulled=false;prato.add(cristais);
     const matriz=new T.Matrix4();
-    const livro=new T.Group();livro.position.set(.82,.852,-.33);livro.rotation.y=-.17;w.add(livro);
+    const livro=new T.Group();livro.position.set(.82*ESTICA_A_MESA,.852,-.33);livro.rotation.y=-.17;w.add(livro);
     caixa(livro,0,.009,0,.32,.018,.21,0x356451);
     for(const lado of [-1,1]){
       const paginas=caixa(livro,lado*.077,.026,0,.149,.024,.198,0xfce7c7);paginas.rotation.z=-lado*.055;
@@ -286,7 +289,7 @@ export const ceiaDeNatal:SceneDef={
       const i=await g.ask('O professor trouxe um livro para a ceia.',[feito?'📖 Reler o bilhete':'🎁 Dar o marcador bordado','Deixar para depois']);
       if(i!==0||!viva)return;
       await comCamera(async()=>{
-        const pagina=vista(.82,.89,-.33,-.035,.38,.12),prof=vista(.96,1.13,-.94,.25,.24,1.18);
+        const pagina=vista(.82*ESTICA_A_MESA,.89,-.33,-.035,.38,.12),prof=vista(lugarNaMesa(4),1.13,-.94,.25,.24,1.18);
         camera(pagina);marcador.visible=true;
         try{
           if(!feito){g.som('folhear');await animar(.88,k=>{marcador.position.y=.18*(1-suave(k));marcador.rotation.z=.18*(1-suave(k));});}

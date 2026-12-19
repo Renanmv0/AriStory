@@ -551,6 +551,48 @@ no meio da cena do Cookie, com a dupla escondida e a câmera na máquina. Nenhum
 - Teste: `scripts/natalToalha.mjs` (a decisão, recusar e voltar, a lista e o Cookie) e `scripts/natalCaminho.mjs` (a
   lista no diário e a conta no cartãozinho).
 
+### 1.9 A mesa mais larga e a árvore dos desejos na ceia (FEITO, 2026-12-19)
+
+Dois pedidos do Renan, juntos: "aumentar um pouco o tamanho da mesa em largura para termos um pouco mais de espaço
+entre os personagens" e "a árvore dos desejos… várias cartinhas de vários personagens que podemos clicar para olhar
+mais de perto, daí ela apareceria na tela, cada um com uma letra que faça sentido com sua personalidade".
+
+- **A mesa** (`eventos/natal/mesaDaCeia.ts`): de 6,9 m para 7,62 m, e cada lugar de 0,96 para 1,08 m
+  (`LUGAR_NA_MESA`, `lugarNaMesa(i)`). Tudo o que estava na mesa estica junto (`ESTICA_A_MESA`: os pés, os três
+  painéis da toalha — o bordado ficou menos espremido —, as estrelas da barra, as travessas, os pratos, as velas e o
+  halo delas). As pontas andaram 36 cm (`PONTA_DA_MESA_ANDOU`), e quem mora nelas foi junto: a Gina e o Walter na
+  cabeceira da esquerda, o Pelusa e a almofada na da direita (e as pegadinhas dele), e o primeiro ponto do caminho
+  do Noel até o palco, que dá a volta no Walter. A câmera da chegada do Capy, as tomadas da ceia (o anfitrião, o
+  livro do Gatito, a página) e os testes leem as mesmas contas.
+- **A árvore dos desejos** (`world/natal/arvoreDosDesejos.ts`, ligada por `eventos/natal/desejosNaCeia.ts`): no lugar
+  do pinheiro da festa da direita (o par do pinheiro do Noel, 6,45; −3,65), uma árvore de inverno sem folha — o
+  tronco torto, os braços abrindo em taça, a neve deitada em cada galho, o pisca miudinho que respira, o montinho
+  de neve no pé e a CAIXINHA DE CORREIO vermelha dos desejos, com uma cartinha saindo pela boca. Os presentes que
+  ficavam debaixo do pinheiro da direita saíram com ele.
+- **As 19 cartinhas** (`eventos/natal/cartinhasDaArvore.ts`): uma por personagem — o Mano, o Cookie, a Estella, o
+  Jean-Luc, a Josefina, o Noel, o Capy, a Gina, o Walter, o Pelusa, o Gatito, a Tia Liz, a Luna, a Sol, a Estrella, o
+  Flynn, o Rocco, a Valentina e o Tatá —, cada uma com a LETRA dela (uma fonte de mão do Google Fonts, pedida no
+  `index.html` e baixada só quando a cartinha abre): a do Mano em Bangers, toda em maiúscula, de gibi; a da Estella
+  em Dancing Script, caprichada; a do Jean-Luc em Parisienne; a do Noel em Rock Salt, torta de pressa e com mancha
+  de suco; a do Capy em Special Elite, de máquina de escrever, num "relatório"; a do Gatito em Schoolbell, no papel
+  pautado com o 10 em vermelho; a da Tia Liz em Satisfy, com palavras em espanhol; a do Rocco em Permanent Marker; a
+  da Valentina em Great Vibes; a do Tatá em Reenie Beanie, com o carimbo "ENTREGUE ✓"… O WALTER só late (a dele é
+  "Au! Au, au! Auuu…" e patinhas) e o PELUSA é gato (reticências, patinhas e um arranhão): quem traduz é a dupla.
+  Cada cartinha tem papel, tinta e desenhinho próprios. **Os textos e as reações são meus, PROVISÓRIOS** até o
+  Renan trocar.
+- **Na árvore**, as 19 são UMA malha refeita a cada quadro (cada uma balança no barbante no seu tempo), com a frente
+  num atlas só (a miniatura: o nome em letra de forma, os risquinhos do texto e o desenhinho).
+- **Ler**: o E no pé da árvore ("💌 Ler as cartinhas da árvore") pega a próxima ainda não lida; ou CLICAR direto numa
+  cartinha (a dica do mouse diz de quem é). A câmera vai até a árvore (o `olharDePerto` dos enfeites da casa, vindo
+  da direita: de frente, o mourão do varal tapava), a cartinha escolhida se adianta e vira para a câmera, e abre na
+  tela (`g.lerCarta`), grande, na letra de quem escreveu. Fechada, os dois comentam, e o "💌 A próxima" passa para
+  a seguinte sem a câmera voltar. Cada uma lida fica marcada (`natal:2026:cartinha:<id>`), a conta aparece ("Cartinhas
+  lidas: N de 19") e a primeira dá a memória "A árvore dos desejos".
+- Peso: a árvore inteira são 11 desenhos e ~18 mil triângulos a mais perto dela (1502 → 1513); o pinheiro e os presentes que saíram estavam juntados no fundo da clareira.
+- Teste: `scripts/natalArvoreDosDesejos.mjs` (o mundo, a leitura das 19 com uma foto de cada, as letras baixadas e o
+  clique); a mesa, pelos testes da ceia de sempre (`natalCeiaViva`, `natalChegadaDoCapy`, `natalPresentes`,
+  `natalPratosDaLiz`).
+
 ## 2. A noite de presentes na ceia (pedido do Renan, 2026-12-01)
 
 Três pedidos dele, costurados numa cena só, depois do brinde:
