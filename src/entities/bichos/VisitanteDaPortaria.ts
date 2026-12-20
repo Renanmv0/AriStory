@@ -106,6 +106,8 @@ export class VisitanteDaPortaria extends Bicho {
   private readonly claro: number;
   private readonly escuro: number;
   private readonly tique: Tique;
+  /** o netinho no colo (a avó segura ele com o braço esquerdo) */
+  private netinho: THREE.Group | null = null;
   private relogio = 0;
   private piscada = 3;
   private respiro = 0;
@@ -185,6 +187,23 @@ export class VisitanteDaPortaria extends Bicho {
     obj.position.copy(p).addScaledVector(n, fora);
     obj.lookAt(obj.position.clone().add(n));
     this.cabeca.add(obj);
+  }
+
+  /**
+   * um REMENDO de pelo pintado na casca do crânio (a cara clara, a faixa do olho): um disco em volta do ângulo
+   * (`ax`, `ay`), com os raios `rx`/`ry` em ângulo, girado de `giro`, `fora` acima da pele
+   */
+  private remendo(ax: number, ay: number, rx: number, ry: number, giro: number, cor: number, fora: number): void {
+    const geo = new THREE.RingGeometry(0, 1, 32, 5);
+    const pontos = geo.getAttribute('position');
+    for (let i = 0; i < pontos.count; i++) {
+      const x = pontos.getX(i) * rx, y = pontos.getY(i) * ry;
+      const { p, n } = this.naCasca(ax + x * Math.cos(giro) - y * Math.sin(giro), ay + x * Math.sin(giro) + y * Math.cos(giro));
+      p.addScaledVector(n, fora);
+      pontos.setXYZ(i, p.x, p.y, p.z);
+    }
+    geo.computeVertexNormals();
+    this.cabeca.add(new THREE.Mesh(geo, this.mat(cor)));
   }
 
   // ================================================================ o corpo
@@ -355,17 +374,17 @@ export class VisitanteDaPortaria extends Bicho {
         break;
       }
       case 'preguica': {
-        // a cara clara, a máscara escura puxada para trás em volta dos olhos, o sorriso de vovó
-        this.esfera(h, tom(pelo, 1.25), cx * 0.78, cy * 0.7, cz * 0.4, 0, -cy * 0.1, cz * 0.7, 18);
-        for (const lado of [-1, 1]) {
-          const mancha = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 10), this.mat(0x4a3428));
-          mancha.scale.set(0.045, 0.02, 0.008);
-          mancha.rotation.z = lado * -0.4;
-          // (a cara clara avança 4 cm à frente do crânio: a máscara vai por cima dela)
-          this.pousar(mancha, lado * 0.4, 0.08, 0.03);
-        }
-        this.esfera(h, 0x3a2a24, 0.018, 0.012, 0.01, 0, -cy * 0.25, cz * 1.08, 8);
-        this.sorriso(0, -cy * 0.48, cz * 1.04, 0.035);
+        // A CARA de preguiça é pintada NA casca do crânio (remendos, como a máscara do texugo): a cara clara, as duas
+        // faixas escuras saindo dos olhos para baixo e para fora, o narizinho e o sorriso de vovó. Antes a cara clara
+        // era um elipsoide que avançava 4 cm e enterrava os olhos: só sobravam as faixas, que liam como sobrancelhas.
+        this.remendo(0, -0.06, 0.62, 0.56, 0, tom(pelo, 1.25), 0.002);
+        for (const lado of [-1, 1]) this.remendo(lado * 0.42, 0.05, 0.25, 0.12, lado * -0.42, 0x4a3428, 0.004);
+        const nariz = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), this.mat(0x3a2a24));
+        nariz.scale.set(0.02, 0.013, 0.01);
+        this.pousar(nariz, 0, -0.13, 0.008);
+        const boca = new THREE.Mesh(new THREE.TorusGeometry(0.018, 0.0035, 5, 12, Math.PI), this.mat(0x3a2622));
+        this.pousar(boca, 0, -0.34, 0.003);
+        boca.rotateZ(Math.PI);
         break;
       }
       case 'lontra': {
@@ -475,7 +494,7 @@ export class VisitanteDaPortaria extends Bicho {
       }
       const ax = (OLHO_AFASTADO as Record<string, number>)[especie] ?? 0.38;
       const ay = especie === 'hipopotamo' ? 0.3 : especie === 'bode' ? 0.18 : 0.12;
-      this.pousar(olho, lado * ax, ay, especie === 'texugo' ? .006 : .0015);
+      this.pousar(olho, lado * ax, ay, especie === 'texugo' ? .006 : especie === 'preguica' ? .0065 : .0015);
       this.olhos.push(olho);
       const bochecha = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), this.mat(0xf3a0a8));
       bochecha.scale.set(0.026, 0.016, 0.005);
@@ -696,11 +715,19 @@ export class VisitanteDaPortaria extends Bicho {
       this.esfera(h, 0xf6f2ea, 0.055, 0.045, 0.05, 0, cy * 1.02, -0.03, 12);
       this.esfera(h, P.portariaXaleFlor, 0.02, 0.02, 0.012, 0.05, cy * 0.95, 0.02, 8);
       // os óculos de leitura na ponta do nariz, com a correntinha
+      // (em volta dos olhos, um tico à frente deles, e a pontezinha entre as duas lentes por cima do nariz)
+      const ponta: THREE.Vector3[] = [];
       for (const lado of [-1, 1]) {
-        const aro = new THREE.Mesh(new THREE.TorusGeometry(0.024, 0.0035, 6, 18), this.mat(0x7a5a3a));
-        this.pousar(aro, lado * 0.3, -0.05, 0.03);
+        const aro = new THREE.Mesh(new THREE.TorusGeometry(0.03, 0.0035, 6, 20), this.mat(0x7a5a3a));
+        this.pousar(aro, lado * 0.4, 0.11, 0.014);
+        ponta.push(aro.position.clone());
       }
-      this.tubo(h, P.portariaRelogio, [[-0.08, -cy * 0.05, cz * 0.88], [-cx * 0.95, -cy * 0.55, cz * 0.4], [-cx * 0.7, -cy * 1.05, cz * 0.5]], 0.0018, 12);
+      const meioDaPonte = this.naCasca(0, 0.13);
+      const ponte = meioDaPonte.p.addScaledVector(meioDaPonte.n, 0.02);
+      const [pe, pd] = ponta;
+      this.tubo(h, 0x7a5a3a, [[pe.x + 0.028, pe.y + 0.004, pe.z], [ponte.x, ponte.y, ponte.z], [pd.x - 0.028, pd.y + 0.004, pd.z]], 0.0028, 8);
+      // a correntinha: da haste da esquerda, descendo pela bochecha até o ombro
+      this.tubo(h, P.portariaRelogio, [[pe.x - 0.03, pe.y, pe.z - 0.006], [-cx * 0.95, -cy * 0.4, cz * 0.4], [-cx * 0.7, -cy * 1.05, cz * 0.5]], 0.0018, 12);
     }
     if (especie === 'lontra') {
       // os óculos de natação na testa: a tira em volta e as duas lentes azuis
@@ -969,25 +996,73 @@ export class VisitanteDaPortaria extends Bicho {
     }
   }
 
-  /** o NETINHO da Dona Preguiça: uma preguicinha agarrada no colo dela */
+  /**
+   * o NETINHO da Dona Preguiça: uma preguicinha agarrada no colo dela, abraçando a avó (os bracinhos e as perninhas
+   * dando a volta no corpo dela). O rosto é o da avó em miniatura: a cara clara, as faixas dos olhos e os olhinhos
+   * brilhando POR CIMA delas (antes os olhos ficavam enterrados na cara clara e as faixas liam como narinas).
+   */
   private montarNetinho(troncoY: number): void {
     const [, ty, tz] = this.plano.tronco;
     const n = new THREE.Group();
     n.name = 'netinho';
-    n.position.set(0.02, troncoY + ty * 0.05, tz * 1.05);
-    this.esfera(n, this.pelo, 0.055, 0.065, 0.05, 0, 0, 0.01, 14);
+    n.position.set(0.02, troncoY + ty * 0.02, tz * 1.02);
+    this.esfera(n, this.pelo, 0.058, 0.066, 0.05, 0, 0, 0.012, 14);
+    // a barriguinha clara
+    this.esfera(n, tom(this.pelo, 1.18), 0.04, 0.045, 0.02, 0, -0.006, 0.046, 12);
     const cabeca = new THREE.Group();
-    cabeca.position.set(0, 0.08, 0.025);
-    this.esfera(cabeca, this.pelo, 0.055, 0.05, 0.05, 0, 0, 0, 14);
-    this.esfera(cabeca, tom(this.pelo, 1.25), 0.042, 0.035, 0.02, 0, -0.005, 0.04, 12);
+    cabeca.position.set(0, 0.085, 0.03);
+    cabeca.rotation.x = -0.12;
+    const R = 0.062;
+    this.esfera(cabeca, this.pelo, R, R * 0.94, R * 0.92, 0, 0, 0, 16);
+    // a cara clara: um elipsoide quase achatado na frente da cabeça; o que vai nela pousa NA superfície dele
+    const cara = { x: 0.046, y: 0.04, z: 0.026, cz: R * 0.92 - 0.018 };
+    this.esfera(cabeca, tom(this.pelo, 1.25), cara.x, cara.y, cara.z, 0, -0.004, cara.cz, 14);
+    const naCara = (x: number, y: number, fora: number): [number, number, number] => {
+      const k = 1 - (x / cara.x) ** 2 - ((y + 0.004) / cara.y) ** 2;
+      return [x, y, cara.cz + cara.z * Math.sqrt(Math.max(0, k)) + fora];
+    };
     for (const lado of [-1, 1]) {
-      this.esfera(cabeca, 0x4a3428, 0.016, 0.008, 0.006, lado * 0.02, 0.008, 0.052, 8);
-      this.esfera(cabeca, 0x231c1c, 0.006, 0.008, 0.003, lado * 0.02, 0.01, 0.056, 6);
-      // os bracinhos abraçando a avó
-      this.tubo(n, this.pelo, [[lado * 0.04, 0.03, 0.02], [lado * 0.09, 0.05, -0.02], [lado * 0.12, 0.05, -0.07]], 0.014, 8);
+      const faixa = new THREE.Mesh(new THREE.SphereGeometry(1, 12, 8), this.mat(0x4a3428));
+      faixa.scale.set(0.019, 0.009, 0.004);
+      faixa.position.set(...naCara(lado * 0.022, 0.006, -0.001));
+      faixa.rotation.set(-0.15, lado * 0.45, lado * -0.42);
+      cabeca.add(faixa);
+      const olho = new THREE.Mesh(new THREE.SphereGeometry(1, 10, 8), this.mat(0x231c1c));
+      olho.scale.set(0.0085, 0.0095, 0.004);
+      olho.position.set(...naCara(lado * 0.02, 0.008, 0.002));
+      olho.rotation.y = lado * 0.4;
+      cabeca.add(olho);
+      const brilho = new THREE.Mesh(new THREE.SphereGeometry(1, 6, 4), this.mat(0xffffff));
+      brilho.scale.set(0.003, 0.003, 0.0015);
+      brilho.position.set(...naCara(lado * 0.02 + 0.003, 0.012, 0.005));
+      cabeca.add(brilho);
+      const bochecha = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), this.mat(0xf3a0a8));
+      bochecha.scale.set(0.009, 0.006, 0.003);
+      bochecha.position.set(...naCara(lado * 0.032, -0.014, 0.0005));
+      bochecha.rotation.y = lado * 0.6;
+      cabeca.add(bochecha);
+      // os bracinhos abraçando a avó: do ombro para o lado e para trás, dando a volta nela, com a mãozinha de garras
+      const mao: [number, number, number] = [lado * 0.115, 0.055, -0.075];
+      this.tubo(n, this.pelo, [[lado * 0.04, 0.035, 0.03], [lado * 0.085, 0.05, 0.0], mao], 0.017, 10);
+      this.esfera(n, tom(this.pelo, 0.9), 0.019, 0.017, 0.019, ...mao, 8);
+      // e as perninhas, abraçando por baixo
+      const pe: [number, number, number] = [lado * 0.1, -0.06, -0.06];
+      this.tubo(n, this.pelo, [[lado * 0.03, -0.045, 0.03], [lado * 0.075, -0.06, 0.0], pe], 0.016, 10);
+      this.esfera(n, tom(this.pelo, 0.9), 0.018, 0.016, 0.018, ...pe, 8);
     }
+    const nariz = new THREE.Mesh(new THREE.SphereGeometry(1, 8, 6), this.mat(0x3a2a24));
+    nariz.scale.set(0.008, 0.0055, 0.004);
+    nariz.position.set(...naCara(0, -0.008, 0.002));
+    cabeca.add(nariz);
+    const boca = new THREE.Mesh(new THREE.TorusGeometry(0.007, 0.0018, 4, 10, Math.PI), this.mat(0x3a2622));
+    boca.rotation.z = Math.PI;
+    boca.position.set(...naCara(0, -0.02, 0.001));
+    cabeca.add(boca);
+    // o topetinho
+    this.esfera(cabeca, tom(this.pelo, 0.92), 0.022, 0.012, 0.02, 0, R * 0.9, 0.005, 8);
     n.add(cabeca);
     this.corpo.add(n);
+    this.netinho = n;
   }
 
   // ================================================================ o que se mexe
@@ -1054,9 +1129,9 @@ export class VisitanteDaPortaria extends Bicho {
         cabecaX = 0.25;
         break;
       case 'bocejo':
-        // a vovó boceja devagar
+        // a vovó boceja devagar (com o netinho no colo, a mão fica nele, e o bocejo é só da cabeça)
         cabecaX = -0.25 * k;
-        alvoE = { x: -1.5 * k, z: 0.3 };
+        if (!this.netinho) alvoE = { x: -1.5 * k, z: 0.3 };
         break;
       case 'pedrinha':
         alvoE = { x: -1.0 - Math.abs(Math.sin(t * 6)) * 0.4 * k, z: 0.2 };
@@ -1080,6 +1155,8 @@ export class VisitanteDaPortaria extends Bicho {
         alvoE = { x: -1.2, z: -0.4 + Math.sin(t * 12) * 0.3 };
         break;
     }
+    // com o netinho no colo, o braço esquerdo dá a volta nele, segurando por baixo (o direito fica com a bengala)
+    if (this.netinho) alvoE = { x: -0.62 + (andando ? passo * 0.05 : 0), z: -0.62 };
     const suave = Math.min(1, dt * 6);
     if (bd) { bd.rotation.x += (alvoD.x - bd.rotation.x) * suave; bd.rotation.z += (alvoD.z - bd.rotation.z) * suave; }
     if (be) { be.rotation.x += (alvoE.x - be.rotation.x) * suave; be.rotation.z += (alvoE.z - be.rotation.z) * suave; }
