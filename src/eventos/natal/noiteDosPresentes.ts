@@ -147,8 +147,8 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
     if (!c.viva()) return;
     entrada.desfazer();
     const anda = (x: number, z: number): Promise<void> => modeloDoNoel.irPara(x, z, 1.45);
-    // O CAMINHO ATÉ O PALCO dá a volta na moto do Capy: ela está estacionada bem no corredor entre a mesa e o palco
-    // (sobram 14 cm), e antes ele passava por dentro dela. E A CÂMERA VAI JUNTO, do alto: uma vista parada sempre
+    // O CAMINHO ATÉ O PALCO dá a volta por onde a moto do Capy PARA na chegada (depois ela vai para o canto da cerca,
+    // `ESTACIONADA` em `chegadaDoCapy.ts`; o caminho ficou, e é o mesmo da câmera que o segue). E A CÂMERA VAI JUNTO, do alto: uma vista parada sempre
     // tinha a barraquinha de chocolate, a moto ou a Gina na frente dele; de cima, nada baixo fica entre os dois. Ela
     // vem do lado da mesa e, enquanto ele desce pela lateral da moto, gira para o lado do montinho (do outro lado, o
     // capacete enchia o quadro) e volta quando ele contorna a traseira

@@ -55,6 +55,12 @@ const Z0 = 34, ZC = 3.7, R = 1.3;
 const L1 = Z0 - ZC, L2 = (R * Math.PI) / 2, L3 = 2.2;
 /** onde ela para, de frente para `+Z`, deitada no descanso */
 export const PARADA = { x: -R - L3, z: ZC - R };
+/**
+ * onde ela FICA depois da chegada (pedido do Renan, 2026-12-20: "estacionada perto da cerca de madeira bem no canto
+ * para não atrapalhar o caminho"): no canto da frente-esquerda, encostada na cerca do lado, de frente para a da
+ * frente. A cena continua parando em `PARADA`; quando ela acaba, a estacionada aparece aqui (com a câmera voltando).
+ */
+export const ESTACIONADA = { x: -7.75, z: 4.15 };
 /** o montinho de neve em que ele cai */
 export const MONTINHO = { x: -6.2, z: 2.5 };
 /** onde ele cai de pé quando sai do montinho */
@@ -161,7 +167,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   const enfeitesParados = enfeitarAMotoDeNatal(estacionada);
   const capacete = capaceteNoBanco();
   estacionada.group.add(capacete);
-  estacionada.group.position.set(PARADA.x, 0, PARADA.z);
+  estacionada.group.position.set(ESTACIONADA.x, 0, ESTACIONADA.z);
   estacionada.group.rotation.set(0, 0, .12, 'YXZ');
   estacionada.group.name = 'moto-de-natal-estacionada';
   w.add(estacionada.group);
@@ -189,7 +195,7 @@ export function chegadaDoCapy(c: CenaDaChegada): ChegadaDoCapy {
   w.onUpdate((dt) => { if (estacionada.group.visible) enfeitesParados.update(dt, 0); });
   w.aoDesmontar(() => { enfeitesParados.dispose(); marcas.dispose(); });
   const colidir = (): void => {
-    w.blockBox(PARADA.x, PARADA.z, .55, 1.5);
+    w.blockBox(ESTACIONADA.x, ESTACIONADA.z, .55, 1.5);
     w.blockCircle(MONTINHO.x, MONTINHO.z, 1.0);
   };
   /** o depois: tudo no lugar */

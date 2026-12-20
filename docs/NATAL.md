@@ -249,8 +249,11 @@ acham maneiro e falam tipo, 'Que daora'. De resto quero a cutscene muito bem fei
 - **Os sons**: `roncoDaMoto` (o motor passando, com o efeito Doppler; `n` par de longe, ímpar de perto),
   `derrapagemNaNeve`, `apitoDeQueda` (o apito de desenho descendo) e `pofNaNeve` (`n` par o mergulho, ímpar a saída),
   mais o `lancar`, a `freadaDoBebito`, a `sacudida` e o `apito` que já existiam.
-- **Depois**: a moto fica ESTACIONADA à esquerda da mesa principal, com o colisor, o montinho com o buraco e a marca da
-  derrapagem no chão.
+- **Depois**: a moto fica ESTACIONADA no canto da frente-esquerda, encostada na cerca de madeira (`ESTACIONADA` em
+  `chegadaDoCapy.ts`, pedido do Renan em 2026-12-20: "para não atrapalhar o caminho"; antes ela ficava onde a cena
+  para, no corredor entre a mesa e o palco), com o colisor e o "Rever" do lado dela, o montinho com o buraco e a marca
+  da derrapagem no chão. A cena em si não mudou: ela continua parando em `PARADA`, e a estacionada aparece no canto
+  quando a câmera volta.
 - **Peso** (a isométrica da ceia depois da chegada, medida com e sem a moto, o montinho e a marca): 1317 → 1375
   desenhos e 739,9 → 783,3 mil triângulos no computador; 798 → 855 e 543,5 → 586,7 mil no celular em pé. A alameda
   e o Capy que voa só existem enquanto a cena toca.
@@ -628,8 +631,8 @@ no relógio próprio da cena (o teste acelera e para em cada momento pelo gancho
 6. **o "Ho, ho, ho!"** — levanta, endireita o gorro, as luzes da festa voltam com tudo, o LEQUE abre e o
    confete sobe; a fala "Ho, ho, ho! Feliz Natal!".
 
-Depois ele leva o saco até o palco DANDO A VOLTA NA MOTO DO CAPY (estacionada desde a chegada dele bem no
-corredor entre a mesa e o palco, com 14 cm de folga: antes o Noel passava por dentro dela), e a câmera CORTA e
+Depois ele leva o saco até o palco DANDO A VOLTA por onde a moto do Capy para na chegada (ela ficava estacionada ali,
+com 14 cm de folga; desde 2026-12-20 ela fica no canto da cerca, e o caminho e a câmera ficaram como eram), e a câmera CORTA e
 VAI JUNTO, do alto — uma vista parada sempre tinha a barraquinha de chocolate, a moto ou a Gina na frente
 dele —, girando para o lado do montinho enquanto ele desce pela lateral da moto. Do palco em diante nada
 mudou. O `natalPresentes.mjs` confere em cinco pontos do caminho que ele está no meio da tela e que nada

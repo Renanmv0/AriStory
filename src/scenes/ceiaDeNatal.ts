@@ -4,7 +4,7 @@ import type { SceneDef } from '../core/types';
 import { toon } from '../core/materials';
 import { estrela } from '../world/uniformeDosGatitos';
 import { CEIA_SERVIDA,CHEGADA_DO_CAPY,ceiaNoParque,FLOCO_NA_TOALHA } from '../eventos/Natal';
-import { chegadaDoCapy,PARADA } from '../eventos/natal/chegadaDoCapy';
+import { chegadaDoCapy,ESTACIONADA } from '../eventos/natal/chegadaDoCapy';
 import { globoParaAMesa,saborDaCeia } from '../eventos/natal/globoDoMano';
 import { clareira,letreiroCeia,NOITE_DA_CEIA } from '../eventos/natal/clareiraDaCeia';
 import { luzDoMomento } from '../world/noite';
@@ -365,7 +365,7 @@ export const ceiaDeNatal:SceneDef={
     // A CHEGADA DO CAPY DE MOTO (`eventos/natal/chegadaDoCapy.ts`): toca sozinha na primeira vez, antes de tudo;
     // depois a moto fica estacionada, enfeitada, e dá para rever.
     const chegada=chegadaDoCapy({g,w,destaques,acordar,esconderOCapy:sim=>esconder('capy',sim),viva:()=>viva,reduz,turmaNaMesa:sim=>dePe.naMesa(sim)});
-    const rever=w.interact({id:'natal:chegada-do-capy',x:PARADA.x+.95,z:PARADA.z+1.2,radius:.85,label:'Rever a chegada do Capy',icon:'🏍️',
+    const rever=w.interact({id:'natal:chegada-do-capy',x:ESTACIONADA.x+1.05,z:ESTACIONADA.z+.55,radius:.85,label:'Rever a chegada do Capy',icon:'🏍️',
       onInteract:async()=>{if(viva&&!chegada.tocando)await chegada.tocar();}});
     rever.enabled=g.flag(CHEGADA_DO_CAPY);
     if(!g.flag(CHEGADA_DO_CAPY)){
