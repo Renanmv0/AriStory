@@ -759,7 +759,9 @@ tampar nada atrás da visão isométrica normal".
 - **A turma brincando**, de gorro e cachecol (ou a roupa que escolheram no caderno; o Noel de Papai Noel): o
   Noel ao lado da árvore; o Flynn e o Rocco apostando corrida em volta dela, um passando o outro; a Luna, a Sol e
   a Estrella dançando a coreografia da torcida na praça da roda, com o Gatito de jurado (six seven); a Valentina
-  posando e o Pietro fotografando com o leque abrindo; a Tia Liz servindo chocolate quente na mesa de piquenique
+  posando e o Pietro fotografando com o leque abrindo, com um HOLOFOTE de palco aceso virado para ela (o do show do
+  lago; os dois saíram de perto do banco de (−4,2; 14), onde o Pietro ficava dentro dele — pedido do Renan,
+  2026-12-20); a Tia Liz servindo chocolate quente na mesa de piquenique
   (a garrafa térmica e as canecas); a Gina perto da bilheteria, a Josefina nos canteiros da praça, o Capy na beira
   do lago e o Walter com os biscoitos. O Mano, o Cookie, o Jean-Luc e a Estella, que já moram no parque, também
   vestem o Natal. Cada um tem uma conversa curta, e a árvore tem "Olhar a árvore de Natal" com a memória "Natal no Villa-Lobos".

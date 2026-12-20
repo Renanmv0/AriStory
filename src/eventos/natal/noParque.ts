@@ -4,6 +4,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { Bicho } from '../../entities/bichos/Bicho';
 import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
+import { HolofoteDoShow } from '../../world/natal/palcoDoGelo';
 import { ARI, RENAN } from '../../characters/cast';
 import { fundirComoFundo } from '../../world/fundir';
 import { mug } from '../../world/furniture';
@@ -247,10 +248,19 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   const gatito = por(new Gatito(area(GATITO)), GATITO.x, GATITO.z, virarPara(GATITO, TABLADO_NO_PARQUE));
   let apresentacao: ApresentacaoDasCoelhas | null = null;
 
-  // a Valentina posando e o Pietro fotografando
-  const VALENTINA = { x: -6.4, z: 12.4 }, PIETRO = { x: -4.9, z: 13.5 };
+  // a Valentina posando e o Pietro fotografando. Os dois saíram de perto do banco de (−4,2; 14) (o Renan viu, 2026-12-20:
+  // o Pietro ficava dentro dele) e ganharam um HOLOFOTE de palco (o do show do lago) virado para ela, aceso: uma sessão
+  // de fotos natalina de verdade
+  const VALENTINA = { x: -7.1, z: 11.3 }, PIETRO = { x: -5.45, z: 11.95 }, HOLOFOTE = { x: -6.0, z: 9.55 };
   const valentina = por(new Valentina(area(VALENTINA)), VALENTINA.x, VALENTINA.z, virarPara(VALENTINA, camera));
   const pietro = por(new Pavao(area(PIETRO)), PIETRO.x, PIETRO.z, virarPara(PIETRO, VALENTINA));
+  const holofote = new HolofoteDoShow();
+  holofote.group.position.set(HOLOFOTE.x, 0, HOLOFOTE.z);
+  w.add(holofote.group);
+  holofote.mirar(new THREE.Vector3(VALENTINA.x, 0.75, VALENTINA.z), 0.55);
+  holofote.acender(1, P.luzDoShowDourada, 0.12);
+  w.blockCircle(HOLOFOTE.x, HOLOFOTE.z, 0.42);
+  w.aoDesmontar(() => holofote.dispose());
 
   // a Tia Liz servindo chocolate quente na mesa de piquenique
   const mesa = pecas.mesaDePiquenique;
