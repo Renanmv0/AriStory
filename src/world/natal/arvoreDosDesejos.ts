@@ -229,7 +229,7 @@ export class ArvoreDosDesejos {
       indices.push(b, b + 2, b + 1, b + 1, b + 2, b + 3);
       indices.push(b + 1, b + 3, b, b, b + 3, b + 2);
       indices.push(b + 4, b + 6, b + 5, b + 5, b + 6, b + 7);
-      indices.push(b + 9, b + 11, b + 8, b + 8, b + 11, b + 10);
+      indices.push(b + 8, b + 10, b + 9, b + 9, b + 10, b + 11);
     });
     const geo = new THREE.BufferGeometry();
     geo.setAttribute('position', new THREE.BufferAttribute(this.posicoes, 3).setUsage(THREE.DynamicDrawUsage));
@@ -372,10 +372,10 @@ function caixinhaDeCorreio(): THREE.Group {
   g.add(teto);
   const neve = new THREE.Mesh(new THREE.SphereGeometry(1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), toon(P.neveFofa));
   neve.scale.set(0.2, 0.06, 0.15);
-  neve.position.y = 1.16;
+  neve.position.y = 1.125;
   g.add(neve);
   // a boca de pôr cartinha e o friso dourado
-  const boca = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.025, 0.01), toon(0x2a1a14));
+  const boca = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.025, 0.01), toon(P.bocaDoCorreio));
   boca.position.set(0, 0.97, 0.131);
   g.add(boca);
   const friso = new THREE.Mesh(new THREE.BoxGeometry(0.352, 0.02, 0.272), toon(P.fivelaDourada));
@@ -383,7 +383,7 @@ function caixinhaDeCorreio(): THREE.Group {
   friso.position.y = 0.815;
   g.add(friso);
   // uma cartinha saindo pela metade
-  const carta = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.004), toon(0xfff1dc));
+  const carta = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.08, 0.004), toon(P.papelDaCartinha));
   carta.position.set(0.02, 1.0, 0.132);
   carta.rotation.x = -0.4;
   g.add(carta);

@@ -98,6 +98,7 @@ if (parte('mundo')) {
   await camera([AX + 2.4, 2.4, AZ + 1.8], [AX, 1.4, AZ]); await p.waitForTimeout(600); await foto('04-de-lado');
   await camera([AX - 0.45, 1.7, AZ + 1.3], [AX - 0.1, 1.55, AZ]); await p.waitForTimeout(600); await foto('05-cartinhas-de-perto');
   await camera([AX + 0.6, 1.05, AZ + 1.6], [AX + 0.95, 0.85, AZ + 0.75]); await p.waitForTimeout(600); await foto('06-caixinha');
+  await camera([AX - 2.0, 1.8, AZ - 2.5], [AX, 1.6, AZ]); await p.waitForTimeout(600); await foto('07-de-tras');
   await camera(null);
 }
 
@@ -165,6 +166,12 @@ if (parte('ler')) {
   ok(fim.lidas === 19 && fim.flags, `as 19 marcadas como lidas (${fim.lidas})`);
   ok(fim.memoria, 'a memória "A árvore dos desejos"');
   ok(fim.solto, 'no fim, a dupla solta');
+  await p.waitForTimeout(2500);
+  const solta = await p.evaluate(() => {
+    const h = window.jogo.current.world.root.userData.arvoreDosDesejos;
+    return { destaque: Math.max(...h.arvore.penduradas.map((q) => q.destaque)), ombro: !!window.jogo.cameraOmbroAtiva };
+  });
+  ok(solta.destaque < 0.05, `e nenhuma cartinha destacada (${solta.destaque.toFixed(3)})`);
   // as letras: cada família baixada de verdade
   const fontes = await p.evaluate(() => [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, '')));
   const queria = ['Bangers', 'Fredoka', 'Dancing Script', 'Parisienne', 'Handlee', 'Rock Salt', 'Special Elite', 'Patrick Hand', 'Chewy', 'Schoolbell', 'Satisfy', 'Indie Flower', 'Coming Soon', 'Kaushan Script', 'Permanent Marker', 'Great Vibes', 'Reenie Beanie'];
@@ -189,10 +196,18 @@ if (parte('clicar')) {
     return null;
   });
   ok(alvo, `uma cartinha à vista na isométrica (${JSON.stringify(alvo)})`);
+  if (alvo && CEL) {
+    await p.touchscreen.tap(alvo.x, alvo.y);
+    await p.waitForFunction(() => document.querySelector('.memorias.show'), null, { timeout: 120000 });
+    ok(true, `no celular, o toque na cartinha abre (${await p.evaluate(() => window.jogo.current.world.root.userData.arvoreDosDesejos.atual)})`);
+    await p.waitForTimeout(500);
+    await foto('21-tocada');
+    await p.keyboard.press('Escape');
+  }
   if (alvo && !CEL) {
     await p.mouse.move(alvo.x, alvo.y); await p.waitForTimeout(900);
-    const dica = await p.evaluate(() => document.querySelector('.dica-do-mundo, .dicaMundo, .dica')?.textContent ?? '');
-    console.log(`   a dica: ${dica}`);
+    const dica = await p.evaluate(() => document.querySelector('.dica-3d')?.textContent ?? '');
+    ok(dica.includes('Cartinha'), `a dica do mouse diz de quem é a cartinha (${dica})`);
     await foto('20-dica');
     await p.mouse.click(alvo.x, alvo.y);
     await p.waitForFunction(() => document.querySelector('.memorias.show'), null, { timeout: 120000 });

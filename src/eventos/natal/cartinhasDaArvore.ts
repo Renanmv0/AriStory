@@ -343,7 +343,7 @@ export const CARTINHAS: readonly Cartinha[] = [
     id: 'flynn', de: 'do Flynn', fonte: 'Kaushan Script', tamanho: 42,
     papel: '#eef3ff', tinta: '#1d3f8a', enfeite: '#f2c230', corNaArvore: 0xeef3ff,
     texto: ['Meta pra 2027:', 'ganhar dos Dogões, correr mais rápido que o Bebito e treinar com vocês.', 'Valeu pela torcida!'],
-    assinatura: 'Flynn #7',
+    assinatura: 'Flynn #1',
     fundo(c) { c.fillStyle = '#f2c230'; c.fillRect(0, 0, 18, 800); c.fillStyle = '#1d3f8a'; c.fillRect(18, 0, 10, 800); },
     desenho(c) {
       // a bola de basquete

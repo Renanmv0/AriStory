@@ -3286,6 +3286,9 @@ export const PALETTE = {
    */
   papaiNoelVeludo: 0xc22a36,
   papaiNoelVeludoEscuro: 0x8f1d2a,
+  // a caixinha de correio da árvore dos desejos (a ceia): a boca escura e a cartinha saindo por ela
+  bocaDoCorreio: 0x2a1a14,
+  papelDaCartinha: 0xfff1dc,
   peluciaBranca: 0xfff8ee,
   cintoDoNoel: 0x2a2228,
   botaDeVerniz: 0x231e24,
