@@ -207,7 +207,8 @@ try {
     if (trecho) ok(c.show && c.texto.includes(trecho), `  o cartãozinho igual: "${c.texto}"`);
     else ok(!c.show, '  e nenhum cartãozinho');
     if (feitos !== undefined) {
-      ok(c.titulo === `Dia de Natal: ${feitos} de 6` && c.itens.length === 6 && c.feitos === feitos,
+      // (a sétima linha é por fora da conta: os presentes com decoração achados no parque)
+      ok(c.titulo === `Dia de Natal: ${feitos} de 6` && c.itens.length === 7 && c.itens[6].includes('Presentes com decoração: 0 de 8') && c.feitos === feitos,
         `  a listinha: "${c.titulo}" · ${c.itens.join(' · ')}`);
       if (flag === 'natal-2026-arvore-do-parque') ok(c.itens[1].includes('(0 de 9)'), '  a turma conta de 0 de 9');
       if (flag === '4 conversas') ok(c.itens[1].includes('(4 de 9)'), `  e conta as conversas: ${c.itens[1]}`);

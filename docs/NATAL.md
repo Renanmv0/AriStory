@@ -984,6 +984,10 @@ começar pelos consertos:
   - **"A apresentação no lago"** (o nome é do Renan): feito com o SHOW DO JEAN-LUC assistido
     (`natal-2026-show-no-gelo`, §5.11).
 
+  E uma sétima linha, POR FORA da conta das seis (pedido do Renan, 2026-12-21): "Presentes com decoração: N de 8",
+  os seis presentinhos de papel e os dois dourados achados no parque (§5.9 e §5.10), com o ✓ quando acham os oito.
+  Ela não segura a foto da turma nem a última noite, e some com a listinha quando as seis estão feitas.
+
   Eram quatro; as duas últimas entraram em 2026-12-16 (pedido do Renan: "adicione o curling e a apresentação do
   Jean-Luc na lista do que fazer no natal, mas deixe com os nomes: visite a cabana da Josefina e a apresentação no
   lago"). As dicas das duas (o texto do cartãozinho quando são a próxima) são minhas, provisórias, e não contam o

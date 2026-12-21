@@ -14,6 +14,10 @@ const GUERRA_GANHA = 'natal-2026-guerra-no-campinho';         // a memória da 1
 const BOLINHA_NO_PAR = 'natal-2026-guerra-de-neve';           // a memória da troca de bolinhas, eventos/natal/bolinhasDeNeve.ts
 const PEDRA_VIVA = 'natal:dia:curling:pedra-viva';            // a memória da cena na cabana, eventos/natal/jogoDeCurling.ts
 const SHOW_NO_LAGO = 'natal-2026-show-no-gelo';               // a memória do show do Jean-Luc, eventos/natal/showNoGelo.ts
+// os presentes com decoração escondidos no parque (eventos/natal/presentinhosDoParque.ts: `flagDoPresentinho` e
+// `flagDoPresenteDourado`, os seis de papel e os dois dourados), pelas flags (o módulo deles puxaria o three)
+const PRESENTES_DO_PARQUE = [1, 2, 3, 4, 5, 6].map((n) => `natal:2026:presentinho:${n}`)
+  .concat([1, 2].map((n) => `natal:2026:presente-dourado:${n}`));
 
 /**
  * O PRÓXIMO PASSO DO NATAL, no topo do diário (J / 📖): o caminho até a ceia é uma fila de passos, e a fala que
@@ -97,9 +101,14 @@ function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
     }
     return { icone: '🎄', titulo: 'Natal: a última noite', texto: 'A última noite de Natal é em casa, no sofá da sala.' };
   }
+  // e, por fora da conta das seis (pedido do Renan, 2026-12-21), quantos presentes com decoração já acharam no parque
+  const achados = PRESENTES_DO_PARQUE.filter((f) => g.flag(f)).length;
   return {
     icone: '🎄', titulo: `Dia de Natal: ${feitos} de ${itens.length}`, texto: falta.dica,
-    itens: itens.map(({ texto, feito }) => ({ texto, feito })),
+    itens: [
+      ...itens.map(({ texto, feito }) => ({ texto, feito })),
+      { texto: `Presentes com decoração: ${achados} de ${PRESENTES_DO_PARQUE.length}`, feito: achados >= PRESENTES_DO_PARQUE.length },
+    ],
   };
 }
 
