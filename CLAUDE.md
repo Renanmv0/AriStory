@@ -452,7 +452,8 @@ arquivo dele, não no código.
   da turma no álbum da Gina (`eventos/natal/fotoDaTurma.webp`). O jeito da
   casa continua sendo geometria procedural, som sintetizado e textura de
   `<canvas>` — é o que dá a cara do jogo —, mas imagem que ele quiser no jogo
-  entra. **Biblioteca de LÓGICA também pode**: a `chess.js` das regras do
+  entra. **Som gravado também, quando ele manda o arquivo** (2026-12-22, o "Wash my belly"
+  do Pibble: `src/audio/gravados.ts`; ver a skill de som). **Biblioteca de LÓGICA também pode**: a `chess.js` das regras do
   xadrez da Estella (conhecida só por `entities/ChessEngine.ts`) e o Firebase
   da conta na nuvem (só por `core/nuvem/firebase.ts`).
 - **Cor sai de `src/palette.ts`; material sai de `toon()`/`flat()`.** Nunca

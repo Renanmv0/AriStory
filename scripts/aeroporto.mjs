@@ -195,9 +195,16 @@ if (faz('elenco')) {
     for (const [n, y] of Object.entries(quem)) ok(r[n]?.some((k) => Math.abs(k - y) < 0.012), `${cena}: ${n} no posto`); if (cena === 'sala-de-embarque') ok(r['visitante-preguica']?.length === 2, 'o Tiquinho em cima da mureta da vidraça');
   }
 }
+/** a VOZ GRAVADA do Pibble (`audio/gravados.ts`): os arquivos chegam, tocam (e não a vozinha desenhada) e ficam no nível dos outros sons */
+if (faz('pibble') && CENAS.includes('aeroporto')) {
+  await abrir('/?aeroporto'); await p.waitForTimeout(1500);
+  const m = await p.evaluate(async () => { const o = {}, E = window.aristoryAudio.EFEITOS; for (const k of ['pibble', 'pibbleFeliz', 'washMyBelly', 'cleanMyBelly', 'cleanMyBellyLongo', 'gritoDoPibble', 'buzina']) { const c = new OfflineAudioContext(1, 44100 * 2, 44100); E[k]({ ctx: c, destino: c.destination, t: 0.05, n: 0 }); const d = (await c.startRendering()).getChannelData(0); let pico = 0, fim = 0, e = 0; d.forEach((x, i) => { const a = Math.abs(x); pico = Math.max(pico, a); if (a > 0.004) fim = i; e += x * x; }); o[k] = { pico: +pico.toFixed(3), dura: +(fim / 44100 - 0.05).toFixed(2), forca: +Math.sqrt(e / (fim || 1)).toFixed(3) }; } return o; });
+  console.log(JSON.stringify(m)); const DURA = { washMyBelly: 1.2, cleanMyBelly: 0.9, cleanMyBellyLongo: 1.25, gritoDoPibble: 0.75 };
+  ok(Object.entries(DURA).every(([k, d]) => Math.abs(m[k].dura - d) < 0.15 && m[k].forca > 0.035 && m[k].forca < 0.055), 'a voz do meme toca de arquivo, inteira e no nível dos outros sons');
+}
 if (faz('pibble') && CENAS.includes('aeroporto')) {
   await abrir('/?aeroporto'); await instalar();
-  for (const quem of ['Ari', 'Renan']) {
+  for (const quem of ['Ari', 'Renan'].filter((q) => !process.env.QUEM || process.env.QUEM === q)) {
     const lado = quem === 'Ari' ? 'ari' : 'renan';
     await p.evaluate(([quem]) => {
       const j = window.jogo, u = j.current.world.root.userData, P = u.pibble, B = u.banhoDoPibble, v = window.banho = { longe: [], perna: [9, -9], espuma: 0, agua: 0, dormiu: false, voo: [], comeco: P.group.position.toArray(), pousou: null }, V = j.playerPosition().clone(), it = j.current.world.interactables.find((i) => i.id === 'aeroporto:pibble');

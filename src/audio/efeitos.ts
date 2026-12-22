@@ -1,3 +1,4 @@
+import { tocarGravado } from './gravados';
 import { chiado, dado, nota, tom } from './nucleo';
 
 /**
@@ -23,6 +24,10 @@ export type SomNome =
   | 'ventoDaCabine'
   | 'pibble'
   | 'pibbleFeliz'
+  | 'washMyBelly'
+  | 'cleanMyBelly'
+  | 'cleanMyBellyLongo'
+  | 'gritoDoPibble'
   | 'tecla'
   | 'chavinha'
   | 'telasLigando'
@@ -802,6 +807,11 @@ export const EFEITOS: Record<SomNome, Receita> = {
   pibble: ({ ctx, destino, t }) => {
     for (const [d, a, b, dur] of [[0, 560, 700, 0.2], [0.22, 620, 600, 0.12], [0.37, 820, 900, 0.17], [0.57, 760, 520, 0.3]] as const) { tom(ctx, destino, { freq: a, glide: b, quando: t + d, dur, vol: 0.1, tipo: 'triangle', ataque: 0.025 }); tom(ctx, destino, { freq: a * 2.01, glide: b * 2.01, quando: t + d, dur: dur * 0.9, vol: 0.028, tipo: 'sine', ataque: 0.03 }); chiado(ctx, destino, { quando: t + d, dur: 0.06, vol: 0.03, freq: 2400 }); }
   },
+  // a voz DE VERDADE dele, do áudio do meme que o Renan mandou (`gravados.ts`); sem o arquivo, a vozinha desenhada
+  washMyBelly: (r) => { if (!tocarGravado(r.ctx, r.destino, r.t, 'washMyBelly', 0.2)) EFEITOS.pibble(r); },
+  cleanMyBelly: (r) => { if (!tocarGravado(r.ctx, r.destino, r.t, 'cleanMyBelly', 0.18)) EFEITOS.pibble(r); },
+  cleanMyBellyLongo: (r) => { if (!tocarGravado(r.ctx, r.destino, r.t, 'cleanMyBellyLongo', 0.14)) EFEITOS.pibble(r); },
+  gritoDoPibble: (r) => { if (!tocarGravado(r.ctx, r.destino, r.t, 'gritoDoPibble', 0.15)) EFEITOS.pibbleFeliz(r); },
   /** e o gritinho de felicidade: "iéééi" */
   pibbleFeliz: ({ ctx, destino, t }) => {
     for (const [d, a, b, dur] of [[0, 640, 1080, 0.22], [0.2, 1080, 980, 0.34]] as const) { tom(ctx, destino, { freq: a, glide: b, quando: t + d, dur, vol: 0.09, tipo: 'triangle', ataque: 0.03 }); tom(ctx, destino, { freq: a * 1.5, glide: b * 1.5, quando: t + d, dur: dur * 0.8, vol: 0.02, tipo: 'sine', ataque: 0.03 }); }

@@ -5,7 +5,13 @@ description: Mexer no som do AriStory — música de fundo, efeito sonoro de uma
 
 # O som do AriStory
 
-**Nada de arquivo de áudio.** Mesma regra dos modelos: não entra `.mp3`, `.wav`
+**Som GRAVADO pode entrar quando o Renan mandar o arquivo** (decisão dele, 2026-12-22, com o áudio do meme do pibble): mora em
+`src/audio/gravados.ts` e `src/audio/gravados/*.mp3` (mono, cortado rente com `ffmpeg`, pico em −1,5 dB, fade de 12 ms na entrada e
+70 ms na saída), só baixa na cena que pede (`carregarGravados`), e a receita em `efeitos.ts` toca o sintetizado se ele não chegou.
+Nivele pela FORÇA (rms), e não pelo pico: voz gravada com o mesmo pico soa quatro vezes mais alta que o `tom()`; o alvo é ~0,045.
+Para saber que frase é cada pedaço sem ouvir: o espectro do `ffmpeg` (o "sh" chia até 9 kHz) e o `pocketsphinx` com o áudio desacelerado.
+
+**Fora isso, nada de arquivo de áudio.** Mesma regra dos modelos: não entra `.mp3`, `.wav`
 nem biblioteca de som. Tudo é desenhado na hora com osciladores e ruído da Web
 Audio API. Os `.wav` que os scripts geram são só para você ouvir — eles ficam
 em `/tmp`, nunca no repositório.

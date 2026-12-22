@@ -195,6 +195,12 @@ nuvens é o clima `nas-nuvens`.
 - **O que muda no ar** (onde a Amália fica, as falas, a música) é decidido no `build` pela flag `VOANDO`: a decolagem e o pouso acabam
   recarregando a cena por baixo da tela escura.
 
+## A voz de verdade do Pibble (2026-12-22)
+
+O Renan mandou o áudio do meme, cortado em quatro (`src/audio/gravados/`): "wash my belly", "clean my belly" (o rápido e o
+arrastado) e o gritinho. As duas frases tocam sempre que ele as diz (a reunião, o banho, o 962 e o teste de som do Ramón), e o
+gritinho no mergulho. O resto que ele fala, e o pedido de longe, continuam na vozinha desenhada.
+
 ## O orelhão que liga de verdade (2026-12-22)
 
 Pedido do Renan: discar QUALQUER número e confirmar para ligar, com números que guardam segredos. O teclado é

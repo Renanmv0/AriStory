@@ -7,6 +7,7 @@ import { BrilhosDeLimpo, GotasSoltas } from '../../world/lavagemDoOnibus';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { BanhoDoPibble, BARRIGA, DEITADO, mesaDoCeo, MESA_DO_CEO, tapeteDoCeo } from '../../world/aeroporto/mesaDoCeo';
 import { ritmoDoAeroporto, type CameraDePerto, type Relogio, type Tomada } from './ajudantes';
+import { carregarGravados } from '../../audio/gravados';
 import { A, conversa, emRoda, PIBBLE, R } from './prosa';
 import { dePosto } from './turmaDoSaguao';
 
@@ -69,7 +70,9 @@ export function montarOCeo(w: WorldBuilder, t: Relogio, cam: CameraDePerto, somb
     barriga: { de: v(1.05, 2.3, 1.2), para: v(-0.12, 0.88, -0.2), fov: 44, fovEmPe: 50 },
   } satisfies Record<string, Tomada>;
   const por = (g: GameAPI, a: readonly [number, number, number], b: readonly [number, number, number]): void => { g.lockPlayer(true); g.releasePlayer(X + a[0], Z + a[1], a[2]); g.releaseCompanion(X + b[0], Z + b[1], b[2]); g.lockPlayer(true); g.holdCompanion(X + b[0] + Math.sin(b[2]) * 3, Z + b[1] + Math.cos(b[2]) * 3); };
-  const diz = async (g: GameAPI, texto: string): Promise<void> => { const antes = pibble.tarefa; pibble.tarefa = naBanheira ? 'exigir' : 'pedir'; g.som('pibble'); await conversa(g, [[PIBBLE, texto]]); pibble.tarefa = antes; };
+  // as duas frases do meme saem na voz de verdade; o resto, na vozinha desenhada
+  void carregarGravados(['washMyBelly', 'cleanMyBelly', 'cleanMyBellyLongo', 'gritoDoPibble']);
+  const diz = async (g: GameAPI, texto: string): Promise<void> => { const antes = pibble.tarefa; pibble.tarefa = naBanheira ? 'exigir' : 'pedir'; g.som(/wash/i.test(texto) ? 'washMyBelly' : /clean/i.test(texto) ? (naBanheira ? 'cleanMyBellyLongo' : 'cleanMyBelly') : 'pibble'); await conversa(g, [[PIBBLE, texto]]); pibble.tarefa = antes; };
 
   /** a água que voa: `n` pingos em roda, de `y`, com a força `f` */
   const espirrar = (x: number, y: number, z: number, n: number, f: number): void => { for (let i = 0; i < n; i++) { const a = i * 2.4, k = 0.35 + ((i * 7) % 10) / 14; gotas.soltar(new THREE.Vector3(x + Math.cos(a) * 0.2, y, z + Math.sin(a) * 0.12), new THREE.Vector3(Math.cos(a) * k * f, (1.5 + ((i * 3) % 7) * 0.3) * f, Math.sin(a) * k * f), 0.018 + (i % 4) * 0.009, 0.95); } };
@@ -79,7 +82,7 @@ export function montarOCeo(w: WorldBuilder, t: Relogio, cam: CameraDePerto, somb
     const o = pibble.group, de = new THREE.Vector3(X + CHAO.x, 0, Z + CHAO.z), ate = new THREE.Vector3(X + DEITADO.x, DEITADO.y, Z + DEITADO.z); pibble.tarefa = 'esperar'; void cam.ir(tomadas.pulo, 0.7);
     await pibble.irPara(X + RECUO.x, Z + RECUO.z, 1.5); pibble.encarar(X, Z); await t.esperar(0.45); await pibble.irPara(de.x, de.z, 2.9); noChao(false);
     o.position.copy(de); const g0 = Math.atan2(ate.x - de.x, ate.z - de.z); o.rotation.y = g0; pibble.encarar(ate.x, ate.z); await t.durante(0.2, (k) => { const e = Math.sin(k * Math.PI * 0.5); o.scale.set(1 + 0.12 * e, 1 - 0.24 * e, 1 + 0.12 * e); });
-    g.som('pibbleFeliz'); g.som('quicar'); pibble.tarefa = 'voar'; void cam.ir(tomadas.voo, 0.55); const C = 0.3; let caindo = false;
+    g.som('gritoDoPibble'); g.som('quicar'); pibble.tarefa = 'voar'; void cam.ir(tomadas.voo, 0.55); const C = 0.3; let caindo = false;
     await t.durante(1.35, (k) => {
       const u = k + 0.62 * Math.sin(k * Math.PI * 2) / (Math.PI * 2), gira = -Math.PI * 2 * THREE.MathUtils.smoothstep(u, 0.08, 0.82), giro = g0 + (Math.PI / 2 - g0) * u, e = 0.12 * Math.sin(Math.min(1, u * 2) * Math.PI);
       // gira em volta da barriga, e não do pé
@@ -104,7 +107,7 @@ export function montarOCeo(w: WorldBuilder, t: Relogio, cam: CameraDePerto, somb
     banhando = 'esfrega';
     try {
       await t.esperar(2.0); await conversa(g, primeira ? [[H, 'Olha a perninha!'], [S, 'Ela liga sozinha! Eu não tô fazendo nada!']] : [[S, 'Mais pra cima, chefe? Mais pra baixo?'], [H, 'A perninha já respondeu.']]);
-      await cam.ir(tomadas.barriga, 0.9); g.som('pibbleFeliz'); await conversa(g, [[PIBBLE, 'Wash my belly, yay.']]); await t.esperar(1.0); g.som('pibbleFeliz'); await conversa(g, [[PIBBLE, 'Clean my belly, yay.']]); await t.esperar(0.6);
+      await cam.ir(tomadas.barriga, 0.9); g.som('washMyBelly'); await conversa(g, [[PIBBLE, 'Wash my belly, yay.']]); await t.esperar(1.0); g.som('cleanMyBellyLongo'); await conversa(g, [[PIBBLE, 'Clean my belly, yay.']]); await t.esperar(0.6);
       // o chuveirinho leva a espuma
       banhando = 'enxagua'; g.lavarNaCena(papel, null); g.segurarNaCena(id, null); await cam.ir(tomadas.lavando, 0.8); banho.chuveiro = 1; g.som('despejar'); await t.durante(2.6, (k) => { banho.espuma = Math.min(banho.espuma, 1 - k * 1.05); }); banho.chuveiro = 0; banho.espuma = 0; await t.esperar(0.5);
       brilhos.acender([...Array(18)].map((_, i) => new THREE.Vector3(Math.cos(i * 2.4), 0.25 * (i % 4), Math.sin(i * 2.4) * 0.8).multiplyScalar(0.25 + 0.115 * (i % 7)))); g.som('arcoIris');
