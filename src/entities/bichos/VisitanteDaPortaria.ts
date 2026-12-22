@@ -97,6 +97,8 @@ export class VisitanteDaPortaria extends Bicho {
   private readonly corpo = new THREE.Group();
   private readonly cabeca = new THREE.Group();
   private readonly pernas: THREE.Group[] = [];
+  /** sentado na poltrona do avião (`scenes/dentroDoAviao.ts`): as pernas vão para a frente */
+  sentado = false;
   private readonly bracos: THREE.Group[] = [];
   private readonly olhos: THREE.Group[] = [];
   private readonly rabo = new THREE.Group();
@@ -1088,7 +1090,7 @@ export class VisitanteDaPortaria extends Bicho {
     const lento = this.ficha === 'preguica' ? 0.5 : 1;
     // ---- andar: as pernas e os braços em oposição, o corpo subindo a cada passo
     const passo = andando ? Math.sin(fase * 9 * lento) : 0;
-    this.pernas.forEach((p, i) => { p.rotation.x += ((i ? -1 : 1) * passo * 0.55 - p.rotation.x) * Math.min(1, dt * 10); });
+    this.pernas.forEach((p, i) => { p.rotation.x += ((this.sentado ? -1.45 : (i ? -1 : 1) * passo * 0.55) - p.rotation.x) * Math.min(1, dt * 10); });
     this.respiro = Math.sin(t * 2.1 * lento) * 0.012;
     this.corpo.position.y = andando ? Math.abs(Math.sin(fase * 9 * lento)) * 0.02 : 0;
     this.corpo.scale.y = this.corpo.scale.x * (1 + this.respiro);

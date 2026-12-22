@@ -1,6 +1,10 @@
 import type { AreaDoBicho, Bicho } from '../../entities/bichos/Bicho';
 import { Agatha } from '../../entities/bichos/aeroporto/Agatha';
+import { Amalia } from '../../entities/bichos/aeroporto/Amalia';
+import { Clotilde } from '../../entities/bichos/aeroporto/Clotilde';
 import { Filo } from '../../entities/bichos/aeroporto/Filo';
+import { Ramon } from '../../entities/bichos/aeroporto/Ramon';
+import { Themba } from '../../entities/bichos/aeroporto/Themba';
 import { Tiao } from '../../entities/bichos/aeroporto/Tiao';
 import { VisitanteDaPortaria } from '../../entities/bichos/VisitanteDaPortaria';
 import { FICHAS } from '../../minigames/portaria/personagens';
@@ -10,6 +14,10 @@ export const ELENCO: Readonly<Record<string, (area: AreaDoBicho) => Bicho>> = {
   tiao: (a) => new Tiao(a),
   agatha: (a) => new Agatha(a),
   filo: (a) => new Filo(a),
+  ramon: (a) => new Ramon(a),
+  amalia: (a) => new Amalia(a),
+  themba: (a) => new Themba(a),
+  clotilde: (a) => new Clotilde(a),
   bento: (a) => new VisitanteDaPortaria(a, 'bento', FICHAS.bento.retrato, false, 'turista'),
   beto: (a) => new VisitanteDaPortaria(a, 'beto', FICHAS.beto.retrato, false, 'turista'),
   coala: (a) => new VisitanteDaPortaria(a, 'coala', FICHAS.coala.retrato, false, 'vendedor'),

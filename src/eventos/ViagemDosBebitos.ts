@@ -33,3 +33,7 @@ export const CHECKIN_FEITO = 'viagem:checkin';
 export const MALAS_DESPACHADAS = 'viagem:malas-despachadas';
 export const PASSOU_NA_SEGURANCA = 'viagem:seguranca';
 export const NA_PORTA_DO_AVIAO = 'viagem:na-porta-do-aviao';
+/** entraram no avião pela primeira vez (o Bento e o Beto já embarcaram: saem do saguão) */
+export const EMBARCADOS = 'viagem:embarcados';
+/** o avião está no ar: a cena de dentro abre voando */
+export const VOANDO = 'viagem:voando';

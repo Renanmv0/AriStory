@@ -374,6 +374,16 @@ export const CLIMAS: Record<string, Clima> = {
     palmas: true,
   },
   /** usado enquanto nenhuma cena pediu clima */
+  /** dentro do avião da viagem dos bebitos, já nas nuvens: calmo e claro, o arpejo de vidro no lugar do comping */
+  'nas-nuvens': {
+    bpm: 76,
+    tonica: 41, // fá
+    giro: [maj7(0), maj7(5), m7(9), maj7(5)],
+    melodia: 0.55,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+  },
   padrao: {
     bpm: 88,
     tonica: 40,

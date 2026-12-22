@@ -6,8 +6,9 @@ import { A, CameraDePerto, conversa, R, relogio, ritmoDoAeroporto, sentarAqui, s
 import { cartaoDeEmbarque } from '../eventos/aeroporto/cartaoDeEmbarque';
 import { MalasNaMao } from '../eventos/aeroporto/malasNaMao';
 import { FILO, TIAO } from '../eventos/aeroporto/prosa';
+import { radioDoAeroporto } from '../eventos/aeroporto/radioDoRamon';
 import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
-import { CHECKIN_FEITO, MALAS_DESPACHADAS, PASSOU_NA_SEGURANCA } from '../eventos/ViagemDosBebitos';
+import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { BebitoMobile } from '../world/bebitoMobile/BebitoMobile';
 import { fundir, fundirComoFundo } from '../world/fundir';
@@ -132,7 +133,7 @@ export const aeroporto: SceneDef = {
         await conversa(g, [[A, 'Ainda dá tempo de voltar pra casa e esquecer tudo.'], [R, 'Esquecer a viagem?'], [A, 'Não! Esquecer o que eu esqueci de pôr na mala.']]);
         if (!g.flag(CHECKIN_FEITO) && !g.flag(MALAS_DESPACHADAS)) return;
         if (await g.ask('(Ambiente de teste) Começar o aeroporto de novo, com as malas na mão?', ['Começar de novo', 'Deixa assim']) !== 0) return;
-        g.setFlag(CHECKIN_FEITO, false); g.setFlag(MALAS_DESPACHADAS, false); g.setFlag(PASSOU_NA_SEGURANCA, false); malas.pegar(); g.toast('As malas voltaram pra mão de vocês', '🧳');
+        g.setFlag(CHECKIN_FEITO, false); g.setFlag(MALAS_DESPACHADAS, false); g.setFlag(PASSOU_NA_SEGURANCA, false); for (const f of [NA_PORTA_DO_AVIAO, EMBARCADOS, VOANDO]) g.setFlag(f, false); malas.pegar(); g.toast('As malas voltaram pra mão de vocês', '🧳');
       },
     });
 
@@ -502,7 +503,7 @@ export const aeroporto: SceneDef = {
 
     // a luz que se vê: as poças quentes debaixo da testeira e a sombra de contato de tudo
     for (const [x, z, r] of [[-13.6, Z0 + 2.2, 3.4], [ILHA.x - 3, ILHA.z + 1.6, 3.2], [ILHA.x + 3, ILHA.z + 1.6, 3.2], [14.2, Z0 + 4, 3], [X0 + 3, CAFE_Z, 3.2], [X0 + 3, LEMBRANCAS_Z, 3], [X0 + 3, EMBARQUE_Z, 3]] as const) w.add(w.place(pocaDeLuz(r, 0xffe2ae, 0.16), x, 0.012, z));
-    w.add(sombrasDeContato(sombras, 0.42));
+    w.add(sombrasDeContato(sombras, 0.42)); radioDoAeroporto(w, 'saguao'); if (g0.flag(VOANDO)) g0.setFlag(VOANDO, false);
     w.setBounds(X0 + 0.5, Z0 + 0.5, X1 - 0.5, Z1 - 0.6);
   },
 };

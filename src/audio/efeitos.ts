@@ -13,6 +13,10 @@ export type SomNome =
   | 'pianoDoAeroporto'
   | 'avisoDoAeroporto'
   | 'turbina'
+  | 'plimDoCinto'
+  | 'cacarejo'
+  | 'ventoDaCabine'
+  | 'ovo'
   | 'prompt'
   | 'interagir'
   | 'fala'
@@ -738,6 +742,26 @@ export const EFEITOS: Record<SomNome, Receita> = {
   /** o avião decolando do outro lado do vidro: um sopro grave que sobe e vai embora */
   turbina: ({ ctx, destino, t }) => {
     chiado(ctx, destino, { quando: t, dur: 2.6, vol: 0.09, freq: 260, glide: 900, sustenta: 0.5 }); tom(ctx, destino, { freq: 210, glide: 520, quando: t, dur: 2.2, vol: 0.022, tipo: 'sine' });
+  },
+
+  /** o aviso de apertar o cinto: duas notas de vidro, a segunda mais baixa */
+  plimDoCinto: ({ ctx, destino, t }) => {
+    [84, 79].forEach((m, i) => { tom(ctx, destino, { freq: nota(m), quando: t + i * 0.22, dur: 1.1, vol: 0.085, tipo: 'sine' }); tom(ctx, destino, { freq: nota(m) * 2.76, quando: t + i * 0.22, dur: 0.22, vol: 0.014, tipo: 'sine' }); });
+  },
+
+  /** a Clotilde: "có, có, có-CÓÓ" (a última sobe e segura) */
+  cacarejo: ({ ctx, destino, t }) => {
+    [[0, 0.07, 480, 400], [0.15, 0.07, 500, 410], [0.3, 0.08, 520, 430], [0.46, 0.34, 560, 820]].forEach(([d, dur, a, b], i) => { tom(ctx, destino, { freq: a, glide: b, quando: t + d, dur, vol: i === 3 ? 0.075 : 0.055, tipo: 'triangle' }); tom(ctx, destino, { freq: a * 2, glide: b * 2, quando: t + d, dur: dur * 0.8, vol: 0.016, tipo: 'square' }); chiado(ctx, destino, { quando: t + d, dur: 0.05, vol: 0.03, freq: 1500 }); });
+  },
+
+  /** o sopro de dentro do avião voando: é fundo, a cena emenda um no outro */
+  ventoDaCabine: ({ ctx, destino, t, n }) => {
+    chiado(ctx, destino, { quando: t, dur: 4.4, vol: 0.02, freq: n % 2 ? 330 : 290, glide: n % 2 ? 290 : 330, sustenta: 0.62 });
+  },
+
+  /** o ovo saindo: o "plop" redondo e o toquinho no assento */
+  ovo: ({ ctx, destino, t }) => {
+    tom(ctx, destino, { freq: 300, glide: 760, quando: t, dur: 0.1, vol: 0.12, tipo: 'sine' }); tom(ctx, destino, { freq: 900, glide: 640, quando: t + 0.24, dur: 0.06, vol: 0.05, tipo: 'triangle' }); tom(ctx, destino, { freq: 820, glide: 600, quando: t + 0.36, dur: 0.05, vol: 0.03, tipo: 'triangle' });
   },
 
   cantarolar: ({ ctx, destino, t }) => {

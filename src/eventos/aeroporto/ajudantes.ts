@@ -55,6 +55,12 @@ export class CameraDePerto {
     await this.t.durante(s, (k) => { const q = suave(k); this.g.setCameraOmbro(d.lerpVectors(de.de, alvo.de, q), p.lerpVectors(de.para, alvo.para, q), (de.fov ?? 58) + ((alvo.fov ?? 50) - (de.fov ?? 58)) * q); });
     this.agora = alvo;
   }
+  /** a TURBULÊNCIA: a tomada que está na tela treme por `s` segundos (e o que mais a cena mexer junto, com a força 0 a 1) */
+  async tremer(s: number, forca = 1, junto?: (k: number) => void): Promise<void> {
+    const a = this.agora; if (!a) return; let u = 0; const de = new THREE.Vector3(), para = new THREE.Vector3();
+    await this.t.durante(s, (k, dt) => { u += dt; const q = Math.sin(k * Math.PI) * forca, y = (Math.sin(u * 17) + Math.sin(u * 27.3)) * 0.028 * q; de.copy(a.de); de.y += y; para.copy(a.para); para.y -= y * 0.6; para.x += Math.sin(u * 21) * 0.018 * q; this.g.setCameraOmbro(de, para, a.fov, Math.sin(u * 13) * 0.02 * q); junto?.(q * Math.sin(u * 19)); });
+    this.g.setCameraOmbro(a.de, a.para, a.fov);
+  }
   async voltar(s = 1.0): Promise<void> { if (!this.agora) return; await this.ir({ ...this.isometrica() }, s); this.agora = null; this.g.setCameraOmbro(null); }
 }
 

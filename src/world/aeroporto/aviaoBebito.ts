@@ -98,9 +98,9 @@ function fuselagem(): THREE.BufferGeometry {
   return g;
 }
 
-interface Perfil { o: THREE.Vector3; corda: number; grossura: number }
+export interface Perfil { o: THREE.Vector3; corda: number; grossura: number }
 /** ASA COSTURADA: um perfil em gota em cada seção (`o` é o bordo de ataque; a corda vai para `−Z`), `cima` é o rumo da grossura */
-function asa(secoes: readonly Perfil[], cima: THREE.Vector3): THREE.BufferGeometry {
+export function asa(secoes: readonly Perfil[], cima: THREE.Vector3): THREE.BufferGeometry {
   const forma: Array<readonly [number, number]> = [[0, 0], [0.03, 0.32], [0.12, 0.48], [0.32, 0.5], [0.65, 0.28], [1, 0.02], [0.65, -0.16], [0.32, -0.32], [0.12, -0.36], [0.03, -0.26]];
   const n = forma.length, pos: number[] = [], idx: number[] = [], uv: number[] = [];
   secoes.forEach((s, i) => forma.forEach(([c, g], j) => { const p = s.o.clone().addScaledVector(cima, g * s.grossura); pos.push(p.x, p.y, p.z - c * s.corda); uv.push(c, i / (secoes.length - 1)); void j; }));

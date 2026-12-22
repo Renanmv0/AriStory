@@ -18,6 +18,10 @@ import { Pavao } from '../entities/bichos/Pavao';
 import { TiaLiz } from '../entities/bichos/TiaLiz';
 import { Agatha } from '../entities/bichos/aeroporto/Agatha';
 import { Filo } from '../entities/bichos/aeroporto/Filo';
+import { Ramon } from '../entities/bichos/aeroporto/Ramon';
+import { Amalia } from '../entities/bichos/aeroporto/Amalia';
+import { Themba } from '../entities/bichos/aeroporto/Themba';
+import { Clotilde } from '../entities/bichos/aeroporto/Clotilde';
 import { Tiao } from '../entities/bichos/aeroporto/Tiao';
 import { PALETTE as P } from '../palette';
 import { FICHA_DA_LUNA, FICHA_DA_SOL, FICHA_DA_ESTRELLA } from '../entities/bichos/CoelhaDaTorcida';
@@ -58,6 +62,10 @@ export const VOZES: ReadonlyArray<VozDaFala> = [
   Tiao.voz,
   Agatha.voz,
   Filo.voz,
+  Ramon.voz,
+  Amalia.voz,
+  Themba.voz,
+  Clotilde.voz,
   { nome: 'Coala', cor: P.falaCochilo },
   { nome: 'Dona Preguiça', cor: P.falaPreguica },
   { nome: 'Bento', cor: P.falaBento },

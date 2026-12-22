@@ -42,6 +42,46 @@ export function tom(cor: number, k: number): number {
 
 type Ponto = readonly [number, number, number];
 
+/**
+ * o PESCOÇO VIVO (a cegonha, o avestruz): um tubo que afina, refeito quando a cabeça muda de lugar. Vai da base (no
+ * corpo) à nuca por uma curva de quatro pontos, e tem nome: a `fundir` não o junta.
+ */
+export class PescocoVivo {
+  readonly malha: THREE.Mesh;
+  private readonly curva = new THREE.CubicBezierCurve3(new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3(), new THREE.Vector3());
+  private readonly antes = new THREE.Vector3(1e9, 0, 0);
+  constructor(cor: number, private readonly raio: (u: number) => number, private readonly aneis = 18, private readonly lados = 16) {
+    const g = new THREE.BufferGeometry(), n = (aneis + 1) * (lados + 1), id: number[] = [];
+    g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('normal', new THREE.BufferAttribute(new Float32Array(n * 3), 3)); g.setAttribute('uv', new THREE.BufferAttribute(new Float32Array(n * 2), 2));
+    for (let i = 0; i < aneis; i++) for (let j = 0; j < lados; j++) { const a = i * (lados + 1) + j, b = a + lados + 1; id.push(a, a + 1, b, b, a + 1, b + 1); }
+    g.setIndex(id); this.malha = new THREE.Mesh(g, toon(cor)); this.malha.name = 'pescoco'; this.malha.frustumCulled = false;
+  }
+  moldar(base: THREE.Vector3, sai: THREE.Vector3, chega: THREE.Vector3, nuca: THREE.Vector3): void {
+    if (this.antes.distanceToSquared(nuca) < 1e-7) return; this.antes.copy(nuca);
+    this.curva.v0.copy(base); this.curva.v1.copy(sai); this.curva.v2.copy(chega); this.curva.v3.copy(nuca);
+    const pos = this.malha.geometry.attributes.position as THREE.BufferAttribute, nor = this.malha.geometry.attributes.normal as THREE.BufferAttribute;
+    const p = new THREE.Vector3(), t = new THREE.Vector3(), x = new THREE.Vector3(1, 0, 0), n = new THREE.Vector3(); let k = 0;
+    for (let i = 0; i <= this.aneis; i++) {
+      const u = i / this.aneis; this.curva.getPoint(u, p); this.curva.getTangent(u, t); n.crossVectors(t, x).normalize(); const r = this.raio(u);
+      for (let j = 0; j <= this.lados; j++) { const a = (j / this.lados) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); pos.setXYZ(k, p.x + c * r, p.y + n.y * s * r, p.z + n.z * s * r); nor.setXYZ(k++, c, n.y * s, n.z * s); }
+    }
+    pos.needsUpdate = nor.needsUpdate = true;
+  }
+}
+
+/** a CASCA de roupa: que pedaço do elipsoide ela cobre */
+export interface Casca {
+  /** de que altura a que altura (0 é o alto do elipsoide, π é o fundo) */
+  de: number; ate: number;
+  /** quanto maior que o corpo (um número, ou uma conta pela descida `k` e pelo ângulo) */
+  folga: number | ((k: number, a: number) => number);
+  /** a abertura da frente (meio ângulo), que pode mudar com a descida */
+  abre?: number | ((k: number) => number);
+  /** ou só um painel, de um ângulo a outro (0 é a frente, positivo é o `+X`) */
+  painel?: readonly [number, number];
+  uv?: number;
+}
+
 export abstract class Funcionario extends Bicho {
   protected readonly corpo = new THREE.Group();
   readonly cabeca = new THREE.Group();
@@ -63,6 +103,8 @@ export abstract class Funcionario extends Bicho {
   protected relogio = 0;
   /** falando com a dupla: a cena liga, e o bicho larga o serviço */
   conversando = false;
+  /** sentado (na poltrona do avião): as pernas vão para a frente */
+  sentado = false;
   private readonly v = new THREE.Vector3();
   private readonly aprumados: Array<{ obj: THREE.Object3D; mao: 0 | 1; giro: THREE.Euler }> = [];
   private readonly qa = new THREE.Quaternion();
@@ -133,6 +175,21 @@ export abstract class Funcionario extends Bicho {
     g.setAttribute('uv', new THREE.Float32BufferAttribute(new Float32Array((pos.length / 3) * 2), 2)); g.setIndex(idx);
     return this.malha(pai, g, cor);
   }
+  /** o ponto da casca de roupa, no ângulo `a` e na descida `k` (0 a 1) */
+  protected naRoupa(meias: Ponto, meio: number, c: Casca, k: number, a: number): THREE.Vector3 {
+    const t = c.de + (c.ate - c.de) * k, f = typeof c.folga === 'number' ? c.folga : c.folga(k, a), s = Math.sin(t);
+    return new THREE.Vector3(Math.sin(a) * s * meias[0] * f, meio + Math.cos(t) * meias[1] * (typeof c.folga === 'number' ? f : 1.03), Math.cos(a) * s * meias[2] * f);
+  }
+  /** a ROUPA de casca: um pano justo por cima do elipsoide, com a abertura da frente ou só um painel */
+  protected casca(pai: THREE.Object3D, meias: Ponto, meio: number, c: Casca, cor: number | THREE.Material, colunas = 44, linhas = 12): THREE.Mesh {
+    const pos: number[] = [], uv: number[] = [], id: number[] = [];
+    for (let j = 0; j <= linhas; j++) {
+      const k = j / linhas, ab = c.abre === undefined ? 0 : typeof c.abre === 'number' ? c.abre : c.abre(k), a0 = c.painel?.[0] ?? ab, a1 = c.painel?.[1] ?? Math.PI * 2 - ab;
+      for (let i = 0; i <= colunas; i++) { const a = a0 + (a1 - a0) * i / colunas, p = this.naRoupa(meias, meio, c, k, a); pos.push(p.x, p.y, p.z); uv.push(a * (c.uv ?? 0.3), p.y); if (j < linhas && i < colunas) { const q = j * (colunas + 1) + i, b = q + colunas + 1; id.push(q, b, q + 1, q + 1, b, b + 1); } }
+    }
+    const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(id); g.computeVertexNormals();
+    return this.malha(pai, g, typeof cor === 'number' ? toon(cor, { doubleSide: true }) : cor);
+  }
   /** o OLHO colado na cara: o oval escuro, dois brilhos e, se quiser, os cílios */
   protected olho(lado: -1 | 1, ax: number, ay: number, l: number, a: number, op: { fora?: number; cilios?: number; cor?: number; contorno?: number } = {}): THREE.Group {
     const o = new THREE.Group(); o.name = `olho-${lado}`;
@@ -183,7 +240,7 @@ export abstract class Funcionario extends Bicho {
     const passo = pose.andando ? Math.sin(pose.fase * 9) : 0;
     if (pose.andando) { this.solto[0].x = -passo * 0.45; this.solto[1].x = passo * 0.45; }
     this.trabalhar(dt, t, pose);
-    this.pernas.forEach((p, i) => { p.rotation.x += ((i ? -1 : 1) * passo * 0.55 - this.dobra - p.rotation.x) * Math.min(1, dt * 11); });
+    this.pernas.forEach((p, i) => { p.rotation.x += ((this.sentado ? -1.42 : (i ? -1 : 1) * passo * 0.55) - this.dobra - p.rotation.x) * Math.min(1, dt * 11); });
     const d = this.corpo.rotation.x + (this.dobra - this.corpo.rotation.x) * k, h = this.m.quadril;
     this.corpo.rotation.x = d; this.corpo.position.set(0, h * (1 - Math.cos(d)) + (pose.andando ? Math.abs(Math.cos(pose.fase * 9)) * 0.022 : Math.sin(t * 2.1) * 0.003), -h * Math.sin(d));
     for (let i = 0; i < 2; i++) {

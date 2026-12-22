@@ -2306,6 +2306,10 @@ export const PALETTE = {
   falaPreguica: 0x9a82c4, // o lilás do xale
   falaBento: 0x4f8a5a, // o verde do colete dele
   falaBeto: 0xf08a3e, // o laranja da camiseta dele
+  falaRamon: 0x3f9a4c, // o verde do papagaio
+  falaAmalia: 0x1f6f9a, // o azul do uniforme de bordo
+  falaThemba: 0x3d4a78, // o azul-noite do quepe
+  falaClotilde: 0xc9433c, // o vermelho da crista
 
   /*
    * AS TINTAS DO ATELIÊ DE TINGIMENTO (mezanino da boutique da Estella): a
@@ -3923,6 +3927,43 @@ export const PALETTE = {
   filoFlorMiolo: 0xe8862e,
   filoEsmalte: 0x4f86b8, // o bule de ágata azul
   filoCafe: 0x4b2a18,
+  // O RAMÓN, o papagaio do alto-falante
+  ramonPena: 0x4fb35a,
+  ramonPenaEscura: 0x2f8545,
+  ramonAmarelo: 0xffd548, // a cabeça amarela do papagaio mexicano
+  ramonVermelho: 0xe0483e, // o ombro e o rabo
+  ramonAzul: 0x3f74c4, // a ponta da asa
+  ramonBico: 0xf3e3c3,
+  ramonPata: 0xb9a48a,
+  ramonVeludo: 0x7d2240, // o paletó de galã de novela
+  ramonCetim: 0x35101d, // a lapela
+  ramonRosa: 0xe8364f, // a rosa na lapela
+  ramonBigode: 0x2b2024,
+  // A AMÁLIA, a cegonha comissária
+  amaliaPena: 0xfffdf8,
+  amaliaPonta: 0x2c2f38, // a ponta preta da asa
+  amaliaBico: 0xef6a4a,
+  amaliaPerna: 0xe25f45,
+  amaliaUniforme: 0x12607c, // o tailleur da Bebito Air
+  amaliaUniformeEscuro: 0x0c4459,
+  amaliaLenco: 0xff7a66,
+  amaliaManta: 0xf7c6cf, // a mantinha
+  // O COMANDANTE THEMBA, o avestruz
+  thembaPluma: 0x3a3338,
+  thembaPlumaClara: 0x57494f,
+  thembaBranco: 0xfdf8ef, // a ponta da asa e o rabo
+  thembaPele: 0xf0b9a0, // o pescoço e as pernas
+  thembaPeleEscura: 0xd9927a,
+  thembaBico: 0xf0a254,
+  thembaQuepe: 0x27325c,
+  thembaCamisa: 0xffffff,
+  // A CLOTILDE, a galinha copiloto
+  clotildePena: 0xf6dcb4,
+  clotildePenaEscura: 0xd9a869,
+  clotildeCrista: 0xe2483f,
+  clotildeBico: 0xf5b23c,
+  clotildeColete: 0x27325c,
+  clotildeOvo: 0xfff4e2,
   aeroGranito: 0xe9e6df,
   aeroGranitoEscuro: 0x8d8c8a,
   aeroParede: 0xf0eee8,

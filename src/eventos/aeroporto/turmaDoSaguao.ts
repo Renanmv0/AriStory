@@ -8,7 +8,7 @@ import { PALETTE as P } from '../../palette';
 import { fundir } from '../../world/fundir';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { malinhaDoBento, malinhaDoBeto } from '../../world/aeroporto/malasDaTurma';
-import { CHECKIN_FEITO, MALAS_DESPACHADAS } from '../ViagemDosBebitos';
+import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS } from '../ViagemDosBebitos';
 import type { CameraDePerto, Relogio } from './ajudantes';
 import { ELENCO } from './elenco';
 import { A, BENTO, BETO, COALA, conversa, emRoda, FILO, prosaDePerto, R, TIAO, type Prosa } from './prosa';
@@ -114,7 +114,8 @@ export function montarTurmaDoSaguao(w: WorldBuilder, t: Relogio, cam: CameraDePe
     },
   });
 
-  // ============================================================ o Bento e o Beto, turistas
+  // ============================================================ o Bento e o Beto, turistas (até embarcarem: depois estão na fileira 13)
+  if (!w.game.flag(EMBARCADOS)) {
   const BX = 4.1, BZ = 8.7; const bento = dePosto<Bicho>(w, 'bento', BX - 0.55, BZ, 0.5), beto = dePosto<Bicho>(w, 'beto', BX + 0.55, BZ - 0.1, 0.2);
   w.blockBox(BX, BZ - 0.05, 0.85, 0.3); w.add(fundir(w.place(malinhaDoBento(), BX - 1.12, 0, BZ - 0.12, 0.3))); w.add(fundir(w.place(malinhaDoBeto(), BX + 1.2, 0, BZ - 0.22, -0.35))); w.blockCircle(BX - 1.12, BZ - 0.12, 0.24); w.blockCircle(BX + 1.2, BZ - 0.2, 0.28);
   for (const x of [-1.12, -0.55, 0.55, 1.2]) sombra(BX + x, BZ - 0.1, 0.8, 0.75);
@@ -131,5 +132,6 @@ export function montarTurmaDoSaguao(w: WorldBuilder, t: Relogio, cam: CameraDePe
     id: 'aeroporto:gemeos', x: BX - 0.1, z: BZ + 1.05, radius: 1.35, label: 'Falar com o Bento e o Beto', icon: '🐷', highlight: bento.group,
     onInteract: async (g) => { beto.encarar(BX - 1.6, BZ + 1.4); await prosaDePerto(g, cam, comOsGemeos, () => gemeos(g)); beto.encarar(BX + 1.5, BZ + 5); },
   });
+  }
   return { tiao, filo, elogiarOTiao, servir, prosearComAFilo };
 }

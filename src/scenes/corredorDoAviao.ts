@@ -1,6 +1,8 @@
 import * as THREE from 'three';
 import type { SceneDef } from '../core/types';
 import { A, CameraDePerto, conversa, R, relogio, type Fala } from '../eventos/aeroporto/ajudantes';
+import { radioDoAeroporto } from '../eventos/aeroporto/radioDoRamon';
+import { CONHECEU_A_AMALIA, montarAAmaliaNaPorta } from '../eventos/aeroporto/turmaDoVoo';
 import { NA_PORTA_DO_AVIAO } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { fundir } from '../world/fundir';
@@ -77,15 +79,17 @@ export const corredorDoAviao: SceneDef = {
       id: 'corredor:cartaz', x: -4.6, z: ZR + 0.3, radius: 1.3, label: 'Ver o cartaz', icon: '🖼️',
       onInteract: async (g) => { g.lockPlayer(true); await cam.ir({ de: V(x2 - 3.2, 1.6, ZR + 0.9), para: V(x2 - 3.2, 1.55, ZR - M), fov: 46 }); await conversa(g, [[A, '"Destino: juntos. O resto é escala."'], [R, 'Quem escreveu isso estava apaixonado.'], [A, 'Ou com sono.'], [R, 'Dá na mesma.']]); await cam.voltar(); g.lockPlayer(false); },
     });
+    const { receber } = montarAAmaliaNaPorta(w, t, cam, XF + 0.85, ZR + 0.82); radioDoAeroporto(w, 'corredor');
     w.interact({
-      id: 'corredor:aviao', x: XF + 0.5, z: ZR + 0.25, radius: 1.15, label: 'Entrar no avião', icon: '✈️', priority: 1,
+      id: 'corredor:aviao', x: XF + 0.5, z: ZR - 0.15, radius: 1.1, label: 'Entrar no avião', icon: '✈️', priority: 1,
       onInteract: async (g) => {
-        g.lockPlayer(true); g.releasePlayer(XF + 0.55, ZR + 0.36, -Math.PI / 2); g.releaseCompanion(XF + 0.55, ZR - 0.36, -Math.PI / 2); g.lockPlayer(true); fora = true;
+        if (g.flag(NA_PORTA_DO_AVIAO)) { g.goTo('dentro-do-aviao', 'porta'); return; } if (!g.flag(CONHECEU_A_AMALIA)) await receber(g);
+        g.lockPlayer(true); g.releasePlayer(XF + 0.75, ZR - 0.02, -Math.PI / 2); g.releaseCompanion(XF + 0.75, ZR - 0.72, -Math.PI / 2); g.lockPlayer(true); fora = true;
         await cam.ir({ de: V(XF + 5.4, 2.5, ZR + 0.5), para: V(XF - 1, 1.25, ZR), fov: 52 }, 1.8);
         await conversa(g, [[A, 'Chegamos na porta.'], [R, 'Pé direito primeiro?'], [A, 'Pé direito, beijo na lataria e tapinha.'], [R, 'Tapinha?'], [A, 'Pra ele saber que é a gente.']]);
         g.som('tocaAqui'); g.soltarCoracoes(4); g.setFlag(NA_PORTA_DO_AVIAO); g.unlock({ id: 'viagem-porta', title: 'Na porta do avião', place: 'O corredor do avião', note: 'Pé direito, beijo na lataria e um tapinha.', icon: '✈️' });
-        await conversa(g, [[R, 'E agora, pra onde?'], [A, 'Surpresa. Até pra gente.']]); g.toast('A viagem continua em breve', '🌎');
-        await cam.voltar(); fora = false; g.freeCompanion(); g.lockPlayer(false);
+        await conversa(g, [[R, 'E agora, pra onde?'], [A, 'Surpresa. Até pra gente.']]);
+        await cam.voltar(0.7); fora = false; g.freeCompanion(); g.lockPlayer(false); g.goTo('dentro-do-aviao', 'porta');
       },
     });
     w.setBounds(XF - 0.5, ZR - M + 0.2, M - 0.2, ZI - 0.3);

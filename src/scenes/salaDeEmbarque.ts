@@ -4,6 +4,7 @@ import { A, CameraDePerto, conversa, R, relogio, ritmoDoAeroporto, sentarAqui, t
 import { cartaoDeEmbarque } from '../eventos/aeroporto/cartaoDeEmbarque';
 import { AGATHA } from '../eventos/aeroporto/prosa';
 import { montarTurmaDaSala } from '../eventos/aeroporto/turmaDaSala';
+import { montarORamon } from '../eventos/aeroporto/turmaDoVoo';
 import { PASSOU_NA_SEGURANCA } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { fundir } from '../world/fundir';
@@ -125,6 +126,9 @@ export const salaDeEmbarque: SceneDef = {
 
     // ============================================================ a Agatha na segurança, e a Dona Preguiça com o Tiquinho na vidraça
     const { agatha } = montarTurmaDaSala(w, t, cam, { arco: { x: SEG_X, z: ARCO_Z }, vidraca: Z0, passou: () => g0.flag(PASSOU_NA_SEGURANCA), olharFora: (sim) => { olhandoFora = sim; } }, sombra);
+
+    // ============================================================ o Ramón na cabine de locução (os avisos do aeroporto saem dele)
+    montarORamon(w, t, cam, 13.7, -4.3, sombra);
 
     // ============================================================ as fileiras de cadeiras, de costas uma para a outra
     const FALAS: readonly Fala[] = [[A, 'Escolhe um avião. O meu é aquele ali.'], [R, 'Aquele é o nosso, bebito.'], [R, 'Se eu dormir, você me acorda?'], [A, 'Não. Eu durmo também e a gente mora aqui.'], [A, 'Quantas horas a gente já passou em aeroporto?'], [R, 'Todas elas valeram a pena.'], [R, 'Olha, aquele ali vai decolar.'], [A, 'Tchau, avião! Boa viagem!']];
@@ -264,7 +268,5 @@ export const salaDeEmbarque: SceneDef = {
     for (const [x, z, r] of [[PORTAO.x, Z0 + 2.4, 2.8], [OUTRO.x, Z0 + 2.4, 2.8], [X0 + 2.6, DF, 3.4], [SEG_X, ARCO_Z, 3]] as const) w.add(w.place(pocaDeLuz(r, 0xffe2ae, 0.16), x, 0.012, z));
     w.add(sombrasDeContato(sombras, 0.42)); w.setBounds(X0 + 0.5, Z0 + 0.5, X1 - 0.5, Z1 - 0.5);
 
-    // o alto-falante chama o voo dos dois, uma vez por visita
-    let falta = 26; w.onUpdate((dt) => { if (falta < 0 || g0.emDialogo() || g0.emCameraDeCena()) return; falta -= dt; if (falta < 0) { g0.som('avisoDoAeroporto'); g0.toast('Atenção, bebitos do voo A+R 1212: não tenham pressa.', '📢'); } });
   },
 };
