@@ -6,12 +6,12 @@ import { extrudar } from '../lojaDeRoupas';
 import { geoCortina, hex, por, texturaDePlaca } from '../moveisDaBoutique';
 import { inoxEscovado } from '../texturasDeCasa';
 import { novaTextura, sorteio } from '../texturasDeChao';
-import { logoBebitoAir } from './checkin';
+import { logoDaWMB } from './checkin';
 import { caixa, comTextura, haste, impressa, juntas, pronta, rolo, tela } from './kit';
 import { escrever, letra, pictograma } from './texturasDoAeroporto';
 
 /**
- * =============================================== O AVIÃO DA BEBITO AIR, POR DENTRO
+ * =============================================== O AVIÃO DA WMB AIRLINES, POR DENTRO
  *
  * Uma CASINHA DE BONECA: o tubo corre em X com o nariz em `+X`; o lado de lá (`−Z`, o esquerdo do avião, onde ficam a
  * porta e a janela da dupla) é a parede inteira, curva, com os furos das janelas; o lado da câmera é cortado baixo, com
@@ -70,7 +70,7 @@ function lataria(): THREE.CanvasTexture {
     for (let i = 0; i < 40; i++) { c.fillStyle = `rgba(255,255,255,${0.03 + r() * 0.05})`; c.fillRect(r() * w, h * 0.3 + r() * h * 0.6, 40 + r() * 120, 3); }
     // a porta do porão, com o trinco
     c.strokeStyle = 'rgba(230,245,250,0.6)'; c.lineWidth = 4; c.beginPath(); c.roundRect(X(4.4), h * 0.34, X(6.2) - X(4.4), h * 0.34, 14); c.stroke(); c.fillStyle = 'rgba(230,245,250,0.7)'; c.fillRect(X(5.1), h * 0.4, 34, 9); c.font = letra(30, 900); c.textAlign = 'center'; c.fillText('malas e saudades', X(5.3), h * 0.56);
-    c.save(); c.translate(X(-3.6), h * 0.36); c.scale(0.92, 1); logoBebitoAir(c, 0, 0, 96, '#ffffff', hex(P.aeroPlaca)); c.restore();
+    c.save(); c.translate(X(-3.6), h * 0.36); c.scale(0.92, 1); logoDaWMB(c, 0, 0, 96, '#ffffff', hex(P.aeroPlaca)); c.restore();
   });
 }
 

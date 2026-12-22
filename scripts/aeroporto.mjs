@@ -10,11 +10,13 @@
  * - VOO: a decolagem inteira pela fileira 12 (e sem conhecer os pilotos ela não sai), as interações no ar e a volta;
  * - ELENCO: cada um da turma montado sozinho (os pés no chão, a altura, o peso) e fotografado de perto, e o posto deles
  *   nas cenas: vivos, na altura do piso deles, e a bolinha do Tião que volta a ser tatu;
+ * - PIBBLE: a reunião com o CEO da WMB Airlines — cada um dos dois lavando a barriga: a esponja encostada nela, a perninha,
+ *   a espuma, o chuveirinho, o sono no fim, a memória, e tudo devolvido;
  * - ESTEIRA: a esteira de andar leva quem está parado, uma pista para cada lado;
  * - COPLANAR: em cada peça (com `?semFundir`), duas caixas de cores diferentes com a face no mesmo plano (o que serrilha);
  * - PESO: os desenhos e os triângulos de cada cena.
  *
- * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|partida|voo|elenco|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
+ * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|partida|voo|elenco|pibble|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -55,9 +57,9 @@ const instalar = () => p.evaluate(([vezes]) => {
   }, 60);
   const r = window.aristoryAeroporto; if (r) r.ritmo.vezes = vezes;
 }, [VEZES]);
-const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['O Ari'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], 'aeroporto:cafe': ['Pão de queijo'], tiao: ['Elogiar'], pescoco: ['Experimentar'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [], 'sala:ramon': ['Pegar o microfone', 'Declarar amor'], 'aviao:sentar': ['Olhar pela janela', 'Ler o cartão'] };
+const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['O Ari'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], 'aeroporto:cafe': ['Pão de queijo'], tiao: ['Elogiar'], 'aeroporto:pibble': ['Lavar a barriga', 'Perguntar'], pescoco: ['Experimentar'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [], 'sala:ramon': ['Pegar o microfone', 'Declarar amor'], 'aviao:sentar': ['Olhar pela janela', 'Ler o cartão'] };
 /** estes têm uma primeira conversa e outra depois: rodam duas vezes */
-const DUAS = /aeroporto:(tiao|cafe|gemeos)|sala:(agatha|preguica|ramon)|corredor:amalia|aviao:(pilotos|amalia|gemeos)/;
+const DUAS = /aeroporto:(tiao|cafe|gemeos|pibble)|sala:(agatha|preguica|ramon)|corredor:amalia|aviao:(pilotos|amalia|gemeos)/;
 /** a ordem do caminho: as que mudam de cena ficam para o fim, à parte */
 const SAEM = ['aeroporto:embarque', 'sala:embarcar', 'corredor:aviao'];
 for (const cena of CENAS) {
@@ -139,9 +141,25 @@ if (faz('elenco')) {
   const gemeosNoSaguao = () => p.evaluate(() => window.jogo.current.world.root.children.filter((o) => /visitante-(bento|beto)/.test(o.userData.peca)).length);
   await p.evaluate(() => window.jogo.setFlag('viagem:embarcados')); await abrir('/?aeroporto'); ok(await gemeosNoSaguao() === 0, 'com a dupla a bordo, o Bento e o Beto não estão mais no saguão');
   await p.evaluate(() => { window.jogo.setFlag('viagem:embarcados', false); window.jogo.setFlag('viagem:voando', false); });
-  for (const [cena, quem] of [['aeroporto', { tiao: 0, 'dona-filo': 0.32, 'visitante-coala': 0, 'visitante-bento': 0, 'visitante-beto': 0 }], ['sala-de-embarque', { agatha: 0.42, 'visitante-preguica': 0, ramon: 0.4 }], ['corredor-do-aviao', { amalia: 0 }], ['dentro-do-aviao', { amalia: 0, themba: -0.05, clotilde: 0.77 }]]) {
+  for (const [cena, quem] of [['aeroporto', { tiao: 0, 'dona-filo': 0.32, 'visitante-coala': 0, 'visitante-bento': 0, 'visitante-beto': 0, pibble: 0.84 }], ['sala-de-embarque', { agatha: 0.42, 'visitante-preguica': 0, ramon: 0.4 }], ['corredor-do-aviao', { amalia: 0 }], ['dentro-do-aviao', { amalia: 0, themba: -0.05, clotilde: 0.77 }]]) {
     await abrir(`/?aeroporto&cena=${cena}`); const r = await p.evaluate((q) => { const v = {}; window.jogo.current.world.root.children.forEach((o) => { const n = o.userData.peca; if (n in q) (v[n] ??= []).push(o.position.y); }); return v; }, quem);
     for (const [n, y] of Object.entries(quem)) ok(r[n]?.some((k) => Math.abs(k - y) < 0.012), `${cena}: ${n} no posto`); if (cena === 'sala-de-embarque') ok(r['visitante-preguica']?.length === 2, 'o Tiquinho em cima da mureta da vidraça');
+  }
+}
+if (faz('pibble') && CENAS.includes('aeroporto')) {
+  await abrir('/?aeroporto'); await instalar();
+  for (const quem of ['Ari', 'Renan']) {
+    const lado = quem === 'Ari' ? 'ari' : 'renan';
+    await p.evaluate(([quem]) => {
+      const j = window.jogo, u = j.current.world.root.userData, P = u.pibble, B = u.banhoDoPibble, v = window.banho = { longe: [], perna: [9, -9], espuma: 0, agua: 0, dormiu: false }, V = j.playerPosition().clone(), it = j.current.world.interactables.find((i) => i.id === 'aeroporto:pibble');
+      clearInterval(window.banhoT); window.banhoT = setInterval(() => { v.espuma = Math.max(v.espuma, B.espuma); v.agua = Math.max(v.agua, B.chuveiro); if (P.conversando && P.tarefa === 'dormir') v.dormiu = true; if (P.coceguinha < 0.9 || !B.esponja.parent) return; const r = P.pernas[1].rotation.x; v.perna = [Math.min(v.perna[0], r), Math.max(v.perna[1], r)]; B.esponja.getWorldPosition(V); v.longe.push([V.x - P.group.position.x + 0.17, V.y - P.group.position.y, V.z - P.group.position.z]); }, 50);
+      window.robo.quer = ['Lavar a barriga', `O ${quem}`]; window.robo.falas = []; j.debugPlace(it.x, it.z + 0.4, Math.PI); window.fim = false; void it.trigger(j).then(() => { window.fim = true; });
+    }, [quem]);
+    const viu = await p.waitForFunction(() => window.banho.espuma > 0.6, null, { timeout: 50000, polling: 100 }).then(() => true, () => false); if (viu) await foto(`pibble-${lado}`); const foi = await p.waitForFunction(() => window.fim, null, { timeout: 60000, polling: 150 }).then(() => true, () => false);
+    const r = await p.evaluate(() => { clearInterval(window.banhoT); const j = window.jogo, a = j.playerPosition(), v = window.banho, m = v.longe.slice(4), meio = [0, 1, 2].map((k) => m.reduce((s, q) => s + q[k], 0) / Math.max(1, m.length)); return { n: m.length, meio, pior: Math.max(...m.map((q) => Math.hypot(q[0], q[2]))), perna: v.perna[1] - v.perna[0], espuma: v.espuma, agua: v.agua, dormiu: v.dormiu, bom: !j.player.locked && !j.emCameraDeCena() && window.livre(a.x, a.z, 0.3), memoria: j.temMemoria('viagem-pibble') }; });
+    ok(foi && r.bom && r.memoria && r.dormiu, `${quem} lavou a barriga do Pibble: ele dormiu, a memória veio e os dois ficaram soltos`);
+    ok(r.n > 3 && r.pior < 0.24 && Math.abs(r.meio[1] - 0.29) < 0.12, `${quem}: a esponja na barriga (no meio dela em ${r.meio.map((q) => q.toFixed(2)).join(', ')}; o mais longe, ${(r.pior * 100).toFixed(0)} cm)`);
+    ok(r.perna > 0.4 && r.espuma > 0.5 && r.agua === 1, `${quem}: a perninha disparou (${r.perna.toFixed(2)} rad), a espuma cresceu e o chuveirinho abriu`);
   }
 }
 if (faz('coplanar')) for (const cena of CENAS) {

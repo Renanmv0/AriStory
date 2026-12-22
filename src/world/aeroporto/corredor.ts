@@ -5,7 +5,7 @@ import { hex, por, texturaDePlaca, tubo } from '../moveisDaBoutique';
 import { extrudar } from '../lojaDeRoupas';
 import { novaTextura, sorteio } from '../texturasDeChao';
 import { caixa, haste, impressa, juntas, pronta, rolo, tela } from './kit';
-import { logoBebitoAir } from './checkin';
+import { logoDaWMB } from './checkin';
 import { escrever, letra, pictograma, silhuetaDeAviao } from './texturasDoAeroporto';
 
 /** ================================================ O CORREDOR QUE ACOPLA NO AVIÃO, POR DENTRO */
@@ -25,7 +25,7 @@ function chapa(): THREE.CanvasTexture {
 }
 
 export type Cartaz = 'juntos' | 'janela' | 'mala' | 'saudade';
-/** os cartazes da Bebito Air: ilustração chapada de companhia aérea antiga */
+/** os cartazes da WMB Airlines: ilustração chapada de companhia aérea antiga */
 export function cartaz(qual: Cartaz): THREE.CanvasTexture {
   return texturaDePlaca(`aero-cartaz:${qual}`, 768, 512, (c, w, h) => {
     const m = hex(P.aeroMarca), cl = hex(P.aeroMarcaClara), co = hex(P.aeroCoral), am = hex(P.aeroPlaca), se = hex(P.aeroSeda);
@@ -33,10 +33,10 @@ export function cartaz(qual: Cartaz): THREE.CanvasTexture {
     const nuvem = (x: number, y: number, t: number, cor = '#ffffff'): void => { c.fillStyle = cor; for (const [dx, r] of [[-1.5, 0.6], [-0.7, 0.9], [0.2, 1.1], [1.1, 0.8], [1.8, 0.5]]) { c.beginPath(); c.arc(x + dx * t, y - r * t * 0.3, r * t, 0, 7); c.fill(); } c.fillRect(x - 2 * t, y - 0.1 * t, 4.2 * t, 0.7 * t); };
     const frase = (t1: string, t2: string, cor: string, y = h * 0.8): void => { c.textAlign = 'left'; c.textBaseline = 'middle'; c.fillStyle = cor; escrever(c, t1, 40, y, 62, w - 330, 900); escrever(c, t2, 42, y + 52, 32, w - 330, 700); };
     if (qual === 'juntos') { ceu(cl, '#d8f0f2'); c.fillStyle = am; c.beginPath(); c.arc(w * 0.7, h * 0.46, 120, 0, 7); c.fill(); nuvem(w * 0.84, h * 0.6, 40); nuvem(w * 0.2, h * 0.3, 30); c.save(); c.translate(w * 0.58, h * 0.4); c.rotate(-0.35); c.scale(330, 330); c.fillStyle = '#ffffff'; silhuetaDeAviao(c); c.restore(); c.fillStyle = m; c.fillRect(0, h * 0.68, w, h); frase('Destino: juntos', 'o resto é escala', '#ffffff'); }
-    if (qual === 'janela') { ceu(se, se); c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(w * 0.52, 34, 250, 350, 118); c.fill(); c.save(); c.beginPath(); c.roundRect(w * 0.52 + 26, 60, 198, 298, 92); c.clip(); ceu('#3f7fb5', '#ffd1b0'); c.fillStyle = '#fff6dc'; c.beginPath(); c.arc(w * 0.72, 250, 40, 0, 7); c.fill(); nuvem(w * 0.62, 320, 34); nuvem(w * 0.8, 345, 30); c.restore(); c.fillStyle = co; c.fillRect(0, h * 0.68, w * 0.0, h); frase('A janela é sua.', 'o ombro é meu', m, h * 0.36); logoBebitoAir(c, 40, h * 0.76, 64, m, co); return; }
+    if (qual === 'janela') { ceu(se, se); c.fillStyle = '#ffffff'; c.beginPath(); c.roundRect(w * 0.52, 34, 250, 350, 118); c.fill(); c.save(); c.beginPath(); c.roundRect(w * 0.52 + 26, 60, 198, 298, 92); c.clip(); ceu('#3f7fb5', '#ffd1b0'); c.fillStyle = '#fff6dc'; c.beginPath(); c.arc(w * 0.72, 250, 40, 0, 7); c.fill(); nuvem(w * 0.62, 320, 34); nuvem(w * 0.8, 345, 30); c.restore(); c.fillStyle = co; c.fillRect(0, h * 0.68, w * 0.0, h); frase('A janela é sua.', 'o ombro é meu', m, h * 0.36); logoDaWMB(c, 40, h * 0.76, 64, m, co); return; }
     if (qual === 'mala') { ceu(co, '#ffb39e'); c.save(); c.translate(w * 0.72, h * 0.42); c.rotate(0.12); c.fillStyle = hex(P.malaDoAri); c.beginPath(); c.roundRect(-95, -120, 190, 250, 26); c.fill(); c.fillStyle = hex(P.malaDoAriQuina); c.fillRect(-95, -46, 190, 14); c.fillRect(-95, 48, 190, 14); c.fillRect(-34, -158, 12, 40); c.fillRect(22, -158, 12, 40); c.fillRect(-34, -162, 68, 14); pictograma(c, 'coracao', -36, -36, 74, '#ffffff', hex(P.malaDoAri)); c.restore(); c.fillStyle = se; c.fillRect(0, h * 0.68, w, h); frase('Cabe mais um.', 'sempre cabe mais um casaco', m); }
     if (qual === 'saudade') { ceu('#22384f', '#5b6fa0'); const r = sorteio(12); for (let i = 0; i < 90; i++) { c.fillStyle = `rgba(255,255,255,${0.3 + r() * 0.7})`; c.fillRect(r() * w, r() * h * 0.6, 3, 3); } c.fillStyle = '#fff3c9'; c.beginPath(); c.arc(w * 0.78, h * 0.26, 54, 0, 7); c.fill(); c.strokeStyle = '#ffffff'; c.lineWidth = 5; c.setLineDash([14, 12]); c.beginPath(); c.moveTo(w * 0.1, h * 0.56); c.quadraticCurveTo(w * 0.45, h * 0.02, w * 0.72, h * 0.5); c.stroke(); c.setLineDash([]); c.save(); c.translate(w * 0.72, h * 0.5); c.rotate(1.02); c.scale(110, 110); c.fillStyle = '#ffffff'; silhuetaDeAviao(c); c.restore(); c.fillStyle = m; c.fillRect(0, h * 0.68, w, h); frase('Saudade tem milhagem', 'e a gente já juntou tudo', '#ffffff'); }
-    logoBebitoAir(c, w - 268, h * 0.79, 56, qual === 'mala' ? m : '#ffffff', qual === 'mala' ? co : am);
+    logoDaWMB(c, w - 268, h * 0.79, 56, qual === 'mala' ? m : '#ffffff', qual === 'mala' ? co : am);
   });
 }
 

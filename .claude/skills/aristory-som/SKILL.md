@@ -323,3 +323,6 @@ node scripts/musica.mjs /tmp/som   # rende os .wav e mede nível, silêncio e pa
 
 Mudança de som **precisa** de arquivo ouvido antes de ser dada como pronta —
 o equivalente sonoro da foto conferida.
+
+**O Pibble** (o CEO do aeroporto): `pibble` é a vozinha de bebê pedindo, quatro sílabas agudas ("wash my bel-ly", 560–900 Hz em
+triângulo, com um sopro no começo de cada uma), e `pibbleFeliz` o gritinho que sobe e segura. Picos 0,11 e 0,10.

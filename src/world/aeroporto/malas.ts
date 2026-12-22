@@ -39,7 +39,7 @@ const DO_ARI: readonly Colado[] = [
   { id: 'morango', face: 'costas', x: -0.11, y: 0.28, t: 0.16, giro: 0.2 },
   { id: 'a-mais-r', face: 'costas', x: 0.0, y: 0.18, t: 0.13, giro: -0.1 },
   { id: 'a-mais-r', face: 'direita', x: 0, y: 0.47, t: 0.16, giro: -0.15 },
-  { id: 'bebito-air', face: 'direita', x: 0, y: 0.27, t: 0.15, giro: 0.1 },
+  { id: 'wmb', face: 'direita', x: 0, y: 0.27, t: 0.15, giro: 0.1 },
   { id: 'morango', face: 'esquerda', x: 0, y: 0.5, t: 0.14, giro: 0.12 },
   { id: 'estrela-do-ari', face: 'esquerda', x: 0, y: 0.3, t: 0.14, giro: -0.2 },
 ];
@@ -56,7 +56,7 @@ const DO_RENAN: readonly Colado[] = [
   { id: 'fragil', face: 'costas', x: 0.03, y: 0.22, t: 0.24, giro: -0.05 },
   { id: 'a-mais-r', face: 'direita', x: 0, y: 0.5, t: 0.15, giro: 0.12 },
   { id: 'roda-gigante', face: 'direita', x: 0, y: 0.3, t: 0.17, giro: -0.06 },
-  { id: 'bebito-air', face: 'esquerda', x: 0, y: 0.48, t: 0.16, giro: -0.15 },
+  { id: 'wmb', face: 'esquerda', x: 0, y: 0.48, t: 0.16, giro: -0.15 },
   { id: 'pelusa', face: 'esquerda', x: 0, y: 0.29, t: 0.15, giro: 0.1 },
 ];
 

@@ -1,13 +1,13 @@
 import { PALETTE as P } from '../../palette';
 import type { MemoriaPintada } from '../../world/memoriasData';
 import { hex } from '../../world/moveisDaBoutique';
-import { logoBebitoAir } from '../../world/aeroporto/checkin';
+import { logoDaWMB } from '../../world/aeroporto/checkin';
 import { escrever, letra, pictograma } from '../../world/aeroporto/texturasDoAeroporto';
 
 /** OS CARTÕES DE EMBARQUE dos dois, um em cima do outro, com o canhoto picotado (abre no painel de carta) */
 export function cartaoDeEmbarque(naJanela = true): MemoriaPintada {
   return {
-    id: 'cartao-de-embarque', titulo: 'Cartões de embarque', lugar: 'Bebito Air', legenda: 'O destino a gente preenche depois.', proporcao: 1.32,
+    id: 'cartao-de-embarque', titulo: 'Cartões de embarque', lugar: 'WMB Airlines', legenda: 'O destino a gente preenche depois.', proporcao: 1.32,
     pintar(ctx, w, h) {
       ctx.fillStyle = '#dfe9ec'; ctx.fillRect(0, 0, w, h);
       const um = (y: number, giro: number, nome: string, assento: string, cor: string): void => {
@@ -15,7 +15,7 @@ export function cartaoDeEmbarque(naJanela = true): MemoriaPintada {
         ctx.save(); ctx.translate(w / 2, y); ctx.rotate(giro); ctx.translate(-cw / 2, -ch / 2);
         ctx.shadowColor = 'rgba(30,50,60,0.28)'; ctx.shadowBlur = 5 * u; ctx.shadowOffsetY = 2 * u; ctx.fillStyle = '#fffdf6'; ctx.beginPath(); ctx.roundRect(0, 0, cw, ch, 5 * u); ctx.fill(); ctx.shadowColor = 'transparent';
         ctx.save(); ctx.beginPath(); ctx.roundRect(0, 0, cw, ch, 5 * u); ctx.clip(); ctx.fillStyle = cor; ctx.fillRect(0, 0, cw, 21 * u); ctx.restore();
-        logoBebitoAir(ctx, 6 * u, 4 * u, 13 * u, '#ffffff', hex(P.aeroPlaca));
+        logoDaWMB(ctx, 6 * u, 4 * u, 13 * u, '#ffffff', hex(P.aeroPlaca));
         const rot = (t: string, v: string, x: number, yy: number, t2: number, larg: number): void => { ctx.textAlign = 'left'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#7a8b94'; ctx.font = letra(5.4 * u, 700); ctx.fillText(t, x * u, yy * u); ctx.fillStyle = '#22303a'; escrever(ctx, v, x * u, (yy + t2 * 0.86) * u, t2 * u, larg * u, 900); };
         rot('PASSAGEIRO', nome, 7, 28, 12, 78); rot('DE', 'GRU', 7, 49, 16, 40); rot('PARA', '???', 66, 49, 16, 40);
         ctx.save(); ctx.translate(50 * u, 63 * u); pictograma(ctx, 'decolagem', -7 * u, -8 * u, 14 * u, cor, '#fffdf6'); ctx.restore();

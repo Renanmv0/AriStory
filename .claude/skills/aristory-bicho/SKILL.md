@@ -785,6 +785,15 @@ Asa curta não alcança painel. Cada um aperta com o que tem, e o CONTATO é med
   suavização de sempre o bico chega depois do som;
 - o balão de grito (`GritoNoAr`) em tomada de perto: o tamanho sai da distância da lente, e ele se encolhe para dentro da tela.
 
+## Bicho de barriga para cima (o Pibble, o filhote CEO)
+
+`entities/bichos/aeroporto/Pibble.ts` tomba o corpo inteiro com o `dobra = -1.5` do `Funcionario` (em volta do quadril), e
+as pernas são escritas DEPOIS do `super.animar`, que as poria em pé: abertas e dobradas, com as almofadas viradas para a
+câmera. `coceguinha` (0 a 1) é a barriga sendo lavada: uma perna só dispara e os olhos fecham. A barriga redonda tapa o que
+se pendura no peito: a gravata acompanha a inclinação dela. Quem lava é MONTADO numa âncora (`ridePlayer`) atrás da mesa — solto,
+o colisor da mesa o empurrava para longe — e a esponja é `lavarNaCena(quem, 'esponja', 1)`: o `alto` 1 esfrega de lado a
+lado, num tampo. Meça a esponja (`SO=pibble` do `scripts/aeroporto.mjs`).
+
 ## A cor da fala (todo bicho que fala tem a sua)
 
 Sugestão do Ari: quando um personagem fala, a etiqueta do nome e o pontilhado

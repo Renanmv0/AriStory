@@ -14,7 +14,7 @@ import { Cockpit } from '../world/aeroporto/cockpit';
 import { ForaDoAviao } from '../world/aeroporto/foraDoAviao';
 
 /**
- * =============================================== O AEROPORTO — DENTRO DO AVIÃO DA BEBITO AIR
+ * =============================================== O AEROPORTO — DENTRO DO AVIÃO DA WMB AIRLINES
  *
  * O avião cortado como casinha de boneca, com o nariz em `+X`: a cabine dos pilotos, a entrada (a porta, a cozinha de
  * bordo), as cinco fileiras (a 12 é a dos dois) e, no fundo, o banheiro e a copa. A cena vale parada no portão e

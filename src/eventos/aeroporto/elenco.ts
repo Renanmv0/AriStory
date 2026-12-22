@@ -3,6 +3,7 @@ import { Agatha } from '../../entities/bichos/aeroporto/Agatha';
 import { Amalia } from '../../entities/bichos/aeroporto/Amalia';
 import { Clotilde } from '../../entities/bichos/aeroporto/Clotilde';
 import { Filo } from '../../entities/bichos/aeroporto/Filo';
+import { Pibble } from '../../entities/bichos/aeroporto/Pibble';
 import { Ramon } from '../../entities/bichos/aeroporto/Ramon';
 import { Themba } from '../../entities/bichos/aeroporto/Themba';
 import { Tiao } from '../../entities/bichos/aeroporto/Tiao';
@@ -18,6 +19,7 @@ export const ELENCO: Readonly<Record<string, (area: AreaDoBicho) => Bicho>> = {
   amalia: (a) => new Amalia(a),
   themba: (a) => new Themba(a),
   clotilde: (a) => new Clotilde(a),
+  pibble: (a) => new Pibble(a),
   bento: (a) => new VisitanteDaPortaria(a, 'bento', FICHAS.bento.retrato, false, 'turista'),
   beto: (a) => new VisitanteDaPortaria(a, 'beto', FICHAS.beto.retrato, false, 'turista'),
   coala: (a) => new VisitanteDaPortaria(a, 'coala', FICHAS.coala.retrato, false, 'vendedor'),

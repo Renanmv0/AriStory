@@ -19,8 +19,10 @@ decidido** ("depois vamos pensar para onde vamos").
 
 **As quatro cenas** (o caminho): `aeroporto` (o saguão) → `sala-de-embarque` → `corredor-do-aviao` → `dentro-do-aviao`.
 
-**Provisório, à espera do Renan:** TODAS as falas, os nomes das coisas (a companhia "Bebito Air", o Cafezinho da
-Saudade…), os adesivos das malas e os textos das memórias são meus. Se ele der o texto, entra literal.
+**Provisório, à espera do Renan:** TODAS as falas, os nomes das coisas (o Cafezinho da
+Saudade…), os adesivos das malas e os textos das memórias são meus. Se ele der o texto, entra literal. **Do Renan** (2026-12-22): a companhia é a **WMB Airlines** ("Wash My
+Belly", do meme do pibble) e o CEO é um **pibble filhote**. A cor do pelo dele (cinza-azulado) é escolha minha:
+`pibblePelo` e `pibblePeloEscuro`, na paleta.
 
 **O que falta decidir (perguntas ao Renan):** o destino; por onde se chega (o menu do Bebito Mobile, com a estrada até o
 aeroporto — "nós vamos dirigindo até um aeroporto"); e quais adesivos das
@@ -50,6 +52,7 @@ mudamos depois").
 | Amália, a cegonha | comissária | Portugal | trata todo passageiro como bebê; as palavras de Portugal confundem | "Ora, os meus bebitos!" | **pronta** |
 | Comandante Themba, o avestruz | piloto | África do Sul | sonhador, discurso épico; nervoso, enfia a cabeça embaixo do painel | "Hoje nós voamos." | **pronto** |
 | Clotilde, a galinha | copiloto | interior de São Paulo | prática e mandona, tem lista para tudo; em turbulência bota ovo | "Sonha depois, comandante. Cinto." | **pronta** |
+| Pibble, o filhote | CEO da WMB Airlines | — (fala inglês de bebê) | minúsculo e mandão, fala de si em terceira pessoa; toda reunião tem a mesma pauta | "I am Pibble. Wash my belly." | **pronto** |
 
 A história dos dois pilotos: riram deles por serem aves que não voam, e a Clotilde fez a primeira lista da vida, com dois
 itens ("1. voar, 2. juntos"), que está na foto do painel. É o primeiro voo dos dois. A Amália foi ensinada pela Dona
@@ -65,6 +68,11 @@ Preguiça.
 - o coala: os dois experimentam o travesseiro no pescoço e ele dorme antes de dizer o preço (não se compra nada ainda);
 - a Dona Preguiça e o Tiquinho na vidraça, ele pulando na mureta; o Bento e o Beto perto da porta, com as malinhas deles, até
   a dupla entrar no avião (`EMBARCADOS`): daí em diante estão na fileira 13.
+- o **Pibble**, no meio do saguão (`src/eventos/aeroporto/ceo.ts`, a mesa em `world/aeroporto/mesaDoCeo.ts`): a mesa de
+  diretoria de mogno, a cadeira de presidente que ele nunca usou, o retrato oficial e, em cima da mesa, a BANHEIRA de pés
+  de garra onde ele despacha de barriga para cima (de longe ele cochila e, de vez em quando, exige). A reunião: o que quer
+  dizer WMB, e "Quem lava a barriga do chefe?" — um esfrega, a perninha dispara, a espuma cresce, o chuveirinho enxagua, a
+  viagem é APROVADA e ele dorme no meio da ata. O logo (a cauda com a patinha) é o `logoDaWMB`, em `checkin.ts`;
 
 **Quem leva os dois até o céu** (`src/eventos/aeroporto/turmaDoVoo.ts`):
 
@@ -99,7 +107,7 @@ poltronas de massagem, o duty free, o aviãozinho de brincar, as letras PARTIU (
 aviões": o trenzinho trazendo as malas dos dois, que sobem a esteira do porão uma atrás da outra.
 
 **O corredor** (`src/scenes/corredorDoAviao.ts`): o "L" suspenso sobre o pátio, com janelas de verdade, os cartazes da
-Bebito Air, o painel de comando com o botão "não aperte", e a Amália na porta aberta do avião.
+WMB Airlines, o painel de comando com o botão "não aperte", e a Amália na porta aberta do avião.
 
 **Dentro do avião** (`src/scenes/dentroDoAviao.ts`): o avião cortado como casinha de boneca, o nariz em `+X`. A cabine dos
 pilotos, a entrada com a cozinha de bordo e os rebuçados, as cinco fileiras (a 12 é a dos dois: a janela, o cartão de
@@ -152,7 +160,7 @@ malas rolando do lado de cada um), `cartaoDeEmbarque.ts`, `prosa.ts` (a conversa
 
 ## Testar
 
-`node scripts/aeroporto.mjs /tmp/ae` (`SO=fora|chegar|fazer|partida|voo|elenco|esteira|coplanar|peso`, `CENA=…`, `IDS=piano,globo`, `CEL=1`).
+`node scripts/aeroporto.mjs /tmp/ae` (`SO=fora|chegar|fazer|partida|voo|elenco|pibble|esteira|coplanar|peso`, `CENA=…`, `IDS=piano,globo`, `CEL=1`).
 Peso na vista de entrada, com a turma: saguão 427 desenhos / 275 mil triângulos, sala 323 / 216 mil, corredor 215 / 109 mil, dentro do avião 491 / 310 mil (cinco
 bichos, as asas e o pátio). A `partida` grava a decolagem inteira e mede a ponta do bico em cada botão (até 12 mm);
 `VEZ=primeira|outra` separa as duas, para rodar ao mesmo tempo. Os sons do voo: `plimDoCinto`, `cacarejo`, `ventoDaCabine` (fundo, emendado) e `ovo`; a música das

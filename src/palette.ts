@@ -2310,6 +2310,7 @@ export const PALETTE = {
   falaAmalia: 0x1f6f9a, // o azul do uniforme de bordo
   falaThemba: 0x3d4a78, // o azul-noite do quepe
   falaClotilde: 0xc9433c, // o vermelho da crista
+  falaPibble: 0xe58a93, // o rosa da barriga
 
   /*
    * AS TINTAS DO ATELIÊ DE TINGIMENTO (mezanino da boutique da Estella): a
@@ -3876,6 +3877,17 @@ export const PALETTE = {
   // branco, ripado de madeira quente e a sinalização amarela de letra preta
   aeroCeu: 0xcfe6f3,
   // O TIÃO, o tatu-bola do despacho
+  // o PIBBLE, o filhote CEO da WMB Airlines, e a mesa dele (a cor do pelo é escolha minha: troca-se aqui)
+  pibblePelo: 0x8f99a8, // cinza-azulado
+  pibblePeloEscuro: 0x737d8d,
+  pibbleBranco: 0xfcf8f3, // o peito, o focinho e as patas
+  pibbleRosa: 0xf9bdb8, // a barriga mais importante da empresa
+  pibbleNariz: 0x4d4853,
+  ceoMogno: 0x8a4a30,
+  ceoMognoEscuro: 0x64331f,
+  ceoOuro: 0xe6b84e,
+  ceoCouro: 0x245a4c,
+  ceoLouca: 0xfffaf3,
   tiaoCasco: 0xc79a62, // o casco dourado-areia (claro de propósito: cinza de tatu lia triste)
   tiaoCascoEscuro: 0x9a6f40, // a sombra entre uma placa e outra
   tiaoPele: 0xeccfa6, // a cara, a barriga e as patas
@@ -3944,7 +3956,7 @@ export const PALETTE = {
   amaliaPonta: 0x2c2f38, // a ponta preta da asa
   amaliaBico: 0xef6a4a,
   amaliaPerna: 0xe25f45,
-  amaliaUniforme: 0x12607c, // o tailleur da Bebito Air
+  amaliaUniforme: 0x12607c, // o tailleur da WMB Airlines
   amaliaUniformeEscuro: 0x0c4459,
   amaliaLenco: 0xff7a66,
   amaliaManta: 0xf7c6cf, // a mantinha
@@ -3980,7 +3992,7 @@ export const PALETTE = {
   aeroVidro: 0xbfe3ee,
   aeroTela: 0x0e2438,
   aeroTelaClara: 0x4cc3e8,
-  // a companhia de brincadeira, Bebito Air: o azul-petróleo e o coral
+  // a companhia de brincadeira, WMB Airlines: o azul-petróleo e o coral
   aeroMarca: 0x0f6e84,
   aeroMarcaClara: 0x35a7b8,
   aeroCoral: 0xff7a66,

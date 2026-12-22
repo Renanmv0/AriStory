@@ -14,6 +14,7 @@ const SAGUAO: readonly Aviso[] = [
   ['A mala verde da esteira 2 está girando sozinha.', 'Sozinha. Há uma hora. Como dói.'],
   ['Passageiros Bento e Beto: a mala abriu de novo.', '¡De NOVO!'],
   ['Última chamada para Caracas. Última MESMO.', '…Bom. Penúltima.'],
+  ['Um aviso da presidência da WMB Airlines:', '“Wash. My. Belly.” …Que homem. Que FILHOTE.'],
   ['O café está quente. A despedida, também.', 'Dona Filó, guarde esse lenço.'],
 ];
 const SALA: readonly Aviso[] = [

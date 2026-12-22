@@ -16,6 +16,8 @@ export type SomNome =
   | 'plimDoCinto'
   | 'cacarejo'
   | 'ventoDaCabine'
+  | 'pibble'
+  | 'pibbleFeliz'
   | 'tecla'
   | 'chavinha'
   | 'telasLigando'
@@ -765,6 +767,15 @@ export const EFEITOS: Record<SomNome, Receita> = {
   /** o sopro de dentro do avião voando: é fundo, a cena emenda um no outro */
   ventoDaCabine: ({ ctx, destino, t, n }) => {
     chiado(ctx, destino, { quando: t, dur: 4.4, vol: 0.06, freq: n % 2 ? 330 : 290, glide: n % 2 ? 290 : 330, sustenta: 0.62 });
+  },
+
+  /** o PIBBLE pedindo: a vozinha de bebê em quatro sílabas ("wash my bel-ly"), aguda e mandona */
+  pibble: ({ ctx, destino, t }) => {
+    for (const [d, a, b, dur] of [[0, 560, 700, 0.2], [0.22, 620, 600, 0.12], [0.37, 820, 900, 0.17], [0.57, 760, 520, 0.3]] as const) { tom(ctx, destino, { freq: a, glide: b, quando: t + d, dur, vol: 0.1, tipo: 'triangle', ataque: 0.025 }); tom(ctx, destino, { freq: a * 2.01, glide: b * 2.01, quando: t + d, dur: dur * 0.9, vol: 0.028, tipo: 'sine', ataque: 0.03 }); chiado(ctx, destino, { quando: t + d, dur: 0.06, vol: 0.03, freq: 2400 }); }
+  },
+  /** e o gritinho de felicidade: "iéééi" */
+  pibbleFeliz: ({ ctx, destino, t }) => {
+    for (const [d, a, b, dur] of [[0, 640, 1080, 0.22], [0.2, 1080, 980, 0.34]] as const) { tom(ctx, destino, { freq: a, glide: b, quando: t + d, dur, vol: 0.09, tipo: 'triangle', ataque: 0.03 }); tom(ctx, destino, { freq: a * 1.5, glide: b * 1.5, quando: t + d, dur: dur * 0.8, vol: 0.02, tipo: 'sine', ataque: 0.03 }); }
   },
 
   /** ---- A PARTIDA DO AVIÃO: o "tac" do bico da Clotilde no botão (o `n` alterna a altura: em fila, vira um batuquinho) */

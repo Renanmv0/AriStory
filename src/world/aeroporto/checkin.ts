@@ -11,7 +11,7 @@ import { borrachaDaEsteira, escrever, letra, pictograma, ripado, silhuetaDeAviao
 /**
  * ================================================== O CHECK-IN
  *
- * A ilha de balcões da Bebito Air com a esteira que leva as malas para trás da parede, os
+ * A ilha de balcões da WMB Airlines com a esteira que leva as malas para trás da parede, os
  * totens de fazer check-in sozinho, o despacho automático, a fila de fita, a máquina de
  * embrulhar mala e os carrinhos. Tudo olha para `+Z`.
  */
@@ -20,19 +20,30 @@ const tom = (n: number): string => hex(n);
 
 // ---------------------------------------------------------------- as telas
 
-/** o logotipo da companhia de brincadeira: a cauda com o coração e o nome */
-export function logoBebitoAir(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, cor: string, destaque: string): void {
+/** a PATINHA da companhia (a almofada e os quatro dedos), de raio `r` */
+export function patinha(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, cor: string): void {
+  ctx.save(); ctx.translate(x, y); ctx.fillStyle = cor;
+  ctx.beginPath(); ctx.moveTo(0, -r * 0.12); ctx.bezierCurveTo(r * 0.5, -r * 0.12, r * 0.78, r * 0.42, r * 0.5, r * 0.66); ctx.bezierCurveTo(r * 0.3, r * 0.82, r * 0.14, r * 0.62, 0, r * 0.62); ctx.bezierCurveTo(-r * 0.14, r * 0.62, -r * 0.3, r * 0.82, -r * 0.5, r * 0.66); ctx.bezierCurveTo(-r * 0.78, r * 0.42, -r * 0.5, -r * 0.12, 0, -r * 0.12); ctx.fill();
+  for (const [dx, dy, g] of [[-0.68, -0.18, -0.45], [-0.26, -0.6, -0.14], [0.26, -0.6, 0.14], [0.68, -0.18, 0.45]] as const) { ctx.beginPath(); ctx.ellipse(dx * r, dy * r, r * 0.19, r * 0.27, g, 0, 7); ctx.fill(); }
+  ctx.restore();
+}
+
+/**
+ * o logotipo da WMB AIRLINES ("Wash My Belly": o nome é do Renan, 2026-12-22, do meme do pibble): a cauda do avião com a
+ * patinha, as três letras e o "airlines" miúdo
+ */
+export function logoDaWMB(ctx: CanvasRenderingContext2D, x: number, y: number, h: number, cor: string, destaque: string): void {
   ctx.save();
   ctx.translate(x, y);
   ctx.fillStyle = destaque;
   ctx.beginPath(); ctx.moveTo(0, h); ctx.lineTo(h * 0.62, h); ctx.lineTo(h * 1.02, 0); ctx.lineTo(h * 0.58, 0); ctx.closePath(); ctx.fill();
-  pictograma(ctx, 'coracao', h * 0.38, h * 0.3, h * 0.42, '#ffffff', destaque);
-  ctx.fillStyle = cor; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-  ctx.font = letra(h * 0.74, 900);
-  ctx.fillText('bebito', h * 1.14, h * 0.56);
-  const w = ctx.measureText('bebito').width;
-  ctx.font = letra(h * 0.74, 400);
-  ctx.fillText('air', h * 1.14 + w + h * 0.14, h * 0.56);
+  patinha(ctx, h * 0.55, h * 0.54, h * 0.23, '#ffffff');
+  ctx.fillStyle = cor; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+  ctx.font = letra(h * 0.86, 900);
+  ctx.fillText('WMB', h * 1.12, h * 0.85);
+  const w = ctx.measureText('WMB').width;
+  ctx.font = letra(h * 0.44, 700);
+  ctx.fillText('airlines', h * 1.12 + w + h * 0.1, h * 0.85);
   ctx.restore();
 }
 
@@ -40,7 +51,7 @@ export function telaDoBalcao(n: number, fala: string, detalhe: string, cor: numb
   return texturaDePlaca(`aero-balcao:${n}:${fala}:${detalhe}`, 512, 224, (ctx, w, h) => {
     ctx.fillStyle = tom(cor); ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = 'rgba(255,255,255,0.10)'; ctx.beginPath(); ctx.moveTo(w * 0.62, h); ctx.lineTo(w * 0.84, 0); ctx.lineTo(w, 0); ctx.lineTo(w, h); ctx.fill();
-    logoBebitoAir(ctx, 24, 20, 48, '#ffffff', tom(P.aeroCoral));
+    logoDaWMB(ctx, 24, 20, 48, '#ffffff', tom(P.aeroCoral));
     ctx.fillStyle = tom(P.aeroPlaca); ctx.beginPath(); ctx.roundRect(w - 122, 16, 104, 104, 16); ctx.fill();
     ctx.fillStyle = tom(P.aeroPlacaTinta); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.font = letra(78, 900); ctx.fillText(String(n), w - 70, 73);
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'left'; escrever(ctx, fala, 26, 134, 46, w - 170, 900);
@@ -53,7 +64,7 @@ function telaDoTotem(): THREE.CanvasTexture {
     const g = ctx.createLinearGradient(0, 0, 0, h);
     g.addColorStop(0, tom(P.aeroMarca)); g.addColorStop(1, tom(P.aeroTela));
     ctx.fillStyle = g; ctx.fillRect(0, 0, w, h);
-    logoBebitoAir(ctx, 34, 26, 44, '#ffffff', tom(P.aeroCoral));
+    logoDaWMB(ctx, 34, 26, 44, '#ffffff', tom(P.aeroCoral));
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     escrever(ctx, 'Oi! Vamos viajar?', w / 2, 118, 38, w - 40, 900);
     const botoes: ReadonlyArray<readonly [Pictograma, string, number]> = [['decolagem', 'Fazer check-in', P.aeroCoral], ['mala', 'Etiqueta de mala', P.aeroMarcaClara], ['info', 'Meu assento', P.aeroMarcaClara]];
@@ -70,7 +81,7 @@ function telaDoTotem(): THREE.CanvasTexture {
 function telaDoDespacho(): THREE.CanvasTexture {
   return texturaDePlaca('aero-despacho', 384, 300, (ctx, w, h) => {
     ctx.fillStyle = tom(P.aeroTela); ctx.fillRect(0, 0, w, h);
-    logoBebitoAir(ctx, 26, 20, 38, '#ffffff', tom(P.aeroCoral));
+    logoDaWMB(ctx, 26, 20, 38, '#ffffff', tom(P.aeroCoral));
     pictograma(ctx, 'mala', w / 2 - 54, 76, 108, tom(P.aeroTelaClara), tom(P.aeroTela));
     ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
     escrever(ctx, 'Ponha a mala deitada', w / 2, 216, 32, w - 30, 900);

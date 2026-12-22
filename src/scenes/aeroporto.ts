@@ -7,6 +7,7 @@ import { cartaoDeEmbarque } from '../eventos/aeroporto/cartaoDeEmbarque';
 import { MalasNaMao } from '../eventos/aeroporto/malasNaMao';
 import { FILO, TIAO } from '../eventos/aeroporto/prosa';
 import { radioDoAeroporto } from '../eventos/aeroporto/radioDoRamon';
+import { montarOCeo } from '../eventos/aeroporto/ceo';
 import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
 import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
@@ -488,6 +489,9 @@ export const aeroporto: SceneDef = {
     });
     // o Tião, a Dona Filó, o coala dos travesseiros, o Bento e o Beto
     const turma: TurmaDoSaguao = montarTurmaDoSaguao(w, t, cam, { despacho: { x: DESPACHOS[0].x, z: Z0 + 1.95, esteira: DESPACHOS[0].x - 0.22, lona: DESPACHO.lona }, cafe: { x: emX, z: CAFE_Z }, banca: { x: emX, z: LEMBRANCAS_Z } }, sombra);
+
+    // o Pibble, o CEO, na mesa dele (e na banheira em cima dela)
+    montarOCeo(w, t, cam, sombra);
 
     // ============================================================ os bancos, os canteiros, as placas
     const canteiros: ReadonlyArray<readonly [number, number, number, number, number]> = [[-11.4, -4.4, 5.2, 1.1, 1.9], [7.4, -1.6, 1.1, 3.6, 2.1], [-8.2, 11.4, 4.4, 1.1, 1.7], [19.8, 11.6, 2.6, 1.1, 1.8]];

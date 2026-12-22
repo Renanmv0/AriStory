@@ -1845,7 +1845,7 @@ export class CharacterRig {
 
   /**
    * LAVANDO O ÔNIBUS: `'esponja'` esfrega a lataria em roda (o braço direito, com a esponja que a cena põe na mão, e o
-   * esquerdo apoiado nela); `'mangueira'` segura a pistola com as duas mãos na altura do peito, e `alto` (0 a 1) ergue
+   * esquerdo apoiado nela; `alto` em 1 esfrega DE LADO A LADO, num tampo: a barriga do Pibble); `'mangueira'` segura a pistola com as duas mãos na altura do peito, e `alto` (0 a 1) ergue
    * a mira para o céu. `null` devolve os braços devagar. Só de pé (sentado, nadando ou deitado não vale).
    */
   lavar(pose: 'esponja' | 'mangueira' | null, alto = 0): void {
@@ -2753,11 +2753,12 @@ export class CharacterRig {
     };
     if (this.lavagem === 'esponja') {
       const t = this.relogioDaLavagem * 6.5;
-      mix(this.armR.rotation, -2.0 + Math.sin(t) * 0.24, 0, 0.42 + Math.cos(t) * 0.26);
-      mix(this.armL.rotation, -1.55 + Math.sin(t * 0.5) * 0.05, 0, 0.18);
+      const b = this.miraAlta;
+      mix(this.armR.rotation, -2.0 - 0.1 * b + Math.sin(t) * (0.24 - 0.16 * b), 0, 0.42 - 0.06 * b + Math.cos(t) * (0.26 + 0.04 * b));
+      mix(this.armL.rotation, -1.55 + 0.6 * b + Math.sin(t * 0.5) * 0.05, 0, 0.18);
       this.body.rotation.z += Math.cos(t) * 0.04 * k;
-      this.body.rotation.x += 0.05 * k;
-      this.head.rotation.x += 0.06 * k;
+      this.body.rotation.x += (0.05 + 0.05 * b) * k;
+      this.head.rotation.x += (0.06 + 0.12 * b) * k;
       this.head.rotation.z += Math.cos(t) * 0.05 * k;
       this.maoDir.rotation.set(-this.armR.rotation.x, 0, -this.armR.rotation.z);
     } else if (this.lavagem === 'lancar' || this.lavagem === 'varrer') {

@@ -1,15 +1,15 @@
 import { PALETTE as P } from '../../palette';
 import type { MemoriaPintada } from '../memoriasData';
 import { hex } from '../moveisDaBoutique';
-import { logoBebitoAir } from './checkin';
+import { logoDaWMB } from './checkin';
 import { escrever, letra, pictograma } from './texturasDoAeroporto';
 
-/** O CARTÃO DE SEGURANÇA do bolso da poltrona: os quadrinhos de bonequinho, na versão da Bebito Air (abre no painel de carta) */
+/** O CARTÃO DE SEGURANÇA do bolso da poltrona: os quadrinhos de bonequinho, na versão da WMB Airlines (abre no painel de carta) */
 export function cartaoDeSeguranca(): MemoriaPintada {
   return {
-    id: 'cartao-de-seguranca', titulo: 'Instruções de segurança', lugar: 'Bebito Air', legenda: 'Leia abraçado.', proporcao: 1.32,
+    id: 'cartao-de-seguranca', titulo: 'Instruções de segurança', lugar: 'WMB Airlines', legenda: 'Leia abraçado.', proporcao: 1.32,
     pintar(c, w, h) {
-      const u = w / 660, m = hex(P.aeroMarca), co = hex(P.aeroCoral), am = hex(P.aeroPlaca); c.fillStyle = '#fbf7ec'; c.fillRect(0, 0, w, h); c.fillStyle = m; c.fillRect(0, 0, w, 78 * u); logoBebitoAir(c, 18 * u, 18 * u, 42 * u, '#ffffff', am); c.fillStyle = '#ffffff'; c.textAlign = 'right'; c.textBaseline = 'middle'; escrever(c, 'Para a sua segurança', w - 20 * u, 41 * u, 27 * u, 330 * u, 900);
+      const u = w / 660, m = hex(P.aeroMarca), co = hex(P.aeroCoral), am = hex(P.aeroPlaca); c.fillStyle = '#fbf7ec'; c.fillRect(0, 0, w, h); c.fillStyle = m; c.fillRect(0, 0, w, 78 * u); logoDaWMB(c, 18 * u, 18 * u, 42 * u, '#ffffff', am); c.fillStyle = '#ffffff'; c.textAlign = 'right'; c.textBaseline = 'middle'; escrever(c, 'Para a sua segurança', w - 20 * u, 41 * u, 27 * u, 330 * u, 900);
       const gente = (x: number, y: number, t: number, cabelo: string, roupa: string, bracos: readonly [number, number, number, number] = [-0.5, 0.3, 0.5, 0.3], sentado = false): void => { c.save(); c.translate(x, y); c.scale(t, t); c.lineCap = 'round'; c.strokeStyle = '#41525e'; c.lineWidth = 13; for (const s of [-1, 1]) { c.beginPath(); c.moveTo(s * 9, 30); if (sentado) { c.lineTo(s * 9 + 26, 36); c.lineTo(s * 9 + 28, 62); } else c.lineTo(s * 11, 66); c.stroke(); } c.fillStyle = roupa; c.beginPath(); c.roundRect(-20, -14, 40, 50, 15); c.fill(); c.strokeStyle = roupa; c.lineWidth = 11; c.beginPath(); c.moveTo(-16, -4); c.lineTo(bracos[0] * 60, bracos[1] * 60); c.moveTo(16, -4); c.lineTo(bracos[2] * 60, bracos[3] * 60); c.stroke(); c.fillStyle = cabelo; for (let i = 0; i < 9; i++) { const a = Math.PI + i * Math.PI / 8; c.beginPath(); c.arc(Math.cos(a) * 23, -38 + Math.sin(a) * 21, 12, 0, 7); c.fill(); } c.fillStyle = '#f0c8a4'; c.beginPath(); c.arc(0, -34, 22, 0, 7); c.fill(); c.fillStyle = '#2b2024'; for (const s of [-8, 8]) { c.beginPath(); c.arc(s, -34, 3, 0, 7); c.fill(); } c.strokeStyle = '#2b2024'; c.lineWidth = 2.6; c.beginPath(); c.arc(0, -29, 6, 0.3, 2.8); c.stroke(); c.restore(); };
       const ari = '#9a5b32', re = '#241a1c', qx = (i: number): number => (18 + (i % 3) * 211) * u, qy = (i: number): number => (94 + Math.floor(i / 3) * 196) * u;
       const quadros: ReadonlyArray<readonly [string, () => void]> = [

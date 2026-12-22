@@ -5,11 +5,11 @@ import { hex, por, texturaDePlaca, torneado } from '../moveisDaBoutique';
 import { Lote } from '../lojaDeRoupas';
 import { sorteio } from '../texturasDeChao';
 import { caixa, haste, juntas, pronta, rolo } from './kit';
-import { logoBebitoAir } from './checkin';
+import { logoDaWMB } from './checkin';
 import { letra, pictograma } from './texturasDoAeroporto';
 
 /**
- * =============================================== O AVIÃO DA BEBITO AIR
+ * =============================================== O AVIÃO DA WMB AIRLINES
  *
  * 27 m de avião de verdade: a fuselagem é uma pele só, de anéis (o nariz arredondado e
  * caído, o corpo reto e a cauda que afina subindo), com a pintura inteira num canvas — as
@@ -80,7 +80,7 @@ function pintura(): THREE.CanvasTexture {
       c.fillStyle = 'rgba(190,230,245,0.4)'; vidro([[1.2, 0.12], [1.2, 0.3], [1.8, 0.24], [1.8, 0.1]]); vidro([[1.3, 0.8], [1.36, 0.94], [2.0, 0.84], [1.92, 0.72]]);
     });
     // o nome: de um lado lê do bico para a cauda; do outro, espelhado, para ler certo também
-    const nome = (x: number, y: number): void => { c.save(); c.translate(x, y); c.scale(1, 1); logoBebitoAir(c, 0, 0, 108, barriga, coral); c.restore(); };
+    const nome = (x: number, y: number): void => { c.save(); c.translate(x, y); c.scale(1, 1); logoDaWMB(c, 0, 0, 108, barriga, coral); c.restore(); };
     nome(X(6.0), Y(0.62));
     c.save(); c.translate(X(6.0) + 620, h - Y(0.62)); c.rotate(Math.PI); nome(0, 0); c.restore();
     for (const s of [0, 1]) { c.save(); if (s) { c.translate(X(3.2), h - Y(1.45)); c.rotate(Math.PI); } else c.translate(X(2.95), Y(1.45)); c.font = letra(30, 800); c.fillStyle = barriga; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('PP-A+R', 0, 0); c.restore(); }
@@ -180,7 +180,7 @@ export function aviaoBebito(portaAberta = true, vivo = false): THREE.Group {
     por(g, caixa(0.12, po.alto + 0.14, 0.08, 0.03, 1), P.aeroAluminio, x - 0.02, po.soleira + po.alto / 2 - 0.1, po.z - po.largura / 2); por(g, caixa(0.12, po.alto + 0.14, 0.08, 0.03, 1), P.aeroAluminio, x - 0.02, po.soleira + po.alto / 2 - 0.1, po.z + po.largura / 2);
     const f = por(g, caixa(0.12, po.alto, po.largura, 0.05, 2), P.aeroAco, x + 0.12, po.soleira + po.alto / 2 - 0.1, po.z + po.largura + 0.1); f.rotation.y = 0.08;
   }
-  return pronta(g, 'aviao-da-bebito-air');
+  return pronta(g, 'aviao-da-wmb');
 }
 
 /** O TRENZINHO DE MALAS: o trator amarelo e `n` vagões cheios (os dois primeiros lugares ficam vagos para as malas da dupla) */

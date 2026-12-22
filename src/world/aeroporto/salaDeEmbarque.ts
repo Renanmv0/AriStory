@@ -6,7 +6,7 @@ import { extrudar, Lote } from '../lojaDeRoupas';
 import { granito, inoxEscovado, tramaDeTecido, veioDeMadeira } from '../texturasDeCasa';
 import { novaTextura, sorteio } from '../texturasDeChao';
 import { caixa, comTextura, haste, impressa, juntas, pronta, rolo, tela, vidro } from './kit';
-import { logoBebitoAir } from './checkin';
+import { logoDaWMB } from './checkin';
 import { borrachaDaEsteira, escrever, letra, painelDeAluminio, pictograma, placaAmarela, silhuetaDeAviao } from './texturasDoAeroporto';
 
 /** ================================================ A SALA DE EMBARQUE: a vidraça, os portões e o que se faz esperando */
@@ -80,7 +80,7 @@ export function balcaoDoPortao(numero: string, destino: string, estado: string):
   por(g, caixa(0.16, 0.05, 0.12, 0.02), P.aeroPreto, 0.12, 1.07, 0.18); por(g, tubo([[0.05, 1.1, 0.18], [0.12, 1.14, 0.18], [0.19, 1.1, 0.18]], 0.018, 10, 7), P.aeroPreto);
   for (const s of [-1, 1]) haste(g, P.aeroGrafite, 0.035, 2.4, s * 0.78, 0, -0.5, 10);
   por(g, caixa(1.86, 0.78, 0.1, 0.03), P.aeroPreto, 0, 2.2, -0.45);
-  tela(g, texturaDePlaca(`aero-tela-portao:${numero}:${destino}:${estado}`, 640, 250, (c, w, h) => { c.fillStyle = tom(P.aeroTela); c.fillRect(0, 0, w, h); logoBebitoAir(c, 20, 16, 40, '#ffffff', tom(P.aeroCoral)); c.fillStyle = tom(P.aeroPlaca); c.beginPath(); c.roundRect(w - 140, 14, 124, 108, 14); c.fill(); if (numero === '♥') pictograma(c, 'coracao', w - 118, 26, 82, tom(P.aeroCoral), tom(P.aeroPlaca)); else { c.fillStyle = tom(P.aeroPlacaTinta); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = letra(78, 900); c.fillText(numero, w - 78, 73); } c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.textBaseline = 'middle'; escrever(c, destino, 22, 124, 60, w - 180, 900); c.fillStyle = tom(P.aeroTelaClara); escrever(c, estado, 24, 196, 38, w - 50, 700); }), 1.76, 0.69, 0, 2.2, -0.396);
+  tela(g, texturaDePlaca(`aero-tela-portao:${numero}:${destino}:${estado}`, 640, 250, (c, w, h) => { c.fillStyle = tom(P.aeroTela); c.fillRect(0, 0, w, h); logoDaWMB(c, 20, 16, 40, '#ffffff', tom(P.aeroCoral)); c.fillStyle = tom(P.aeroPlaca); c.beginPath(); c.roundRect(w - 140, 14, 124, 108, 14); c.fill(); if (numero === '♥') pictograma(c, 'coracao', w - 118, 26, 82, tom(P.aeroCoral), tom(P.aeroPlaca)); else { c.fillStyle = tom(P.aeroPlacaTinta); c.textAlign = 'center'; c.textBaseline = 'middle'; c.font = letra(78, 900); c.fillText(numero, w - 78, 73); } c.fillStyle = '#ffffff'; c.textAlign = 'left'; c.textBaseline = 'middle'; escrever(c, destino, 22, 124, 60, w - 180, 900); c.fillStyle = tom(P.aeroTelaClara); escrever(c, estado, 24, 196, 38, w - 50, 700); }), 1.76, 0.69, 0, 2.2, -0.396);
   return pronta(g, 'balcao-do-portao');
 }
 
@@ -242,7 +242,7 @@ export function corredorPorFora(reto: number, lado: number, chao: number): THREE
     const c = comTextura(new THREE.BoxGeometry(l, a, comp), chapa, P.aeroAco); const uv = c.geometry.attributes.uv, n = c.geometry.attributes.normal, q = c.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, Math.abs(n.getX(i)) > 0.5 ? q.getZ(i) : q.getX(i), Math.abs(n.getY(i)) > 0.5 ? q.getZ(i) : q.getY(i)); c.position.y = a / 2 - 0.1; t.add(c);
     por(t, caixa(l + 0.12, 0.14, comp + 0.02, 0.04, 1), P.aeroGrafite, 0, a - 0.06, 0); por(t, caixa(l + 0.08, 0.2, comp + 0.01, 0.04, 1), P.aeroGrafite, 0, -0.12, 0);
     for (const s of [-1, 1]) { const j = Math.floor(comp / 1.5); for (let i = 0; i < j; i++) { por(t, caixa(0.06, 0.86, 1.06, 0.03, 1), P.aeroAluminio, s * (l / 2 + 0.005), 1.55, -comp / 2 + (i + 0.5) * comp / j); por(t, caixa(0.07, 0.72, 0.92, 0.03, 1), P.aeroTelaClara, s * (l / 2 + 0.006), 1.55, -comp / 2 + (i + 0.5) * comp / j); } por(t, new THREE.BoxGeometry(0.03, 0.22, comp - 0.1), P.aeroMarca, s * (l / 2 + 0.01), 0.72, 0); por(t, new THREE.BoxGeometry(0.03, 0.05, comp - 0.1), P.aeroCoral, s * (l / 2 + 0.012), 0.9, 0); }
-    if (nome) { const p = por(t, new THREE.PlaneGeometry(2.6, 0.42), toon(0xffffff, { mapa: texturaDePlaca('aero-nome-corredor', 640, 104, (c2, w, h) => { c2.fillStyle = tom(P.aeroMarca); c2.fillRect(0, 0, w, h); logoBebitoAir(c2, 150, 16, 70, '#ffffff', tom(P.aeroCoral)); }) }), l / 2 + 0.04, 2.25, 0); p.rotation.y = Math.PI / 2; }
+    if (nome) { const p = por(t, new THREE.PlaneGeometry(2.6, 0.42), toon(0xffffff, { mapa: texturaDePlaca('aero-nome-corredor', 640, 104, (c2, w, h) => { c2.fillStyle = tom(P.aeroMarca); c2.fillRect(0, 0, w, h); logoDaWMB(c2, 150, 16, 70, '#ffffff', tom(P.aeroCoral)); }) }), l / 2 + 0.04, 2.25, 0); p.rotation.y = Math.PI / 2; }
   };
   trecho(reto - 0.4, 0, -(reto - 0.4) / 2 - 0.2, 0, true); const zr = -reto - 1.0;
   por(g, new THREE.CylinderGeometry(1.75, 1.75, a, 26), P.aeroAluminio, 0, a / 2 - 0.1, zr); por(g, new THREE.CylinderGeometry(1.84, 1.84, 0.16, 26), P.aeroGrafite, 0, a - 0.05, zr); por(g, new THREE.CylinderGeometry(1.8, 1.8, 0.2, 26), P.aeroGrafite, 0, -0.12, zr); por(g, new THREE.CylinderGeometry(1.765, 1.765, 0.7, 26, 1, true), P.aeroTelaClara, 0, 1.55, zr); for (let i = 0; i < 13; i++) { const an = i * Math.PI * 2 / 13; por(g, new THREE.BoxGeometry(0.09, 0.74, 0.09), P.aeroAluminio, Math.sin(an) * 1.76, 1.55, zr + Math.cos(an) * 1.76).rotation.y = an; }
