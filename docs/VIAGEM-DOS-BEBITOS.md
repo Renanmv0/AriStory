@@ -204,10 +204,9 @@ jogo escapa); os números e as ligações são `src/eventos/aeroporto/orelhao.ts
 - **É mistério** (o Renan: "não aparecesse nada"): a tela não diz que há segredo nem quantos. O papel "Rabiscos na parede" só
   existe depois do primeiro acerto, e mostra só o que já foi achado. As pistas moram no mundo: o voo 67 que o Ramón anuncia, a foto
   214 do Bento, as LETRAS das teclas (um número pode ser palavra) e a telefonista, que fala quando o número não existe.
-- **1508, a data do namoro** (o número é do Renan): quem atende é o Renan daquele dia; o painel de palhetas vira inteiro (15:08,
-  portão ♥, "COM VOCE" em todo destino), a luz baixa e os dois dançam na frente dele. **As falas são provisórias**, e nenhuma
-  cita o mês: 1508 lido como dia e mês é 15 de AGOSTO, e o Renan escreveu "15 de outubro" (seria 1510). Falta ele confirmar;
-  troca-se em `DATA_DO_NAMORO`, e o painel, a hora e o voo acompanham.
+- **1508, a data do namoro: 15 de AGOSTO** (confirmada pelo Renan): quem atende é o Renan daquele dia; o painel de palhetas
+  vira inteiro (15:08, portão ♥, "COM VOCE" em todo destino), a luz baixa e os dois dançam na frente dele. As falas são
+  provisórias (o Renan pode mandar as dele, que entram literais). O número mora em `DATA_DO_NAMORO`.
 - **Os outros**: 2828 (AU AU, o Walter), 6428 (MIAU, o Pelusa), 274 (ARI), 23456 (BEIJO), 67 (o Ramón e o Gatito), 962 (WMB, o
   Pibble) e 214 (o Bento e o Beto). Os oito dão a memória "Lista telefônica".
 - Teste: `SO=orelhao CENA=aeroporto node scripts/aeroporto.mjs /tmp/ae` (`PARTE=numeros|1508`, `VEZ=1|2`, `NUMEROS=67,214`, `CEL=1`).

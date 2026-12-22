@@ -21,7 +21,7 @@ import { BENTO, BETO, RAMON } from './prosa';
  * `ligacoes`. As letras das teclas são as do telefone, então um número pode ser uma PALAVRA: BEIJO é 23456, MIAU é 6428.
  * As falas são provisórias (minhas), menos o número do namoro, que é do Renan.
  */
-export const DATA_DO_NAMORO = '1508'; // o número que o Renan escolheu; nenhuma fala cita o mês (falta ele confirmar)
+export const DATA_DO_NAMORO = '1508'; // 15 de agosto (confirmado pelo Renan, 2026-12-22)
 
 export interface NumeroDoOrelhao { id: string; numero: string; /** o que fica rabiscado na parede DEPOIS de achar */ nota: string }
 export const NUMEROS: readonly NumeroDoOrelhao[] = [
