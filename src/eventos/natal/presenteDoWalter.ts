@@ -71,7 +71,7 @@ export function bandejaDaCeia(){
   bandeja.add(guarda);return {bandeja,guarda,doces,lugares};
 }
 
-export function montarPresenteDoWalter(w:WorldBuilder,mesa:{x:number;z:number},altura:number){
+export function montarPresenteDoWalter(w:WorldBuilder,mesa:{x:number;z:number},altura:number,aoEntregar:()=>void){
   const g=w.game,{bandeja,guarda,doces,lugares}=bandejaDaCeia();
   const centro=v(mesa.x-.14,altura,mesa.z+.04), partida=v(mesa.x-1.46,.025,mesa.z-.46), chegada=partida.clone().add(v(.03,0,1.53));
   const walter=new Walter({minX:partida.x,maxX:partida.x,minZ:partida.z,maxZ:chegada.z});
@@ -183,6 +183,7 @@ export function montarPresenteDoWalter(w:WorldBuilder,mesa:{x:number;z:number},a
         await g.say('Ele ficou sério pra levar dois biscoitos. Pra comer o dele, abanou até a bandeja.', 'Renan');if(!viva)return;
         if(!repetindo){
           g.setFlag(PRESENTE_WALTER);
+          aoEntregar();
           g.unlock({id:'natal-2026-presente-walter',title:'O último é do garçom',place:'Deque do Mania de Churrasco',icon:'🐾',
             note:'Walter estreou a bandeja de Natal levando os biscoitos da ceia nas costas. A patinha de abóbora era dele.'});
           // a Gina é a próxima da lista, e está ali do lado: na guarita do portão do clube (sem ônibus)

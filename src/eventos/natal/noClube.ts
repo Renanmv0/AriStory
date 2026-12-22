@@ -12,6 +12,7 @@ import { VaporDaPiscina } from '../../world/natal/vaporDaPiscina';
 import { Pisca } from '../../world/natal/cercaDeNatal';
 import { fioDePisca } from '../../world/natal/piscaDeFora';
 import { arvoreDeNatalDoParque, RAIO_DO_CANTEIRO } from '../../world/natal/arvoreDoParque';
+import { anoitecerLaFora } from './noiteLaFora';
 import { EnfeitesDaBeira, type EnfeiteNaBeira, type TipoDeEnfeite } from '../../world/natal/enfeitesDaBeira';
 import { bengalaGigante, lampiaoDaCeia, renaDeLuz } from '../../world/natal/enfeitesDaCeia';
 import { bonecoDeNeve } from '../../world/pracaDeGelo';
@@ -267,6 +268,8 @@ export function montarNatalNoClube(w: WorldBuilder, pecas: PecasDoClubeDeNatal):
     // o piso da piscina varrido (a neve em montinhos nas juntas), e a grama, neve fofa
     trocasExtras: [[PISO_DA_PISCINA, { jeito: 'polvilho', cor: P.neveDoChao, quanto: 0.22 }]],
   });
+  // nas duas noites de Natal o clube também está de noite
+  anoitecerLaFora(w, { arvore: A0 });
   w.aoDesmontar(() => vapor.dispose());
   w.root.userData.natalNoClube = { vapor, neve, arvore, enfeites, luzes: luzes.length, guardaSois: pecas.guardaSois.map((gs) => gs.peca) };
   return neve;

@@ -8,7 +8,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { FACHADA } from '../../world/frenteDaCasa';
 import { fundir } from '../../world/fundir';
 import { estrela } from '../../world/uniformeDosGatitos';
-import { VESTIRAM, CONVITE, PRESENTE_PELUSA, ARVORE_ACESA, PRIMEIRA_NEVE, listaAteOPelusa, natalAtivo } from '../Natal';
+import { VESTIRAM, CONVITE, PRESENTE_PELUSA, ARVORE_ACESA, PRIMEIRA_NEVE, jaNevou, listaAteOPelusa } from '../Natal';
 import { montarFlocoDoPelusa } from './flocoDoPelusa';
 import { conviteDaGina } from './conviteDaGina';
 import { nevar } from './neve';
@@ -154,8 +154,9 @@ export function janelaDaRuaAVista(g:GameAPI){
   return !g.flag(VESTIRAM) || !g.flag(ARVORE_ACESA) || g.flag(JANELA);
 }
 
+/** a mesma regra do parque e do clube: nenhum lugar fica verde com os outros já nevados */
 export function quintalNevado(g:GameAPI){
-  return natalAtivo(g) && g.flag(JANELA);
+  return jaNevou(g);
 }
 
 /** meia espessura do pilar do portão (`MURO.ladoDoPilar / 2`): a face de fora, onde mora o painel com a boca de cartas */

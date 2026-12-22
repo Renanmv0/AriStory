@@ -1738,6 +1738,34 @@ a conversa), o Capy (a boia × a conversa) e a janela do Pelusa (o floco × "Olh
 
 Teste: `scripts/umPrompt.mjs`.
 
+### 5.16 As noites de Natal do lado de fora, e o ensaio num save avançado (FEITO, 2026-12-22)
+
+O Renan pediu para testar o Natal inteiro como ele vai entrar no jogo: com a chave ligada (numa cópia, fora do site)
+e em cima de um save de quem já jogou tudo (o carro, a portaria, os encontros da estrada, o quintal decorado, a
+mochila cheia). O que só aparecia assim, e foi consertado:
+
+- **A noite não saía da sala.** Na véspera (de volta da ceia) e na última noite a sala ficava de noite, mas o jardim
+  estava em pleno dia, e, na véspera, o quarto, o parque e o clube também. A pergunta agora mora num lugar só,
+  `noiteDeNatalLaFora(g)` (`eventos/natal/noiteLaFora.ts`), e `anoitecerLaFora(w, …)` põe o céu de base, a luz dos
+  postes, as poças quentes na neve (as de `luzDaNoiteNoParque.ts`, que passou a aceitar lampião de porta e janela) e
+  as janelas das casinhas acesas. O jardim e o quarto tocam a canção de sininhos da sala. No dia 25, quem anoitece o
+  parque continua sendo a foto da turma (§5.8).
+- **Gente em dois lugares no dia 25.** O Gatito podia estar lavando o ônibus na escola e, ao mesmo tempo, no parque
+  com a turma; e o clube e a estufa vazios ofereciam rever os presentes, com o Noel, o Capy e a Josefina falando sem
+  estar ali. Os pontos deles se calam no dia (`ausentarNaCena`), e o banho do ônibus não é sorteado.
+
+- **O álbum da Gina não aparecia na mesma visita.** O Walter ganhava o presente, o Renan dizia "ela tá aqui pertinho,
+  na guarita do portão", e quem ia direto só ouvia o convite para trabalhar na portaria: o álbum era montado na
+  entrada do clube, e só saindo e voltando ele chegava à janela. Agora a cadeia inteira (Noel, Capy, Walter, Gina)
+  monta o próximo na hora em que o de antes é entregue (`prepararAlbum`, em `scenes/clube.ts`). Os testes não viam
+  porque reabriam a página a cada presente.
+- **O jardim da casa** pergunta pela neve do mesmo jeito que o parque e o clube (`jaNevou`): nos atalhos de teste ele
+  ficava verde com o resto do mundo nevado.
+
+Os testes são o `scripts/natalNoiteLaFora.mjs` e o `scripts/natalCompleto.mjs`, um robô que joga o Natal inteiro, do
+pedido do Papita ao fim, sem recarregar a página. Em cima do save avançado ele termina sem erro, e nada do save some:
+a carteira, a mochila, as roupas, as tintas, o carro e o quintal são os de antes, com 16 enfeites a mais no baú.
+
 ## 6. Depois (perguntas ao Renan)
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.

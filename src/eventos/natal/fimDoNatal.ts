@@ -15,6 +15,7 @@ import type { PecasDaSala } from './meiaNoite';
 import { DIA_DE_NATAL, FIM_DO_NATAL, FOTO_DOS_DOIS, natalAtivo } from '../Natal';
 import { diaDeNatalCompleto, fotoNaArvoreFeita } from './proximoPasso';
 import { guardarOsEnfeitesDeNatal } from '../quintal';
+import { noiteDaVespera } from './noiteLaFora';
 
 /*
  * O FIM DO NATAL (`docs/NATAL.md` §5.7; as respostas do Renan, 2026-12-09).
@@ -467,7 +468,8 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
  */
 export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto): void {
   const g0 = w.game;
-  if (!noiteDoDia25(g0)) return;
+  // (na véspera, de volta da ceia, o quarto também fica de noite, como a sala — e a cama é a de sempre)
+  if (!noiteDoDia25(g0) && !noiteDaVespera(g0)) return;
   // a casa inteira está de noite (o quarto também, antes da foto); a cama só fecha o Natal depois dela
   const noite: NoiteEmCasa = anoitecerEmCasa(w, pecas);
   pecas.ligarAbajur(true);

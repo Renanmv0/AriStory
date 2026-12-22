@@ -21,7 +21,7 @@ import { haloDeLampada } from '../../world/furniture';
 import { circuloEncosta } from '../../world/collision';
 import { HolofoteDoShow, NAMORADEIRA, caboDosHolofotes, namoradeiraDoCamarote, placaDeReservado } from '../../world/natal/palcoDoGelo';
 import { luzDoMomento, momentoDoDia, momentoEmBranco, momentoNaFila, type MomentoDoCeu } from '../../world/noite';
-import { NOITE_NO_PARQUE } from './fotoNaArvore';
+import { NOITE_NO_PARQUE } from './noiteLaFora';
 import { CEU_DE_INVERNO } from './neveNoParque';
 import type { EstadoDaGuerra } from './guerraDeNeve';
 

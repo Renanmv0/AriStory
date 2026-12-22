@@ -24,6 +24,7 @@ import { Josefina } from '../../entities/bichos/Josefina';
 import { Capy } from '../../entities/bichos/Capy';
 import { Walter } from '../../entities/bichos/Walter';
 import { CADERNO_DE_FIGURINOS, DE_SEMPRE, lookGuardado, trocarLook, turmaNaCena } from '../figurinos';
+import { anoitecerLaFora } from './noiteLaFora';
 import { diaDeNatalNoParque, falouNoDia, jaNevou } from '../Natal';
 import { montarNeveNoParque, type PecasDaNeve } from './neveNoParque';
 import { montarBolinhasDeNeve } from './bolinhasDeNeve';
@@ -185,6 +186,8 @@ export function montarNatalNoParque(w: WorldBuilder, pecas: PecasDoParqueDeNatal
   if (!diaDeNatalNoParque(g0)) {
     enfeitarABeira(w, pecas, bengalas);
     montarNeveNoParque(w, { agua: pecas.agua, doParque, limpas: [pecas.mesaDePiquenique] });
+    // na véspera, de volta da ceia, o parque também está de noite (no dia 25 quem anoitece é a foto da turma)
+    anoitecerLaFora(w, { arvore: C });
     return;
   }
 

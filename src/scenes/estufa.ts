@@ -2454,7 +2454,8 @@ export const estufa: SceneDef = {
      */
     ausentarNaCena(w, {
       bichos: [josefina],
-      interacoes: ['estufa:josefina', 'estufa:lojinha', 'estufa:pegar-regador'],
+      // (e, no dia de Natal, o rever das plaquinhas dela, que tem fala dela)
+      interacoes: ['estufa:josefina', 'estufa:lojinha', 'estufa:pegar-regador', 'natal:placas-das-mudas'],
       recados: [{ recados: [RECADOS_DO_CLUBE.josefina], autor: 'Josefina', x: BALCAO.x - 0.9, z: BALCAO.z - 1.2, giro: Math.PI / 4 }],
     });
   },

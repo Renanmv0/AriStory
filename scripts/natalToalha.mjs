@@ -157,14 +157,15 @@ try {
       await passarAte('estufa da Josefina fica no clube'); await foto('caminho-da-estufa');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-estella')));
-      await abrir('?natal&cena=clube');await usar('Visitar as mudas de Natal');
+      // (num save em que a estufa já abriu, a porta é a de sempre; a visita de Natal não mexe nessa história)
+      await abrir('?natal&cena=clube');const aduboAntes=await p.evaluate(()=>window.jogo.flag('adubo-entregue'));await usar(await p.evaluate(()=>window.jogo.flag('adubo-entregue'))?'Entrar na estufa':'Visitar as mudas de Natal');
       await p.waitForFunction(()=>window.jogo.current.def.id==='estufa'&&!window.jogo.transitioning);
       await usar('Pintar o presente da Josefina');await escolher('🍃 Raminhos de azevinho');await escolher('Deixar para depois');
       await abrir('?natal&cena=estufa');await usar('Entregar as plaquinhas');await escolher('💧 Fazer a primeira rega');
       await passarAte('Vou guardar');await foto('josefina-na-estufa');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-josefina')));
-      assert.equal(await p.evaluate(()=>window.jogo.flag('adubo-entregue')),false);
+      assert.equal(await p.evaluate(()=>window.jogo.flag('adubo-entregue')),aduboAntes);
       await usar('Voltar pro jardim');
       await p.waitForFunction(()=>window.jogo.current.def.id==='clube'&&!window.jogo.transitioning);
       await usar('Dar o presente do Noel');await escolher('🍑 Pêssego do Ari');await escolher('Deixar para depois');
@@ -185,7 +186,8 @@ try {
       await passarAte('guarita do portão');await foto('caminho-da-guarita');
       await p.waitForFunction(()=>{document.querySelector('.dialogue.show')?.click();return !window.jogo.camOmbro;});
       assert.ok(await p.evaluate(()=>window.jogo.flag('natal:2026:presente-walter')));
-      await abrir('?natal&cena=clube');await usar('Entregar o álbum da Gina');await escolher('🎄 Preparar o álbum da Gina');
+      // O álbum chega à guarita na mesma visita (sem sair do clube depois do Walter).
+      await usar('Entregar o álbum da Gina');await escolher('🎄 Preparar o álbum da Gina');
       await escolher('🍽️ Seu lugar na mesa');await escolher('Entregar depois');
       await abrir('?natal&cena=clube');await usar('Entregar o álbum da Gina');await escolher('🎁 Entregar o álbum');await escolher('🎁 Chamar a Gina');
       await passarAte('na mesma foto');await foto('foto-no-album-da-gina');

@@ -29,7 +29,12 @@ interface Lote {
 
 const DEITADA = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(1, 0, 0), -Math.PI / 2);
 
-export function montarLuzDaNoiteNoParque(w: WorldBuilder, arvore: { x: number; z: number }): LuzDaNoiteNoParque {
+export function montarLuzDaNoiteNoParque(
+  w: WorldBuilder,
+  arvore: { x: number; z: number } | null,
+  /** outras lâmpadas da cena (o lampião da porta, a janela acesa): (x, z, raio) */
+  outras: ReadonlyArray<readonly [number, number, number]> = [],
+): LuzDaNoiteNoParque {
   const quantas = { postes: 0, lanternas: 0, arvore: 0 };
   let lotes: Lote[] | null = null;
   let lanternas: Lote | null = null;
@@ -64,7 +69,7 @@ export function montarLuzDaNoiteNoParque(w: WorldBuilder, arvore: { x: number; z
 
   const montar = (): Lote[] => {
     // os postes: a lanterna de cada um, onde a cena a montou
-    const postes: Array<readonly [number, number, number]> = [];
+    const postes: Array<readonly [number, number, number]> = [...outras];
     w.root.updateMatrixWorld(true);
     const p = new THREE.Vector3();
     w.root.traverse((o) => {
@@ -74,12 +79,12 @@ export function montarLuzDaNoiteNoParque(w: WorldBuilder, arvore: { x: number; z
     const beira = w.root.userData.enfeitesDaBeira as EnfeitesDaBeira | undefined;
     const daBeira = (beira?.lugares ?? []).filter((e) => e.tipo === 'lanterna');
     fases = daBeira.map((e) => (e.x * 12.9898 + e.z * 78.233) % 6.283);
-    quantas.postes = postes.length;
+    quantas.postes = postes.length - outras.length;
     quantas.lanternas = daBeira.length;
-    quantas.arvore = 2;
+    quantas.arvore = arvore ? 2 : 0;
     const todos: Lote[] = [];
     const lanternasNaBeira = daBeira.map((e) => [e.x, e.z, 0.95] as const);
-    const daArvore = [[arvore.x, arvore.z, 5.2], [arvore.x, arvore.z, 3.3]] as const;
+    const daArvore = arvore ? [[arvore.x, arvore.z, 5.2], [arvore.x, arvore.z, 3.3]] as const : [];
     // cada jeito de luz em dois lotes: a TINTA (a neve amarelada) e a SOMA, fraca (o brilho no caminho escuro)
     lanternas = lote(lanternasNaBeira, luzNoChao(P.luzDaVela, 0.22), 0.033, 'luz-das-lanternas-na-neve');
     const tintaDasLanternas = lote(lanternasNaBeira, tintaDeLuz(P.luzDaVela, 0.55), 0.031, 'tinta-das-lanternas-na-neve');

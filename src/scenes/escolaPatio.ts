@@ -9,6 +9,7 @@ import { LimusineDaValentina, LIMUSINE } from '../world/limusineDaValentina';
 import { DESFILOU } from '../eventos/bebitoMobile/desfileDaValentina';
 import { ONIBUS_ESCOLAR, onibusEscolarDosGatitos } from '../world/onibusEscolarDosGatitos';
 import { gatitoVaiLavar, montarGatitoLavandoOOnibus } from '../eventos/gatitoLavaOOnibus';
+import { diaDeNatalNoParque } from '../eventos/Natal';
 import { emAula } from './escolaAula';
 import { Vento } from '../core/shaders';
 import { toon } from '../core/materials';
@@ -554,8 +555,9 @@ export const escolaPatio: SceneDef = {
       w.blockBox(VAGA_DO_ONIBUS.x, VAGA_DO_ONIBUS.z, (ONIBUS_ESCOLAR.frente - ONIBUS_ESCOLAR.tras) / 2 + 0.1, ONIBUS_ESCOLAR.largura / 2 + 0.05);
       w.root.userData.onibusEscolarNaEscola = VAGA_DO_ONIBUS;
       // DE VEZ EM QUANDO, o Gatito está ao lado dele, em cima de um caixote, dando banho no ônibus (pedido do Renan):
-      // só depois de conhecido no saguão, e nunca com a aula chamada (aí ele espera a turma na Sala 1)
-      if (g.flag('gatito-conhecido') && !emAula(g) && gatitoVaiLavar()) {
+      // só depois de conhecido no saguão, e nunca com a aula chamada (aí ele espera a turma na Sala 1) nem no dia de
+      // Natal (aí ele está no Villa-Lobos, com a turma toda)
+      if (g.flag('gatito-conhecido') && !emAula(g) && !diaDeNatalNoParque(g) && gatitoVaiLavar()) {
         montarGatitoLavandoOOnibus(w, { x: VAGA_DO_ONIBUS.x - 0.9, face: VAGA_DO_ONIBUS.z + ONIBUS_ESCOLAR.largura / 2 });
       }
     }

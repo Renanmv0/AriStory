@@ -49,14 +49,8 @@ const H = (k) => p.evaluate((k) => {
 /** a próxima fala aberta, já escrita inteira: quem fala e o texto */
 const proximaFala = async () => {
   await p.waitForFunction(() => document.querySelector('.dialogue.show') && !window.jogo.transitioning, null, { timeout: 30000 });
-  // a máquina de escrever: espera o texto parar de crescer
-  let antes = '';
-  for (;;) {
-    await p.waitForTimeout(250);
-    const agora = await p.evaluate(() => document.querySelector('.dialogue.show .text')?.textContent ?? '');
-    if (agora && agora === antes) break;
-    antes = agora;
-  }
+  // a máquina de escrever acabou (com a máquina cheia, "o texto parou de crescer" lia a fala pela metade)
+  await p.waitForFunction(() => document.querySelector('.dialogue.show .text')?.textContent && window.jogo.ui.typing == null, null, { timeout: 60000 });
   return p.evaluate(() => {
     const d = document.querySelector('.dialogue.show');
     return { quem: d.querySelector('.who')?.textContent?.trim() ?? '', texto: d.querySelector('.text')?.textContent?.trim() ?? '' };

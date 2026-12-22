@@ -467,10 +467,17 @@ export const clube: SceneDef = {
     w.add(gina.group);
     gina.aoSoar = () => g.som('apito');
 
-    const albumDeNatal = presenteNaGuarita(g) ? doNatalAqui(() => montarAlbumDaGina(w, gina, new THREE.Vector3(
-      ginaX + .10, guaritaNova ? GUARITA_DO_CLUBE.balcao.topo : 1.42,
-      GUARITA.z + (guaritaNova ? GUARITA_DO_CLUBE.balcao.frente - .23 : 1.19),
-    ))) : null;
+    // o álbum chega à janela na entrada do clube ou, na mesma visita, assim que o Walter ganha o presente dele
+    // (`prepararAlbum`, lá na bandeja: "a Gina tá aqui pertinho, na guarita")
+    let albumDeNatal: ReturnType<typeof montarAlbumDaGina> | undefined;
+    const prepararAlbum = () => {
+      if (albumDeNatal || !presenteNaGuarita(g)) return;
+      albumDeNatal = doNatalAqui(() => montarAlbumDaGina(w, gina, new THREE.Vector3(
+        ginaX + .10, guaritaNova ? GUARITA_DO_CLUBE.balcao.topo : 1.42,
+        GUARITA.z + (guaritaNova ? GUARITA_DO_CLUBE.balcao.frente - .23 : 1.19),
+      )));
+    };
+    prepararAlbum();
 
     const falarComOPorteiro = w.interact({
       id: 'clube:portaria',
@@ -625,7 +632,10 @@ export const clube: SceneDef = {
     let bandejaDeNatal: ReturnType<typeof montarPresenteDoWalter> | undefined;
     const prepararBandeja = () => {
       if (!bandejaDeNatal && presenteNoRestaurante(g)) {
-        bandejaDeNatal = doNatalAqui(() => montarPresenteDoWalter(w, mesaDaCeia, MESA_DO_RESTAURANTE.tampo + .004));
+        bandejaDeNatal = doNatalAqui(() => montarPresenteDoWalter(w, mesaDaCeia, MESA_DO_RESTAURANTE.tampo + .004, () => {
+          prepararAlbum();
+          falarComOPorteiro.label = 'Entregar o álbum da Gina';
+        }));
       }
     };
     prepararBandeja();
@@ -1243,6 +1253,7 @@ export const clube: SceneDef = {
     // a luz de verdade dos postes (world/mobiliarioDoParque.ts): quatro luzes
     // que vão para os postes mais perto da dupla
     const luzesDosPostes = new LuzesDosPostes(w.root);
+    luzesDosPostes.grupo.userData.luzes = luzesDosPostes; // (a noite de Natal acende por aqui)
     w.add(luzesDosPostes.grupo);
     w.onUpdate((dt) => luzesDosPostes.update(dt, w.game.playerPosition()));
     w.add(w.place(waterFountain(), 11.5, 0, 3.4));
@@ -2250,6 +2261,8 @@ export const clube: SceneDef = {
       interacoes: [
         'clube:portaria', 'clube:salva-vidas', 'clube:josefina', 'clube:dar-o-adubo',
         'clube:noel', 'clube:dar-as-sementes', 'clube:bar', 'clube:mesa-do-restaurante',
+        // (no dia de Natal) o rever dos presentes deles: sem isto, o Noel e o Capy falavam sem estar ali
+        'natal:coqueteleira', 'natal:boia-do-capy', 'natal:bandeja-do-walter',
       ],
       recados: [
         { recados: [RECADOS_DO_CLUBE.gina], autor: 'Gina', x: guaritaNova ? GUARITA.x + 2.7 : GUARITA.x + 2.0, z: guaritaNova ? GUARITA.z + 2.75 : GUARITA.z + 2.1, giro: Math.PI / 4 },

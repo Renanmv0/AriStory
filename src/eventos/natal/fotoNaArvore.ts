@@ -16,7 +16,8 @@ import { diaDeNatalCompleto } from './proximoPasso';
 import { CEU_DE_INVERNO } from './neveNoParque';
 import type { EstadoDaGuerra } from './guerraDeNeve';
 import { montarLuzDaNoiteNoParque } from './luzDaNoiteNoParque';
-import { CREPUSCULO, NOITE, luzDoMomento, momentoDoDia, momentoEmBranco, momentoNaFila, type MomentoDoCeu } from '../../world/noite';
+import { NOITE_COMO_BASE, NOITE_NO_PARQUE } from './noiteLaFora';
+import { CREPUSCULO, luzDoMomento, momentoDoDia, momentoEmBranco, momentoNaFila, type MomentoDoCeu } from '../../world/noite';
 import { ALTURA_DA_LENTE, cameraNoTripe } from '../../world/natal/cameraNoTripe';
 import { RAIO_DO_CANTEIRO } from '../../world/natal/arvoreDoParque';
 
@@ -49,15 +50,9 @@ export const MEMORIA_DA_FOTO = 'natal-2026-foto-da-turma';
 
 type V2 = { x: number; z: number };
 
-/** a noite do parque no Natal: a da clareira, com a luz da lua vindo do lado da câmera (de trás, tudo ficaria na sombra) */
-export const NOITE_NO_PARQUE: MomentoDoCeu = {
-  ...NOITE, alto: P.ceiaNoiteAlto, baixo: P.ceiaNoiteBaixo, ambiente: P.luzDaNoiteDaCeia, forcaAmbiente: 0.95,
-  sol: P.luar, forcaSol: 0.75, dirSol: [14, 20, 9],
-};
 const DIA_DE_INVERNO: MomentoDoCeu = momentoDoDia(CEU_DE_INVERNO as SceneAmbient);
 /** o crepúsculo da neve: o da clareira, com o sol do mesmo lado (sem a sombra girando no meio da tarde) */
 const CREPUSCULO_DE_NEVE: MomentoDoCeu = { ...CREPUSCULO, dirSol: [14, 12, 9], forcaSol: 0.7 };
-const NOITE_COMO_BASE: Partial<SceneAmbient> = { ...CEU_DE_INVERNO, ...luzDoMomento(NOITE_NO_PARQUE) };
 
 export interface MoradorDoParque {
   readonly bicho: Bicho;

@@ -22,11 +22,15 @@ assert.equal(await existe(),true);
 assert.equal(await p.evaluate(()=>window.jogo.flag('sentinela-teste')),false);
 // antes da montagem (a caixa de enfeites, scripts/natalMontagem.mjs) a árvore está vazia e não acende
 assert.equal(await p.evaluate(()=>window.jogo.current.world.interactables.find(i=>i.id==='natal:pinheiro').enabled),false);
+// a caixa chega com o pedido do Papita feito (scripts/natalPedido.mjs)
+await p.evaluate(()=>window.jogo.setFlag('natal:2026:pedido-do-papita'));await p.reload();await pronta();
 assert.ok(await p.evaluate(()=>window.jogo.current.world.interactables.some(i=>i.id==='natal:montar')));
 await p.evaluate(()=>window.jogo.setFlag('natal:2026:casa-montada'));await p.reload();await pronta();
 assert.ok(await p.evaluate(()=>!window.jogo.current.world.interactables.some(i=>i.id==='natal:montar')));
 async function abrir(){
  await p.waitForFunction(()=>window.jogo.current.world.interactables.find(i=>i.id==='natal:pinheiro')?.available);
+ // ao pé da árvore (a casa de quem já jogou muito tem outros prompts perto da porta)
+ await p.evaluate(()=>{const i=window.jogo.current.world.interactables.find(i=>i.id==='natal:pinheiro');window.jogo.debugPlace(i.x,i.z);});
  await p.locator('.prompt.show').filter({hasText:/árvore|Natal/}).waitFor();await p.locator('.action-btn').tap();
  await p.locator('.escolhas.show button').first().waitFor({timeout:7000});
 }

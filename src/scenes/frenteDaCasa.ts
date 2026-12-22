@@ -1,5 +1,6 @@
 import { neveBatida } from '../world/texturasDeGelo';
 import { neveNoQuintal, quintalNevado } from '../eventos/natal/primeiraNeve';
+import { anoitecerLaFora, musicaDaNoiteDeNatal } from '../eventos/natal/noiteLaFora';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { Collider, SceneDef } from '../core/types';
@@ -96,6 +97,8 @@ export const frenteDaCasa: SceneDef = {
   },
   spawn: { x: CASA.x, z: CASA.z + 1.5, facing: 0 },
   figurinos: true,
+  // as duas noites de Natal: a canção de sininhos da sala vem até o jardim
+  musica: musicaDaNoiteDeNatal,
   entries: {
     'da-casa': { x: CASA.x, z: CASA.z + 1.5, facing: 0 },
     'da-rua': { x: PORTAO.x + 3.2, z: (CALCADA.z0 + CALCADA.z1) / 2, facing: -Math.PI / 2 },
@@ -186,6 +189,14 @@ export const frenteDaCasa: SceneDef = {
     // (por dentro do muro da frente corre o portão da garagem quando abre: ninguém anda nessa faixa)
     w.blockBox((X_DO_PILAR_DA_GARAGEM + xPilarE) / 2, zMuro - 0.28, (xPilarE - X_DO_PILAR_DA_GARAGEM) / 2, 0.14);
     neveNoQuintal(w,CASA,xPilarD,zMuro,MURO.alto);
+    // de noite na véspera e na última noite: o lampião da porta, os dois do portão e as janelas acesas pintam a neve
+    anoitecerLaFora(w, {
+      lampadas: [
+        [CASA.x + FACHADA.porta.largura / 2 + 0.42, CASA.z + 0.7, 1.7],
+        [xPilarE, zMuro, 1.5], [xPilarD, zMuro, 1.5],
+        [CASA.x - FACHADA.janela.x, CASA.z + 0.95, 1.35], [CASA.x + FACHADA.janela.x, CASA.z + 0.95, 1.35],
+      ],
+    });
     // o interfone e a boca de cartas, no pilar da direita do portão
     jardim.add(w.place(painelDoPortao(), xPilarD, 1.22, zMuro + meioPilar + 0.001));
     // a hera também desce da parede do fundo da garagem, por cima do carro

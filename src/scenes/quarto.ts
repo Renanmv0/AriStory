@@ -2,7 +2,8 @@ import { pelusaEspiaANeve } from '../eventos/Natal';
 import { natalNoQuarto } from '../eventos/natal/encomenda';
 import { pedidoDeNatalNoQuarto } from '../eventos/natal/pedidoDeNatal';
 import { montarHalloweenNoQuarto } from '../eventos/halloween/noQuarto';
-import { montarFimDoNatalNoQuarto, musicaDaUltimaNoite } from '../eventos/natal/fimDoNatal';
+import { montarFimDoNatalNoQuarto } from '../eventos/natal/fimDoNatal';
+import { musicaDaNoiteDeNatal } from '../eventos/natal/noiteLaFora';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import type { GameAPI, SceneDef } from '../core/types';
@@ -88,8 +89,8 @@ export const quarto: SceneDef = {
   id: 'quarto',
   name: 'Quarto do Ari',
   subtitle: 'a porta que fica sempre encostada',
-  // a última noite do Natal (`eventos/natal/fimDoNatal.ts`): a canção de sininhos da sala
-  musica: musicaDaUltimaNoite,
+  // as noites do Natal (a véspera e a última): a canção de sininhos da sala
+  musica: musicaDaNoiteDeNatal,
   ambient: {
     sky: 0xe2eef7,
     indoor: true,

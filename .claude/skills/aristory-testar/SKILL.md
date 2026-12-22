@@ -66,6 +66,12 @@ ruído. Qualquer outro erro de console é erro de verdade.
 
 ## Lições de teste que já custaram tempo
 
+- **História em cadeia se testa SEM recarregar.** Um teste que reabre a cena a cada passo (`abrir('?natal&cena=clube')`)
+  remonta tudo, e esconde o ponto que só nasce no `build`: o álbum da Gina logo depois do presente do Walter existia
+  para trinta testes e não para quem jogava. O `scripts/natalCompleto.mjs` é o molde do robô que joga a história
+  inteira de uma vez (desenho desligado, relógio acelerado, um gesto por volta).
+- **Texto de fala só se lê com `window.jogo.ui.typing == null`**: "parou de crescer" lê a fala pela metade com a
+  máquina cheia.
 - **Mudança de desempenho se prova com foto igual.** A comparação pixel a
   pixel de duas cargas da página tem RUÍDO de fundo (textura granulada, como a
   do tapete, varia entre a primeira e a segunda carga): compare antes a página
