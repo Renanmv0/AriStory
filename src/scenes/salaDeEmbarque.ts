@@ -166,7 +166,7 @@ export const salaDeEmbarque: SceneDef = {
       onInteract: async (g) => {
         g.lockPlayer(true); olhandoFora = true;
         await cam.ir({ de: V(-12.1, 1.95, Z0 + 1.7), para: V(meu.x + 2.4, 0.4, meu.z - 4), fov: 60 }, 1.8); g.som('turbina');
-        await conversa(g, [[A, 'É ESSE? Esse grandão?'], [R, 'Esse. Com coração no rabo e tudo.']]);
+        await conversa(g, [[A, 'É ESSE? Esse grandão?'], [R, 'Esse. Com um filhote pintado no rabo e tudo.']]);
         const tr = patio.trilho; await g.escurecerTela(true); patio.arrumar(0);
         await cam.ir({ de: V(tr.x + 5.2, CHAO_DO_PATIO + 3.0, tr.esteira.z + 6.4), para: V(tr.esteira.x + 1.6, CHAO_DO_PATIO + 1.3, tr.esteira.z - 1.5), fov: 52 }, 0.02); await g.escurecerTela(false);
         g.som('motorDoBebito'); await t.durante(4.2, (k) => patio.arrumar(k)); depuracaoDaSala.malas = 1;

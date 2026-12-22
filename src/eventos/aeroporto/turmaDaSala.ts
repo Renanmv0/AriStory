@@ -47,7 +47,7 @@ export function montarTurmaDaSala(w: WorldBuilder, t: Relogio, cam: CameraDePert
     g.unlock({ id: 'viagem-preguica', title: 'A primeira aeromoça', place: 'Sala de embarque', note: 'Ela hoje só vem ver os aviões subirem, com o Tiquinho grudado no vidro.', icon: '🦥' });
   }, [
     async () => { const g = w.game; await conversa(g, [[A, 'A senhora vai viajar hoje?'], [PREGUICA, 'Eu não, meu bem. Eu vim acenar.'], [PREGUICA, 'Quem está lá em cima gosta… de saber que tem alguém embaixo.'], [R, 'Acena pra gente?'], [PREGUICA, 'Já comecei. Até vocês subirem… dá tempo.']]); },
-    async () => { const g = w.game; await vista(); await conversa(g, [[A, 'Tiquinho, qual é o seu preferido?'], ['Tiquinho', '…!'], [R, 'O do coração no rabo. Bom gosto.'], [PREGUICA, 'Ele guardou o nariz… no vidro. Todo dia tem um novo.']]); },
+    async () => { const g = w.game; await vista(); await conversa(g, [[A, 'Tiquinho, qual é o seu preferido?'], ['Tiquinho', '…!'], [R, 'O do filhote no rabo. Bom gosto.'], [PREGUICA, 'Ele guardou o nariz… no vidro. Todo dia tem um novo.']]); },
     async () => { const g = w.game; await conversa(g, [[PREGUICA, 'O segredo da turbulência… é…'], [A, '…'], [A, 'Ela dormiu?'], [R, 'Acho que esse é o segredo.']]); },
   ]);
   w.interact({ id: 'sala:preguica', x: PX - 0.2, z: PZ + 0.95, radius: 1.2, label: 'Falar com a Dona Preguiça', icon: '🦥', priority: 1, highlight: avo.group, onInteract: async (g) => { await prosaDePerto(g, cam, comAAvo, () => prosasDela(g)); l.olharFora(false); } });
