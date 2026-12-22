@@ -763,6 +763,15 @@ A BOLINHA do Tião é uma segunda malha com as mesmas placas (o corpo encolhe pa
 ela é a cena (`rolar(metros)` gira o miolo; o chapéu fica quieto em cima). A cabeça que dá a volta inteira (`girarACabeca`)
 soma o giro POR FORA do alvo: interpolar até 2π faria o caminho de volta.
 
+O molde cresceu com os quatro do voo (o Ramón papagaio, a Amália cegonha, o Themba avestruz, a Clotilde galinha):
+
+- **`PescocoVivo`**: o pescoço comprido que afina e é remoldado a cada quadro entre o ombro e a cabeça (`moldar(base, sai,
+  chega, nuca)`): a cabeça vai para um PONTO e o pescoço acompanha. É assim que o Themba enfia a cabeça embaixo do painel;
+- **`casca(pai, meias, meio, { de, ate, folga, abre, painel }, cor)`**: roupa justa por cima do corpo redondo (blazer aberto na
+  frente, colete, saia). Pluma que passa por dentro da roupa fura o pano: não desenhe pluma onde há roupa;
+- **`sentado = true`**: as pernas vão para a frente, e quem põe a altura é a cena (o assento menos o quadril). O
+  `VisitanteDaPortaria` ganhou o mesmo campo (o Bento e o Beto na fileira 13).
+
 ## A cor da fala (todo bicho que fala tem a sua)
 
 Sugestão do Ari: quando um personagem fala, a etiqueta do nome e o pontilhado

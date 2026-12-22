@@ -16,6 +16,7 @@ import { VOANDO } from '../ViagemDosBebitos';
 import type { CameraDePerto, Relogio } from './ajudantes';
 import { A, AMALIA, BENTO, BETO, CLOTILDE, conversa, emRoda, prosaDePerto, R, RAMON, THEMBA, type Prosa } from './prosa';
 import { radioDoAeroporto } from './radioDoRamon';
+import { TOMADAS } from './tomadasDoVoo';
 import { dePosto } from './turmaDoSaguao';
 
 /**
@@ -32,7 +33,7 @@ const v3 = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3
 export function montarORamon(w: WorldBuilder, t: Relogio, cam: CameraDePerto, x: number, z: number, sombra: (x: number, z: number, lx: number, lz: number, giro?: number) => void): { ramon: Ramon; cabine: CabineDoRamon } {
   const cabine = new CabineDoRamon(); w.add(fundir(w.place(cabine.group, x, 0, z))); w.onUpdate((dt) => cabine.update(dt)); w.blockBox(x, z - 0.1, LOCUCAO.meiaX + 0.04, 0.86); sombra(x, z, 3.3, 2.5);
   const RZ = z + LOCUCAO.tras, ramon = dePosto<Ramon>(w, 'ramon', x, RZ, 0, LOCUCAO.alto);
-  const com: Prosa = { bicho: ramon, x, z: RZ, rosto: 1.24, giro: 0, frente: 0.1, longe: 1.75, lado: 1, dupla: [[x - 0.5, z + 1.55], [x + 0.55, z + 1.6]], tomada: { de: [x + 2.35, 1.95, z + 3.35], para: [x + 0.02, 1.08, z + 0.35], fov: 46 } };
+  const com: Prosa = { bicho: ramon, x, z: RZ, rosto: 1.24, giro: 0, frente: 0, longe: 1.75, lado: -1, olham: [x - 1.3, z + 1.55], dupla: [[x + 1.6, z + 0.7], [x + 2.2, z + 1.6]], tomada: { de: [x - 1.7, 1.95, z + 3.95], para: [x + 0.8, 0.9, z + 0.35], fov: 48, emPe: [-0.35, 0] } };
   const primeira = async (): Promise<void> => {
     const g = w.game; cabine.noAr = true; ramon.tarefa = 'narrar'; await conversa(g, [[RAMON, '¡Atención! Eles entram. De mãos dadas. Ninguém pediu para eles pararem… e eles PARARAM.'], [A, 'É com a gente?'], [RAMON, 'Ele pergunta se é com ele! ¡Qué momento!']]);
     ramon.tarefa = 'galantear'; await conversa(g, [[RAMON, 'Ramón. A voz deste aeroporto. O coração, também.'], [R, 'Você narra os voos como se fosse novela?'], [RAMON, 'Como SE FOSSE?']]);
@@ -99,7 +100,7 @@ export function montarTurmaDoVoo(w: WorldBuilder, t: Relogio, cam: CameraDePerto
   // ---- o Bento e o Beto na fileira 13, de cinto
   const F = C.fileiras[3], gemeo = (id: 'bento' | 'beto', z: number): VisitanteDaPortaria => { const b = dePosto<VisitanteDaPortaria>(w, id, F + 0.02, z, L); b.sentado = true; const q = b.group.getObjectByName('perna-0')?.position.y ?? 0.2; b.group.position.y = C.assento + 0.05 - q; return b; };
   const bento = gemeo('bento', -C.lugares[0]), beto = gemeo('beto', -C.lugares[1]);
-  const frase = { x: F, z: -C.lugares[0] }; const comOsGemeos: Prosa = { bicho: bento, x: frase.x, z: frase.z, rosto: 1.05, giro: L, frente: 0, lado: 1, dupla: [[F + 0.55, 0.05], [F - 0.4, 0.1]], tomada: { de: [F + 2.05, 2.15, 1.3], para: [F + 0.0, 0.98, -0.95], fov: 50 } };
+  const frase = { x: F, z: -C.lugares[0] }; const comOsGemeos: Prosa = { bicho: bento, x: frase.x, z: frase.z, rosto: 1.05, giro: L, frente: 0, lado: 1, dupla: [[F - 0.18, 0.18], [F + 0.6, 0.22]], olham: [F + 1.5, -1.5], tomada: { de: [F + 2.65, 2.0, -0.5], para: [F - 0.1, 0.78, -0.82], fov: 52 } };
   const gemeos = emRoda('viagem:gemeos-a-bordo', async () => {
     const g = w.game; await conversa(g, [[BENTO, 'Vocês estão na fileira doze. A gente, na treze.'], [R, 'Você conseguiu dormir com essa informação?'], [BENTO, 'Eu pedi pra trocar. A moça disse que treze é o número preferido do comandante.'], [BETO, 'E a mala não fechou o bagageiro.'], [BENTO, 'Ela está FORA do bagageiro, Beto.'], [BETO, 'Tá com vista.']]);
   }, [
@@ -111,9 +112,9 @@ export function montarTurmaDoVoo(w: WorldBuilder, t: Relogio, cam: CameraDePerto
   // ============================================================ os pilotos
   const juntos = async (g: GameAPI, corpo: () => Promise<void>): Promise<void> => {
     g.lockPlayer(true); g.releasePlayer(8.2, -0.32, L); g.releaseCompanion(8.12, 0.36, L); g.lockPlayer(true); g.holdCompanion(12, 0.3); themba.conversando = clotilde.conversando = true;
-    try { await cam.ir({ de: v3(11.55, 1.95, 1.55), para: v3(8.95, 1.16, -0.05), fov: 50 }); await corpo(); } finally { themba.conversando = clotilde.conversando = false; themba.tarefa = clotilde.tarefa = 'pilotar'; await cam.voltar(); g.freeCompanion(); g.lockPlayer(false); }
+    try { await cam.ir(TOMADAS.pilotos); await corpo(); } finally { themba.conversando = clotilde.conversando = false; themba.tarefa = clotilde.tarefa = 'pilotar'; await cam.voltar(); g.freeCompanion(); g.lockPlayer(false); }
   };
-  const nele = (fov = 38): Promise<void> => cam.ir({ de: v3(11.0, 1.72, 0.3), para: v3(9.25, 1.34, -0.8), fov }, 0.8), nela = (fov = 34): Promise<void> => cam.ir({ de: v3(11.0, 1.66, 0.05), para: v3(9.25, 1.2, 0.82), fov }, 0.8), nosQuatro = (s = 0.8): Promise<void> => cam.ir({ de: v3(11.55, 1.95, 1.55), para: v3(8.95, 1.16, -0.05), fov: 50 }, s), naFoto = (): Promise<void> => cam.ir({ de: v3(9.18, 1.5, 0.12), para: v3(K.foto.x, K.foto.y + 0.06, 0), fov: 34 }, 1.1);
+  const nele = (): Promise<void> => cam.ir(TOMADAS.ele, 0.8), nela = (): Promise<void> => cam.ir(TOMADAS.ela, 0.8), nosQuatro = (s = 0.8): Promise<void> => cam.ir(TOMADAS.pilotos, s), naFoto = (): Promise<void> => cam.ir({ de: v3(9.18, 1.5, 0.12), para: v3(K.foto.x, K.foto.y - 0.02, 0), fov: 25 }, 1.1);
   const apresentar = async (g: GameAPI): Promise<void> => {
     await conversa(g, [[CLOTILDE, 'Item quarenta e um: visita. Dois. Sem sapato sujo.']]); await nele(); themba.tarefa = 'orgulho'; await conversa(g, [[THEMBA, 'Bem-vindos à minha cabine. Comandante Themba. Vinte e seis anos de céu… no coração.'], [A, 'Vinte e seis anos voando?'], [THEMBA, 'No coração.']]);
     await nela(); clotilde.tarefa = 'lista'; await conversa(g, [[CLOTILDE, 'É o primeiro voo da gente.'], [R, 'O primeiro… do dia?'], [CLOTILDE, 'O primeiro.']]); await nosQuatro(); await conversa(g, [[A, '…'], [R, '…'], [A, 'Que honra!'], [R, 'Era isso que eu ia dizer. Quase isso.']]);
@@ -157,7 +158,7 @@ export function montarTurmaDoVoo(w: WorldBuilder, t: Relogio, cam: CameraDePerto
   });
 
   // ============================================================ a Amália
-  const comEla: Prosa = noAr() ? { bicho: amalia, x: NA_COPA.x, z: NA_COPA.z, rosto: 1.25, giro: NA_COPA.giro, frente: L, longe: 1.15, lado: -1, dupla: [[-3.45, 0.28], [-2.7, 0.0]], tomada: { de: [-3.0, 1.85, 3.5], para: [-4.0, 1.02, 0.55], fov: 48 } } : { bicho: amalia, x: NA_PORTA.x, z: NA_PORTA.z, rosto: 1.25, giro: NA_PORTA.giro, frente: -L, longe: 1.1, lado: 1, dupla: [[6.45, -0.95], [5.8, -0.55]], tomada: { de: [7.0, 1.9, 1.85], para: [6.75, 1.05, -1.1], fov: 52 } };
+  const comEla: Prosa = noAr() ? { bicho: amalia, x: NA_COPA.x, z: NA_COPA.z, rosto: 1.25, giro: NA_COPA.giro, frente: L, longe: 1.15, lado: -1, dupla: [[-3.45, 0.28], [-2.7, 0.0]], tomada: { de: [-3.0, 1.85, 3.5], para: [-4.0, 1.02, 0.55], fov: 48 } } : { bicho: amalia, x: NA_PORTA.x, z: NA_PORTA.z, rosto: 1.25, giro: NA_PORTA.giro, frente: -L, longe: 1.1, lado: 1, dupla: [[6.42, -1.3], [5.78, -0.95]], olham: [7.7, -0.35], tomada: { de: [7.0, 1.9, 1.85], para: [6.7, 0.85, -1.1], fov: 52 } };
   const pedir: TurmaDoVoo['pedir'] = { depois: null };
   const conversas = emRoda(noAr() ? 'viagem:rebucado' : 'viagem:amalia-a-bordo', async () => {
     const g = w.game;

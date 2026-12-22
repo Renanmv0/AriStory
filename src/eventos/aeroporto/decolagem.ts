@@ -6,6 +6,7 @@ import type { ForaDoAviao } from '../../world/aeroporto/foraDoAviao';
 import { VOANDO } from '../ViagemDosBebitos';
 import { suave, type CameraDePerto, type Relogio } from './ajudantes';
 import { A, AMALIA, CLOTILDE, conversa, R, THEMBA } from './prosa';
+import { TOMADAS } from './tomadasDoVoo';
 import { JA_VOOU, type TurmaDoVoo } from './turmaDoVoo';
 
 /**
@@ -16,13 +17,7 @@ import { JA_VOOU, type TurmaDoVoo } from './turmaDoVoo';
  * passa, desce e inclina. As falas são provisórias (minhas).
  */
 const V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
-/** as tomadas de dentro: os dois na fileira 12, a janela da 12A e a cabine dos pilotos */
-export const TOMADAS = {
-  dois: { de: V(2.05, 1.95, 0.95), para: V(1.06, 1.02, -1.5), fov: 48 },
-  janela: { de: V(1.3, 1.36, -2.16), para: V(2.25, 0.72, -8), fov: 62 },
-  pilotos: { de: V(11.55, 1.95, 1.55), para: V(8.95, 1.16, -0.05), fov: 50 },
-  corredor: { de: V(1.4, 1.75, 0.85), para: V(5.4, 1.12, -0.3), fov: 50 },
-} as const;
+export { TOMADAS };
 
 export interface Palco { w: WorldBuilder; t: Relogio; cam: CameraDePerto; fora: ForaDoAviao; turma: TurmaDoVoo; cockpit: Cockpit; sentar(g: GameAPI): void; porta(k: number): void }
 
@@ -46,7 +41,7 @@ export async function decolar(g: GameAPI, p: Palco): Promise<void> {
   await g.escurecerTela(true); fora.ir('pista'); await cam.ir(TOMADAS.pilotos, 0.02); themba.tarefa = 'enfiar'; clotilde.tarefa = 'lista'; await g.escurecerTela(false);
   if (primeira) {
     await conversa(g, [[CLOTILDE, 'Motor um: ligado. Motor dois: ligado. Comandante…'], [CLOTILDE, 'Comandante?'], [THEMBA, '(debaixo do painel) Eu não estou aqui.']]); clotilde.tarefa = 'comovida';
-    await conversa(g, [[THEMBA, '(debaixo do painel) E se eles tiverem razão, Clotilde? E se avestruz não voa?'], [CLOTILDE, 'Avestruz não voa mesmo, não.']]); await cam.ir({ de: V(11.0, 1.62, 0.1), para: V(9.25, 1.18, 0.8), fov: 34 }, 0.9);
+    await conversa(g, [[THEMBA, '(debaixo do painel) E se eles tiverem razão, Clotilde? E se avestruz não voa?'], [CLOTILDE, 'Avestruz não voa mesmo, não.']]); await cam.ir(TOMADAS.ela, 0.9);
     await conversa(g, [[CLOTILDE, 'Nem galinha. É por isso que a gente trouxe um avião.']]); themba.tarefa = 'chorar'; await t.esperar(0.9); await cam.ir(TOMADAS.pilotos, 0.8); clotilde.tarefa = 'apontar'; await conversa(g, [[CLOTILDE, 'Um: voar. Dois: juntos. Manete, comandante.']]); themba.tarefa = 'orgulho'; await conversa(g, [[THEMBA, '…Sim, senhora.']]);
   }
   themba.tarefa = clotilde.tarefa = 'pilotar'; g.som('turbina'); await t.durante(1.3, (k) => { cockpit.manetes.rotation.z = 0.5 - suave(k) * 1.0; fora.velocidade = suave(k) * 9; });
@@ -58,7 +53,7 @@ export async function decolar(g: GameAPI, p: Palco): Promise<void> {
   // ---- as nuvens
   await g.escurecerTela(true); fora.ir('voo'); fora.velocidade = 20; await cam.ir(TOMADAS.pilotos, 0.02); themba.tarefa = 'orgulho'; await g.escurecerTela(false); g.trocarMusica('nas-nuvens');
   if (primeira) {
-    await t.esperar(1.0); await conversa(g, [[THEMBA, '…'], [THEMBA, 'Hoje nós voamos.']]); clotilde.tarefa = 'comovida'; themba.tarefa = 'chorar'; await conversa(g, [[CLOTILDE, 'Hoje nós voamos.'], [CLOTILDE, '…Agora senta direito, comandante. Cinto.']]); g.soltarCoracoes(2); await cam.ir(TOMADAS.dois, 1.2);
+    await t.esperar(0.8); await cam.ir(TOMADAS.ele, 1.6); await conversa(g, [[THEMBA, '…'], [THEMBA, 'Hoje nós voamos.']]); clotilde.tarefa = 'comovida'; themba.tarefa = 'chorar'; await cam.ir(TOMADAS.ela, 1.2); await conversa(g, [[CLOTILDE, 'Hoje nós voamos.']]); await cam.ir(TOMADAS.pilotos, 1.0); await conversa(g, [[CLOTILDE, '…Agora senta direito, comandante. Cinto.']]); g.soltarCoracoes(2); await cam.ir(TOMADAS.dois, 1.2);
     await conversa(g, [[A, 'Renan. A gente está em cima das nuvens.'], [R, 'Faz tempo que eu estou.'], [A, 'Brega.'], [R, 'Muito.'], [A, 'Fala de novo.']]); g.unlock({ id: 'viagem-decolagem', title: 'Hoje nós voamos', place: 'Nas nuvens', note: 'Duas aves que não voam e dois bebitos de mãos dadas.', icon: '☁️' });
   } else await t.esperar(1.4);
   g.setFlag(JA_VOOU); g.setFlag(VOANDO); await g.escurecerTela(true); g.setSitting(false); g.setCameraOmbro(null); g.goTo('dentro-do-aviao', 'poltrona'); await g.escurecerTela(false);
@@ -66,7 +61,7 @@ export async function decolar(g: GameAPI, p: Palco): Promise<void> {
 
 /** VOLTAR: o pouso no mesmo aeroporto, por enquanto */
 export async function pousar(g: GameAPI, p: Palco): Promise<void> {
-  const { t, cam, fora, turma } = p, { themba, clotilde } = turma; g.lockPlayer(true); themba.conversando = clotilde.conversando = true; await cam.ir(TOMADAS.pilotos, 1.2); clotilde.tarefa = 'apontar';
+  const { t, cam, fora, turma } = p, { themba, clotilde } = turma; g.lockPlayer(true); g.releasePlayer(8.2, -0.32, Math.PI / 2); g.releaseCompanion(8.12, 0.36, Math.PI / 2); g.lockPlayer(true); g.holdCompanion(12, 0.3); themba.conversando = clotilde.conversando = true; await cam.ir(TOMADAS.pilotos, 1.2); clotilde.tarefa = 'apontar';
   await conversa(g, [[CLOTILDE, 'Voltar? O destino de vocês ainda está em branco na minha lista.'], [R, 'A gente ainda está escolhendo.'], [CLOTILDE, 'Pois eu deixo o lápis apontado.']]); themba.tarefa = 'discursar'; await conversa(g, [[THEMBA, 'Pousar, meus amigos, é o céu dizendo até logo.']]);
   await g.escurecerTela(true); p.sentar(g); fora.ir('pista'); fora.velocidade = 40; fora.nariz = 0.09; fora.altura = 16; porFora(p, true); const olho = V(24, -0.6, 21); g.setCameraOmbro(olho, V(4, 1 + 16 * 0.92, 0), 50); await g.escurecerTela(false); g.som('turbina');
   await t.durante(4.0, (k) => { fora.altura = 16 * Math.pow(1 - suave(k), 1.4); fora.nariz = 0.09 * (1 - suave(Math.max(0, (k - 0.75) / 0.25))); fora.velocidade = 40 - k * 8; g.setCameraOmbro(olho, V(4, 1 + fora.altura * 0.92, 0), 50); }); g.som('freadaDoBebito'); await t.durante(1.2, (k) => { fora.velocidade = 32 - k * 16; });

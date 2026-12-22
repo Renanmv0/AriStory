@@ -266,6 +266,10 @@ o clube nevados, 100 bpm em sol), `ceia-de-natal` (pelo id da cena, 88 bpm em r�
 de estúdio, curto para tocar em rajada — o "clic" do espelho subindo, o "clac" 60 ms depois e o zumbido do filme
 avançando até 0,2 s (o `n` alterna o tom). Pico 0,06, junto do `fotoFlash` (0,057).
 
+**O avião da viagem dos bebitos** (`eventos/aeroporto/`): `plimDoCinto` (duas notas de vidro, a segunda mais baixa), `cacarejo` (três
+"có" curtos e o "CÓÓ" que sobe e segura: triângulo com um quadrado uma oitava acima), `ventoDaCabine` (o sopro de fundo,
+emendado a cada 3,4 s, só voando) e `ovo` (o "plop" e dois toquinhos). O clima `nas-nuvens`: 76 bpm em fá, com o arpejo.
+
 **Clima pela conta da cena**: quando o clima não é o do id, a cena diz qual com `musica: (g) => clima | undefined`
 no `SceneDef` (como o `outfit`); o motor relê ao entrar e a cada `g.trocarMusica(null)` — a casa volta à música de
 sempre quando a meia-noite amanhece só por isso.

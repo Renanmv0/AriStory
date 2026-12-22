@@ -1237,3 +1237,14 @@ fazem uma coreografia no mundo e voltam:
   o fundo da sala na câmera de sempre. Antes de fixar uma tomada, confira se um montante não cai no meio do assunto.
 - **`CameraDePerto`** (`eventos/aeroporto/ajudantes.ts`): `ir`/`voltar` deslizando no relógio do jogo; se a linha entre duas
   tomadas atravessa um prédio, corte com `escurecerTela`.
+
+## Dentro de um veículo que voa (o avião, `scenes/dentroDoAviao.ts`)
+
+- **Casinha de boneca de TUBO**: uma conta só (`secao(x)`, `lateral(x, y)` em `world/aeroporto/cabineDoAviao.ts`) dá a parede, o piso,
+  a lataria e o corte; o lado da câmera é cortado a 42 cm, com a espessura à mostra. O corredor fica com 1,3 m entre os colisores.
+- **O veículo fica parado e o mundo anda** (`ForaDoAviao`: portão, pista, nuvens; um grupo visível de cada vez, textura com
+  `offset` e um laço de 24 m). A tomada de fora troca: o chão fica, o avião inteiro sobe, e o interior inteiro se esconde.
+- **Tomada de quem está sentado**: de frente, por cima do encosto da fileira de diante, mirando BAIXO (a caixa de fala cobre o
+  terço de baixo da tela). De lado, uma cabeça tapa a outra.
+- **Turbulência** é a tomada que treme (`CameraDePerto.tremer`), com o mundo de fora balançando junto.
+- Cena que muda de estado no meio (chão ↔ ar) recarrega a si mesma por baixo da tela escura: quem está onde se decide no `build`.

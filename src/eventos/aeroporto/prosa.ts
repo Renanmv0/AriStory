@@ -18,6 +18,8 @@ export interface Prosa {
   lado: 1 | -1; recuo?: number;
   /** quanto a dupla se vira para a câmera enquanto olha para ele */
   vira?: number;
+  /** para onde os dois olham, quando o lugar pede um ponto escrito à mão */
+  olham?: readonly [number, number];
   /** a tomada escrita à mão, quando o lugar não deixa a de lado (o balcão do café) */
   tomada?: { de: readonly [number, number, number]; para: readonly [number, number, number]; fov: number; emPe?: readonly [number, number] };
   dupla?: readonly [readonly [number, number], readonly [number, number]];
@@ -29,7 +31,7 @@ export async function prosaDePerto(g: GameAPI, cam: CameraDePerto, p: Prosa, cor
   const lugar = (d: number, l: number): readonly [number, number] => [p.x + u[0] * d + n[0] * l, p.z + u[1] * d + n[1] * l];
   const [a, b] = p.dupla ?? [lugar(D, -0.05), lugar(D + 0.86, 0.1)];
   // cada um olha para ele, um pouco virado para a câmera: de perfil puro o cabelo tapa o rosto
-  const V = p.vira ?? 0.75, vx = p.x + n[0] * V, vz = p.z + n[1] * V, para = (x: number, z: number): number => Math.atan2(vx - x, vz - z);
+  const V = p.vira ?? 0.75, vx = p.olham?.[0] ?? p.x + n[0] * V, vz = p.olham?.[1] ?? p.z + n[1] * V, para = (x: number, z: number): number => Math.atan2(vx - x, vz - z);
   g.lockPlayer(true); g.releasePlayer(a[0], a[1], para(a[0], a[1])); g.releaseCompanion(b[0], b[1], para(b[0], b[1])); g.lockPlayer(true); g.holdCompanion(vx, vz);
   p.bicho.encarar(a[0] + n[0] * 0.85, a[1] + n[1] * 0.85); marcar(p.bicho, true);
   const alto = p.rosto * 0.55 + 0.45, meio = lugar(D * 0.52 + 0.3, 0);

@@ -21,8 +21,6 @@ import { ForaDoAviao } from '../world/aeroporto/foraDoAviao';
  * voando (`VOANDO`): o que muda é o mundo lá fora (`ForaDoAviao`) e onde a Amália está. A decolagem mora em
  * `eventos/aeroporto/decolagem.ts`.
  */
-export const depuracaoDoAviao: { ritmo: typeof ritmoDoAeroporto; fora?: ForaDoAviao; palco?: Palco } = { ritmo: ritmoDoAeroporto };
-
 export const dentroDoAviao: SceneDef = {
   id: 'dentro-do-aviao',
   name: 'Voo A+R 1212',
@@ -41,7 +39,7 @@ export const dentroDoAviao: SceneDef = {
     const banheiro = w.add(fundir(w.place(banheiroDoAviao(), C.banheiro.x, 0, C.banheiro.z))); w.add(fundir(w.place(copaDoFundo(), C.fundo + 0.42, 0, 0.72, Math.PI / 2))); const carrinho = w.add(fundir(w.place(carrinhoDeBordo(), -3.35, 0, 1.62))); void carrinho;
     const cockpit = new Cockpit(); w.add(fundir(cockpit.group)); const folha = w.add(fundir(portaDoAviao()));
     const porta = (k: number): void => { folha.position.set(C.porta.x + 1.22 * Math.min(1, k * 1.4), 0, -0.24 * Math.min(1, k * 4)); }; porta(noAr ? 0 : 1);
-    const fora = new ForaDoAviao(w); fora.ir(noAr ? 'voo' : 'chao'); w.onUpdate((dt) => fora.update(dt * ritmoDoAeroporto.vezes)); depuracaoDoAviao.fora = fora;
+    const fora = new ForaDoAviao(w); fora.ir(noAr ? 'voo' : 'chao'); w.onUpdate((dt) => fora.update(dt * ritmoDoAeroporto.vezes)); w.root.userData.foraDoAviao = fora; // (o teste olha por aqui)
     for (const [x, z, r] of [[C.nossa, -1.5, 1.6], [6.6, -0.2, 1.7], [-4.6, 0.4, 1.7]] as const) w.add(w.place(pocaDeLuz(r, 0xffe2ae, 0.16), x, 0.014, z));
 
     // ---- os colisores: as paredes, os dois blocos de poltronas, as divisórias e os móveis
@@ -57,7 +55,7 @@ export const dentroDoAviao: SceneDef = {
     const banco = new THREE.Object3D(); banco.position.set(C.nossa + 0.03, 0, 0); w.root.add(banco); const y = C.assento + 0.012 - 0.53 + 0.06;
     const sentar = (g: GameAPI): void => { const ariJoga = g.playerId() === ARI.id, z = (ari: boolean): number => (ari ? -C.lugares[1] : -C.lugares[0]); g.ridePlayer(banco, new THREE.Vector3(0, y, z(ariJoga)), 1, Math.PI / 2); g.rideCompanion(banco, new THREE.Vector3(0, y, z(!ariJoga)), 1, Math.PI / 2); g.setSitting(true); };
     const levantar = (g: GameAPI): void => { g.setSitting(false); g.releasePlayer(C.nossa + 0.45, 0, Math.PI / 2); g.releaseCompanion(C.nossa - 0.45, 0, Math.PI / 2); g.lockPlayer(false); };
-    const palco: Palco = { w, t, cam, fora, turma, cockpit, sentar, porta }; depuracaoDoAviao.palco = palco; turma.pousar.fazer = (g) => pousar(g, palco);
+    const palco: Palco = { w, t, cam, fora, turma, cockpit, sentar, porta }; turma.pousar.fazer = (g) => pousar(g, palco);
     const NO_CHAO: ReadonlyArray<readonly Fala[]> = [
       [[A, 'A janela é minha!'], [R, 'Está no cartão.'], [A, 'Eu sei. Eu gosto de falar.']],
       [[R, 'O encosto deita.'], [A, 'Dois centímetros.'], [R, 'Os dois centímetros mais caros do mundo.']],
@@ -76,7 +74,7 @@ export const dentroDoAviao: SceneDef = {
         g.lockPlayer(true); sentar(g); await cam.ir(TOMADAS.dois, 1.3); const falas = noAr ? NO_CEU : NO_CHAO; await conversa(g, falas[vez++ % falas.length]);
         for (;;) {
           const i = await g.ask(noAr ? 'As nuvens passam devagarinho.' : 'Os cintos estão abraçados.', noAr ? ['Olhar pela janela', 'Encostar a cabeça', 'Levantar'] : ['Olhar pela janela', 'Ler o cartão de segurança', 'Pronto pra decolar!', 'Levantar']);
-          if (i === 0) { await cam.ir(TOMADAS.janela, 1.3); await t.esperar(1.2); await conversa(g, noAr ? [[A, 'Parece algodão.'], [R, 'Parece chantilly.'], [A, 'Você está com fome.']] : [[A, 'Dá pra ver a asa! E o trenzinho!'], [R, 'As nossas malas já estão aqui embaixo.'], [A, 'Oi, malas.']]); if (noAr) { await t.esperar(2.5); g.unlock({ id: 'viagem-nuvens', title: 'Algodão ou chantilly', place: 'Nas nuvens', note: 'Da janela da 12A.', icon: '🪟' }); } await cam.ir(TOMADAS.dois, 1.1); }
+          if (i === 0) { await cam.ir(TOMADAS.janela, 1.3); await t.esperar(1.2); await conversa(g, noAr ? [[A, 'Parece algodão.'], [R, 'Parece chantilly.'], [A, 'Você está com fome.']] : [[A, 'Dá pra ver a asa! E o portão seis!'], [R, 'As nossas malas já estão aqui embaixo.'], [A, 'Oi, malas.']]); if (noAr) { await t.esperar(2.5); g.unlock({ id: 'viagem-nuvens', title: 'Algodão ou chantilly', place: 'Nas nuvens', note: 'Da janela da 12A.', icon: '🪟' }); } await cam.ir(TOMADAS.dois, 1.1); }
           else if (noAr && i === 1) { g.soltarCoracoes(3); g.som('beijo'); await conversa(g, [[A, 'Está confortável?'], [R, 'Mais ou menos.'], [A, 'Quer que eu saia?'], [R, 'Se você sair eu grito.']]); await t.esperar(1.6); }
           else if (!noAr && i === 1) { g.som('folhear'); await g.lerCarta(cartaoDeSeguranca()); await conversa(g, [[A, '"Leia abraçado."'], [R, 'Regra é regra.']]); }
           else if (!noAr && i === 2) {
@@ -98,7 +96,7 @@ export const dentroDoAviao: SceneDef = {
     w.interact({
       id: 'aviao:banheiro', x: C.banheiro.x, z: -0.42, radius: 0.75, label: 'Entrar no banheiro', icon: '🚻', highlight: banheiro,
       onInteract: async (g) => {
-        g.lockPlayer(true); g.releasePlayer(C.banheiro.x + 0.12, -0.38, Math.PI); g.releaseCompanion(C.banheiro.x + 1.25, -0.1, -Math.PI / 2 - 0.4); g.lockPlayer(true); g.holdCompanion(C.banheiro.x, -0.8); await cam.ir({ de: new THREE.Vector3(C.banheiro.x + 1.7, 1.9, 2.7), para: new THREE.Vector3(C.banheiro.x + 0.35, 1.05, -0.9), fov: 50 });
+        g.lockPlayer(true); g.releasePlayer(C.banheiro.x + 0.78, -0.32, -1.75); g.releaseCompanion(C.banheiro.x + 1.55, -0.2, -1.4); g.lockPlayer(true); g.holdCompanion(C.banheiro.x - 1, 0.25); await cam.ir({ de: new THREE.Vector3(C.banheiro.x + 0.75, 1.9, 2.85), para: new THREE.Vector3(C.banheiro.x + 0.5, 0.86, -0.9), fov: 52 });
         g.som('portaDoBebito'); await t.durante(0.6, (k) => { pb.scale.x = 1 - suaveDaPorta(k) * 0.86; });
         if (foi++ === 0) { await conversa(g, [[A, 'Cabe um.'], [R, 'Cabe meio.'], [A, 'Como que lava a mão aí dentro?'], [R, 'Uma de cada vez.']]); g.som('ploc'); await conversa(g, [[A, 'Eu apertei e fez FUUUUP.'], [R, 'É assim mesmo.'], [A, 'Eu achei que tinha ligado o avião.']]); g.unlock({ id: 'viagem-banheiro', title: 'Fuuuup', place: 'Dentro do avião', note: 'Casa de banho para meio bebito.', icon: '🚻' }); }
         else await conversa(g, [[R, 'De novo?'], [A, 'Só pra apertar o botão.'], [R, '…'], [R, 'Posso apertar também?']]);

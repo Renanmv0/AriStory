@@ -10,13 +10,14 @@ decidido** ("depois vamos pensar para onde vamos").
 
 - `https://renanmv0.github.io/AriStory/?aeroporto` abre direto no saguão, num save À PARTE
   (`aristory.save.v1.aeroporto`, que nasce como cópia do de verdade e nunca escreve nele);
-- a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as três cenas nem
+- a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as quatro cenas nem
   são registradas, e nenhuma porta do jogo leva a elas;
-- **a primeira turma já trabalha lá** (2026-12-22): o Tião no despacho, a Dona Filó no café, a Agatha na segurança, o
-  coala dos travesseiros, a Dona Preguiça com o Tiquinho na vidraça e o Bento e o Beto de turistas. Ainda faltam o
-  papagaio, a cegonha e os dois pilotos (ver o elenco).
+- **o elenco inteiro já está lá** (2026-12-22): a turma do saguão e da sala, o Ramón no alto-falante, a Amália na porta do
+  avião e, na cabine, o Comandante Themba e a Clotilde (ver o elenco);
+- **o avião decola**: entra-se nele, conhecem-se os pilotos, senta-se na fileira 12 e ele voa. Como o destino não foi
+  escolhido, no ar pede-se aos pilotos para voltar, e ele pousa no mesmo aeroporto.
 
-**As três cenas** (o caminho): `aeroporto` (o saguão) → `sala-de-embarque` → `corredor-do-aviao` (até a porta do avião).
+**As quatro cenas** (o caminho): `aeroporto` (o saguão) → `sala-de-embarque` → `corredor-do-aviao` → `dentro-do-aviao`.
 
 **Provisório, à espera do Renan:** TODAS as falas, os nomes das coisas (a companhia "Bebito Air", o Cafezinho da
 Saudade…), os adesivos das malas e os textos das memórias são meus. Se ele der o texto, entra literal.
@@ -45,13 +46,14 @@ mudamos depois").
 | o coala | travesseiros de pescoço | — | testa o produto: dorme no meio da venda | "…hã? Ah. Oi." | **pronto** |
 | Dona Preguiça e Tiquinho | clientes, na vidraça | — | ela foi a primeira aeromoça dali e hoje vem acenar; ele, de touca de aviador, quer ser piloto e não fala | "Ah, meu bem… no meu tempo…" | **prontos** |
 | Bento e Beto | passageiros, no saguão | — | o certinho com planilha de descansar; o desencanado com a mala que não fecha | "Tudo nos conformes." / "Relaxa." | **prontos** |
-| Ramón, o papagaio | alto-falante | México | narra os voos como novela e deixa escapar fofoca | "¡Atención! O que vou contar vai chocar vocês…" | plano |
-| Amália, a cegonha | comissária | Portugal | trata todo passageiro como bebê; as palavras de Portugal confundem | "Ora, os meus bebitos!" | plano |
-| Comandante Themba, o avestruz | piloto | África do Sul | sonhador, discurso épico; nervoso, enfia a cabeça embaixo do painel | "Hoje nós voamos." | plano |
-| Clotilde, a galinha | copiloto | interior de São Paulo | prática e mandona, tem lista para tudo; em turbulência bota ovo | "Sonha depois, comandante. Cinto." | plano |
+| Ramón, o papagaio | alto-falante | México | narra os voos como novela e deixa escapar fofoca | "¡Atención! …mas POR QUÊ?" | **pronto** |
+| Amália, a cegonha | comissária | Portugal | trata todo passageiro como bebê; as palavras de Portugal confundem | "Ora, os meus bebitos!" | **pronta** |
+| Comandante Themba, o avestruz | piloto | África do Sul | sonhador, discurso épico; nervoso, enfia a cabeça embaixo do painel | "Hoje nós voamos." | **pronto** |
+| Clotilde, a galinha | copiloto | interior de São Paulo | prática e mandona, tem lista para tudo; em turbulência bota ovo | "Sonha depois, comandante. Cinto." | **pronta** |
 
-A história dos dois pilotos: riram deles por serem aves que não voam, e um prometeu ao outro que voariam juntos. A Amália
-foi ensinada pela Dona Preguiça.
+A história dos dois pilotos: riram deles por serem aves que não voam, e a Clotilde fez a primeira lista da vida, com dois
+itens ("1. voar, 2. juntos"), que está na foto do painel. É o primeiro voo dos dois. A Amália foi ensinada pela Dona
+Preguiça.
 
 **O que cada um faz em cena** (`src/eventos/aeroporto/turmaDoSaguao.ts` e `turmaDaSala.ts`):
 
@@ -61,7 +63,19 @@ foi ensinada pela Dona Preguiça.
   feito por ela, ou só uma prosa; de longe ela coa, ajeita o balcão e olha o movimento;
 - a Agatha conduz a cena da segurança (a arepa no bolso) e, depois, conversa em cima do caixote de inspeção;
 - o coala: os dois experimentam o travesseiro no pescoço e ele dorme antes de dizer o preço (não se compra nada ainda);
-- a Dona Preguiça e o Tiquinho na vidraça, ele pulando na mureta; o Bento e o Beto perto da porta, com as malinhas deles.
+- a Dona Preguiça e o Tiquinho na vidraça, ele pulando na mureta; o Bento e o Beto perto da porta, com as malinhas deles, até
+  a dupla entrar no avião (`EMBARCADOS`): daí em diante estão na fileira 13.
+
+**Quem leva os dois até o céu** (`src/eventos/aeroporto/turmaDoVoo.ts`):
+
+- o Ramón na cabine de locução da sala (a "Rádio Coração", `world/aeroporto/cabineDoRamon.ts`), tocando o "bim-bom" no
+  xilofone. Os avisos dele saem no saguão, na sala e no corredor (`radioDoRamon.ts`), em dois pedaços, nunca por cima de uma
+  fala; na sala ele toca e narra à vista, com o NO AR aceso. Conhecido, ele empresta o MICROFONE (declarar amor, agradecer a
+  turma, imitar o Ramón);
+- a Amália recebe na porta do avião, mostra as saídas e o cinto na decolagem e, no ar, serve na copa do fundo (o rebuçado,
+  as natas, a mantinha);
+- o Themba e a Clotilde nos comandos, sentados: a apresentação, a foto do painel e a promessa, as prosas. No ar, a primeira
+  conversa é a TURBULÊNCIA: ele enfia a cabeça embaixo do painel e ela bota o ovo (que fica no colo dela).
 
 **O código dos bichos** (`src/entities/bichos/aeroporto/`): `Funcionario.ts` é o molde (braço de dois ossos que leva a pata a
 um ponto, o que ela segura sempre aprumado, a cabeça que persegue, o remendo de pelo na casca); `Tiao.ts`, `Agatha.ts` e
@@ -85,7 +99,14 @@ poltronas de massagem, o duty free, o aviãozinho de brincar, as letras PARTIU (
 aviões": o trenzinho trazendo as malas dos dois, que sobem a esteira do porão uma atrás da outra.
 
 **O corredor** (`src/scenes/corredorDoAviao.ts`): o "L" suspenso sobre o pátio, com janelas de verdade, os cartazes da
-Bebito Air, o painel de comando com o botão "não aperte", e a porta aberta do avião. A história para ali.
+Bebito Air, o painel de comando com o botão "não aperte", e a Amália na porta aberta do avião.
+
+**Dentro do avião** (`src/scenes/dentroDoAviao.ts`): o avião cortado como casinha de boneca, o nariz em `+X`. A cabine dos
+pilotos, a entrada com a cozinha de bordo e os rebuçados, as cinco fileiras (a 12 é a dos dois: a janela, o cartão de
+segurança para ler abraçado, encostar a cabeça), o banheiro que faz FUUUP e a copa. A mesma cena vale parada e voando (a flag
+`VOANDO`). **A decolagem** (`eventos/aeroporto/decolagem.ts`) só sai depois de conhecer os pilotos e a promessa deles: as
+instruções, a porta fechando, o comandante embaixo do painel, a Clotilde lembrando os dois itens, a corrida pela janela, o
+avião saindo do chão por fora, e "Hoje nós voamos." nas nuvens. Da segunda vez em diante ela é curta.
 
 ## O mapa do código
 
@@ -97,19 +118,26 @@ Bebito Air, o painel de comando com o botão "não aperte", e a porta aberta do 
 | `aviaoBebito.ts` | o avião de 27 m (a pele de anéis com a pintura num canvas; `AVIAO.porta` é onde o corredor encosta), o trenzinho, a esteira do porão, os cones, a torre |
 | `patio.ts` | `PatioDosAvioes` (o chão, as linhas, o horizonte, os aviões e a história das malas, `arrumar(0 a 3)`) e o `embasamento` do terminal |
 | `salaDeEmbarque.ts`, `corredor.ts` | as peças da sala e do corredor |
+| `cabineDoRamon.ts` | a cabine de locução: o tablado, a cortina, a mesa canelada, o xilofone que treme, o NO AR, o papel picado |
+| `cabineDoAviao.ts` | o avião por dentro: `CABINE` (as medidas), `secao(x)` e `lateral(x, y)` (a conta do tubo, de onde sai tudo), a casca com as janelas furadas, as poltronas, os bagageiros, a cozinha de bordo, a copa, o banheiro, a porta |
+| `cockpit.ts` | a cabine dos pilotos: o painel, os manches, as manetes de coração, as listas telefônicas da Clotilde, a foto |
+| `foraDoAviao.ts` | o que se vê lá fora: o portão, a pista e as nuvens (um de cada vez), as asas, e o avião inteiro da tomada de fora |
+| `cartaoDeSeguranca.ts` | o cartão do bolso da poltrona |
 
 Em `src/eventos/aeroporto/`: `ajudantes.ts` (o relógio do jogo, a câmera de perto que desliza, sentar), `malasNaMao.ts` (as
 malas rolando do lado de cada um), `cartaoDeEmbarque.ts`, `prosa.ts` (a conversa de perto: a dupla de lado, a câmera de perfil), `turmaDoSaguao.ts`,
-`turmaDaSala.ts` e `elenco.ts`.
+`turmaDaSala.ts`, `turmaDoVoo.ts` (o Ramón, a Amália, os pilotos e os gêmeos a bordo), `radioDoRamon.ts`, `decolagem.ts` (e o pouso),
+`tomadasDoVoo.ts` (as câmeras de dentro) e `elenco.ts`.
 
 **As alturas casam**: o piso da sala é a soleira da porta do avião (2,62 m acima do pátio), então o pátio fica em
 `CHAO_DO_PATIO`. O corredor sai da vidraça para `−Z`, vira para `−X` e o avião para com a porta (lado `+X`) na ponta dele.
 
 ## Testar
 
-`node scripts/aeroporto.mjs /tmp/ae` (`SO=fora|chegar|fazer|elenco|esteira|coplanar|peso`, `CENA=…`, `IDS=piano,globo`, `CEL=1`).
-Peso na vista de entrada, com a turma: saguão 427 desenhos / 275 mil triângulos, sala 278 / 177 mil, corredor 215 / 109 mil (sem ela eram 318 / 232 mil,
-255 / 151 mil e 215 / 109 mil).
+`node scripts/aeroporto.mjs /tmp/ae` (`SO=fora|chegar|fazer|voo|elenco|esteira|coplanar|peso`, `CENA=…`, `IDS=piano,globo`, `CEL=1`).
+Peso na vista de entrada, com a turma: saguão 427 desenhos / 275 mil triângulos, sala 323 / 216 mil, corredor 215 / 109 mil, dentro do avião 472 / 297 mil (cinco
+bichos, as asas e o pátio). Os sons do voo: `plimDoCinto`, `cacarejo`, `ventoDaCabine` (fundo, emendado) e `ovo`; a música das
+nuvens é o clima `nas-nuvens`.
 
 ## O que já custou foto
 
@@ -127,3 +155,12 @@ Peso na vista de entrada, com a turma: saguão 427 desenhos / 275 mil triângulo
   fala (`prosa.ts`). Balcão pede a tomada escrita à mão, e o bicho num estrado.
 - **Tatu lê como rato** com rabo fino e focinho comprido (o Ari tem fobia): o Tião é dourado, de focinho curto, orelha de
   folha e rabo grosso de anéis; quem faz ler tatu é o casco em placas.
+- **O avião não sai do lugar, quem anda é o mundo** (`ForaDoAviao`): a pista passa por baixo, desce e inclina. Só na tomada de
+  FORA é o contrário (`mostrarPorFora`): o chão fica e o avião inteiro sobe; a cena esconde todo o interior nessa hora.
+- **Lataria e parede de dentro são duas cascas**: a janela furada só na de dentro mostra a lataria por trás. A de fora para embaixo das
+  janelas e abre no vão da porta (os anéis da `cascaDoAviao`).
+- **Bagageiro em cima da parede das janelas** fazia sombra nela inteira e o avião ficava cinza: ele não faz sombra.
+- **Conversa em corredor estreito**: não há lado para a câmera. Ela vem da frente, por cima do encosto da fileira de diante, e cada um
+  olha para um ponto escrito à mão (`olham`, em `prosa.ts`), um pouco virado para a lente.
+- **O que muda no ar** (onde a Amália fica, as falas, a música) é decidido no `build` pela flag `VOANDO`: a decolagem e o pouso acabam
+  recarregando a cena por baixo da tela escura.
