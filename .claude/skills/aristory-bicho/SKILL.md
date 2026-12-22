@@ -772,6 +772,19 @@ O molde cresceu com os quatro do voo (o Ramón papagaio, a Amália cegonha, o Th
 - **`sentado = true`**: as pernas vão para a frente, e quem põe a altura é a cena (o assento menos o quadril). O
   `VisitanteDaPortaria` ganhou o mesmo campo (o Bento e o Beto na fileira 13).
 
+### Bicho que APERTA botão (a partida do avião, `eventos/aeroporto/partidaDoVoo.ts`)
+
+Asa curta não alcança painel. Cada um aperta com o que tem, e o CONTATO é medido:
+
+- **com o bico, de perto** (a Clotilde): ela anda em cima do console e tomba (`bicada = { k, alto }`); o `Clotilde.tombo(alto)` diz
+  a quanto da mira ela para. O gesto é antecipação curta, batida seca (75 ms), pausa e volta pela METADE — em fila vira batuque;
+- **com o bico, de longe** (o Themba): `mira = { p, x, y, k }` leva a ponta do bico ao ponto do mundo, com o pescoço vivo atrás:
+  `k` 0 é namorar a um palmo, 1 é encostar;
+- **com a pata num ponto do MUNDO**: `agarra[lado] = Vector3` (a alavanca que anda leva a pata junto);
+- `pontaDoBico()` dá a ponta de verdade, e o teste cobra a distância até o botão. Pose rápida pede `pressaDoCorpo` alto: com a
+  suavização de sempre o bico chega depois do som;
+- o balão de grito (`GritoNoAr`) em tomada de perto: o tamanho sai da distância da lente, e ele se encolhe para dentro da tela.
+
 ## A cor da fala (todo bicho que fala tem a sua)
 
 Sugestão do Ari: quando um personagem fala, a etiqueta do nome e o pontilhado

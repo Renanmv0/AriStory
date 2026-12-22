@@ -32,13 +32,15 @@ export function relogio(w: WorldBuilder): Relogio {
   return { durante, esperar: (s) => durante(s, () => {}) };
 }
 
-export interface Tomada { de: THREE.Vector3; para: THREE.Vector3; fov?: number; /** a lente no celular em pé, quando a de sempre corta alguém */ fovEmPe?: number; /** não recua no celular em pé (atrás da lente tem alguém) */ fixa?: boolean }
+export interface Tomada { de: THREE.Vector3; para: THREE.Vector3; fov?: number; /** a lente no celular em pé, quando a de sempre corta alguém */ fovEmPe?: number; /** outro lugar para a câmera no celular em pé */ deEmPe?: THREE.Vector3; /** não recua no celular em pé (atrás da lente tem alguém) */ fixa?: boolean }
 
 /**
  * A CÂMERA DE PERTO: nasce no enquadramento da isométrica e desliza até a tomada; `voltar`
  * desliza de volta e devolve a isométrica. No celular em pé a tomada recua sozinha.
  */
 export class CameraDePerto {
+  /** o que está na tela agora (para um balão saber onde cabe) */
+  readonly vista = { de: new THREE.Vector3(), para: new THREE.Vector3(0, 0, 1), fov: 50 };
   private agora: Tomada | null = null;
   constructor(private readonly g: GameAPI, private readonly t: Relogio) {}
   private isometrica(): Tomada {
@@ -46,20 +48,26 @@ export class CameraDePerto {
     const d = 14, alto = Math.sin(0.6) * d, chao = Math.cos(0.6) * d;
     return { de: alvo.clone().add(new THREE.Vector3(Math.sin(a) * chao, alto, Math.cos(a) * chao)), para: alvo, fov: 58 };
   }
-  async ir(para: Tomada, s = 1.3): Promise<void> {
-    const de = this.agora ?? this.isometrica();
+  private vez = 0;
+  private enquadrar(para: Tomada): Tomada {
     const estreita = innerWidth / innerHeight < 0.8 ? 1.4 : 1;
-    const olho = para.para.clone().add(para.de.clone().sub(para.para).multiplyScalar(para.fixa ? 1 : estreita));
-    const alvo: Tomada = { de: olho, para: para.para.clone(), fov: (estreita > 1 ? para.fovEmPe : undefined) ?? para.fov ?? 50 };
+    const olho = para.para.clone().add((estreita > 1 && para.deEmPe ? para.deEmPe : para.de).clone().sub(para.para).multiplyScalar(para.fixa ? 1 : estreita));
+    return { de: olho, para: para.para.clone(), fov: (estreita > 1 ? para.fovEmPe : undefined) ?? para.fov ?? 50 };
+  }
+  private mostrar(a: Tomada): void { this.g.setCameraOmbro(a.de, a.para, a.fov ?? 50); this.vista.de.copy(a.de); this.vista.para.copy(a.para); this.vista.fov = a.fov ?? 50; }
+  /** o CORTE seco: a tomada nova já neste quadro (e o deslize que estava no meio do caminho para) */
+  cortar(para: Tomada): void { this.vez++; this.agora = this.enquadrar(para); this.mostrar(this.agora); }
+  /** o DESLIZE até a tomada */
+  async ir(para: Tomada, s = 1.3): Promise<void> {
+    const de: Tomada = this.agora ? { de: this.vista.de.clone(), para: this.vista.para.clone(), fov: this.vista.fov } : this.isometrica(), alvo = this.enquadrar(para), vez = ++this.vez; this.agora = alvo;
     const d = new THREE.Vector3(), p = new THREE.Vector3();
-    await this.t.durante(s, (k) => { const q = suave(k); this.g.setCameraOmbro(d.lerpVectors(de.de, alvo.de, q), p.lerpVectors(de.para, alvo.para, q), (de.fov ?? 58) + ((alvo.fov ?? 50) - (de.fov ?? 58)) * q); });
-    this.agora = alvo;
+    await this.t.durante(s, (k) => { if (vez !== this.vez) return; const q = suave(k); this.g.setCameraOmbro(d.lerpVectors(de.de, alvo.de, q), p.lerpVectors(de.para, alvo.para, q), this.vista.fov = (de.fov ?? 58) + ((alvo.fov ?? 50) - (de.fov ?? 58)) * q); this.vista.de.copy(d); this.vista.para.copy(p); });
   }
   /** a TURBULÊNCIA: a tomada que está na tela treme por `s` segundos (e o que mais a cena mexer junto, com a força 0 a 1) */
   async tremer(s: number, forca = 1, junto?: (k: number) => void): Promise<void> {
-    const a = this.agora; if (!a) return; let u = 0; const de = new THREE.Vector3(), para = new THREE.Vector3();
-    await this.t.durante(s, (k, dt) => { u += dt; const q = Math.sin(k * Math.PI) * forca, y = (Math.sin(u * 17) + Math.sin(u * 27.3)) * 0.028 * q; de.copy(a.de); de.y += y; para.copy(a.para); para.y -= y * 0.6; para.x += Math.sin(u * 21) * 0.018 * q; this.g.setCameraOmbro(de, para, a.fov, Math.sin(u * 13) * 0.02 * q); junto?.(q * Math.sin(u * 19)); });
-    this.g.setCameraOmbro(a.de, a.para, a.fov);
+    const a = this.agora; if (!a) return; let u = 0; const de = new THREE.Vector3(), para = new THREE.Vector3(), vez = this.vez;
+    await this.t.durante(s, (k, dt) => { if (vez !== this.vez) return; u += dt; const q = Math.sin(k * Math.PI) * forca, y = (Math.sin(u * 17) + Math.sin(u * 27.3)) * 0.028 * q; de.copy(a.de); de.y += y; para.copy(a.para); para.y -= y * 0.6; para.x += Math.sin(u * 21) * 0.018 * q; this.g.setCameraOmbro(de, para, a.fov, Math.sin(u * 13) * 0.02 * q); junto?.(q * Math.sin(u * 19)); });
+    if (vez === this.vez) this.g.setCameraOmbro(a.de, a.para, a.fov);
   }
   async voltar(s = 1.0): Promise<void> { if (!this.agora) return; await this.ir({ ...this.isometrica() }, s); this.agora = null; this.g.setCameraOmbro(null); }
 }

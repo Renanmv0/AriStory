@@ -269,6 +269,9 @@ avançando até 0,2 s (o `n` alterna o tom). Pico 0,06, junto do `fotoFlash` (0,
 **O avião da viagem dos bebitos** (`eventos/aeroporto/`): `plimDoCinto` (duas notas de vidro, a segunda mais baixa), `cacarejo` (três
 "có" curtos e o "CÓÓ" que sobe e segura: triângulo com um quadrado uma oitava acima), `ventoDaCabine` (o sopro de fundo,
 emendado a cada 3,4 s, só voando) e `ovo` (o "plop" e dois toquinhos). O clima `nas-nuvens`: 76 bpm em fá, com o arpejo.
+A partida: `tecla` (o "tac" do bico; o `n` sobe a pentatônica, e a fileira vira batuquinho), `chavinha` (o "cléc" de metal),
+`telasLigando` (cinco sininhos), `motorPartindo` (o assobio que sobe, o "fuuum" do fogo e o sopro), `limpador`, `manete` (os
+dentinhos do trilho), `tremRecolhendo` (o motorzinho e o "tum" das tampas) e `furaNuvem`. Picos de 0,03 a 0,12.
 
 **Clima pela conta da cena**: quando o clima não é o do id, a cena diz qual com `musica: (g) => clima | undefined`
 no `SceneDef` (como o `outfit`); o motor relê ao entrar e a cada `g.trocarMusica(null)` — a casa volta à música de

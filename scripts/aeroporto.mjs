@@ -14,7 +14,7 @@
  * - COPLANAR: em cada peça (com `?semFundir`), duas caixas de cores diferentes com a face no mesmo plano (o que serrilha);
  * - PESO: os desenhos e os triângulos de cada cena.
  *
- * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|voo|elenco|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6)
+ * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|partida|voo|elenco|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -91,12 +91,30 @@ for (const cena of CENAS) {
   }
   await foto(`fim-${cena}`);
 }
-/** o VOO inteiro: decolar da fileira 12, o que se faz no ar (duas vezes o que tem segunda conversa) e voltar */
+/**
+ * A PARTIDA: a decolagem da primeira vez, inteira, com um gravador na página — a ponta do bico de cada um no botão (em
+ * metros), as telas acordando, os motores, o flape, o trem, a lista toda riscada — e a de quem já voou (sem falas dos pilotos)
+ */
+const VOAR = '/?aeroporto&cena=dentro-do-aviao&entrada=poltrona', marcar = (...f) => p.evaluate((f) => f.forEach((x) => window.jogo.setFlag(`viagem:${x}`)), f);
+const aciona = (id, quer) => p.evaluate(([id, quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); window.robo.quer = [...quer]; window.robo.falas = []; j.debugPlace(it.x, it.z, 1.5); void it.trigger(j); }, [id, quer]);
+const chegou = (sim, s = 100) => p.waitForFunction((q) => window.jogo.flag('viagem:voando') === q && !window.jogo.transitioning && !window.jogo.player.locked && window.jogo.current.world.root.userData.foraDoAviao?.lugar === (q ? 'voo' : 'chao'), sim, { timeout: s * 1000, polling: 200 }).then(() => true, () => false);
+const gravar = () => p.evaluate(() => { const v = window.voo = { contatos: [], luz: 0, motor: [0, 0], flape: 0, trem: 1, recuo: 0, taxi: 0, chuva: false, manche: 0, lista: [], altura: 0, lugares: [] }; clearInterval(window.vooT); window.vooT = setInterval(() => { const r = window.jogo.current.world.root.userData, q = r.palco, c = r.cabineEmServico; if (!q || !c || window.jogo.flag('viagem:voando')) return; const e = q.cockpit.telas.estado, f = q.fora; v.contatos = c.contatos.map((x) => ({ ...x })); v.luz = Math.max(v.luz, e.luz.filter((x) => x === 1).length); v.motor = v.motor.map((m, i) => Math.max(m, e.motor[i])); v.flape = Math.max(v.flape, f.flape); v.trem = Math.min(v.trem, f.lugar === 'pista' ? f.trem : 1); v.recuo = Math.max(v.recuo, f.recuo); v.taxi = Math.max(v.taxi, f.taxi); v.chuva ||= q.cockpit.comandos.chuva; v.manche = Math.max(v.manche, Math.abs(q.turma.themba.manche.rola)); v.lista = e.lista.map((i) => ({ ...i })); v.altura = Math.max(v.altura, f.altura); if (v.lugares.at(-1) !== f.lugar) v.lugares.push(f.lugar); }, 40); });
+if (faz('partida') && CENAS.includes('dentro-do-aviao')) {
+  await abrir(VOAR); await instalar(); await aciona('aviao:sentar', ['Pronto pra decolar']); await p.waitForFunction(() => window.jogo && !window.jogo.player.locked, null, { timeout: 40000, polling: 200 }).catch(() => {}); ok(!await p.evaluate(() => window.jogo.flag('viagem:voando')), 'sem conhecer os pilotos ninguém decola');
+  for (const primeira of [true, false]) {
+    if (process.env.VEZ && process.env.VEZ !== (primeira ? 'primeira' : 'outra')) continue; const n = primeira ? 'a primeira vez' : 'as outras';
+    await marcar('conheceu-os-pilotos', 'soube-da-promessa', ...(primeira ? [] : ['ja-voou'])); await p.evaluate(() => window.jogo.setFlag('viagem:voando', false)); await abrir(VOAR); await instalar(); await gravar(); await aciona('aviao:sentar', ['Pronto pra decolar']); const subiu = await chegou(true, 240); if (!subiu) await foto('preso-decolagem');
+    const v = await p.evaluate(() => ({ ...window.voo, falas: window.robo.falas.length, memoria: window.jogo.temMemoria('viagem-decolagem') })), de = (q) => v.contatos.filter((c) => c.quem === q), pior = Math.max(...v.contatos.map((c) => c.longe));
+    ok(subiu && (!primeira || v.memoria), `${n}: decolaram${primeira ? ', com a memória "Hoje nós voamos"' : ''} (${v.falas} falas)`);
+    ok(de('clotilde').length >= (primeira ? 12 : 11) && de('themba').length >= (primeira ? 7 : 4) && pior < 0.012, `${n}: a Clotilde bicou ${de('clotilde').length} comandos e o Themba apertou ${de('themba').length}, o bico no botão (o pior a ${(pior * 1000).toFixed(1)} mm)`);
+    ok(v.luz === 5 && v.motor.every((m) => m > 0.95) && v.flape > 0.98 && v.trem < 0.02 && v.altura > 30, `${n}: as cinco telas, os dois motores, o flape, o trem recolhido e a subida`);
+    ok(!primeira || (v.chuva && v.manche > 0.5 && v.recuo > 0.98 && v.taxi > 12), `${n}: ${primeira ? 'o limpador por engano, os manches, o corredor recuando e o avião saindo do portão' : 'direto para a pista'}`);
+    ok(v.lista.length >= (primeira ? 12 : 10) && v.lista.filter((i) => !i.feito).length === 0, `${n}: a lista da Clotilde toda riscada (${v.lista.length} itens)`);
+  }
+}
+/** no AR (duas vezes o que tem segunda conversa), e a volta */
 if (faz('voo') && CENAS.includes('dentro-do-aviao')) {
-  const U = '/?aeroporto&cena=dentro-do-aviao&entrada=poltrona', aciona = (id, quer) => p.evaluate(([id, quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); window.robo.quer = [...quer]; window.robo.falas = []; j.debugPlace(it.x, it.z, 1.5); void it.trigger(j); }, [id, quer]);
-  const chegou = (sim, s = 100) => p.waitForFunction((q) => window.jogo.flag('viagem:voando') === q && !window.jogo.transitioning && !window.jogo.player.locked && window.jogo.current.world.root.userData.foraDoAviao?.lugar === (q ? 'voo' : 'chao'), sim, { timeout: s * 1000, polling: 200 }).then(() => true, () => false);
-  await abrir(U); await instalar(); await aciona('aviao:sentar', ['Pronto pra decolar']); await p.waitForFunction(() => window.jogo && !window.jogo.player.locked, null, { timeout: 40000, polling: 200 }).catch(() => {}); ok(!await p.evaluate(() => window.jogo.flag('viagem:voando')), 'sem conhecer os pilotos ninguém decola');
-  await p.evaluate(() => ['conheceu-os-pilotos', 'soube-da-promessa'].forEach((f) => window.jogo.setFlag(`viagem:${f}`))); await abrir(U); await instalar(); await aciona('aviao:sentar', ['Pronto pra decolar']); const subiu = await chegou(true); ok(subiu && await p.evaluate(() => window.jogo.temMemoria('viagem-decolagem')), 'decolaram, com a memória "Hoje nós voamos"'); if (!subiu) await foto('preso-decolagem');
+  await abrir(VOAR); await marcar('conheceu-os-pilotos', 'soube-da-promessa', 'ja-voou', 'voando', 'embarcados'); await abrir(VOAR); ok(await chegou(true, 20), 'no ar');
   await instalar(); await foto('voando');
   for (const id of ['aviao:pilotos', 'aviao:amalia', 'aviao:gemeos', 'aviao:sentar', 'aviao:porta', 'aviao:banheiro']) {
     await p.evaluate(([id]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); window.robo.quer = ['Prosear', 'Olhar pela janela', 'Encostar']; window.robo.falas = []; j.debugPlace(it.x, it.z, 1.5); window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); }, [id]); const foi = await p.waitForFunction(() => window.fim, null, { timeout: 50000, polling: 150 }).then(() => true, () => false);

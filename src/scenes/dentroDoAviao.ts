@@ -37,7 +37,7 @@ export const dentroDoAviao: SceneDef = {
     w.add(fundir(w.place(divisoria(), 5.32, 0, 0))); w.add(fundir(w.place(divisoria(false), C.anteparo, 0, 0)));
     w.add(fundir(w.place(cozinhaDeBordo(), 6.6, 0, 1.96)));
     const banheiro = w.add(fundir(w.place(banheiroDoAviao(), C.banheiro.x, 0, C.banheiro.z))); w.add(fundir(w.place(copaDoFundo(), C.fundo + 0.42, 0, 0.72, Math.PI / 2))); w.add(fundir(w.place(carrinhoDeBordo(), -3.35, 0, 1.62)));
-    const cockpit = new Cockpit(); w.add(fundir(cockpit.group)); const folha = w.add(fundir(portaDoAviao()));
+    const cockpit = new Cockpit(); w.add(fundir(cockpit.group)); cockpit.deUmaVez(noAr); w.onUpdate((dt) => cockpit.update(dt * ritmoDoAeroporto.vezes)); const folha = w.add(fundir(portaDoAviao()));
     const porta = (k: number): void => { folha.position.set(C.porta.x + 1.22 * Math.min(1, k * 1.4), 0, -0.24 * Math.min(1, k * 4)); }; porta(noAr ? 0 : 1);
     const fora = new ForaDoAviao(w); fora.ir(noAr ? 'voo' : 'chao'); w.onUpdate((dt) => fora.update(dt * ritmoDoAeroporto.vezes)); w.root.userData.foraDoAviao = fora; // (o teste olha por aqui)
     for (const [x, z, r] of [[C.nossa, -1.5, 1.6], [6.6, -0.2, 1.7], [-4.6, 0.4, 1.7]] as const) w.add(w.place(pocaDeLuz(r, 0xffe2ae, 0.16), x, 0.014, z));
@@ -55,7 +55,7 @@ export const dentroDoAviao: SceneDef = {
     const banco = new THREE.Object3D(); banco.position.set(C.nossa + 0.03, 0, 0); w.root.add(banco); const y = C.assento + 0.012 - 0.53 + 0.06;
     const sentar = (g: GameAPI): void => { const ariJoga = g.playerId() === ARI.id, z = (ari: boolean): number => (ari ? -C.lugares[1] : -C.lugares[0]); g.ridePlayer(banco, new THREE.Vector3(0, y, z(ariJoga)), 1, Math.PI / 2); g.rideCompanion(banco, new THREE.Vector3(0, y, z(!ariJoga)), 1, Math.PI / 2); g.setSitting(true); };
     const levantar = (g: GameAPI): void => { g.setSitting(false); g.releasePlayer(C.nossa + 0.45, 0, Math.PI / 2); g.releaseCompanion(C.nossa - 0.45, 0, Math.PI / 2); g.lockPlayer(false); };
-    const palco: Palco = { w, t, cam, fora, turma, cockpit, sentar, porta }; turma.pousar.fazer = (g) => pousar(g, palco);
+    const palco: Palco = { w, t, cam, fora, turma, cockpit, sentar, porta }; turma.pousar.fazer = (g) => pousar(g, palco); w.root.userData.decolar = (desde: Parameters<typeof decolar>[2]) => { sentar(g0); return decolar(g0, palco, desde); }; w.root.userData.palco = palco; // (o teste começa daqui)
     const NO_CHAO: ReadonlyArray<readonly Fala[]> = [
       [[A, 'A janela é minha!'], [R, 'Está no cartão.'], [A, 'Eu sei. Eu gosto de falar.']],
       [[R, 'O encosto deita.'], [A, 'Dois centímetros.'], [R, 'Os dois centímetros mais caros do mundo.']],

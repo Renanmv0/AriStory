@@ -15,10 +15,16 @@ import { Funcionario, tom, type Casca } from './Funcionario';
  */
 const CORPO: readonly [number, number, number] = [0.2, 0.2, 0.225];
 const MEIO = 0.31;
+/** o quanto a cabeça baixa na bicada */
+const OLHA = 0.35;
 
 export class Clotilde extends Funcionario {
   static readonly voz: VozDaFala = { nome: 'Clotilde', cor: P.falaClotilde };
-  tarefa: 'esperar' | 'pilotar' | 'lista' | 'bronca' | 'apontar' | 'espanto' | 'disfarcar' | 'comovida' | 'acenar' = 'esperar';
+  tarefa: 'esperar' | 'pilotar' | 'lista' | 'bronca' | 'apontar' | 'espanto' | 'disfarcar' | 'comovida' | 'acenar' | 'pular' | 'empurrar' = 'esperar';
+  /** a BICADA: `k` de 0 (em pé) a 1 (o bico no botão), que está `alto` metros acima do pé dela */
+  readonly bicada = { k: 0, alto: 0.03 };
+  /** o manche girado e puxado, como o do comandante */
+  readonly manche = { rola: 0, puxa: 0 };
   private readonly prancheta = new THREE.Group();
   private readonly caneta = new THREE.Group();
   private readonly crista = new THREE.Group();
@@ -71,16 +77,28 @@ export class Clotilde extends Funcionario {
     const g = this.esfera(h, toon(0x9fdcf5, { glow: 0.25 }), 0.01, 0.016, 0.008, 0.09, 0, 0.13, 10); g.name = 'lagrima'; g.visible = false; return g;
   }
 
+  /** o tombo do corpo que leva o bico à altura `alto`, e a que distância à frente dos pés ele bate */
+  static tombo(alto: number): { dobra: number; frente: number } {
+    const e = OLHA, y = 0.625 - 0.12 - 0.029 * Math.cos(e) - 0.222 * Math.sin(e), z = 0.05 + 0.222 * Math.cos(e) - 0.029 * Math.sin(e); let a = 0, b = 1.5;
+    for (let i = 0; i < 24; i++) { const m = (a + b) / 2; if (0.12 + y * Math.cos(m) - z * Math.sin(m) > alto) a = m; else b = m; } return { dobra: a, frente: y * Math.sin(a) + z * Math.cos(a) };
+  }
+  /** a ponta do bico, no mundo */
+  pontaDoBico(v = new THREE.Vector3()): THREE.Vector3 { this.group.updateMatrixWorld(true); return this.cabeca.localToWorld(v.set(0, -0.029, 0.222)); }
+
   protected trabalhar(dt: number, t: number, { andando }: PoseDoBicho): void {
     void dt; const T = this.tarefa, pica = Math.max(0, Math.sin(t * 1.7) - 0.9) * 10; this.soltarAsMaos(); this.crista.rotation.z = Math.sin(t * 3) * 0.05 + (T === 'espanto' ? Math.sin(t * 34) * 0.09 : 0); this.barbela.rotation.x = Math.sin(t * 2.4) * 0.12;
     const comLista = T === 'lista' || T === 'esperar' || T === 'apontar'; this.prancheta.visible = comLista; this.caneta.visible = comLista;
     this.lagrima.visible = T === 'comovida'; { const k = (t * 0.45) % 1, e = Math.min(1, k * 6); this.lagrima.position.set(0.092 + k * 0.025, 0.0 - k * 0.075, 0.128 - k * 0.025); this.lagrima.scale.set(0.01 * e, 0.016 * e, 0.008); }
+    if (this.bicada.k > 0) { const k = this.bicada.k; this.dobra = Clotilde.tombo(this.bicada.alto).dobra * k; this.olhar.x = OLHA * k; this.olhar.y = this.olhar.z = 0; this.pressaDoCorpo = this.pressaDoOlhar = 1e3; this.solto[0].x = this.solto[1].x = 0.9 * k; this.solto[0].z = -0.2 - 0.4 * k; this.solto[1].z = 0.2 + 0.4 * k; this.prancheta.visible = this.caneta.visible = false; return; }
+    this.pressaDoOlhar = 5;
     if (andando) { this.olhar.x = pica * 0.2; return; }
     switch (T) {
-      case 'pilotar': this.levarMao(0, [-0.1, 0.38, 0.27]); this.levarMao(1, [0.1, 0.38, 0.27]); break;
+      case 'pilotar': { const m = this.manche, s = Math.sin(m.rola) * 0.11, z = 0.27 - m.puxa * 0.07; this.levarMao(0, [-0.1, 0.38 - s, z]); this.levarMao(1, [0.1, 0.38 + s, z]); this.olhar.z = m.rola * 0.3; this.olhar.x -= m.puxa * 0.2; break; }
       case 'lista': this.levarMao(1, [0.12, 0.4, 0.22]); this.levarMao(0, [-0.03 + Math.sin(t * 6) * 0.015, 0.42 - ((t * 0.5) % 1) * 0.07, 0.25]); this.olhar.x = 0.26; this.olhar.y = 0.16; break;
       case 'bronca': this.levarMao(0, [-0.25, 0.27, 0.04]); this.levarMao(1, [0.25, 0.27, 0.04]); this.olhar.x = -0.12; this.olhar.z = Math.sin(t * 7) * 0.03; break;
       case 'apontar': this.levarMao(1, [0.14, 0.38, 0.2]); this.levarMao(0, [-0.21, 0.56 + Math.sin(t * 7) * 0.014, 0.18]); this.olhar.x = -0.08; break;
+      case 'pular': this.pressaDoCorpo = 16; this.levarMao(0, [-0.34, 0.5 + Math.sin(t * 30) * 0.11, 0.0]); this.levarMao(1, [0.34, 0.5 + Math.sin(t * 30) * 0.11, 0.0]); this.olhar.x = -0.15; break;
+      case 'empurrar': this.dobra = 0.42; this.olhar.x = -0.42; break;
       case 'espanto': this.levarMao(0, [-0.3, 0.54 + Math.sin(t * 16) * 0.05, 0.06]); this.levarMao(1, [0.3, 0.54 - Math.sin(t * 16) * 0.05, 0.06]); this.olhar.x = -0.12; break;
       case 'disfarcar': this.levarMao(0, [-0.09, 0.26, 0.24]); this.levarMao(1, [0.09, 0.26, 0.24]); this.olhar.y = 0.75; this.olhar.x = -0.18; break;
       case 'comovida': this.levarMao(1, [0.1, 0.56, 0.23]); this.levarMao(0, [-0.12, 0.3, 0.22]); this.olhar.y = -0.24; this.olhar.x = 0.08; break;

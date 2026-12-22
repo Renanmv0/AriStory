@@ -104,9 +104,25 @@ Bebito Air, o painel de comando com o botão "não aperte", e a Amália na porta
 **Dentro do avião** (`src/scenes/dentroDoAviao.ts`): o avião cortado como casinha de boneca, o nariz em `+X`. A cabine dos
 pilotos, a entrada com a cozinha de bordo e os rebuçados, as cinco fileiras (a 12 é a dos dois: a janela, o cartão de
 segurança para ler abraçado, encostar a cabeça), o banheiro que faz FUUUP e a copa. A mesma cena vale parada e voando (a flag
-`VOANDO`). **A decolagem** (`eventos/aeroporto/decolagem.ts`) só sai depois de conhecer os pilotos e a promessa deles: as
-instruções, a porta fechando, o comandante embaixo do painel, a Clotilde lembrando os dois itens, a corrida pela janela, o
-avião saindo do chão por fora, e "Hoje nós voamos." nas nuvens. Da segunda vez em diante ela é curta.
+`VOANDO`). **A decolagem** (`eventos/aeroporto/decolagem.ts`) só sai depois de conhecer os pilotos e a promessa deles. Da segunda vez em diante ela é
+mais curta e sem a conversa dos pilotos.
+
+### A decolagem, passo a passo (pedido do Renan, 2026-12-22: "bem detalhada, com quem está pilotando apertando os botões pra ligar e checando tudo, ainda com a personalidade deles")
+
+1. as instruções da Amália, a porta fechando, "me dá a mão";
+2. **a partida** (`partidaDoVoo.ts`), com o painel apagado: a Clotilde pula do assento para o console e BICA — a bateria (as
+   cinco telas acordam, uma por uma, com um coração carregando) e a fileira inteira no compasso ("Luz!" "Rádio!" "Ar!" "Café!"
+   "Cintos!"), dando o visto na lista da tela do meio;
+3. o Themba, de pescoço esticado até o painel do alto, dá bom dia para cada bomba, liga o LIMPADOR por engano ("O avião está
+   acenando pra nós!") e levanta com o bico a tampinha vermelha de cada motor: por fora, a turbina acorda com uma baforada;
+4. os manches juntos ("Esquerda!" "Direita!" "Puxa!"), o flape (a asa ESTICA, e os dois na janela comentam), o discurso dele
+   nos alto-falantes cortado pela Clotilde com uma bicada, e o Ramón liberando a pista pelo rádio;
+5. o corredor recua e o avião sai andando do portão;
+6. na cabeceira falta o item trinta e oito, "Comandante: calmo?" — ele embaixo do painel, e a conversa deles;
+7. **as manetes, juntos**: ela empurra com o corpo inteiro, em cima do console, ele põe a asa na outra; a corrida ("Oitenta
+   nós!" "NÓS!"), a janela, "AGORA, comandante!", e ele puxa de olhos fechados;
+8. o avião saindo do chão por fora, a alavanca do trem na bicada, as três pernas dobrando, e furar a nuvem;
+9. "Hoje nós voamos.", o item um RISCADO, e os dois em cima das nuvens.
 
 ## O mapa do código
 
@@ -116,6 +132,8 @@ avião saindo do chão por fora, e "Hoje nós voamos." nas nuvens. Da segunda ve
 | `malas.ts`, `adesivos.ts` | as duas malas (Ari: manteiga com couro; Renan: grafite com verde) e o atlas de adesivos |
 | `estrutura.ts`, `checkin.ts`, `mobiliario.ts`, `lojas.ts`, `mapaDoMundo.ts`, `quatorzeBis.ts` | o saguão |
 | `aviaoBebito.ts` | o avião de 27 m (a pele de anéis com a pintura num canvas; `AVIAO.porta` é onde o corredor encosta), o trenzinho, a esteira do porão, os cones, a torre |
+| `cockpit.ts`, `telasDoCockpit.ts`, `comandosDoCockpit.ts` | a cabine de comando: as cinco telas num canvas vivo (velocidade, altura, horizonte, motores, a lista), os 24 botões do console e as 8 chaves do alto que afundam e acendem, manche, manetes, flape, trem, tampinhas e limpador |
+| `foraDoAviao.ts` | o mundo lá fora: o pátio, a pista e as nuvens; as pás com inércia, o flape, o trem que dobra, o corredor que recua, a baforada, o véu de nuvem |
 | `patio.ts` | `PatioDosAvioes` (o chão, as linhas, o horizonte, os aviões e a história das malas, `arrumar(0 a 3)`) e o `embasamento` do terminal |
 | `salaDeEmbarque.ts`, `corredor.ts` | as peças da sala e do corredor |
 | `cabineDoRamon.ts` | a cabine de locução: o tablado, a cortina, a mesa canelada, o xilofone que treme, o NO AR, o papel picado |
@@ -126,7 +144,7 @@ avião saindo do chão por fora, e "Hoje nós voamos." nas nuvens. Da segunda ve
 
 Em `src/eventos/aeroporto/`: `ajudantes.ts` (o relógio do jogo, a câmera de perto que desliza, sentar), `malasNaMao.ts` (as
 malas rolando do lado de cada um), `cartaoDeEmbarque.ts`, `prosa.ts` (a conversa de perto: a dupla de lado, a câmera de perfil), `turmaDoSaguao.ts`,
-`turmaDaSala.ts`, `turmaDoVoo.ts` (o Ramón, a Amália, os pilotos e os gêmeos a bordo), `radioDoRamon.ts`, `decolagem.ts` (e o pouso),
+`turmaDaSala.ts`, `turmaDoVoo.ts` (o Ramón, a Amália, os pilotos e os gêmeos a bordo), `radioDoRamon.ts`, `decolagem.ts` (e o pouso), `partidaDoVoo.ts` (os dois ligando o avião: cada bicada, cada chave, as manetes),
 `tomadasDoVoo.ts` (as câmeras de dentro) e `elenco.ts`.
 
 **As alturas casam**: o piso da sala é a soleira da porta do avião (2,62 m acima do pátio), então o pátio fica em
@@ -134,9 +152,10 @@ malas rolando do lado de cada um), `cartaoDeEmbarque.ts`, `prosa.ts` (a conversa
 
 ## Testar
 
-`node scripts/aeroporto.mjs /tmp/ae` (`SO=fora|chegar|fazer|voo|elenco|esteira|coplanar|peso`, `CENA=…`, `IDS=piano,globo`, `CEL=1`).
-Peso na vista de entrada, com a turma: saguão 427 desenhos / 275 mil triângulos, sala 323 / 216 mil, corredor 215 / 109 mil, dentro do avião 472 / 297 mil (cinco
-bichos, as asas e o pátio). Os sons do voo: `plimDoCinto`, `cacarejo`, `ventoDaCabine` (fundo, emendado) e `ovo`; a música das
+`node scripts/aeroporto.mjs /tmp/ae` (`SO=fora|chegar|fazer|partida|voo|elenco|esteira|coplanar|peso`, `CENA=…`, `IDS=piano,globo`, `CEL=1`).
+Peso na vista de entrada, com a turma: saguão 427 desenhos / 275 mil triângulos, sala 323 / 216 mil, corredor 215 / 109 mil, dentro do avião 491 / 310 mil (cinco
+bichos, as asas e o pátio). A `partida` grava a decolagem inteira e mede a ponta do bico em cada botão (até 12 mm);
+`VEZ=primeira|outra` separa as duas, para rodar ao mesmo tempo. Os sons do voo: `plimDoCinto`, `cacarejo`, `ventoDaCabine` (fundo, emendado) e `ovo`; a música das
 nuvens é o clima `nas-nuvens`.
 
 ## O que já custou foto

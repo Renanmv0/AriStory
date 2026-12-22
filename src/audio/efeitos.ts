@@ -16,6 +16,14 @@ export type SomNome =
   | 'plimDoCinto'
   | 'cacarejo'
   | 'ventoDaCabine'
+  | 'tecla'
+  | 'chavinha'
+  | 'telasLigando'
+  | 'motorPartindo'
+  | 'limpador'
+  | 'manete'
+  | 'tremRecolhendo'
+  | 'furaNuvem'
   | 'ovo'
   | 'prompt'
   | 'interagir'
@@ -757,6 +765,39 @@ export const EFEITOS: Record<SomNome, Receita> = {
   /** o sopro de dentro do avião voando: é fundo, a cena emenda um no outro */
   ventoDaCabine: ({ ctx, destino, t, n }) => {
     chiado(ctx, destino, { quando: t, dur: 4.4, vol: 0.06, freq: n % 2 ? 330 : 290, glide: n % 2 ? 290 : 330, sustenta: 0.62 });
+  },
+
+  /** ---- A PARTIDA DO AVIÃO: o "tac" do bico da Clotilde no botão (o `n` alterna a altura: em fila, vira um batuquinho) */
+  tecla: ({ ctx, destino, t, n }) => {
+    const f = nota(76 + PENTA[n % 5]); chiado(ctx, destino, { quando: t, dur: 0.045, vol: 0.085, freq: 2600, q: 0.8 }); tom(ctx, destino, { freq: f, glide: f * 0.92, quando: t, dur: 0.07, vol: 0.07, tipo: 'triangle' }); tom(ctx, destino, { freq: 190, glide: 130, quando: t, dur: 0.05, vol: 0.06, tipo: 'sine' });
+  },
+  /** a chave do alto: o "cléc" de metal, mais grave e em dois tempos */
+  chavinha: ({ ctx, destino, t }) => {
+    for (const [d, v] of [[0, 0.07], [0.07, 0.11]] as const) { chiado(ctx, destino, { quando: t + d, dur: 0.06, vol: v, freq: 1500, q: 1.4 }); tom(ctx, destino, { freq: 330, glide: 240, quando: t + d, dur: 0.07, vol: v * 0.8, tipo: 'triangle' }); }
+  },
+  /** o painel acordando: um zumbido que sobe e cinco sininhos, um por tela */
+  telasLigando: ({ ctx, destino, t }) => {
+    tom(ctx, destino, { freq: 98, glide: 196, quando: t, dur: 1.5, vol: 0.05, tipo: 'triangle' }); [72, 76, 79, 81, 84].forEach((m, i) => { tom(ctx, destino, { freq: nota(m), quando: t + 0.3 + i * 0.2, dur: 0.6, vol: 0.055, tipo: 'sine' }); });
+  },
+  /** o motor pegando: o assobio que sobe devagar, o "fuuum" do fogo e o sopro que fica */
+  motorPartindo: ({ ctx, destino, t }) => {
+    tom(ctx, destino, { freq: 90, glide: 640, quando: t, dur: 3.0, vol: 0.04, tipo: 'triangle', ataque: 1.1, abafo: 1400 }); tom(ctx, destino, { freq: 180, glide: 1290, quando: t, dur: 3.0, vol: 0.014, tipo: 'sine', ataque: 1.3 });
+    chiado(ctx, destino, { quando: t + 0.2, dur: 3.0, vol: 0.07, freq: 170, glide: 780, sustenta: 0.6 }); chiado(ctx, destino, { quando: t + 0.95, dur: 0.6, vol: 0.13, freq: 130, glide: 90, q: 0.7 }); tom(ctx, destino, { freq: 74, glide: 46, quando: t + 0.95, dur: 0.5, vol: 0.1, tipo: 'sine' });
+  },
+  /** o limpador: o rangidinho de borracha no vidro seco (ida e volta pelo `n`) */
+  limpador: ({ ctx, destino, t, n }) => {
+    tom(ctx, destino, { freq: n % 2 ? 760 : 620, glide: n % 2 ? 600 : 790, quando: t, dur: 0.34, vol: 0.032, tipo: 'sawtooth', abafo: 1500, ataque: 0.06 }); chiado(ctx, destino, { quando: t, dur: 0.36, vol: 0.05, freq: 1100, glide: 1700 });
+  },
+  /** as manetes subindo: os dentinhos do trilho passando */
+  manete: ({ ctx, destino, t }) => { for (let i = 0; i < 7; i++) { chiado(ctx, destino, { quando: t + i * 0.12, dur: 0.03, vol: 0.07, freq: 1900 + i * 130 }); tom(ctx, destino, { freq: 150 + i * 14, quando: t + i * 0.12, dur: 0.05, vol: 0.05, tipo: 'triangle' }); } },
+  /** o trem de pouso: o motorzinho recolhendo, e o "tum" das tampas */
+  tremRecolhendo: ({ ctx, destino, t }) => {
+    tom(ctx, destino, { freq: 112, glide: 168, quando: t, dur: 1.5, vol: 0.055, tipo: 'sawtooth', abafo: 620, ataque: 0.12 }); chiado(ctx, destino, { quando: t, dur: 1.5, vol: 0.05, freq: 520, glide: 900, sustenta: 0.7 });
+    for (const d of [1.35, 1.5]) { tom(ctx, destino, { freq: 96, glide: 52, quando: t + d, dur: 0.22, vol: 0.12, tipo: 'sine' }); chiado(ctx, destino, { quando: t + d, dur: 0.1, vol: 0.09, freq: 420 }); }
+  },
+  /** furar a nuvem: o sopro fechado que abre, e um brilho de vidro lá em cima */
+  furaNuvem: ({ ctx, destino, t }) => {
+    chiado(ctx, destino, { quando: t, dur: 2.8, vol: 0.1, freq: 240, glide: 1500, sustenta: 0.45 }); [79, 84, 88, 91].forEach((m, i) => { tom(ctx, destino, { freq: nota(m), quando: t + 1.5 + i * 0.14, dur: 1.2, vol: 0.045, tipo: 'sine' }); });
   },
 
   /** o ovo saindo: o "plop" redondo e o toquinho no assento */

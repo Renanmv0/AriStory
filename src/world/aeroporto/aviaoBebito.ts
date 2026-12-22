@@ -116,9 +116,14 @@ export function asa(secoes: readonly Perfil[], cima: THREE.Vector3): THREE.Buffe
   return geo;
 }
 
-/** `portaAberta` tira a porta da frente do vão e a encosta na lataria (o corredor acopla ali) */
-export function aviaoBebito(portaAberta = true): THREE.Group {
+/**
+ * `portaAberta` tira a porta da frente do vão e a encosta na lataria (o corredor acopla ali). `vivo` é o da decolagem:
+ * as pás de cada motor (`pas-1`, `pas--1`) e as três pernas do trem (`trem-1`, `trem--1`, `trem-0`) saem em grupos com
+ * nome e pivô, para girar e recolher; o do pátio fica parado e junta tudo.
+ */
+export function aviaoBebito(portaAberta = true, vivo = false): THREE.Group {
   const g = new THREE.Group();
+  const parte = (nome: string, x: number, y: number, z: number): { em: THREE.Object3D; x: number; y: number; z: number } => { if (!vivo) return { em: g, x: 0, y: 0, z: 0 }; const o = new THREE.Group(); o.name = nome; o.position.set(x, y, z); g.add(o); return { em: o, x, y, z }; };
   const E = AVIAO.eixo;
   por(g, fuselagem(), toon(0xffffff, { mapa: pintura() }));
   // o bico do radar e a luz da cauda
@@ -138,20 +143,20 @@ export function aviaoBebito(portaAberta = true): THREE.Group {
     const nac = torneado([[0.62, -2.3], [0.72, -2.1], [0.9, -1.2], [0.96, -0.3], [0.94, 0.25], [0.88, 0.42]], 30).rotateX(Math.PI / 2); por(g, nac, toon(P.aeroMarca, { doubleSide: true }), mx, my, mz);
     por(g, new THREE.TorusGeometry(0.85, 0.075, 10, 36), P.inox, mx, my, mz + 0.42);
     por(g, new THREE.CylinderGeometry(0.8, 0.8, 0.02, 30).rotateX(Math.PI / 2), P.aeroPreto, mx, my, mz + 0.0);
-    const pas: THREE.BufferGeometry[] = []; for (let i = 0; i < 16; i++) pas.push(new THREE.BoxGeometry(0.17, 0.52, 0.02).rotateY(0.6).translate(0, 0.52, 0).rotateZ(i * Math.PI / 8)); por(g, juntas(pas), P.aeroAluminio, mx, my, mz + 0.12);
-    por(g, new THREE.ConeGeometry(0.24, 0.4, 18).rotateX(Math.PI / 2), P.aeroGrafite, mx, my, mz + 0.28);
-    const caracol: THREE.BufferGeometry[] = []; for (let i = 0; i < 12; i++) { const k = i / 12, a = k * 5.2; caracol.push(new THREE.SphereGeometry(0.024, 6, 5).translate(Math.cos(a) * 0.22 * (1 - k * 0.75), Math.sin(a) * 0.22 * (1 - k * 0.75), 0.1 + k * 0.33)); } por(g, juntas(caracol), 0xffffff, mx, my, mz + 0.0);
+    const pas: THREE.BufferGeometry[] = []; for (let i = 0; i < 16; i++) pas.push(new THREE.BoxGeometry(0.17, 0.52, 0.02).rotateY(0.6).translate(0, 0.52, 0).rotateZ(i * Math.PI / 8)); const mo = parte(`pas-${s}`, mx, my, 0); por(mo.em, juntas(pas), P.aeroAluminio, mx - mo.x, my - mo.y, mz + 0.12);
+    por(mo.em, new THREE.ConeGeometry(0.24, 0.4, 18).rotateX(Math.PI / 2), P.aeroGrafite, mx - mo.x, my - mo.y, mz + 0.28);
+    const caracol: THREE.BufferGeometry[] = []; for (let i = 0; i < 12; i++) { const k = i / 12, a = k * 5.2; caracol.push(new THREE.SphereGeometry(0.024, 6, 5).translate(Math.cos(a) * 0.22 * (1 - k * 0.75), Math.sin(a) * 0.22 * (1 - k * 0.75), 0.1 + k * 0.33)); } por(mo.em, juntas(caracol), 0xffffff, mx - mo.x, my - mo.y, mz + 0.0);
     por(g, torneado([[0, -3.1], [0.16, -2.9], [0.34, -2.2], [0.4, -1.8]], 18).rotateX(Math.PI / 2), toon(P.aeroGrafite, { doubleSide: true }), mx, my, mz);
     por(g, caixa(0.16, 0.75, 2.2, 0.07, 2), P.aeroAco, mx, my + 0.95, mz - 1.35);
     // o estabilizador
     const ty = E + 0.95, tz = -23.1; por(g, asa([{ o: new THREE.Vector3(s * 0.3, ty, tz), corda: 2.6, grossura: 0.3 }, { o: new THREE.Vector3(s * 4.3, ty + 0.42, tz - 1.9), corda: 1.1, grossura: 0.12 }], cima), P.aeroAco);
     // o trem de pouso: a perna, os dois pneus e a tampa
-    const gx = s * 1.75, gz = -12.3; haste(g, P.aeroAluminio, 0.1, 1.7, gx, 0.42, gz, 10); por(g, caixa(0.06, 0.8, 0.9, 0.03), P.aeroAco, gx + s * 0.28, 1.35, gz);
-    for (const d of [-0.2, 0.2]) { rolo(g, P.aeroBorracha, 0.5, 0.26, 'x', gx + d, 0.5, gz, 24); rolo(g, P.aeroAluminio, 0.24, 0.28, 'x', gx + d, 0.5, gz, 14); }
+    const gx = s * 1.75, gz = -12.3; const tp = parte(`trem-${s}`, gx, 1.95, gz), Y = -tp.y, X = gx - tp.x, Zt = gz - tp.z; haste(tp.em, P.aeroAluminio, 0.1, 1.7, X, 0.42 + Y, Zt, 10); por(tp.em, caixa(0.06, 0.8, 0.9, 0.03), P.aeroAco, X + s * 0.28, 1.35 + Y, Zt);
+    for (const d of [-0.2, 0.2]) { rolo(tp.em, P.aeroBorracha, 0.5, 0.26, 'x', X + d, 0.5 + Y, Zt, 24); rolo(tp.em, P.aeroAluminio, 0.24, 0.28, 'x', X + d, 0.5 + Y, Zt, 14); }
   }
   // o trem da frente
-  haste(g, P.aeroAluminio, 0.075, 1.3, 0, 0.32, -3.6, 10); for (const d of [-0.16, 0.16]) { rolo(g, P.aeroBorracha, 0.34, 0.18, 'x', d, 0.34, -3.6, 20); rolo(g, P.aeroAluminio, 0.16, 0.2, 'x', d, 0.34, -3.6, 12); } for (const s of [-1, 1]) por(g, caixa(0.04, 0.55, 1.0, 0.02, 1), P.aeroAco, s * 0.4, 1.25, -3.5);
-  por(g, new THREE.SphereGeometry(0.08, 10, 8), toon(P.bebitoFarol, { glow: 0.9 }), 0, 1.15, -3.42);
+  const tf = parte('trem-0', 0, 1.7, -3.6), tz0 = -3.6 - tf.z; haste(tf.em, P.aeroAluminio, 0.075, 1.3, 0, 0.32 - tf.y, tz0, 10); for (const d of [-0.16, 0.16]) { rolo(tf.em, P.aeroBorracha, 0.34, 0.18, 'x', d, 0.34 - tf.y, tz0, 20); rolo(tf.em, P.aeroAluminio, 0.16, 0.2, 'x', d, 0.34 - tf.y, tz0, 12); } for (const s of [-1, 1]) por(tf.em, caixa(0.04, 0.55, 1.0, 0.02, 1), P.aeroAco, s * 0.4, 1.25 - tf.y, -3.5 - tf.z);
+  por(tf.em, new THREE.SphereGeometry(0.08, 10, 8), toon(P.bebitoFarol, { glow: 0.9 }), 0, 1.15 - tf.y, -3.42 - tf.z);
   // o leme: coral com o coração dos dois lados
   const leme = new THREE.Shape(); leme.moveTo(0, 0); leme.bezierCurveTo(-1.0, 0.25, -1.5, 0.9, -2.5, 2.9); leme.quadraticCurveTo(-3.0, 4.5, -3.3, 4.75); leme.lineTo(-4.7, 4.75); leme.lineTo(-4.35, 0); leme.closePath();
   const gl = new THREE.ExtrudeGeometry(leme, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 3, curveSegments: 10 }); gl.translate(0, 0, -0.05); gl.rotateY(-Math.PI / 2);

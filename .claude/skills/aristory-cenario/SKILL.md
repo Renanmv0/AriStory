@@ -1246,5 +1246,10 @@ fazem uma coreografia no mundo e voltam:
   `offset` e um laço de 24 m). A tomada de fora troca: o chão fica, o avião inteiro sobe, e o interior inteiro se esconde.
 - **Tomada de quem está sentado**: de frente, por cima do encosto da fileira de diante, mirando BAIXO (a caixa de fala cobre o
   terço de baixo da tela). De lado, uma cabeça tapa a outra.
+- **Corte e deslize são coisas diferentes** na `CameraDePerto`: `cortar(tomada)` é neste quadro e CANCELA o deslize que estava no
+  caminho (dois `ir` ao mesmo tempo brigam pela lente); `ir` desliza. Corte quando a linha reta passa por dentro de alguém.
+- **A ação tem que aparecer, e não as costas de quem age**: a tomada das duas manetes é de DENTRO do painel, olhando para trás.
+  Procure o ângulo com a pose parada antes de animar. No celular em pé, `fovEmPe` e `deEmPe` (a câmera em outro lugar).
+- **Mundo de fora trocado por baixo de uma nuvem**: o `nublar(k)` põe um véu branco colado na lente; no branco cheio a pista vira céu.
 - **Turbulência** é a tomada que treme (`CameraDePerto.tremer`), com o mundo de fora balançando junto.
 - Cena que muda de estado no meio (chão ↔ ar) recarrega a si mesma por baixo da tela escura: quem está onde se decide no `build`.

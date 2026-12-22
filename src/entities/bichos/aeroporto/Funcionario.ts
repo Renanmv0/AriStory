@@ -94,6 +94,13 @@ export abstract class Funcionario extends Bicho {
   /** para onde a cabeça vai: `x` baixa, `y` vira, `z` tomba */
   protected readonly olhar = { x: 0, y: 0, z: 0 };
   protected pressaDoOlhar = 5;
+  /** a pressa do corpo e dos braços (alta: a pose do quadro vale na hora, para a bicada acertar o botão) */
+  protected pressaDoCorpo = 7;
+  /** de olho fechado (a cena manda) */
+  olhosFechados = false;
+  /** o que cada pata AGARRA, num ponto do mundo que a cena mexe (a manete, o manche): ganha da tarefa */
+  readonly agarra: [THREE.Vector3 | null, THREE.Vector3 | null] = [null, null];
+  private readonly agarrado = [new THREE.Vector3(), new THREE.Vector3()];
   /** quanto o tronco dobra para a frente */
   protected dobra = 0;
   /** os braços soltos: o quanto cada um abre e avança (radianos), e o cotovelo */
@@ -234,13 +241,14 @@ export abstract class Funcionario extends Bicho {
   protected abstract trabalhar(dt: number, t: number, pose: PoseDoBicho): void;
 
   protected animar(dt: number, pose: PoseDoBicho): void {
-    this.relogio += dt; const t = this.relogio, k = Math.min(1, dt * 7);
+    this.relogio += dt; const t = this.relogio; this.pressaDoCorpo = 7;
     this.olhar.x = Math.sin(t * 0.7) * 0.03; this.olhar.y = Math.sin(t * 0.37) * 0.1; this.olhar.z = Math.sin(t * 0.45) * 0.03;
     this.solto[0].x = this.solto[1].x = 0; this.solto[0].z = -0.16; this.solto[1].z = 0.16; this.solto[0].c = this.solto[1].c = -0.25; this.dobra = 0;
     const passo = pose.andando ? Math.sin(pose.fase * 9) : 0;
     if (pose.andando) { this.solto[0].x = -passo * 0.45; this.solto[1].x = passo * 0.45; }
-    this.trabalhar(dt, t, pose);
-    this.pernas.forEach((p, i) => { p.rotation.x += ((this.sentado ? -1.42 : (i ? -1 : 1) * passo * 0.55) - this.dobra - p.rotation.x) * Math.min(1, dt * 11); });
+    this.trabalhar(dt, t, pose); const k = Math.min(1, dt * this.pressaDoCorpo);
+    this.agarra.forEach((p, i) => { if (p) this.levarMao(i as 0 | 1, this.group.worldToLocal(this.agarrado[i].copy(p))); });
+    this.pernas.forEach((p, i) => { p.rotation.x += ((this.sentado ? -1.42 : (i ? -1 : 1) * passo * 0.55) - this.dobra - p.rotation.x) * Math.min(1, dt * Math.max(11, this.pressaDoCorpo)); });
     const d = this.corpo.rotation.x + (this.dobra - this.corpo.rotation.x) * k, h = this.m.quadril;
     this.corpo.rotation.x = d; this.corpo.position.set(0, h * (1 - Math.cos(d)) + (pose.andando ? Math.abs(Math.cos(pose.fase * 9)) * 0.022 : Math.sin(t * 2.1) * 0.003), -h * Math.sin(d));
     for (let i = 0; i < 2; i++) {
@@ -250,6 +258,6 @@ export abstract class Funcionario extends Bicho {
     for (const { obj, mao, giro } of this.aprumados) obj.quaternion.copy(this.qa.copy(this.bracos[mao].quaternion).multiply(this.antebracos[mao].quaternion).invert().multiply(this.qb.setFromEuler(giro)));
     const q = Math.min(1, dt * this.pressaDoOlhar); const c = this.cabeca.rotation; c.x += (this.olhar.x - c.x) * q; c.y += (this.olhar.y - c.y) * q; c.z += (this.olhar.z - c.z) * q;
     this.piscada -= dt; if (this.piscada < 0) this.piscada = 2.2 + ((t * 7.3) % 3);
-    for (const o of this.olhos) o.scale.y = this.piscada < 0.13 ? 0.12 : 1;
+    for (const o of this.olhos) o.scale.y = this.olhosFechados || this.piscada < 0.13 ? 0.12 : 1;
   }
 }

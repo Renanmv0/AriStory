@@ -28,7 +28,15 @@ function contas(): THREE.CanvasTexture {
 
 export class Themba extends Funcionario {
   static readonly voz: VozDaFala = { nome: 'Comandante Themba', cor: P.falaThemba };
-  tarefa: 'esperar' | 'pilotar' | 'discursar' | 'enfiar' | 'chorar' | 'orgulho' | 'acenar' | 'voar' = 'esperar';
+  tarefa: 'esperar' | 'pilotar' | 'discursar' | 'enfiar' | 'chorar' | 'orgulho' | 'acenar' | 'voar' | 'manete' = 'esperar';
+  /**
+   * O BICO NO BOTÃO: o ponto do mundo que ele vai apertar, para onde a cabeça aponta (`x` baixa, `y` vira) e o quanto já
+   * chegou (0 é a um palmo, examinando; 1 é encostado). O pescoço vai atrás.
+   */
+  mira: { p: THREE.Vector3; x: number; y: number; k: number } | null = null;
+  /** o manche girado (radianos) e puxado (0 a 1): as asas vão junto */
+  readonly manche = { rola: 0, puxa: 0 };
+  private readonly giroDaMira = new THREE.Quaternion(); private readonly eulerDaMira = new THREE.Euler(); private readonly bicoDele = new THREE.Vector3();
   private readonly tuboDoPescoco = new PescocoVivo(P.thembaPele, (u) => 0.062 + 0.05 * Math.pow(1 - u, 3.2) + 0.012 * Math.pow(u, 6), 20, 16);
   private readonly aonde = CABECA.clone();
   private readonly lagrimas: THREE.Mesh[] = [];
@@ -89,13 +97,17 @@ export class Themba extends Funcionario {
     for (const s of [-1, 1]) { const g = this.esfera(h, toon(0x9fdcf5, { glow: 0.25 }), 0.013, 0.021, 0.01, s * 0.1, 0, 0.15, 10); g.name = `lagrima-${s}`; g.visible = false; this.lagrimas.push(g); }
   }
 
+  /** a ponta do bico, no mundo */
+  pontaDoBico(v = new THREE.Vector3()): THREE.Vector3 { this.group.updateMatrixWorld(true); return this.cabeca.localToWorld(v.set(0, -0.045, 0.257)); }
+
   protected trabalhar(dt: number, t: number, { andando }: PoseDoBicho): void {
     const T = this.tarefa, chora = T === 'chorar', a = this.aonde; this.soltarAsMaos(); a.copy(CABECA); this.pressaDoOlhar = 5; let pressa = 5;
     this.lagrimas.forEach((l, i) => { l.visible = chora; const k = (t * 0.6 + i * 0.5) % 1, s = i ? 1 : -1; l.position.set(s * (0.1 + k * 0.035), 0.012 - k * 0.09, 0.148 - k * 0.03); const e = Math.min(1, k * 6); l.scale.set(0.013 * e, 0.021 * e, 0.01); });
     this.fios.rotation.z = Math.sin(t * 2.7) * 0.05;
     if (andando) a.z += Math.sin(t * 9) * 0.05;
     else switch (T) {
-      case 'pilotar': this.levarMao(0, [-0.13, 0.86, 0.4]); this.levarMao(1, [0.13, 0.86, 0.4]); a.y += Math.sin(t * 0.9) * 0.012; this.olhar.x = 0.02; break;
+      case 'pilotar': { const m = this.manche, s = Math.sin(m.rola) * 0.15, z = 0.4 - m.puxa * 0.09; this.levarMao(0, [-0.13, 0.86 - s, z]); this.levarMao(1, [0.13, 0.86 + s, z]); a.y += Math.sin(t * 0.9) * 0.012 + m.puxa * 0.05; a.x -= m.rola * 0.09; a.z -= m.puxa * 0.05; this.olhar.x = 0.02 - m.puxa * 0.22; this.olhar.z = m.rola * 0.3; break; }
+      case 'manete': this.dobra = 0.28; a.set(-0.03, 1.46, 0.27); this.olhar.y = -0.18; break;
       case 'discursar': { const k = Math.sin(t * 0.9); this.levarMao(0, [-0.42, 1.22 + k * 0.05, 0.24]); this.levarMao(1, [0.04, 0.97, 0.31]); a.set(0.03, 1.56, 0.16); this.olhar.x = -0.2; this.olhar.y = -0.32 + k * 0.1; break; }
       case 'enfiar': this.dobra = 0.2; if (this.sentado) a.set(0, 0.56, 0.78); else a.set(0, 0.78, 0.6); this.olhar.x = 1.5; this.levarMao(0, [-0.24, 1.0, 0.36]); this.levarMao(1, [0.24, 1.0, 0.36]); pressa = 9; this.pressaDoOlhar = 9; break;
       case 'chorar': this.levarMao(0, [-0.05, 0.99, 0.32]); a.y += Math.sin(t * 5) * 0.01; this.olhar.x = -0.06; this.olhar.z = 0.12; break;
@@ -103,6 +115,9 @@ export class Themba extends Funcionario {
       case 'voar': { const k = Math.sin(t * 2.6) * 0.1; this.levarMao(0, [-0.6, 1.06 + k, 0.06]); this.levarMao(1, [0.6, 1.06 + k, 0.06]); a.set(0, 1.55, 0.22); this.olhar.x = -0.1; this.olhar.z = Math.sin(t * 1.3) * 0.1; break; }
       case 'acenar': this.levarMao(0, [-0.42 + Math.sin(t * 8) * 0.06, 1.3, 0.14]); this.olhar.z = 0.08; break;
       default: if (this.conversando) { this.levarMao(0, [-0.3, 0.97 + Math.sin(t * 2) * 0.05, 0.28]); this.olhar.y = 0; } else a.x = Math.sin(t * 0.5) * 0.02;
+    }
+    if (this.mira) { // a cabeça vai aonde o bico precisa, e o pescoço acompanha
+      const m = this.mira; this.olhar.x = m.x; this.olhar.y = m.y; this.olhar.z = (1 - m.k) * 0.16; pressa = this.pressaDoOlhar = 9 + m.k * m.k * 60; this.giroDaMira.setFromEuler(this.eulerDaMira.set(m.x, m.y, this.olhar.z)); this.group.worldToLocal(a.copy(m.p)).sub(this.corpo.position); a.sub(this.bicoDele.set(0, -0.045, 0.257 + 0.12 * (1 - m.k)).applyQuaternion(this.giroDaMira));
     }
     this.cabeca.position.lerp(a, Math.min(1, dt * pressa)); this.esticar();
   }
