@@ -616,6 +616,21 @@ export interface Memory {
   icon: string;
 }
 
+/** o corpo do que se empurra (ver `GameAPI.empurrarCarrinho`) */
+export interface CarrinhoNaMao {
+  /** a que distância de quem empurra ficam os círculos do corpo dele, em metros */
+  frente: readonly number[];
+  raio: number;
+  /** multiplica a velocidade de andar */
+  passo: number;
+  /** os ids das interações que valem empurrando */
+  valem: readonly string[];
+  /** a cada passo, já no lugar: a velocidade (negativa de ré) */
+  aoAndar?: (v: number, dt: number) => void;
+  /** bateu em alguma coisa com vontade */
+  aoBater?: () => void;
+}
+
 /** Superficie que as cenas e os interativos usam para falar com o jogo. */
 export interface GameAPI {
   /** mostra uma ou varias falas e resolve quando o jogador fecha a ultima */
@@ -1059,6 +1074,12 @@ export interface GameAPI {
    */
   bloquearTroca(bloqueado: boolean): void;
   /**
+   * EMPURRAR UM CARRINHO: quem joga anda com um corpo comprido na frente, que vira em arco, bate no que é sólido em vez de
+   * atravessar e dá ré sozinho quando não cabe a volta. Só as interações de `valem` respondem enquanto isso. O carrinho que se
+   * vê é da cena (`aoAndar`). `null` larga. O aeroporto usa (`eventos/aeroporto/passeioDeCarrinho.ts`).
+   */
+  empurrarCarrinho(carrinho: CarrinhoNaMao | null): void;
+  /**
    * PRENDE SÓ QUEM É CONTROLADO num retângulo, por cima dos limites da cena — a
    * metade do campinho na guerra de neve do Natal, enquanto quem saiu (o par)
    * anda para trás da linha de fundo. `null` solta. Morre na troca de cena.
@@ -1270,7 +1291,7 @@ export interface GameAPI {
    * contrário do `setSitting`: um dirige enquanto o outro espera de pé.
    * `volante` é o giro do volante agora, para as mãos acompanharem.
    */
-  poseNoCarro(quem: 'jogador' | 'parceiro', pose: 'dirigindo' | 'passageiro' | null, volante?: number): void;
+  poseNoCarro(quem: 'jogador' | 'parceiro', pose: 'dirigindo' | 'passageiro' | 'carrinho' | null, volante?: number): void;
   /** inclina o passageiro para o ombro do motorista; zero devolve a pose normal */
   encostarNoCarro(quem: 'jogador' | 'parceiro', quanto: number): void;
   /** o braço de quem vai de carona pela janela (0 no colo, 1 para fora) e o tapa (0 a 1): o toca aqui do Flynn */
@@ -1280,7 +1301,7 @@ export interface GameAPI {
    * mãos; `alto` (0 a 1) ergue a mira da mangueira. O que vai na mão é da cena (`segurarNaCena`, pose `'none'`); `null`
    * devolve os braços.
    */
-  lavarNaCena(quem: 'jogador' | 'parceiro', pose: 'esponja' | 'mangueira' | null, alto?: number): void;
+  lavarNaCena(quem: 'jogador' | 'parceiro', pose: 'esponja' | 'mangueira' | 'empurrar' | null, alto?: number): void;
   /**
    * O CURLING (o rio congelado do Natal): `'lancar'` é o deslize baixo da largada, a mão direita na pedra; `'varrer'`
    * é a varrida, as duas mãos no cabo (a vassoura é da cena: `maosDe`). `forca` (0 a 1) é a pressa da varrida.

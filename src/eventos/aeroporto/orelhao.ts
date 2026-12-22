@@ -132,7 +132,7 @@ export function montarOOrelhao(w: WorldBuilder, t: Relogio, cam: CameraDePerto, 
   let tocando = false, perto = 0, ciclo = 0, tocou = false, avisou = false;
   /** toca quando a dupla passa a menos de 4,5 m, e insiste (trrrim… trrrim…) até atenderem ou irem embora */
   w.onUpdate((quadro) => {
-    const g = w.game, dt = quadro * ritmoDoAeroporto.vezes, p = g.playerPosition(), longe = Math.hypot(p.x - l.x, p.z - l.z - 0.9), calado = g.flag(ATENDEU) || g.emDialogo() || g.emCameraDeCena();
+    const g = w.game, dt = quadro * ritmoDoAeroporto.vezes, p = g.playerPosition(), longe = Math.hypot(p.x - l.x, p.z - l.z - 0.9), calado = w.root.userData.deCarrinho === true || g.flag(ATENDEU) || g.emDialogo() || g.emCameraDeCena();
     perto = longe < 4.5 && !calado ? perto + dt : 0; if (!tocando && perto > 0.8) { tocando = true; ciclo = 0; tocou = false; } if (tocando && (calado || longe > 9)) tocando = false;
     orelha.label = tocando ? 'Atender o orelhão' : 'Ligar do orelhão';
     ciclo = tocando ? (ciclo + dt) % 2.9 : 9; const bate = ciclo < 1.1; if (bate && !tocou) { g.som('telefoneTocando'); if (!avisou) { avisou = true; g.toast('O orelhão está tocando?!', '☎️'); } } tocou = bate;

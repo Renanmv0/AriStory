@@ -195,6 +195,14 @@ nuvens é o clima `nas-nuvens`.
 - **O que muda no ar** (onde a Amália fica, as falas, a música) é decidido no `build` pela flag `VOANDO`: a decolagem e o pouso acabam
   recarregando a cena por baixo da tela escura.
 
+## O carrinho de bagagem que se empurra (2026-12-22)
+
+Era uma volta filmada numa curva fixa: quem sentava ficava em pé dentro do chão e os dois atravessavam os móveis. O Renan pediu
+para andar por aí carregando o outro e devolver o carrinho na fila. Agora (`eventos/aeroporto/passeioDeCarrinho.ts`) um senta, quem
+se controla empurra (o motor troca de personagem se precisar, e destroca no fim), e só o "Devolver o carrinho" responde até lá. O
+corpo do carrinho é do motor (`g.empurrarCarrinho`, `Player.empurrar`): vira em arco, bate em vez de atravessar, dá ré sozinho
+quando a volta não cabe. Embalado, quem está sentado levanta os braços; nas batidas, reclama. As falas são provisórias.
+
 ## A voz de verdade do Pibble (2026-12-22)
 
 O Renan mandou o áudio do meme, cortado em quatro (`src/audio/gravados/`): "wash my belly", "clean my belly" (o rápido e o

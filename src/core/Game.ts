@@ -28,6 +28,7 @@ import {
   type DadosDaViagem,
   type Bounds,
   type DecoracaoNoSave,
+  type CarrinhoNaMao,
   type GameAPI,
   type HoldPose,
   type ItemDef,
@@ -447,6 +448,9 @@ export class Game implements GameAPI {
     // o que a rodada do jardim liga morre com a cena
     this.player.mira = null;
     this.player.multiplicador = 1;
+    this.player.carrinho = null;
+    this.player.rig.lavar(null);
+    this.parceiro.rig.lavar(null);
     this.trocaBloqueada = false;
     this.limitesDoJogador = null;
     // a bandeja e o tênis do turno são da cena: não atravessam a porta
@@ -853,6 +857,7 @@ export class Game implements GameAPI {
       !this.ui.journalOpen &&
       !this.ui.menuOpen &&
       !this.player.locked &&
+      !this.player.carrinho &&
       this.beijo.disponivel(this.player, this.parceiro);
   }
 
@@ -898,6 +903,7 @@ export class Game implements GameAPI {
   }
 
   private maoNaMao(): void {
+    if (this.player.carrinho) return; // (as duas estão na barra)
     if (this.maos.ativo) {
       this.maos.soltar(this.player, this.parceiro);
       this.audio.play('escolha');
@@ -933,7 +939,7 @@ export class Game implements GameAPI {
     const pz = this.player.position.z;
 
     for (const it of world.interactables) {
-      if (!it.available) continue;
+      if (!it.available || (this.player.carrinho && !this.player.carrinho.valem.includes(it.id))) continue;
       const d = it.distanceTo(px, pz);
       if (d > it.radius) continue;
       if (it.priority < bestPriority) continue;
@@ -975,13 +981,13 @@ export class Game implements GameAPI {
 
   /** O item da mão de quem joga, se der para comer (ou beber). */
   private comivelNaMao(): ItemDef | null {
-    const item = this.getActiveHandItem();
+    const item = this.player.carrinho ? null : this.getActiveHandItem(); // (empurrando, as mãos estão na barra)
     return item?.comivel ? item : null;
   }
 
   /** O item da mão de quem joga, se for um papel de ler (o mapinha). */
   private leituraNaMao(): ItemDef | null {
-    const item = this.getActiveHandItem();
+    const item = this.player.carrinho ? null : this.getActiveHandItem();
     return item?.leitura ? item : null;
   }
 
@@ -2305,6 +2311,11 @@ export class Game implements GameAPI {
     this.trocaBloqueada = bloqueado;
   }
 
+  empurrarCarrinho(carrinho: CarrinhoNaMao | null): void {
+    this.maos.soltar(this.player, this.parceiro);
+    this.player.carrinho = carrinho;
+  }
+
   soltarCoracoes(quantos = 3, quem: 'jogador' | 'parceiro' = 'jogador'): void {
     /*
      * Em cima da CABEÇA, no mundo — e não do `player.position`. Montado numa
@@ -2702,7 +2713,7 @@ export class Game implements GameAPI {
     this.parceiro.setVisible(visible);
   }
 
-  poseNoCarro(quem: 'jogador' | 'parceiro', pose: 'dirigindo' | 'passageiro' | null, volante = 0): void {
+  poseNoCarro(quem: 'jogador' | 'parceiro', pose: 'dirigindo' | 'passageiro' | 'carrinho' | null, volante = 0): void {
     (quem === 'jogador' ? this.player : this.parceiro).rig.setNoCarro(pose, volante);
   }
 
@@ -2718,7 +2729,7 @@ export class Game implements GameAPI {
     (quem === 'jogador' ? this.player : this.parceiro).rig.bracoPelaJanela(quanto, tapa);
   }
 
-  lavarNaCena(quem: 'jogador' | 'parceiro', pose: 'esponja' | 'mangueira' | null, alto = 0): void {
+  lavarNaCena(quem: 'jogador' | 'parceiro', pose: 'esponja' | 'mangueira' | 'empurrar' | null, alto = 0): void {
     (quem === 'jogador' ? this.player : this.parceiro).rig.lavar(pose, alto);
   }
 

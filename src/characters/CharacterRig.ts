@@ -32,8 +32,8 @@ const ABRE_MAO = 0.75;
  * tronco. 0,17 é só o bastante para a mão sair da cápsula do corpo: a de
  * patins (0,34) e a do provador (0,36) abrem bem mais.
  */
-/** no carro: quem dirige (as mãos no volante) ou quem vai de passageiro (as mãos no colo) */
-export type PoseNoCarro = 'dirigindo' | 'passageiro';
+/** no carro: quem dirige (as mãos no volante) ou quem vai de passageiro (as mãos no colo); e no CARRINHO de bagagem (pernas esticadas, mãos nas bordas; o `volante` de 0 a 1 levanta os braços) */
+export type PoseNoCarro = 'dirigindo' | 'passageiro' | 'carrinho';
 
 /** sentado no banco (as pernas para a frente) ou na beirada (penduradas) */
 export type JeitoDeSentar = 'banco' | 'beirada';
@@ -225,7 +225,7 @@ export class CharacterRig {
    * a esponja, ou com as duas mãos na pistola da mangueira. `miraAlta` (0 a 1) ergue a mangueira para o céu. O peso
    * entra e sai devagar, por cima da pose de parado.
    */
-  private lavagem: 'esponja' | 'mangueira' | 'varrer' | 'lancar' | null = null;
+  private lavagem: 'esponja' | 'mangueira' | 'empurrar' | 'varrer' | 'lancar' | null = null;
   private lavagemAlvo = 0;
   private lavagemPeso = 0;
   private miraAlta = 0;
@@ -1846,9 +1846,9 @@ export class CharacterRig {
   /**
    * LAVANDO O ÔNIBUS: `'esponja'` esfrega a lataria em roda (o braço direito, com a esponja que a cena põe na mão, e o
    * esquerdo apoiado nela; `alto` em 1 esfrega DE LADO A LADO, num tampo: a barriga do Pibble); `'mangueira'` segura a pistola com as duas mãos na altura do peito, e `alto` (0 a 1) ergue
-   * a mira para o céu. `null` devolve os braços devagar. Só de pé (sentado, nadando ou deitado não vale).
+   * a mira para o céu; `'empurrar'` põe as duas mãos na barra do carrinho de bagagem, andando ou parado. `null` devolve os braços devagar. Só de pé (sentado, nadando ou deitado não vale).
    */
-  lavar(pose: 'esponja' | 'mangueira' | null, alto = 0): void {
+  lavar(pose: 'esponja' | 'mangueira' | 'empurrar' | null, alto = 0): void {
     if (pose) this.lavagem = pose;
     this.lavagemAlvo = pose ? 1 : 0;
     this.miraAlta = THREE.MathUtils.clamp(alto, 0, 1);
@@ -2506,6 +2506,13 @@ export class CharacterRig {
         this.armL.rotation.set(-1.32 + gira, 0, 0.1);
         this.armR.rotation.set(-1.32 - gira, 0, -0.1);
         this.body.rotation.x = 0.03;
+      } else if (this.noCarro === 'carrinho') {
+        // as mãos nas bordas do tampo, um pouco para fora; na farra os dois braços sobem, abertos, acenando fora de compasso
+        this.legL.rotation.x = this.legR.rotation.x = -Math.PI / 2 - 0.05;
+        const f = this.volante, onda = Math.sin(this.phase * 9) * 0.16 * f;
+        this.armL.rotation.set(-0.25 - 2.45 * f + onda, 0, -0.3 - 0.12 * f);
+        this.armR.rotation.set(-0.25 - 2.45 * f - onda, 0, 0.3 + 0.12 * f);
+        this.body.rotation.x = -0.1 - 0.06 * f;
       } else {
         // o passageiro: as mãos no colo, os braços soltos e um tico para a frente
         this.armL.rotation.set(-0.5, 0, 0.12);
@@ -2763,6 +2770,12 @@ export class CharacterRig {
       this.maoDir.rotation.set(-this.armR.rotation.x, 0, -this.armR.rotation.z);
     } else if (this.lavagem === 'lancar' || this.lavagem === 'varrer') {
       this.poseDeCurling(k);
+    } else if (this.lavagem === 'empurrar') {
+      // a barra está 12 cm acima do ombro e 42 à frente: os braços quase retos, um tico para cima
+      mix(this.armR.rotation, -1.8, 0, 0.08);
+      mix(this.armL.rotation, -1.8, 0, -0.08);
+      this.body.rotation.x += 0.05 * k;
+      this.maoDir.rotation.set(0, 0, 0);
     } else {
       const a = this.miraAlta;
       const tremor = Math.sin(this.relogioDaLavagem * 23) * 0.018;

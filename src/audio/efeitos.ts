@@ -24,6 +24,8 @@ export type SomNome =
   | 'ventoDaCabine'
   | 'pibble'
   | 'pibbleFeliz'
+  | 'rodinhas'
+  | 'batidaDoCarrinho'
   | 'washMyBelly'
   | 'cleanMyBelly'
   | 'cleanMyBellyLongo'
@@ -806,6 +808,18 @@ export const EFEITOS: Record<SomNome, Receita> = {
   /** o PIBBLE pedindo: a vozinha de bebê em quatro sílabas ("wash my bel-ly"), aguda e mandona */
   pibble: ({ ctx, destino, t }) => {
     for (const [d, a, b, dur] of [[0, 560, 700, 0.2], [0.22, 620, 600, 0.12], [0.37, 820, 900, 0.17], [0.57, 760, 520, 0.3]] as const) { tom(ctx, destino, { freq: a, glide: b, quando: t + d, dur, vol: 0.1, tipo: 'triangle', ataque: 0.025 }); tom(ctx, destino, { freq: a * 2.01, glide: b * 2.01, quando: t + d, dur: dur * 0.9, vol: 0.028, tipo: 'sine', ataque: 0.03 }); chiado(ctx, destino, { quando: t + d, dur: 0.06, vol: 0.03, freq: 2400 }); }
+  },
+  /** o carrinho de bagagem: as rodinhas no granito, e uma delas (sempre tem uma) range de vez em quando */
+  rodinhas: ({ ctx, destino, t, n }) => {
+    chiado(ctx, destino, { quando: t, dur: 0.34, vol: 0.045, freq: 420 + (n % 3) * 60, glide: 340, q: 0.9 });
+    for (let i = 0; i < 3; i++) chiado(ctx, destino, { quando: t + 0.03 + i * 0.1, dur: 0.03, vol: 0.035, freq: 1500, glide: 900, q: 1.4 });
+    if (n % 3 === 0) tom(ctx, destino, { freq: 1180, glide: 1420, quando: t + 0.1, dur: 0.11, vol: 0.014, tipo: 'triangle' });
+  },
+  /** e a batida: o "clonc" do para-choque de borracha e o ferro tilintando */
+  batidaDoCarrinho: ({ ctx, destino, t }) => {
+    tom(ctx, destino, { freq: 150, glide: 82, quando: t, dur: 0.16, vol: 0.12, tipo: 'sine' });
+    chiado(ctx, destino, { quando: t, dur: 0.09, vol: 0.07, freq: 700, glide: 300, q: 0.9 });
+    for (const [f, d] of [[1240, 0], [1660, 0.05], [1240, 0.11]] as const) tom(ctx, destino, { freq: f, quando: t + 0.02 + d, dur: 0.12, vol: 0.022, tipo: 'triangle' });
   },
   // a voz DE VERDADE dele, do áudio do meme que o Renan mandou (`gravados.ts`); sem o arquivo, a vozinha desenhada
   washMyBelly: (r) => { if (!tocarGravado(r.ctx, r.destino, r.t, 'washMyBelly', 0.2)) EFEITOS.pibble(r); },

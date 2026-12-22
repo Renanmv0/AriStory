@@ -4,6 +4,7 @@ import { toon } from '../core/materials';
 import type { GameAPI, SceneAmbient, SceneDef } from '../core/types';
 import { A, CameraDePerto, conversa, R, relogio, ritmoDoAeroporto, sentarAqui, suave, type Fala } from '../eventos/aeroporto/ajudantes';
 import { cartaoDeEmbarque } from '../eventos/aeroporto/cartaoDeEmbarque';
+import { montarOCarrinho } from '../eventos/aeroporto/passeioDeCarrinho';
 import { MalasNaMao } from '../eventos/aeroporto/malasNaMao';
 import { FILO, TIAO } from '../eventos/aeroporto/prosa';
 import { radioDoAeroporto } from '../eventos/aeroporto/radioDoRamon';
@@ -320,38 +321,7 @@ export const aeroporto: SceneDef = {
     const CX = 20.4;
     for (let i = 0; i < 5; i++) w.add(fundir(w.place(carrinhoDeBagagem(), CX, 0, 7.6 - i * 0.48, Math.PI)));
     w.blockBox(CX, 6.7, 0.42, 1.5); sombra(CX, 6.7, 1.1, 3.6);
-    const carrinho = w.add(fundir(w.place(carrinhoDeBagagem(), CX, 0, 4.4, Math.PI)));
-    w.blockBox(CX, 4.4, 0.4, 0.55);
-    w.interact({
-      id: 'aeroporto:carrinho', x: CX - 0.9, z: 4.2, radius: 1.5, label: 'Passear de carrinho', icon: '🛒', highlight: carrinho,
-      onInteract: async (g) => {
-        const quem = await g.ask('Quem vai sentado?', ['O Ari', 'O Renan', 'Melhor não']); if (quem === 2) return;
-        const ariSenta = quem === 0, euSento = (g.playerName() === ARI.name) === ariSenta;
-        g.lockPlayer(true);
-        const tinha = malas.comEles; if (tinha) { malas.soltar('ari').visible = false; malas.soltar('renan').visible = false; }
-        const banco = new THREE.Object3D(); banco.position.set(0, 0.27 - 0.53 + 0.02, 0.16); carrinho.add(banco);
-        const atras = new THREE.Object3D(); atras.position.set(0, 0, -0.95); carrinho.add(atras);
-        const zero = new THREE.Vector3();
-        if (euSento) { g.ridePlayer(banco, zero, 1, 0); g.rideCompanion(atras, zero, 1, 0); } else { g.rideCompanion(banco, zero, 1, 0); g.ridePlayer(atras, zero, 1, 0); }
-        
-        const curva = new THREE.CatmullRomCurve3([[CX, 4.4], [18, 0.8], [12, 0.2], [4, -1.6], [-6, -2], [-10.4, 1.5], [-9.4, 6.4], [-4.6, 8.2], [1.5, 5.6], [8, 1.4], [15, 0.8], [CX - 1.6, 2.6]].map(([x, z]) => new THREE.Vector3(x, 0, z)), false, 'centripetal');
-        const p = new THREE.Vector3(), d = new THREE.Vector3(), olho = new THREE.Vector3(), alvo = new THREE.Vector3(); let prox = 0;
-        const gritos: Array<readonly [number, string, string]> = [[0.08, ariSenta ? R : A, 'Segura!'], [0.3, ariSenta ? A : R, 'Mais rápido!'], [0.52, ariSenta ? R : A, 'Curva do globoooo!'], [0.8, ariSenta ? A : R, 'Senhores passageiros, preparem-se para o pouso.']];
-        await t.durante(15, (k) => {
-          const u = k < 0.1 ? k * k * 5 : k > 0.9 ? 1 - (1 - k) * (1 - k) * 5 : 0.05 + (k - 0.1) * (0.9 / 0.8);
-          curva.getPointAt(Math.min(1, u), p); curva.getTangentAt(Math.min(1, u), d); const giro = Math.atan2(d.x, d.z);
-          carrinho.position.set(p.x, 0, p.z); carrinho.rotation.y = giro;
-          alvo.set(p.x, 1.0, p.z); olho.set(p.x + 4.4, 4.4, p.z + 6.2); g.setCameraOmbro(olho, alvo, 52);
-          if (prox < gritos.length && k > gritos[prox][0]) { g.toast(gritos[prox][2], gritos[prox][1] === ARI.name ? '🧑🏼‍🦱' : '🧑🏻‍🦱'); g.som(prox === 2 ? 'grito' : 'assobio'); prox++; }
-        });
-        g.setCameraOmbro(null); g.som('acertou');
-        g.releasePlayer(CX - 2.6, 3.4, Math.PI / 2); g.releaseCompanion(CX - 2.6, 4.6, Math.PI / 2); g.lockPlayer(true);
-        carrinho.remove(banco, atras); carrinho.position.set(CX, 0, 4.4); carrinho.rotation.y = Math.PI; if (tinha) malas.pegar();
-        await conversa(g, ariSenta ? [[A, 'De novo!'], [R, 'Minhas pernas pediram demissão.']] : [[R, 'Nota dez pro piloto.'], [A, 'O piloto quer gorjeta.']]);
-        g.unlock({ id: 'viagem-carrinho', title: 'Primeira classe', place: 'Aeroporto', note: 'Uma volta inteira no saguão sentado no carrinho de mala.', icon: '🛒' });
-        g.lockPlayer(false);
-      },
-    });
+    montarOCarrinho(w, malas, { x: CX, z: 4.4 }, GLOBO);
 
     // ============================================================ a cabine de fotos
     const css = (n: number): string => hex(n);

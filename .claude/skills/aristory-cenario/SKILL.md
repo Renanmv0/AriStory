@@ -939,6 +939,16 @@ do jogo o que já existiu; aqui ela segura o que ainda não estreou):
   e `g.poseNoCarro('jogador' | 'parceiro', 'dirigindo' | 'passageiro', volante)`
   — as mãos acompanham o giro do volante. `null` devolve a pose de sempre.
 
+### Empurrar uma coisa com alguém em cima (o carrinho do aeroporto)
+
+`g.empurrarCarrinho({ frente: [0.78, 1.19], raio: 0.33, passo: 1.15, valem: ['id-do-ponto'], aoAndar, aoBater })` põe um corpo
+comprido na frente de quem joga (círculos na linha do olhar, a `frente` em metros a partir dele) e `null` larga. O carrinho que se
+vê é da cena: `aoAndar(v, dt)` o põe na frente de quem empurra a cada passo. Quem vai em cima é o parceiro (`g.rideCompanion` numa
+âncora do carrinho e `g.poseNoCarro('parceiro', 'carrinho', farra)`; sem pose, ele fica EM PÉ com as pernas dentro do chão), as mãos
+na barra são `g.lavarNaCena('jogador', 'empurrar')`, e o T se trava com `g.bloquearTroca`. O carrinho parado tem colisor: tire de
+`w.colliders` enquanto ele anda. O teste dirige 9000 passos sorteados e mede as quinas contra os colisores (`SO=carrinho`); não use
+`debugPlace` no meio, que arranca o parceiro da âncora.
+
 ### Uma cena que se DIRIGE (a viagem de carro)
 
 A estrada do Bebito Mobile (`scenes/viagemDeCarro.ts`) é o molde de cena em

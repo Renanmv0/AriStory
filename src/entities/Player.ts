@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { CharacterRig } from '../characters/CharacterRig';
-import { clampToBounds, resolveCollisions } from '../world/collision';
-import type { Bounds, Collider } from '../core/types';
+import { circuloEncosta, clampToBounds, resolveCollisions } from '../world/collision';
+import type { Bounds, CarrinhoNaMao, Collider } from '../core/types';
 
 /** o quanto os patins multiplicam a velocidade de quem os calca */
 export const BONUS_PATINS = 1.3;
@@ -55,6 +55,11 @@ export class Player {
   mira: { x: number; z: number } | null = null;
   /** multiplica a velocidade maxima (as cartas de passo do jardim); 1 = normal */
   multiplicador = 1;
+  /** o que ele empurra (ver `GameAPI.empurrarCarrinho`); `null` = mãos livres */
+  carrinho: CarrinhoNaMao | null = null;
+  private embalo = 0;
+  /** quanto falta da ré que ele dá sozinho quando a volta não cabe */
+  private re = 0;
   /** o pulinho em curso: tempo que falta, duracao e altura (a carta Pulinho) */
   private salto = { resta: 0, dur: 0.45, alto: 0.6 };
 
@@ -131,6 +136,12 @@ export class Player {
       this.body.update(dt, 0);
       return;
     }
+
+    if (this.carrinho) {
+      this.empurrar(this.carrinho, dir, dt, colliders, bounds);
+      return;
+    }
+    this.embalo = this.re = 0;
 
     const naAgua = this.submersion > 0.05;
     // na agua o patins nao ajuda em nada: roda nao empurra agua
@@ -211,5 +222,60 @@ export class Player {
     this.body.group.position.y = -this.submersion * 0.72 + pulo;
     this.body.setSwimming(naAgua);
     this.body.update(dt, Math.hypot(this.velocity.x, this.velocity.z));
+  }
+
+  /**
+   * EMPURRANDO: o corpo é a fila de círculos dele e do carrinho, todos na linha do olhar. Vira em arco (nunca de estalo), só
+   * anda para onde aponta, e cada passo é testado inteiro: o que o cenário empurra para fora empurra o conjunto; se nem assim
+   * couber, tenta sem virar, e se não der fica onde estava. Volta que não cabe (corredor estreito) vira uma ré curta.
+   */
+  private empurrar(c: CarrinhoNaMao, dir: THREE.Vector3, dt: number, colliders: readonly Collider[], bounds: Bounds): void {
+    const quer = !this.locked && dir.lengthSq() > 0.0001, teto = this.maxSpeed * c.passo, corpo = [{ d: 0, r: this.radius }, ...c.frente.map((d) => ({ d, r: c.raio }))];
+    let a = this.body.group.rotation.y;
+    const antes = this.embalo, passos = 3, h = dt / passos;
+    const cabe = (x: number, z: number, giro: number): boolean => corpo.every(({ d, r }) => {
+      const cx = x + Math.sin(giro) * d, cz = z + Math.cos(giro) * d, f = r - 0.03;
+      return cx >= bounds.minX + f && cx <= bounds.maxX - f && cz >= bounds.minZ + f && cz <= bounds.maxZ - f && !circuloEncosta(cx, cz, f, colliders);
+    });
+    const tentar = (giro: number, v: number): { x: number; z: number } | null => {
+      const s = Math.sin(giro), k = Math.cos(giro), p = { x: this.position.x + s * v * h, z: this.position.z + k * v * h }, reto = { ...p };
+      for (let i = 0; i < 6; i++) {
+        let mexeu = 0;
+        for (const { d, r } of corpo) {
+          const q = { x: p.x + s * d, z: p.z + k * d }, x0 = q.x, z0 = q.z;
+          resolveCollisions(q, r, colliders); clampToBounds(q, r, bounds);
+          p.x += q.x - x0; p.z += q.z - z0; mexeu += Math.abs(q.x - x0) + Math.abs(q.z - z0);
+        }
+        if (mexeu < 0.0005) break;
+      }
+      if (cabe(p.x, p.z, giro) && Math.hypot(p.x - this.position.x, p.z - this.position.z) < 0.4) return p;
+      // num canto apertado os empurrões brigam entre si e não assentam: o passo cru, se couber, é sempre o caminho de volta
+      return cabe(reto.x, reto.z, giro) ? reto : null;
+    };
+    for (let i = 0; i < passos; i++) {
+      const bruto = quer ? Math.atan2(dir.x, dir.z) - a : 0, falta = Math.atan2(Math.sin(bruto), Math.cos(bruto));
+      this.re = Math.max(0, this.re - h);
+      const deRe = this.re > 0 && quer, gira = deRe ? 0 : THREE.MathUtils.clamp(falta, -4 * h, 4 * h), alvo = !quer ? 0 : deRe ? -teto * 0.4 : teto * Math.max(0, Math.cos(falta));
+      this.embalo += THREE.MathUtils.clamp(alvo - this.embalo, -15 * h, 15 * h);
+      let p = tentar(a + gira, this.embalo);
+      if (p) a += gira;
+      else { p = tentar(a, this.embalo); if (Math.abs(falta) > 0.9 && !deRe) this.re = 0.4; }
+      // de ré e enroscado: experimenta torcer um pouquinho para cada lado, e fica com o que mais recua
+      if (deRe) {
+        const recuo = (q: { x: number; z: number } | null, giro: number): number => (q ? (this.position.x - q.x) * Math.sin(giro) + (this.position.z - q.z) * Math.cos(giro) : -1);
+        let melhor = recuo(p, a);
+        if (melhor < -this.embalo * h * 0.5) for (const torce of [0.03, -0.03, 0.07, -0.07]) { const v = Math.min(this.embalo, -0.6), q = tentar(a + torce, v), r = recuo(q, a + torce); if (q && r > melhor + 0.002) { p = q; melhor = r; a += torce; this.embalo = v; break; } }
+      }
+      // (nascido preso, por um colisor que chegou depois: anda assim mesmo, para nunca ficar trancado)
+      if (!p && !cabe(this.position.x, this.position.z, a)) p = { x: this.position.x + Math.sin(a) * this.embalo * h, z: this.position.z + Math.cos(a) * this.embalo * h };
+      const foi = p ? ((p.x - this.position.x) * Math.sin(a) + (p.z - this.position.z) * Math.cos(a)) / h : 0;
+      if (p) { this.position.x = p.x; this.position.z = p.z; }
+      this.embalo = this.embalo >= 0 ? THREE.MathUtils.clamp(foi, 0, this.embalo) : THREE.MathUtils.clamp(foi, this.embalo, 0);
+    }
+    this.velocity.set(0, 0, 0);
+    this.body.group.rotation.y = a; this.body.setFacing(a); this.body.group.position.y = 0;
+    this.body.update(dt, Math.abs(this.embalo));
+    c.aoAndar?.(this.embalo, dt);
+    if (antes > 2.4 && this.embalo < antes - 1.6 && this.embalo < 1.4) c.aoBater?.();
   }
 }

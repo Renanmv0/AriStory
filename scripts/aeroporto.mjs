@@ -16,7 +16,7 @@
  * - COPLANAR: em cada peça (com `?semFundir`), duas caixas de cores diferentes com a face no mesmo plano (o que serrilha);
  * - PESO: os desenhos e os triângulos de cada cena.
  *
- * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|orelhao|partida|voo|elenco|pibble|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
+ * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|orelhao|carrinho|partida|voo|elenco|pibble|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -60,7 +60,7 @@ const instalar = () => p.evaluate(([vezes]) => {
 }, [VEZES]);
 const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['O Ari'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], 'aeroporto:cafe': ['Pão de queijo'], tiao: ['Elogiar'], 'aeroporto:pibble': ['Lavar a barriga', 'Perguntar'], pescoco: ['Experimentar'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [], 'sala:ramon': ['Pegar o microfone', 'Declarar amor'], 'aviao:sentar': ['Olhar pela janela', 'Ler o cartão'] };
 /** estes têm uma primeira conversa e outra depois: rodam duas vezes */
-const DUAS = /aeroporto:(tiao|cafe|gemeos|pibble)|sala:(agatha|preguica|ramon)|corredor:amalia|aviao:(pilotos|amalia|gemeos)/;
+const DUAS = /aeroporto:(carrinho|tiao|cafe|gemeos|pibble)|sala:(agatha|preguica|ramon)|corredor:amalia|aviao:(pilotos|amalia|gemeos)/;
 /** a ordem do caminho: as que mudam de cena ficam para o fim, à parte */
 const SAEM = ['aeroporto:embarque', 'sala:embarcar', 'corredor:aviao'];
 for (const cena of CENAS) {
@@ -194,6 +194,44 @@ if (faz('elenco')) {
     await abrir(`/?aeroporto&cena=${cena}`); const r = await p.evaluate((q) => { const v = {}; window.jogo.current.world.root.children.forEach((o) => { const n = o.userData.peca; if (n in q) (v[n] ??= []).push(o.position.y); }); return v; }, quem);
     for (const [n, y] of Object.entries(quem)) ok(r[n]?.some((k) => Math.abs(k - y) < 0.012), `${cena}: ${n} no posto`); if (cena === 'sala-de-embarque') ok(r['visitante-preguica']?.length === 2, 'o Tiquinho em cima da mureta da vidraça');
   }
+}
+/**
+ * O CARRINHO DE BAGAGEM que se empurra: sai da fila com um sentado (as pernas em cima do tampo), a varredura dirige milhares de
+ * passos por todo canto e mede se alguma quina dele entrou num móvel, as teclas de verdade andam, e devolver encerra. QUEM=Ari|Renan
+ */
+if (faz('carrinho') && CENAS.includes('aeroporto')) for (const quem of ['Ari', 'Renan'].filter((q) => !process.env.QUEM || process.env.QUEM === q)) {
+  await abrir('/?aeroporto'); await instalar(); const n = quem.toLowerCase();
+  const aciona = (quer) => p.evaluate(([quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === 'aeroporto:carrinho'); window.robo.quer = quer; window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); }, [quer]);
+  const acabou = () => p.waitForFunction(() => window.fim, null, { timeout: 45000, polling: 100 }).then(() => true, () => false);
+  await p.evaluate(() => { const j = window.jogo; window.antes = j.current.world.colliders.length; window.eu = j.playerName(); j.debugPlace(19, 4, 1.5); window.por = (x, z, a) => { const P = j.player; P.position.set(x, 0, z); P.rig.group.rotation.y = a; P.rig.setFacing(a); }; }); await aciona([`O ${quem}`]); ok(await acabou(), `${quem} sentou no carrinho`); await p.waitForTimeout(900); await foto(`carrinho-${n}-1-saindo`);
+  const s = await p.evaluate(() => { const j = window.jogo, rig = j.parceiro.rig, V = rig.group.position.constructor, peDe = (l) => { let y = 9, mz = 0; l.updateWorldMatrix(true, true); l.traverseVisible((m) => { if (!m.isMesh || !m.geometry.attributes.position) return; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i += 5) { const v = new V().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); y = Math.min(y, v.y); } }); return y; }; return { sentado: j.companionName(), pe: Math.min(peDe(rig.legL), peDe(rig.legR)), solto: !j.player.locked, camera: j.emCameraDeCena() }; });
+  ok(s.sentado === quem && s.pe > 0.19 && s.solto && !s.camera, `${quem} é quem vai sentado, as pernas em cima do tampo (o mais baixo a ${(s.pe * 100).toFixed(0)} cm do chão) e quem empurra está solto`);
+  // o motorista de mentira: 9000 passos do jogo, rumo sorteado, e as oito beiradas do carrinho contra cada colisor
+  const m = await p.evaluate(() => {
+    const j = window.jogo, w = j.current.world, P = j.player, V = P.position.constructor, dir = new V(); let sem = 7, r = () => (sem = (sem * 16807) % 2147483647) / 2147483647, pior = 0, onde = null, batidas = 0, salto = 0, parado = 0, maisParado = 0, preso = null; const casas = new Set(), c = P.carrinho, bate = c.aoBater; c.aoBater = () => { batidas++; };
+    const fundo = (x, z) => { let f = 0; for (const c of w.colliders) { if (c.kind === 'circle') f = Math.max(f, c.r - Math.hypot(x - c.x, z - c.z)); else { const co = Math.cos(-c.rot), s = Math.sin(-c.rot), rx = x - c.x, rz = z - c.z; f = Math.max(f, Math.min(c.hw - Math.abs(rx * co - rz * s), c.hd - Math.abs(rx * s + rz * co))); } } return f; };
+    const de = P.position.clone(); let rumo = 0;
+    for (let i = 0; i < 9000; i++) {
+      if (i % 40 === 0) { rumo = r() * Math.PI * 2; } dir.set(Math.sin(rumo), 0, Math.cos(rumo)); const x0 = P.position.x, z0 = P.position.z; P.update(dir, 0.05, w.colliders, w.bounds);
+      const andou = Math.hypot(P.position.x - x0, P.position.z - z0); salto = Math.max(salto, andou); parado = andou < 0.002 ? parado + 1 : 0; const fa = rumo - P.rig.group.rotation.y, falta = Math.abs(Math.atan2(Math.sin(fa), Math.cos(fa))); parado = falta > 1.2 ? parado : 0; if (parado > maisParado) { maisParado = parado; preso = [P.position.x.toFixed(1), P.position.z.toFixed(1), P.rig.group.rotation.y.toFixed(1), rumo.toFixed(1)]; } casas.add(`${Math.round(P.position.x)},${Math.round(P.position.z)}`);
+      const a = P.rig.group.rotation.y, s = Math.sin(a), k = Math.cos(a); for (const [lx, lz] of [[-0.31, 0.5], [0.31, 0.5], [0, 0.55], [-0.31, 0], [0.31, 0], [-0.31, -0.5], [0.31, -0.5]]) { const d = 0.95 + lz, x = P.position.x + s * d + k * lx, z = P.position.z + k * d - s * lx, f = fundo(x, z); if (f > pior) { pior = f; onde = [x.toFixed(1), z.toFixed(1)]; } }
+    }
+    c.aoBater = bate; window.por(de.x, de.z, -Math.PI / 2); return { pior, onde, preso, batidas, salto, maisParado, casas: casas.size };
+  });
+  ok(m.pior < 0.12 && m.salto < 0.45 && m.batidas > 5 && m.maisParado < 20 && m.casas > 150, `9000 passos por ${m.casas} metros quadrados do saguão: o carrinho nunca entrou num móvel (a quina que mais encostou, ${(m.pior * 100).toFixed(0)} cm, em ${m.onde}), ${m.batidas} batidas, o maior tempo sem conseguir virar nem dar ré ${(m.maisParado * 0.05).toFixed(1)} s (${m.preso})`);
+  // as teclas de verdade
+  const p0 = await p.evaluate(() => { const j = window.jogo; window.por(12, 1.6, -Math.PI / 2); return j.playerPosition(); });
+  for (const [tecla, nome] of [['ArrowLeft', '2-esquerda'], ['ArrowDown', '3-baixo'], ['ArrowRight', '4-direita']]) { await p.keyboard.down(tecla); await p.waitForTimeout(1700); await foto(`carrinho-${n}-${nome}`); await p.keyboard.up(tecla); }
+  const q = await p.evaluate((a) => { const j = window.jogo, b = j.playerPosition(), c = j.companionPosition(), k = j.current.world.root.getObjectByProperty('type', 'none'); void k; return { andou: Math.hypot(a.x - b.x, a.z - b.z), junto: Math.hypot(b.x - c.x, b.z - c.z), rodinhas: j.audio.contagem.get('rodinhas') ?? 0 }; }, p0); ok(q.andou > 1 && Math.abs(q.junto - 0.87) < 0.15, `as teclas levam os dois juntos (${q.andou.toFixed(1)} m daqui, a ${q.junto.toFixed(2)} m um do outro)`);
+  // de perto, dos quatro lados, e na farra
+  await p.evaluate(() => { const j = window.jogo; window.por(9.5, 0.2, -0.8); j.setZoom(3.6); }); for (const giro of [0, 1, 2, 3]) { await p.waitForTimeout(900); await foto(`carrinho-${n}-perto-${giro}`); await p.keyboard.press('KeyR'); }
+  await p.evaluate(() => { const j = window.jogo; window.por(9, 0.4, -Math.PI * 0.75); }); for (let i = 0; i < 4; i++) await p.keyboard.press('KeyR'); await p.waitForTimeout(1500); await p.keyboard.down('ArrowLeft'); await p.waitForFunction(() => { let k = null; window.jogo.current.world.root.traverse((o) => { if (o.userData.passeio) k = o; }); return k.userData.passeio().farra > 0.8; }, null, { timeout: 15000, polling: 30 }).catch(() => ok(false, 'embalado, os braços não subiram')); await foto(`carrinho-${n}-farra`); await p.keyboard.up('ArrowLeft'); await p.evaluate(() => window.jogo.setZoom(10));
+  // nenhum outro prompt responde; perto da fila, só o de devolver
+  const pr = await p.evaluate(async () => { const j = window.jogo, ver = async (x, z) => { window.por(x, z, -1.57); await new Promise((r) => setTimeout(r, 900)); return j.hot?.label ?? null; }; const it = j.current.world.interactables.find((i) => i.id === 'aeroporto:pibble'); return { fora: await ver(it.x, it.z + 0.9), fila: await ver(19.2, 3) }; });
+  ok(pr.fora === null && pr.fila === 'Devolver o carrinho', `de carrinho só um prompt vale: ${pr.fora} no Pibble, "${pr.fila}" na fila`); await foto(`carrinho-${n}-5-na-fila`);
+  await aciona([]); ok(await acabou(), 'devolvido'); await p.waitForTimeout(500); await foto(`carrinho-${n}-6-devolvido`);
+  const f = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(); return { solto: !j.player.locked && !j.player.carrinho && !j.parceiro.riding, livre: window.livre(a.x, a.z, 0.3) && window.livre(b.x, b.z, 0.3), eu: j.playerName() === window.eu, colisor: j.current.world.colliders.length === window.antes, memoria: j.temMemoria('viagem-carrinho'), rotulo: j.current.world.interactables.find((i) => i.id === 'aeroporto:carrinho').label }; });
+  ok(f.solto && f.livre && f.eu && f.colisor && f.memoria && f.rotulo === 'Passear de carrinho', `o carrinho voltou para a fila e tudo foi devolvido ${JSON.stringify(f)}`);
 }
 /** a VOZ GRAVADA do Pibble (`audio/gravados.ts`): os arquivos chegam, tocam (e não a vozinha desenhada) e ficam no nível dos outros sons */
 if (faz('pibble') && CENAS.includes('aeroporto')) {
