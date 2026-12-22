@@ -24,6 +24,33 @@ Saudade…), os adesivos das malas e os textos das memórias são meus. Se ele d
 aeroporto — "nós vamos dirigindo até um aeroporto"); quem são os personagens novos do aeroporto; e quais adesivos das
 malas trocar pelos de verdade.
 
+## O elenco do aeroporto (PLANO, nada disto está no jogo)
+
+**Escolhas do Renan (2026-12-22):** o tatu no despacho, a vaca mineira no café, a coruja na segurança, o papagaio no
+alto-falante, a cegonha comissária, o avestruz piloto e a galinha copiloto ("pois ela também não voa"). Cada um com
+personalidade própria, ALGUNS de outro país (não todos), e parte da galera da fila do clube (a portaria) trabalhando
+aqui, "para dar mais profundidade" — não todos.
+
+**Proposta minha, à espera do OK dele** (nomes, nacionalidades, manias e bordões):
+
+| quem | posto | de onde | jeito | bordão provisório |
+|---|---|---|---|---|
+| Tião, o tatu | despacho | Ceará | leva mala a sério como se fosse gente; com elogio, vira bolinha de vergonha | "Mala boa é mala bem tratada." |
+| Dona Filó, a vaca | café | Minas | calma no meio da pressa; chora na despedida dos outros | "Uai, avião espera. Café esfria." |
+| Agatha, a coruja | segurança | Inglaterra | detetive: deduz a vida da pessoa pelo raio-X | "Elementar, bebitos." |
+| Ramón, o papagaio | alto-falante | México | narra os voos como novela e deixa escapar fofoca | "¡Atención! O que vou contar vai chocar vocês…" |
+| Amália, a cegonha | comissária | Portugal | trata todo passageiro como bebê; as palavras de Portugal confundem | "Ora, os meus bebitos!" |
+| Comandante Themba, o avestruz | piloto | África do Sul | sonhador, discurso épico; nervoso, enfia a cabeça embaixo do painel | "Hoje nós voamos." |
+| Clotilde, a galinha | copiloto | interior de São Paulo | prática e mandona, tem lista para tudo; em turbulência bota ovo | "Sonha depois, comandante. Cinto." |
+
+A história dos dois pilotos: riram deles por serem aves que não voam, e um prometeu ao outro que voariam juntos.
+
+**Da fila do clube** (fichas em `src/minigames/portaria/personagens.ts`): o Bento no check-in e o Beto no portão (parece o
+mesmo porquinho nos dois lugares); o coala na banca dos travesseiros de pescoço (testa o produto); a Dona Alpacina no
+duty free (os penteados são teste de produto); o texugo no balcão de reclamações (reclama junto); e a Dona Preguiça, que
+não trabalha mais: foi a primeira aeromoça dali e ensinou a Amália. Reservas: o panda-vermelho ao piano (só toca se
+ninguém olha) e o Seu Hipólito "testando" as poltronas de massagem.
+
 ## As cenas e o que se descobre
 
 **O saguão** (`src/scenes/aeroporto.ts`, 44 × 30, inspirado em Guarulhos): o check-in no totem (com a escolha dos
