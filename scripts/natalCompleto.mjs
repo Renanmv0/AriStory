@@ -98,7 +98,7 @@ const gesto = ([cena, ids, porta]) => p.evaluate(async ([cena, ids, porta]) => {
     if (j.ui.typing != null) { fala.click(); return 'fala'; }
     const botoes = [...fala.querySelectorAll('.escolhas button')].filter((b) => b.offsetParent);
     if (!botoes.length) { fala.click(); return 'fala'; }
-    const partida = /Topam|curling|guerra/i.test(fala.querySelector('.text')?.textContent ?? '');
+    const partida = /^Bora/.test(botoes[0].textContent) && botoes.length === 2;
     const sim = partida ? botoes.at(-1)
       : botoes.find((b) => !/depois|agora não|ainda não|daqui a pouco|deixar|^voltar/i.test(b.textContent)) ?? botoes[0];
     sim.click();
