@@ -95,7 +95,7 @@ function turista(v: CorpoParaVestir): void {
 function vendedor(v: CorpoParaVestir): void {
   const { corpo, plano, troncoY: y0 } = v; const [tx, ty, tz] = plano.tronco;
   const g = new THREE.SphereGeometry(1, 26, 14, Math.PI / 2 - 1.05, 2.1, 0.72, 1.75); const m = por(corpo, g, toon(P.sonecaRoxo, { doubleSide: true }), 0, y0, 0); m.scale.set(tx * 1.1, ty * 1.1, tz * 1.1);
-  por(corpo, new THREE.TorusGeometry(1, 0.06, 7, 36).rotateX(Math.PI / 2).scale(tx * 1.06, 0.1, tz * 1.06), P.sonecaAmarelo, 0, y0 - ty * 0.12, 0);
+  por(corpo, new THREE.TorusGeometry(1, 0.06, 7, 36).rotateX(Math.PI / 2).scale(tx * 0.985, 0.1, tz * 1.03), P.sonecaAmarelo, 0, y0 - ty * 0.12, 0);
   const t = travesseiroDePescoco(P.sonecaRosa, 0.098, 0.042); t.position.set(0, y0 + ty * 0.96, 0.012); t.rotation.x = 0.16; corpo.add(t);
   // o tabuleiro de vendedor de cinema
   const b = new THREE.Group(); b.position.set(0, y0 - ty * 0.12, tz * 1.1 + 0.105); corpo.add(b);

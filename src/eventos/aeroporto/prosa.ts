@@ -19,7 +19,7 @@ export interface Prosa {
   /** quanto a dupla se vira para a câmera enquanto olha para ele */
   vira?: number;
   /** a tomada escrita à mão, quando o lugar não deixa a de lado (o balcão do café) */
-  tomada?: { de: readonly [number, number, number]; para: readonly [number, number, number]; fov: number };
+  tomada?: { de: readonly [number, number, number]; para: readonly [number, number, number]; fov: number; emPe?: readonly [number, number] };
   dupla?: readonly [readonly [number, number], readonly [number, number]];
 }
 
@@ -34,6 +34,11 @@ export async function prosaDePerto(g: GameAPI, cam: CameraDePerto, p: Prosa, cor
   p.bicho.encarar(a[0] + n[0] * 0.85, a[1] + n[1] * 0.85); marcar(p.bicho, true);
   const alto = p.rosto * 0.55 + 0.45, meio = lugar(D * 0.52 + 0.3, 0);
   const t = p.tomada ? { de: new THREE.Vector3(...p.tomada.de), para: new THREE.Vector3(...p.tomada.para), fov: p.tomada.fov } : { de: new THREE.Vector3(meio[0] + n[0] * R - u[0] * 0.1, alto + 0.42, meio[1] + n[1] * R - u[1] * 0.1), para: new THREE.Vector3(meio[0], Math.max(alto - 0.3, 0.66), meio[1]), fov: 46 };
+  // no celular EM PÉ cabe pouco para os lados: o quadro abre e se centra entre ele e quem joga (o par fica na beira)
+  if (innerWidth / innerHeight < 0.8) {
+    const [ex, ez] = p.tomada ? p.tomada.emPe ?? [0, 0] : [-u[0] * (D * 0.02 + 0.24), -u[1] * (D * 0.02 + 0.24)];
+    t.de.x += ex; t.de.z += ez; t.para.x += ex; t.para.z += ez; t.para.y += 0.12; t.fov = 66;
+  }
   try { await cam.ir(t); await corpo(); } finally {
     marcar(p.bicho, false); p.bicho.encarar(p.x + Math.sin(p.giro) * 5, p.z + Math.cos(p.giro) * 5); await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
   }
