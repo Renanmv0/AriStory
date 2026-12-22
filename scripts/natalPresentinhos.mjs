@@ -110,7 +110,12 @@ if (roda('parque')) {
   await zerar(SAVE_NATAL);
   await abrir('?natal&ate=ceia&cena=villa-lobos', 500);
   ok(!(await p.evaluate(() => window.jogo.flag('natal:2026:presentinhos:dica'))), 'o aviso ainda não veio no primeiro instante');
-  await p.waitForFunction(() => window.jogo.flag('natal:2026:presentinhos:dica'), null, { timeout: 240000 }).catch(() => {});
+  // o aviso vem com ~18 s de JOGO andando solto: a espera é no relógio dele (o navegador do teste anda a menos de 1/10)
+  const esperarAviso = async (flag) => {
+    const t0 = await p.evaluate(() => window.jogo.elapsed);
+    await p.waitForFunction(([f, t]) => window.jogo.flag(f) || window.jogo.elapsed - t > 45, [flag, t0], { timeout: 900000 }).catch(() => {});
+  };
+  await esperarAviso('natal:2026:presentinhos:dica');
   // (perto de uma caixa, os dois comentam: as falas fecham antes do resto)
   const fecharFalas = () => p.waitForFunction(() => { const d = document.querySelector('.dialogue.show'); if (!d) return true; d.click(); return false; }, null, { polling: 300, timeout: 30000 }).catch(() => {});
   await p.waitForTimeout(600); await fecharFalas();
@@ -120,7 +125,7 @@ if (roda('parque')) {
   ok(await p.evaluate(() => window.jogo.flag('natal:2026:presentinhos:dica')), 'o aviso de que existem veio (uma vez só)');
   const dd = await dourados();
   ok(dd.length === 2 && (await pontosDourados()).length === 2, `e os dois dourados, com o "Abrir o presente dourado" (${dd.map((c) => c.nome).join(', ')})`);
-  await p.waitForFunction(() => window.jogo.flag('natal:2026:presentes-dourados:dica'), null, { timeout: 240000 }).catch(() => {});
+  await esperarAviso('natal:2026:presentes-dourados:dica');
   await p.waitForTimeout(600); await fecharFalas();
   ok(await p.evaluate(() => window.jogo.flag('natal:2026:presentes-dourados:dica')), 'e o aviso dos dourados, logo depois');
   ok(dd.every((a) => [...cxDistancias(a)].every((d) => d > 8)), 'cada dourado longe dos presentinhos de papel');
