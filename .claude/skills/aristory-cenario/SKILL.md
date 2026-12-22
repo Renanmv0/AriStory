@@ -1225,3 +1225,15 @@ fazem uma coreografia no mundo e voltam:
   tripé e o fotógrafo na frente, a turma lá atrás) e a da LENTE, que é a foto. A foto é a tela de verdade
   (`g.fotografarATela`), e o cartão recorta 4 por 3 em volta da turma e da árvore.
 
+
+## Chão que ANDA, andar de cima e vidraça (o aeroporto, `docs/VIAGEM-DOS-BEBITOS.md`)
+
+- **`g.correnteza((x, z) => ({ x, z }) | null)`**: a velocidade que o chão empresta a cada um onde está (a esteira de andar
+  da sala de embarque). As paredes continuam segurando; morre com a troca de cena.
+- **Interior no alto, com o mundo embaixo**: a sala fica em `y = 0` e o pátio em `CHAO_DO_PATIO` (`world/aeroporto/patio.ts`,
+  malha própria, não `w.patch`). Do lado da câmera o prédio precisa do andar de baixo (`embasamento`) e do chão dando a
+  volta, senão a sala boia no céu. Horizonte e torre só aparecem nas tomadas de cena, mas sem eles a vidraça dá num vazio.
+- **Vidraça ao fundo (`−Z`)**: vidro que não grava profundidade, montante a cada 3 m; o que está lá fora (os aviões) vira
+  o fundo da sala na câmera de sempre. Antes de fixar uma tomada, confira se um montante não cai no meio do assunto.
+- **`CameraDePerto`** (`eventos/aeroporto/ajudantes.ts`): `ir`/`voltar` deslizando no relógio do jogo; se a linha entre duas
+  tomadas atravessa um prédio, corte com `escurecerTela`.

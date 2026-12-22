@@ -126,6 +126,8 @@ export class Game implements GameAPI {
   /** o céu de base de um evento por cima do `ambient` da cena (o inverno do dia de Natal); some na troca de cena */
   private ceuDeBase: Partial<SceneAmbient> | null = null;
   private relevoDaCena: ((x: number, z: number) => number) | null = null;
+  /** o chão que anda (a esteira do aeroporto): a velocidade em cada ponto */
+  private correntezaDaCena: ((x: number, z: number) => { x: number; z: number } | null) | null = null;
 
   private current: LoadedScene | null = null;
   private hot: Interactable | null = null;
@@ -405,6 +407,7 @@ export class Game implements GameAPI {
     this.apontador.soltarTudo();
     // o relevo (o trapiche do lago) é da cena: a próxima começa no chão
     this.relevoDaCena = null;
+    this.correntezaDaCena = null;
     // o céu de base trocado por um evento (o inverno do dia de Natal) também é da cena
     this.ceuDeBase = null;
 
@@ -745,6 +748,10 @@ export class Game implements GameAPI {
     // ---------------------------------------------------------- movimento
     const m = this.input.move();
     this.iso.screenToWorld(m.x, m.y, this.moveDir);
+    if (this.correntezaDaCena) for (const quem of [this.player, this.parceiro]) {
+      const v = quem.riding ? null : this.correntezaDaCena(quem.position.x, quem.position.z);
+      if (v) { quem.position.x += v.x * dt; quem.position.z += v.z * dt; }
+    }
     const antes = this.player.position.clone();
     this.player.update(this.moveDir, dt, world.colliders, this.limitesDoJogador ?? world.bounds);
     this.ouvirPassos(antes);
@@ -2485,6 +2492,10 @@ export class Game implements GameAPI {
    * A camera acompanha de graca: ela mira no `chest`, que e a posicao do
    * jogador mais um metro.
    */
+  correnteza(fn: ((x: number, z: number) => { x: number; z: number } | null) | null): void {
+    this.correntezaDaCena = fn;
+  }
+
   relevo(fn: ((x: number, z: number) => number) | null): void {
     this.relevoDaCena = fn;
     if (!fn) {

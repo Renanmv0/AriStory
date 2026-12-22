@@ -1,0 +1,104 @@
+/**
+ * O AEROPORTO da viagem dos bebitos (`docs/VIAGEM-DOS-BEBITOS.md`), no ambiente de teste (`?aeroporto`, save à parte):
+ *
+ * - FORA: sem o `?aeroporto` as cenas nem existem, e o save de verdade não muda;
+ * - CHEGAR: em cada cena, uma varredura de onde a dupla anda a partir da entrada: todo ponto de interação tem lugar
+ *   alcançável em que o prompt é o DELE;
+ * - FAZER: as interações das três cenas pela tela, uma por uma (o prompt, o E, as falas, as escolhas): no fim, a dupla
+ *   solta, fora dos colisores, sem câmera de cena; e o caminho inteiro (check-in, despacho, segurança, portão, corredor,
+ *   a porta do avião) com as flags;
+ * - ESTEIRA: a esteira de andar leva quem está parado, uma pista para cada lado;
+ * - COPLANAR: em cada peça (com `?semFundir`), duas caixas de cores diferentes com a face no mesmo plano (o que serrilha);
+ * - PESO: os desenhos e os triângulos de cada cena.
+ *
+ * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6)
+ */
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+
+const OUT = process.argv[2] ?? '/tmp/ae', BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173', CEL = process.env.CEL === '1', SO = process.env.SO?.split(',');
+const VEZES = Number(process.env.VEZES ?? 6), IDS = process.env.IDS?.split(',');
+const CENAS = ['aeroporto', 'sala-de-embarque', 'corredor-do-aviao'].filter((c) => !process.env.CENA || process.env.CENA === c);
+await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] });
+const falhas = [], erros = []; const ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) falhas.push(m); };
+const p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 760, height: 520 } }); p.setDefaultTimeout(60000);
+p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load/.test(m.text())) erros.push(m.text()); });
+const pronta = () => p.waitForFunction(() => window.jogo?.current?.world && !window.jogo.transitioning);
+const abrir = async (q) => { await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await pronta(); };
+const faz = (s) => !SO || SO.includes(s);
+const foto = async (n) => { await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await p.screenshot({ path: `${OUT}/${n}${CEL ? '-cel' : ''}.png` }); };
+
+if (faz('fora')) {
+  await abrir('/'); const antes = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
+await p.goto(new URL('/?cena=aeroporto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'aeroporto', 'sem o ?aeroporto a cena não existe'); erros.length = 0;
+  await abrir('/?aeroporto'); ok(await p.evaluate(() => window.jogo.current.def.id) === 'aeroporto', 'com ele o jogo abre no saguão');
+  await p.evaluate(() => { window.jogo.setFlag('viagem:teste'); window.jogo.save.persist?.(); }); await p.waitForTimeout(400);
+  ok(!(await p.evaluate(() => localStorage.getItem('aristory.save.v1') ?? '')).includes('viagem:teste'), 'o save de verdade não ganha nada da viagem'); void antes;
+}
+
+/** na página: a varredura de onde se anda, e o robô que passa falas e escolhas */
+const instalar = () => p.evaluate(([vezes]) => {
+  const j = window.jogo;
+  window.livre = (x, z, r = 0.42) => { const w = j.current.world, b = w.bounds; if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) return false; for (const c of w.colliders) { if (c.kind === 'circle') { if (Math.hypot(x - c.x, z - c.z) < r + c.r - 0.01) return false; } else { const co = Math.cos(-c.rot), s = Math.sin(-c.rot), rx = x - c.x, rz = z - c.z, lx = rx * co - rz * s, lz = rx * s + rz * co, dx = Math.max(0, Math.abs(lx) - (c.hw ?? c.hx)), dz = Math.max(0, Math.abs(lz) - (c.hd ?? c.hz)); if (Math.hypot(dx, dz) < r - 0.01) return false; } } return true; };
+  window.varrer = (x0, z0) => { const P = 0.15, k = (a, b) => `${a},${b}`, ir = [[0, 0]], ja = new Map([[k(0, 0), [x0, z0]]]); while (ir.length) { const [a, b] = ir.pop(); for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = k(a + da, b + db); if (ja.has(q)) continue; const x = x0 + (a + da) * P, z = z0 + (b + db) * P; if (!window.livre(x, z)) continue; ja.set(q, [x, z]); ir.push([a + da, b + db]); } } return [...ja.values()]; };
+  window.quem = (x, z) => { let m = null, md = 1e9, mp = -1e9; for (const it of j.current.world.interactables) { if (!it.available) continue; const d = it.distanceTo(x, z); if (d > it.radius || it.priority < mp || (it.priority === mp && d >= md)) continue; m = it; md = d; mp = it.priority; } return m; };
+  window.robo = { quer: [], falas: [] };
+  clearInterval(window.roboT); window.roboT = setInterval(() => {
+    const d = document.querySelector('.dialogue.show'), bs = d ? [...d.querySelectorAll('.escolhas.show button')] : [], me = document.querySelector('.memorias.show');
+    if (me) { me.querySelector('.close').click(); return; }
+    if (bs.length) { if (j.ui.typing != null) { d.click(); return; } const i = window.robo.quer.findIndex((q) => bs.some((b) => b.textContent.includes(q))); const b = i >= 0 ? bs.find((x) => x.textContent.includes(window.robo.quer[i])) : bs[bs.length - 1]; if (i >= 0) window.robo.quer.splice(i, 1); b.click(); return; }
+    if (d) { const t = d.querySelector('.text').textContent; if (j.ui.typing == null && window.robo.falas.at(-1) !== t) window.robo.falas.push(t); d.click(); }
+  }, 60);
+  const r = window.aristoryAeroporto; if (r) r.ritmo.vezes = vezes;
+}, [VEZES]);
+const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['O Ari'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], cafe: ['Pão de queijo'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [] };
+/** a ordem do caminho: as que mudam de cena ficam para o fim, à parte */
+const SAEM = ['aeroporto:embarque', 'sala:embarcar'];
+for (const cena of CENAS) {
+  await abrir(`/?aeroporto&cena=${cena}`); await instalar();
+  if (faz('peso')) { await p.waitForTimeout(800); console.log(cena, 'desenhos/triângulos:', await p.evaluate(() => { const r = window.jogo.renderer.info.render; return `${r.calls} / ${r.triangles}`; })); }
+  if (faz('chegar')) {
+    const r = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(); const trava = j.current.world.interactables.find((i) => i.id === 'sala:seguranca'); let pts = window.varrer(a.x, a.z); if (trava?.enabled) pts = pts.concat(window.varrer(15.4, 0.9)); const vistos = new Set(); for (const [x, z] of pts) { const q = window.quem(x, z); if (q) vistos.add(q); } return { n: pts.length, faltam: j.current.world.interactables.filter((i) => i.available && !vistos.has(i)).map((i) => i.id || i.label) }; });
+    ok(r.n > 400 && r.faltam.length === 0, `${cena}: ${r.n} pontos pisáveis e todo prompt alcançável${r.faltam.length ? ` — FALTAM: ${r.faltam.join(', ')}` : ''}`);
+  }
+  if (faz('fazer')) {
+    let ids = await p.evaluate(() => window.jogo.current.world.interactables.filter((i) => i.id && !/^(porta|door)/.test(i.id)).map((i) => i.id));
+    ids = ids.filter((i) => !SAEM.includes(i) && i.includes(':')); if (IDS) ids = ids.filter((i) => IDS.some((q) => i.includes(q))); else ids.sort((a, b) => (/seguranca/.test(b) ? 1 : 0) - (/seguranca/.test(a) ? 1 : 0));
+    for (const id of ids) {
+      const quer = Object.entries(QUER).find(([k]) => id.includes(k))?.[1] ?? [];
+      const foi = await p.evaluate(([id, quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); if (!it?.available) return null; let m = null, md = 9; for (let a = 0; a < 40; a++) for (const r of [0, 0.3, 0.6, 0.9, 1.2, 1.5]) { const x = it.x + Math.cos(a * 0.157) * r, z = it.z + Math.sin(a * 0.157) * r; if (r < md && window.livre(x, z) && window.quem(x, z) === it) { m = [x, z]; md = r; } } if (!m) return 'sem lugar'; window.robo.quer = [...quer]; window.robo.falas = []; j.debugPlace(m[0], m[1], Math.PI); window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); return 'ok'; }, [id, quer]);
+      if (foi === null) { console.log(`  (${id} desligada)`); continue; } if (foi !== 'ok') { ok(false, `${id}: ${foi}`); continue; }
+      const acabou = await p.waitForFunction(() => window.fim, null, { timeout: 45000, polling: 150 }).then(() => true, () => false);
+      const e = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(); return { falas: window.robo.falas.length, preso: j.player.locked, camera: j.emCameraDeCena(), livre: window.livre(a.x, a.z, 0.3), y: a.y, par: Math.hypot(a.x - b.x, a.z - b.z) }; });
+      ok(acabou && !e.preso && !e.camera && e.livre && Math.abs(e.y) < 0.06, `${id}: ${e.falas} falas, tudo devolvido${acabou ? '' : ' — NÃO ACABOU'}${e.preso ? ' — presos' : ''}${e.camera ? ' — a câmera ficou' : ''}${e.livre ? '' : ' — dentro de um colisor'}`);
+      if (!acabou) { await foto(`preso-${id.replace(/:/g, '-')}`); await abrir(`/?aeroporto&cena=${cena}`); await instalar(); }
+    }
+    const fl = await p.evaluate(() => ['viagem:checkin', 'viagem:malas-despachadas', 'viagem:seguranca', 'viagem:na-porta-do-aviao'].map((f) => window.jogo.flag(f)));
+    if (!IDS) { if (cena === 'aeroporto') ok(fl[0] && fl[1], 'o check-in e as malas despachadas'); if (cena === 'sala-de-embarque') ok(fl[2], 'passaram pela segurança'); if (cena === 'corredor-do-aviao') ok(fl[3], 'chegaram à porta do avião'); }
+    const sai = cena === 'aeroporto' ? ['aeroporto:embarque', 'sala-de-embarque'] : cena === 'sala-de-embarque' ? ['sala:embarcar', 'corredor-do-aviao'] : null;
+    if (sai && !IDS) { await p.evaluate(([id]) => { window.robo.quer = ['Embarcar']; const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); j.debugPlace(it.x, it.z, 0); void it.trigger(j); }, sai); const foi = await p.waitForFunction((c) => window.jogo.current.def.id === c && !window.jogo.transitioning, sai[1], { timeout: 45000 }).then(() => true, () => false); ok(foi, `${sai[0]} leva a ${sai[1]}`); }
+  }
+  if (faz('esteira') && cena === 'sala-de-embarque') {
+    for (const [z, lado] of [[5.0, -1], [6.4, 1]]) { const de = await p.evaluate(([z]) => { const j = window.jogo; j.debugPlace(-0.5, z, 0); return j.playerPosition().x; }, [z]); await p.waitForFunction(([de, l]) => (window.jogo.playerPosition().x - de) * l > 1.5, [de, lado], { timeout: 30000 }).then(() => ok(true, `a pista de z ${z} leva para ${lado < 0 ? '−X' : '+X'}`), () => ok(false, `a pista de z ${z} não anda`)); }
+  }
+  await foto(`fim-${cena}`);
+}
+if (faz('coplanar')) for (const cena of CENAS) {
+  await abrir(`/?aeroporto&semFundir&cena=${cena}`);
+  const r = await p.evaluate(() => {
+    const raiz = window.jogo.current.world.root, vistas = new Set(), achados = []; let n = 0; const V = window.jogo.playerPosition().constructor;
+    raiz.traverse((peca) => {
+      const nome = peca.userData?.peca; if (!nome || vistas.has(nome)) return; vistas.add(nome); peca.updateWorldMatrix(true, true); const inv = peca.matrixWorld.clone().invert(), cx = [];
+      peca.traverse((m) => {
+        if (!m.visible || !m.isMesh || m.isInstancedMesh || !/Box/.test(m.geometry.type) || Array.isArray(m.material) || m.material.transparent) return; const M = inv.clone().multiply(m.matrixWorld), e = M.elements; if ([0, 1, 2, 4, 5, 6, 8, 9, 10].some((i) => Math.abs(e[i]) > 1e-4 && Math.abs(Math.abs(e[i]) - 1) > 1e-4)) return;
+        m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(M); cx.push({ min: b.min.toArray(), max: b.max.toArray(), cor: m.material.color.getHex() });
+      });
+      n += cx.length; for (let i = 0; i < cx.length; i++) for (let k = i + 1; k < cx.length; k++) { const A = cx[i], B = cx[k]; if (A.cor === B.cor) continue; for (let x = 0; x < 3; x++) { const o = (x + 1) % 3, q = (x + 2) % 3, a = Math.min(A.max[o], B.max[o]) - Math.max(A.min[o], B.min[o]), c = Math.min(A.max[q], B.max[q]) - Math.max(A.min[q], B.min[q]); if (a < 0.02 || c < 0.02 || a * c < 0.002) continue; for (const f of ['min', 'max']) { if (x === 1 && f === 'min') continue; if (Math.abs(A[f][x] - B[f][x]) < 0.0012) achados.push(`${nome}: ${'xyz'[x]} ${f} ${A[f][x].toFixed(3)} · ${(a * c).toFixed(3)} m² · #${A.cor.toString(16)} × #${B.cor.toString(16)}`); } } }
+    }); void V;
+    return { n, achados };
+  });
+  ok(r.achados.length === 0, `${cena}: ${r.n} caixas, ${r.achados.length} pares de faces no mesmo plano`); for (const a of [...new Set(r.achados)].slice(0, 40)) console.log('   ' + a);
+}
+ok(erros.length === 0, `sem erro de console${erros.length ? `: ${[...new Set(erros)].slice(0, 4).join(' | ')}` : ''}`);
+await browser.close(); console.log(falhas.length ? `\n${falhas.length} falha(s)` : '\ntudo certo'); process.exit(falhas.length ? 1 : 0);

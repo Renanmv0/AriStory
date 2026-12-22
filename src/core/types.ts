@@ -1108,6 +1108,12 @@ export interface GameAPI {
    * ao chão. Morre com a troca de cena.
    */
   relevo(fn: ((x: number, z: number) => number) | null): void;
+  /**
+   * A CORRENTEZA: a velocidade (m/s) que o chão empresta a quem está em cima dele — a esteira de
+   * andar do aeroporto. Vale para CADA UM no lugar em que está, andando ou parado; as paredes
+   * continuam segurando. `null` desliga. Morre com a troca de cena.
+   */
+  correnteza(fn: ((x: number, z: number) => { x: number; z: number } | null) | null): void;
 
   /**
    * EFEITOS DE TELA (pós-processamento, `core/posProcessamento.ts`): brilho

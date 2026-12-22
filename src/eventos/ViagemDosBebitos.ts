@@ -31,3 +31,5 @@ export const CENA_DO_AEROPORTO = 'aeroporto';
 /** os passos da viagem (flags do save) */
 export const CHECKIN_FEITO = 'viagem:checkin';
 export const MALAS_DESPACHADAS = 'viagem:malas-despachadas';
+export const PASSOU_NA_SEGURANCA = 'viagem:seguranca';
+export const NA_PORTA_DO_AVIAO = 'viagem:na-porta-do-aviao';

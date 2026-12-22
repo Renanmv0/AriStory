@@ -67,7 +67,7 @@ export function paredeDoTerminal(comprimento: number, vaos: ReadonlyArray<{ x: n
   por(g, new THREE.BoxGeometry(comprimento, 0.055, 0.09), P.aeroAco, 0, PAREDE.vidro + 1.45, 0.003);
   // a viga de cima: três frisos
   por(g, new THREE.BoxGeometry(comprimento, 0.36, 0.3), P.aeroAco, 0, PAREDE.topo + 0.17, 0.02);
-  por(g, new THREE.BoxGeometry(comprimento, 0.07, 0.36), P.aeroAluminio, 0, PAREDE.topo + 0.05, 0.02);
+  por(g, new THREE.BoxGeometry(comprimento - 0.02, 0.07, 0.36), P.aeroAluminio, 0, PAREDE.topo + 0.05, 0.02);
   return pronta(g, 'parede-do-terminal');
 }
 

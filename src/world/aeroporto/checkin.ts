@@ -195,7 +195,7 @@ export function ilhaDeCheckin(n: number, falas: ReadonlyArray<readonly [string, 
     const tampo = comTextura(caixa(1.46, 0.05, 0.4, 0.02), pedra, P.aeroGranito); tampo.position.set(bx, 1.105, BALCAO.frente - 0.1); q.add(tampo);
     por(q, caixa(1.4, 0.1, 0.3, 0.02), P.aeroParede, bx, 1.03, BALCAO.frente - 0.14);
     // a mesa de trabalho, mais baixa, com teclado, impressora de cartão e telefone
-    por(q, caixa(1.36, 0.045, 0.62, 0.015), P.aeroRipado, bx, 0.8, BALCAO.frente - 0.76);
+    por(q, caixa(1.34, 0.045, 0.62, 0.015), P.aeroRipado, bx, 0.8, BALCAO.frente - 0.76);
     for (const s of [-1, 1]) por(q, new THREE.BoxGeometry(0.05, 0.78, 0.55), P.aeroParede, bx + s * 0.64, 0.39, BALCAO.frente - 0.77);
     por(q, caixa(0.46, 0.29, 0.03, 0.015), P.aeroPreto, bx + 0.12, 1.14, BALCAO.frente - 0.52).rotation.x = 0.1;
     haste(q, P.aeroGrafite, 0.02, 0.2, bx + 0.12, 0.82, BALCAO.frente - 0.53, 8);

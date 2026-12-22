@@ -10,6 +10,9 @@ import { chiado, dado, nota, tom } from './nucleo';
  */
 export type SomNome =
   | 'passo'
+  | 'pianoDoAeroporto'
+  | 'avisoDoAeroporto'
+  | 'turbina'
   | 'prompt'
   | 'interagir'
   | 'fala'
@@ -720,6 +723,23 @@ export const EFEITOS: Record<SomNome, Receita> = {
    * vez de tres sons soltos. Um vibrato leve, feito com o `glide` de meio tom
    * para cima, tira o ar de sintetizador.
    */
+  /** uma nota do piano de brincar do aeroporto: cada toque é a próxima de uma melodia (pentatônica), com o grave de vez em quando */
+  pianoDoAeroporto: ({ ctx, destino, t, n }) => {
+    const M = [72, 76, 79, 81, 79, 76, 74, 72, 74, 76, 79, 84, 81, 79, 76, 74], f = nota(M[n % M.length]);
+    tom(ctx, destino, { freq: f, quando: t, dur: 0.9, vol: 0.07, tipo: 'triangle' }); tom(ctx, destino, { freq: f * 2, quando: t, dur: 0.35, vol: 0.03, tipo: 'sine' }); chiado(ctx, destino, { quando: t, dur: 0.02, vol: 0.02, freq: 2400 });
+    if (n % 4 === 0) tom(ctx, destino, { freq: nota([48, 45, 53, 55][(n / 4) % 4]), quando: t, dur: 1.4, vol: 0.05, tipo: 'triangle' });
+  },
+
+  /** o "bim-bom-bim" do alto-falante antes do aviso */
+  avisoDoAeroporto: ({ ctx, destino, t }) => {
+    [79, 76, 72].forEach((m, i) => { tom(ctx, destino, { freq: nota(m), quando: t + i * 0.3, dur: 0.9, vol: 0.09, tipo: 'sine' }); tom(ctx, destino, { freq: nota(m) * 3, quando: t + i * 0.3, dur: 0.3, vol: 0.012, tipo: 'sine' }); });
+  },
+
+  /** o avião decolando do outro lado do vidro: um sopro grave que sobe e vai embora */
+  turbina: ({ ctx, destino, t }) => {
+    chiado(ctx, destino, { quando: t, dur: 2.6, vol: 0.09, freq: 260, glide: 900, sustenta: 0.5 }); tom(ctx, destino, { freq: 210, glide: 520, quando: t, dur: 2.2, vol: 0.022, tipo: 'sine' });
+  },
+
   cantarolar: ({ ctx, destino, t }) => {
     const NOTAS = [PENTA[2], PENTA[4], PENTA[3]];
     NOTAS.forEach((grau, i) => {

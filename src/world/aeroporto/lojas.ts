@@ -187,7 +187,7 @@ export function achadosEPerdidos(): THREE.Group {
   const g = new THREE.Group();
   const veio = veioDeMadeira(), L = 2.6;
   const m = (geo: THREE.BufferGeometry, x: number, y: number, z: number, cor: number = P.aeroRipado): void => { const k = comTextura(geo, veio, cor); k.position.set(x, y, z); g.add(k); };
-  m(caixa(L, 0.4, 0.7, 0.03), 0, 0.2, 0.35, P.aeroRipadoEscuro); por(g, new THREE.BoxGeometry(L, 2.0, 0.05), P.aeroSeda, 0, 1.4, 0.04); for (const s of [-1, 1]) m(caixa(0.06, 2.0, 0.66, 0.015), s * (L / 2 - 0.03), 1.4, 0.35); m(caixa(L, 0.1, 0.7, 0.02), 0, 2.42, 0.35);
+  m(caixa(L, 0.4, 0.7, 0.03), 0, 0.2, 0.35, P.aeroRipadoEscuro); por(g, new THREE.BoxGeometry(L - 0.04, 1.98, 0.05), P.aeroSeda, 0, 1.4, 0.04); for (const s of [-1, 1]) m(caixa(0.06, 2.0, 0.66, 0.015), s * (L / 2 - 0.03), 1.4, 0.35); m(caixa(L, 0.1, 0.7, 0.02), 0, 2.42, 0.35);
   for (const y of [1.02, 1.68]) { const p = por(g, new THREE.BoxGeometry(L - 0.12, 0.025, 0.56), toon(P.aeroVidro, { opacity: 0.55 }), 0, y, 0.33); p.userData.semSombra = true; }
   por(g, caixa(L, 0.4, 0.12, 0.04, 2), P.aeroGrafite, 0, 2.7, 0.3); tela(g, placaAmarela({ pt: 'Achados e perdidos', en: 'Lost & found', picto: ['achados'] }, 2.4 / 0.34), 2.4, 0.34, 0, 2.7, 0.363);
   // embaixo: um patins sozinho, uma bota de astronauta e uma melancia

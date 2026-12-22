@@ -5,7 +5,7 @@ import type { GameAPI, SceneDef } from '../core/types';
 import { A, CameraDePerto, conversa, R, relogio, ritmoDoAeroporto, sentarAqui, suave, type Fala } from '../eventos/aeroporto/ajudantes';
 import { cartaoDeEmbarque } from '../eventos/aeroporto/cartaoDeEmbarque';
 import { MalasNaMao } from '../eventos/aeroporto/malasNaMao';
-import { CHECKIN_FEITO, MALAS_DESPACHADAS } from '../eventos/ViagemDosBebitos';
+import { CHECKIN_FEITO, MALAS_DESPACHADAS, PASSOU_NA_SEGURANCA } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { BebitoMobile } from '../world/bebitoMobile/BebitoMobile';
 import { fundir, fundirComoFundo } from '../world/fundir';
@@ -130,7 +130,7 @@ export const aeroporto: SceneDef = {
         await conversa(g, [[A, 'Ainda dá tempo de voltar pra casa e esquecer tudo.'], [R, 'Esquecer a viagem?'], [A, 'Não! Esquecer o que eu esqueci de pôr na mala.']]);
         if (!g.flag(CHECKIN_FEITO) && !g.flag(MALAS_DESPACHADAS)) return;
         if (await g.ask('(Ambiente de teste) Começar o aeroporto de novo, com as malas na mão?', ['Começar de novo', 'Deixa assim']) !== 0) return;
-        g.setFlag(CHECKIN_FEITO, false); g.setFlag(MALAS_DESPACHADAS, false); malas.pegar(); g.toast('As malas voltaram pra mão de vocês', '🧳');
+        g.setFlag(CHECKIN_FEITO, false); g.setFlag(MALAS_DESPACHADAS, false); g.setFlag(PASSOU_NA_SEGURANCA, false); malas.pegar(); g.toast('As malas voltaram pra mão de vocês', '🧳');
       },
     });
 
@@ -428,8 +428,7 @@ export const aeroporto: SceneDef = {
         if (!g.flag(CHECKIN_FEITO)) { await conversa(g, [[R, 'Precisa do cartão de embarque.'], [A, 'Os totens ficam do outro lado. Vamos!']]); return; }
         if (!g.flag(MALAS_DESPACHADAS)) { await conversa(g, [[A, 'Com essas malas a gente entala na catraca.'], [R, 'Primeiro o despacho.']]); return; }
         entrada.alvos[1] = 1; g.som('confirma'); await t.esperar(0.9);
-        await conversa(g, [[R, 'Abriu!'], [A, 'A sala de embarque ainda está em obras.'], [R, 'A gente volta quando ela ficar pronta.']]);
-        entrada.alvos[1] = 0;
+        g.goTo('sala-de-embarque', 'do-saguao');
       },
     });
     const vitrine = w.add(fundir(w.place(achadosEPerdidos(), emX, 0, ACHADOS_Z, Math.PI / 2))); w.blockBox(emX + 0.35, ACHADOS_Z, 0.42, 1.35); sombra(emX + 0.45, ACHADOS_Z, 1.2, 3.2);

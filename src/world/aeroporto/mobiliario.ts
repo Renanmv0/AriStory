@@ -474,7 +474,7 @@ export function caixaDeCambio(): THREE.Group {
       ctx.fillStyle = '#fff'; ctx.textAlign = 'left'; ctx.font = letra(29, 800); ctx.fillText(a, 34, y + 2); ctx.textAlign = 'right'; ctx.fillStyle = tom(P.aeroTelaClara); escrever(ctx, b, w - 34, y + 2, 29, 236, 800); ctx.textAlign = 'center'; ctx.fillStyle = '#ffd98a'; ctx.fillText('=', w * 0.44, y + 2);
     });
   }), 0.62, 0.39, 0, 0, 0.022);
-  por(g, caixa(0.4, 0.05, 0.16, 0.02), P.aeroGrafite, 0.12, 0.98, 0.38); for (let i = 0; i < 9; i++) por(g, caixa(0.034, 0.012, 0.03, 0.005, 1), P.aeroAluminio, 0.06 + (i % 3) * 0.046, 1.01, 0.35 + Math.floor(i / 3) * 0.038);
+  por(g, caixa(0.4, 0.05, 0.17, 0.02), P.aeroGrafite, 0.12, 0.98, 0.38); for (let i = 0; i < 9; i++) por(g, caixa(0.034, 0.012, 0.03, 0.005, 1), P.aeroAluminio, 0.06 + (i % 3) * 0.046, 1.01, 0.35 + Math.floor(i / 3) * 0.038);
   por(g, new THREE.BoxGeometry(0.34, 0.03, 0.04), P.aeroPreto, 0, 0.82, 0.335); por(g, new THREE.BoxGeometry(0.3, 0.006, 0.12), 0x9ed3a0, 0.0, 0.822, 0.38); por(g, new THREE.BoxGeometry(0.3, 0.006, 0.12), 0xe9c987, 0.02, 0.83, 0.37);
   por(g, caixa(1.06, 0.3, 0.7, 0.05, 3), P.aeroPlaca, 0, 2.0, 0);
   tela(g, texturaDePlaca('aero-cambio-topo', 384, 96, (ctx, w, h) => { ctx.fillStyle = tom(P.aeroPlaca); ctx.fillRect(0, 0, w, h); ctx.fillStyle = tom(P.aeroPlacaTinta); ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; escrever(ctx, 'Câmbio · Exchange', w / 2, h / 2 + 3, 44, w - 20, 900); }), 0.9, 0.22, 0, 2.0, 0.353);
