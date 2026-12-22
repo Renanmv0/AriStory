@@ -12,7 +12,7 @@ const TECLAS: ReadonlyArray<readonly [string, string]> = [['1', ''], ['2', 'ABC'
 const MAXIMO = 11;
 export const ORDEM_DAS_TECLAS = '0123456789*#';
 
-export interface Rabisco { numero: string; texto: string; /** acabou de ser achado: aparece sendo escrito */ novo?: boolean }
+export interface Rabisco { numero: string; texto: string; /** acabou de ser achado: aparece sendo escrito */ novo?: boolean; /** alguém passou um risco por cima */ riscado?: boolean }
 export interface Orelhao { rabiscos: readonly Rabisco[]; /** o som de cada tecla */ aoTeclar(tecla: string): void; aoApagar(): void }
 
 /** abre o teclado; resolve com o número confirmado, ou `null` se desligaram */
@@ -26,7 +26,7 @@ export function discarNoOrelhao(o: Orelhao): Promise<string | null> {
       <div class="ot-acoes"><button type="button" data-a="desligar">Desligar</button><button type="button" data-a="apagar">⌫ Apagar</button><button type="button" data-a="ligar">📞 Ligar</button></div>
     </div><aside class="ot-parede"><h3>Rabiscos na parede</h3><ul></ul></aside>`;
     if (!o.rabiscos.length) raiz.querySelector('.ot-parede')!.remove(); const lista = raiz.querySelector('ul') ?? document.createElement('ul');
-    for (const r of o.rabiscos) { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = r.numero; s.textContent = r.texto; if (r.novo) li.className = 'novo'; li.append(b, s); lista.append(li); }
+    for (const r of o.rabiscos) { const li = document.createElement('li'), b = document.createElement('b'), s = document.createElement('span'); b.textContent = r.numero; s.textContent = r.texto; if (r.novo) li.className = 'novo'; else if (r.riscado) li.className = 'riscado'; li.append(b, s); lista.append(li); }
     const visor = raiz.querySelector('.ot-numero')!, dica = raiz.querySelector('small')!, ligar = raiz.querySelector<HTMLButtonElement>('[data-a="ligar"]')!, apagar = raiz.querySelector<HTMLButtonElement>('[data-a="apagar"]')!;
     let numero = '', fechado = false;
     const pintar = (): void => { visor.textContent = numero; dica.textContent = numero ? '' : 'Disque um número'; ligar.disabled = apagar.disabled = !numero; };

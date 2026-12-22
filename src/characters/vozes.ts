@@ -69,6 +69,7 @@ export const VOZES: ReadonlyArray<VozDaFala> = [
   Clotilde.voz,
   Pibble.voz,
   { nome: 'Telefonista', cor: P.falaTelefonista },
+  { nome: '???', cor: P.falaDesconhecida },
   { nome: `${RENAN.name}, naquele dia`, cor: RENAN.corDaFala },
   { nome: 'Coala', cor: P.falaCochilo },
   { nome: 'Dona Preguiça', cor: P.falaPreguica },

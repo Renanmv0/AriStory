@@ -14,6 +14,8 @@ export type SomNome =
   | 'avisoDoAeroporto'
   | 'teclaDoOrelhao'
   | 'chamando'
+  | 'telefoneTocando'
+  | 'linhaMuda'
   | 'ocupado'
   | 'turbina'
   | 'plimDoCinto'
@@ -761,6 +763,15 @@ export const EFEITOS: Record<SomNome, Receita> = {
   /** o telefone chamando do outro lado: o "tuuu" comprido da linha brasileira (425 Hz), abafado no fone */
   chamando: ({ ctx, destino, t }) => {
     for (let i = 0; i < 4; i++) tom(ctx, destino, { freq: 425, quando: t + i * 0.2, dur: 0.42, vol: 0.042, tipo: 'sine' });
+  },
+  /** o orelhão TOCANDO: a campainha de verdade, o martelinho batendo nas duas campânulas umas vinte vezes por segundo */
+  telefoneTocando: ({ ctx, destino, t }) => {
+    for (let i = 0; i < 22; i++) { const q = t + i * 0.048, f = i % 2 ? 1319 : 1047, v = i > 18 ? 0.6 : 1; tom(ctx, destino, { freq: f, quando: q, dur: 0.13, vol: 0.06 * v, tipo: 'sine' }); tom(ctx, destino, { freq: f * 2.76, quando: q, dur: 0.06, vol: 0.02 * v, tipo: 'sine' }); }
+  },
+  /** a LINHA MUDA do número proibido: um zumbido grave que não resolve, e alguém respirando do outro lado */
+  linhaMuda: ({ ctx, destino, t }) => {
+    for (const [f, v] of [[98, 0.05], [103.8, 0.04], [196.5, 0.012]] as const) for (const q of [0, 0.9, 1.8]) tom(ctx, destino, { freq: f, quando: t + q, dur: 2.0, vol: v, tipo: 'sine', ataque: 0.6 });
+    chiado(ctx, destino, { quando: t + 0.5, dur: 1.1, vol: 0.05, freq: 520, glide: 760, sustenta: 0.5 }); chiado(ctx, destino, { quando: t + 1.9, dur: 1.4, vol: 0.05, freq: 700, glide: 380, sustenta: 0.4 });
   },
   /** deu ocupado: "tu, tu, tu" */
   ocupado: ({ ctx, destino, t }) => {

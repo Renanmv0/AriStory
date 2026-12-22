@@ -209,4 +209,12 @@ jogo escapa); os números e as ligações são `src/eventos/aeroporto/orelhao.ts
   provisórias (o Renan pode mandar as dele, que entram literais). O número mora em `DATA_DO_NAMORO`.
 - **Os outros**: 2828 (AU AU, o Walter), 6428 (MIAU, o Pelusa), 274 (ARI), 23456 (BEIJO), 67 (o Ramón e o Gatito), 962 (WMB, o
   Pibble) e 214 (o Bento e o Beto). Os oito dão a memória "Lista telefônica".
-- Teste: `SO=orelhao CENA=aeroporto node scripts/aeroporto.mjs /tmp/ae` (`PARTE=numeros|1508`, `VEZ=1|2`, `NUMEROS=67,214`, `CEL=1`).
+- **Ele toca sozinho** (pedido do Renan: "o orelhão tocando, e pode ser o Ramón testando o som de tudo"): passando a menos de
+  4,5 m, o aparelho treme com os risquinhos e o "trrrim", até atenderem (uma vez só no save: `viagem:atendeu-o-ramon`) ou irem
+  embora. O Ramón testa o bim-bom, o painel, o 14-Bis, o Pibble (que não é um som, é o presidente) e TODOS de uma vez.
+- **0000, o número proibido** — o gancho de um VILÃO que ainda não existe (pedido do Renan: "um segredo mais sombrio… uma pessoa
+  desconhecida respondendo: não ligue de novo"; o vilão fica para o futuro). A luz esfria, alguém respira, a voz "???" manda não
+  ligar de novo, e a luz volta falhando. Na segunda vez: "Eu pedi."; da terceira em diante, a telefonista jura que o número nunca
+  existiu. Na parede ele aparece RISCADO, "(não fomos nós que riscamos)". Não conta para a "Lista telefônica" nem dá memória; o que
+  fica é a flag `viagem:discou-o-proibido`. Quem é a voz não está decidido: não dê nome, bicho nem gênero sem o Renan.
+- Teste: `SO=orelhao CENA=aeroporto node scripts/aeroporto.mjs /tmp/ae` (`PARTE=toca|proibido|numeros|1508`, `VEZ=1|2`, `NUMEROS=67,214`, `CEL=1`).

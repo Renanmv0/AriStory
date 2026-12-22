@@ -310,14 +310,20 @@ export function orelhao(): THREE.Group {
   const beira = new THREE.TorusGeometry(0.61 * Math.sin(corte), 0.026, 10, 60).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 0, 1), eixo));
   beira.translate(eixo.x * 0.61 * Math.cos(corte), eixo.y * 0.61 * Math.cos(corte), eixo.z * 0.61 * Math.cos(corte)).scale(0.82, 1.05, 0.86);
   por(g, beira, 0xff9a80, 0, 1.72, 0.06);
-  // o aparelho
-  por(g, caixa(0.3, 0.42, 0.14, 0.03, 2), P.aeroMarca, 0, 1.52, -0.24);
-  por(g, caixa(0.24, 0.09, 0.02, 0.01, 1), P.aeroTela, 0.0, 1.66, -0.165);
-  for (let i = 0; i < 12; i++) por(g, caixa(0.036, 0.028, 0.02, 0.008, 1), P.aeroTaxi, -0.01 + (i % 3) * 0.047, 1.57 - Math.floor(i / 3) * 0.037, -0.165);
-  por(g, new THREE.BoxGeometry(0.05, 0.006, 0.02), P.aeroPreto, 0.09, 1.36, -0.165);
-  por(g, tubo([[-0.12, 1.64, -0.12], [-0.115, 1.55, -0.085], [-0.12, 1.42, -0.12]], 0.022, 12, 8), P.aeroPreto);
-  for (const y of [1.65, 1.41]) por(g, new THREE.CylinderGeometry(0.036, 0.032, 0.035, 12).rotateX(Math.PI / 2), P.aeroPreto, -0.12, y, -0.135);
-  por(g, tubo([[-0.12, 1.38, -0.13], [-0.14, 1.2, -0.06], [-0.05, 1.12, -0.05], [0.04, 1.22, -0.12], [0.03, 1.32, -0.18]], 0.009, 26, 6), P.aeroAluminio);
+  // o aparelho (com nome: ele TREME no gancho quando toca, em volta do meio dele)
+  const ap = new THREE.Group(); ap.name = 'aparelho'; ap.position.set(0, 1.5, -0.24); const no = new THREE.Group(); no.position.set(0, -1.5, 0.24); ap.add(no); g.add(ap);
+  por(no, caixa(0.3, 0.42, 0.14, 0.03, 2), P.aeroMarca, 0, 1.52, -0.24);
+  por(no, caixa(0.24, 0.09, 0.02, 0.01, 1), P.aeroTela, 0.0, 1.66, -0.165);
+  for (let i = 0; i < 12; i++) por(no, caixa(0.036, 0.028, 0.02, 0.008, 1), P.aeroTaxi, -0.01 + (i % 3) * 0.047, 1.57 - Math.floor(i / 3) * 0.037, -0.165);
+  por(no, new THREE.BoxGeometry(0.05, 0.006, 0.02), P.aeroPreto, 0.09, 1.36, -0.165);
+  por(no, tubo([[-0.12, 1.64, -0.12], [-0.115, 1.55, -0.085], [-0.12, 1.42, -0.12]], 0.022, 12, 8), P.aeroPreto);
+  for (const y of [1.65, 1.41]) por(no, new THREE.CylinderGeometry(0.036, 0.032, 0.035, 12).rotateX(Math.PI / 2), P.aeroPreto, -0.12, y, -0.135);
+  por(no, tubo([[-0.12, 1.38, -0.13], [-0.14, 1.2, -0.06], [-0.05, 1.12, -0.05], [0.04, 1.22, -0.12], [0.03, 1.32, -0.18]], 0.009, 26, 6), P.aeroAluminio);
+  // os risquinhos de telefone tocando, em volta da casca (a cena acende)
+  const riscos = new THREE.Group(); riscos.name = 'risquinhos'; riscos.position.set(0, 1.76, 0.2); riscos.visible = false; g.add(riscos);
+  for (const s of [-1, 1]) for (const [a, l] of [[0.62, 0.15], [0.95, 0.2], [1.28, 0.15]] as const) {
+    const r = por(riscos, new THREE.CapsuleGeometry(0.02, l, 4, 8), P.aeroTaxi, Math.sin(a) * s * 0.74, Math.cos(a) * 0.88, 0); r.rotation.z = -a * s; r.userData.semSombra = true;
+  }
   return pronta(g, 'orelhao');
 }
 

@@ -128,13 +128,29 @@ if (faz('voo') && CENAS.includes('dentro-do-aviao')) {
 }
 /**
  * O ORELHÃO: disca pelo teclado de verdade e pelos botões, apaga, engana-se, liga cada número, e o 1508 inteiro (o painel "COM VOCE", a
- * luz baixa, a dança no meio do saguão e tudo devolvido). PARTE=numeros|1508 roda metade, NUMEROS=67,214 só esses, e VEZ=1|2 uma das ligações para aquele dia; use CENA=aeroporto
+ * luz baixa, a dança no meio do saguão e tudo devolvido). PARTE=toca|proibido|numeros|1508 roda um pedaço, NUMEROS=67,214 só esses, e VEZ=1|2 uma das ligações para aquele dia; use CENA=aeroporto
  */
 if (faz('orelhao') && CENAS.includes('aeroporto')) {
   await abrir('/?aeroporto'); await instalar(); const parte = process.env.PARTE;
   const ligar = () => p.evaluate(() => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === 'aeroporto:orelhao'); window.robo.maos = true; window.robo.falas = []; window.fim = false; j.debugPlace(it.x, it.z + 0.3, 0); void it.trigger(j).then(() => { window.fim = true; }); });
   const aberto = () => p.waitForSelector('.orelhao-tela', { timeout: 40000 }), visor = () => p.evaluate(() => document.querySelector('.ot-numero')?.textContent);
-  if (parte !== '1508') {
+  if (!parte || parte === 'toca') {
+    const it = () => p.evaluate(() => window.jogo.current.world.interactables.find((i) => i.id === 'aeroporto:orelhao').label), riscos = () => p.evaluate(() => window.jogo.current.world.root.getObjectByName('risquinhos').visible), toques = () => p.evaluate(() => window.jogo.audio.contagem.get('telefoneTocando') ?? 0), por = (x, z) => p.evaluate(([x, z]) => window.jogo.debugPlace(x, z, 0), [x, z]);
+    ok(!await riscos() && await toques() === 0, 'longe, o orelhão está quieto'); await por(8.2, 13.2);
+    await p.waitForFunction(() => window.jogo.current.world.root.getObjectByName('risquinhos').visible, null, { timeout: 30000, polling: 30 }).then(() => foto('toca-1-tocando'), () => {}); ok(await toques() > 0 && await it() === 'Atender o orelhão', 'perto, ele toca sozinho, e o prompt vira "Atender o orelhão"');
+    await por(0, 2); await p.waitForTimeout(700); ok(!await riscos() && await it() === 'Ligar do orelhão', 'quem vai embora deixa de ouvir'); await por(8.2, 13.2); await p.waitForFunction(() => /Atender/.test(window.jogo.current.world.interactables.find((i) => i.id === 'aeroporto:orelhao').label), null, { timeout: 30000 });
+    await p.evaluate(() => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === 'aeroporto:orelhao'); window.robo.falas = []; window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); });
+    const olha = (f, nome) => p.waitForFunction((f) => window.robo.falas.some((x) => x.includes(f)), f, { timeout: 60000, polling: 60 }).then(() => foto(`toca-${nome}`), () => ok(false, `o teste de som: "${f}" não veio`));
+    await olha('Probando', '2-ramon'); await olha('Parece aplauso', '3-painel'); await olha('ainda pega', '4-14bis'); await olha('Wash my belly', '5-pibble'); await olha('TODOS', '6-antes'); await p.waitForTimeout(1500); await foto('toca-7-todos'); await olha('Que sinfonia', '8-sinfonia');
+    await p.waitForFunction(() => window.fim, null, { timeout: 60000 }); const e = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(); return { solto: !j.player.locked && !j.emCameraDeCena(), livre: window.livre(a.x, a.z, 0.3), memoria: j.temMemoria('viagem-teste-de-som'), falas: window.robo.falas.length, teclado: !!document.querySelector('.orelhao-tela') }; }); ok(e.solto && e.livre && e.memoria && !e.teclado, `o Ramón testou o som de tudo: ${JSON.stringify(e)}`);
+    const t1 = await toques(); await por(8.2, 13.2); await p.waitForTimeout(2500); ok(await toques() === t1 && await it() === 'Ligar do orelhão', 'atendido, não toca mais');
+  } else await p.evaluate(() => window.jogo.setFlag('viagem:atendeu-o-ramon'));
+  if (parte === 'proibido') {
+    await ligar(); await aberto();
+    for (const [n, fala] of [[1, 'Não ligue de novo'], [2, 'Eu pedi.'], [3, 'nunca existiu']]) { await p.evaluate(() => { window.robo.falas = []; }); await p.keyboard.type('0000'); await p.keyboard.press('Enter'); if (n === 1) { await p.waitForFunction(() => window.robo.falas.some((f) => /Quem te deu/.test(f)), null, { timeout: 40000, polling: 50 }).catch(() => {}); await foto('proibido-voz'); } await p.waitForFunction((f) => window.robo.falas.some((x) => x.includes(f)), fala, { timeout: 40000 }).catch(() => {}); await aberto(); ok(await p.evaluate((f) => window.robo.falas.some((x) => x.includes(f)), fala), `0000, a ${n}ª vez: "${fala}"`); }
+    await p.waitForTimeout(400); await foto('proibido-parede'); ok(await p.evaluate(() => document.querySelectorAll('.ot-parede li').length === 1 && !!document.querySelector('.ot-parede li.riscado') && window.jogo.flag('viagem:discou-o-proibido')), 'na parede, só o número riscado; a flag fica para o futuro'); await p.keyboard.press('Escape'); await p.waitForFunction(() => window.fim, null, { timeout: 30000 });
+  }
+  if (!parte || parte === 'numeros') {
     await ligar(); await aberto(); await p.waitForTimeout(500); await foto('orelhao-teclado');
     const cabe = await p.evaluate(() => [...document.querySelectorAll('.orelhao-tela button')].filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight || (b.tagName === 'BUTTON' && !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))); }).map((b) => b.className || b.textContent)); ok(cabe.length === 0, `o teclado inteiro cabe na tela e se alcança${cabe.length ? ` — ${cabe}` : ''}`); const parede = () => p.evaluate(() => [...document.querySelectorAll('.ot-parede li b')].map((b) => b.textContent)), papel = () => p.evaluate(() => !!document.querySelector('.ot-parede')); ok(!await papel(), 'antes de achar algum, não há rabisco nenhum na tela');
     const quem = await p.evaluate(() => window.jogo.playerId());
@@ -145,7 +161,7 @@ if (faz('orelhao') && CENAS.includes('aeroporto')) {
     for (const [n, fala] of TUDO) { await p.evaluate(() => { window.robo.falas = []; }); await p.keyboard.type(n); await p.click('[data-a="ligar"]'); await p.waitForFunction((f) => window.robo.falas.some((x) => x.includes(f)), fala, { timeout: 40000 }).catch(() => {}); if (n === '23456') await foto('orelhao-falando'); await aberto(); ok(await p.evaluate(([f, n]) => window.robo.falas.some((x) => x.includes(f)), [fala]) && (await parede()).length === ++achados && (await parede()).includes(n), `${n}: atendeu ("${fala}") e só ele apareceu na parede`); if (achados === 1) { await p.waitForTimeout(1500); await foto('orelhao-primeiro'); } }
     await foto('orelhao-anotado'); await p.keyboard.press('Escape'); await p.waitForFunction(() => window.fim, null, { timeout: 30000 }); ok(await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(); return !j.player.locked && !j.emCameraDeCena() && window.livre(a.x, a.z, 0.3) && !document.body.classList.contains('no-orelhao'); }), 'desligar devolve tudo');
   }
-  if (parte !== 'numeros') for (const n of [1, 2]) {
+  if (!parte || parte === '1508') for (const n of [1, 2]) {
     if (process.env.VEZ && Number(process.env.VEZ) !== n) continue; if (n === 2 && process.env.VEZ) await p.evaluate(() => { const j = window.jogo; j.setFlag('viagem:ligou:namoro'); j.unlock({ id: 'viagem-aquele-dia', title: 'Aquele dia', place: '', note: '', icon: '☎️' }); });
     await ligar(); await aberto(); await p.keyboard.type('1508'); await p.keyboard.press('Enter'); const marco = (f, nome) => p.waitForFunction(f, null, { timeout: 90000, polling: 60 }).then(() => foto(`1508-${n}-${nome}`), () => ok(false, `1508: ${nome} não veio`));
     if (n === 1) await marco(() => window.robo.falas.some((f) => /Alô/.test(f)), 'ligacao');

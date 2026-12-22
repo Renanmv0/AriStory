@@ -375,9 +375,9 @@ export const aeroporto: SceneDef = {
     });
 
     // ============================================================ o orelhão, o câmbio, o bebedouro, os relógios
-    const OR = { x: 8.6, z: 10.6 };
+    const OR = { x: 8.6, z: 10.6 }, BI = { x: 14.4, z: 10.3 }, quatorze = new QuatorzeBis();
     const fone = w.add(fundir(w.place(orelhao(), OR.x, 0, OR.z))); w.blockCircle(OR.x, OR.z - 0.05, 0.45); sombra(OR.x, OR.z - 0.1, 1.3, 1.3);
-    montarOOrelhao(w, t, cam, { x: OR.x, z: OR.z, painel, vistaDoPainel: { de: new THREE.Vector3(-12.6, 2.6, Z0 + 5.6), para: new THREE.Vector3(-13.6, 2.6, Z0), fov: 50 }, ambiente: AMBIENTE, pista: { x: -12.4, z: -11.3 }, destaque: fone, malas });
+    montarOOrelhao(w, t, cam, { x: OR.x, z: OR.z, painel, vistaDoPainel: { de: new THREE.Vector3(-12.6, 2.6, Z0 + 5.6), para: new THREE.Vector3(-13.6, 2.6, Z0), fov: 50 }, ambiente: AMBIENTE, pista: { x: -12.4, z: -11.3 }, destaque: fone, malas, teste: { ligar14Bis: () => quatorze.ligar(), bis: BI, girarOGlobo: () => { globo.girar(LUGARES[1]); } } });
     const CA = { x: 20.3, z: -4.6 };
     const cambio = w.add(fundir(w.place(caixaDeCambio(), CA.x, 0, CA.z))); w.blockBox(CA.x, CA.z, 0.55, 0.38); sombra(CA.x, CA.z, 1.5, 1.2);
     let troca = 0;
@@ -397,8 +397,7 @@ export const aeroporto: SceneDef = {
     });
 
     // ============================================================ o 14-Bis
-    const BI = { x: 14.4, z: 10.3 };
-    const quatorze = new QuatorzeBis(); w.add(fundir(w.place(quatorze.group, BI.x, 0, BI.z, 0.42))); w.blockBox(BI.x, BI.z, BASE_DO_14_BIS.hw, BASE_DO_14_BIS.hd, -0.42); sombra(BI.x, BI.z, 5.6, 4.6, 0.42);
+    w.add(fundir(w.place(quatorze.group, BI.x, 0, BI.z, 0.42))); w.blockBox(BI.x, BI.z, BASE_DO_14_BIS.hw, BASE_DO_14_BIS.hd, -0.42); sombra(BI.x, BI.z, 5.6, 4.6, 0.42);
     w.onUpdate((dt) => quatorze.update(dt));
     let voou = 0;
     w.interact({

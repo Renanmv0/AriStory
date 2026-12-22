@@ -2304,6 +2304,11 @@ export const PALETTE = {
   falaFilo: 0xb5524a, // o xadrez do avental
   falaCochilo: 0x7b93b8, // o azul do gorro de dormir
   falaTelefonista: 0x3d8f8a, // o verde-água do fone
+  falaDesconhecida: 0x3b4052, // a voz do número proibido: chumbo, sem cor de ninguém
+  luzDeBaile: 0xe7a9b8, // o saguão na dança do 1508
+  linhaFriaCeu: 0x3c4869, // o saguão quando a voz desconhecida atende
+  linhaFriaSol: 0xa9bce6,
+  linhaFriaSombra: 0x6b7ba6,
   falaPreguica: 0x9a82c4, // o lilás do xale
   falaBento: 0x4f8a5a, // o verde do colete dele
   falaBeto: 0xf08a3e, // o laranja da camiseta dele

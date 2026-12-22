@@ -42,3 +42,5 @@ body.no-orelhao #ui { visibility: hidden; }
   .ot-parede { width: 190px; max-height: 92dvh; }
 }
 @media (prefers-reduced-motion: reduce) { .ot-teclas button.bateu, .ot-parede li.novo { animation: none; } }
+.ot-parede li.riscado { color: #6d7280; font-style: italic; }
+.ot-parede li.riscado b { color: #23262e; font-style: normal; text-decoration: line-through; text-decoration-thickness: 4px; }

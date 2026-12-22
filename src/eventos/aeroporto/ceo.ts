@@ -53,6 +53,8 @@ export function montarOCeo(w: WorldBuilder, t: Relogio, cam: CameraDePerto, somb
     const c = ronda % 9; pibble.tarefa = c > 6 ? 'pedir' : 'esperar'; if (longe < 5) pibble.encarar(p.x, p.z); else pibble.encarar(X + CHAO.x + Math.sin(CHAO.giro) * 5, Z + CHAO.z + Math.cos(CHAO.giro) * 5);
     if (pibble.tarefa === 'pedir') { if (!exigiu && longe < 6 && !w.game.emDialogo()) w.game.som('pibble'); exigiu = true; } else exigiu = false;
   });
+  /** o Ramón testando o som: ele pede agora (a boca mexe) e diz onde está, para a câmera achar */
+  w.root.userData.pibbleNoTeste = (): THREE.Vector3 => { ronda = 6.05; exigiu = true; pibble.encarar(X + CHAO.x + 0.6, Z + CHAO.z + 5); return pibble.group.getWorldPosition(new THREE.Vector3()); };
   // ---- as tomadas (no quadro da mesa)
   const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(X + x, y, Z + z);
   const tomadas = {
