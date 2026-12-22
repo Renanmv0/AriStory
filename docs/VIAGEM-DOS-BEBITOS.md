@@ -70,7 +70,9 @@ Preguiça.
   a dupla entrar no avião (`EMBARCADOS`): daí em diante estão na fileira 13.
 - o **Pibble**, no meio do saguão (`src/eventos/aeroporto/ceo.ts`, a mesa em `world/aeroporto/mesaDoCeo.ts`): a mesa de
   diretoria de mogno, a cadeira de presidente que ele nunca usou, o retrato oficial e, em cima da mesa, a BANHEIRA de pés
-  de garra onde ele despacha de barriga para cima (de longe ele cochila e, de vez em quando, exige). A reunião: o que quer
+  de garra. Ele espera NO CHÃO, na frente da mesa, e de vez em quando pede com os braços para cima; na conversa diz "Wash my
+  belly", toma distância, corre e se joga de CAMBALHOTA na banheira (ideia do Renan, 2026-12-22): a água espirra, o patinho
+  voa, e ele passa a despachar de barriga para cima. Quando a dupla vai embora, pula fora e se sacode. A reunião: o que quer
   dizer WMB, e "Quem lava a barriga do chefe?" — um esfrega, a perninha dispara, a espuma cresce, o chuveirinho enxagua, a
   viagem é APROVADA e ele dorme no meio da ata. O logo (a cauda com a patinha) é o `logoDaWMB`, em `checkin.ts`;
 

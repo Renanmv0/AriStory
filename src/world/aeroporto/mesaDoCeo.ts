@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
+import { fundir } from '../fundir';
 import { esponjaDeMao } from '../lavagemDoOnibus';
 import { por, texturaDePlaca, torneado } from '../moveisDaBoutique';
 import { sorteio } from '../texturasDeChao';
@@ -76,8 +77,6 @@ export function mesaDoCeo(): THREE.Group {
   for (let i = 0; i < 4; i++) { const f = por(g, caixa(0.2, 0.012, 0.27, 0.004, 1), i % 2 ? 0xf6f1e6 : 0xfffdf6, -0.78 + i * 0.006, T + 0.012 + i * 0.012, -0.1); f.rotation.y = 0.2 + (i % 3 - 1) * 0.12; } { const f = impressa(g, contrato(), 0.2, 0.27, -0.76, T + 0.0555, -0.1); f.rotation.set(-Math.PI / 2, 0, 0.26); }
   { const x = 0.93, z = -0.14; por(g, caixa(0.2, 0.06, 0.18, 0.025, 2), P.aeroCoral, x, T + 0.035, z); por(g, new THREE.CylinderGeometry(0.05, 0.056, 0.02, 20), 0xfffdf6, x, T + 0.072, z + 0.012); const f = por(g, new THREE.CapsuleGeometry(0.022, 0.17, 4, 12).rotateZ(Math.PI / 2), P.aeroCoral, x, T + 0.112, z - 0.03); void f; for (const s of [-1, 1]) por(g, new THREE.SphereGeometry(0.034, 12, 9), P.aeroCoral, x + s * 0.095, T + 0.102, z - 0.03); }
   por(g, caixa(0.19, 0.03, 0.13, 0.012), P.ceoMognoEscuro, 0.86, T + 0.016, 0.24); por(g, caixa(0.16, 0.012, 0.1, 0.006, 1), P.aeroCoral, 0.86, T + 0.033, 0.24);
-  // o patinho de borracha de gravata: o diretor financeiro, na beirada da banheira
-  { const d = new THREE.Group(), am = P.aeroPlaca; d.position.set(B.x + 0.36, B.borda - 0.04, B.z + 0.13); d.rotation.y = 0.9; g.add(d); por(d, new THREE.SphereGeometry(0.052, 18, 12), am, 0, 0.026, 0).scale.set(0.85, 0.72, 1.1); por(d, new THREE.SphereGeometry(0.036, 16, 12), am, 0, 0.083, 0.026); por(d, new THREE.ConeGeometry(0.017, 0.036, 12).rotateX(-Math.PI / 2 + 0.7), am, 0, 0.05, -0.058); por(d, new THREE.SphereGeometry(0.016, 12, 8), P.aeroCoral, 0, 0.076, 0.064).scale.set(1.1, 0.45, 1); for (const s of [-1, 1]) por(d, new THREE.SphereGeometry(0.0055, 8, 6), 0x2b2f3d, s * 0.016, 0.094, 0.056); por(d, new THREE.ConeGeometry(0.012, 0.034, 4).rotateX(Math.PI), P.aeroMarca, 0, 0.036, 0.061); }
   // ---- a cadeira de presidente, atrás
   { const c = new THREE.Group(); c.position.set(1.0, 0, -1.02); c.rotation.y = -0.28; g.add(c); const couro = P.ceoCouro; for (let i = 0; i < 5; i++) { const a = i * Math.PI * 2 / 5 + 0.3; const p = por(c, caixa(0.3, 0.035, 0.06, 0.015, 1), ouro, Math.sin(a) * 0.15, 0.08, Math.cos(a) * 0.15); p.rotation.y = a - Math.PI / 2; por(c, new THREE.SphereGeometry(0.032, 10, 8), P.aeroPreto, Math.sin(a) * 0.29, 0.032, Math.cos(a) * 0.29); } haste(c, ouro, 0.03, 0.3, 0, 0.09, 0, 14);
     por(c, caixa(0.66, 0.16, 0.6, 0.07, 3), couro, 0, 0.45, 0); por(c, caixa(0.68, 0.96, 0.16, 0.075, 3), couro, 0, 0.98, -0.28).rotation.x = -0.08; for (const s of [-1, 1]) { por(c, caixa(0.12, 0.13, 0.5, 0.055, 2), couro, s * 0.37, 0.66, -0.02); haste(c, ouro, 0.018, 0.16, s * 0.37, 0.46, 0.12, 10); }
@@ -95,20 +94,32 @@ export function tapeteDoCeo(): THREE.CanvasTexture {
   });
 }
 
-/** o que se MEXE no banho: a espuma da barriga, a água do chuveirinho e a esponja do par */
+/** o patinho de borracha de gravata: o diretor financeiro, na beirada da banheira */
+const PATINHO = { x: B.x + 0.36, y: B.borda - 0.04, z: B.z + 0.13, giro: 0.9 } as const;
+function diretorFinanceiro(): THREE.Group {
+  const d = new THREE.Group(), am = P.aeroPlaca;
+  por(d, new THREE.SphereGeometry(0.052, 18, 12), am, 0, 0.026, 0).scale.set(0.85, 0.72, 1.1); por(d, new THREE.SphereGeometry(0.036, 16, 12), am, 0, 0.083, 0.026); por(d, new THREE.ConeGeometry(0.017, 0.036, 12).rotateX(-Math.PI / 2 + 0.7), am, 0, 0.05, -0.058); por(d, new THREE.SphereGeometry(0.016, 12, 8), P.aeroCoral, 0, 0.076, 0.064).scale.set(1.1, 0.45, 1); for (const s of [-1, 1]) por(d, new THREE.SphereGeometry(0.0055, 8, 6), 0x2b2f3d, s * 0.016, 0.094, 0.056); por(d, new THREE.ConeGeometry(0.012, 0.034, 4).rotateX(Math.PI), P.aeroMarca, 0, 0.036, 0.061);
+  return pronta(d, 'patinho-do-ceo');
+}
+
+/** o que se MEXE no banho: o patinho (que voa no tchibum), a espuma da barriga, a água do chuveirinho e a esponja do par */
 export class BanhoDoPibble {
   readonly group = new THREE.Group();
   readonly esponja = esponjaDeMao();
   /** a espuma em cima da barriga e o chuveiro (0 a 1) */
   espuma = 0; chuveiro = 0;
+  private readonly patinho = fundir(diretorFinanceiro()); private salto = 1;
+  /** o tchibum joga o patinho para o alto: uma volta e meia e de volta à água */
+  tchibum(): void { this.salto = 0; }
   private readonly bolotas: THREE.InstancedMesh; private readonly lugar: Array<{ x: number; y: number; z: number; e: number; q: number }> = [];
   private readonly gotas: THREE.InstancedMesh; private readonly o = new THREE.Object3D(); private t = 0; private abre = 0;
   constructor() {
     const r = sorteio(31); this.bolotas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), toon(P.espumaDeSabao), 46); this.bolotas.frustumCulled = false; for (let i = 0; i < 46; i++) { const a = r() * 6.283, d = Math.sqrt(r()); const u = Math.cos(a) * d * 0.13, v = 0.026 * (1 - d * d) - 0.055 * d ** 4, c = Math.cos(BARRIGA.tomba), n = Math.sin(BARRIGA.tomba); this.lugar.push({ x: BARRIGA.x + u * c + v * n, y: BARRIGA.y - u * n + v * c, z: BARRIGA.z + Math.sin(a) * d * 0.115, e: 0.02 + r() * 0.026, q: d * 0.6 + r() * 0.35 }); }
-    this.gotas = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0075, 0.06, 3, 7), toon(P.aeroTelaClara, { opacity: 0.85, glow: 0.35 }), 46); this.gotas.frustumCulled = false; this.gotas.userData.semSombra = true; this.group.add(this.bolotas, this.gotas); this.group.name = 'banho-do-pibble'; this.update(0);
+    this.gotas = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0075, 0.06, 3, 7), toon(P.aeroTelaClara, { opacity: 0.85, glow: 0.35 }), 46); this.gotas.frustumCulled = false; this.gotas.userData.semSombra = true; this.group.add(this.bolotas, this.gotas, this.patinho); this.group.name = 'banho-do-pibble'; this.update(0);
   }
   update(dt: number): void {
     this.t += dt; const o = this.o; this.abre += (this.chuveiro - this.abre) * Math.min(1, dt * 6);
+    this.salto = Math.min(1, this.salto + dt / 1.15); const s = this.salto, a = this.patinho; a.position.set(PATINHO.x, PATINHO.y + s * (1 - s) * 2.6 + (s < 1 ? 0 : Math.sin(this.t * 1.6) * 0.004), PATINHO.z); a.rotation.set((1 - s) * -Math.PI * 4 * (s < 1 ? 1 : 0), PATINHO.giro, Math.sin(this.t * 1.3) * 0.05, 'YXZ');
     this.lugar.forEach((l, i) => { const k = THREE.MathUtils.clamp((this.espuma - l.q * 0.7) / 0.3, 0, 1), e = l.e * k * (1 + Math.sin(this.t * 3 + i) * 0.05); o.position.set(l.x, l.y, l.z); o.scale.set(e, e * 0.85, e); o.updateMatrix(); this.bolotas.setMatrixAt(i, o.matrix); }); this.bolotas.instanceMatrix.needsUpdate = true; this.bolotas.visible = this.espuma > 0.02;
     for (let i = 0; i < 46; i++) { const u = (this.t * 2.1 + i * 0.618) % 1, a = ((i * 17) % 46) * 2.4, d = 0.066 * Math.sqrt(((i * 7) % 12) / 12); o.position.set(BARRIGA.x + Math.cos(a) * d * (1 + u * 0.5), 1.61 - u * (1.61 - BARRIGA.y), BARRIGA.z + Math.sin(a) * d * (1 + u * 0.5)); o.scale.setScalar(this.abre > i / 46 ? 1 : 0); o.updateMatrix(); this.gotas.setMatrixAt(i, o.matrix); } this.gotas.instanceMatrix.needsUpdate = true; this.gotas.visible = this.abre > 0.02;
   }

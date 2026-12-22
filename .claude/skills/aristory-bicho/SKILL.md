@@ -798,6 +798,13 @@ fica recostado (`dobra = -1.2`) com a cabeça virada para a câmera: deitado ret
 o colisor da mesa o empurrava para longe — e a esponja é `lavarNaCena(quem, 'esponja', 1)`: o `alto` 1 esfrega de lado a
 lado, num tampo. Meça a esponja (`SO=pibble` do `scripts/aeroporto.mjs`).
 
+**O MERGULHO** (do chão para a banheira em cima da mesa, `mergulhar` em `eventos/aeroporto/ceo.ts`) é o molde de pulo com
+cambalhota: o grupo gira em `rotation.x` com a ordem `'YXZ'` (senão a volta sai torta quando ele está virado de lado), e
+como a origem fica nos PÉS a posição compensa o giro em volta da barriga (`C·sen` para trás, `C·(1 − cos)` para cima). A
+câmera lenta do alto é o próprio tempo entortado (`k + 0,62·sen(2πk)/2π`), não um segundo relógio. Antes do pulo ele recua,
+corre e se achata; no ar abre braços e pernas (`'voar'`); o fim da cambalhota já cai na pose deitada. O colisor dele sai da
+cena enquanto está em cima da mesa, e só volta para o chão com a dupla a mais de 1,5 m do posto.
+
 ## A cor da fala (todo bicho que fala tem a sua)
 
 Sugestão do Ari: quando um personagem fala, a etiqueta do nome e o pontilhado

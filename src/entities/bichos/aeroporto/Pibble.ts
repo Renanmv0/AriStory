@@ -15,6 +15,8 @@ import { Funcionario, tom } from './Funcionario';
  * narizinho da cor do pelo, as duas bochechas caídas saindo dele, e a boquinha preta em arco, sempre se queixando. As orelhas
  * são abas para os lados, e o pelo vira rosa na barriga em degradê. De gravata, sempre.
  *
+ * NO CHÃO ele pede em pé (`'pedir'`: pula no lugar de braço erguido), toma distância e VOA de cambalhota para a banheira
+ * (`'voar'`; quem o leva pelo ar é a cena, `eventos/aeroporto/ceo.ts`); quando sai dela, se sacode (`'sacudir'`).
  * Ele despacha DE BARRIGA PARA CIMA (`tarefa = 'banho'`): o corpo inteiro tomba em volta do quadril, as patas da frente dobram
  * no peito e as de trás abrem. Com a barriga sendo lavada (`coceguinha`, 0 a 1), a perninha dispara sozinha.
  */
@@ -23,7 +25,7 @@ const MEIO = 0.285;
 
 export class Pibble extends Funcionario {
   static readonly voz: VozDaFala = { nome: 'Pibble', cor: P.falaPibble };
-  tarefa: 'esperar' | 'banho' | 'exigir' | 'carimbar' | 'dormir' = 'esperar';
+  tarefa: 'esperar' | 'banho' | 'exigir' | 'carimbar' | 'dormir' | 'pedir' | 'voar' | 'sacudir' = 'esperar';
   /** a barriga sendo lavada (0 a 1): a perninha bate e o olho fecha */
   coceguinha = 0;
   private readonly orelhas: THREE.Group[] = [];
@@ -37,6 +39,7 @@ export class Pibble extends Funcionario {
     super(area, { velocidade: 0.7, descansoMin: 2, descansoMax: 5, semente: 2025 }, {
       quadril: 0.12, perna: 0.085, cranio: [0.18, 0.166, 0.158], cabeca: [0, 0.565, 0.03], ombro: [0.135, 0.385, 0.06], cima: 0.085, baixo: 0.09,
     });
+    this.group.rotation.order = 'YXZ'; // (a cambalhota gira no eixo dele, já virado)
     this.montar(); this.fechar('pibble');
   }
 
@@ -100,7 +103,7 @@ export class Pibble extends Funcionario {
   }
 
   protected trabalhar(dt: number, t: number, pose: PoseDoBicho): void {
-    const banho = this.tarefa !== 'esperar' && this.tarefa !== 'carimbar' && !pose.andando, c = this.coceguinha; this.deitado += ((banho ? 1 : 0) - this.deitado) * Math.min(1, dt * 5);
+    const banho = (this.tarefa === 'banho' || this.tarefa === 'exigir' || this.tarefa === 'dormir') && !pose.andando, c = this.coceguinha; this.deitado += ((banho ? 1 : 0) - this.deitado) * Math.min(1, dt * 5);
     this.soltarAsMaos(); this.pressaDoOlhar = 4; let boca = 0;
     if (banho) {
       // recostado na louça, o rosto virado para quem chega (o lado direito dele), uma pata na borda e a outra no peito
@@ -109,15 +112,23 @@ export class Pibble extends Funcionario {
       if (this.tarefa === 'exigir') { this.pressaDoCorpo = 16; boca = 0.45 + 0.45 * Math.sin(t * 9); this.solto[0].x = -0.35 + Math.sin(t * 12) * 0.35; this.solto[0].c = -0.5; this.solto[1].x = -0.95 - Math.sin(t * 12) * 0.4; this.solto[1].c = -0.7; this.olhar.x = 0.78; }
       if (this.tarefa === 'dormir') { boca = 0.22 + 0.16 * Math.sin(t * 1.6); this.olhar.y = -0.7; this.olhar.z = -0.22; }
       if (c > 0.05) { boca = 0.75; this.olhar.x = 0.6; this.olhar.z = 0.16 + Math.sin(t * 3) * 0.08; this.solto[1].c = -1.8 + Math.sin(t * 7) * 0.14; }
+    } else if (pose.andando) { this.pressaDoCorpo = 14; boca = 0.5; this.dobra = 0.16;
+    } else if (this.tarefa === 'pedir') {
+      const q = Math.sin(t * 11); this.pressaDoCorpo = 18; boca = 0.5 + 0.4 * Math.sin(t * 9); this.dobra = -0.1; this.olhar.x = -0.22; this.olhar.z = q * 0.07;
+      this.solto[0].x = -2.1 + q * 0.35; this.solto[1].x = -2.1 - q * 0.35; this.solto[0].z = -0.35; this.solto[1].z = 0.35; this.solto[0].c = this.solto[1].c = -0.35;
+    } else if (this.tarefa === 'voar') { this.pressaDoCorpo = 20; this.pressaDoOlhar = 12; boca = 1; this.dobra = -0.15; this.olhar.x = -0.15; this.solto[0].x = this.solto[1].x = -1.5; this.solto[0].z = -1.35; this.solto[1].z = 1.35; this.solto[0].c = this.solto[1].c = -0.15;
+    } else if (this.tarefa === 'sacudir') { this.pressaDoOlhar = 40; this.pressaDoCorpo = 16; this.dobra = 0.3; this.olhar.x = 0.2; this.olhar.z = Math.sin(t * 34) * 0.42; this.solto[0].z = -0.6; this.solto[1].z = 0.6;
     } else if (this.tarefa === 'carimbar') { this.dobra = -0.12; this.olhar.x = 0.3; this.levarMao(0, [-0.05, 0.27 + Math.max(0, Math.sin(t * 5)) * 0.1, 0.24]); }
-    this.olhosFechados = this.tarefa === 'dormir' || c > 0.45; this.abre += (boca - this.abre) * Math.min(1, dt * 12);
+    this.olhosFechados = this.tarefa === 'dormir' || this.tarefa === 'sacudir' || c > 0.45; this.abre += (boca - this.abre) * Math.min(1, dt * 12);
   }
 
   protected override animar(dt: number, pose: PoseDoBicho): void {
     super.animar(dt, pose); const t = this.relogio, d = this.deitado, c = this.coceguinha, senta = this.tarefa === 'carimbar' ? 1 - d : 0;
-    this.pernas.forEach((p, i) => { const s = i ? 1 : -1, bate = i ? Math.sin(t * 27) * 0.42 * c : Math.sin(t * 2.2) * 0.05; if (d > 0.01 || senta) p.rotation.x = p.rotation.x * (1 - Math.max(d, senta)) + d * (-1.12 + bate - (i ? 0.25 * c : 0)) - senta * 1.4; p.rotation.z = s * (0.62 * d + 0.25 * senta); });
+    // em pé: pedindo ele pula no lugar, voando as pernas abrem, e se sacudindo o corpo inteiro torce
+    const voa = this.tarefa === 'voar', sacode = this.tarefa === 'sacudir'; if (this.tarefa === 'pedir' && !pose.andando) this.corpo.position.y += Math.abs(Math.sin(t * 5.5)) * 0.055; this.corpo.rotation.y = sacode ? Math.sin(t * 34 + 0.9) * 0.4 : 0;
+    this.pernas.forEach((p, i) => { const s = i ? 1 : -1, bate = i ? Math.sin(t * 27) * 0.42 * c : Math.sin(t * 2.2) * 0.05; if (d > 0.01 || senta) p.rotation.x = p.rotation.x * (1 - Math.max(d, senta)) + d * (-1.12 + bate - (i ? 0.25 * c : 0)) - senta * 1.4; p.rotation.z = s * (0.62 * d + 0.25 * senta + (voa ? 0.75 : 0)); if (voa) p.rotation.x = Math.sin(t * 16 + i * 3.1) * 0.35; });
     this.boca.scale.set(1 + this.abre * 0.12, 0.8 + this.abre * 0.75, 1); this.rabo.rotation.z = Math.sin(t * (9 + c * 9)) * (this.tarefa === 'dormir' ? 0.05 : 0.45);
-    this.orelhas.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.z = -s * 0.12 * d + Math.sin(t * 1.7 + i * 2) * 0.03 - s * Math.sin(t * 20) * 0.08 * c; });
+    this.orelhas.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.z = -s * 0.12 * d + Math.sin(t * 1.7 + i * 2) * 0.03 - s * Math.sin(t * 20) * 0.08 * c + (voa ? s * 0.5 : 0) + (sacode ? Math.sin(t * 34 + i * 2) * 0.45 : 0); });
     this.gravata.position.set(0.012 * d, 0.418 - 0.052 * d, 0.146 + 0.017 * d); this.gravata.rotation.set(-0.27 + 0.13 * d, 0, (0.5 + Math.sin(t * 20) * 0.05 * c) * d + Math.sin(t * 1.4) * 0.03);
   }
 }
