@@ -160,7 +160,13 @@ if (parte('gelo')) {
   await p.evaluate(() => { const par = window.aristoryItens['patins']; window.jogo.equipWearable(par, 'ari'); window.jogo.equipWearable(par, 'renan'); });
   await p.evaluate(() => window.jogo.debugPlace(-17, 8, 0));
   await p.waitForTimeout(900);
-  for (const k of ['KeyS', 'KeyA', 'KeyW', 'KeyD']) { await p.keyboard.down(k); await p.waitForTimeout(1600); await p.keyboard.up(k); }
+  // 1,2 s de RELÓGIO DE JOGO por lado: em tempo de parede o navegador do teste quase não patinava e o risco saía ralo
+  for (const k of ['KeyS', 'KeyA', 'KeyW', 'KeyD']) {
+    const t0 = await p.evaluate(() => window.jogo.elapsed);
+    await p.keyboard.down(k);
+    await p.waitForFunction((t) => window.jogo.elapsed - t > 1.2, t0, { timeout: 120000 });
+    await p.keyboard.up(k);
+  }
   await p.waitForTimeout(1200);
   const depois = await riscos();
   ok(depois.lago - antes.lago > 100, `de patins o gelo do lago ganhou risco (${depois.lago - antes.lago} pixels)`);

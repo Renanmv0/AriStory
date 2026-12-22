@@ -360,6 +360,7 @@ export function montarDancaNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pl
   // ------------------------------------------------- a neve das lâminas e os riscos
   const neve = new NuvemDeParticulas(200, P.neveDoChao);
   neve.malha.userData.semSombra = true;
+  neve.malha.userData.doShow = true; // como as do show: não é da vida na neve (o natalVidaNaNeve.mjs conta as dela)
   neve.malha.visible = false;
   w.root.add(neve.malha);
   const borrifo = (x: number, z: number, quantos: number, forca: number, giro?: number): void => {
