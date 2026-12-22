@@ -35,6 +35,8 @@ await page.waitForTimeout(1200);
 const temEscolha = (await page.locator('.escolhas.show button').count()) > 0;
 await page.screenshot({ path: `${OUT}-escolha.png` });
 
+// quem passa as falas depressa não pode responder sem ler: com a pergunta ainda escrevendo, o E só completa o texto
+await page.waitForFunction(() => window.jogo.ui.typing == null);
 await page.keyboard.press('KeyE'); // confirma "Sim"
 await page.waitForTimeout(2800);
 await page.screenshot({ path: `${OUT}-sofa.png` });
@@ -147,5 +149,20 @@ console.log(erros.length ? 'ERROS:\n' + erros.join('\n') : 'sem erros');
 const faltando = ['sorvete-villa', 'lago-pular'].filter((id) => !memorias.includes(id));
 if (faltando.length) console.log('memórias que não vieram:', faltando.join(', '));
 
+const depressa = await page.evaluate(async () => {
+  const g = window.jogo, caixa = document.querySelector('.dialogue');
+  const pergunta = 'Uma pergunta comprida o bastante para ainda estar sendo escrita na hora do toque apressado?';
+  let r = null;
+  void g.ask(pergunta, ['Sim', 'Não']).then((i) => { r = i; });
+  await new Promise((f) => setTimeout(f, 40));
+  caixa.click();
+  await new Promise((f) => setTimeout(f, 30));
+  const primeiro = r, inteira = caixa.querySelector('.text').textContent === pergunta;
+  caixa.click();
+  await new Promise((f) => setTimeout(f, 30));
+  return { primeiro, inteira, segundo: r };
+});
+const naoRespondeSemLer = depressa.primeiro === null && depressa.inteira && depressa.segundo === 0;
+console.log('toque apressado numa pergunta só completa o texto:', naoRespondeSemLer, JSON.stringify(depressa));
 await browser.close();
-process.exit(erros.length || !temEscolha || !sentados || !maosNoSofa || trocas < 1 || faltando.length ? 1 : 0);
+process.exit(!naoRespondeSemLer || erros.length || !temEscolha || !sentados || !maosNoSofa || trocas < 1 || faltando.length ? 1 : 0);

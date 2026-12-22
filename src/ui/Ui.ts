@@ -1502,8 +1502,17 @@ export class Ui {
       this.escolhas.classList.add('show');
       this.marcarEscolha();
 
-      // durante a pergunta, a tecla de ação confirma em vez de avançar
-      this.advance = () => this.escolher?.(this.selecionada);
+      // durante a pergunta, a tecla de ação confirma em vez de avançar — mas só com ela inteira na tela: quem passa
+      // as falas depressa respondia a pergunta seguinte sem ler, com a primeira opção
+      this.advance = () => {
+        if (this.typing !== null) {
+          window.clearInterval(this.typing);
+          this.typing = null;
+          this.dialogueText.textContent = pergunta;
+          return;
+        }
+        this.escolher?.(this.selecionada);
+      };
     });
   }
 
