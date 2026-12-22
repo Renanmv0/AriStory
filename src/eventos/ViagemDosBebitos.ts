@@ -1,0 +1,33 @@
+/*
+ * ✈️ A VIAGEM DOS BEBITOS — A CHAVE
+ *
+ * A viagem de avião do casal (`docs/VIAGEM-DOS-BEBITOS.md`): o aeroporto, o
+ * check-in, as malas, o embarque pelo corredor que acopla no avião. O destino
+ * ainda não foi escolhido.
+ *
+ * ESTADO: DESLIGADO, em construção. O Renan pediu (2026-12-22): "Faça tudo em um
+ * ambiente de teste, não no jogo oficial".
+ *
+ * PARA VER: `?aeroporto` no endereço. Abre direto no saguão, NUM SAVE À PARTE
+ * (`aristory.save.v1.aeroporto`, que nasce como cópia do de verdade). Sem ele as
+ * cenas do aeroporto nem são registradas, e nenhuma porta do jogo leva a elas.
+ *
+ * PARA LIGAR NO JOGO, quando o Renan mandar: `VIAGEM_NO_JOGO = true` (e aí falta
+ * decidir por onde se chega: o menu do Bebito Mobile).
+ */
+export const VIAGEM_NO_JOGO = false;
+
+/** a página de teste do aeroporto (`?aeroporto`) */
+export const TESTE_DO_AEROPORTO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('aeroporto');
+
+/** o aeroporto existe nesta página? */
+export function viagemNestaPagina(): boolean {
+  return VIAGEM_NO_JOGO || TESTE_DO_AEROPORTO;
+}
+
+/** a cena em que o `?aeroporto` abre */
+export const CENA_DO_AEROPORTO = 'aeroporto';
+
+/** os passos da viagem (flags do save) */
+export const CHECKIN_FEITO = 'viagem:checkin';
+export const MALAS_DESPACHADAS = 'viagem:malas-despachadas';

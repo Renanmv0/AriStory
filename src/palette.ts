@@ -3859,6 +3859,48 @@ export const PALETTE = {
   estrelaLuzVerde: 0x6dea7d,
   estrelaLuzAzul: 0x6aa8ff,
   estrelaLuzAmarela: 0xffd86a,
+
+  // o aeroporto da viagem dos bebitos (`world/aeroporto/`): o terminal de Guarulhos de memória — granito claro, aço
+  // branco, ripado de madeira quente e a sinalização amarela de letra preta
+  aeroCeu: 0xcfe6f3,
+  aeroGranito: 0xe9e6df,
+  aeroGranitoEscuro: 0x8d8c8a,
+  aeroParede: 0xf0eee8,
+  aeroAco: 0xf6f8f9,
+  aeroAluminio: 0xc9d0d5,
+  aeroGrafite: 0x3c444c,
+  aeroPreto: 0x1c2127,
+  aeroRipado: 0xc68a52,
+  aeroRipadoEscuro: 0x8a5a34,
+  aeroPlaca: 0xffc72c,
+  aeroPlacaTinta: 0x191b1f,
+  aeroTatil: 0xf0b92f,
+  aeroBorracha: 0x33383e,
+  aeroVidro: 0xbfe3ee,
+  aeroTela: 0x0e2438,
+  aeroTelaClara: 0x4cc3e8,
+  // a companhia de brincadeira, Bebito Air: o azul-petróleo e o coral
+  aeroMarca: 0x0f6e84,
+  aeroMarcaClara: 0x35a7b8,
+  aeroCoral: 0xff7a66,
+  aeroCourino: 0x2f3b46,
+  aeroCourinoAzul: 0x3d7f96,
+  aeroAmareloCarrinho: 0xf2b632,
+  aeroFilme: 0xbdeed8,
+  aeroOceano: 0x4aa9cf,
+  aeroContinente: 0x8ccf74,
+  aeroSeda: 0xf5ead2,
+  aeroBambu: 0xd9b26c,
+  aeroVasoBranco: 0xf4f2ec,
+  aeroTerra: 0x5a4030,
+  aeroAsfalto: 0x5d6269,
+  aeroTaxi: 0xf7f7f3,
+  // as malas: a do Ari (manteiga com couro caramelo) e a do Renan (grafite com verde)
+  malaDoAri: 0xffd98a,
+  malaDoAriQuina: 0xb87443,
+  malaDoRenan: 0x3b434d,
+  malaDoRenanQuina: 0x5ecb8f,
+  malaRoda: 0x24282d,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

@@ -142,6 +142,7 @@ export type SomNome =
   | 'surpresa'
   | 'fotoFlash'
   | 'obturador'
+  | 'palheta'
   | 'musiquinhaDoSorvete'
   | 'cornetaDoCookie'
   | 'buzinaDoJeanLuc'
@@ -1769,6 +1770,14 @@ export const EFEITOS: Record<SomNome, Receita> = {
    * "clic-clac" da cortina e o motorzinho puxando o filme (o `n` muda o tom,
    * para a sequência não virar metrônomo).
    */
+  // o painel de palhetas do aeroporto: a leva de plaquinhas batendo, três "tac" secos bem juntos
+  palheta: ({ ctx, destino, t, n }) => {
+    for (let i = 0; i < 3; i++) {
+      const q = t + i * 0.021 + (n % 3) * 0.004;
+      chiado(ctx, destino, { quando: q, dur: 0.03, vol: 0.085, freq: 2300 + ((n + i) % 3) * 420, q: 2.2 });
+      tom(ctx, destino, { freq: 420 + ((n + i) % 2) * 60, quando: q, dur: 0.025, vol: 0.02, tipo: 'triangle' });
+    }
+  },
   obturador: ({ ctx, destino, t, n }) => {
     const k = n % 2 ? 0.92 : 1;
     chiado(ctx, destino, { quando: t, dur: 0.025, vol: 0.13, freq: 3400 * k, q: 2.5 });

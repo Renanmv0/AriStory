@@ -1,5 +1,6 @@
 import { CAMPAINHA } from './eventos/natal/encomenda';
 import { NATAL_NO_JOGO, TESTE_DE_NATAL, adiantarNatal, casaMontada, pedidoFeito } from './eventos/Natal';
+import { CENA_DO_AEROPORTO, TESTE_DO_AEROPORTO } from './eventos/ViagemDosBebitos';
 import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
 import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
@@ -90,7 +91,7 @@ const params = new URLSearchParams(location.search);
 // até a campainha tocar
 const natal = TESTE_DE_NATAL || NATAL_NO_JOGO;
 const pedida = params.get('cena') ?? (natal && !pedidoFeito(game) ? 'quarto' : natal && !casaMontada(game) ? 'casa'
-  : natal && !game.flag(CAMPAINHA) ? 'quarto' : undefined);
+  : natal && !game.flag(CAMPAINHA) ? 'quarto' : TESTE_DO_AEROPORTO ? CENA_DO_AEROPORTO : undefined);
 // ?cena=viagem-de-carro&viagem=ida,renan,7 abre a estrada direto: o sentido
 // (ida ou volta), quem dirige e a semente da rota. É depuração: no jogo quem
 // faz o pedido é a porta do carro (`eventos/bebitoMobile/partida.ts`).
