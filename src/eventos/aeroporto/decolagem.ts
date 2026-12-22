@@ -21,6 +21,9 @@ export { TOMADAS };
 
 export interface Palco { w: WorldBuilder; t: Relogio; cam: CameraDePerto; fora: ForaDoAviao; turma: TurmaDoVoo; cockpit: Cockpit; sentar(g: GameAPI): void; porta(k: number): void }
 
+/** a lente das tomadas de fora: no celular em pé ela abre, para o avião caber inteiro */
+const LENTE = (): number => (innerWidth / innerHeight < 0.8 ? 84 : 50);
+
 /** esconde o interior (as peças, a turma e a dupla) para a tomada de FORA */
 function porFora(p: Palco, sim: boolean): void {
   p.fora.mostrarPorFora(sim); const fica = new Set(p.fora.partes);
@@ -47,8 +50,8 @@ export async function decolar(g: GameAPI, p: Palco): Promise<void> {
   themba.tarefa = clotilde.tarefa = 'pilotar'; g.som('turbina'); await t.durante(1.3, (k) => { cockpit.manetes.rotation.z = 0.5 - suave(k) * 1.0; fora.velocidade = suave(k) * 9; });
   // ---- a corrida: os dois, a janela, e o avião por fora saindo do chão
   await cam.ir(TOMADAS.dois, 0.02); g.som('turbina'); await t.durante(1.6, (k) => { fora.velocidade = 9 + k * 15; }); await cam.tremer(1.2, 0.7); await cam.ir(TOMADAS.janela, 0.9); g.som('turbina'); await t.durante(1.8, (k) => { fora.velocidade = 24 + k * 20; }); if (primeira) await conversa(g, [[A, 'Vai vai vai vai vai—']]);
-  porFora(p, true); await cam.ir({ de: V(27, -0.9, 19), para: V(5, 0.9, 0), fov: 50 }, 0.02); g.som('turbina');
-  const olho = V(27, -0.9, 19); await t.durante(4.6, (k) => { const q = suave(Math.max(0, (k - 0.22) / 0.78)); fora.velocidade = 44 + k * 10; fora.nariz = suave(Math.min(1, Math.max(0, (k - 0.18) / 0.4))) * 0.2; fora.altura = q * q * 17; g.setCameraOmbro(olho, V(5, 0.9 + fora.altura * 0.92, 0), 50); });
+  porFora(p, true); await cam.ir({ de: V(27, -0.9, 19), para: V(5, 0.9, 0), fov: 50, fovEmPe: LENTE(), fixa: true }, 0.02); g.som('turbina');
+  const olho = V(27, -0.9, 19); await t.durante(4.6, (k) => { const q = suave(Math.max(0, (k - 0.22) / 0.78)); fora.velocidade = 44 + k * 10; fora.nariz = suave(Math.min(1, Math.max(0, (k - 0.18) / 0.4))) * 0.2; fora.altura = q * q * 17; g.setCameraOmbro(olho, V(5, 0.9 + fora.altura * 0.92, 0), LENTE()); });
   porFora(p, false); await cam.ir(TOMADAS.janela, 0.02); g.som('ventoDaCabine'); await t.durante(2.0, (k) => { fora.altura = 17 + k * 16; });
   // ---- as nuvens
   await g.escurecerTela(true); fora.ir('voo'); fora.velocidade = 20; await cam.ir(TOMADAS.pilotos, 0.02); themba.tarefa = 'orgulho'; await g.escurecerTela(false); g.trocarMusica('nas-nuvens');
@@ -63,7 +66,7 @@ export async function decolar(g: GameAPI, p: Palco): Promise<void> {
 export async function pousar(g: GameAPI, p: Palco): Promise<void> {
   const { t, cam, fora, turma } = p, { themba, clotilde } = turma; g.lockPlayer(true); g.releasePlayer(8.2, -0.32, Math.PI / 2); g.releaseCompanion(8.12, 0.36, Math.PI / 2); g.lockPlayer(true); g.holdCompanion(12, 0.3); themba.conversando = clotilde.conversando = true; await cam.ir(TOMADAS.pilotos, 1.2); clotilde.tarefa = 'apontar';
   await conversa(g, [[CLOTILDE, 'Voltar? O destino de vocês ainda está em branco na minha lista.'], [R, 'A gente ainda está escolhendo.'], [CLOTILDE, 'Pois eu deixo o lápis apontado.']]); themba.tarefa = 'discursar'; await conversa(g, [[THEMBA, 'Pousar, meus amigos, é o céu dizendo até logo.']]);
-  await g.escurecerTela(true); p.sentar(g); fora.ir('pista'); fora.velocidade = 40; fora.nariz = 0.09; fora.altura = 16; porFora(p, true); const olho = V(24, -0.6, 21); g.setCameraOmbro(olho, V(4, 1 + 16 * 0.92, 0), 50); await g.escurecerTela(false); g.som('turbina');
-  await t.durante(4.0, (k) => { fora.altura = 16 * Math.pow(1 - suave(k), 1.4); fora.nariz = 0.09 * (1 - suave(Math.max(0, (k - 0.75) / 0.25))); fora.velocidade = 40 - k * 8; g.setCameraOmbro(olho, V(4, 1 + fora.altura * 0.92, 0), 50); }); g.som('freadaDoBebito'); await t.durante(1.2, (k) => { fora.velocidade = 32 - k * 16; });
+  await g.escurecerTela(true); p.sentar(g); fora.ir('pista'); fora.velocidade = 40; fora.nariz = 0.09; fora.altura = 16; porFora(p, true); const olho = V(24, -0.6, 21); g.setCameraOmbro(olho, V(4, 1 + 16 * 0.92, 0), LENTE()); await g.escurecerTela(false); g.som('turbina');
+  await t.durante(4.0, (k) => { fora.altura = 16 * Math.pow(1 - suave(k), 1.4); fora.nariz = 0.09 * (1 - suave(Math.max(0, (k - 0.75) / 0.25))); fora.velocidade = 40 - k * 8; g.setCameraOmbro(olho, V(4, 1 + fora.altura * 0.92, 0), LENTE()); }); g.som('freadaDoBebito'); await t.durante(1.2, (k) => { fora.velocidade = 32 - k * 16; });
   g.setFlag(VOANDO, false); await g.escurecerTela(true); porFora(p, false); g.setSitting(false); g.setCameraOmbro(null); g.goTo('dentro-do-aviao', 'poltrona'); await g.escurecerTela(false); g.toast('De volta ao aeroporto. O destino continua surpresa!', '🌎');
 }

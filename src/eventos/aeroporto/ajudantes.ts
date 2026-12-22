@@ -32,7 +32,7 @@ export function relogio(w: WorldBuilder): Relogio {
   return { durante, esperar: (s) => durante(s, () => {}) };
 }
 
-export interface Tomada { de: THREE.Vector3; para: THREE.Vector3; fov?: number }
+export interface Tomada { de: THREE.Vector3; para: THREE.Vector3; fov?: number; /** a lente no celular em pé, quando a de sempre corta alguém */ fovEmPe?: number; /** não recua no celular em pé (atrás da lente tem alguém) */ fixa?: boolean }
 
 /**
  * A CÂMERA DE PERTO: nasce no enquadramento da isométrica e desliza até a tomada; `voltar`
@@ -49,8 +49,8 @@ export class CameraDePerto {
   async ir(para: Tomada, s = 1.3): Promise<void> {
     const de = this.agora ?? this.isometrica();
     const estreita = innerWidth / innerHeight < 0.8 ? 1.4 : 1;
-    const olho = para.para.clone().add(para.de.clone().sub(para.para).multiplyScalar(estreita));
-    const alvo: Tomada = { de: olho, para: para.para.clone(), fov: para.fov ?? 50 };
+    const olho = para.para.clone().add(para.de.clone().sub(para.para).multiplyScalar(para.fixa ? 1 : estreita));
+    const alvo: Tomada = { de: olho, para: para.para.clone(), fov: (estreita > 1 ? para.fovEmPe : undefined) ?? para.fov ?? 50 };
     const d = new THREE.Vector3(), p = new THREE.Vector3();
     await this.t.durante(s, (k) => { const q = suave(k); this.g.setCameraOmbro(d.lerpVectors(de.de, alvo.de, q), p.lerpVectors(de.para, alvo.para, q), (de.fov ?? 58) + ((alvo.fov ?? 50) - (de.fov ?? 58)) * q); });
     this.agora = alvo;

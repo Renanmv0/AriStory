@@ -36,7 +36,7 @@ export const dentroDoAviao: SceneDef = {
     w.add(fundir(cascaDoAviao())); for (const l of poltronasDoAviao()) w.add(l); w.add(fundir(bagageiros()));
     w.add(fundir(w.place(divisoria(), 5.32, 0, 0))); w.add(fundir(w.place(divisoria(false), C.anteparo, 0, 0)));
     w.add(fundir(w.place(cozinhaDeBordo(), 6.6, 0, 1.96)));
-    const banheiro = w.add(fundir(w.place(banheiroDoAviao(), C.banheiro.x, 0, C.banheiro.z))); w.add(fundir(w.place(copaDoFundo(), C.fundo + 0.42, 0, 0.72, Math.PI / 2))); const carrinho = w.add(fundir(w.place(carrinhoDeBordo(), -3.35, 0, 1.62))); void carrinho;
+    const banheiro = w.add(fundir(w.place(banheiroDoAviao(), C.banheiro.x, 0, C.banheiro.z))); w.add(fundir(w.place(copaDoFundo(), C.fundo + 0.42, 0, 0.72, Math.PI / 2))); w.add(fundir(w.place(carrinhoDeBordo(), -3.35, 0, 1.62)));
     const cockpit = new Cockpit(); w.add(fundir(cockpit.group)); const folha = w.add(fundir(portaDoAviao()));
     const porta = (k: number): void => { folha.position.set(C.porta.x + 1.22 * Math.min(1, k * 1.4), 0, -0.24 * Math.min(1, k * 4)); }; porta(noAr ? 0 : 1);
     const fora = new ForaDoAviao(w); fora.ir(noAr ? 'voo' : 'chao'); w.onUpdate((dt) => fora.update(dt * ritmoDoAeroporto.vezes)); w.root.userData.foraDoAviao = fora; // (o teste olha por aqui)

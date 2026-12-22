@@ -50,7 +50,7 @@ export function montarORamon(w: WorldBuilder, t: Relogio, cam: CameraDePerto, x:
     const q = await g.ask('O microfone está ligado. O que dizer pro aeroporto inteiro?', ['Declarar amor', 'Agradecer a turma', 'Imitar o Ramón']); cabine.noAr = cabine.tocando = true; ramon.tarefa = 'tocar'; g.som('avisoDoAeroporto'); await t.esperar(1.5); cabine.tocando = false; ramon.tarefa = 'esperar';
     if (q === 0) { await conversa(g, [[R, 'Atenção, passageiro Ari, do voo A+R 1212.'], [A, 'Que é isso.'], [R, 'O senhor esqueceu uma coisa comigo.'], [A, 'O quê?'], [R, 'Você.'], [A, 'RENAN. O aeroporto inteiro ouviu.']]); ramon.tarefa = 'desmaiar'; g.soltarCoracoes(6); g.som('beijo'); await conversa(g, [[RAMON, 'Doze anos… Doze anos esperando ESSA cena.']]); g.unlock({ id: 'viagem-microfone', title: 'Passageiro Ari', place: 'Sala de embarque', note: 'Declaração no alto-falante. O saguão ouviu, a pista ouviu, o Ramón desmaiou.', icon: '🎙️' }); }
     else if (q === 1) { await conversa(g, [[A, 'Oi, aeroporto! Tião, você pega mala como ninguém. Dona Filó, o café estava lindo. Agatha…'], [R, 'Agatha, ela já sabe.'], [A, 'É. Ela já sabe.']]); ramon.tarefa = 'cochichar'; await conversa(g, [[RAMON, 'O tatu virou bola. Dá pra ouvir ele rolando daqui.']]); }
-    else { await conversa(g, [[A, '¡ATENCIÓN! O meu namorado foi comprar uma água… e VOLTOU COM DUAS.'], [R, 'Uma era pra você.'], [A, 'UMA. ERA. PRA. MIM.']]); ramon.tarefa = 'galantear'; await conversa(g, [[RAMON, 'Pausa perfeita. Quem te ensinou?'], [A, 'Minha tia. Contando fofoca.']]); }
+    else { await conversa(g, [[A, '¡ATENCIÓN! O meu bebito foi comprar uma água… e VOLTOU COM DUAS.'], [R, 'Uma era pra você.'], [A, 'UMA. ERA. PRA. MIM.']]); ramon.tarefa = 'galantear'; await conversa(g, [[RAMON, 'Pausa perfeita. Quem te ensinou?'], [A, 'Anos e anos de novela.']]); }
     cabine.noAr = false;
   };
   w.interact({
@@ -68,7 +68,7 @@ export function montarAAmaliaNaPorta(w: WorldBuilder, t: Relogio, cam: CameraDeP
   const giro = Math.PI / 2 - 0.25, amalia = dePosto<Amalia>(w, 'amalia', x, z, giro); w.blockCircle(x, z, 0.26); let u = 0; w.onUpdate((dt) => { if (amalia.conversando) return; u += dt; amalia.tarefa = u % 9 < 2.4 ? 'acenar' : 'esperar'; });
   const com: Prosa = { bicho: amalia, x, z, rosto: 1.25, giro, frente: Math.PI / 2 - 0.15, longe: 1.2, lado: -1, recuo: 2.9 };
   const prosas = emRoda(CONHECEU_A_AMALIA, async () => {
-    const g = w.game; amalia.tarefa = 'acenar'; await conversa(g, [[AMALIA, 'Ora, os meus bebitos! Que crescidos que eles estão!'], [R, 'A gente se conhece?'], [AMALIA, 'Agora já. Amália, a vossa comissária. Eu entrego bebés há trinta anos; nunca perdi nenhum.'], [A, 'A gente tem quase trinta.'], [AMALIA, 'Pois. São dos grandinhos.']]);
+    const g = w.game; amalia.tarefa = 'acenar'; await conversa(g, [[AMALIA, 'Ora, os meus bebitos! Que crescidos que eles estão!'], [R, 'A gente se conhece?'], [AMALIA, 'Agora já. Amália, a vossa comissária. Eu entrego bebés há trinta anos; nunca perdi nenhum.'], [A, 'Mas a gente já é grande.'], [AMALIA, 'Pois. São dos grandinhos.']]);
     amalia.tarefa = 'cochichar'; await conversa(g, [[AMALIA, 'Comeram bem? Levam casaquinho? Já foram à casa de banho?'], [A, 'Eu tomei banho em casa.'], [AMALIA, '…'], [R, 'Banheiro, Ari. É banheiro.'], [A, 'AH. Também já.']]);
     amalia.tarefa = 'emocionada'; await conversa(g, [[AMALIA, 'Foi a Dona Preguiça que me ensinou tudo. A primeira de todas. "Devagarinho, Amália. Ninguém chora se for devagarinho."'], [R, 'Ela está lá na vidraça, acenando.'], [AMALIA, 'Eu sei, filho. Todos os dias eu lhe aceno de volta.']]);
     g.unlock({ id: 'viagem-amalia', title: 'Dos grandinhos', place: 'O corredor do avião', note: 'A cegonha que leva os passageiros como quem leva bebés.', icon: '🍼' });
@@ -82,7 +82,7 @@ export function montarAAmaliaNaPorta(w: WorldBuilder, t: Relogio, cam: CameraDeP
 }
 
 // ============================================================================================ dentro do avião
-export interface TurmaDoVoo { amalia: Amalia; themba: Themba; clotilde: Clotilde; bento: VisitanteDaPortaria; beto: VisitanteDaPortaria; noAr(): boolean; pousar: { fazer: (g: GameAPI) => Promise<void> }; pedir: { depois: (() => void) | null } }
+export interface TurmaDoVoo { amalia: Amalia; themba: Themba; clotilde: Clotilde; bento: VisitanteDaPortaria; beto: VisitanteDaPortaria; noAr(): boolean; pousar: { fazer: (g: GameAPI) => Promise<void> } }
 
 /** onde a Amália fica: na porta (no chão) e na copa do fundo (voando) */
 const NA_PORTA = { x: 7.48, z: -1.42, giro: 0.85 }, NA_COPA = { x: -4.7, z: 0.95, giro: 0.9 };
@@ -100,7 +100,7 @@ export function montarTurmaDoVoo(w: WorldBuilder, t: Relogio, cam: CameraDePerto
   // ---- o Bento e o Beto na fileira 13, de cinto
   const F = C.fileiras[3], gemeo = (id: 'bento' | 'beto', z: number): VisitanteDaPortaria => { const b = dePosto<VisitanteDaPortaria>(w, id, F + 0.02, z, L); b.sentado = true; const q = b.group.getObjectByName('perna-0')?.position.y ?? 0.2; b.group.position.y = C.assento + 0.05 - q; return b; };
   const bento = gemeo('bento', -C.lugares[0]), beto = gemeo('beto', -C.lugares[1]);
-  const frase = { x: F, z: -C.lugares[0] }; const comOsGemeos: Prosa = { bicho: bento, x: frase.x, z: frase.z, rosto: 1.05, giro: L, frente: 0, lado: 1, dupla: [[F - 0.18, 0.18], [F + 0.6, 0.22]], olham: [F + 1.5, -1.5], tomada: { de: [F + 2.65, 2.0, -0.5], para: [F - 0.1, 0.78, -0.82], fov: 52 } };
+  const frase = { x: F, z: -C.lugares[0] }; const comOsGemeos: Prosa = { bicho: bento, x: frase.x, z: frase.z, rosto: 1.05, giro: L, frente: 0, lado: 1, dupla: [[F - 0.18, 0.18], [F + 0.6, 0.22]], olham: [F + 1.5, -1.5], tomada: { de: [F + 2.65, 2.0, -0.5], para: [F - 0.1, 0.78, -0.82], fov: 52, emPe: [0, 0.2] } };
   const gemeos = emRoda('viagem:gemeos-a-bordo', async () => {
     const g = w.game; await conversa(g, [[BENTO, 'Vocês estão na fileira doze. A gente, na treze.'], [R, 'Você conseguiu dormir com essa informação?'], [BENTO, 'Eu pedi pra trocar. A moça disse que treze é o número preferido do comandante.'], [BETO, 'E a mala não fechou o bagageiro.'], [BENTO, 'Ela está FORA do bagageiro, Beto.'], [BETO, 'Tá com vista.']]);
   }, [
@@ -159,7 +159,6 @@ export function montarTurmaDoVoo(w: WorldBuilder, t: Relogio, cam: CameraDePerto
 
   // ============================================================ a Amália
   const comEla: Prosa = noAr() ? { bicho: amalia, x: NA_COPA.x, z: NA_COPA.z, rosto: 1.25, giro: NA_COPA.giro, frente: L, longe: 1.15, lado: -1, dupla: [[-3.45, 0.28], [-2.7, 0.0]], tomada: { de: [-3.0, 1.85, 3.5], para: [-4.0, 1.02, 0.55], fov: 48 } } : { bicho: amalia, x: NA_PORTA.x, z: NA_PORTA.z, rosto: 1.25, giro: NA_PORTA.giro, frente: -L, longe: 1.1, lado: 1, dupla: [[6.42, -1.3], [5.78, -0.95]], olham: [7.7, -0.35], tomada: { de: [7.0, 1.9, 1.85], para: [6.7, 0.85, -1.1], fov: 52 } };
-  const pedir: TurmaDoVoo['pedir'] = { depois: null };
   const conversas = emRoda(noAr() ? 'viagem:rebucado' : 'viagem:amalia-a-bordo', async () => {
     const g = w.game;
     if (noAr()) {
@@ -175,6 +174,6 @@ export function montarTurmaDoVoo(w: WorldBuilder, t: Relogio, cam: CameraDePerto
     async () => { const g = w.game; amalia.tarefa = 'saidas'; await conversa(g, [[AMALIA, 'Há saídas à frente, saídas atrás… e, em caso de saudades, o meu colo.'], [A, 'Isso está no cartão?'], [AMALIA, 'Página três.']]); },
   ]);
   const naAmalia = noAr() ? { x: -3.45, z: 0.15 } : { x: 6.75, z: -0.55 };
-  w.interact({ id: 'aviao:amalia', x: naAmalia.x, z: naAmalia.z, radius: 0.85, label: noAr() ? 'Pedir alguma coisa à Amália' : 'Falar com a Amália', icon: '🍼', highlight: amalia.group, onInteract: async (g) => { await prosaDePerto(g, cam, comEla, () => conversas(g)); pedir.depois?.(); } });
-  return { amalia, themba, clotilde, bento, beto, noAr, pousar, pedir };
+  w.interact({ id: 'aviao:amalia', x: naAmalia.x, z: naAmalia.z, radius: 0.85, label: noAr() ? 'Pedir alguma coisa à Amália' : 'Falar com a Amália', icon: '🍼', highlight: amalia.group, onInteract: async (g) => { await prosaDePerto(g, cam, comEla, () => conversas(g)); } });
+  return { amalia, themba, clotilde, bento, beto, noAr, pousar };
 }

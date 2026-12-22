@@ -123,7 +123,7 @@ export function cascaDoAviao(): THREE.Group {
 export function portaDoAviao(): THREE.Group {
   const g = new THREE.Group(), p = C.porta, m = p.meia - 0.03, bege = toon(P.aeroAco, { doubleSide: true });
   const folha = fita(-m, m, 0.02, p.alto - 0.03, -1, 0.02, 3, 12); por(g, folha, bege); por(g, fita(-m, m, 0.02, p.alto - 0.03, -1, 0.11, 3, 12), bege); for (const s of [-1, 1]) { const b = fita(s * m - 0.005, s * m + 0.005, 0.02, p.alto - 0.03, -1, 0.06, 1, 12); por(g, b, P.aeroAluminio); }
-  por(g, caixa(0.34, 0.42, 0.05, 0.1, 3), P.aeroAluminio, 0, 1.38, -C.raio + 0.0); por(g, caixa(0.25, 0.33, 0.06, 0.08, 3), P.aeroTela, 0, 1.38, -C.raio + 0.004); rolo(g, P.aeroCoral, 0.028, 0.46, 'x', 0.04, 0.86, -C.raio + 0.08, 10); por(g, caixa(0.09, 0.14, 0.09, 0.03, 2), P.aeroGrafite, -0.2, 0.86, -C.raio + 0.05); por(g, fita(-m, m, 0.3, 0.36, -1, 0.0, 3, 1), P.aeroCoral);
+  por(g, caixa(0.34, 0.42, 0.05, 0.1, 3), P.aeroAluminio, 0, 1.38, -C.raio + 0.0); por(g, caixa(0.25, 0.33, 0.075, 0.08, 3), P.aeroTela, 0, 1.38, -C.raio + 0.004); rolo(g, P.aeroCoral, 0.028, 0.46, 'x', 0.04, 0.86, -C.raio + 0.08, 10); por(g, caixa(0.09, 0.14, 0.09, 0.03, 2), P.aeroGrafite, -0.2, 0.86, -C.raio + 0.05); por(g, fita(-m, m, 0.3, 0.36, -1, 0.0, 3, 1), P.aeroCoral);
   g.name = 'porta-do-aviao'; return pronta(g, 'porta-do-aviao');
 }
 
@@ -180,7 +180,7 @@ export function cozinhaDeBordo(): THREE.Group {
 
 /** O BANHEIRO do fundo: a cabininha com a porta sanfonada (que abre), o aviso de ocupado e o que se vê lá dentro */
 export function banheiroDoAviao(): THREE.Group {
-  const g = new THREE.Group(), L = 1.7, D = 1.5, H = 2.2; for (const [x, z, l, p] of [[-L / 2 + 0.03, 0, 0.06, D], [L / 2 - 0.03, 0, 0.06, D]] as const) por(g, caixa(l, H, p, 0.02, 1), P.aeroAco, x, H / 2, z); por(g, caixa(L, 0.09, D + 0.04, 0.03, 2), P.aeroAluminio, 0, H, 0); por(g, caixa(0.42, H, 0.06, 0.02, 1), P.aeroAco, -L / 2 + 0.21, H / 2, D / 2 - 0.03); por(g, caixa(0.36, H, 0.06, 0.02, 1), P.aeroAco, L / 2 - 0.18, H / 2, D / 2 - 0.03); por(g, caixa(1.0, 0.16, 0.06, 0.02, 1), P.aeroAco, 0.02, H - 0.09, D / 2 - 0.03); por(g, new THREE.BoxGeometry(L - 0.1, 0.02, D - 0.1), P.aeroGrafite, 0, 0.01, 0); por(g, new THREE.BoxGeometry(L - 0.1, H - 0.1, 0.02), P.aeroMarcaClara, 0, H / 2, -D / 2 + 0.05);
+  const g = new THREE.Group(), L = 1.7, D = 1.5, H = 2.2; for (const [x, z, l, p] of [[-L / 2 + 0.03, 0, 0.06, D], [L / 2 - 0.03, 0, 0.06, D]] as const) por(g, caixa(l, H, p, 0.02, 1), P.aeroAco, x, H / 2, z); por(g, caixa(L + 0.04, 0.09, D + 0.04, 0.03, 2), P.aeroAluminio, 0, H, 0); por(g, caixa(0.42, H, 0.06, 0.02, 1), P.aeroAco, -L / 2 + 0.21, H / 2, D / 2 - 0.03); por(g, caixa(0.36, H, 0.06, 0.02, 1), P.aeroAco, L / 2 - 0.18, H / 2, D / 2 - 0.03); por(g, caixa(1.0, 0.16, 0.06, 0.02, 1), P.aeroAco, 0.02, H - 0.09, D / 2 - 0.03); por(g, new THREE.BoxGeometry(L - 0.1, 0.02, D - 0.1), P.aeroGrafite, 0, 0.01, 0); por(g, new THREE.BoxGeometry(L - 0.1, H - 0.1, 0.02), P.aeroMarcaClara, 0, H / 2, -D / 2 + 0.05);
   // lá dentro: a pia minúscula, o espelho e o vasinho
   por(g, caixa(0.5, 0.1, 0.34, 0.04, 2), P.inox, 0.3, 0.86, -D / 2 + 0.24); tela(g, texturaDePlaca('aero-espelhinho', 96, 128, (c, w, h) => { const q = c.createLinearGradient(0, 0, w, h); q.addColorStop(0, '#eaf7fb'); q.addColorStop(1, '#a9ccd8'); c.fillStyle = q; c.fillRect(0, 0, w, h); }), 0.4, 0.5, 0.3, 1.4, -D / 2 + 0.065); por(g, caixa(0.44, 0.4, 0.46, 0.09, 3), P.aeroSeda, -0.34, 0.22, -D / 2 + 0.32); por(g, caixa(0.42, 0.44, 0.07, 0.03, 2), P.aeroAco, -0.34, 0.6, -D / 2 + 0.1);
   const pt = new THREE.Group(); pt.name = 'porta-do-banheiro'; pt.position.set(-0.42, 0.04, D / 2 - 0.03); g.add(pt); for (const k of [0, 1]) { const m = por(pt, caixa(0.46, H - 0.24, 0.035, 0.014, 1), k ? P.aeroSeda : tomClaro(P.aeroSeda), 0.225 + k * 0.45, (H - 0.24) / 2, 0); void m; } rolo(pt, P.inox, 0.016, 0.16, 'x', 0.78, 1.0, 0.045, 8);
@@ -209,7 +209,7 @@ function pictogramaNaChapa(g: THREE.Group): void { impressa(g, texturaDePlaca('a
 
 /** a divisória baixa da entrada para as poltronas, com o arco e a cortina presa dos dois lados */
 export function divisoria(cortina = true): THREE.Group {
-  const g = new THREE.Group(), H = 0.98, z1 = lateral(0, 0.3) - 0.04; for (const s of [-1, 1]) { const l = z1 - 0.66; por(g, caixa(0.09, H, l, 0.035, 2), P.aeroSeda, 0, H / 2, s * (0.66 + l / 2)); por(g, caixa(0.13, 0.05, l + 0.03, 0.02, 1), P.aeroAluminio, 0, H, s * (0.66 + l / 2)); por(g, new THREE.BoxGeometry(0.1, 0.07, l), P.aeroCoral, 0, 0.3, s * (0.66 + l / 2)); haste(g, P.aeroAluminio, 0.028, 2.26 - H, 0, H, s * 0.68, 10); }
+  const g = new THREE.Group(), H = 0.98, z1 = lateral(0, 0.3) - 0.04; for (const s of [-1, 1]) { const l = z1 - 0.66; por(g, caixa(0.09, H, l, 0.035, 2), P.aeroSeda, 0, H / 2, s * (0.66 + l / 2)); por(g, caixa(0.13, 0.05, l + 0.03, 0.02, 1), P.aeroAluminio, 0, H, s * (0.66 + l / 2)); por(g, new THREE.BoxGeometry(0.1, 0.07, l - 0.03), P.aeroCoral, 0, 0.3, s * (0.66 + l / 2)); haste(g, P.aeroAluminio, 0.028, 2.26 - H, 0, H, s * 0.68, 10); }
   rolo(g, P.aeroAluminio, 0.028, 1.4, 'z', 0, 2.25, 0, 10); if (cortina) for (const s of [-1, 1]) { const c = por(g, geoCortina(1.0, 2.16, true), toon(P.aeroMarca, { doubleSide: true }), 0, 0.06, s * 0.58); c.rotation.y = Math.PI / 2; }
   return pronta(g, 'divisoria-do-aviao');
 }

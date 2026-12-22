@@ -756,7 +756,7 @@ export const EFEITOS: Record<SomNome, Receita> = {
 
   /** o sopro de dentro do avião voando: é fundo, a cena emenda um no outro */
   ventoDaCabine: ({ ctx, destino, t, n }) => {
-    chiado(ctx, destino, { quando: t, dur: 4.4, vol: 0.02, freq: n % 2 ? 330 : 290, glide: n % 2 ? 290 : 330, sustenta: 0.62 });
+    chiado(ctx, destino, { quando: t, dur: 4.4, vol: 0.06, freq: n % 2 ? 330 : 290, glide: n % 2 ? 290 : 330, sustenta: 0.62 });
   },
 
   /** o ovo saindo: o "plop" redondo e o toquinho no assento */

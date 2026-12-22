@@ -117,6 +117,10 @@ if (faz('elenco')) {
     }, id);
     ok(Math.abs(m.pe) < 0.02 && m.alto > 0.3 && m.alto < 1.8, `${id}: o pé no chão (${m.pe.toFixed(3)}), ${m.alto.toFixed(2)} m, ${m.tri} triângulos`); await foto(`elenco-${id}`);
   }
+  // (abrir o avião embarca o Bento e o Beto: aí eles saem do saguão, e quem começa de novo os encontra lá)
+  const gemeosNoSaguao = () => p.evaluate(() => window.jogo.current.world.root.children.filter((o) => /visitante-(bento|beto)/.test(o.userData.peca)).length);
+  await p.evaluate(() => window.jogo.setFlag('viagem:embarcados')); await abrir('/?aeroporto'); ok(await gemeosNoSaguao() === 0, 'com a dupla a bordo, o Bento e o Beto não estão mais no saguão');
+  await p.evaluate(() => { window.jogo.setFlag('viagem:embarcados', false); window.jogo.setFlag('viagem:voando', false); });
   for (const [cena, quem] of [['aeroporto', { tiao: 0, 'dona-filo': 0.32, 'visitante-coala': 0, 'visitante-bento': 0, 'visitante-beto': 0 }], ['sala-de-embarque', { agatha: 0.42, 'visitante-preguica': 0, ramon: 0.4 }], ['corredor-do-aviao', { amalia: 0 }], ['dentro-do-aviao', { amalia: 0, themba: -0.05, clotilde: 0.77 }]]) {
     await abrir(`/?aeroporto&cena=${cena}`); const r = await p.evaluate((q) => { const v = {}; window.jogo.current.world.root.children.forEach((o) => { const n = o.userData.peca; if (n in q) (v[n] ??= []).push(o.position.y); }); return v; }, quem);
     for (const [n, y] of Object.entries(quem)) ok(r[n]?.some((k) => Math.abs(k - y) < 0.012), `${cena}: ${n} no posto`); if (cena === 'sala-de-embarque') ok(r['visitante-preguica']?.length === 2, 'o Tiquinho em cima da mureta da vidraça');
