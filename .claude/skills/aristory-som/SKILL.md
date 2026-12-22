@@ -43,6 +43,7 @@ pulo: ({ ctx, destino, t }) => {
   fica em 0.035–0.05, senão cansa em um minuto.
 - **Duas camadas**: um `tom` afinado + um `chiado` filtrado. É o chiado que dá
   a textura (pano, água, papel) e o tom que dá o humor.
+- **Variação na mão**: `g.som('teclaDoOrelhao', 7)` passa o `n` em vez da contagem (cada tecla do orelhão tem o tom dela).
 - **Variação**: a receita recebe `n`, um contador. Use `n % 2` para alternar
   timbres — repetir idêntico vira metrônomo (é o que o `passo` faz).
 - **Som que se repete rápido e tem que soar contínuo** (a mangueira atira três

@@ -1,12 +1,13 @@
 import * as THREE from 'three';
 import { ARI, RENAN } from '../characters/cast';
 import { toon } from '../core/materials';
-import type { GameAPI, SceneDef } from '../core/types';
+import type { GameAPI, SceneAmbient, SceneDef } from '../core/types';
 import { A, CameraDePerto, conversa, R, relogio, ritmoDoAeroporto, sentarAqui, suave, type Fala } from '../eventos/aeroporto/ajudantes';
 import { cartaoDeEmbarque } from '../eventos/aeroporto/cartaoDeEmbarque';
 import { MalasNaMao } from '../eventos/aeroporto/malasNaMao';
 import { FILO, TIAO } from '../eventos/aeroporto/prosa';
 import { radioDoAeroporto } from '../eventos/aeroporto/radioDoRamon';
+import { montarOOrelhao } from '../eventos/aeroporto/orelhao';
 import { montarOCeo } from '../eventos/aeroporto/ceo';
 import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
 import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
@@ -59,6 +60,9 @@ const EMBARQUE_Z = -7.6, ACHADOS_Z = -2.7, CAFE_Z = 3.4, LEMBRANCAS_Z = 10.7;
 const DESPACHOS = [{ x: 13.0, n: 1 }, { x: 15.4, n: 2 }] as const;
 const GLOBO = { x: -5.2, z: 3.2 } as const;
 
+/** o céu do saguão (o orelhão baixa a luz a partir dele, e devolve) */
+const AMBIENTE: SceneAmbient = { sky: P.aeroCeu, fog: P.aeroCeu, fogNear: 70, fogFar: 150, sunColor: 0xfff4de, sunIntensity: 2.1, sunDir: [7, 15, 9], ambientColor: 0xdfeaf0, ambientIntensity: 1.35 };
+
 /** tudo que se mexe e o teste precisa achar */
 export const depuracaoDoAeroporto: { malas?: MalasNaMao; globo?: GloboDosDestinos; painel?: PainelDePalhetas; ritmo: typeof ritmoDoAeroporto } = { ritmo: ritmoDoAeroporto };
 
@@ -110,7 +114,7 @@ export const aeroporto: SceneDef = {
   id: 'aeroporto',
   name: 'Aeroporto',
   subtitle: 'terminal dos bebitos · saguão',
-  ambient: { sky: P.aeroCeu, fog: P.aeroCeu, fogNear: 70, fogFar: 150, sunColor: 0xfff4de, sunIntensity: 2.1, sunDir: [7, 15, 9], ambientColor: 0xdfeaf0, ambientIntensity: 1.35 },
+  ambient: AMBIENTE,
   spawn: { x: PORTA_X, z: 12, facing: Math.PI },
   entries: { porta: { x: PORTA_X, z: 12.4, facing: Math.PI }, embarque: { x: X0 + 3.4, z: EMBARQUE_Z, facing: Math.PI / 2 } },
   build(w) {
@@ -248,7 +252,7 @@ export const aeroporto: SceneDef = {
 
     // ============================================================ o painel de palhetas
     const painel = new PainelDePalhetas(); depuracaoDoAeroporto.painel = painel;
-    w.add(fundir(w.place(painel.group, -13.6, 2.72, Z0 + 0.02)));
+    w.root.userData.painelDePalhetas = painel; w.add(fundir(w.place(painel.group, -13.6, 2.72, Z0 + 0.02)));
     let tac = 0; painel.aoBater = () => { if (tac++ % 2 === 0 && Math.hypot(g0.playerPosition().x + 13.6, g0.playerPosition().z - Z0) < 13) g0.som('palheta'); };
     let quando = 14; w.onUpdate((dt) => { quando -= dt; if (quando < 0) { quando = 26; painel.bater(); } painel.update(dt); });
     w.interact({
@@ -373,18 +377,7 @@ export const aeroporto: SceneDef = {
     // ============================================================ o orelhão, o câmbio, o bebedouro, os relógios
     const OR = { x: 8.6, z: 10.6 };
     const fone = w.add(fundir(w.place(orelhao(), OR.x, 0, OR.z))); w.blockCircle(OR.x, OR.z - 0.05, 0.45); sombra(OR.x, OR.z - 0.1, 1.3, 1.3);
-    let ligacao = 0;
-    w.interact({
-      id: 'aeroporto:orelhao', x: OR.x, z: OR.z + 0.95, radius: 1.4, label: 'Ligar do orelhão', icon: '☎️', highlight: fone,
-      onInteract: async (g) => {
-        const ligacoes: Array<() => Promise<void>> = [
-          async () => { await conversa(g, [[A, 'Isso ainda funciona?'], [R, 'Disca aí. Eu tenho uma ficha desde 2009.']]); g.som('latido'); await g.say(['Au! Au, au!'], 'Walter'); await conversa(g, [[A, 'É do Mania! Oi, Walter! A gente vai viajar!']]); g.som('latido'); await g.say(['Auuu…'], 'Walter'); await conversa(g, [[R, 'Ele quer que traga petisco.']]); },
-          async () => { await conversa(g, [[A, 'Agora eu ligo pra casa.']]); g.som('miado'); await g.say(['…Miau.'], 'Pelusa'); await conversa(g, [[R, 'Quem ensinou o Pelusa a atender?'], [A, 'A pergunta é quem ensinou ele a desligar na nossa cara.']]); },
-          async () => { await conversa(g, [[R, 'Alô? Quem fala?'], [A, 'Fala o seu passageiro da 12A.'], [R, 'Você tá do meu lado.'], [A, 'Mas no telefone eu fico com saudade.']]); },
-        ];
-        g.som('clique'); await ligacoes[ligacao++ % 3](); g.unlock({ id: 'viagem-orelhao', title: 'Alô, é do orelhão', place: 'Aeroporto', note: 'O último orelhão do Brasil atende em latido.', icon: '☎️' });
-      },
-    });
+    montarOOrelhao(w, t, cam, { x: OR.x, z: OR.z, painel, vistaDoPainel: { de: new THREE.Vector3(-12.6, 2.6, Z0 + 5.6), para: new THREE.Vector3(-13.6, 2.6, Z0), fov: 50 }, ambiente: AMBIENTE, pista: { x: -12.4, z: -11.3 }, destaque: fone, malas });
     const CA = { x: 20.3, z: -4.6 };
     const cambio = w.add(fundir(w.place(caixaDeCambio(), CA.x, 0, CA.z))); w.blockBox(CA.x, CA.z, 0.55, 0.38); sombra(CA.x, CA.z, 1.5, 1.2);
     let troca = 0;

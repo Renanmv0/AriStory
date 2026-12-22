@@ -634,7 +634,7 @@ export interface GameAPI {
   /** aviso curto no canto da tela */
   toast(text: string, icon?: string): void;
   /** toca um efeito sonoro; a lista está em audio/efeitos.ts */
-  som(nome: SomNome): void;
+  som(nome: SomNome, qual?: number): void;
   /**
    * Troca de cena; `entry` é o nome de uma entrada da cena destino. `veu` muda
    * a cortina da troca: `'digital'` é o clarão de tela de computador, o de

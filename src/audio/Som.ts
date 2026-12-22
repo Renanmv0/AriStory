@@ -106,7 +106,8 @@ export class Som {
   }
 
   /** Toca um efeito. Silencioso e sem erro se o áudio ainda não acordou. */
-  play(nome: SomNome): void {
+  /** `qual` escolhe a variação na mão (a tecla do orelhão tem o tom DELA); sem ele, a receita recebe a contagem */
+  play(nome: SomNome, qual?: number): void {
     this.contagem.set(nome, (this.contagem.get(nome) ?? 0) + 1);
     if (this.mudo || !this.ctx || !this.canalEfeitos || this.ctx.state !== 'running') return;
 
@@ -116,7 +117,7 @@ export class Som {
 
     const n = (this.contadores.get(nome) ?? 0) + 1;
     this.contadores.set(nome, n);
-    EFEITOS[nome]({ ctx: this.ctx, destino: this.canalEfeitos, t, n });
+    EFEITOS[nome]({ ctx: this.ctx, destino: this.canalEfeitos, t, n: qual ?? n });
   }
 
   /**

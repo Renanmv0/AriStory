@@ -16,7 +16,7 @@
  * - COPLANAR: em cada peça (com `?semFundir`), duas caixas de cores diferentes com a face no mesmo plano (o que serrilha);
  * - PESO: os desenhos e os triângulos de cada cena.
  *
- * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|partida|voo|elenco|pibble|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
+ * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|orelhao|partida|voo|elenco|pibble|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -48,10 +48,11 @@ const instalar = () => p.evaluate(([vezes]) => {
   window.livre = (x, z, r = 0.42) => { const w = j.current.world, b = w.bounds; if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) return false; for (const c of w.colliders) { if (c.kind === 'circle') { if (Math.hypot(x - c.x, z - c.z) < r + c.r - 0.01) return false; } else { const co = Math.cos(-c.rot), s = Math.sin(-c.rot), rx = x - c.x, rz = z - c.z, lx = rx * co - rz * s, lz = rx * s + rz * co, dx = Math.max(0, Math.abs(lx) - (c.hw ?? c.hx)), dz = Math.max(0, Math.abs(lz) - (c.hd ?? c.hz)); if (Math.hypot(dx, dz) < r - 0.01) return false; } } return true; };
   window.varrer = (x0, z0) => { const P = 0.15, k = (a, b) => `${a},${b}`, ir = [[0, 0]], ja = new Map([[k(0, 0), [x0, z0]]]); while (ir.length) { const [a, b] = ir.pop(); for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = k(a + da, b + db); if (ja.has(q)) continue; const x = x0 + (a + da) * P, z = z0 + (b + db) * P; if (!window.livre(x, z)) continue; ja.set(q, [x, z]); ir.push([a + da, b + db]); } } return [...ja.values()]; };
   window.quem = (x, z) => { let m = null, md = 1e9, mp = -1e9; for (const it of j.current.world.interactables) { if (!it.available) continue; const d = it.distanceTo(x, z); if (d > it.radius || it.priority < mp || (it.priority === mp && d >= md)) continue; m = it; md = d; mp = it.priority; } return m; };
-  window.robo = { quer: [], falas: [] };
+  window.robo = { quer: [], falas: [], numeros: [] };
   clearInterval(window.roboT); window.roboT = setInterval(() => {
     const d = document.querySelector('.dialogue.show'), bs = d ? [...d.querySelectorAll('.escolhas.show button')] : [], me = document.querySelector('.memorias.show');
     if (me) { me.querySelector('.close').click(); return; }
+    const fone = document.querySelector('.orelhao-tela'); if (fone) { if (window.robo.maos) return; const n = window.robo.numeros.shift(); if (n) for (const q of n) [...fone.querySelectorAll('[data-n]')].find((b) => b.dataset.n === q).click(); fone.querySelector(`[data-a="${n ? 'ligar' : 'desligar'}"]`).click(); return; }
     if (bs.length) { if (j.ui.typing != null) { d.click(); return; } const i = window.robo.quer.findIndex((q) => bs.some((b) => b.textContent.includes(q))); const b = i >= 0 ? bs.find((x) => x.textContent.includes(window.robo.quer[i])) : bs[bs.length - 1]; if (i >= 0) window.robo.quer.splice(i, 1); b.click(); return; }
     if (d) { const t = d.querySelector('.text').textContent; if (j.ui.typing == null && window.robo.falas.at(-1) !== t) window.robo.falas.push(t); d.click(); }
   }, 60);
@@ -75,7 +76,7 @@ for (const cena of CENAS) {
     ids = ids.flatMap((i) => (DUAS.test(i) ? [i, i] : [i])); await p.evaluate(() => { window.jogo.ganhar(60); });
     for (const id of ids) {
       const quer = Object.entries(QUER).find(([k]) => id.includes(k))?.[1] ?? [];
-      const foi = await p.evaluate(([id, quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); if (!it?.available) return null; let m = null, md = 9; for (let a = 0; a < 40; a++) for (const r of [0, 0.3, 0.6, 0.9, 1.2, 1.5]) { const x = it.x + Math.cos(a * 0.157) * r, z = it.z + Math.sin(a * 0.157) * r; if (r < md && window.livre(x, z) && window.quem(x, z) === it) { m = [x, z]; md = r; } } if (!m) return 'sem lugar'; window.robo.quer = [...quer]; window.robo.falas = []; j.debugPlace(m[0], m[1], Math.PI); window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); return 'ok'; }, [id, quer]);
+      const foi = await p.evaluate(([id, quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); if (!it?.available) return null; let m = null, md = 9; for (let a = 0; a < 40; a++) for (const r of [0, 0.3, 0.6, 0.9, 1.2, 1.5]) { const x = it.x + Math.cos(a * 0.157) * r, z = it.z + Math.sin(a * 0.157) * r; if (r < md && window.livre(x, z) && window.quem(x, z) === it) { m = [x, z]; md = r; } } if (!m) return 'sem lugar'; window.robo.quer = [...quer]; window.robo.falas = []; window.robo.numeros = ['2828', '555']; j.debugPlace(m[0], m[1], Math.PI); window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); return 'ok'; }, [id, quer]);
       if (foi === null) { console.log(`  (${id} desligada)`); continue; } if (foi !== 'ok') { ok(false, `${id}: ${foi}`); continue; }
       const acabou = await p.waitForFunction(() => window.fim, null, { timeout: /pibble/.test(id) ? 110000 : 45000, polling: 150 }).then(() => true, () => false);
       const e = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(); return { falas: window.robo.falas.length, preso: j.player.locked, camera: j.emCameraDeCena(), livre: window.livre(a.x, a.z, 0.3), y: a.y, par: Math.hypot(a.x - b.x, a.z - b.z) }; });
@@ -124,6 +125,38 @@ if (faz('voo') && CENAS.includes('dentro-do-aviao')) {
   }
   ok(await p.evaluate(() => window.jogo.flag('viagem:viu-o-ovo') && window.jogo.current.world.root.getObjectByName('ovo-da-clotilde')?.visible), 'a turbulência deixou o ovo no colo da Clotilde');
   await aciona('aviao:pilotos', ['Pedir pra voltar']); const desceu = await chegou(false, 60); ok(desceu, 'voltaram para o portão'); if (!desceu) await foto('preso-pouso');
+}
+/**
+ * O ORELHÃO: disca pelo teclado de verdade e pelos botões, apaga, engana-se, liga cada número, e o 1508 inteiro (o painel "COM VOCE", a
+ * luz baixa, a dança no meio do saguão e tudo devolvido). PARTE=numeros|1508 roda metade, NUMEROS=67,214 só esses, e VEZ=1|2 uma das ligações para aquele dia; use CENA=aeroporto
+ */
+if (faz('orelhao') && CENAS.includes('aeroporto')) {
+  await abrir('/?aeroporto'); await instalar(); const parte = process.env.PARTE;
+  const ligar = () => p.evaluate(() => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === 'aeroporto:orelhao'); window.robo.maos = true; window.robo.falas = []; window.fim = false; j.debugPlace(it.x, it.z + 0.3, 0); void it.trigger(j).then(() => { window.fim = true; }); });
+  const aberto = () => p.waitForSelector('.orelhao-tela', { timeout: 40000 }), visor = () => p.evaluate(() => document.querySelector('.ot-numero')?.textContent);
+  if (parte !== '1508') {
+    await ligar(); await aberto(); await p.waitForTimeout(500); await foto('orelhao-teclado');
+    const cabe = await p.evaluate(() => [...document.querySelectorAll('.orelhao-tela button')].filter((b) => { const r = b.getBoundingClientRect(); return r.left < 0 || r.top < 0 || r.right > innerWidth || r.bottom > innerHeight || (b.tagName === 'BUTTON' && !b.contains(document.elementFromPoint(r.x + r.width / 2, r.y + r.height / 2))); }).map((b) => b.className || b.textContent)); ok(cabe.length === 0, `o teclado inteiro cabe na tela e se alcança${cabe.length ? ` — ${cabe}` : ''}`); const parede = () => p.evaluate(() => [...document.querySelectorAll('.ot-parede li b')].map((b) => b.textContent)), papel = () => p.evaluate(() => !!document.querySelector('.ot-parede')); ok(!await papel(), 'antes de achar algum, não há rabisco nenhum na tela');
+    const quem = await p.evaluate(() => window.jogo.playerId());
+    await p.keyboard.type('99t*'); ok(await visor() === '99*', `o teclado de verdade disca, e letra não entra (${await visor()})`); await p.keyboard.press('Backspace'); await p.click('[data-n="7"]'); ok(await visor() === '997', 'apagar, e o botão');
+    await p.keyboard.type('123456789012'); ok((await visor()).length === 11, 'para em onze'); ok(await p.evaluate(([q]) => window.jogo.playerId() === q, [quem]), 'o T não trocou de personagem');
+    await p.keyboard.press('Enter'); await p.waitForFunction(() => window.robo.falas.length > 0, null, { timeout: 30000 }); await aberto(); ok(await p.evaluate(() => window.robo.falas.some((f) => /não existe/.test(f))) && await visor() === '', 'número que não existe: a telefonista, e o visor volta limpo'); ok(!await papel(), 'e errar não mostra rabisco'); let achados = 0;
+    const TUDO = [['2828', 'Au!'], ['6428', 'Miau'], ['23456', 'Disque-Beijo'], ['274', 'passageiro da 12A'], ['67', 'SIX SEVE'], ['962', 'Wash my belly'], ['214', 'Vinte segundos']].filter(([n]) => !process.env.NUMEROS || process.env.NUMEROS.split(',').includes(n));
+    for (const [n, fala] of TUDO) { await p.evaluate(() => { window.robo.falas = []; }); await p.keyboard.type(n); await p.click('[data-a="ligar"]'); await p.waitForFunction((f) => window.robo.falas.some((x) => x.includes(f)), fala, { timeout: 40000 }).catch(() => {}); if (n === '23456') await foto('orelhao-falando'); await aberto(); ok(await p.evaluate(([f, n]) => window.robo.falas.some((x) => x.includes(f)), [fala]) && (await parede()).length === ++achados && (await parede()).includes(n), `${n}: atendeu ("${fala}") e só ele apareceu na parede`); if (achados === 1) { await p.waitForTimeout(1500); await foto('orelhao-primeiro'); } }
+    await foto('orelhao-anotado'); await p.keyboard.press('Escape'); await p.waitForFunction(() => window.fim, null, { timeout: 30000 }); ok(await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(); return !j.player.locked && !j.emCameraDeCena() && window.livre(a.x, a.z, 0.3) && !document.body.classList.contains('no-orelhao'); }), 'desligar devolve tudo');
+  }
+  if (parte !== 'numeros') for (const n of [1, 2]) {
+    if (process.env.VEZ && Number(process.env.VEZ) !== n) continue; if (n === 2 && process.env.VEZ) await p.evaluate(() => { const j = window.jogo; j.setFlag('viagem:ligou:namoro'); j.unlock({ id: 'viagem-aquele-dia', title: 'Aquele dia', place: '', note: '', icon: '☎️' }); });
+    await ligar(); await aberto(); await p.keyboard.type('1508'); await p.keyboard.press('Enter'); const marco = (f, nome) => p.waitForFunction(f, null, { timeout: 90000, polling: 60 }).then(() => foto(`1508-${n}-${nome}`), () => ok(false, `1508: ${nome} não veio`));
+    if (n === 1) await marco(() => window.robo.falas.some((f) => /Alô/.test(f)), 'ligacao');
+    await marco(() => { const q = window.jogo.current.world.root.userData.painelDePalhetas; return q.recado === '1508' && q.parado; }, 'painel');
+    await marco(() => window.robo.falas.some((f) => /Olha o painel|devia ter isso/.test(f)), 'de-frente');
+    await marco(() => { const o = window.jogo.player.object.parent; return window.jogo.player.riding && o; }, 'danca'); await p.waitForTimeout(3500); await foto(`1508-${n}-danca-2`);
+    await p.waitForFunction(() => window.fim, null, { timeout: 90000, polling: 100 }).catch(() => {});
+    const e = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(), r = j.current.world.root; return { fim: window.fim, solto: !j.player.locked && !j.emCameraDeCena(), livre: window.livre(a.x, a.z, 0.3) && window.livre(b.x, b.z, 0.3), foco: r.getObjectByName('foco-da-danca').visible, painel: r.userData.painelDePalhetas.recado, memoria: j.temMemoria('viagem-aquele-dia'), falas: window.robo.falas.length }; });
+    ok(e.fim && e.solto && e.livre && !e.foco && e.painel === null && e.memoria, `1508, ${n === 1 ? 'a primeira vez' : 'de novo'}: ${e.falas} falas, a dança, e tudo devolvido ${JSON.stringify(e)}`); await foto(`1508-${n}-depois`);
+  }
+  if (!parte) ok(await p.evaluate(() => window.jogo.temMemoria('viagem-lista-telefonica')), 'os oito números: a memória "Lista telefônica"');
 }
 if (faz('elenco')) {
   await abrir('/?aeroporto'); await instalar(); const nomes = await p.evaluate(() => Object.keys(window.aristoryAeroporto.elenco));

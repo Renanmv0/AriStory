@@ -1056,8 +1056,8 @@ export class Game implements GameAPI {
     this.ui.toast(text, icon);
   }
 
-  som(nome: SomNome): void {
-    this.audio.play(nome);
+  som(nome: SomNome, qual?: number): void {
+    this.audio.play(nome, qual);
   }
 
   goTo(sceneId: string, entry?: string, veu?: 'digital'): void {

@@ -12,6 +12,9 @@ export type SomNome =
   | 'passo'
   | 'pianoDoAeroporto'
   | 'avisoDoAeroporto'
+  | 'teclaDoOrelhao'
+  | 'chamando'
+  | 'ocupado'
   | 'turbina'
   | 'plimDoCinto'
   | 'cacarejo'
@@ -747,6 +750,21 @@ export const EFEITOS: Record<SomNome, Receita> = {
   /** o "bim-bom-bim" do alto-falante antes do aviso */
   avisoDoAeroporto: ({ ctx, destino, t }) => {
     [79, 76, 72].forEach((m, i) => { tom(ctx, destino, { freq: nota(m), quando: t + i * 0.3, dur: 0.9, vol: 0.09, tipo: 'sine' }); tom(ctx, destino, { freq: nota(m) * 3, quando: t + i * 0.3, dur: 0.3, vol: 0.012, tipo: 'sine' }); });
+  },
+
+  /** a tecla do orelhão: os dois tons de telefone de verdade, um da linha e um da coluna (`n` é a tecla: 0–9, 10 é o *, 11 é o #) */
+  teclaDoOrelhao: ({ ctx, destino, t, n }) => {
+    const k = ((n % 12) + 12) % 12, [l, c] = k === 0 ? [3, 1] : k === 10 ? [3, 0] : k === 11 ? [3, 2] : [Math.floor((k - 1) / 3), (k - 1) % 3];
+    for (const f of [[697, 770, 852, 941][l], [1209, 1336, 1477][c]]) tom(ctx, destino, { freq: f, quando: t, dur: 0.19, vol: 0.036, tipo: 'sine' });
+    chiado(ctx, destino, { quando: t, dur: 0.02, vol: 0.036, freq: 2400, q: 2 });
+  },
+  /** o telefone chamando do outro lado: o "tuuu" comprido da linha brasileira (425 Hz), abafado no fone */
+  chamando: ({ ctx, destino, t }) => {
+    for (let i = 0; i < 4; i++) tom(ctx, destino, { freq: 425, quando: t + i * 0.2, dur: 0.42, vol: 0.042, tipo: 'sine' });
+  },
+  /** deu ocupado: "tu, tu, tu" */
+  ocupado: ({ ctx, destino, t }) => {
+    for (let i = 0; i < 3; i++) for (const d of [0, 0.09]) tom(ctx, destino, { freq: 425, quando: t + i * 0.42 + d, dur: 0.2, vol: 0.05, tipo: 'sine' });
   },
 
   /** o avião decolando do outro lado do vidro: um sopro grave que sobe e vai embora */

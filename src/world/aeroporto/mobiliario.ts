@@ -234,7 +234,13 @@ export class PainelDePalhetas {
     if (deUmaVez) this.pintar();
   }
   /** embaralha tudo e volta às linhas certas (é o que a dupla faz quando olha o painel) */
-  bater(): void { this.atual = this.atual.map((c) => (c === ' ' ? c : LETRAS[Math.floor(Math.random() * LETRAS.length)])); this.mostrar(VOOS); }
+  bater(): void { this.atual = this.atual.map((c) => (c === ' ' ? c : LETRAS[Math.floor(Math.random() * LETRAS.length)])); this.mostrar(this.recado ? this.comVoce(this.recado) : VOOS); }
+  /** o RECADO do orelhão: todo destino na mesma hora, no mesmo portão, "COM VOCE" (`null` devolve as partidas) */
+  dizer(data: string | null): void { this.recado = data; this.bater(); }
+  /** nenhuma palheta batendo */
+  get parado(): boolean { return this.atual.every((c, i) => c === this.alvo[i]); }
+  private recado: string | null = null;
+  private comVoce(d: string): VooNoPainel[] { return VOOS.map((v) => ({ ...v, hora: `${d.slice(0, 2)}:${d.slice(2)}`, voo: `A+R ${d}`, portao: '♥', estado: 'COM VOCE' })); }
   update(dt: number): void {
     if (this.atual.every((c, i) => c === this.alvo[i])) return;
     this.relogio += dt;
@@ -271,7 +277,7 @@ export class PainelDePalhetas {
       c.fillStyle = '#2b323a'; c.beginPath(); c.roundRect(x + 1, y, 22, LINHA, 3); c.fill();
       c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(x + 1, y, 22, LINHA / 2);
       if (ch !== ' ') {
-        c.fillStyle = l === linhas - 1 ? '#ff9db4' : i >= COLUNAS.estado ? (this.alvo[l * LARGO + COLUNAS.estado] === 'E' ? '#8ef0a8' : '#ffe08a') : '#fbf6e6';
+        c.fillStyle = l === linhas - 1 || (this.recado && i >= COLUNAS.portao) ? '#ff9db4' : i >= COLUNAS.estado ? (this.alvo[l * LARGO + COLUNAS.estado] === 'E' ? '#8ef0a8' : '#ffe08a') : '#fbf6e6';
         c.fillText(ch, x + 12, y + LINHA / 2 + 2);
       }
       c.fillStyle = 'rgba(0,0,0,0.55)'; c.fillRect(x + 1, y + LINHA / 2 - 1, 22, 2);

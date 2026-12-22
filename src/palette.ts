@@ -2303,6 +2303,7 @@ export const PALETTE = {
   falaAgatha: 0x6d7a4f, // o tweed da capa de detetive
   falaFilo: 0xb5524a, // o xadrez do avental
   falaCochilo: 0x7b93b8, // o azul do gorro de dormir
+  falaTelefonista: 0x3d8f8a, // o verde-água do fone
   falaPreguica: 0x9a82c4, // o lilás do xale
   falaBento: 0x4f8a5a, // o verde do colete dele
   falaBeto: 0xf08a3e, // o laranja da camiseta dele
