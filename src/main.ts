@@ -1,6 +1,7 @@
 import { CAMPAINHA } from './eventos/natal/encomenda';
 import { NATAL_NO_JOGO, TESTE_DE_NATAL, adiantarNatal, casaMontada, pedidoFeito } from './eventos/Natal';
 import { CENA_DO_AEROPORTO, TESTE_DO_AEROPORTO } from './eventos/ViagemDosBebitos';
+import { ELENCO } from './eventos/aeroporto/elenco';
 import { ritmoDoAeroporto } from './eventos/aeroporto/ajudantes';
 import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
 import type * as THREE from 'three';
@@ -372,7 +373,7 @@ if (carro && carro.length >= 2 && carro.slice(0, 2).every(Number.isFinite)) {
 // o Bebito Mobile, para o `scripts/bebitoMobile.mjs`: o carro ainda não está em
 // cena nenhuma (ele chega pela quest do presente), e o teste o monta num
 // lugar vazio para fotografar de todos os lados, medir e conferir a ficha
-if (TESTE_DO_AEROPORTO) (window as unknown as { aristoryAeroporto: unknown }).aristoryAeroporto = { ritmo: ritmoDoAeroporto };
+if (TESTE_DO_AEROPORTO) (window as unknown as { aristoryAeroporto: unknown }).aristoryAeroporto = { ritmo: ritmoDoAeroporto, elenco: ELENCO };
 (window as unknown as { aristoryBebitoMobile: unknown }).aristoryBebitoMobile = {
   BebitoMobile, BEBITO_MOBILE, FICHA_DE_FABRICA, CATALOGO_DO_CARRO, DEF_DAS_VAGAS, VAGAS_DO_CARRO,
   copiarFicha, normalizarFicha, fundir,

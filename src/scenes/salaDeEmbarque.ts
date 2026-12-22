@@ -2,6 +2,8 @@ import * as THREE from 'three';
 import type { SceneDef } from '../core/types';
 import { A, CameraDePerto, conversa, R, relogio, ritmoDoAeroporto, sentarAqui, type Fala } from '../eventos/aeroporto/ajudantes';
 import { cartaoDeEmbarque } from '../eventos/aeroporto/cartaoDeEmbarque';
+import { AGATHA } from '../eventos/aeroporto/prosa';
+import { montarTurmaDaSala } from '../eventos/aeroporto/turmaDaSala';
 import { PASSOU_NA_SEGURANCA } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { fundir } from '../world/fundir';
@@ -97,13 +99,19 @@ export const salaDeEmbarque: SceneDef = {
       onInteract: async (g) => {
         g.lockPlayer(true); g.releasePlayer(SEG_X + 1.15, ARCO_Z + 0.25, -Math.PI / 2); g.releaseCompanion(SEG_X + 2.15, ARCO_Z + 0.75, -Math.PI / 2); g.lockPlayer(true); g.holdCompanion(SEG_X - 2, ARCO_Z + 1.2);
         await cam.ir({ de: V(SEG_X - 1.5, 2.3, ARCO_Z + 4.1), para: V(SEG_X + 0.75, 0.95, ARCO_Z - 0.4), fov: 54 });
-        await conversa(g, [[R, 'Bolso vazio, cinto, celular…'], [A, 'Eu não tenho nada!']]);
-        arco.apitar(true); g.som('buzinaDoJeanLuc'); await t.esperar(0.9);
-        await conversa(g, [[R, 'Nada?'], [A, '…'], [A, 'Tá. É a arepa. Está no papel-alumínio.']]);
+        agatha.conversando = true; agatha.tarefa = 'esperar'; agatha.encarar(SEG_X + 1.4, ARCO_Z + 0.4);
+        await conversa(g, [[AGATHA, 'Próximos. Sem pressa e sem segredos.'], [R, 'Bolso vazio, cinto, celular…'], [A, 'Eu não tenho nada!']]);
+        arco.apitar(true); g.som('buzinaDoJeanLuc'); agatha.tarefa = 'espanto'; await t.esperar(0.9);
+        const perto = { de: V(SEG_X + 0.75, 1.75, ARCO_Z + 2.9), para: V(agatha.x + 0.05, 1.3, agatha.z), fov: 40 };
+        await cam.ir(perto, 0.8); agatha.tarefa = 'investigar'; await conversa(g, [[AGATHA, 'Nada?'], [A, '…']]); agatha.tarefa = 'deduzir';
+        await conversa(g, [[AGATHA, 'Mão no bolso. Bolso quentinho. E um leve perfume de milho.'], [A, 'Tá. É a arepa. Está no papel-alumínio.'], [AGATHA, 'Elementar, bebitos.']]);
+        await cam.ir({ de: V(SEG_X - 1.5, 2.3, ARCO_Z + 4.1), para: V(SEG_X + 0.75, 0.95, ARCO_Z - 0.4), fov: 54 }, 0.8); agatha.encarar(SEG_X, ARCO_Z - 1.75);
         embrulho.visible = true; await t.durante(0.5, (k) => { embrulho.position.set(SEG_X + 1.45, 0.86 + (1 - k) * 0.6, ARCO_Z - 1.75 + (1 - k) * 0.7); });
         arco.apitar(false); g.som('mira');
         await t.durante(2.6, (k) => { embrulho.position.set(SEG_X + 1.45 - k * 2.9, 0.86, ARCO_Z - 1.75); embrulho.visible = Math.abs(embrulho.position.x - SEG_X) > 0.84; });
-        await conversa(g, [[R, 'O raio-X viu um coração na sua mochila.'], [A, 'Esse eu declarei.']]);
+        await cam.ir(perto, 0.8); agatha.encarar(SEG_X + 1.2, ARCO_Z + 1.6); agatha.tarefa = 'investigar';
+        await conversa(g, [[AGATHA, 'Queijo branco. Feita hoje cedo. Com carinho.'], [R, 'O raio-X mostra carinho?']]); agatha.tarefa = 'apontar'; agatha.pista.set(0.3, 0.72, 0.36);
+        await conversa(g, [[AGATHA, 'Mostra. É aquela mancha em forma de coração na sua mochila.'], [A, 'Esse eu declarei.'], [AGATHA, 'Podem passar.']]); agatha.tarefa = 'esperar'; agatha.conversando = false;
         g.som('confirma'); g.setFlag(PASSOU_NA_SEGURANCA); if (trava) { const i = w.colliders.indexOf(trava); if (i >= 0) w.colliders.splice(i, 1); }
         embrulho.visible = false; g.som('nhac'); g.toast('A arepa passou na segurança (e não voltou para o bolso)', '🫓');
         g.unlock({ id: 'viagem-arepa', title: 'A arepa no raio-X', place: 'Sala de embarque', note: 'Embrulhada em alumínio, apitou mais que cinto.', icon: '🫓' });
@@ -114,6 +122,9 @@ export const salaDeEmbarque: SceneDef = {
     w.door({ x: X1 - 0.9, z: 1, to: 'aeroporto', entry: 'embarque', label: 'Voltar pro saguão', icon: '🧳', radius: 1.3 });
     w.add(fundir(w.place(placaEmPe({ pt: 'Portões 1 a 12', en: 'Gates', picto: ['decolagem'], seta: 180 }), 20.4, 0, -3.4, 0.5))); for (const s of [-1, 1]) w.blockCircle(20.4 + Math.cos(0.5) * s * 1.12, -3.4 - Math.sin(0.5) * s * 1.12, 0.14);
     w.add(fundir(w.place(bebedouro(), 20.6, 0, Z0 + 0.62))); w.blockBox(20.6, Z0 + 0.6, 0.6, 0.35);
+
+    // ============================================================ a Agatha na segurança, e a Dona Preguiça com o Tiquinho na vidraça
+    const { agatha } = montarTurmaDaSala(w, t, cam, { arco: { x: SEG_X, z: ARCO_Z }, vidraca: Z0, passou: () => g0.flag(PASSOU_NA_SEGURANCA), olharFora: (sim) => { olhandoFora = sim; } }, sombra);
 
     // ============================================================ as fileiras de cadeiras, de costas uma para a outra
     const FALAS: readonly Fala[] = [[A, 'Escolhe um avião. O meu é aquele ali.'], [R, 'Aquele é o nosso, bebito.'], [R, 'Se eu dormir, você me acorda?'], [A, 'Não. Eu durmo também e a gente mora aqui.'], [A, 'Quantas horas a gente já passou em aeroporto?'], [R, 'Todas elas valeram a pena.'], [R, 'Olha, aquele ali vai decolar.'], [A, 'Tchau, avião! Boa viagem!']];

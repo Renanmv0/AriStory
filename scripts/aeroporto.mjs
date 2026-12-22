@@ -7,11 +7,13 @@
  * - FAZER: as interações das três cenas pela tela, uma por uma (o prompt, o E, as falas, as escolhas): no fim, a dupla
  *   solta, fora dos colisores, sem câmera de cena; e o caminho inteiro (check-in, despacho, segurança, portão, corredor,
  *   a porta do avião) com as flags;
+ * - ELENCO: cada um da turma montado sozinho (os pés no chão, a altura, o peso) e fotografado de perto, e o posto deles
+ *   nas cenas: vivos, na altura do piso deles, e a bolinha do Tião que volta a ser tatu;
  * - ESTEIRA: a esteira de andar leva quem está parado, uma pista para cada lado;
  * - COPLANAR: em cada peça (com `?semFundir`), duas caixas de cores diferentes com a face no mesmo plano (o que serrilha);
  * - PESO: os desenhos e os triângulos de cada cena.
  *
- * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6)
+ * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|elenco|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -52,7 +54,9 @@ const instalar = () => p.evaluate(([vezes]) => {
   }, 60);
   const r = window.aristoryAeroporto; if (r) r.ritmo.vezes = vezes;
 }, [VEZES]);
-const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['O Ari'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], cafe: ['Pão de queijo'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [] };
+const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['O Ari'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], 'aeroporto:cafe': ['Pão de queijo'], tiao: ['Elogiar'], pescoco: ['Experimentar'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [] };
+/** estes têm uma primeira conversa e outra depois: rodam duas vezes */
+const DUAS = /aeroporto:(tiao|cafe|gemeos)|sala:(agatha|preguica)/;
 /** a ordem do caminho: as que mudam de cena ficam para o fim, à parte */
 const SAEM = ['aeroporto:embarque', 'sala:embarcar'];
 for (const cena of CENAS) {
@@ -65,6 +69,7 @@ for (const cena of CENAS) {
   if (faz('fazer')) {
     let ids = await p.evaluate(() => window.jogo.current.world.interactables.filter((i) => i.id && !/^(porta|door)/.test(i.id)).map((i) => i.id));
     ids = ids.filter((i) => !SAEM.includes(i) && i.includes(':')); if (IDS) ids = ids.filter((i) => IDS.some((q) => i.includes(q))); else ids.sort((a, b) => (/seguranca/.test(b) ? 1 : 0) - (/seguranca/.test(a) ? 1 : 0));
+    ids = ids.flatMap((i) => (DUAS.test(i) ? [i, i] : [i])); await p.evaluate(() => { window.jogo.ganhar(60); });
     for (const id of ids) {
       const quer = Object.entries(QUER).find(([k]) => id.includes(k))?.[1] ?? [];
       const foi = await p.evaluate(([id, quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); if (!it?.available) return null; let m = null, md = 9; for (let a = 0; a < 40; a++) for (const r of [0, 0.3, 0.6, 0.9, 1.2, 1.5]) { const x = it.x + Math.cos(a * 0.157) * r, z = it.z + Math.sin(a * 0.157) * r; if (r < md && window.livre(x, z) && window.quem(x, z) === it) { m = [x, z]; md = r; } } if (!m) return 'sem lugar'; window.robo.quer = [...quer]; window.robo.falas = []; j.debugPlace(m[0], m[1], Math.PI); window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); return 'ok'; }, [id, quer]);
@@ -80,9 +85,27 @@ for (const cena of CENAS) {
     if (sai && !IDS) { await p.evaluate(([id]) => { window.robo.quer = ['Embarcar']; const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); j.debugPlace(it.x, it.z, 0); void it.trigger(j); }, sai); const foi = await p.waitForFunction((c) => window.jogo.current.def.id === c && !window.jogo.transitioning, sai[1], { timeout: 45000 }).then(() => true, () => false); ok(foi, `${sai[0]} leva a ${sai[1]}`); }
   }
   if (faz('esteira') && cena === 'sala-de-embarque') {
+    if (faz('fazer')) await abrir(`/?aeroporto&cena=${cena}`); // (o embarque já tinha levado os dois para o corredor)
     for (const [z, lado] of [[5.0, -1], [6.4, 1]]) { const de = await p.evaluate(([z]) => { const j = window.jogo; j.debugPlace(-0.5, z, 0); return j.playerPosition().x; }, [z]); await p.waitForFunction(([de, l]) => (window.jogo.playerPosition().x - de) * l > 1.5, [de, lado], { timeout: 30000 }).then(() => ok(true, `a pista de z ${z} leva para ${lado < 0 ? '−X' : '+X'}`), () => ok(false, `a pista de z ${z} não anda`)); }
   }
   await foto(`fim-${cena}`);
+}
+if (faz('elenco')) {
+  await abrir('/?aeroporto'); await instalar(); const nomes = await p.evaluate(() => Object.keys(window.aristoryAeroporto.elenco));
+  for (const id of nomes) {
+    const m = await p.evaluate((id) => {
+      const g = window.jogo, r = g.current.world.root; for (const o of r.children) o.visible = false; if (window.modelo) r.remove(window.modelo.group);
+      const b = window.modelo = window.aristoryAeroporto.elenco[id]({ minX: 5.9, maxX: 6.1, minZ: 5.9, maxZ: 6.1 }); b.entrarEmServico(); b.group.position.set(6, 0, 6); b.group.rotation.y = 0; r.add(b.group); g.setPlayerVisible(false); g.setCompanionVisible(false);
+      for (let i = 0; i < 100; i++) b.update(1 / 60); b.group.updateMatrixWorld(true); const V = g.playerPosition().constructor, v = new V(); let mn = 9, mx = -9, tri = 0;
+      b.group.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.position; tri += (o.geometry.index?.count ?? a.count) / 3; for (let q = o; q; q = q.parent) if (!q.visible) return; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); mn = Math.min(mn, v.y); mx = Math.max(mx, v.y); } });
+      g.setCameraOmbro(new V(6 + mx * 1.1, mx * 0.75, 6 + mx * 1.6), new V(6, mx * 0.5, 6), 36); return { pe: mn, alto: mx, tri: Math.round(tri) };
+    }, id);
+    ok(Math.abs(m.pe) < 0.02 && m.alto > 0.3 && m.alto < 1.7, `${id}: o pé no chão (${m.pe.toFixed(3)}), ${m.alto.toFixed(2)} m, ${m.tri} triângulos`); await foto(`elenco-${id}`);
+  }
+  for (const [cena, quem] of [['aeroporto', { tiao: 0, 'dona-filo': 0.32, 'visitante-coala': 0, 'visitante-bento': 0, 'visitante-beto': 0 }], ['sala-de-embarque', { agatha: 0.42, 'visitante-preguica': 0 }]]) {
+    await abrir(`/?aeroporto&cena=${cena}`); const r = await p.evaluate((q) => { const v = {}; window.jogo.current.world.root.children.forEach((o) => { const n = o.userData.peca; if (n in q) (v[n] ??= []).push(o.position.y); }); return v; }, quem);
+    for (const [n, y] of Object.entries(quem)) ok(r[n]?.some((k) => Math.abs(k - y) < 0.01), `${cena}: ${n} no posto`); if (cena === 'sala-de-embarque') ok(r['visitante-preguica']?.length === 2, 'o Tiquinho em cima da mureta da vidraça');
+  }
 }
 if (faz('coplanar')) for (const cena of CENAS) {
   await abrir(`/?aeroporto&semFundir&cena=${cena}`);

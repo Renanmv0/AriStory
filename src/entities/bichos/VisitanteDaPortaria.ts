@@ -5,6 +5,7 @@ import { fundir } from '../../world/fundir';
 import { letra } from '../../world/uniformeDosGatitos';
 import type { Retrato } from '../../minigames/portaria/tipos';
 import { PELAGEM } from '../../world/retratosDaPortaria';
+import { vestirTraje, type TrajeDeViagem } from './aeroporto/trajesDeViagem';
 import { Bicho, type AreaDoBicho, type PoseDoBicho } from './Bicho';
 
 /**
@@ -88,7 +89,7 @@ const PLANOS: Readonly<Record<string, Plano>> = {
 export const ESPECIES_DA_PORTARIA = Object.keys(PLANOS);
 
 /** o tique de cada um: o gesto que ele repete na fila e no balcão */
-type Tique = 'abanar' | 'cabelo' | 'pe' | 'chiclete' | 'celular' | 'bocejo' | 'pedrinha' | 'teimoso' | 'cochilo' | 'esconder' | 'leque';
+type Tique = 'abanar' | 'cabelo' | 'pe' | 'chiclete' | 'celular' | 'bocejo' | 'pedrinha' | 'teimoso' | 'cochilo' | 'esconder' | 'leque' | 'grudar';
 
 export class VisitanteDaPortaria extends Bicho {
   override get membroDeEntrega(): THREE.Object3D | null { return this.bracos[0] ?? null; }
@@ -111,13 +112,16 @@ export class VisitanteDaPortaria extends Bicho {
   private relogio = 0;
   private piscada = 3;
   private respiro = 0;
+  /** o Tiquinho pulando de alegria (a cena liga quando um avião se mexe) */
+  empolgado = false;
 
   /**
    * @param ficha o id da ficha da portaria (`hipolito`, `bento`, `lontra`…)
    * @param retrato a foto do dia (a espécie, a cor, a marca, o penteado)
    * @param comNetinho a Dona Preguiça vem com o neto no colo
+   * @param traje a roupa de viagem do aeroporto (`aeroporto/trajesDeViagem.ts`); sem ele, a roupa de sempre da portaria
    */
-  constructor(area: AreaDoBicho, readonly ficha: string, readonly retrato: Retrato, comNetinho = false) {
+  constructor(area: AreaDoBicho, readonly ficha: string, readonly retrato: Retrato, comNetinho = false, readonly traje: TrajeDeViagem | null = null) {
     super(area, {
       velocidade: ficha === 'preguica' ? 0.35 : ficha === 'tata' ? 1.2 : 0.75,
       descansoMin: 1.5,
@@ -131,7 +135,7 @@ export class VisitanteDaPortaria extends Bicho {
     this.pelo = PELAGEM[retrato.cor] ?? P.peloCaramelo;
     this.claro = tom(this.pelo, 1.45);
     this.escuro = tom(this.pelo, 0.7);
-    this.tique = TIQUES[ficha] ?? TIQUES[retrato.especie] ?? 'pe';
+    this.tique = traje === 'aviador' ? 'grudar' : TIQUES[ficha] ?? TIQUES[retrato.especie] ?? 'pe';
     this.montar(comNetinho);
     this.prontoParaAparecer(`visitante-${ficha}`);
     this.nomearOQueSeMexe();
@@ -213,7 +217,8 @@ export class VisitanteDaPortaria extends Bicho {
     const f = this.ficha;
     const Pl = this.plano;
     const especie = r.especie;
-    const roupa = ROUPA[f];
+    const turista = this.traje === 'turista';
+    const roupa = turista ? undefined : ROUPA[f];
     const membro = Pl.membro;
 
     // ---- as pernas: pivô no quadril, o pé encostando no chão
@@ -242,7 +247,7 @@ export class VisitanteDaPortaria extends Bicho {
     const troncoY = Pl.quadril + ty * 0.85;
     this.esfera(this.corpo, this.pelo, tx, ty, tz, 0, troncoY, 0, 20);
     // a barriga clara (o tamanduá tem a faixa preta no lugar)
-    if (!roupa && especie !== 'tamandua') this.esfera(this.corpo, especie === 'pandaVermelho' ? 0x3a2622 : this.claro, tx * 0.62, ty * 0.7, tz * 0.4, 0, troncoY - ty * 0.08, tz * 0.68, 16);
+    if (!roupa && !turista && especie !== 'tamandua') this.esfera(this.corpo, especie === 'pandaVermelho' ? 0x3a2622 : this.claro, tx * 0.62, ty * 0.7, tz * 0.4, 0, troncoY - ty * 0.08, tz * 0.68, 16);
     if (roupa) this.vestir(roupa, troncoY);
 
     // ---- o pescoço e a cabeça
@@ -285,6 +290,7 @@ export class VisitanteDaPortaria extends Bicho {
 
     // ---- o traço de cada um
     this.montarTraco(troncoY, comNetinho);
+    if (this.traje) vestirTraje(this.traje, { corpo: this.corpo, cabeca: this.cabeca, bracos: this.bracos, pernas: this.pernas, plano: Pl, troncoY, ficha: f });
 
     this.corpo.scale.setScalar(Pl.escala * (f === 'alpacona' ? 1.1 : 1));
     this.group.add(this.corpo);
@@ -710,7 +716,7 @@ export class VisitanteDaPortaria extends Bicho {
       p.rotation.x = -0.35;
       h.add(p);
     }
-    if (f === 'preguica') {
+    if (f === 'preguica' && this.traje !== 'aviador') {
       // o coque branquinho de vovó, com a florzinha de crochê
       this.esfera(h, 0xf6f2ea, 0.055, 0.045, 0.05, 0, cy * 1.02, -0.03, 12);
       this.esfera(h, P.portariaXaleFlor, 0.02, 0.02, 0.012, 0.05, cy * 0.95, 0.02, 8);
@@ -760,7 +766,8 @@ export class VisitanteDaPortaria extends Bicho {
       const barra = new THREE.Mesh(new THREE.TorusGeometry(cx * 0.92, 0.018, 8, 24), this.mat(P.portariaGorroListra));
       barra.rotation.x = Math.PI / 2;
       gorro.add(barra);
-      this.esfera(gorro, P.portariaGorroListra, 0.03, 0.03, 0.03, -0.06, 0.3, 0, 10);
+      if (this.traje) this.esfera(gorro, P.portariaGorroListra, 0.034, 0.034, 0.034, 0.018, 0.29, 0, 12); // (na ponta do gorro)
+      else this.esfera(gorro, P.portariaGorroListra, 0.03, 0.03, 0.03, -0.06, 0.3, 0, 10);
       h.add(gorro);
     }
 
@@ -812,7 +819,7 @@ export class VisitanteDaPortaria extends Bicho {
       colar.instanceMatrix.needsUpdate = true;
       this.corpo.add(colar);
     }
-    if (f === 'bento') {
+    if (f === 'bento' && this.traje !== 'turista') {
       // a gravata-borboleta vermelha na gola, e o relógio dourado no pulso
       const laco = new THREE.Group();
       laco.position.set(0, troncoY + ty * 0.62, tz * 0.97);
@@ -873,7 +880,7 @@ export class VisitanteDaPortaria extends Bicho {
       this.extra.position.set(0, -0.2, 0.04);
       this.bracos[0]?.add(this.extra);
     }
-    if (f === 'preguica') {
+    if (f === 'preguica' && this.traje !== 'aviador') {
       // o XALE de crochê lilás nos ombros, com as florzinhas
       const xale = new THREE.Mesh(new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI * 0.55), this.mat(P.portariaXale));
       xale.scale.set(tx * 1.12, ty * 0.8, tz * 1.12);
@@ -1143,11 +1150,18 @@ export class VisitanteDaPortaria extends Bicho {
       case 'cochilo':
         // o coala cochila em pé: a cabeça vai caindo… e volta num susto
         cabecaX = 0.3 * k;
+        // (o vendedor segura o tabuleiro, e as patas escorregam com o sono)
+        if (this.traje) { alvoD = { x: -0.95 + 0.35 * k, z: -0.08 }; alvoE = { x: -0.95 + 0.35 * k, z: 0.08 }; }
         break;
       case 'esconder':
         // o panda-vermelho se encolhe atrás do rabo
         cabecaX = 0.2 * k;
         this.cabeca.position.y += 0;
+        break;
+      case 'grudar':
+        // o Tiquinho com as duas patinhas no vidro, dando pulinhos quando passa um avião
+        alvoD = { x: -2.05 - k * 0.15, z: 0.12 }; alvoE = { x: -2.05 - k * 0.15, z: -0.12 }; cabecaX = -0.05;
+        if (this.empolgado) this.corpo.position.y = Math.abs(Math.sin(t * 8)) * 0.05;
         break;
       case 'leque':
         // o texugo de braços cruzados, abanando o leque

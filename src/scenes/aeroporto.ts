@@ -5,6 +5,8 @@ import type { GameAPI, SceneDef } from '../core/types';
 import { A, CameraDePerto, conversa, R, relogio, ritmoDoAeroporto, sentarAqui, suave, type Fala } from '../eventos/aeroporto/ajudantes';
 import { cartaoDeEmbarque } from '../eventos/aeroporto/cartaoDeEmbarque';
 import { MalasNaMao } from '../eventos/aeroporto/malasNaMao';
+import { FILO, TIAO } from '../eventos/aeroporto/prosa';
+import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
 import { CHECKIN_FEITO, MALAS_DESPACHADAS, PASSOU_NA_SEGURANCA } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { BebitoMobile } from '../world/bebitoMobile/BebitoMobile';
@@ -35,7 +37,7 @@ import type { WorldBuilder } from '../world/WorldBuilder';
  *
  * A primeira parte da viagem dos bebitos (`docs/VIAGEM-DOS-BEBITOS.md`): o saguão do
  * terminal, inspirado em Guarulhos. SEM PERSONAGENS por enquanto (pedido do Renan): os
- * balcões estão vazios, e tudo se faz sozinho — o totem, a balança, o despacho.
+ * balcões do check-in continuam vazios (o totem faz sozinho), e a turma mora em `eventos/aeroporto/turmaDoSaguao.ts`.
  *
  * Só existe com o `?aeroporto` no endereço (`eventos/ViagemDosBebitos.ts`).
  *
@@ -215,24 +217,28 @@ export const aeroporto: SceneDef = {
     async function despachar(g: GameAPI): Promise<void> {
       g.lockPlayer(true);
       const d = DESPACHOS[0], xb = d.x - 0.22, z0 = Z0 + 1.95;
-      const euSouAri = g.playerName() === ARI.name;
-      g.releasePlayer(d.x + (euSouAri ? -1.15 : 1.3), z0 + 1.75, Math.PI); g.releaseCompanion(d.x + (euSouAri ? 1.3 : -1.15), z0 + 1.75, Math.PI); g.lockPlayer(true);
-      g.holdCompanion(xb, z0);
-      await cam.ir({ de: new THREE.Vector3(d.x + 2.9, 2.75, z0 + 3.5), para: new THREE.Vector3(xb, 0.75, z0 - 0.2), fov: 48 });
+      // os dois do lado esquerdo da esteira, junto do Tião: a câmera vem da direita e vê os três rostos e as malas indo
+      const euSouAri = g.playerName() === ARI.name, lugar = { ari: [d.x - 1.32, z0 + 1.62], renan: [d.x - 1.62, z0 + 2.5] } as const, eu = euSouAri ? lugar.ari : lugar.renan, par = euSouAri ? lugar.renan : lugar.ari;
+      const olha = (q: readonly [number, number]): number => Math.atan2(xb + 0.9 - q[0], z0 + 1.0 - q[1]);
+      g.releasePlayer(eu[0], eu[1], olha(eu)); g.releaseCompanion(par[0], par[1], olha(par)); g.lockPlayer(true);
+      g.holdCompanion(xb + 0.9, z0 + 1.0); const { tiao } = turma; tiao.conversando = true; tiao.encarar(xb, z0 + 0.6);
+      await cam.ir({ de: new THREE.Vector3(d.x + 1.75, 2.25, z0 + 3.35), para: new THREE.Vector3(d.x - 1.35, 0.66, z0 + 0.35), fov: 50 });
       const levar = async (de: 'ari' | 'renan', falas: readonly Fala[]): Promise<void> => {
         const m = malas.soltar(de), de0 = m.position.clone(), q0 = m.rotation.y;
         const sobe = new THREE.Vector3(xb, DESPACHO.lona + 0.16, z0 + 0.72);
         await t.durante(0.9, (k) => { const q = suave(k); m.position.lerpVectors(de0, sobe, q); m.position.y = sobe.y * q + Math.sin(k * Math.PI) * 0.45; m.rotation.set(-Math.PI / 2 * q, q0 * (1 - q), 0); });
-        g.som('quicar');
+        g.som('quicar'); tiao.tarefa = 'etiquetar'; await t.esperar(1.3); g.som('clique');
         await conversa(g, falas);
         g.som('confirma');
         await t.durante(3.0, (k) => { m.position.z = sobe.z - k * 2.9; });
-        m.visible = false; g.som('porta');
+        m.visible = false; g.som('porta'); tiao.tarefa = 'esperar';
       };
-      await levar('renan', [[R, 'Vai com Deus, malinha.'], [A, 'Você colou um FRÁGIL na mala.'], [R, 'É pra ela se sentir especial.']]);
-      await levar('ari', [[A, 'A minha vai com o Pelusa colado na frente. Ninguém confunde.'], [R, 'Ninguém tem coragem, com essa cara dele.']]);
+      await conversa(g, [[TIAO, 'Pode soltar. Eu seguro.']]);
+      await levar('renan', [[R, 'Vai com Deus, malinha.'], [A, 'Você colou um FRÁGIL na mala.'], [R, 'É pra ela se sentir especial.'], [TIAO, 'E ela é. Vai na janelinha.']]);
+      await levar('ari', [[A, 'A minha vai com o Pelusa colado na frente. Ninguém confunde.'], [TIAO, 'Boa tarde, seu gato. O senhor vai de frente, pra não enjoar.'], [R, 'Ninguém tem coragem de mexer, com essa cara dele.']]);
       g.setFlag(MALAS_DESPACHADAS); malas.pegar();
       g.unlock({ id: 'viagem-malas', title: 'Boa viagem, malinhas', place: 'Aeroporto', note: 'Duas malas cheias de adesivo sumindo pela cortininha de borracha.', icon: '🧳' });
+      await turma.elogiarOTiao(g); tiao.conversando = false; tiao.encarar(xb + 3, z0 + 5);
       await conversa(g, [[A, 'E se a gente tivesse mandado o passaporte dentro?'], [R, '…'], [A, 'Brincadeira! Tá aqui.']]);
       await cam.voltar(); g.lockPlayer(false);
       g.toast('Mãos livres! O embarque fica do outro lado do saguão', '✈️');
@@ -455,12 +461,12 @@ export const aeroporto: SceneDef = {
     const cafe = w.add(fundir(w.place(cafeDoEmbarque(), emX, 0, CAFE_Z, Math.PI / 2))); w.blockBox(emX + 1.0, CAFE_Z, 1.05, CAFE.largura / 2 + 0.05); w.blockBox(emX + CAFE.balcao + 0.78, CAFE_Z - 1.15, 0.2, 1.1); sombra(emX + 1.2, CAFE_Z, 2.8, 6.4);
     let pediu = 0;
     w.interact({
-      id: 'aeroporto:cafe', x: emX + CAFE.balcao + 1.3, z: CAFE_Z + 1.5, radius: 1.9, label: 'Fazer um lanchinho', icon: '☕', highlight: cafe,
+      id: 'aeroporto:cafe', x: emX + CAFE.balcao + 1.3, z: CAFE_Z + 1.5, radius: 1.9, label: 'Cafezinho da Dona Filó', icon: '☕', highlight: cafe,
       onInteract: async (g) => {
-        const i = await g.ask('O que vai ser?', ['Café coado (R$ 6)', 'Pão de queijo (R$ 8)', 'Arepa de queso (R$ 14)', 'Só olhar']); if (i === 3) return;
-        const preco = [6, 8, 14][i]; if (!g.gastar(preco)) { await conversa(g, [[A, 'Acabou o dinheirinho…'], [R, 'A gente cheira e finge.']]); return; }
-        g.som(i === 0 ? 'despejar' : 'nhac');
-        await conversa(g, ([[[A, 'Café de aeroporto é sempre melhor.'], [R, 'É a ansiedade. Ela tempera.']], [[R, 'Quentinho! Eu te amo, pão de queijo.'], [A, 'E eu?'], [R, 'Você eu amo sem mastigar.']], [[A, 'Hmmm. Quase igual à da minha mãe.'], [R, 'Quase?'], [A, 'Falta a minha mãe.']]] as Fala[][])[i]);
+        if (!g.flag('viagem:conheceu-a-filo')) { await turma.prosearComAFilo(g); return; }
+        const i = await g.ask('O que vai ser?', ['Café coado (R$ 6)', 'Pão de queijo (R$ 8)', 'Arepa de queso (R$ 14)', 'Só uma prosa']); if (i === 3) { await turma.prosearComAFilo(g); return; }
+        const preco = [6, 8, 14][i]; if (!g.gastar(preco)) { await conversa(g, [[A, 'Acabou o dinheirinho…'], [R, 'A gente cheira e finge.'], [FILO, 'Que finge o quê. Senta aí que eu anoto na caderneta… e perco a caderneta.']]); return; }
+        await turma.servir(g, i, () => conversa(g, ([[[A, 'Café de aeroporto é sempre melhor.'], [R, 'É a ansiedade. Ela tempera.']], [[R, 'Quentinho! Eu te amo, pão de queijo.'], [A, 'E eu?'], [R, 'Você eu amo sem mastigar.']], [[A, 'Hmmm. Quase igual à da minha mãe.'], [R, 'Quase?'], [A, 'Falta a minha mãe.']]] as Fala[][])[i]));
         if (++pediu === 1) g.unlock({ id: 'viagem-cafe', title: 'Cafezinho da Saudade', place: 'Aeroporto', note: 'O lanche de antes de qualquer viagem.', icon: '☕' });
       },
     });
@@ -479,10 +485,8 @@ export const aeroporto: SceneDef = {
         await conversa(g, f[postal++ % 3]);
       },
     });
-    w.interact({
-      id: 'aeroporto:pescoco', x: emX + 2.3, z: LEMBRANCAS_Z + 1.0, radius: 1.3, label: 'Experimentar o travesseiro de pescoço', icon: '😴',
-      onInteract: async (g) => { g.som('ploc'); await conversa(g, [[A, 'Eu nunca mais tiro isso.'], [R, 'Você dorme no meu ombro de qualquer jeito.'], [A, 'Então compra um pro seu ombro.']]); },
-    });
+    // o Tião, a Dona Filó, o coala dos travesseiros, o Bento e o Beto
+    const turma: TurmaDoSaguao = montarTurmaDoSaguao(w, t, cam, { despacho: { x: DESPACHOS[0].x, z: Z0 + 1.95, esteira: DESPACHOS[0].x - 0.22, lona: DESPACHO.lona }, cafe: { x: emX, z: CAFE_Z }, banca: { x: emX, z: LEMBRANCAS_Z } }, sombra);
 
     // ============================================================ os bancos, os canteiros, as placas
     const canteiros: ReadonlyArray<readonly [number, number, number, number, number]> = [[-11.4, -4.4, 5.2, 1.1, 1.9], [7.4, -1.6, 1.1, 3.6, 2.1], [-8.2, 11.4, 4.4, 1.1, 1.7], [19.8, 11.6, 2.6, 1.1, 1.8]];

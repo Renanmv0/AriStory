@@ -2298,6 +2298,14 @@ export const PALETTE = {
   falaLiz: 0x7d8a2e, // o verde-oliva da blusa dela
   falaPelusa: 0xc9b8a6, // o bege-acinzentado do pelo
   falaPietro: 0x1f63c6, // o azul do pavão
+  // a turma do aeroporto (`entities/bichos/aeroporto/`, docs/VIAGEM-DOS-BEBITOS.md)
+  falaTiao: 0xa9682f, // o couro do chapéu de vaqueiro
+  falaAgatha: 0x6d7a4f, // o tweed da capa de detetive
+  falaFilo: 0xb5524a, // o xadrez do avental
+  falaCochilo: 0x7b93b8, // o azul do gorro de dormir
+  falaPreguica: 0x9a82c4, // o lilás do xale
+  falaBento: 0x4f8a5a, // o verde do colete dele
+  falaBeto: 0xf08a3e, // o laranja da camiseta dele
 
   /*
    * AS TINTAS DO ATELIÊ DE TINGIMENTO (mezanino da boutique da Estella): a
@@ -3863,6 +3871,58 @@ export const PALETTE = {
   // o aeroporto da viagem dos bebitos (`world/aeroporto/`): o terminal de Guarulhos de memória — granito claro, aço
   // branco, ripado de madeira quente e a sinalização amarela de letra preta
   aeroCeu: 0xcfe6f3,
+  // O TIÃO, o tatu-bola do despacho
+  tiaoCasco: 0xc79a62, // o casco dourado-areia (claro de propósito: cinza de tatu lia triste)
+  tiaoCascoEscuro: 0x9a6f40, // a sombra entre uma placa e outra
+  tiaoPele: 0xeccfa6, // a cara, a barriga e as patas
+  tiaoOrelha: 0xf0a99a,
+  tiaoUnha: 0xf6ead2,
+  tiaoCouro: 0xa9682f, // o chapéu de vaqueiro
+  tiaoCouroEscuro: 0x7a4620,
+  tiaoColete: 0xff7a4d, // o colete do pátio
+  tiaoRefletivo: 0xf3f79a,
+  // A AGATHA, a coruja-das-torres da segurança
+  agathaPena: 0xd9a35c, // o dourado das costas e da cabeça
+  agathaPenaEscura: 0xa87440,
+  agathaCara: 0xfff8ec, // o coração branco do rosto
+  agathaBorda: 0xb67a3c, // a borda do coração
+  agathaPinta: 0x8a6238,
+  agathaBico: 0xf0c79a,
+  agathaPata: 0xe9c39a,
+  agathaTweed: 0x8b9468, // a capa e o boné de detetive
+  agathaTweedEscuro: 0x5b6442,
+  agathaVidroDaLupa: 0xdff2f5,
+  // os TURISTAS e o vendedor (`entities/bichos/aeroporto/trajesDeViagem.ts`)
+  turistaAzul: 0x9ccbe8, // a camisa passada do Bento, de aviõezinhos
+  turistaCaqui: 0xcdb48a, // a bermuda dele e o chapéu de safári
+  turistaCaquiEscuro: 0x9d8359,
+  turistaPalha: 0xf2dca6,
+  turistaFlorida: 0xf0643c, // a camisa havaiana do Beto
+  turistaFolha: 0x1f8f7a,
+  turistaBermuda: 0x3aa6a0,
+  turistaChinelo: 0xffd24a,
+  turistaCamera: 0x2d3138,
+  turistaMeia: 0xfdfdf8,
+  malinhaDoBento: 0x4f7fae, // a mala alinhada
+  malinhaDoBeto: 0xe85d75, // a mala que não fecha
+  sonecaRoxo: 0x8d7cc9, // o avental e os travesseiros do coala
+  sonecaRosa: 0xf7a9c0,
+  sonecaMenta: 0x9fdcc0,
+  sonecaAmarelo: 0xffd98a,
+  aviadorCouro: 0x8a5630, // a touca do Tiquinho
+  // A DONA FILÓ, a vaca do café
+  filoPelo: 0xfdf9f1,
+  filoMancha: 0x4a3a35, // as manchas (um preto quente)
+  filoFocinho: 0xf6b9b0,
+  filoFocinhoEscuro: 0xd98a86,
+  filoChifre: 0xead9b8,
+  filoCasco: 0x5a463c,
+  filoBlusa: 0xfff3df,
+  filoAvental: 0xc8584e, // o xadrez vermelho
+  filoFlor: 0xffb23e, // o ipê-amarelo atrás da orelha
+  filoFlorMiolo: 0xe8862e,
+  filoEsmalte: 0x4f86b8, // o bule de ágata azul
+  filoCafe: 0x4b2a18,
   aeroGranito: 0xe9e6df,
   aeroGranitoEscuro: 0x8d8c8a,
   aeroParede: 0xf0eee8,

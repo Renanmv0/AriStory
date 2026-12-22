@@ -16,6 +16,10 @@ import { Pelusa } from '../entities/bichos/Pelusa';
 import { Valentina } from '../entities/bichos/Valentina';
 import { Pavao } from '../entities/bichos/Pavao';
 import { TiaLiz } from '../entities/bichos/TiaLiz';
+import { Agatha } from '../entities/bichos/aeroporto/Agatha';
+import { Filo } from '../entities/bichos/aeroporto/Filo';
+import { Tiao } from '../entities/bichos/aeroporto/Tiao';
+import { PALETTE as P } from '../palette';
 import { FICHA_DA_LUNA, FICHA_DA_SOL, FICHA_DA_ESTRELLA } from '../entities/bichos/CoelhaDaTorcida';
 
 /**
@@ -50,4 +54,12 @@ export const VOZES: ReadonlyArray<VozDaFala> = [
   FICHA_DA_LUNA.voz,
   FICHA_DA_SOL.voz,
   FICHA_DA_ESTRELLA.voz,
+  // o aeroporto da viagem dos bebitos
+  Tiao.voz,
+  Agatha.voz,
+  Filo.voz,
+  { nome: 'Coala', cor: P.falaCochilo },
+  { nome: 'Dona Preguiça', cor: P.falaPreguica },
+  { nome: 'Bento', cor: P.falaBento },
+  { nome: 'Beto', cor: P.falaBeto },
 ];

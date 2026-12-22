@@ -1,0 +1,19 @@
+import type { AreaDoBicho, Bicho } from '../../entities/bichos/Bicho';
+import { Agatha } from '../../entities/bichos/aeroporto/Agatha';
+import { Filo } from '../../entities/bichos/aeroporto/Filo';
+import { Tiao } from '../../entities/bichos/aeroporto/Tiao';
+import { VisitanteDaPortaria } from '../../entities/bichos/VisitanteDaPortaria';
+import { FICHAS } from '../../minigames/portaria/personagens';
+
+/** o ELENCO do aeroporto (docs/VIAGEM-DOS-BEBITOS.md), pelo nome curto: é por aqui que o teste monta cada um sozinho */
+export const ELENCO: Readonly<Record<string, (area: AreaDoBicho) => Bicho>> = {
+  tiao: (a) => new Tiao(a),
+  agatha: (a) => new Agatha(a),
+  filo: (a) => new Filo(a),
+  bento: (a) => new VisitanteDaPortaria(a, 'bento', FICHAS.bento.retrato, false, 'turista'),
+  beto: (a) => new VisitanteDaPortaria(a, 'beto', FICHAS.beto.retrato, false, 'turista'),
+  coala: (a) => new VisitanteDaPortaria(a, 'coala', FICHAS.coala.retrato, false, 'vendedor'),
+  preguica: (a) => new VisitanteDaPortaria(a, 'preguica', FICHAS.preguica.retrato, false, 'passageira'),
+  // (o netinho sozinho é o mesmo corpo da avó, pela metade do tamanho)
+  tiquinho: (a) => { const b = new VisitanteDaPortaria(a, 'preguica', FICHAS.preguica.retrato, false, 'aviador'); b.group.scale.setScalar(0.52); return b; },
+};

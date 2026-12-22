@@ -739,6 +739,30 @@ esquerda do Bento, o chifre torto do bode, o narizão do coala estão nos dois.
   chiclete do Beto escala até estourar, o texugo cruza um braço e abana o
   leque com o outro.
 
+### Os mesmos visitantes com OUTRA ROUPA (o aeroporto)
+
+O 5º argumento do construtor (`traje`: `turista`, `vendedor`, `aviador`, `passageira`) pendura uma roupa de
+`entities/bichos/aeroporto/trajesDeViagem.ts` no corpo já montado, e desliga o que ela cobre (o colete e a gravata do
+Bento). Sem ele o bicho é exatamente o da portaria. Lugar novo com gente conhecida = um traje novo, e não outra classe.
+
+## Bicho que TRABALHA num posto: o molde `Funcionario` (o aeroporto)
+
+`entities/bichos/aeroporto/Funcionario.ts` é o molde para bicho em pé de feitio próprio (o Tião tatu, a Agatha coruja, a
+Dona Filó vaca). A classe filha só desenha e escreve `trabalhar()`; o molde dá:
+
+- **`levarMao(lado, ponto)`**: a IK de dois ossos no referencial do grupo; `null` solta o braço. O gesto é escrito em PONTOS
+  ("a pata na cintura", "a lupa no olho"), e não em ângulos;
+- **`aprumar(obj, mão, giro)`**: o que a pata segura (a lupa, o bule, a etiqueta) fica com aquele giro em relação ao corpo,
+  seja qual for o ângulo do braço;
+- **`remendo(ax, ay, raio(a), cor)`**: mancha de QUALQUER forma na casca do crânio ou do corpo (a mancha da vaca, o coração
+  da coruja). Dois remendos empilhados pedem a `beira` do de cima acima do de baixo, senão a borda serrilha;
+- **`olho(…, { contorno })`**: olho em cima de mancha escura some; o contorno claro devolve;
+- **`tarefa`** é o que a cena pede ('coar', 'chorar', 'investigar'): a cena troca o texto e o bicho faz a pose.
+
+A BOLINHA do Tião é uma segunda malha com as mesmas placas (o corpo encolhe para dentro dela num pulinho), e quem anda com
+ela é a cena (`rolar(metros)` gira o miolo; o chapéu fica quieto em cima). A cabeça que dá a volta inteira (`girarACabeca`)
+soma o giro POR FORA do alvo: interpolar até 2π faria o caminho de volta.
+
 ## A cor da fala (todo bicho que fala tem a sua)
 
 Sugestão do Ari: quando um personagem fala, a etiqueta do nome e o pontilhado
