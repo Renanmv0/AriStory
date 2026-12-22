@@ -811,8 +811,8 @@ export const EFEITOS: Record<SomNome, Receita> = {
   },
   /** o carrinho de bagagem: as rodinhas no granito, e uma delas (sempre tem uma) range de vez em quando */
   rodinhas: ({ ctx, destino, t, n }) => {
-    chiado(ctx, destino, { quando: t, dur: 0.34, vol: 0.045, freq: 420 + (n % 3) * 60, glide: 340, q: 0.9 });
-    for (let i = 0; i < 3; i++) chiado(ctx, destino, { quando: t + 0.03 + i * 0.1, dur: 0.03, vol: 0.035, freq: 1500, glide: 900, q: 1.4 });
+    chiado(ctx, destino, { quando: t, dur: 0.34, vol: 0.13, freq: 420 + (n % 3) * 60, glide: 340, q: 0.9 });
+    for (let i = 0; i < 3; i++) chiado(ctx, destino, { quando: t + 0.03 + i * 0.1, dur: 0.03, vol: 0.1, freq: 1500, glide: 900, q: 1.4 });
     if (n % 3 === 0) tom(ctx, destino, { freq: 1180, glide: 1420, quando: t + 0.1, dur: 0.11, vol: 0.014, tipo: 'triangle' });
   },
   /** e a batida: o "clonc" do para-choque de borracha e o ferro tilintando */
