@@ -21,8 +21,8 @@ decidido** ("depois vamos pensar para onde vamos").
 
 **Provisório, à espera do Renan:** TODAS as falas, os nomes das coisas (o Cafezinho da
 Saudade…), os adesivos das malas e os textos das memórias são meus. Se ele der o texto, entra literal. **Do Renan** (2026-12-22): a companhia é a **WMB Airlines** ("Wash My
-Belly", do meme do pibble) e o CEO é um **pibble filhote**. A cor do pelo dele (cinza-azulado) é escolha minha:
-`pibblePelo` e `pibblePeloEscuro`, na paleta.
+Belly", do meme do pibble) e o CEO é um **pibble filhote**. O rosto e as cores são os do desenho que ele
+mandou, e as frases são "Wash my belly" e "Clean my belly".
 
 **O que falta decidir (perguntas ao Renan):** o destino; por onde se chega (o menu do Bebito Mobile, com a estrada até o
 aeroporto — "nós vamos dirigindo até um aeroporto"); e quais adesivos das
@@ -52,7 +52,7 @@ mudamos depois").
 | Amália, a cegonha | comissária | Portugal | trata todo passageiro como bebê; as palavras de Portugal confundem | "Ora, os meus bebitos!" | **pronta** |
 | Comandante Themba, o avestruz | piloto | África do Sul | sonhador, discurso épico; nervoso, enfia a cabeça embaixo do painel | "Hoje nós voamos." | **pronto** |
 | Clotilde, a galinha | copiloto | interior de São Paulo | prática e mandona, tem lista para tudo; em turbulência bota ovo | "Sonha depois, comandante. Cinto." | **pronta** |
-| Pibble, o filhote | CEO da WMB Airlines | — (fala inglês de bebê) | minúsculo e mandão, fala de si em terceira pessoa; toda reunião tem a mesma pauta | "I am Pibble. Wash my belly." | **pronto** |
+| Pibble, o filhote | CEO da WMB Airlines | — (fala inglês de bebê) | minúsculo e mandão, fala de si em terceira pessoa; toda reunião tem a mesma pauta | "I am Pibble. Wash my belly." / "Clean my belly." | **pronto** |
 
 A história dos dois pilotos: riram deles por serem aves que não voam, e a Clotilde fez a primeira lista da vida, com dois
 itens ("1. voar, 2. juntos"), que está na foto do painel. É o primeiro voo dos dois. A Amália foi ensinada pela Dona

@@ -787,10 +787,14 @@ Asa curta não alcança painel. Cada um aperta com o que tem, e o CONTATO é med
 
 ## Bicho de barriga para cima (o Pibble, o filhote CEO)
 
-`entities/bichos/aeroporto/Pibble.ts` tomba o corpo inteiro com o `dobra = -1.5` do `Funcionario` (em volta do quadril), e
+`entities/bichos/aeroporto/Pibble.ts` tomba o corpo inteiro com o `dobra` do `Funcionario` (em volta do quadril), e
 as pernas são escritas DEPOIS do `super.animar`, que as poria em pé: abertas e dobradas, com as almofadas viradas para a
 câmera. `coceguinha` (0 a 1) é a barriga sendo lavada: uma perna só dispara e os olhos fecham. A barriga redonda tapa o que
-se pendura no peito: a gravata acompanha a inclinação dela. Quem lava é MONTADO numa âncora (`ridePlayer`) atrás da mesa — solto,
+se pendura no peito: a gravata acompanha a inclinação dela. O ROSTO veio do desenho do meme, e o que faz a cara é: os olhos
+quase todos pretos, muito separados, com uma nesga de branco só do lado do nariz (duas elipses, a branca deslocada para
+dentro); as bochechas caídas são dois gomos com o RISCO em volta (um tubo na beira do gomo); o nariz da cor do pelo com o
+risco por trás; e a boca em arco para baixo. O pelo vira rosa na barriga em degradê, pela cor dos vértices. Na banheira ele
+fica recostado (`dobra = -1.2`) com a cabeça virada para a câmera: deitado reto, a pata e o queixo tapavam o rosto. Quem lava é MONTADO numa âncora (`ridePlayer`) atrás da mesa — solto,
 o colisor da mesa o empurrava para longe — e a esponja é `lavarNaCena(quem, 'esponja', 1)`: o `alto` 1 esfrega de lado a
 lado, num tampo. Meça a esponja (`SO=pibble` do `scripts/aeroporto.mjs`).
 

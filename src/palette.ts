@@ -3877,12 +3877,12 @@ export const PALETTE = {
   // branco, ripado de madeira quente e a sinalização amarela de letra preta
   aeroCeu: 0xcfe6f3,
   // O TIÃO, o tatu-bola do despacho
-  // o PIBBLE, o filhote CEO da WMB Airlines, e a mesa dele (a cor do pelo é escolha minha: troca-se aqui)
-  pibblePelo: 0x8f99a8, // cinza-azulado
-  pibblePeloEscuro: 0x737d8d,
-  pibbleBranco: 0xfcf8f3, // o peito, o focinho e as patas
-  pibbleRosa: 0xf9bdb8, // a barriga mais importante da empresa
-  pibbleNariz: 0x4d4853,
+  // o PIBBLE, o filhote CEO da WMB Airlines, e a mesa dele (as cores são as do desenho que o Renan mandou, 2026-12-22)
+  pibblePelo: 0xb5a693, // castanho-acinzentado
+  pibblePeloEscuro: 0x857665, // o nariz
+  pibblePata: 0xcfb1a0, // as patas, o pelo já virando rosa
+  pibbleTraco: 0x3b342f, // o risco do focinho e a boca
+  pibbleRosa: 0xf3c0b5, // a barriga mais importante da empresa
   ceoMogno: 0x8a4a30,
   ceoMognoEscuro: 0x64331f,
   ceoOuro: 0xe6b84e,

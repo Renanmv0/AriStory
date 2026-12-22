@@ -18,7 +18,7 @@ import { escrever, letra } from './texturasDoAeroporto';
 export const MESA_DO_CEO = { largura: 2.3, fundura: 0.94, tampo: 0.72, banheira: { x: 0.02, z: -0.08, borda: 0.99, hx: 0.5, hz: 0.29 } } as const;
 const M = MESA_DO_CEO, B = M.banheira;
 /** onde o Pibble deita (a origem dele, com `rotation.y = π/2`) e o meio da barriga */
-export const DEITADO = { x: B.x + 0.17, y: B.borda - 0.15, z: B.z } as const, BARRIGA = { x: B.x + 0.02, y: B.borda + 0.13, z: B.z } as const;
+export const DEITADO = { x: B.x + 0.17, y: B.borda - 0.15, z: B.z } as const, BARRIGA = { x: B.x + 0.11, y: B.borda + 0.161, z: B.z, /** ele está recostado: a barriga olha um tico para os pés */ tomba: 0.3 } as const;
 
 const tinta = (n: number): string => `#${n.toString(16).padStart(6, '0')}`;
 
@@ -37,11 +37,12 @@ function retrato(): THREE.CanvasTexture {
   return texturaDePlaca('aero-retrato-do-pibble', 384, 480, (c, w, h) => {
     const g = c.createRadialGradient(w * 0.42, h * 0.36, 30, w / 2, h / 2, h * 0.72); g.addColorStop(0, '#8d6b4a'); g.addColorStop(1, '#3d2a22'); c.fillStyle = g; c.fillRect(0, 0, w, h);
     const ov = (cor: number | string, x: number, y: number, rx: number, ry: number, a = 0): void => { c.fillStyle = typeof cor === 'number' ? tinta(cor) : cor; c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, 7); c.fill(); }, m = w / 2;
-    ov('#8a2f38', m, h * 0.95, 200, 90); ov(P.pibblePelo, m, 330, 112, 122); ov(P.pibbleRosa, m, 350, 84, 96); ov('#e79c97', m, 366, 6, 6); ov(P.pibbleBranco, m, 262, 54, 34);
-    for (const s of [-1, 1]) { ov(P.pibblePelo, m + s * 104, 300, 26, 46, s * -0.7); ov(P.pibbleBranco, m + s * 128, 268, 24, 22); ov(P.pibblePeloEscuro, m + s * 92, 92, 26, 38, s * 0.8); ov(P.pibblePelo, m + s * 62, 176, 40, 38); }
-    ov(P.pibblePelo, m, 150, 92, 78); ov(P.pibbleBranco, m, 116, 15, 48); ov(P.pibbleBranco, m, 190, 50, 34);
-    for (const s of [-1, 1]) { ov('#2b2f3d', m + s * 43, 146, 19, 22); ov('#ffffff', m + s * 43 - 6, 138, 7, 7); ov(P.aeroCoral, m + s * 70, 182, 13, 8); }
-    ov(P.pibbleNariz, m, 172, 19, 13); c.strokeStyle = tinta(P.pibbleNariz); c.lineWidth = 4; c.lineCap = 'round'; c.beginPath(); c.moveTo(m, 184); c.lineTo(m, 194); c.moveTo(m - 24, 196); c.quadraticCurveTo(m - 10, 208, m, 195); c.quadraticCurveTo(m + 10, 208, m + 24, 196); c.stroke();
+    const pelo = P.pibblePelo, fio = (l: number, desenho: () => void): void => { c.strokeStyle = tinta(P.pibbleTraco); c.lineWidth = l; c.lineCap = 'round'; c.beginPath(); desenho(); c.stroke(); };
+    ov('#8a2f38', m, h * 0.95, 200, 90); ov(pelo, m, 340, 128, 124); { const b = c.createRadialGradient(m, 356, 30, m, 356, 118); b.addColorStop(0, tinta(P.pibbleRosa)); b.addColorStop(0.55, tinta(P.pibbleRosa)); b.addColorStop(1, 'rgba(243,192,181,0)'); c.fillStyle = b; c.beginPath(); c.ellipse(m, 340, 126, 122, 0, 0, 7); c.fill(); } ov('#8a6a60', m + 4, 376, 3, 3);
+    for (const s of [-1, 1]) { ov(pelo, m + s * 128, 292, 22, 40, s * -0.9); ov(P.pibblePata, m + s * 150, 268, 16, 14); ov(pelo, m + s * 112, 118, 36, 30, s * 0.5); ov(P.pibblePata, m + s * 114, 121, 22, 18, s * 0.5); ov(pelo, m + s * 60, 184, 56, 52); }
+    ov(pelo, m, 146, 108, 88);
+    for (const s of [-1, 1]) { ov(P.pibbleTraco, m + s * 70, 140, 27, 23); ov('#ffffff', m + s * 70, 140, 25, 21); ov('#17151a', m + s * 75, 140, 20, 20.5); ov('#ffffff', m + s * 75 - 4, 131, 7, 5.5); fio(4, () => { c.moveTo(m + s * 14, 160); c.bezierCurveTo(m + s * 50, 154, m + s * 88, 190, m + s * 72, 212); c.bezierCurveTo(m + s * 54, 230, m + s * 34, 214, m + s * 16, 186); }); }
+    ov(P.pibbleTraco, m, 158, 17, 13); ov(P.pibblePeloEscuro, m, 157, 14, 10); fio(3.5, () => { c.moveTo(m, 170); c.lineTo(m, 180); c.moveTo(m - 13, 226); c.quadraticCurveTo(m, 232, m + 13, 226); c.moveTo(m - 13, 126); c.quadraticCurveTo(m, 122, m + 13, 126); }); c.fillStyle = tinta(P.pibbleTraco); c.beginPath(); c.moveTo(m - 17, 193); c.quadraticCurveTo(m - 11, 178, m, 180); c.quadraticCurveTo(m + 11, 178, m + 17, 193); c.quadraticCurveTo(m, 189, m - 17, 193); c.fill();
     c.fillStyle = tinta(P.aeroCoral); c.beginPath(); c.moveTo(m - 12, 236); c.lineTo(m + 12, 236); c.lineTo(m + 22, 300); c.lineTo(m, 322); c.lineTo(m - 22, 300); c.fill();
   });
 }
@@ -103,7 +104,7 @@ export class BanhoDoPibble {
   private readonly bolotas: THREE.InstancedMesh; private readonly lugar: Array<{ x: number; y: number; z: number; e: number; q: number }> = [];
   private readonly gotas: THREE.InstancedMesh; private readonly o = new THREE.Object3D(); private t = 0; private abre = 0;
   constructor() {
-    const r = sorteio(31); this.bolotas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), toon(P.espumaDeSabao), 46); this.bolotas.frustumCulled = false; for (let i = 0; i < 46; i++) { const a = r() * 6.283, d = Math.sqrt(r()); this.lugar.push({ x: BARRIGA.x + Math.cos(a) * d * 0.13, y: BARRIGA.y + 0.032 * (1 - d * d) - 0.055 * d ** 4, z: BARRIGA.z + Math.sin(a) * d * 0.115, e: 0.02 + r() * 0.026, q: d * 0.6 + r() * 0.35 }); }
+    const r = sorteio(31); this.bolotas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 12, 9), toon(P.espumaDeSabao), 46); this.bolotas.frustumCulled = false; for (let i = 0; i < 46; i++) { const a = r() * 6.283, d = Math.sqrt(r()); const u = Math.cos(a) * d * 0.13, v = 0.026 * (1 - d * d) - 0.055 * d ** 4, c = Math.cos(BARRIGA.tomba), n = Math.sin(BARRIGA.tomba); this.lugar.push({ x: BARRIGA.x + u * c + v * n, y: BARRIGA.y - u * n + v * c, z: BARRIGA.z + Math.sin(a) * d * 0.115, e: 0.02 + r() * 0.026, q: d * 0.6 + r() * 0.35 }); }
     this.gotas = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0075, 0.06, 3, 7), toon(P.aeroTelaClara, { opacity: 0.85, glow: 0.35 }), 46); this.gotas.frustumCulled = false; this.gotas.userData.semSombra = true; this.group.add(this.bolotas, this.gotas); this.group.name = 'banho-do-pibble'; this.update(0);
   }
   update(dt: number): void {
