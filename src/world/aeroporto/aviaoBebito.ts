@@ -5,6 +5,7 @@ import { hex, por, texturaDePlaca, torneado } from '../moveisDaBoutique';
 import { Lote } from '../lojaDeRoupas';
 import { sorteio } from '../texturasDeChao';
 import { caixa, haste, juntas, pronta, rolo } from './kit';
+import { caraDoPibble } from './caraDoPibble';
 import { logoDaWMB } from './checkin';
 import { letra, pictograma } from './texturasDoAeroporto';
 
@@ -157,11 +158,11 @@ export function aviaoBebito(portaAberta = true, vivo = false): THREE.Group {
   // o trem da frente
   const tf = parte('trem-0', 0, 1.7, -3.6), tz0 = -3.6 - tf.z; haste(tf.em, P.aeroAluminio, 0.075, 1.3, 0, 0.32 - tf.y, tz0, 10); for (const d of [-0.16, 0.16]) { rolo(tf.em, P.aeroBorracha, 0.34, 0.18, 'x', d, 0.34 - tf.y, tz0, 20); rolo(tf.em, P.aeroAluminio, 0.16, 0.2, 'x', d, 0.34 - tf.y, tz0, 12); } for (const s of [-1, 1]) por(tf.em, caixa(0.04, 0.55, 1.0, 0.02, 1), P.aeroAco, s * 0.4, 1.25 - tf.y, -3.5 - tf.z);
   por(tf.em, new THREE.SphereGeometry(0.08, 10, 8), toon(P.bebitoFarol, { glow: 0.9 }), 0, 1.15 - tf.y, -3.42 - tf.z);
-  // o leme: coral com o coração dos dois lados
+  // o leme: coral, com a CARA DO PIBBLE dos dois lados (pedido do Renan)
   const leme = new THREE.Shape(); leme.moveTo(0, 0); leme.bezierCurveTo(-1.0, 0.25, -1.5, 0.9, -2.5, 2.9); leme.quadraticCurveTo(-3.0, 4.5, -3.3, 4.75); leme.lineTo(-4.7, 4.75); leme.lineTo(-4.35, 0); leme.closePath();
   const gl = new THREE.ExtrudeGeometry(leme, { depth: 0.1, bevelEnabled: true, bevelThickness: 0.09, bevelSize: 0.08, bevelSegments: 3, curveSegments: 10 }); gl.translate(0, 0, -0.05); gl.rotateY(-Math.PI / 2);
   // a forma está no plano XY com o comprimento em −X: o giro põe o comprimento em −Z
-  const pintLeme = texturaDePlaca('aero-leme', 512, 512, (c, w, h) => { const gr = c.createLinearGradient(0, h, w, 0); gr.addColorStop(0, hex(P.aeroMarca)); gr.addColorStop(0.5, hex(P.aeroMarca)); gr.addColorStop(0.501, hex(P.aeroCoral)); c.fillStyle = gr; c.fillRect(0, 0, w, h); pictograma(c, 'coracao', w * 0.4, h * 0.2, h * 0.34, '#ffffff', hex(P.aeroCoral)); });
+  const pintLeme = texturaDePlaca('aero-leme', 1024, 1024, (c, w, h) => { const gr = c.createLinearGradient(0, h, w, 0); gr.addColorStop(0, hex(P.aeroMarca)); gr.addColorStop(0.4, hex(P.aeroMarca)); gr.addColorStop(0.401, hex(P.aeroCoral)); c.fillStyle = gr; c.fillRect(0, 0, w, h); caraDoPibble(c, w * 0.695, h * 0.575, 1.47, 12); });
   const pl = gl.attributes.position, ul = gl.attributes.uv; for (let i = 0; i < pl.count; i++) ul.setXY(i, -pl.getZ(i) / 4.8, pl.getY(i) / 4.8);
   por(g, gl, toon(0xffffff, { mapa: pintLeme }), 0, E + 1.35, -21.3);
   por(g, new THREE.SphereGeometry(0.09, 8, 6), toon(0xff5a4f, { glow: 0.9 }), 0, E + R + 0.05, -11);

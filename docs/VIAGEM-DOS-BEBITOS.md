@@ -75,6 +75,7 @@ Preguiça.
   voa, e ele passa a despachar de barriga para cima. Quando a dupla vai embora, pula fora e se sacode. A reunião: o que quer
   dizer WMB, e "Quem lava a barriga do chefe?" — um esfrega, a perninha dispara, a espuma cresce, o chuveirinho enxagua, a
   viagem é APROVADA e ele dorme no meio da ata. O logo (a cauda com a patinha) é o `logoDaWMB`, em `checkin.ts`;
+  a CARA dele (`caraDoPibble.ts`, pintada em canvas) está nos dois lados da CAUDA do avião (pedido do Renan) e no retrato;
 
 **Quem leva os dois até o céu** (`src/eventos/aeroporto/turmaDoVoo.ts`):
 

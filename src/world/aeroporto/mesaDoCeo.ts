@@ -6,6 +6,7 @@ import { esponjaDeMao } from '../lavagemDoOnibus';
 import { por, texturaDePlaca, torneado } from '../moveisDaBoutique';
 import { sorteio } from '../texturasDeChao';
 import { veioDeMadeira } from '../texturasDeCasa';
+import { caraDoPibble } from './caraDoPibble';
 import { logoDaWMB, patinha } from './checkin';
 import { caixa, comTextura, haste, impressa, pronta, rolo } from './kit';
 import { escrever, letra } from './texturasDoAeroporto';
@@ -38,12 +39,10 @@ function retrato(): THREE.CanvasTexture {
   return texturaDePlaca('aero-retrato-do-pibble', 384, 480, (c, w, h) => {
     const g = c.createRadialGradient(w * 0.42, h * 0.36, 30, w / 2, h / 2, h * 0.72); g.addColorStop(0, '#8d6b4a'); g.addColorStop(1, '#3d2a22'); c.fillStyle = g; c.fillRect(0, 0, w, h);
     const ov = (cor: number | string, x: number, y: number, rx: number, ry: number, a = 0): void => { c.fillStyle = typeof cor === 'number' ? tinta(cor) : cor; c.beginPath(); c.ellipse(x, y, rx, ry, a, 0, 7); c.fill(); }, m = w / 2;
-    const pelo = P.pibblePelo, fio = (l: number, desenho: () => void): void => { c.strokeStyle = tinta(P.pibbleTraco); c.lineWidth = l; c.lineCap = 'round'; c.beginPath(); desenho(); c.stroke(); };
+    const pelo = P.pibblePelo;
     ov('#8a2f38', m, h * 0.95, 200, 90); ov(pelo, m, 340, 128, 124); { const b = c.createRadialGradient(m, 356, 30, m, 356, 118); b.addColorStop(0, tinta(P.pibbleRosa)); b.addColorStop(0.55, tinta(P.pibbleRosa)); b.addColorStop(1, 'rgba(243,192,181,0)'); c.fillStyle = b; c.beginPath(); c.ellipse(m, 340, 126, 122, 0, 0, 7); c.fill(); } ov('#8a6a60', m + 4, 376, 3, 3);
-    for (const s of [-1, 1]) { ov(pelo, m + s * 128, 292, 22, 40, s * -0.9); ov(P.pibblePata, m + s * 150, 268, 16, 14); ov(pelo, m + s * 112, 118, 36, 30, s * 0.5); ov(P.pibblePata, m + s * 114, 121, 22, 18, s * 0.5); ov(pelo, m + s * 60, 184, 56, 52); }
-    ov(pelo, m, 146, 108, 88);
-    for (const s of [-1, 1]) { ov(P.pibbleTraco, m + s * 70, 140, 27, 23); ov('#ffffff', m + s * 70, 140, 25, 21); ov('#17151a', m + s * 75, 140, 20, 20.5); ov('#ffffff', m + s * 75 - 4, 131, 7, 5.5); fio(4, () => { c.moveTo(m + s * 14, 160); c.bezierCurveTo(m + s * 50, 154, m + s * 88, 190, m + s * 72, 212); c.bezierCurveTo(m + s * 54, 230, m + s * 34, 214, m + s * 16, 186); }); }
-    ov(P.pibbleTraco, m, 158, 17, 13); ov(P.pibblePeloEscuro, m, 157, 14, 10); fio(3.5, () => { c.moveTo(m, 170); c.lineTo(m, 180); c.moveTo(m - 13, 226); c.quadraticCurveTo(m, 232, m + 13, 226); c.moveTo(m - 13, 126); c.quadraticCurveTo(m, 122, m + 13, 126); }); c.fillStyle = tinta(P.pibbleTraco); c.beginPath(); c.moveTo(m - 17, 193); c.quadraticCurveTo(m - 11, 178, m, 180); c.quadraticCurveTo(m + 11, 178, m + 17, 193); c.quadraticCurveTo(m, 189, m - 17, 193); c.fill();
+    for (const s of [-1, 1]) { ov(pelo, m + s * 128, 292, 22, 40, s * -0.9); ov(P.pibblePata, m + s * 150, 268, 16, 14); }
+    caraDoPibble(c, m, 146);
     c.fillStyle = tinta(P.aeroCoral); c.beginPath(); c.moveTo(m - 12, 236); c.lineTo(m + 12, 236); c.lineTo(m + 22, 300); c.lineTo(m, 322); c.lineTo(m - 22, 300); c.fill();
   });
 }
