@@ -130,7 +130,7 @@ export function montarNatalNaSala(w: WorldBuilder, xJanela: number, zJanela: num
     tempo=Math.min(1,tempo+dt/(reduzir.matches ? .4 : 1.55)); pintar();
   });
   const acender = async (jogo: GameAPI): Promise<void> => {
-    const escolha=await jogo.ask(acesa?'Que luz fica mais bonita na nossa sala?':'A estrela já está no topo. Que luz vocês querem acender?', ['✨ Dourada','🎨 Colorida','Deixar para depois']);
+    const escolha=await jogo.ask(acesa?'Que luz fica mais bonita na nossa sala?':'A estrela já está no topo. Que luz a gente acende?', ['✨ Dourada','🎨 Colorida','Deixar para depois']);
     if(escolha!==0 && escolha!==1)return;
     const primeira=!acesa;
     colorida=escolha===1;

@@ -402,6 +402,15 @@ body.touch-device .hints .toque { display: block; }
 /* no celular: longe dos botões de girar (canto de cima à direita), e fora do caminho dos avisos e do nome da cena */
 body.touch-device .proximo-passo { max-width: calc(100% - 128px); }
 body.touch-device .hints:not(.hide) ~ .proximo-passo { top: 62px; }
+/* em tela pequena, o passo em poucas palavras e só a última linha da listinha (o resto está no diário) */
+.proximo-passo .curto { display: none; }
+@media (max-width: 620px), (max-height: 520px) {
+  .proximo-passo.tem-curto { max-width: min(230px, calc(100% - 128px)); }
+  .proximo-passo.tem-curto .texto { display: none; }
+  .proximo-passo.tem-curto:not(.fechado) .curto { display: block; margin-top: 2px; font-size: 13.5px; line-height: 1.35; font-weight: 700; }
+  .proximo-passo.tem-curto .itens { margin-top: 2px; }
+  .proximo-passo.tem-curto .itens span:not(:last-child) { display: none; }
+}
 body.touch-device #ui:has(.toasts .toast) .proximo-passo.show,
 body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; pointer-events: none; }
 
@@ -767,9 +776,12 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
 #ui .memorias .quadro {
   display: inline-block;
   vertical-align: top;
-  height: min(52vh, 480px);
-  width: auto;
-  max-width: 100%;
+  /* a altura manda (`--alto`), e a largura sai da proporção da peça (`--proporcao`, escrita pela `mostrarMemoria`);
+     quando a tela é estreita, a largura para no 100% e a altura desce junto: a foto nunca estica */
+  --alto: min(52vh, 480px);
+  width: min(100%, calc(var(--alto) * var(--proporcao, 1)));
+  height: auto;
+  min-width: 0;
   border-radius: 6px;
   background: #0a1120;
   padding: 0;
@@ -838,6 +850,32 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   font: inherit;
   font-weight: 800;
   cursor: pointer;
+}
+
+/* TELA BAIXA (o celular deitado): empilhados, o quadro ficava do tamanho de um selo e o "fechar" caía para fora da
+   tela. Aqui a folha vira duas colunas: a foto na altura toda, e do lado o título, a legenda e o botão. */
+@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+  .memorias .sheet {
+    display: grid;
+    grid-template-columns: auto minmax(150px, 230px);
+    grid-template-rows: 1fr auto auto auto auto auto 1fr;
+    column-gap: 26px;
+    width: fit-content;
+    max-width: calc(100% - 24px);
+    max-height: calc(100% - 12px);
+    padding: 16px 22px 16px 24px;
+    align-items: center;
+  }
+  .memorias .moldura { grid-column: 1; grid-row: 1 / -1; }
+  .memorias h2 { grid-column: 2; grid-row: 2; font-size: 20px; }
+  .memorias .sub { grid-column: 2; grid-row: 3; margin-bottom: 8px; font-size: 13px; }
+  .memorias .legenda { grid-column: 2; grid-row: 4; margin: 0; font-size: 13px; line-height: 1.4; }
+  .memorias .pontos { grid-column: 2; grid-row: 5; flex-wrap: wrap; }
+  .memorias .close { grid-column: 2; grid-row: 6; justify-self: center; margin-top: 12px; }
+  #ui .memorias .quadro {
+    --alto: calc(100vh - 64px);
+    width: min(calc(100vw - 330px), calc(var(--alto) * var(--proporcao, 1)));
+  }
 }
 
 /* -------------------------------------------------------------- mochila */
@@ -1010,8 +1048,16 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   color: #fff;
   font-size: 19px;
   letter-spacing: 0.03em;
+  white-space: nowrap;
 }
-.placar b { font-size: 14px; color: var(--ink-soft); }
+.placar b { font-size: 14px; color: var(--ink-soft); white-space: nowrap; }
+/* o aviso desce para baixo do placar: os dois moram no meio do topo, e um tapava o outro */
+#ui:has(.placar.show) .toasts { top: 70px; }
+@media (max-width: 480px) {
+  .placar { gap: 8px; padding: 6px 12px; }
+  .placar b { font-size: 12px; }
+  .placar .nums { padding: 2px 9px; font-size: 16px; }
+}
 
 /* ------------------------------------ o visor da sessão de fotos (o Noel) */
 .visor-de-foto {

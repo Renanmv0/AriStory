@@ -6,6 +6,7 @@ import { PALETTE as P } from '../palette';
 import { ARI, RENAN } from '../characters/cast';
 import { Vento } from '../core/shaders';
 import { fence, lamp, muroDoClube, poolWater, portaoDoClube, sebe, signBoard, tree } from '../world/props';
+import { pocaDeLuz } from '../world/furniture';
 import { bancoDePraca } from '../world/bancoDePraca';
 import { tapeteDeGrama } from '../world/texturasDeChao';
 import { fundir, fundirComoFundo } from '../world/fundir';
@@ -50,6 +51,9 @@ import type { KombiDoMano } from '../world/kombiDoMano';
 import { OndaVerde, RegaNaAlameda } from '../eventos/bebitoMobile/novidadesDoClube';
 import { agendarChegadaNoClube } from '../eventos/bebitoMobile/chegadaNoClube';
 import { pedidoSalvo } from '../eventos/bebitoMobile/pedidoSalvo';
+import { diaDeNatalNoParque, jaNevou } from '../eventos/Natal';
+import { montarNeve } from '../eventos/natal/neveNoParque';
+import { anoitecerLaFora, noiteDeNatalLaFora } from '../eventos/natal/noiteLaFora';
 import { AeroportoNaEstrada } from '../eventos/aeroporto/naEstrada';
 import { RECUO_DA_FAIXA, faixaPremium, trechoPremium } from '../world/aeroporto/avenidaDoAeroporto';
 
@@ -209,7 +213,15 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   const desconhecido = (rota.encontro?.personagem === 'tializ' && !g.flag(TIA_LIZ_CONHECIDA))
     || (rota.encontro?.personagem === 'flynn' && !g.flag('flynn-conhecido'))
     || (rota.encontro?.personagem === 'valentina' && !g.flag(VALENTINA_CONHECIDA));
-  const encontroSorteado = desconhecido ? undefined : rota.encontro;
+  /*
+   * O NATAL NA ESTRADA (`docs/NATAL.md` §5.17): desde a primeira neve ela é nevada como o parque e o clube, e nas duas
+   * noites de Natal é noite aqui também. No dia 25 a turma inteira está no Villa-Lobos: ninguém cruza a estrada (nem
+   * sopra bolhas nem ensaia na calçada), para ninguém estar em dois lugares.
+   */
+  const nevou = jaNevou(g) && !rotaDoAeroporto(rota.sentido);
+  const deNoite = nevou && noiteDeNatalLaFora(g);
+  const turmaNoParque = diaDeNatalNoParque(g);
+  const encontroSorteado = desconhecido || turmaNoParque ? undefined : rota.encontro;
   /*
    * O ROCCO, o rival dos Dogões (decisões do Renan, 2026-11-19): corre no LUGAR do Flynn (o sorteio das rotas não
    * muda) — a primeira vez logo depois de a dupla ter cruzado o Flynn na estrada, e depois meio a meio pela semente.
@@ -219,10 +231,10 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   const vemORocco = encontroSorteado?.personagem === 'flynn' && !busca.has('semRocco')
     && (busca.has('roccoNaEstrada') || oRoccoCorreNoLugar(pedido.semente, g.temMemoria('flynn-na-estrada'), g.temMemoria(MEMORIA_DO_ROCCO)));
   const encontroDaRota = vemORocco && encontroSorteado ? { ...encontroSorteado, personagem: 'rocco' as const } : encontroSorteado;
-  const semTorcida = encontroDaRota?.personagem === 'tializ';
-  const semBola = encontroDaRota?.personagem === 'flynn';
+  const semTorcida = turmaNoParque || encontroDaRota?.personagem === 'tializ';
+  const semBola = turmaNoParque || encontroDaRota?.personagem === 'flynn';
   // (e na viagem em que a Valentina passa de limusine, ela não está fazendo o ensaio de fotos na calçada)
-  const semEnsaio = encontroDaRota?.personagem === 'valentina';
+  const semEnsaio = turmaNoParque || encontroDaRota?.personagem === 'valentina';
   const L = rota.comprimento;
   const destino = destinoDaRota(rota.sentido);
   const ida = destino === 'parque';
@@ -261,7 +273,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   // ------------------------------------------------------------------ o chão e a luz
   w.ground({ width: 420, depth: L + 420, color: P.grass, z: -L / 2, textura: tapeteDeGrama(9), pedaco: [30, 10] });
   w.setBounds(-200, -L - 200, 200, 200);
-  if (rota.momento === 'tarde') {
+  if (rota.momento === 'tarde' && !nevou) {
     let posto = false;
     w.onUpdate(() => {
       // (o céu da cena entra depois do `build`: o da viagem vai no primeiro quadro)
@@ -280,6 +292,11 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
    */
   const vento = new Vento({ forca: 0.07, altura: 1, direcao: [0.86, 0.5] });
   const trechos: Array<{ grupo: THREE.Group; s0: number; s1: number }> = [];
+  // o que a neve cobre (cada trecho e a chegada) e a pista, que o trator limpou: só o polvilho
+  const pistas: THREE.Mesh[] = [];
+  const doCenario: THREE.Object3D[] = [];
+  /** onde a lanterna de cada poste pinta a neve, de noite (juntado no fundo, o poste perde o nome) */
+  const postesAcesos: Array<readonly [number, number, number]> = [];
   // a rota do aeroporto (só no `?aeroporto`): a via expressa, a avenida do terminal e os aviões
   const aeroporto = rotaDoAeroporto(rota.sentido) ? new AeroportoNaEstrada(w, rota, vento, naPista, naBeira, rumoEm, ALTO_DA_CALCADA, pedido.motorista === ARI.id ? RENAN : ARI) : null;
   for (let s0 = -TRECHO; s0 < L + 60; s0 += TRECHO) {
@@ -296,6 +313,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
       peca.position.copy(p);
       peca.rotation.y = giro;
       cenario.add(peca);
+      if (deNoite && peca.userData.peca === 'poste') postesAcesos.push([p.x, p.z, 2.6]);
     };
     const bioma = biomaEm(rota, Math.max(0, Math.min(L - 1, (s0 + s1) / 2)));
     const indice = Math.round(s0 / TRECHO);
@@ -382,9 +400,16 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
       por(lamp(), naPista(s0 + 18, PISTA.meia + PISTA.calcada - 0.45, ALTO_DA_CALCADA), 0);
     }
     grupo.add(fundirComoFundo(cenario));
-    if (flores.length) grupo.add(hortensias(flores));
-    if (moitas.length) grupo.add(capins(moitas, vento));
-    if (roxas.length) grupo.add(lavandas(roxas, vento));
+    // (com neve, os canteiros ficaram por baixo dela, como o capim da beira dos caminhos do parque)
+    if (!nevou) {
+      if (flores.length) grupo.add(hortensias(flores));
+      if (moitas.length) grupo.add(capins(moitas, vento));
+      if (roxas.length) grupo.add(lavandas(roxas, vento));
+    }
+    if (nevou) {
+      doCenario.push(grupo);
+      grupo.traverse((o) => { if (o.name === 'pista') pistas.push(o as THREE.Mesh); });
+    }
     w.add(grupo);
     trechos.push({ grupo, s0, s1 });
   }
@@ -504,6 +529,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   // (a via expressa do aeroporto tem a placa dela, por cima da pista)
   if (!paraAeroporto) chegada.add(placa);
   w.add(fundir(chegada));
+  if (nevou) doCenario.push(chegada);
 
   // ---------------------------------------------------------------- os eventos
   const respingos = new Respingos();
@@ -549,9 +575,10 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     if (semTorcida && e.tipo === 'torcida') return;
     if (semBola && e.tipo === 'bola-do-flynn') return;
     if (semEnsaio && e.tipo === 'ensaio-da-valentina') return;
+    if (nevou && e.tipo === 'rega') return; // ninguém rega canteiro nevado
     const vivo: Vivo = { e, indice, relogio: 0, assustou: false, parou: false, contou: false, bateu: false, passou: false, avisou: false };
     const lFaixa = PISTA.meios[e.faixa];
-    if (e.bolhasDoCookie) { vivo.cookie = new BolhasDoCookie(naPista, e.s, rumoEm(e.s)); w.add(vivo.cookie.group); }
+    if (e.bolhasDoCookie && !turmaNoParque) { vivo.cookie = new BolhasDoCookie(naPista, e.s, rumoEm(e.s)); w.add(vivo.cookie.group); }
     if (e.tipo === 'travessia') {
       w.add(faixaDePedestres(naPista, e.s));
       placaEm(e.bichos === 'patos' ? 'patos' : 'tigres', e.s - 34);
@@ -658,6 +685,11 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     }
     vivos.push(vivo);
   });
+  const neve = nevou ? montarNeve(w, {
+    doCenario, limpas: pistas, semVida: true,
+    chaoSolto: pistas.map((m) => [m, { jeito: 'polvilho', cor: P.neveDoChao, quanto: -0.06 }] as const),
+  }) : null;
+  if (deNoite) anoitecerLaFora(w, { lampadas: postesAcesos, chao: ALTO_DA_CALCADA });
   const cones = new Cones(pontosDeCone);
   w.add(cones.malha);
   const coracoes = new Coracoes(rota.coracoes.map((c) => naPista(c.s, c.l, 1.05)));
@@ -764,7 +796,20 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     const opcoes = FALAS[c.id === ARI.id ? 'ari' : 'renan'][momento];
     g.toast(`${c.name}: ${opcoes[Math.floor(rnd() * opcoes.length)]}`, '💬');
   };
-  if (rota.momento === 'tarde') carro.acenderFarois(true);
+  if (rota.momento === 'tarde' || deNoite) carro.acenderFarois(true);
+  // de noite o farol clareia a pista na frente do carro (luz pintada: duas manchas compridas que andam com ele)
+  const clarao = deNoite ? new THREE.Group() : null;
+  if (clarao) {
+    clarao.name = 'clarao-dos-farois';
+    for (const lado of [-1, 1]) {
+      const luz = pocaDeLuz(1, P.luzDoPoste, 0.85);
+      luz.scale.set(2.5, 8.5, 1);
+      luz.position.set(lado * 1.15, 0.045, 9.2);
+      luz.rotation.z = lado * -0.05;
+      clarao.add(luz);
+    }
+    w.add(clarao);
+  }
 
   // --------------------------------------------------------------- a câmera
   const olho = new V();
@@ -958,6 +1003,9 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     relogio += dt;
     vento.tique(dt);
     carro.update(dt);
+    if (clarao) { clarao.position.set(carro.group.position.x, 0, carro.group.position.z); clarao.rotation.y = carro.group.rotation.y; }
+    // (não neva dentro do carro: o abrigo anda com ele)
+    neve?.flocos.moverAbrigo(0, carro.group.position.x, carro.group.position.z, 2.1, 2.3);
     cones.update(dt);
     respingos.update(dt);
     if (aro) aro.rotation.z += dt * 0.12;

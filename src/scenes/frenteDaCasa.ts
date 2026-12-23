@@ -1,4 +1,5 @@
 import { neveBatida } from '../world/texturasDeGelo';
+import { nevarEmCima } from '../eventos/natal/neveNoParque';
 import { neveNoQuintal, quintalNevado } from '../eventos/natal/primeiraNeve';
 import { anoitecerLaFora, musicaDaNoiteDeNatal } from '../eventos/natal/noiteLaFora';
 import * as THREE from 'three';
@@ -372,6 +373,18 @@ export const frenteDaCasa: SceneDef = {
     for (const lado of [-1, 1]) {
       for (const z of [CALCADA.z0 - 1.2, zDeLa + 1.6]) plantar(lado * 36, z, 1.5);
       plantar(lado * 43, (RUA.z0 + RUA.z1) / 2 + lado * 1.5, 2.0);
+    }
+    // com neve, as copas, as sebes, os telhados da vizinhança e o poste também ficam brancos por cima (a árvore do
+    // quintal é peça do decorador: monta depois, e pode mudar de lugar — por isso a olhada de vez em quando)
+    if (nevado) {
+      const cobrir = nevarEmCima(w);
+      const DA_RUA = new Set(['arvore', 'poste', 'vizinhas-do-lado', 'vizinhas-de-la', 'quintal-arvore-florida']);
+      let espera = 0;
+      w.onUpdate((dt) => {
+        if ((espera -= dt) > 0) return;
+        espera = 0.8;
+        cobrir(w.root.children.filter((o) => DA_RUA.has(o.userData.peca as string)));
+      });
     }
     // o céu: nuvens paradas no alto, longe
     //

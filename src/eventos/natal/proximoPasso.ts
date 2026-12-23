@@ -52,14 +52,21 @@ export function proximoPassoDoNatal(g: Pick<GameAPI, 'flag'>): LembreteDoDiario 
  * lago" — os nomes dele, literais, sem contar o que tem lá): a cabana conta com a cena da pedra viva vista (não
  * precisa ganhar a partida), e a apresentação com o show assistido.
  */
+const QUEM_CONVERSA: Record<(typeof CONVERSAS_DO_DIA)[number], string> = {
+  noel: 'o Noel', corrida: 'a corrida em volta da árvore', irmas: 'as irmãs', gatito: 'o Gatito', fotos: 'a sessão de fotos',
+  'tia-liz': 'a Tia Liz', josefina: 'a Josefina (na porta da cabana, na beira do rio atrás da clareira)', capy: 'o Capy', walter: 'o Walter',
+};
 function itensDoDia(g: Pick<GameAPI, 'flag'>): Array<{ texto: string; feito: boolean; dica: string }> {
   const conversas = CONVERSAS_DO_DIA.filter((id) => g.flag(falouNoDia(id))).length;
   const total = CONVERSAS_DO_DIA.length;
+  // a dica diz só quem FALTA: com oito dos nove, a lista inteira não ajudava a achar o último
+  const faltam = CONVERSAS_DO_DIA.filter((id) => !g.flag(falouNoDia(id))).map((id) => QUEM_CONVERSA[id]);
+  const quemFalta = faltam.length > 1 ? `${faltam.slice(0, -1).join(', ')} e ${faltam[faltam.length - 1]}` : faltam[0] ?? '';
   const itens: Array<{ texto: string; feito: boolean; dica: string }> = [
     { texto: 'Olhar a árvore grande', feito: g.flag(ARVORE_DO_PARQUE),
       dica: 'A turma está no Villa-Lobos, em volta da árvore grande do cruzamento: chegue perto e olhe a árvore.' },
     { texto: `Feliz Natal à turma (${conversas} de ${total})`, feito: conversas >= total,
-      dica: 'Dar feliz Natal para cada um da turma espalhada pelo parque: o Noel, a corrida, as irmãs, o Gatito, as fotos, a Tia Liz, a Josefina (na porta da cabana, na beira do rio atrás da clareira), o Capy e o Walter.' },
+      dica: faltam.length === total ? `Dar feliz Natal para cada um da turma espalhada pelo parque: ${quemFalta}.` : `Dar feliz Natal para quem falta no parque: ${quemFalta}.` },
     { texto: 'Bolinha de neve no par', feito: g.flag(BOLINHA_NO_PAR),
       dica: 'Fazer uma bolinha em qualquer lugar com neve e jogar no par, que devolve!' },
     { texto: 'Ganhar a guerra de neve', feito: g.flag(GUERRA_GANHA),
@@ -104,7 +111,7 @@ function listaDoDia(g: Pick<GameAPI, 'flag'>): LembreteDoDiario | null {
   // e, por fora da conta das seis (pedido do Renan, 2026-12-21), quantos presentes com decoração já acharam no parque
   const achados = PRESENTES_DO_PARQUE.filter((f) => g.flag(f)).length;
   return {
-    icone: '🎄', titulo: `Dia de Natal: ${feitos} de ${itens.length}`, texto: falta.dica,
+    icone: '🎄', titulo: `Dia de Natal: ${feitos} de ${itens.length}`, texto: falta.dica, curto: falta.texto,
     itens: [
       ...itens.map(({ texto, feito }) => ({ texto, feito })),
       { texto: `Presentes com decoração: ${achados} de ${PRESENTES_DO_PARQUE.length}`, feito: achados >= PRESENTES_DO_PARQUE.length },

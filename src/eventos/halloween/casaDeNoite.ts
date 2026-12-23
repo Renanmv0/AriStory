@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { PALETTE as P } from '../../palette';
 import { claridade, flat } from '../../core/materials';
+import type { SceneAmbient } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 
 /*
@@ -30,12 +31,18 @@ export interface NoiteEmCasa {
   amanhecer(): void;
   /** a casa está de noite agora? */
   deNoite(): boolean;
+  /**
+   * de onde vem a luz da noite, para uma tomada de cena (o sofá olha para a TV, e a luz de sempre vem das costas
+   * dele: os rostos ficavam no escuro). `null` volta à de sempre
+   */
+  luzDe(direcao: [number, number, number] | null): void;
 }
 
 /** o vidro de sempre da `windowFrame` (o material é cacheado: dá para achar pela identidade) */
 const vidroDoDia = (): THREE.Material => flat(P.glass, 0.55);
 
-export function anoitecerEmCasa(w: WorldBuilder, { janelas, claridades }: JanelasDaCasa): NoiteEmCasa {
+/** `luz` acerta a noite por cima da penumbra de sempre (as noites de Natal são mais claras e mais quentes) */
+export function anoitecerEmCasa(w: WorldBuilder, { janelas, claridades }: JanelasDaCasa, luz: Partial<SceneAmbient> = {}): NoiteEmCasa {
   const g0 = w.game;
   const trocas: Array<{ malha: THREE.Mesh; dia: THREE.Material }> = [];
   for (const janela of janelas) {
@@ -61,20 +68,23 @@ export function anoitecerEmCasa(w: WorldBuilder, { janelas, claridades }: Janela
   let noite = true;
   // o céu de noite entra no primeiro quadro (no `build` a cena ainda não pôs o dela)
   let posto = false;
+  const ceu: Partial<SceneAmbient> = {
+    sky: P.noiteEmCasaCeu,
+    ambientColor: P.noiteEmCasaAmbiente,
+    ambientIntensity: 0.62,
+    sunColor: P.noiteEmCasaLuar,
+    sunIntensity: 0.32,
+    ...luz,
+  };
   w.onUpdate(() => {
     if (posto || !noite) return;
     posto = true;
-    g0.luzDoCeu({
-      sky: P.noiteEmCasaCeu,
-      ambientColor: P.noiteEmCasaAmbiente,
-      ambientIntensity: 0.62,
-      sunColor: P.noiteEmCasaLuar,
-      sunIntensity: 0.32,
-    });
+    g0.luzDoCeu(ceu);
   });
 
   return {
     deNoite: () => noite,
+    luzDe: (direcao) => { if (noite) g0.luzDoCeu(direcao ? { ...ceu, sunDir: direcao } : ceu); },
     amanhecer: () => {
       if (!noite) return;
       noite = false;

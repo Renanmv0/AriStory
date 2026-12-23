@@ -1602,7 +1602,7 @@ export function montarShowNoGelo(w: WorldBuilder, lago: LagoDoShow, plateia: Pla
         await conversa(g, [
           ['Jean-Luc', 'Attendez! Um presente para o meu público mais fiel.'],
           ['Jean-Luc', 'O uniforme do quebra-nozes do balé de Natal: a barretina, a jaqueta de gala, as botas… Um vermelho e um azul. Soldadinhos que combinam!'],
-          [A, 'A gente vai ficar igualzinho ao quebra-nozes do baú!'],
+          [A, 'A gente vai ficar igualzinho a um quebra-nozes de verdade!'],
           [R, 'Merci, Jean-Luc!'],
         ]);
         darKitDoJeanLuc(g, KIT_DO_SHOW);

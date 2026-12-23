@@ -208,6 +208,8 @@ export class CharacterRig {
    * com o pé dentro d'água, balançando mais — é o chutinho na água.
    */
   private jeitoDeSentar: JeitoDeSentar = 'banco';
+  private aconchego = 0;
+  private aconchegoAlvo = 0;
   /**
    * NO CARRO (o Bebito Mobile): sentado no banco, mas cada um do seu jeito —
    * quem DIRIGE leva as duas mãos ao volante (e elas acompanham o giro dele),
@@ -1898,8 +1900,16 @@ export class CharacterRig {
     }
   }
 
+  /**
+   * SENTADO, encosta no lado de alguém: positivo inclina para o `+X` do corpo, negativo para o `−X`, e zero volta a
+   * sentar reto. Entra e sai por peso (`aconchego`), por cima da pose de sentado.
+   */
+  aconchegar(quanto: number): void { this.aconchegoAlvo = quanto; }
+
   /** Sentado: pernas para a frente e corpo mais baixo. */
   setSitting(v: boolean, jeito: JeitoDeSentar = 'banco'): void {
+    if (!v && this.aconchego !== 0) { this.aconchego = 0; this.body.rotation.z = 0; }
+    if (!v) this.aconchegoAlvo = 0;
     this.sitting = v;
     this.jeitoDeSentar = jeito;
     if (!v) {
@@ -2571,6 +2581,12 @@ export class CharacterRig {
       this.poeAltura(Math.sin(this.phase) * 0.012);
       this.head.rotation.x = Math.sin(this.phase * 0.7) * 0.03;
       this.head.rotation.z *= 1 - Math.min(1, dt * 8);
+      if (this.aconchego !== 0 || this.aconchegoAlvo !== 0) {
+        this.aconchego += (this.aconchegoAlvo - this.aconchego) * (1 - Math.exp(-dt * 3.2));
+        if (this.aconchegoAlvo === 0 && Math.abs(this.aconchego) < 0.004) this.aconchego = 0;
+        this.body.rotation.z = -0.24 * this.aconchego;
+        this.head.rotation.z = -0.2 * this.aconchego;
+      }
       /**
        * SENTADO A POSE DE ITEM NAO ENTRA — o braco fica apoiado, e e assim que
        * tem que ser: quem senta no banco com o sorvete descansa a mao.

@@ -162,7 +162,7 @@ export function montarFiscalDaCeia(w:WorldBuilder,morador:JeanLuc,margem:{x:numb
           if(!viva)return;
         }
         camera(perto);
-        const virar=await g.ask(repetir?'Refazer a inspeção com o selo que vocês escolheram?':'O fiscal quer conferir o destinatário.', ['🏷️ Virar a etiqueta','Deixar para depois']);
+        const virar=await g.ask(repetir?'Refazer a inspeção com o selo que a gente escolheu?':'O fiscal quer conferir o destinatário.', ['🏷️ Virar a etiqueta','Deixar para depois']);
         if(!viva||virar!==0)return;
         await animar(.72,t=>{etiqueta.rotation.y=Math.PI*suave(t);});if(!viva)return;
         await g.say('Pour… Jean-Luc? Mas esse sou eu. Quer dizer, é um cidadão exemplar que conheço só de vista.', 'Fiscal da ceia');

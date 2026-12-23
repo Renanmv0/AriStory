@@ -122,6 +122,10 @@ export interface OpcoesDaNeveNaCena {
   abrigos?: AbrigoDaNeve[];
   /** o chão próprio da cena: cor de sempre → o que ela vira (por cima da tabela comum) */
   trocasExtras?: ReadonlyArray<readonly [number, Troca]>;
+  /** pedaços de chão que moram DENTRO de um grupo (a pista da estrada, em trechos) e a troca de cada um */
+  chaoSolto?: Iterable<readonly [THREE.Mesh, Troca]>;
+  /** sem as pegadas, o bafo e a neve dos galhos (ninguém anda a pé na estrada) */
+  semVida?: boolean;
 }
 
 /** separa uma lista de peças e nomes em dois conjuntos */
@@ -182,6 +186,33 @@ export function montarNeveNoParque(w: WorldBuilder, pecas: PecasDaNeve = {}): Ne
   return pronta;
 }
 
+/**
+ * SÓ A NEVE EM CIMA (sem trocar o chão, sem flocos nem céu), para o lugar que já tem a sua neve: as copas, as sebes
+ * e os telhados da rua do Ari, que continuavam verdes em volta de um jardim branco. Devolve a função que cobre as
+ * peças que chegarem depois (as que o decorador do quintal monta), e que só mexe em cada peça uma vez.
+ */
+export function nevarEmCima(w: WorldBuilder): (pecas: Iterable<THREE.Object3D>) => number {
+  const emCima = new NeveEmCima(P.neveEmCima);
+  const cobertas = new WeakSet<THREE.Object3D>();
+  w.aoDesmontar(() => emCima.dispose());
+  return (pecas) => {
+    let nevados = 0;
+    for (const peca of pecas) {
+      if (cobertas.has(peca)) continue;
+      cobertas.add(peca);
+      peca.traverse((x) => {
+        const m = x as THREE.Mesh;
+        if (!m.isMesh || Array.isArray(m.material) || (m.renderOrder > 0 && !m.material.depthWrite)) return;
+        const c = emCima.cobrir(m.material);
+        if (!c) return;
+        m.material = c;
+        nevados++;
+      });
+    }
+    return nevados;
+  };
+}
+
 export function montarNeve(w: WorldBuilder, o: OpcoesDaNeveNaCena = {}): NeveDoParque | null {
   const g = w.game;
   if (!jaNevou(g)) return null;
@@ -217,6 +248,12 @@ export function montarNeve(w: WorldBuilder, o: OpcoesDaNeveNaCena = {}): NeveDoP
     m.material = neve.material(mat, troca.jeito, troca.cor, troca.quanto ?? 0);
     m.userData.neve = troca.jeito;
     m.userData.neveQuanto = troca.quanto ?? 0;
+    trocados++;
+  }
+
+  for (const [m, troca] of o.chaoSolto ?? []) {
+    m.material = neve.material(m.material as THREE.MeshToonMaterial, troca.jeito, troca.cor, troca.quanto ?? 0);
+    m.userData.neve = troca.jeito;
     trocados++;
   }
 
@@ -271,7 +308,7 @@ export function montarNeve(w: WorldBuilder, o: OpcoesDaNeveNaCena = {}): NeveDoP
     flocos.dispose();
   });
   // as pegadas, o bafo e a neve que cai do galho (`vidaNaNeve.ts`)
-  w.root.userData.vidaNaNeve = montarVidaNaNeve(w);
+  if (!o.semVida) w.root.userData.vidaNaNeve = montarVidaNaNeve(w);
 
   const pronta: NeveDoParque = { trocados, nevados, materiaisNevados: emCima.quantas, flocos };
   w.root.userData.neve = pronta;

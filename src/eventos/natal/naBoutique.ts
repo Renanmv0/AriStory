@@ -99,7 +99,7 @@ export async function fimDaHistoriaNaPorta(g: GameAPI, estella: Bicho): Promise<
     estella.encarar(eu.x, eu.z);
     await g.wait(0.6);
     await falar(g, [
-      [E, 'E foi assim. Desde aquele dia ele não tirou mais a roupa.'],
+      [E, 'E foi assim. Desde a ceia ele não tirou mais a roupa.'],
       [A, 'Nem pra dormir?'],
       [E, 'Eu não perguntei, meus queridos. Tem coisa que é melhor não saber.'],
       [R, 'E as fotos? A Valentina ficou com elas?'],

@@ -46,6 +46,8 @@ export interface LugarDeNoite {
   arvore?: { x: number; z: number };
   /** as lâmpadas que não são poste (o lampião da porta, a janela acesa): (x, z, raio) da poça no chão */
   lampadas?: ReadonlyArray<readonly [number, number, number]>;
+  /** a altura do chão embaixo dos postes (0 é o de sempre) */
+  chao?: number;
 }
 
 /**
@@ -57,7 +59,7 @@ export function anoitecerLaFora(w: WorldBuilder, lugar: LugarDeNoite = {}): bool
   if (!noiteDeNatalLaFora(g)) return false;
   g.ceuDaCena(NOITE_COMO_BASE);
   w.root.userData.noiteLaFora = true;
-  const pocas = montarLuzDaNoiteNoParque(w, lugar.arvore ?? null, lugar.lampadas);
+  const pocas = montarLuzDaNoiteNoParque(w, lugar.arvore ?? null, lugar.lampadas, lugar.chao);
   let primeiro = true;
   let postes: { noite: number } | undefined;
   w.onUpdate(() => {

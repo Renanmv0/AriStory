@@ -1251,6 +1251,8 @@ export interface GameAPI {
    * lago, com as pernas penduradas e o pé na água.
    */
   setSitting(sentados: boolean, jeito?: 'banco' | 'beirada'): void;
+  /** sentados lado a lado, o Ari encosta a cabeça no ombro do Renan (e ele pende um tico para o Ari); entra e sai devagar */
+  aconchegar(sim: boolean): void;
   /**
    * O ARREMESSO DE LADO de quem é controlado ou do parceiro: o braço direito
    * vai para trás e varre baixo para a frente. É o gesto de quicar pedrinha e

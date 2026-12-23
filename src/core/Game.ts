@@ -2816,6 +2816,14 @@ export class Game implements GameAPI {
     this.parceiro.hold(olharX, olharZ);
   }
 
+  aconchegar(sim: boolean): void {
+    // de que lado o outro está sai do lugar dos dois na âncora (o banco, o sofá)
+    const lado = Math.sign(this.parceiro.object.position.x - this.player.object.position.x);
+    const ariJoga = this.playerId() === 'ari';
+    this.player.rig.aconchegar(sim ? lado * (ariJoga ? 1 : 0.4) : 0);
+    this.parceiro.rig.aconchegar(sim ? -lado * (ariJoga ? 0.4 : 1) : 0);
+  }
+
   /**
    * Os dois sentam — e sentam sempre DE MAOS DADAS.
    *

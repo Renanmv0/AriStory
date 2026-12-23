@@ -3011,6 +3011,9 @@ export const PALETTE = {
   noiteEmCasaCeu: 0x1c2140,
   noiteEmCasaAmbiente: 0x8d97d6,
   noiteEmCasaLuar: 0xa9bcff,
+  // a casa nas noites de Natal: a penumbra mais clara e a luz quente do pisca e das velas
+  noiteDeNatalAmbiente: 0xc9b4cf,
+  noiteDeNatalLuz: 0xffcf98,
   vidroDeNoite: 0x27305e,
   luarNaJanela: 0x9fb4ff,
   /**

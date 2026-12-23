@@ -416,7 +416,7 @@ export async function noiteDosPresentes(c: CenaDaCeia): Promise<void> {
       id: 'natal-2026-papai-noel', title: 'O saco do Papai Noel', place: 'Ceia no Villa-Lobos', icon: '🎅',
       note: 'O Noel saiu de trás da árvore vestido de Papai Noel e entregou os presentes da turma da escola. No fundo do saco, o caderno de figurinos da Estella.',
     });
-    g.toast('📒 Caderno de figurinos: a tecla C (ou o 📒) escolhe a roupa da turma', '📒');
+    g.toast('Caderno de figurinos: a tecla C (ou o 📒) escolhe a roupa da turma', '📒');
     await g.say('E agora… bora pra casa esperar a meia-noite? Só nós dois.', RENAN.name);
   } finally {
     entrada?.desfazer();

@@ -1922,7 +1922,11 @@ export class NeveDoChao {
             #else
               diffuseColor.rgb *= uCorDaNeve * neve;
             #endif
-            neveFaiscas = (neveFaisca(mundo, 7.0, uTempo, 0.0, px) + 0.7 * neveFaisca(mundo, 11.0, uTempo * 1.3, 5.1, px)) * cobre;
+            // numa câmera de cena o chão vai até o horizonte: longe, a faísca fica menor que o pixel, e o chão inteiro
+            // virava chuvisco de pontinhos brancos. Ela só pisca perto (na isométrica, onde tudo está à mesma
+            // distância, continua em toda parte)
+            float faiscaDePerto = isOrthographic ? 1.0 : 1.0 - smoothstep(0.01, 0.035, px);
+            neveFaiscas = faiscaDePerto * (neveFaisca(mundo, 7.0, uTempo, 0.0, px) + 0.7 * neveFaisca(mundo, 11.0, uTempo * 1.3, 5.1, px)) * cobre;
           }`,
         )
         .replace(
@@ -1980,6 +1984,11 @@ export class FlocosDeNeve {
   readonly malha: THREE.Mesh;
   private readonly mat: THREE.ShaderMaterial;
   private readonly geo: THREE.InstancedBufferGeometry;
+
+  /** o abrigo que ANDA (o carro na estrada: não neva dentro da cabine): muda a vaga `i` das quatro */
+  moverAbrigo(i: number, x: number, z: number, raio: number, teto: number): void {
+    (this.mat.uniforms.uFora.value as THREE.Vector4[])[i].set(x, z, raio, teto);
+  }
 
   constructor(quantos: number, caixa: readonly [number, number, number], abrigos: readonly AbrigoDaNeve[] = [], semente = 2512) {
     const base = new THREE.PlaneGeometry(1, 1);

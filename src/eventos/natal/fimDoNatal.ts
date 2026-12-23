@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import type { GameAPI, ItemDef } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import type { MemoriaPintada } from '../../world/memoriasData';
 import { flashDaFoto } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { ARI, RENAN } from '../../characters/cast';
@@ -9,13 +8,14 @@ import { fichaDoItem } from '../../world/itens';
 import { NATAL_DO_ARI, NATAL_DO_RENAN } from '../../world/figurinosDeNatal';
 import { mantaNoColo } from '../../world/natal/enfeitesDaCeia';
 import { anoitecerEmCasa, type NoiteEmCasa } from '../halloween/casaDeNoite';
-import { luzDeNatalNaSala, luzDeNatalNoQuarto } from './luzDeNatalDeNoite';
+import { LUZ_DA_NOITE_DE_NATAL, LUZ_NO_SOFA, luzDeNatalNaSala, luzDeNatalNoQuarto } from './luzDeNatalDeNoite';
 import type { PecasDoQuarto } from '../halloween/noQuarto';
 import type { PecasDaSala } from './meiaNoite';
 import { DIA_DE_NATAL, FIM_DO_NATAL, FOTO_DOS_DOIS, natalAtivo } from '../Natal';
 import { diaDeNatalCompleto, fotoNaArvoreFeita } from './proximoPasso';
 import { guardarOsEnfeitesDeNatal } from '../quintal';
 import { noiteDaVespera } from './noiteLaFora';
+import { cartaoDeNatal, guardarNossaFoto } from './cartaoDoRenan';
 
 /*
  * O FIM DO NATAL (`docs/NATAL.md` §5.7; as respostas do Renan, 2026-12-09).
@@ -40,8 +40,6 @@ import { noiteDaVespera } from './noiteLaFora';
 
 /** a foto dos dois já foi tirada (a sala de noite espera os dois irem dormir) — mora em `Natal.ts` */
 export { FOTO_DOS_DOIS };
-/** a mensagem do cartão, escrita pelo Renan (2026-12-09) — vai LITERAL, quem quer que esteja jogando */
-export const MENSAGEM_DO_RENAN = 'Feliz Natal bebito, nosso primeiro natal juntos e o primeiro de muitos, te amo princeso 💗';
 /** a memória do fim */
 export const MEMORIA_DO_FIM = 'natal-2026-nosso-primeiro-natal';
 /** a roupa de cada um antes da última noite (os ids), para vestir de volta na manhã do dia 26 */
@@ -83,157 +81,7 @@ function vestirARoupaDeAntes(g: GameAPI): void {
 const deCasa = (pecas: readonly ItemDef[]): ItemDef[] => pecas.filter((p) => p.slot !== 'pes');
 
 // ------------------------------------------------------------------ o cartão
-
-/** os flocos que caem devagar no papel do cartão (sorteados uma vez) */
-const FLOCOS = Array.from({ length: 26 }, (_, i) => ({
-  x: (i * 157.3) % 400, y: (i * 89.7) % 500, r: 1.4 + (i % 4) * 0.7, v: 9 + (i % 5) * 4, fase: i * 1.7,
-}));
-
-/** um raminho de azevinho (duas folhas e três frutinhas) num canto do cartão */
-function azevinho(ctx: CanvasRenderingContext2D, x: number, y: number, giro: number): void {
-  ctx.save();
-  ctx.translate(x, y);
-  ctx.rotate(giro);
-  for (const lado of [-1, 1]) {
-    ctx.save();
-    ctx.rotate(lado * 0.55);
-    ctx.fillStyle = '#2f6b4f';
-    ctx.beginPath();
-    ctx.moveTo(0, 0);
-    for (let i = 0; i <= 6; i++) {
-      const t = i / 6;
-      const bico = i % 2 ? 7 : 3;
-      ctx.lineTo(t * 34, -bico * Math.sin(t * Math.PI) - 2);
-    }
-    for (let i = 6; i >= 0; i--) {
-      const t = i / 6;
-      const bico = i % 2 ? 7 : 3;
-      ctx.lineTo(t * 34, bico * Math.sin(t * Math.PI) + 2);
-    }
-    ctx.closePath();
-    ctx.fill();
-    ctx.strokeStyle = '#1f4a36';
-    ctx.lineWidth = 1;
-    ctx.beginPath();
-    ctx.moveTo(2, 0);
-    ctx.lineTo(32, 0);
-    ctx.stroke();
-    ctx.restore();
-  }
-  for (const [bx, by] of [[0, -4], [-5, 3], [5, 3]] as const) {
-    ctx.fillStyle = '#c0283a';
-    ctx.beginPath();
-    ctx.arc(bx, by, 4.2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = 'rgba(255,255,255,0.7)';
-    ctx.beginPath();
-    ctx.arc(bx - 1.3, by - 1.4, 1.2, 0, Math.PI * 2);
-    ctx.fill();
-  }
-  ctx.restore();
-}
-
-/** quebra o texto em linhas que caibam em `largura` */
-function linhas(ctx: CanvasRenderingContext2D, texto: string, largura: number): string[] {
-  const saida: string[] = [];
-  let atual = '';
-  for (const palavra of texto.split(' ')) {
-    const tenta = atual ? `${atual} ${palavra}` : palavra;
-    if (ctx.measureText(tenta).width > largura && atual) {
-      saida.push(atual);
-      atual = palavra;
-    } else atual = tenta;
-  }
-  if (atual) saida.push(atual);
-  return saida;
-}
-
-/**
- * O CARTÃO DE NATAL: o papel creme com o filete vermelho e verde, o azevinho nos cantos, a FOTO DOS DOIS numa
- * polaroid presa com fita (o recorte quadrado do meio da tela, para servir à tela deitada e à do celular em pé) e a
- * mensagem do Renan na letra dele (a Kalam, a mesma do Bebito book), com a neve caindo devagar por cima.
- */
-export function cartaoDeNatal(foto: string): MemoriaPintada {
-  const img = new Image();
-  if (foto) img.src = foto;
-  return {
-    id: 'cartao-de-natal-2026', titulo: 'Feliz Natal', lugar: 'Sala da casa do Ari',
-    legenda: 'O nosso primeiro Natal juntos.', proporcao: 0.8,
-    pintar(ctx, w, h, t) {
-      ctx.save();
-      ctx.scale(w / 400, h / 500);
-      // o papel
-      const papel = ctx.createLinearGradient(0, 0, 0, 500);
-      papel.addColorStop(0, '#fff8ea');
-      papel.addColorStop(1, '#fbeed6');
-      ctx.fillStyle = papel;
-      ctx.fillRect(0, 0, 400, 500);
-      ctx.strokeStyle = '#b8323f';
-      ctx.lineWidth = 4;
-      ctx.strokeRect(12, 12, 376, 476);
-      ctx.strokeStyle = '#2f6b4f';
-      ctx.lineWidth = 1.5;
-      ctx.strokeRect(20, 20, 360, 460);
-      azevinho(ctx, 30, 30, 0.75);
-      azevinho(ctx, 370, 30, Math.PI - 0.75);
-      azevinho(ctx, 30, 470, -0.75);
-      azevinho(ctx, 370, 470, Math.PI + 0.75);
-
-      // a polaroid, um tiquinho torta, com a sombra no papel
-      ctx.save();
-      ctx.translate(200, 160);
-      ctx.rotate(-0.035);
-      // a foto é deitada (4 por 3): o recorte do meio da tela, que no celular em pé é a largura inteira
-      const L = 272, A = 204;
-      ctx.fillStyle = 'rgba(80,50,30,0.18)';
-      ctx.fillRect(-L / 2 - 12 + 4, -A / 2 - 12 + 6, L + 24, A + 58);
-      ctx.fillStyle = '#ffffff';
-      ctx.fillRect(-L / 2 - 12, -A / 2 - 12, L + 24, A + 58);
-      ctx.fillStyle = '#1d2433';
-      ctx.fillRect(-L / 2, -A / 2, L, A);
-      if (img.complete && img.naturalWidth > 0) {
-        const lw = Math.min(img.naturalWidth, img.naturalHeight * (4 / 3));
-        const lh = lw * 0.75;
-        ctx.drawImage(img, (img.naturalWidth - lw) / 2, (img.naturalHeight - lh) / 2, lw, lh, -L / 2, -A / 2, L, A);
-      }
-      // a data na barra branca da polaroid, à mão
-      ctx.fillStyle = '#7a6a5c';
-      ctx.textAlign = 'center';
-      ctx.font = '17px Kalam, "Segoe Print", cursive';
-      ctx.fillText('25/12/2026', 0, A / 2 + 32);
-      // a fita que prende a polaroid no cartão
-      ctx.save();
-      ctx.translate(0, -A / 2 - 12);
-      ctx.rotate(0.05);
-      ctx.fillStyle = 'rgba(232,214,170,0.82)';
-      ctx.fillRect(-34, -10, 68, 20);
-      ctx.restore();
-      ctx.restore();
-
-      // a mensagem, na letra do Renan
-      ctx.fillStyle = '#8c2638';
-      ctx.textAlign = 'center';
-      ctx.font = '23px Kalam, "Segoe Print", cursive';
-      const ls = linhas(ctx, MENSAGEM_DO_RENAN, 330);
-      const y0 = 372 + Math.max(0, 3 - ls.length) * 15;
-      ls.forEach((l, i) => ctx.fillText(l, 200, y0 + i * 29));
-
-      // a neve caindo devagar por cima do cartão
-      ctx.fillStyle = 'rgba(255,255,255,0.9)';
-      ctx.strokeStyle = 'rgba(150,170,195,0.5)';
-      ctx.lineWidth = 0.6;
-      for (const f of FLOCOS) {
-        const y = (f.y + t * f.v) % 520 - 10;
-        const x = f.x + Math.sin(t * 0.8 + f.fase) * 6;
-        ctx.beginPath();
-        ctx.arc(x, y, f.r, 0, Math.PI * 2);
-        ctx.fill();
-        ctx.stroke();
-      }
-      ctx.restore();
-    },
-  };
-}
+// (o cartão do Renan, com a mensagem dele, mora em `cartaoDoRenan.ts`)
 
 // ------------------------------------------------------------------ a sala
 
@@ -256,7 +104,7 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
   if (!noiteDoDia25(g0)) return NADA;
 
   // a casa de noite: o luar na janela, a árvore piscando e o abajur (a mesma noite da meia-noite)
-  anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades });
+  const noite = anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades }, LUZ_DA_NOITE_DE_NATAL);
   luzDeNatalNaSala(w, true);
   const estado = { foto: '', flash: false, manta: false };
   w.root.userData.ultimaNoite = estado;   // para o teste (`scripts/natalFinal.mjs`)
@@ -366,6 +214,7 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
         g.rideCompanion(pecas.assento, v(0.52, 0.02, 0), 1, 0);
         g.setSitting(true);
         manta.visible = estado.manta = true;
+        noite.luzDe(LUZ_NO_SOFA);
         filmar(NO_SOFA, true);
         await g.escurecerTela(false);
         await animar(0.8);
@@ -426,12 +275,26 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
         if (!viva) return;
         await g.lerCarta(cartaoDeNatal(estado.foto));
         if (!viva) return;
+        guardarNossaFoto(estado.foto);
         g.setFlag(FOTO_DOS_DOIS);
-        // a foto pintada entra no quadro do quarto (`eventos/natal/nossaFotoDeNatal.ts`, a trava é esta flag)
-        g.toast('A nossa foto foi para o quadro de memórias', '🖼️');
 
+        // quem recebeu REAGE (as falas são provisórias): o cartão é o presente da noite, e fechava direto no "bora dormir"
         filmar(NO_SOFA);
         await animar(0.9);
+        await conversa([[A, 'Ai, bebito… Assim eu choro.']]);
+        if (!viva) return;
+        g.aconchegar(true);
+        g.som('beijo');
+        g.soltarCoracoes(4);
+        await animar(1.6);
+        await conversa([
+          [R, 'Não chora, não. Vem cá.'],
+          [A, 'Esse cartão vai pro quadro, do lado da nossa foto. Pra eu ler sempre.'],
+        ]);
+        if (!viva) return;
+        // a foto pintada e o cartão entram no quadro do quarto (`nossaFotoDeNatal.ts` e `cartaoDoRenan.ts`, a trava é a flag)
+        g.toast('A nossa foto e o cartão estão no quadro de memórias', '🖼️');
+        await animar(0.8);
         await conversa([
           [R, 'Bora dormir? Amanhã já é dia 26.'],
           [A, 'Bora. Mas devagarinho, que esse sofá com a manta tá bom demais.'],
@@ -443,7 +306,9 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
         if (sofa) { sofa.label = 'Sentar no sofá'; sofa.icon = '🛋️'; }
       } finally {
         if (viva) {
+          g.aconchegar(false);
           g.setSitting(false);
+          noite.luzDe(null);
           g.setCameraOmbro(null);
           alvo = null;
           camera = null;
@@ -471,7 +336,7 @@ export function montarFimDoNatalNoQuarto(w: WorldBuilder, pecas: PecasDoQuarto):
   // (na véspera, de volta da ceia, o quarto também fica de noite, como a sala — e a cama é a de sempre)
   if (!noiteDoDia25(g0) && !noiteDaVespera(g0)) return;
   // a casa inteira está de noite (o quarto também, antes da foto); a cama só fecha o Natal depois dela
-  const noite: NoiteEmCasa = anoitecerEmCasa(w, pecas);
+  const noite: NoiteEmCasa = anoitecerEmCasa(w, pecas, LUZ_DA_NOITE_DE_NATAL);
   pecas.ligarAbajur(true);
   const tirarALuzDeNatal = luzDeNatalNoQuarto(w, { x: -2.2, z: -1.75 });
   if (!g0.flag(FOTO_DOS_DOIS)) return;

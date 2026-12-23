@@ -143,13 +143,13 @@ export function montarPortaAgulhas(w:WorldBuilder,terreo:T.Group,caixa:{x:number
         }
         g.som('folhear');await animar(.92,t=>{abrir(t);deslizar(olho,mira,aberto,miolo,t);});
         if(!ativa)return;
-        const sabor=g.flag(CORACAO)?'coração de goiabada':'estrela de baunilha';
-        if(entregue){await g.say('Olha onde ela deixou o nosso '+sabor+'. Ainda dá para sentir o cheirinho.', 'Renan');return;}
+        const goiabada=g.flag(CORACAO);
+        if(entregue){await g.say((goiabada?'Olha onde ela deixou o nosso coração de goiabada':'Olha onde ela deixou a nossa estrela de baunilha')+'. Ainda dá para sentir o cheirinho.', 'Renan');return;}
         const doce=doces[Number(g.flag(CORACAO))];
         estella.oferecerBiscoito(breve ? .25 : 1.75);
         await animar(.75,t=>{aba.rotation.x=1.02*t;doce.position.set(.208,.061+.063*t,-.004-.094*t);});
         if(!ativa)return;
-        await g.say('Um bolso só pro meu '+sabor+'! Eu já perdi um biscoito dentro de um novelo. Passei a tarde inteira tricotando farelo.', 'Estella');
+        await g.say((goiabada?'Um bolso só pro meu coração de goiabada':'Um bolso só pra minha estrela de baunilha')+'! Eu já perdi um biscoito dentro de um novelo. Passei a tarde inteira tricotando farelo.', 'Estella');
         if(!ativa)return;
         const rosto=estella.apoioDoCapacete.getWorldPosition(new T.Vector3());
         const retrato=rosto.clone().add(v(.28,.26,1.22));

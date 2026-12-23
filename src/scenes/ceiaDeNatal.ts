@@ -108,7 +108,7 @@ export const ceiaDeNatal:SceneDef={
     // depois da noite dos presentes: a noite dos dois, em casa, esperando a meia-noite (`eventos/natal/meiaNoite.ts`)
     const irParaCasa=w.interact({id:'natal:ir-para-casa',x:1.75,z:4.75,radius:1.5,priority:1,label:'Ir para casa esperar a meia-noite',icon:'🏠',
       onInteract:async()=>{
-        const i=await g.ask('A ceia ainda vai longe, mas a meia-noite é de vocês dois. Ir para casa?',['🏠 Ir para casa','Ficar mais um pouco']);
+        const i=await g.ask('A ceia ainda vai longe, mas a meia-noite é só nossa. Ir para casa?',['🏠 Ir para casa','Ficar mais um pouco']);
         if(i!==0||!viva)return;
         g.setFlag(NOITE_EM_CASA);
         g.goTo('casa','da-rua');
@@ -118,7 +118,7 @@ export const ceiaDeNatal:SceneDef={
     let avisouDeCasa=false;
     w.onUpdate(()=>{
       irParaCasa.enabled=g.flag(PRESENTES_DA_ESCOLA)&&!g.flag(MEIA_NOITE);
-      if(irParaCasa.enabled&&!avisouDeCasa&&!g.emDialogo()){avisouDeCasa=true;g.toast('A plaquinha da saída leva para casa: a meia-noite é de vocês dois.','🏠');}
+      if(irParaCasa.enabled&&!avisouDeCasa&&!g.emDialogo()){avisouDeCasa=true;g.toast('A plaquinha da saída leva para casa: a meia-noite é só de vocês dois.','🏠');}
     });
     let passo:((dt:number)=>void)|undefined,terminar:(()=>void)|undefined;
     w.onUpdate((dt,t)=>{
@@ -226,7 +226,7 @@ export const ceiaDeNatal:SceneDef={
         const presentes=servido&&!g.flag(PRESENTES_DA_ESCOLA);
         const opcoes=servido?['📷 Reunir a turma','Ficar na festa']:['❄️ Servir o globo','Ficar na festa'];
         if(presentes)opcoes.unshift('🎅 Chamar o Papai Noel');
-        const escolha=await g.ask(presentes?'O último da lista: o saco de presentes da turma da escola, escondido atrás da árvore. Quem vai entregar?':servido?'A turma cabe em mais uma foto?':'O Mano guardou o meio da mesa para vocês.',opcoes);
+        const escolha=await g.ask(presentes?'O último da lista: o saco de presentes da turma da escola, escondido atrás da árvore. Quem vai entregar?':servido?'A turma cabe em mais uma foto?':'O Mano guardou o meio da mesa pra gente.',opcoes);
         if(!viva)return;
         if(presentes&&escolha===0){
           await comCamera(async()=>{await noiteDosPresentes(cenaDaCeia);},true);
@@ -268,7 +268,7 @@ export const ceiaDeNatal:SceneDef={
         },true);
       }});
     w.interact({x:-2.5,z:1.24,radius:1.25,label:'Espiar os pratos da ceia',icon:'🍽️',onInteract:async()=>{
-      const i=await g.ask('O que vocês querem provar?', ['🍫 Rocambole da Tia Liz','🍮 Pudim do Noel','🥖 Pãezinhos de coelho','Voltar pra mesa']);
+      const i=await g.ask('O que a gente prova primeiro?', ['🍫 Rocambole da Tia Liz','🍮 Pudim do Noel','🥖 Pãezinhos de coelho','Voltar pra mesa']);
       if(!viva||i<0||i>2)return;
       await comCamera(async()=>{
         const x=[-2.28,1.31,3][i];camera(vista(x,1.04,i===2?.18:.04,.25,.46,.91));

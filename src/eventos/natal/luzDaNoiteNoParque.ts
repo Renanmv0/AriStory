@@ -34,6 +34,8 @@ export function montarLuzDaNoiteNoParque(
   arvore: { x: number; z: number } | null,
   /** outras lâmpadas da cena (o lampião da porta, a janela acesa): (x, z, raio) */
   outras: ReadonlyArray<readonly [number, number, number]> = [],
+  /** a altura do chão embaixo dos postes (a calçada da estrada é um degrau acima do asfalto) */
+  chao = 0,
 ): LuzDaNoiteNoParque {
   const quantas = { postes: 0, lanternas: 0, arvore: 0 };
   let lotes: Lote[] | null = null;
@@ -90,8 +92,8 @@ export function montarLuzDaNoiteNoParque(
     const tintaDasLanternas = lote(lanternasNaBeira, tintaDeLuz(P.luzDaVela, 0.55), 0.031, 'tinta-das-lanternas-na-neve');
     tintaDasLanternasRef = tintaDasLanternas;
     for (const l of [
-      lote(postes, tintaDeLuz(P.fogoDourado, 0.5), 0.029, 'tinta-dos-postes-na-neve'),
-      lote(postes, luzNoChao(P.luzDoPoste, 0.16), 0.03, 'luz-dos-postes-na-neve'),
+      lote(postes, tintaDeLuz(P.fogoDourado, 0.5), chao + 0.029, 'tinta-dos-postes-na-neve'),
+      lote(postes, luzNoChao(P.luzDoPoste, 0.16), chao + 0.03, 'luz-dos-postes-na-neve'),
       tintaDasLanternas, lanternas,
       // a árvore: uma roda larga e fraca, e o dourado mais forte junto do pé
       lote(daArvore, tintaDeLuz(P.fogoDourado, 0.42), 0.035, 'tinta-da-arvore-na-neve'),

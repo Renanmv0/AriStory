@@ -181,7 +181,7 @@ export function montarPresenteDoCapy(w:WorldBuilder, capy:Capy, cadeira:{x:numbe
         if(!viva)return;
         await g.say('Pra mim? Um momento. Vistoria de Natal. Redonda nos quatro cantos… Opa. Sobrou só o laço.', 'Capy');
         if(!viva)return;
-        const puxar=await g.ask('O Capy segura a boia. Vocês testam o laço?', ['🎀 Puxar de leve','Voltar depois']);
+        const puxar=await g.ask('O Capy segura a boia. Testar o laço?', ['🎀 Puxar de leve','Voltar depois']);
         if(!viva||puxar!==0)return;
         await animar(.83,t=>{
           const tracao=Math.sin(t*Math.PI)**2;

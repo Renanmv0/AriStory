@@ -1,6 +1,6 @@
 import { umPromptNoNatal } from '../eventos/natal/umPromptNoNatal';
 import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
-import { PRESENTE_JEAN_LUC, cabanaNoParque, ceiaNoParque, jaNevou, lagoCongelado, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
+import { PRESENTE_JEAN_LUC, cabanaNoParque, ceiaNoParque, diaDeNatalNoParque, jaNevou, lagoCongelado, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
 import { montarACabana } from '../eventos/natal/curlingNoRio';
 import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
 import { ceuDoDiaDeNatal } from '../eventos/natal/neveNoParque';
@@ -19,7 +19,7 @@ import { FerrisWheel } from '../world/ferrisWheel';
 import { bilheteriaDaRoda } from '../world/bilheteriaDaRoda';
 import { Cookie } from '../entities/bichos/Cookie';
 import { lojaDeRoupas } from '../world/lojaDeRoupas';
-import { fundir } from '../world/fundir';
+import { fundir, fundirComoFundo } from '../world/fundir';
 import { OnibusDaCidade } from '../world/onibusDaCidade';
 import { bebitoMobileNestaPagina } from '../eventos/BebitoMobile';
 import { DESCIDA_NO_PARQUE, montarBebitoNoParque, montarEstacionamento } from '../eventos/bebitoMobile/noParque';
@@ -501,7 +501,7 @@ export const villaLobos: SceneDef = {
     for (const [x, z, r, fica] of canteirosPraca) {
       const peca = w.place(canteiro(r, undefined, w.rng()), x, 0, z, w.range(0, 6.28));
       if (!fica) continue;
-      w.add(peca);
+      w.add(fundir(peca));
       w.blockCircle(x, z, r + 0.1);
     }
 
@@ -1573,7 +1573,9 @@ export const villaLobos: SceneDef = {
     const PIQUENIQUE = { x: -8.6, z: 18.4 };
     const mesa = w.add(w.place(picnicTable(), PIQUENIQUE.x, 0, PIQUENIQUE.z, 0.3));
     w.blockBox(PIQUENIQUE.x, PIQUENIQUE.z, 1, 0.9, 0.3);
-    if(ceiaNoParque(g)){
+    // (no dia 25 a ceia já foi: a mesa volta a ser a do piquenique)
+    const vaiParaACeia=(api:GameAPI):boolean=>ceiaNoParque(api)&&!diaDeNatalNoParque(api);
+    if(vaiParaACeia(g)){
       const indicacao=letreiroCeia('Ceia de Natal');
       const suporte=new THREE.Group();
       const estaca=new THREE.Mesh(new THREE.CylinderGeometry(.037,.048,1.07,12),toon(0x906c4b));
@@ -4950,10 +4952,16 @@ export const villaLobos: SceneDef = {
       }
     }
 
+    /*
+     * OS PRÉDIOS SÃO DOIS GRUPOS JUNTADOS (o do norte e o do leste): trinta e seis prédios soltos eram 2.262 malhas de
+     * cinco materiais, e toda câmera baixa das cenas (o show no lago, o tablado, a ceia) desenhava todas elas.
+     */
+    const aoNorte = new THREE.Group(), aoLeste = new THREE.Group();
+    aoNorte.userData.peca = aoLeste.userData.peca = 'predios-do-horizonte';
     for (let i = 0; i < 22; i++) {
       const alto = w.range(7, 20);
       const largo = w.range(4, 9);
-      w.add(
+      aoNorte.add(
         w.place(
           building(largo, alto, largo * 0.9, w.pick([P.wallCream, P.concrete, P.wallMint]), P.metalGrey),
           w.range(-95, 60), 0, -96 - w.range(0, 16),
@@ -4962,10 +4970,12 @@ export const villaLobos: SceneDef = {
     }
     for (let i = 0; i < 14; i++) {
       const alto = w.range(6, 16);
-      w.add(
+      aoLeste.add(
         w.place(building(w.range(4, 8), alto, 5, P.wallCream, P.roofTile), 92 + w.range(0, 16), 0, w.range(-60, 40)),
       );
     }
+    w.add(fundirComoFundo(aoNorte));
+    w.add(fundirComoFundo(aoLeste));
 
     // mata fechada em volta, so silhueta
     for (let i = 0; i < 90; i++) {
@@ -5079,7 +5089,7 @@ export const villaLobos: SceneDef = {
 
     // os canteiros que emolduram o vão, um de cada lado e fora do corredor
     for (const z of [8.4, 17.6]) {
-      w.add(w.place(canteiro(1.1, undefined, w.rng()), 32.2, 0, z));
+      w.add(fundir(w.place(canteiro(1.1, undefined, w.rng()), 32.2, 0, z)));
       w.blockCircle(32.2, z, 0.9);
     }
 
@@ -7523,10 +7533,10 @@ export const villaLobos: SceneDef = {
       // do suporte de raquetes o jogo oferecia "arrumar o piquenique" e da
       // mesa de verdade não oferecia nada.
       x: PIQUENIQUE.x, z: PIQUENIQUE.z + 1.6, radius: 2.2,
-      label: ceiaNoParque(g)?'Ir para a ceia de Natal':'Arrumar o piquenique', icon: ceiaNoParque(g)?'🎄':'🧺',
+      label: vaiParaACeia(g)?'Ir para a ceia de Natal':'Arrumar o piquenique', icon: vaiParaACeia(g)?'🎄':'🧺',
       highlight: mesa,
       onInteract: async (api) => {
-        if(ceiaNoParque(api)){
+        if(vaiParaACeia(api)){
           const escolha=await api.ask('Seguir as luzinhas até a mesa da turma?', ['🎄 Ir para a ceia','Arrumar o piquenique','Agora não']);
           if(escolha===0){api.goTo('ceia-de-natal');return;}
           if(escolha!==1)return;

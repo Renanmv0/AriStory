@@ -34,6 +34,11 @@ export interface LembreteDoDiario {
   itens?: ReadonlyArray<{ texto: string; feito: boolean }>;
   /** a listinha só no diário: o cartãozinho do canto mostra o título e o texto (a lista de presentes do Natal, comprida) */
   itensSoNoDiario?: boolean;
+  /**
+   * o passo em meia dúzia de palavras, para o cartãozinho em tela pequena: com ele, no celular o cartão mostra só
+   * isto e a última linha da listinha (inteiro ele tapava um terço da tela); o diário mostra tudo sempre
+   */
+  curto?: string;
 }
 
 /** preenche a listinha do lembrete (uma linha por item, ✓ no que já foi feito) e esconde quando não tem */
@@ -290,7 +295,7 @@ export class Ui {
         <div class="toque">arraste para andar · ✨ interagir</div>
         <div class="toque">☰ tem a lista de controles</div>
       </div>
-      <button class="proximo-passo" aria-label="próximo passo"><span class="icon"></span><span class="corpo"><b></b><span class="texto"></span><span class="itens" hidden></span></span><span class="seta">▸</span></button>
+      <button class="proximo-passo" aria-label="próximo passo"><span class="icon"></span><span class="corpo"><b></b><span class="texto"></span><span class="curto"></span><span class="itens" hidden></span></span><span class="seta">▸</span></button>
       <div class="carga"><div class="barra"></div><i class="zona"></i><i class="alvo"></i></div>
       <div class="placar"><b class="eu"></b><span class="nums"></span><b class="ele"></b></div>
       <div class="cesta-de-balas"><span class="icone">🎃</span><span class="bala">🍬</span><b class="nums">0</b><span class="meta">/25</span></div>
@@ -1610,6 +1615,8 @@ export class Ui {
           this.proximoPasso.querySelector('.icon')!.textContent = l.icone;
           this.proximoPasso.querySelector('b')!.textContent = l.titulo;
           this.proximoPasso.querySelector('.texto')!.textContent = l.texto;
+          this.proximoPasso.querySelector('.curto')!.textContent = l.curto ?? '';
+          this.proximoPasso.classList.toggle('tem-curto', !!l.curto);
           preencherItens(this.proximoPasso.querySelector('.itens')!, l.itensSoNoDiario ? { ...l, itens: undefined } : l);
           this.proximoPasso.classList.remove('fechado', 'novo');
           void this.proximoPasso.offsetWidth; // recomeça o pulinho
@@ -2512,6 +2519,7 @@ export class Ui {
     // a folha reserva o espaco do quadro pela proporcao da propria memoria: uma
     // foto em pe e uma deitada nao cabem na mesma moldura
     this.quadro.style.aspectRatio = String(memoria.proporcao);
+    this.quadro.style.setProperty('--proporcao', String(memoria.proporcao));
 
     // com uma peça só, seta e pontinho seriam controle que não leva a lugar
     // nenhum — some com os dois em vez de deixá-los inertes

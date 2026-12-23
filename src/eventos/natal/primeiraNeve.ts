@@ -12,6 +12,7 @@ import { VESTIRAM, CONVITE, PRESENTE_PELUSA, ARVORE_ACESA, PRIMEIRA_NEVE, jaNevo
 import { montarFlocoDoPelusa } from './flocoDoPelusa';
 import { conviteDaGina } from './conviteDaGina';
 import { nevar } from './neve';
+import { noiteDeNatalLaFora } from './noiteLaFora';
 
 const JANELA = PRIMEIRA_NEVE;
 const MARFIM=0xffe8c4, PINHO=0x356651, CEREJA=0xac4150;
@@ -19,23 +20,42 @@ function esfera(pai:T.Group,cor:number,x:number,y:number,z:number,l:number,a:num
   const m=new T.Mesh(new T.SphereGeometry(1,12,9),toon(cor));
   m.position.set(x,y,z);m.scale.set(l,a,f);pai.add(m);return m;
 }
-function vistaDaRua(){
+/** a rua nevada pela janela: de dia, ou (`noite`) com a lua, as estrelas e as janelas das casas acesas */
+function vistaDaRua(noite=false){
   const c=document.createElement('canvas'); c.width=480;c.height=300;
   const p=c.getContext('2d')!;
   const ceu=p.createLinearGradient(0,0,0,300);
-  ceu.addColorStop(0,'#839dba');ceu.addColorStop(.7,'#c8dbe3');ceu.addColorStop(1,'#eff4ee');
+  const cor=noite
+    ?{ceu:['#0f1836','#27396a','#4a5f92'],parede:'#3f4a66',telhado:'#a9b9da',luz:'#ffd27a',pinho:'#2c4160',chao:'#8fa3cb',cerca:'#566788'}
+    :{ceu:['#839dba','#c8dbe3','#eff4ee'],parede:'#a4aba9',telhado:'#f4f2e7',luz:'#ffe0a1',pinho:'#86a79a',chao:'#e6efea',cerca:'#9aadab'};
+  ceu.addColorStop(0,cor.ceu[0]);ceu.addColorStop(.7,cor.ceu[1]);ceu.addColorStop(1,cor.ceu[2]);
   p.fillStyle=ceu;p.fillRect(0,0,480,300);
-  for(const [x,y,l] of [[-18,147,94],[87,135,100],[232,155,85],[361,138,100]]){
-    p.fillStyle='#a4aba9';p.fillRect(x,y,l*.93,80);
-    p.beginPath();p.moveTo(x-7,y);p.lineTo(x+l*.45,y-37);p.lineTo(x+l,y);p.closePath();
-    p.fillStyle='#f4f2e7';p.fill();p.fillStyle='#ffe0a1';p.fillRect(x+l*.27,y+14,18,26);
+  if(noite){
+    p.fillStyle='#e8eeff';
+    for(let i=0;i<46;i++){p.globalAlpha=.35+.6*((i*37)%10)/10;p.beginPath();p.arc((i*173)%480,(i*67)%118,.8+(i%3)*.45,0,7);p.fill();}
+    p.globalAlpha=1;
+    const halo=p.createRadialGradient(372,52,8,372,52,62);
+    halo.addColorStop(0,'rgba(255,246,214,.55)');halo.addColorStop(1,'rgba(255,246,214,0)');
+    p.fillStyle=halo;p.fillRect(300,0,150,120);
+    p.fillStyle='#fff6dc';p.beginPath();p.arc(372,52,17,0,7);p.fill();
   }
-  p.fillStyle='#86a79a';
+  for(const [x,y,l] of [[-18,147,94],[87,135,100],[232,155,85],[361,138,100]]){
+    p.fillStyle=cor.parede;p.fillRect(x,y,l*.93,80);
+    p.beginPath();p.moveTo(x-7,y);p.lineTo(x+l*.45,y-37);p.lineTo(x+l,y);p.closePath();
+    p.fillStyle=cor.telhado;p.fill();
+    if(noite){
+      const luz=p.createRadialGradient(x+l*.27+9,y+27,4,x+l*.27+9,y+27,34);
+      luz.addColorStop(0,'rgba(255,205,120,.6)');luz.addColorStop(1,'rgba(255,205,120,0)');
+      p.fillStyle=luz;p.fillRect(x+l*.27-27,y-8,72,70);
+    }
+    p.fillStyle=cor.luz;p.fillRect(x+l*.27,y+14,18,26);
+  }
+  p.fillStyle=cor.pinho;
   for(let i=0;i<16;i++){
     const x=(i*117)%480, y=185+(i%4)*7;
     p.beginPath();p.moveTo(x-21,y);p.lineTo(x,y-68);p.lineTo(x+21,y);p.fill();
   }
-  p.fillStyle='#e6efea';p.fillRect(0,200,480,100);p.fillStyle='#9aadab';
+  p.fillStyle=cor.chao;p.fillRect(0,200,480,100);p.fillStyle=cor.cerca;
   p.fillRect(0,232,480,6);
   for(let i=0;i<12;i++)p.fillRect(i*45,223,9,60);
   const mapa=new T.CanvasTexture(c);mapa.colorSpace=T.SRGBColorSpace;return mapa;
@@ -61,11 +81,20 @@ export function neveNaJanela(w:WorldBuilder, x:number,z:number,acesa:()=>boolean
   }
   w.add(fundir(enfeites));
   const janela=new T.Group();janela.position.set(x,0,z);w.root.add(janela);
-  const mapa=vistaDaRua(),mVista=new T.MeshBasicMaterial({map:mapa});
+  let denoite=noiteDeNatalLaFora(g),mapa=vistaDaRua(denoite);const mVista=new T.MeshBasicMaterial({map:mapa});
   const vista=new T.Mesh(new T.PlaneGeometry(1.48,1.02),mVista);
   vista.position.set(0,1.18,.07);vista.rotation.y=Math.PI;janela.add(vista);
   const ar=new T.Group();ar.position.set(0,.69,.025);janela.add(ar);nevar(w,ar,1.39,.94,.045,33);
   w.aoDesmontar(()=>{mapa.dispose();mVista.dispose();});
+
+  // a rua acompanha a noite de Natal, e a manhã do dia 25 chega com a sala aberta (`meiaNoite.ts`): troca a pintura
+  let olharAHora=0;
+  w.onUpdate(dt=>{
+    if((olharAHora+=dt)<.5)return;
+    olharAHora=0;
+    if(noiteDeNatalLaFora(g)===denoite)return;
+    denoite=!denoite;mapa.dispose();mapa=vistaDaRua(denoite);mVista.map=mapa;
+  });
 
   const panos=[-1,1].map(lado=>{
     const pano=new T.Group();

@@ -96,6 +96,7 @@ export function trechoDeEstrada(naPista: NaPista, s0: number, s1: number): THREE
   g.userData.peca = 'trecho-de-estrada';
   const { meia, calcada } = PISTA;
   const pista = new THREE.Mesh(fita(naPista, s0, s1, -meia, meia, 0.02), toon(P.asphalt, { mapa: asfalto() }));
+  pista.name = 'pista';
   pista.userData.semSombra = true;
   pista.receiveShadow = true;
   g.add(pista);

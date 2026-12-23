@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE as P } from '../../palette';
+import type { SceneAmbient } from '../../core/types';
 import { haloDeLampada, pocaDeLuz } from '../../world/furniture';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 
@@ -14,6 +15,17 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
  * Tudo LUZ PINTADA (a `pocaDeLuz` do kit, somada ao que está embaixo, sem sombra): nenhuma luz de verdade, nenhum
  * shader recompilado. São cinco desenhos por quadro, e só nessas duas noites. Fora delas, nada aparece.
  */
+
+/**
+ * A luz de verdade da casa nas noites de Natal, por cima da penumbra do Halloween: o pisca, o abajur e as velas estão
+ * acesos na sala inteira, e só com a luz pintada do chão os rostos e a roupa continuavam quase pretos nas tomadas de
+ * perto (a conversa no sofá, a dança e a foto dos dois). O fundo continua o azul da noite.
+ */
+export const LUZ_DA_NOITE_DE_NATAL: Partial<SceneAmbient> = {
+  ambientColor: P.noiteDeNatalAmbiente, ambientIntensity: 0.95, sunColor: P.noiteDeNatalLuz, sunIntensity: 1.1,
+};
+/** a luz do lado da TV, na altura de quem está no sofá: as tomadas do sofá são de lá */
+export const LUZ_NO_SOFA: [number, number, number] = [-15, 6.5, 3.5];
 
 export interface LuzDeNatalDeNoite {
   /** acende (a noite chegou) ou apaga (amanheceu) */

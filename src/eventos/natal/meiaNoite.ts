@@ -7,7 +7,7 @@ import { ARI, RENAN } from '../../characters/cast';
 import { relogioDeParede } from '../../world/furniture';
 import { FogosNaRua } from '../../world/natal/fogos';
 import { anoitecerEmCasa } from '../halloween/casaDeNoite';
-import { luzDeNatalNaSala } from './luzDeNatalDeNoite';
+import { LUZ_DA_NOITE_DE_NATAL, LUZ_NO_SOFA, luzDeNatalNaSala } from './luzDeNatalDeNoite';
 import { lenteEmPe } from './lenteEmPe';
 import { DIA_DE_NATAL, NATAL_NO_JOGO, TESTE_DE_NATAL } from '../Natal';
 
@@ -90,7 +90,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
   }
 
   // ------------------------------------------------- a sala de noite
-  const noite = anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades });
+  const noite = anoitecerEmCasa(w, { janelas: pecas.janelas, claridades: pecas.claridades }, LUZ_DA_NOITE_DE_NATAL);
   luzDeNatalNaSala(w, true);
 
   // ------------------------------------------------- o relógio em cima da TV
@@ -215,15 +215,16 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
   const pista = new THREE.Object3D();
   pista.position.set(PI_.x, 0, PI_.z);
   w.root.add(pista);
-  // o ângulo da tomada da dança, medido numa volta inteira (`scripts/natalMeiaNoite.mjs` e foto): no abraço os
-  // rostos se encostam, e de quase todo lado um some atrás da cabeça do outro. Em 2,0 rad a cabeça do Renan tapava o
-  // rosto do Ari; de três-quartos pelo outro lado (4,15) o rosto do Ari aparece de perfil, ao lado da do Renan, com a
-  // árvore na beirada e o sofá atrás
-  const DANCA = 4.15;
+  // a tomada da dança, escolhida em doze ângulos de foto: no abraço os rostos se encostam e somem no cabelo de QUALQUER
+  // lado, então a dança é filmada de perfil, inteira, com a árvore acesa atrás — e a conversa vem depois da voltinha,
+  // com os dois soltos, lado a lado, virados para a câmera (`DE_FRENTE`)
+  const DANCA = 4.62;
+  const LUZ_NA_DANCA: [number, number, number] = [Math.cos(DANCA) * 14, 8, Math.sin(DANCA) * 14];
   const NA_DANCA = (a: number): Tomada => [
-    v(PI_.x - Math.cos(a) * 2.2, 2.5, PI_.z - Math.sin(a) * 2.2),
-    v(PI_.x, 1.0, PI_.z),
+    v(PI_.x + Math.cos(a) * 2.75, 1.75, PI_.z + Math.sin(a) * 2.75),
+    v(PI_.x, 0.98, PI_.z),
   ];
+  const DE_FRENTE: Tomada = [v(PI_.x + Math.cos(DANCA) * 2.15, 1.32, PI_.z + Math.sin(DANCA) * 2.15), v(PI_.x, 1.0, PI_.z)];
 
   return {
     esperaAMeiaNoite: () => viva && !g0.flag(MEIA_NOITE),
@@ -239,6 +240,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
       g.ridePlayer(pecas.assento, v(-0.52, 0.02, 0), 1, 0);
       g.rideCompanion(pecas.assento, v(0.52, 0.02, 0), 1, 0);
       g.setSitting(true);
+      noite.luzDe(LUZ_NO_SOFA);
       filmar(NO_SOFA, true);
       try {
         await animar(0.8);
@@ -293,29 +295,40 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
         g.ridePlayer(pista, v(-0.3, 0, 0), 1, Math.PI / 2);
         g.rideCompanion(pista, v(0.3, 0, 0), 1, -Math.PI / 2);
         g.dancaLenta(Rn);
+        noite.luzDe(LUZ_NA_DANCA);
         filmar(NA_DANCA(DANCA), true);
         await g.escurecerTela(false);
         let giro = 0;
         await animar(9, (k) => {
           giro = k * 9;
           pista.rotation.y = Math.sin(giro * 0.35) * 0.18;
-          // no abraço os rostos se encostam: de perfil puro só se vê cabelo, e na linha dos dois um some
-          // atrás do outro. A tomada que mostra o rosto de quem está atrás, por cima do ombro, é a de
-          // cima e de três-quartos (medida: `scripts/natalMeiaNoite.mjs`), com a árvore do lado
-          filmar(NA_DANCA(DANCA - pista.rotation.y + Math.sin(giro * 0.3) * 0.22));
+          filmar(NA_DANCA(DANCA + Math.sin(giro * 0.3) * 0.16));
         });
         if (!viva) return;
+        await g.voltinhaNaDanca();
+        g.soltarCoracoes(3);
+        await animar(2.2);
+        if (!viva) return;
+        // soltam o abraço e viram para a câmera, um do lado do outro, para dizer o que importa olhando para nós
+        g.dancaLenta(null);
+        const deLado = pista.rotation.y;
+        filmar(DE_FRENTE);
+        await animar(1.1, (k) => {
+          const s = suave(k);
+          pista.rotation.y = deLado * (1 - s);
+          const x = 0.3 + 0.16 * s, virar = Math.PI / 2 + (Math.PI / 2 - 0.38) * s;
+          g.ridePlayer(pista, v(-x, 0, 0), 1, virar);
+          g.rideCompanion(pista, v(x, 0, 0), 1, -virar);
+        });
+        if (!viva) return;
+        await animar(0.5);
         await conversa([
           [A, 'O nosso primeiro Natal na nossa sala.'],
           // ("o primeiro de muitos" é a frase do cartão do Renan, na última noite: guardada para lá)
           [Rn, 'E eu não trocaria esse lugar por nenhum outro.'],
         ]);
         if (!viva) return;
-        await g.voltinhaNaDanca();
         g.soltarCoracoes(3);
-        await animar(2.2);
-        if (!viva) return;
-        g.dancaLenta(null);
         await animar(0.9);
         g.setFlag(MEIA_NOITE);
         const sofa = w.interactables.find((i) => i.id === 'casa:sofa');
@@ -335,6 +348,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
         g.ridePlayer(pecas.assento, v(-0.52, 0.02, 0), 1, 0);
         g.rideCompanion(pecas.assento, v(0.52, 0.02, 0), 1, 0);
         g.setSitting(true);
+        noite.luzDe(LUZ_NO_SOFA);
         filmar(NO_SOFA, true);
         await g.escurecerTela(false);
         await animar(1.2);
@@ -364,6 +378,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
       } finally {
         if (viva) {
           g.dancaLenta(null);
+          noite.luzDe(null);
           g.setSitting(false);
           g.setCameraOmbro(null);
           alvo = null;

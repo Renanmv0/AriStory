@@ -131,7 +131,8 @@ class VidroDeEspelho extends THREE.Mesh {
   private readonly alvo: THREE.WebGLRenderTarget;
   private readonly camera = new THREE.PerspectiveCamera();
   /** alterna a cada quadro: o reflexo é recalculado em um sim, um não */
-  private pulaQuadro = false;
+  // (nasce `true` para o PRIMEIRO quadro já ter reflexo: pulado, o espelho abria preto por um quadro)
+  private pulaQuadro = true;
   /** reaproveitada a cada quadro: alocar em `onBeforeRender` é lixo */
   private readonly meiaVolta = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), Math.PI);
 

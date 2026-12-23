@@ -766,7 +766,9 @@ export const estufa: SceneDef = {
     // Na visita de Natal a porta recebe a dupla mesmo antes da missão do adubo.
     // O jardim e a saída estão montados. O minigame segue a sua progressão normal.
     if (presenteNaEstufa(g) && !g.flag('adubo-entregue')) {
-      montarPresenteDaJosefina(w);
+      const placas = montarPresenteDaJosefina(w);
+      // no dia 25 ela está na cabana do parque (`eventos/natal/noParque.ts`): aqui o jardim fica vazio
+      ausentarNaCena(w, { etiquetas: ['josefina'], interacoes: [placas.id ?? 'natal:placas-das-mudas'] });
       return;
     }
 
