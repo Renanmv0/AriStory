@@ -1021,6 +1021,11 @@ Os últimos 350 m da viagem até o aeroporto são o molde de estrada com destino
 - **O que acontece no céu espera o carro PARAR.** O avião pousa enquanto a Dona Preguiça atravessa a faixa: é quando quem dirige pode
   olhar. O que vem depois parte de um ACONTECIMENTO (o outro decola quando o primeiro toca o chão), nunca de um tempo cravado: no
   celular a mesma cena dura menos.
+- **O alto da tela é do painel e das falas, e é por ali que o avião entra**: enquanto ele passa, o aviso some (`ceuLivre`) e a carona
+  comenta DEPOIS. Fale do que já se viu, e não por cima do que está acontecendo.
+- **Som, vento e tranco caem no ENCONTRO, e não numa hora marcada**: `avioes.falta` são os segundos até ele passar por quem está na
+  estrada (a distância pela velocidade dos dois). Parado na faixa é o zero do relógio; de frente, na volta, eram 3,5 s depois, e o som
+  chegava ao auge com o avião ainda longe.
 - **A câmera se inclina para o assunto, e não larga o carro**: um peso (`atencao()`) mistura o olhar com o avião da vez, mais forte com o
   carro parado, com limite de ângulo.
 - **Meça o que o jogador vê, em segundos e em tela**: o `scripts/viagemAeroporto.mjs` projeta a caixa do avião a cada quadro e diz quanto

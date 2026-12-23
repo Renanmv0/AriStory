@@ -665,6 +665,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
 
   // ------------------------------------------------------------------- o carro
   const carro = new BebitoMobile(g.fichaDoBebitoMobile());
+  if (aeroporto) aeroporto.aoSoprar = () => carro.empurrar(-0.3, 0.75);
   w.add(fundir(carro.group));
   const estado: EstadoDaViagem = {
     s: 6, l: PISTA.meios[1], v: 0, fase: 'partida',
@@ -1094,6 +1095,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
             aviso = parado ? (e.tipo === 'preguica' ? 'Sem pressa… é a Dona Preguiça' : 'Esperando eles passarem…') : e.tipo === 'bola-do-flynn' ? 'Pare: a bola do Flynn!' : 'Pare na faixa!';
             icone = e.tipo === 'preguica' ? '🦥' : e.tipo === 'torcida' ? '🐰' : e.tipo === 'bola-do-flynn' ? '🏀' : e.bichos === 'patos' ? '🦆' : '🐢';
             tom = parado ? 'bom' : 'pare';
+            if (parado && e.tipo === 'preguica' && aeroporto?.ceuLivre) aviso = ''; // (o avião passando por cima)
           }
         }
         if (t.estado === 'feito' && !vivo.contou) {
@@ -1464,7 +1466,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     // ---- o que se vê: só os trechos de perto
     // A tomada do encontro olha também para trás: não cortar o asfalto no fundo.
     for (const t of trechos) t.grupo.visible = t.s1 > estado.s - (encontro?.ativo ? 200 : 22) && t.s0 < estado.s + (aeroporto?.alcance ?? 160);
-    aeroporto?.update(dt, estado.s, estado.l);
+    aeroporto?.update(dt, estado.s, estado.l, estado.v);
     // a câmera: a de perseguição, ou (visão do passageiro) a de dentro do carro, que desliza de uma para a outra
     if (encontro?.ativo) {
       filmar(dt, false);

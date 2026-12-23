@@ -22,8 +22,8 @@ import { ELENCO } from './elenco';
  */
 
 const VEL = 0.86;
-/** onde ela para para olhar o avião (metros do caminho) e por quanto tempo */
-const PARA_EM = 5.9, OLHA_POR = 2.3;
+/** onde ela para para olhar o avião (metros do caminho: já quase na outra guia, uns 3 s depois de ele passar) e por quanto tempo */
+const PARA_EM = 7.6, OLHA_POR = 2.3;
 const suave = (t: number): number => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
 export class PreguicaNaFaixa implements Atravessando {

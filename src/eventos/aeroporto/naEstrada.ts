@@ -29,7 +29,7 @@ const FALAS: Record<'ari' | 'renan', Record<'avenida' | 'preguica' | 'passou' | 
     preguica: 'É a Dona Preguiça! E o Tiquinho em cima da mala!',
     passou: 'OLHA O AVIÃÃÃO! Passou em cima da gente!',
     pousou: 'Pousou! Você viu a fumacinha?',
-    jaFoi: 'Já pousou, Dona Preguiça!',
+    jaFoi: 'Já pousou, Dona Preguiça! Olha lá a fumacinha!',
     obrigado: 'Tchau, Tiquinho! A gente se vê lá dentro!',
     decolou: 'Lá vai ele! A próxima é a nossa!',
     deFrente: 'Olha lá, olha lá! Ele vem vindo!',
@@ -39,7 +39,7 @@ const FALAS: Record<'ari' | 'renan', Record<'avenida' | 'preguica' | 'passou' | 
     preguica: 'Dona Preguiça na faixa. Pode desligar o motor, bebito.',
     passou: 'Abaixa, bebito! …Ah, é. A gente tá dentro do carro.',
     pousou: 'Pouso liso. Nota dez.',
-    jaFoi: 'Já pousou, Dona Preguiça.',
+    jaFoi: 'Já pousou, Dona Preguiça. Pouso nota dez.',
     obrigado: 'Nem vi o tempo passar. Mentira, vi sim.',
     decolou: 'E lá vai ele. Daqui a pouco é a gente.',
     deFrente: 'Tem um avião vindo na nossa direção. Um avião, bebito.',
@@ -60,7 +60,8 @@ export class AeroportoNaEstrada {
   private readonly ditas = new Set<string>();
   private readonly desvio = new THREE.Vector3();
   private pesoDoOlhar = 0;
-  private tranco = 0;
+  /** o avião passou pertinho: o carro balança nas molas (quem tem o carro é a cena) */
+  aoSoprar: (() => void) | null = null;
 
   constructor(
     private readonly w: WorldBuilder, private readonly rota: Rota, private readonly vento: Vento, private readonly naPista: NaPista,
@@ -82,8 +83,10 @@ export class AeroportoNaEstrada {
     w.aoDesmontar(() => this.avenida.agua.dispose());
     w.root.add(this.nuvens.group);
     this.avioes.aoSoar = (som) => g.som(som);
-    this.avioes.aoPassar = () => { this.tranco = 1; this.dizer(this.chegando ? 'passou' : 'deFrente', '✈️'); };
-    this.avioes.aoTocar = () => { if (this.chegando) this.dizer('pousou', '🛬'); };
+    // (o deslocamento de ar: as palmeiras e o capim deitam. A carona só comenta depois, com o alto da tela livre para ele passar)
+    this.avioes.aoPassar = () => { vento.soprar(5); this.aoSoprar?.(); if (this.chegando) this.dizer('passou', '✈️', 2.4); };
+    // (com a Dona Preguiça na faixa, quem avisa que ele pousou é a resposta a ela)
+    this.avioes.aoTocar = () => { if (this.chegando && this.preguica?.estado !== 'atravessando') this.dizer('pousou', '🛬'); };
     this.avioes.aoSubir = () => this.dizer('decolou', '🛫');
     if (!this.chegando) return;
     // a placa grande por cima da via expressa, um pouco antes da avenida
@@ -94,9 +97,10 @@ export class AeroportoNaEstrada {
     const faixa = rota.eventos.find((e) => e.tipo === 'preguica');
     if (!faixa) return;
     this.preguica = new PreguicaNaFaixa(naPista, faixa.s, faixa.lado ?? 1, altoDaCalcada);
+    // ela repara quando ele já está lá na frente, e termina a frase com ele no chão
     this.preguica.aoParar = () => {
-      g.toast('Dona Preguiça: Olha, Tiquinho… um avião…', '🦥');
-      this.dizer('jaFoi', '✈️', 1.7);
+      this.fila.push({ em: 0.8, texto: 'Dona Preguiça: Olha, Tiquinho… um avião…', icone: '🦥' });
+      this.dizer('jaFoi', '🛬', 3.6);
     };
     w.add(this.preguica.group);
   }
@@ -134,7 +138,8 @@ export class AeroportoNaEstrada {
     this.avioes.pousar(7.4);
   }
 
-  update(dt: number, s: number, l: number): void {
+  /** `v` é a velocidade do carro */
+  update(dt: number, s: number, l: number, v: number): void {
     const z = this.z(s), a = this.avioes, aqui = this.naPista(s, l);
     this.nuvens.update(dt, aqui.x, aqui.z);
     // a névoa se abre chegando na avenida, e fecha de novo saindo dela
@@ -163,14 +168,13 @@ export class AeroportoNaEstrada {
       if (a.relogios.pouso > TOCA + 0.2) a.decolar();
       if (z < 226) { a.pousar(3.2); a.decolar(); }
     } else if (s > 62) a.pousar(7.6);
-    a.update(dt, { x: this.chegando ? l : -l, z });
+    a.update(dt, { x: this.chegando ? l : -l, z, v: this.chegando ? v : -v });
+    if (!this.chegando && a.falta < 5.4) this.dizer('deFrente', '✈️');
     if (this.preguica) this.preguica.animado = a.pousando && a.relogios.pouso > -2.6 && a.relogios.pouso < TOCA + 1.4;
-    // ---- o deslocamento de ar: as palmeiras e o capim deitam quando ele passa
-    this.tranco = Math.max(0, this.tranco - dt / 2.6);
   }
 
-  /** o sopro do avião passando (0 a 1): o carro balança nas molas */
-  get sopro(): number { return this.tranco; }
+  /** ele está passando por cima do carro: a cena tira o aviso do alto da tela, que ficava bem na frente dele */
+  get ceuLivre(): boolean { const { pouso } = this.avioes.relogios; return this.chegando && this.avioes.pousando && pouso > -0.8 && pouso < 2.1; }
 
   /**
    * Para onde a câmera se inclina um pouco (o avião da vez), já macio: o carro parado olha mais, andando quase nada.

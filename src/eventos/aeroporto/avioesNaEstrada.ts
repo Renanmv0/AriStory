@@ -49,7 +49,9 @@ class Trajeto {
 /** onde o pouso cruza a avenida (o segundo zero dele), em metros até o terminal */
 export const CRUZA = 243;
 /** os segundos do pouso: quando os pneus encostam, contados de quando ele passa por cima */
-export const TOCA = (CRUZA - POUSO.toque) / 20.55;
+/** a velocidade de quem vem pousando, em metros por segundo ao longo da avenida */
+const DESCENDO = 20.55;
+export const TOCA = (CRUZA - POUSO.toque) / DESCENDO;
 
 /** O POUSO: o zero do relógio é a hora em que ele passa por cima da avenida */
 function trajetoDoPouso(): Trajeto {
@@ -58,7 +60,7 @@ function trajetoDoPouso(): Trajeto {
   for (let i = 0; i <= (56 - t0) / PASSO; i++) {
     const t = t0 + i * PASSO;
     if (t <= TOCA) {
-      z = CRUZA - 20.55 * t;
+      z = CRUZA - DESCENDO * t;
       const d = z - POUSO.toque, p = naPistaDePouso(z, 0);
       const solto = suave(d / 60);
       tr.por({
@@ -230,8 +232,10 @@ export class AvioesNaEstrada {
   /** os relógios (o teste os lê e os põe): o do pouso, com zero na passagem; o da decolagem, com zero na liberação */
   relogios = { pouso: -99, decolagem: -1 };
   aoSoar: ((som: SomDoAviao) => void) | null = null;
-  /** passou por cima da avenida (o vento nas palmeiras, o tranco no carro) */
+  /** passou por quem está na estrada (o vento nas palmeiras, o carro nas molas) */
   aoPassar: (() => void) | null = null;
+  /** quantos segundos faltam para o que pousa passar por quem está na estrada: parado na faixa ele passa no zero do relógio; de frente, na volta, uns 3 s depois */
+  falta = 99;
   aoTocar: (() => void) | null = null;
   aoSubir: (() => void) | null = null;
   private readonly tPouso = trajetoDoPouso();
@@ -304,7 +308,8 @@ export class AvioesNaEstrada {
     faz();
   }
 
-  update(dt: number, carro: { x: number; z: number }): void {
+  /** `v` é a velocidade do carro na direção do terminal (sem ela, quem olha está parado longe, no mirante, e vale o relógio) */
+  update(dt: number, carro: { x: number; z: number; v?: number }): void {
     const r = this.relogios;
     const dist = (p: Pose): number => Math.hypot(p.x - carro.x, p.z - carro.z);
     const alcance = (p: Pose): number => 1 - suave((dist(p) - 9) / 12);
@@ -314,8 +319,10 @@ export class AvioesNaEstrada {
       const a = this.pouso, t = r.pouso;
       this.tPouso.em(t, a.pose);
       a.motor = t < TOCA ? 0.75 : t < TOCA + 1 ? 0.3 : t < TOCA + 3.6 ? 0.95 : 0.35; // (o reverso)
-      this.umaVez('passando', t > -2.7, () => this.aoSoar?.('aviaoPassando'));
-      this.umaVez('passou', t > -0.35, () => this.aoPassar?.());
+      // (o som leva 2,7 s para crescer: ele começa antes, para o auge cair na hora em que o avião passa)
+      this.falta = carro.v === undefined ? -t : (CRUZA - DESCENDO * t - carro.z) / (DESCENDO - carro.v);
+      this.umaVez('passando', this.falta < 2.7, () => this.aoSoar?.('aviaoPassando'));
+      this.umaVez('passou', this.falta < 0.35, () => this.aoPassar?.());
       this.umaVez('tocou', t >= TOCA, () => { this.fumegar(); this.aoSoar?.('pneuNaPista'); this.aoTocar?.(); });
       if (t > this.tPouso.fim - 0.2) a.group.visible = false;
       a.update(dt, alcance(a.pose));

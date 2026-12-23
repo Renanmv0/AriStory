@@ -6,7 +6,7 @@
  *   FORA    com `?bebito` e sem o `?aeroporto`: o aeroporto não entra no menu do carro
  *   IDA     da garagem ao aeroporto com o piloto de teste, pelo menu do carro: a Dona Preguiça na faixa, um avião
  *           POUSANDO e outro DECOLANDO — cada um medido na tela (quanto tempo ele aparece e o tamanho dele) e fotografado em
- *           sequência —, sem tropeço nem susto; e a CHEGADA ANIMADA fase por fase até a vaga do coração, com a descoberta
+ *           sequência, com o som e o vento caindo na hora em que ele passa —, sem tropeço nem susto; e a CHEGADA ANIMADA fase por fase até a vaga do coração, com a descoberta
  *           do coração de sol, as malas na mão e a dupla livre
  *   PORTAS  o estacionamento ↔ o saguão, recarregar sem repetir a chegada, e o carro em nenhum outro lugar
  *   VOLTA   do aeroporto para casa: o avião que vem de frente, e o carro de volta à garagem
@@ -90,13 +90,20 @@ const VAGA = await (async () => { const s = await readFile(new URL('../src/world
 
 /** anota, a cada quadro, o tamanho de cada avião na tela (0 fora dela), com o tempo do mundo da viagem */
 const vigiarAvioes = () => p.evaluate(() => {
-  const v = window.avioes = { pouso: { visto: 0, maior: 0, linha: [] }, decolagem: { visto: 0, maior: 0, linha: [] }, distancia: 1e9, toasts: [] };
+  const v = window.avioes = { pouso: { visto: 0, maior: 0, linha: [] }, decolagem: { visto: 0, maior: 0, linha: [] }, distancia: 1e9, toasts: [], falas: [], sons: {}, passou: null, tapado: 0 };
   new MutationObserver((ms) => { for (const m of ms) for (const x of m.addedNodes) if (x.classList?.contains('toast')) v.toasts.push(x.textContent); }).observe(document.body, { childList: true, subtree: true });
   const A = window.jogo.current.world.root.userData.novidadesDaViagem.aeroporto, a = A.avioes, P = window.jogo.playerPosition().constructor, q = new P(), o = new P();
+  // a hora de cada som e de cada fala, e a que distância do carro o avião está quando o vento dele bate
+  const adiante = () => { const e = window.aristoryBebitoMobile.viagem.estado; return a.pouso.pose.z - A.z(e.s); };
+  const som = a.aoSoar, passa = a.aoPassar, dizer = window.jogo.toast.bind(window.jogo);
+  a.aoSoar = (n) => { v.sons[n] = { t: a.relogios.pouso, falta: a.falta }; som?.(n); };
+  a.aoPassar = () => { v.passou = { t: a.relogios.pouso, metros: adiante() }; passa?.(); };
+  window.jogo.toast = (x, i) => { v.falas.push([+a.relogios.pouso.toFixed(2), x]); dizer(x, i); };
   let antes = null; clearInterval(window.avioesT);
   window.avioesT = setInterval(() => {
     const j = window.jogo, cam = j.camOmbro; if (!cam || j.current.def.id !== 'viagem-de-carro') return;
     cam.updateMatrixWorld();
+    if (a.pousando && a.relogios.pouso > 0 && a.relogios.pouso < 1.9 && window.aristoryBebitoMobile.viagem.estado.aviso) v.tapado++;
     for (const [nome, av, ligado, relogio] of [['pouso', a.pouso, a.pousando, a.relogios.pouso], ['decolagem', a.decolagem, a.decolando, a.relogios.decolagem]]) {
       if (!ligado || !av.group.visible) continue;
       // o corpo do avião: o nariz, a cauda e as pontas das asas, projetados
@@ -135,6 +142,8 @@ async function percorrer(sentido, marcos) {
   ok(marcos.every(([k]) => feitos.has(k)), `${sentido}: todas as fotos saíram (${[...feitos].join(', ')})`);
   return p.evaluate(() => { clearInterval(window.avioesT); return window.avioes; });
 }
+/** o vento e o auge do som caem na hora em que o avião passa pelo carro, e não numa hora marcada */
+const naHora = (a) => ok(a.passou && Math.abs(a.passou.metros) < 12 && a.sons.aviaoPassando?.falta > 2 && a.sons.aviaoPassando.falta < 2.8, `ele passa pelo carro na hora do vento (a ${a.passou?.metros.toFixed(1)} m) e no auge do som (que começa ${a.sons.aviaoPassando?.falta.toFixed(1)} s antes)`);
 const conta = (r) => `${r.visto.toFixed(1)} s na tela, até ${(r.maior * 100).toFixed(0)}% da largura`;
 
 // ------------------------------------------------------------------ fora do ambiente de teste
@@ -160,6 +169,9 @@ if (faz('ida')) {
   ]);
   ok(a.pouso.visto > 5 && a.pouso.maior > 0.25, `o avião POUSANDO: ${conta(a.pouso)}`);
   ok(a.decolagem.visto > 5 && a.decolagem.maior > 0.12, `o avião DECOLANDO: ${conta(a.decolagem)}`);
+  naHora(a);
+  const jaFoi = a.falas.find(([, x]) => /Já pousou/.test(x)), olha = a.falas.find(([, x]) => /Olha, Tiquinho/.test(x));
+  ok(!a.tapado && jaFoi?.[0] > a.sons.pneuNaPista?.t && olha?.[0] < jaFoi[0], `o alto da tela livre enquanto ele passa, e o "Já pousou" só com ele no chão (os pneus aos ${a.sons.pneuNaPista?.t.toFixed(1)} s, a fala aos ${jaFoi?.[0]} s)`);
   console.log('  a decolagem na tela, de meio em meio segundo:', a.decolagem.linha.map(([t, k]) => `${t}s ${Math.round(k * 100)}%`).join(' · '));
   console.log('  o que a carona disse:', a.toasts.filter((t) => /:/.test(t)).join(' | '));
   // a chegada animada
@@ -203,9 +215,10 @@ if (faz('portas')) {
 if (faz('volta')) {
   await abrir('/?aeroporto&estacionamento');
   await tocar('aeroporto:bebito-mobile', ['Casa do Ari', 'Renan']);
-  const a = await percorrer('aeroporto-casa', [['saindo', 's > 14'], ['de-frente-1', 'pouso > -6'], ['de-frente-2', 'pouso > -3.4'], ['de-frente-3', 'pouso > -1.8'], ['de-frente-4', 'pouso > -0.8'], ['portal', 's > 330'], ['expressa', 's > 470']]);
+  const a = await percorrer('aeroporto-casa', [['saindo', 's > 14'], ['de-frente-1', 'pouso > -6'], ['de-frente-2', 'pouso > -3.4'], ['de-frente-3', 'pouso > -1.8'], ['de-frente-4', 'pouso > 0.8'], ['de-frente-5', 'pouso > 2'], ['de-frente-6', 'pouso > 2.9'], ['portal', 's > 330'], ['expressa', 's > 470']]);
   const o = await p.evaluate(() => window.robo.opcoes[0] ?? null);
   ok(a.pouso.visto > 4 && a.pouso.maior > 0.2, `o avião que vem DE FRENTE: ${conta(a.pouso)}`); void o;
+  naHora(a);
   ok(await naCena('frente-da-casa', 120000), 'a volta termina na frente de casa');
   await p.waitForTimeout(800); await ate(() => !window.jogo.player.locked, null, 60000);
   const c = await p.evaluate(() => ({ carro: !!window.jogo.scene.getObjectByName('bebito-mobile'), la: window.jogo.flag('bebito:carro-no-aeroporto') }));

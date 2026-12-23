@@ -150,8 +150,9 @@ pista de pouso inteira. O aeroporto só se liga à casa (é de lá que saem as m
 **Os aviões** (`eventos/aeroporto/avioesNaEstrada.ts`), os da WMB:
 
 1. a **Dona Preguiça atravessa a faixa** com o Tiquinho em cima da mala, devagar (`preguicaNaFaixa.ts`, a 232 m do fim). O carro
-   para, e enquanto ela anda um avião passa POR CIMA da avenida e pousa: a sombra, o vento nas palmeiras, a fumacinha dos pneus. "Olha,
-   Tiquinho… um avião…", e ele já pousou;
+   para, e enquanto ela anda um avião passa POR CIMA da avenida e pousa: a sombra, o vento que deita as palmeiras, o carro nas molas, a
+   fumacinha dos pneus. O alto da tela fica livre enquanto ele passa (nem aviso, nem fala), e só depois ela repara: "Olha, Tiquinho… um
+   avião…", com ele já no chão;
 2. o outro esperava na cabeceira: entra na pista **assim que o primeiro toca o chão**, corre do lado do carro e sobe em curva por
    cima do terminal, na frente de quem chega;
 3. na volta para casa, um avião vem **de frente**, por cima dos dois.
