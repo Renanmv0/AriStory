@@ -88,8 +88,8 @@ try {
   // o cartãozinho segue o diário e a fala a cada QUADRO: espera três quadros de verdade (a sala enfeitada e o parque
   // nevado passam de 700 ms por quadro no navegador de teste) e mais um tico
   const umPouco = async (ms = 700) => {
-    const q = await p.evaluate(() => window.jogo.renderer.info.render.frame);
-    await p.waitForFunction((q0) => window.jogo.renderer.info.render.frame >= q0 + 3, q, { timeout: 120000 }).catch(() => {});
+    // (pelo rAF, e não pela conta de quadros do renderer: com o desenho desligado ela não anda, e cada espera ia ao teto)
+    await p.evaluate(() => new Promise((r) => { let n = 0; const f = () => (++n >= 4 ? r() : requestAnimationFrame(f)); requestAnimationFrame(f); }));
     await p.waitForTimeout(ms);
   };
 

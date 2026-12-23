@@ -210,9 +210,12 @@ if (roda('bom')) {
   let bichoNaFrenteDoCarroAndando = false;
   for (const e of rota.eventos) {
     await page.waitForFunction((s) => window.aristoryBebitoMobile.viagem.estado.s > s - 15, e.s, { timeout: 240000 }).catch(() => {});
+    let parado = null;
     if (e.tipo === 'travessia' || e.tipo === 'semaforo') {
-      // espera ele parar na linha, e fotografa parado
-      await page.waitForFunction(() => window.aristoryBebitoMobile.viagem.estado.v < 0.3, null, { timeout: 60000 }).catch(() => {});
+      // espera ele parar na linha, e fotografa parado (o lugar é lido NO QUADRO em que ele parou: com o relógio a 3x, um
+      // segundo depois os bichos já passaram e ele já arrancou)
+      parado = await page.waitForFunction(() => { const c = window.aristoryBebitoMobile.viagem.estado; return c.v < 0.3 ? { v: c.v, s: c.s } : null; }, null, { timeout: 60000 })
+        .then((h) => h.jsonValue()).catch(() => null);
       await page.waitForTimeout(900);
     }
     await page.screenshot({ path: `${OUT}-bom-${n}-${e.tipo}.png` });
@@ -220,7 +223,7 @@ if (roda('bom')) {
     if (info.triangles > pesoMaximo.triangles) pesoMaximo = info;
     if (e.tipo === 'travessia') {
       // parado, os bichos passam NA FRENTE do carro: nenhum fica atrás da linha do para-choque
-      const st = await estado(page);
+      const st = parado ?? await estado(page);
       if (st.v > 0.5) bichoNaFrenteDoCarroAndando = true;
       confere(st.v < 0.5 && st.s + 2.6 <= e.s - 3.2, `na travessia de ${e.bichos}, o carro parou antes da linha (a ${(e.s - 3.4 - st.s - 2.6).toFixed(1)} m dela)`);
     }
