@@ -7,6 +7,7 @@ import type { Bicho } from '../../entities/bichos/Bicho';
 import { PALETTE as P } from '../../palette';
 import { fundir } from '../../world/fundir';
 import type { WorldBuilder } from '../../world/WorldBuilder';
+import type { VisitanteDaPortaria } from '../../entities/bichos/VisitanteDaPortaria';
 import { malinhaDoBento, malinhaDoBeto } from '../../world/aeroporto/malasDaTurma';
 import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS } from '../ViagemDosBebitos';
 import type { CameraDePerto, Relogio } from './ajudantes';
@@ -26,6 +27,16 @@ export interface TurmaDoSaguao {
   /** a Filó faz o pedido (0 café, 1 pão de queijo, 2 arepa) */
   servir(g: GameAPI, qual: number, falas: () => Promise<void>): Promise<void>;
   prosearComAFilo(g: GameAPI): Promise<void>;
+  coala: VisitanteDaPortaria;
+  /** o Bento e o Beto, enquanto estão no saguão (depois de embarcarem, `null`) */
+  gemeos: GemeosNoSaguao | null;
+}
+export interface GemeosNoSaguao {
+  bento: VisitanteDaPortaria; beto: VisitanteDaPortaria;
+  /** saem do posto (o corpo e a conversa) e voltam para ele */
+  sair(): void; voltar(): void;
+  /** o que a conversa com eles oferece antes do papo (a corrida) */
+  convite: { rotulo: string; fazer: (g: GameAPI) => Promise<void> } | null;
 }
 
 /** um bicho de posto: a área é menor que um passo, e quem manda nele é a cena */
@@ -94,7 +105,7 @@ export function montarTurmaDoSaguao(w: WorldBuilder, t: Relogio, cam: CameraDePe
   const prosearComAFilo = async (g: GameAPI): Promise<void> => { await prosaDePerto(g, cam, comAFilo, () => prosas(g)); };
 
   // ============================================================ o coala dos travesseiros
-  const CX = l.banca.x + 1.5, CZ = l.banca.z + 2.5, CG = 1.15; const coala = dePosto<Bicho>(w, 'coala', CX, CZ, CG); w.blockCircle(CX, CZ, 0.32); sombra(CX, CZ, 1.0, 1.0);
+  const CX = l.banca.x + 1.5, CZ = l.banca.z + 2.5, CG = 1.15; const coala = dePosto<VisitanteDaPortaria>(w, 'coala', CX, CZ, CG); w.blockCircle(CX, CZ, 0.32); sombra(CX, CZ, 1.0, 1.0);
   const comOCoala: Prosa = { bicho: coala, x: CX, z: CZ, rosto: 0.66, giro: CG, frente: 1.15, lado: 1, recuo: 3.0 };
   const naNuca = [travesseiroDePescoco(P.sonecaMenta, 0.17, 0.075), travesseiroDePescoco(P.sonecaAmarelo, 0.17, 0.075)]; let vestidos = false; const v = new THREE.Vector3();
   for (const n of naNuca) { n.visible = false; w.add(fundir(n)); }
@@ -115,9 +126,10 @@ export function montarTurmaDoSaguao(w: WorldBuilder, t: Relogio, cam: CameraDePe
   });
 
   // ============================================================ o Bento e o Beto, turistas (até embarcarem: depois estão na fileira 13)
+  let nosDois: GemeosNoSaguao | null = null;
   if (!w.game.flag(EMBARCADOS)) {
-  const BX = 4.1, BZ = 8.7; const bento = dePosto<Bicho>(w, 'bento', BX - 0.55, BZ, 0.5), beto = dePosto<Bicho>(w, 'beto', BX + 0.55, BZ - 0.1, 0.2);
-  w.blockBox(BX, BZ - 0.05, 0.85, 0.3); w.add(fundir(w.place(malinhaDoBento(), BX - 1.12, 0, BZ - 0.12, 0.3))); w.add(fundir(w.place(malinhaDoBeto(), BX + 1.2, 0, BZ - 0.22, -0.35))); w.blockCircle(BX - 1.12, BZ - 0.12, 0.24); w.blockCircle(BX + 1.2, BZ - 0.2, 0.28);
+  const BX = 4.1, BZ = 8.7; const bento = dePosto<VisitanteDaPortaria>(w, 'bento', BX - 0.55, BZ, 0.5), beto = dePosto<VisitanteDaPortaria>(w, 'beto', BX + 0.55, BZ - 0.1, 0.2);
+  w.blockBox(BX, BZ - 0.05, 0.85, 0.3); const corpos = w.colliders[w.colliders.length - 1]; w.add(fundir(w.place(malinhaDoBento(), BX - 1.12, 0, BZ - 0.12, 0.3))); w.add(fundir(w.place(malinhaDoBeto(), BX + 1.2, 0, BZ - 0.22, -0.35))); w.blockCircle(BX - 1.12, BZ - 0.12, 0.24); w.blockCircle(BX + 1.2, BZ - 0.2, 0.28);
   for (const x of [-1.12, -0.55, 0.55, 1.2]) sombra(BX + x, BZ - 0.1, 0.8, 0.75);
   const comOsGemeos: Prosa = { bicho: bento, x: BX - 0.55, z: BZ, rosto: 0.62, giro: 0.5, frente: -Math.PI / 2 + 0.12, longe: 1.35, lado: 1, dupla: [[BX - 1.85, BZ + 0.4], [BX - 2.62, BZ + 0.3]], tomada: { de: [BX - 1.0, 1.4, BZ + 3.75], para: [BX - 1.1, 0.62, BZ], fov: 48, emPe: [0.62, 0] } };
   const gemeos = emRoda('viagem:conheceu-os-gemeos', async () => {
@@ -128,10 +140,21 @@ export function montarTurmaDoSaguao(w: WorldBuilder, t: Relogio, cam: CameraDePe
     async () => { const g = w.game; await conversa(g, [[BENTO, 'Posso registrar? É a foto número 214.'], [R, 'Mas vocês nem viajaram!'], [BETO, 'Ele já tem foto até do estacionamento.']]); g.som('fotoFlash'); await t.esperar(1.3); await conversa(g, [[BENTO, 'Ficou ótima. Tudo nos conformes.'], [A, 'Eu pisquei.'], [BENTO, 'Foto número 215, então.']]); },
     async () => { const g = w.game; await conversa(g, [[BENTO, 'Conferi o portão onze vezes.'], [BETO, 'Doze. Uma foi dormindo.'], [R, 'E mudou?'], [BENTO, 'Nenhuma. Por isso que é bom conferir.']]); },
   ]);
-  w.interact({
+  const papo = w.interact({
     id: 'aeroporto:gemeos', x: BX - 0.1, z: BZ + 1.05, radius: 1.35, label: 'Falar com o Bento e o Beto', icon: '🐷', highlight: bento.group,
-    onInteract: async (g) => { beto.encarar(BX - 1.6, BZ + 1.4); await prosaDePerto(g, cam, comOsGemeos, () => gemeos(g)); beto.encarar(BX + 1.5, BZ + 5); },
+    onInteract: async (g) => {
+      const convite = nosDois?.convite ?? null; let correr = false; beto.encarar(BX - 1.6, BZ + 1.4);
+      await prosaDePerto(g, cam, comOsGemeos, async () => {
+        if (convite && g.flag('viagem:conheceu-os-gemeos')) { const q = await g.ask('Bento e Beto', [convite.rotulo, 'Conversar', 'Tchau, gente']); if (q === 2) return; if (q === 0) { correr = true; return; } }
+        await gemeos(g);
+      });
+      beto.encarar(BX + 1.5, BZ + 5); if (correr) await convite!.fazer(g);
+    },
   });
+  const aoPosto = (b: VisitanteDaPortaria, x: number, z: number, giro: number): void => { w.root.attach(b.group); b.cena = null; b.sentado = false; b.entrarEmServico(); b.group.position.set(x, 0, z); b.group.rotation.set(0, giro, 0); b.group.scale.set(1, 1, 1); b.encarar(x + Math.sin(giro) * 5, z + Math.cos(giro) * 5); };
+  nosDois = { bento, beto, convite: null,
+    sair: () => { const i = w.colliders.indexOf(corpos); if (i >= 0) w.colliders.splice(i, 1); papo.enabled = false; for (const b of [bento, beto]) b.pararDeEncarar(); },
+    voltar: () => { if (!w.colliders.includes(corpos)) w.colliders.push(corpos); papo.enabled = true; aoPosto(bento, BX - 0.55, BZ, 0.5); aoPosto(beto, BX + 0.55, BZ - 0.1, 0.2); } };
   }
-  return { tiao, filo, elogiarOTiao, servir, prosearComAFilo };
+  return { tiao, filo, elogiarOTiao, servir, prosearComAFilo, coala, gemeos: nosDois };
 }

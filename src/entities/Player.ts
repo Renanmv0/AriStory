@@ -230,6 +230,13 @@ export class Player {
    * couber, tenta sem virar, e se não der fica onde estava. Volta que não cabe (corredor estreito) vira uma ré curta.
    */
   private empurrar(c: CarrinhoNaMao, dir: THREE.Vector3, dt: number, colliders: readonly Collider[], bounds: Bounds): void {
+    if (c.pirueta) {
+      // roda em volta do meio do conjunto e acaba exatamente na pose em que começou (a que cabia)
+      const q = c.pirueta, o = (q.de ??= { x: this.position.x, z: this.position.z, giro: this.body.group.rotation.y }), k = Math.min(1, (q.t = (q.t ?? 0) + dt) / q.dura), e = 1 - (1 - k) ** 2, braco = (c.frente[0] ?? 0) * 0.75, g = o.giro + q.voltas * Math.PI * 2 * e;
+      this.position.x = o.x + (Math.sin(o.giro) - Math.sin(g)) * braco; this.position.z = o.z + (Math.cos(o.giro) - Math.cos(g)) * braco; this.embalo = 0; this.velocity.set(0, 0, 0);
+      if (k >= 1) { c.pirueta = undefined; this.position.x = o.x; this.position.z = o.z; }
+      const a = k >= 1 ? o.giro : g; this.body.group.rotation.y = a; this.body.setFacing(a); this.body.group.position.y = 0; this.body.update(dt, 5 * (1 - k)); c.aoAndar?.(0, dt); return;
+    }
     const quer = !this.locked && dir.lengthSq() > 0.0001, teto = this.maxSpeed * c.passo, corpo = [{ d: 0, r: this.radius }, ...c.frente.map((d) => ({ d, r: c.raio }))];
     let a = this.body.group.rotation.y;
     const antes = this.embalo, passos = 3, h = dt / passos;

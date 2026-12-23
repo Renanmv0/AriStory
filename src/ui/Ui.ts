@@ -1,5 +1,5 @@
 import type { SavedMemory } from '../core/SaveState';
-import { SLOTS_ROUPA, type DadosDaViagem, type ItemDef, type SlotRoupa, type Vaga, type VozDaFala } from '../core/types';
+import { SLOTS_ROUPA, type DadosDaCorrida, type DadosDaViagem, type ItemDef, type SlotRoupa, type Vaga, type VozDaFala } from '../core/types';
 import type { SomNome } from '../audio/efeitos';
 import { TelaDeCartas, escapar } from './telaDeCartas';
 import { LivroDeCartas, TelaDoFim } from './livroDeCartas';
@@ -154,6 +154,7 @@ export class Ui {
   /** a fala de agora é ACELERADA (o Noel ansioso): letra mais rápida e a caixa tremendo */
   private rapido = false;
   private readonly viagem: HTMLDivElement;
+  private readonly corrida: HTMLDivElement;
   private readonly avisoDaViagem: HTMLDivElement;
   private readonly botaoDaViagemEl: HTMLButtonElement;
   private aoTocarNoBotaoDaViagem: (() => void) | null = null;
@@ -294,6 +295,8 @@ export class Ui {
       <div class="placar"><b class="eu"></b><span class="nums"></span><b class="ele"></b></div>
       <div class="cesta-de-balas"><span class="icone">🎃</span><span class="bala">🍬</span><b class="nums">0</b><span class="meta">/25</span></div>
       <div class="painel-da-viagem"><span class="cor">❤</span><b class="nums">0</b><div class="trilho"><i class="feito"></i><span class="carrinho">🚙</span></div><span class="destino">🌳</span></div>
+      <div class="painel-da-corrida"><b class="lugar">1º</b><span class="volta"></span><div class="trilho"><i></i><i></i><span class="eles">🐷</span><span class="nos">🛒</span></div><span class="destino">🏁</span></div>
+      <div class="fala-da-corrida"><span class="icone"></span><span class="texto"></span></div>
       <div class="aviso-da-viagem"><span class="icone"></span><b class="texto"></b></div>
       <button class="botao-da-viagem" aria-label="Trocar de visão"><span class="icone"></span></button>
       <div class="turno">
@@ -548,6 +551,7 @@ export class Ui {
     this.cesta = ui.querySelector('.cesta-de-balas')!;
     this.visor = ui.querySelector('.visor-de-foto')!;
     this.viagem = ui.querySelector('.painel-da-viagem')!;
+    this.corrida = ui.querySelector('.painel-da-corrida')!;
     this.avisoDaViagem = ui.querySelector('.aviso-da-viagem')!;
     this.botaoDaViagemEl = ui.querySelector('.botao-da-viagem')!;
     // (o toque no botão não vira joystick nem clique no mundo)
@@ -1121,6 +1125,31 @@ export class Ui {
     while (pilha.children.length > 6) pilha.firstElementChild!.remove();
   }
 
+  /** O PAINEL DA CORRIDA DE CARRINHO: o lugar (com um pulinho quando muda), a volta e os dois no trilho até a bandeirada */
+  painelDaCorrida(dados: DadosDaCorrida | null): void {
+    const el = this.corrida, fala = el.nextElementSibling as HTMLElement; fala.classList.toggle('show', !!dados?.fala); this.avisoDaViagem.classList.toggle('na-corrida', !!dados);
+    if (dados?.fala) { const [i, x] = fala.children; if (x.textContent !== dados.fala) { x.textContent = dados.fala; i.textContent = dados.quemFala ?? '📢'; fala.classList.remove('nova'); void fala.offsetWidth; fala.classList.add('nova'); } }
+    if (!dados) { if (el.classList.contains('show')) this.avisoDaViagem.classList.remove('show'); el.classList.remove('show'); return; }
+    const lugar = el.querySelector('.lugar') as HTMLElement, texto = dados.naFrente ? '1º' : '2º';
+    if (lugar.textContent !== texto) { lugar.textContent = texto; el.classList.toggle('atras', !dados.naFrente); el.classList.remove('pulo'); void el.offsetWidth; el.classList.add('pulo'); }
+    const volta = `Volta ${dados.volta} de ${dados.voltas}`, v = el.querySelector('.volta') as HTMLElement; if (v.textContent !== volta) v.textContent = volta;
+    for (const [q, k] of [['.nos', dados.eu], ['.eles', dados.eles]] as const) (el.querySelector(q) as HTMLElement).style.left = `${(Math.max(0, Math.min(1, k)) * 100).toFixed(1)}%`;
+    el.classList.add('show'); this.avisar(dados);
+  }
+
+  /** o aviso grande do meio da tela (a viagem e a corrida) */
+  private avisar(dados: { aviso?: string; icone?: string; tom?: string }): void {
+    const aviso = dados.aviso ?? '';
+    const texto = this.avisoDaViagem.querySelector('.texto') as HTMLElement;
+    if (aviso) {
+      if (texto.textContent !== aviso) texto.textContent = aviso;
+      const icone = this.avisoDaViagem.querySelector('.icone') as HTMLElement;
+      if (icone.textContent !== (dados.icone ?? '')) icone.textContent = dados.icone ?? '';
+      this.avisoDaViagem.dataset.tom = dados.tom ?? 'atencao';
+    }
+    this.avisoDaViagem.classList.toggle('show', aviso !== '');
+  }
+
   /**
    * O PAINEL DA VIAGEM DE CARRO: no alto, os corações pegos e o carrinho
    * andando no trilho até o destino; no meio da tela, o aviso do que a pista
@@ -1147,15 +1176,7 @@ export class Ui {
       void this.viagem.offsetWidth;
       this.viagem.classList.add('pulo');
     }
-    const aviso = dados.aviso ?? '';
-    const texto = this.avisoDaViagem.querySelector('.texto') as HTMLElement;
-    if (aviso) {
-      if (texto.textContent !== aviso) texto.textContent = aviso;
-      const icone = this.avisoDaViagem.querySelector('.icone') as HTMLElement;
-      if (icone.textContent !== (dados.icone ?? '')) icone.textContent = dados.icone ?? '';
-      this.avisoDaViagem.dataset.tom = dados.tom ?? 'atencao';
-    }
-    this.avisoDaViagem.classList.toggle('show', aviso !== '');
+    this.avisar(dados);
   }
 
   /**

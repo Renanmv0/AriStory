@@ -32,7 +32,7 @@ export function radioDoAeroporto(w: WorldBuilder, onde: 'saguao' | 'sala' | 'cor
   const g = w.game, lista = onde === 'saguao' ? SAGUAO : onde === 'sala' ? SALA : CORREDOR; let falta = onde === 'corredor' ? 5 : 14, i = 0, passo = -1, t = 0;
   const parar = (): void => { passo = -1; if (aqui) { aqui.cabine.noAr = aqui.cabine.tocando = false; if (!aqui.ramon.conversando) aqui.ramon.tarefa = 'esperar'; } };
   w.onUpdate((quadro) => {
-    const dt = quadro * ritmoDoAeroporto.vezes, ocupado = g.emDialogo() || g.emCameraDeCena() || !!aqui?.ramon.conversando;
+    const dt = quadro * ritmoDoAeroporto.vezes, ocupado = g.emDialogo() || g.emCameraDeCena() || !!w.root.userData.corrida || !!aqui?.ramon.conversando;
     if (passo < 0) { if (ocupado) return; falta -= dt; if (falta > 0) return; passo = 0; t = 0; g.som('avisoDoAeroporto'); if (aqui) { aqui.cabine.noAr = aqui.cabine.tocando = true; aqui.ramon.tarefa = 'tocar'; } return; }
     if (ocupado) { parar(); falta = 20; return; }
     t += dt; const a = lista[i % lista.length]; if (t < (passo ? 2.7 : 1.3)) return; t = 0;

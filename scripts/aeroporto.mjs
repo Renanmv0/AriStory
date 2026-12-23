@@ -16,7 +16,7 @@
  * - COPLANAR: em cada peça (com `?semFundir`), duas caixas de cores diferentes com a face no mesmo plano (o que serrilha);
  * - PESO: os desenhos e os triângulos de cada cena.
  *
- * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|orelhao|carrinho|partida|voo|elenco|pibble|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
+ * Uso: node scripts/aeroporto.mjs /tmp/ae   (SO=fora|chegar|fazer|orelhao|carrinho|corrida|partida|voo|elenco|pibble|esteira|coplanar|peso; CENA=sala-de-embarque; IDS=globo,piano; CEL=1; VEZES=6; VEZ=primeira|outra na partida)
  */
 import { chromium } from 'playwright';
 import { mkdir } from 'node:fs/promises';
@@ -58,7 +58,7 @@ const instalar = () => p.evaluate(([vezes]) => {
   }, 60);
   const r = window.aristoryAeroporto; if (r) r.ritmo.vezes = vezes;
 }, [VEZES]);
-const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['O Ari'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], 'aeroporto:cafe': ['Pão de queijo'], tiao: ['Elogiar'], 'aeroporto:pibble': ['Lavar a barriga', 'Perguntar'], pescoco: ['Experimentar'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [], 'sala:ramon': ['Pegar o microfone', 'Declarar amor'], 'aviao:sentar': ['Olhar pela janela', 'Ler o cartão'] };
+const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['Passear', 'O Ari'], gemeos: ['Conversar'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], 'aeroporto:cafe': ['Pão de queijo'], tiao: ['Elogiar'], 'aeroporto:pibble': ['Lavar a barriga', 'Perguntar'], pescoco: ['Experimentar'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [], 'sala:ramon': ['Pegar o microfone', 'Declarar amor'], 'aviao:sentar': ['Olhar pela janela', 'Ler o cartão'] };
 /** estes têm uma primeira conversa e outra depois: rodam duas vezes */
 const DUAS = /aeroporto:(carrinho|tiao|cafe|gemeos|pibble)|sala:(agatha|preguica|ramon)|corredor:amalia|aviao:(pilotos|amalia|gemeos)/;
 /** a ordem do caminho: as que mudam de cena ficam para o fim, à parte */
@@ -203,7 +203,7 @@ if (faz('carrinho') && CENAS.includes('aeroporto')) for (const quem of ['Ari', '
   await abrir('/?aeroporto'); await instalar(); const n = quem.toLowerCase();
   const aciona = (quer) => p.evaluate(([quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === 'aeroporto:carrinho'); window.robo.quer = quer; window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); }, [quer]);
   const acabou = () => p.waitForFunction(() => window.fim, null, { timeout: 45000, polling: 100 }).then(() => true, () => false);
-  await p.evaluate(() => { const j = window.jogo; window.antes = j.current.world.colliders.length; window.eu = j.playerName(); j.debugPlace(19, 4, 1.5); window.por = (x, z, a) => { const P = j.player; P.position.set(x, 0, z); P.rig.group.rotation.y = a; P.rig.setFacing(a); }; }); await aciona([`O ${quem}`]); ok(await acabou(), `${quem} sentou no carrinho`); await p.waitForTimeout(900); await foto(`carrinho-${n}-1-saindo`);
+  await p.evaluate(() => { const j = window.jogo; window.antes = j.current.world.colliders.length; window.eu = j.playerName(); j.debugPlace(19, 4, 1.5); window.por = (x, z, a) => { const P = j.player; P.position.set(x, 0, z); P.rig.group.rotation.y = a; P.rig.setFacing(a); }; }); await aciona(['Passear', `O ${quem}`]); ok(await acabou(), `${quem} sentou no carrinho`); await p.waitForTimeout(900); await foto(`carrinho-${n}-1-saindo`);
   const s = await p.evaluate(() => { const j = window.jogo, rig = j.parceiro.rig, V = rig.group.position.constructor, peDe = (l) => { let y = 9, mz = 0; l.updateWorldMatrix(true, true); l.traverseVisible((m) => { if (!m.isMesh || !m.geometry.attributes.position) return; const a = m.geometry.attributes.position; for (let i = 0; i < a.count; i += 5) { const v = new V().fromBufferAttribute(a, i).applyMatrix4(m.matrixWorld); y = Math.min(y, v.y); } }); return y; }; return { sentado: j.companionName(), pe: Math.min(peDe(rig.legL), peDe(rig.legR)), solto: !j.player.locked, camera: j.emCameraDeCena() }; });
   ok(s.sentado === quem && s.pe > 0.19 && s.solto && !s.camera, `${quem} é quem vai sentado, as pernas em cima do tampo (o mais baixo a ${(s.pe * 100).toFixed(0)} cm do chão) e quem empurra está solto`);
   // o motorista de mentira: 9000 passos do jogo, rumo sorteado, e as oito beiradas do carrinho contra cada colisor
@@ -232,6 +232,52 @@ if (faz('carrinho') && CENAS.includes('aeroporto')) for (const quem of ['Ari', '
   await aciona([]); ok(await acabou(), 'devolvido'); await p.waitForTimeout(500); await foto(`carrinho-${n}-6-devolvido`);
   const f = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(); return { solto: !j.player.locked && !j.player.carrinho && !j.parceiro.riding, livre: window.livre(a.x, a.z, 0.3) && window.livre(b.x, b.z, 0.3), eu: j.playerName() === window.eu, colisor: j.current.world.colliders.length === window.antes, memoria: j.temMemoria('viagem-carrinho'), rotulo: j.current.world.interactables.find((i) => i.id === 'aeroporto:carrinho').label }; });
   ok(f.solto && f.livre && f.eu && f.colisor && f.memoria && f.rotulo === 'Passear de carrinho', `o carrinho voltou para a fila e tudo foi devolvido ${JSON.stringify(f)}`);
+}
+/**
+ * a CORRIDA de carrinho contra o Bento e o Beto, inteira: a largada (o juiz dorme), um piloto de mentira que corre de verdade pela física do
+ * jogo (mira na pista, desvia do que está no caminho), a chegada, o pódio, e tudo devolvido. PARTE=ganhar|perder|desistir; QUEM=Ari|Renan;
+ * PERTO=1 fotografa os porquinhos de perto em cada momento
+ */
+if (faz('corrida') && CENAS.includes('aeroporto')) for (const parte of ['ganhar', 'perder', 'desistir'].filter((q) => !process.env.PARTE || process.env.PARTE === q)) {
+  const quem = process.env.QUEM ?? (parte === 'perder' ? 'Renan' : 'Ari'), n = `corrida-${parte}`; await abrir('/?aeroporto'); await instalar(); await p.waitForTimeout(700);
+  await p.evaluate(([quem, parte]) => {
+    const j = window.jogo, w = j.current.world; if (parte !== 'ganhar') { j.setFlag('viagem:corrida-convite'); j.setFlag('viagem:conheceu-os-gemeos'); } j.debugPlace(19, 4, 1.5); window.antes = { colisores: w.colliders.length, eu: j.playerName(), malhas: 0 }; w.root.traverseVisible((o) => { if (o.isMesh) window.antes.malhas++; });
+    window.robo.quer = [parte === 'desistir' ? 'Apostar' : 'Corrida', `O ${quem}`]; window.fim = false; window.C = w.root.userData.corridaDeCarrinho; const it = w.interactables.find((i) => i.id === (parte === 'desistir' ? 'aeroporto:gemeos' : 'aeroporto:carrinho')); void it.trigger(j).then(() => { window.fim = true; }); // (a desistência começa pela conversa com os dois)
+    /** `ate`: corre até a condição valer (ou `s` segundos), a 30 passos por segundo; `jeito`: bom, parado */
+    window.correrAte = (ate, s, jeito) => {
+      const P = j.player, V = P.position.constructor, dir = new V(), dt = 1 / 30, C = window.C, m = (window.medida ??= { fundo: 0, onde: null, junto: 9, salto: 0, lidera: 0, trocas: 0, piruetas: 0, t: 0, turbos: 0 }), CORPO = [[-0.95, 0.36], [-0.17, 0.33], [0.24, 0.33]]; let t = 0, rodando = false, turbinando = false;
+      const alheios = () => w.colliders.filter((c) => !C.corposDeles.includes(c) && !(c.kind === 'circle' && Math.abs(c.r - 0.3) < 1e-6 && Math.hypot(c.x - 11.2, c.z - 3) < 0.01)), cond = new Function('e', `return ${ate}`);
+      while (t < s) {
+        const e = C.estado; if (cond(e) || !e.correndo) return { chegou: !!cond(e), t, ...e }; t += dt; m.t += dt;
+        if (jeito === 'bom') {
+          const c = { x: P.position.x + Math.sin(P.rig.group.rotation.y) * 0.95, z: P.position.z + Math.cos(P.rig.group.rotation.y) * 0.95 }; let l = 0.25; const perigos = C.espumas.map((q) => ({ x: q.x, z: q.z, r: 1.25 })); if (e.deitou && !window.querCarinho) perigos.push({ x: 11.2, z: 3, r: 1.45 }); if (e.rival.s > e.s - 1 && e.rival.s < e.s + 4) perigos.push({ x: e.rival.x, z: e.rival.z, r: 1.05 });
+          let melhor = 1e9; for (let q = -1.5; q <= 1.5; q += 0.25) { let custo = Math.abs(q - 0.25) * 0.4 + Math.abs(q - e.l) * 0.25; if (Math.abs(q) > C.pista.folga(e.s + 2, q)) continue; for (const a of [1, 2, 3]) { const p = C.pista.naPista(e.s + a, q); for (const x of perigos) custo += Math.max(0, x.r - Math.hypot(p.x - x.x, p.z - x.z)) * 9; } if (custo < melhor) { melhor = custo; l = q; } }
+          const alvo = window.querCarinho && e.deitou && !e.cocado && e.s % C.T < C.cama ? { x: 11.2, z: 3 } : C.pista.naPista(e.s + 1.9, l); dir.set(alvo.x - c.x, 0, alvo.z - c.z).normalize();
+        } else dir.set(0, 0, 0);
+        const r0 = { x: e.rival.x, z: e.rival.z }; P.update(dir, dt, w.colliders, w.bounds); for (const f of w.updaters) f(dt, j.elapsed);
+        const f = C.estado, moveis = alheios(), g = P.rig.group.rotation.y, meu = { x: P.position.x + Math.sin(g) * 0.95, z: P.position.z + Math.cos(g) * 0.95 }; if (f.correndo) { m.salto = Math.max(m.salto, Math.hypot(f.rival.x - r0.x, f.rival.z - r0.z) / dt);
+          for (const [d, r] of CORPO) { const x = f.rival.x + Math.sin(f.rival.giro) * d, z = f.rival.z + Math.cos(f.rival.giro) * d; for (const c of moveis) { let k; if (c.kind === 'circle') k = c.r + r - Math.hypot(x - c.x, z - c.z); else { const co = Math.cos(-c.rot), s = Math.sin(-c.rot), a = x - c.x, b = z - c.z, lx = a * co - b * s, lz = a * s + b * co; k = r - Math.hypot(Math.max(0, Math.abs(lx) - c.hw), Math.max(0, Math.abs(lz) - c.hd)); } if (k > m.fundo) { m.fundo = k; m.onde = [x.toFixed(1), z.toFixed(1)]; } }
+            if (!f.pirueta) for (const [d2, r2] of CORPO) m.junto = Math.min(m.junto, Math.hypot(x - meu.x - Math.sin(g) * d2, z - meu.z - Math.cos(g) * d2) - r - r2); } }
+        if (f.pirueta && !rodando) m.piruetas++; rodando = f.pirueta; if (f.turbo > 0 && !turbinando) m.turbos++; turbinando = f.turbo > 0; const q = Math.sign(f.s - f.rival.s); if (q && q !== m.lidera) { if (m.lidera) m.trocas++; m.lidera = q; }
+      }
+      return { chegou: false, t, ...C.estado };
+    };
+  }, [quem, parte]);
+  const esperar = (f, ms = 60000) => p.waitForFunction(f, null, { timeout: ms, polling: 60 }).then(() => true, () => false), corre = (ate, s, jeito = 'bom') => p.evaluate(([a, s, j]) => window.correrAte(a, s, j), [ate, s, jeito]);
+  // a abertura: uma foto de cada tomada que passa
+  if (parte === 'ganhar') for (const [i, trecho] of ['Cinto', 'E o juiz', 'Zzz', 'No dois'].entries()) { await esperar(`window.robo.falas.some((f) => f.includes(${JSON.stringify(trecho)})) || document.querySelector('.dialogue.show .text')?.textContent.includes(${JSON.stringify(trecho)})`); await foto(`${n}-0-largada-${i}`); }
+  ok(await esperar(() => window.C.estado.correndo), `${quem} sentado, e o juiz dormiu: valendo`); await foto(`${n}-1-valendo`); console.log('    ', (await p.evaluate(() => window.robo.falas)).join(' | ').slice(0, 900));
+  if (parte === 'ganhar') {
+    const F = []; for (const [nome, ate, s] of [['globo', 'e.s > 0.45 * 60', 30], ['espuma-deles', "e.rival.parada === 'espuma'", 30], ['volta-2', 'e.s > 62', 30], ['tiao', 'e.travessias === 1 && e.s % 60.4 > 6.5', 30], ['troca', "e.rival.parada === 'troca' && e.rival.v < 1", 30], ['pibble', 'e.deitou && e.s > 121 && e.s % 60.4 > 6', 40], ['barriga', "e.rival.parada === 'barriga' && e.rival.v < 1", 12], ['fim', '!e.correndo', 60]]) { if (nome === 'pibble') await p.evaluate(() => { window.querCarinho = true; }); const e = await corre(ate, s); F.push(`${nome}: ${e.chegou} (nós ${e.s.toFixed(0)} m, eles ${e.rival.s.toFixed(0)} m)`); if (nome !== 'fim') { await foto(`${n}-2-${nome}`); if (process.env.PERTO === '1') { await p.evaluate(() => { const j = window.jogo, r = window.C.estado.rival, V = j.player.position.constructor; j.setCameraOmbro(new V(r.x + 1.7, 1.5, r.z + 1.9), new V(r.x, 0.5, r.z), 46); }); await foto(`${n}-2-${nome}-perto`); await p.evaluate(() => window.jogo.setCameraOmbro(null)); } } }
+    console.log('    ', F.join('; ')); const m = await p.evaluate(() => window.medida), fim = await p.evaluate(() => window.C.estado);
+    ok(!fim.correndo && fim.s >= fim.rival.s, `o piloto que capricha ganhou em ${m.t.toFixed(1)} s, ${(fim.s - fim.rival.s).toFixed(1)} m na frente, com ${m.trocas} ultrapassagens, ${m.turbos} pressas e ${m.piruetas} piruetas`); ok(fim.travessias >= 1 && fim.deitou && fim.cocado && fim.bentoEmpurra, 'o Tião atravessou, os porquinhos trocaram de turno, o Pibble deitou na pista e ganhou carinho');
+    ok(m.fundo < 0.06, `o carrinho dos porquinhos nunca entrou num móvel (o que mais encostou, ${(m.fundo * 100).toFixed(0)} cm, em ${m.onde})`); ok(m.junto > -0.2 && m.salto < 9, `nem na dupla (${(m.junto * 100).toFixed(0)} cm), nem andou de estalo (${m.salto.toFixed(1)} m/s)`);
+    ok(await esperar(() => /PERDEMOS|focinho/.test(document.querySelector('.dialogue.show .text')?.textContent ?? '')), 'o pódio'); await foto(`${n}-3-podio`); await esperar(() => /rápido|acabou, coala/.test(document.querySelector('.dialogue.show .text')?.textContent ?? '')); await foto(`${n}-3-juiz`);
+  } else if (parte === 'perder') { const e = await corre('!e.correndo', 120, 'parado'); ok(!e.correndo && e.rival.s > e.s, `parado, os porquinhos ganham sozinhos em ${e.t.toFixed(0)} s, dando a volta em quem não andou`); const m = await p.evaluate(() => window.medida); ok(m.fundo < 0.06 && m.salto < 9, `sem entrar em móvel (${(m.fundo * 100).toFixed(0)} cm, em ${m.onde})`); ok(await esperar(() => /mérito|chiclete/.test(document.querySelector('.dialogue.show .text')?.textContent ?? '')), 'eles comemoram'); await foto(`${n}-3-podio`); }
+  else { await corre('false', 2.5); await corre('false', 4, 'parado'); await esperar(() => window.jogo.hot, 9000); const h = await p.evaluate(() => window.jogo.hot?.label ?? null); ok(h === 'Desistir da corrida', `parado na pista aparece a saída ("${h}")`); await foto(`${n}-1-parado`); await p.evaluate(() => { window.robo.quer = ['Desistir']; void window.jogo.current.world.interactables.find((i) => i.id === 'aeroporto:desistir').trigger(window.jogo); }); }
+  ok(await esperar(() => window.fim), 'e acaba'); await p.waitForTimeout(900); await foto(`${n}-4-depois`);
+  const f = await p.evaluate(() => { const j = window.jogo, w = j.current.world, a = j.playerPosition(), b = j.companionPosition(); let malhas = 0; w.root.traverseVisible((o) => { if (o.isMesh) malhas++; }); return { solto: !j.player.locked && !j.player.carrinho && !j.parceiro.riding && !j.emCameraDeCena(), livre: window.livre(a.x, a.z, 0.3) && window.livre(b.x, b.z, 0.3), eu: j.playerName() === window.antes.eu, colisores: w.colliders.length - window.antes.colisores, malhas: malhas - window.antes.malhas, painel: !!document.querySelector('.painel-da-corrida.show'), memoria: j.temMemoria('viagem-corrida') }; });
+  ok(f.solto && f.livre && f.eu && f.colisores === 0 && !f.painel && f.memoria === (parte === 'ganhar') && f.malhas <= 16, `tudo devolvido ${JSON.stringify(f)}`); console.log('    ', (await p.evaluate(() => window.robo.falas)).slice(-14).join(' | '));
 }
 /** a VOZ GRAVADA do Pibble (`audio/gravados.ts`): os arquivos chegam, tocam (e não a vozinha desenhada) e ficam no nível dos outros sons */
 if (faz('pibble') && CENAS.includes('aeroporto')) {

@@ -28,7 +28,10 @@ const LAVA = { x: -0.2, y: 0.035, z: -0.62 } as const, COMPANHIA = { x: -0.98, z
 /** o posto dele no chão, de onde ele pula, e até onde recua para tomar distância (no quadro da mesa) */
 const CHAO = { x: -0.5, z: 0.98, giro: 0.5 } as const, RECUO = { x: -0.95, z: 1.62 } as const;
 
-export function montarOCeo(w: WorldBuilder, t: Relogio, cam: CameraDePerto, sombra: (x: number, z: number, lx: number, lz: number, giro?: number) => void): void {
+/** o presidente visita a pista da corrida de carrinho: anda até ela e se deita de barriga para cima no meio do caminho */
+export interface PibbleNaPista { pibble: Pibble; /** enxuto, no chão, no posto dele, e só da corrida */ preparar(): void; deitar(x: number, z: number, giro: number): Promise<void>; voltar(): void }
+
+export function montarOCeo(w: WorldBuilder, t: Relogio, cam: CameraDePerto, sombra: (x: number, z: number, lx: number, lz: number, giro?: number) => void): PibbleNaPista {
   const X = CEO.x, Z = CEO.z, L = MESA_DO_CEO.largura, F = MESA_DO_CEO.fundura;
   // ---- o tapete oval, a mesa, o que bloqueia
   const tapete = w.disc(X + 0.1, Z - 0.12, 1, 0xffffff); tapete.material = toon(0xffffff, { decal: true, mapa: tapeteDoCeo() }); tapete.geometry = new THREE.CircleGeometry(1, 72).scale(2.55, 1.8, 1);
@@ -139,4 +142,11 @@ export function montarOCeo(w: WorldBuilder, t: Relogio, cam: CameraDePerto, somb
       } finally { por(g, [-0.45, 1.35, Math.PI], [0.45, 1.4, Math.PI]); await cam.voltar(); g.freeCompanion(); g.lockPlayer(false); pibble.conversando = false; emReuniao = false; ronda = 0; }
     },
   });
+  const noPosto = (): void => { const o = pibble.group; o.position.set(X + CHAO.x, 0, Z + CHAO.z); o.rotation.set(0, CHAO.giro, 0); o.scale.set(1, 1, 1); pibble.entrarEmServico(); pibble.encarar(o.position.x + Math.sin(CHAO.giro) * 5, o.position.z + Math.cos(CHAO.giro) * 5); pibble.tarefa = 'esperar'; pibble.coceguinha = 0; naBanheira = dormiu = saindo = false; ronda = 0; };
+  return {
+    pibble,
+    preparar: () => { emReuniao = true; reuniao.enabled = false; noPosto(); noChao(true); },
+    deitar: async (x, z, giro) => { noChao(false); pibble.tarefa = 'esperar'; await pibble.irPara(x, z, 1.9); pibble.encarar(x + Math.sin(giro) * 5, z + Math.cos(giro) * 5); pibble.tarefa = 'banho'; },
+    voltar: () => { noPosto(); noChao(true); emReuniao = false; reuniao.enabled = true; },
+  };
 }

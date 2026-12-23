@@ -25,7 +25,7 @@ import type { Interactable } from '../world/Interactable';
 import {
   SLOTS_ROUPA,
   type Coleta,
-  type DadosDaViagem,
+  type DadosDaCorrida, type DadosDaViagem,
   type Bounds,
   type DecoracaoNoSave,
   type CarrinhoNaMao,
@@ -488,6 +488,7 @@ export class Game implements GameAPI {
     this.ui.mostrarCesta(null);
     this.ui.visorDeFoto(false);
     this.ui.painelDaViagem(null);
+    this.ui.painelDaCorrida(null);
     this.ui.mostrarBotaoDaViagem(null);
     this.parceiro.clearOrder();
     this.setSitting(false);
@@ -1138,6 +1139,10 @@ export class Game implements GameAPI {
 
   mostrarCesta(dados: { balas: number; meta: number } | null): void {
     this.ui.mostrarCesta(dados);
+  }
+
+  painelDaCorrida(dados: DadosDaCorrida | null): void {
+    this.ui.painelDaCorrida(dados);
   }
 
   painelDaViagem(dados: DadosDaViagem | null): void {

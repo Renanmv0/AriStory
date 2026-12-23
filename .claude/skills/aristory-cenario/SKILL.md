@@ -949,6 +949,12 @@ na barra são `g.lavarNaCena('jogador', 'empurrar')`, e o T se trava com `g.bloq
 `w.colliders` enquanto ele anda. O teste dirige 9000 passos sorteados e mede as quinas contra os colisores (`SO=carrinho`); não use
 `debugPlace` no meio, que arranca o parceiro da âncora.
 
+**Corrida com ele** (`eventos/aeroporto/corridaDeCarrinho.ts`): a pista é uma curva fechada em arquivo sem three, com a folga de cada
+lado MEDIDA nos colisores de verdade na largada (`pista.medir`); quem corre contra a dupla é uma conta (`Rival`) que escreve a posição, e
+o corpo dele entra em `w.colliders` (a dupla bate nele, e ele cede quando está atrás). O escorregão é a `pirueta` do carrinho: roda e
+acaba na pose em que começou, que é a que cabia. Peça ALTA entre a pista e a câmera esconde quem corre (a cabine de fotos saiu do
+lugar por isso). Narração de corrida não vai no `toast`, que empilha e tapa a tela: é a `fala` do `g.painelDaCorrida`, uma linha que troca.
+
 ### Uma cena que se DIRIGE (a viagem de carro)
 
 A estrada do Bebito Mobile (`scenes/viagemDeCarro.ts`) é o molde de cena em

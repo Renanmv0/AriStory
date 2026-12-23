@@ -1210,6 +1210,77 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
 }
 .painel-da-viagem .destino { font-size: 19px; }
 .painel-da-viagem.pulo .cor { animation: viagem-pulo 0.4s ease; }
+/* ------------------------------------ o painel da corrida de carrinho (o aeroporto) */
+.painel-da-corrida {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translate(-50%, -8px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-weight: 800;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.2s ease, transform 0.2s ease;
+}
+.painel-da-corrida.show { opacity: 1; transform: translate(-50%, 0); }
+.painel-da-corrida .lugar { font-size: 20px; min-width: 1.4em; color: #1f8f5a; }
+.painel-da-corrida.atras .lugar { color: #e0486c; }
+.painel-da-corrida .volta { font-size: 14px; }
+.painel-da-corrida .trilho {
+  position: relative;
+  width: min(30vw, 190px);
+  height: 8px;
+  margin: 0 12px;
+  border-radius: 999px;
+  background: rgba(60, 40, 60, 0.14);
+}
+.painel-da-corrida .trilho i { position: absolute; top: 0; bottom: 0; left: 33.3%; width: 2px; background: rgba(60, 40, 60, 0.28); }
+.painel-da-corrida .trilho i + i { left: 66.6%; }
+.painel-da-corrida .trilho span { position: absolute; top: 50%; font-size: 17px; }
+/* (o carrinho do emoji olha para a esquerda: espelhado, ele anda para a direita) */
+.painel-da-corrida .nos { transform: translate(-50%, -22%) scaleX(-1); }
+.painel-da-corrida .eles { transform: translate(-50%, -82%); }
+.painel-da-corrida .destino { font-size: 18px; }
+.fala-da-corrida {
+  position: absolute;
+  top: 60px;
+  left: 50%;
+  transform: translate(-50%, -6px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: max-content;
+  max-width: min(92vw, 560px);
+  padding: 6px 14px;
+  border-radius: 18px;
+  background: var(--paper);
+  box-shadow: var(--shadow);
+  font-size: 14px;
+  font-weight: 700;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.15s ease, transform 0.15s ease;
+}
+.fala-da-corrida.show { opacity: 1; transform: translate(-50%, 0); }
+.fala-da-corrida.nova .icone { animation: viagem-pulo 0.35s ease; }
+.aviso-da-viagem.na-corrida { top: 112px; }
+/* no celular em pé, os dois ficam à esquerda do menu e dos botões de girar */
+@media (max-width: 560px) {
+  .painel-da-corrida { left: 12px; transform: translateY(-8px); padding: 6px 10px; gap: 6px; }
+  .painel-da-corrida.show { transform: none; }
+  .painel-da-corrida .trilho { width: 22vw; margin: 0 10px; }
+  .fala-da-corrida { left: 12px; transform: translateY(-6px); max-width: calc(100vw - 108px); font-size: 13px; }
+  .fala-da-corrida.show { transform: none; }
+  .aviso-da-viagem.na-corrida { top: 118px; }
+}
+.painel-da-corrida.pulo .lugar { animation: viagem-pulo 0.4s ease; }
 @keyframes viagem-pulo {
   0% { transform: scale(1); }
   35% { transform: scale(1.5); }

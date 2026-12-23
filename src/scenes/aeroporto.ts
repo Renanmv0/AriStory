@@ -9,6 +9,7 @@ import { MalasNaMao } from '../eventos/aeroporto/malasNaMao';
 import { FILO, TIAO } from '../eventos/aeroporto/prosa';
 import { radioDoAeroporto } from '../eventos/aeroporto/radioDoRamon';
 import { montarOOrelhao } from '../eventos/aeroporto/orelhao';
+import { montarACorrida } from '../eventos/aeroporto/corridaDeCarrinho';
 import { montarOCeo } from '../eventos/aeroporto/ceo';
 import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
 import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
@@ -319,13 +320,14 @@ export const aeroporto: SceneDef = {
 
     // ============================================================ os carrinhos: um empurra, o outro vai sentado
     const CX = 20.4;
-    for (let i = 0; i < 5; i++) w.add(fundir(w.place(carrinhoDeBagagem(), CX, 0, 7.6 - i * 0.48, Math.PI)));
+    const daFila = Array.from({ length: 5 }, (_, i) => w.add(fundir(w.place(carrinhoDeBagagem(), CX, 0, 7.6 - i * 0.48, Math.PI))));
     w.blockBox(CX, 6.7, 0.42, 1.5); sombra(CX, 6.7, 1.1, 3.6);
-    montarOCarrinho(w, malas, { x: CX, z: 4.4 }, GLOBO);
+    const aDois = montarOCarrinho(w, malas, { x: CX, z: 4.4 }, GLOBO);
 
     // ============================================================ a cabine de fotos
     const css = (n: number): string => hex(n);
-    const CB = { x: 13.6, z: 4.6 };
+    // (do lado da mureta: no meio do saguão ela tapava a pista da corrida de carrinho na câmera de sempre)
+    const CB = { x: 19.5, z: -0.9 };
     w.add(fundir(w.place(cabineDeFotos(amostraDaCabine({ pele: css(ARI.skin), cabelo: css(ARI.hair.color) }, { pele: css(RENAN.skin), cabelo: css(RENAN.hair.color) })), CB.x, 0, CB.z)));
     w.blockBox(CB.x, CB.z, CABINE.largura / 2 + 0.05, CABINE.fundura / 2 + 0.05); sombra(CB.x, CB.z, 2.7, 1.9);
     w.interact({
@@ -453,7 +455,9 @@ export const aeroporto: SceneDef = {
     const turma: TurmaDoSaguao = montarTurmaDoSaguao(w, t, cam, { despacho: { x: DESPACHOS[0].x, z: Z0 + 1.95, esteira: DESPACHOS[0].x - 0.22, lona: DESPACHO.lona }, cafe: { x: emX, z: CAFE_Z }, banca: { x: emX, z: LEMBRANCAS_Z } }, sombra);
 
     // o Pibble, o CEO, na mesa dele (e na banheira em cima dela)
-    montarOCeo(w, t, cam, sombra);
+    const chefe = montarOCeo(w, t, cam, sombra);
+    // a corrida de carrinho contra o Bento e o Beto
+    if (turma.gemeos) montarACorrida(w, t, cam, { dupla: aDois, gemeos: turma.gemeos, coala: turma.coala, tiao: turma.tiao, chefe, daFila: daFila[4] });
 
     // ============================================================ os bancos, os canteiros, as placas
     const canteiros: ReadonlyArray<readonly [number, number, number, number, number]> = [[-11.4, -4.4, 5.2, 1.1, 1.9], [7.4, -1.6, 1.1, 3.6, 2.1], [-8.2, 11.4, 4.4, 1.1, 1.7], [19.8, 11.6, 2.6, 1.1, 1.8]];

@@ -52,6 +52,22 @@ export interface DadosDaViagem {
   tom?: 'atencao' | 'pare' | 'bom';
 }
 
+/** o painel da CORRIDA DE CARRINHO do aeroporto (`GameAPI.painelDaCorrida`): a volta, quem está na frente e os dois no trilho */
+export interface DadosDaCorrida {
+  volta: number;
+  voltas: number;
+  naFrente: boolean;
+  /** quanto da corrida inteira cada um já fez, de 0 a 1 */
+  eu: number;
+  eles: number;
+  /** a narração e os gritos: uma linha só, que troca (e não empilha como o `toast`) */
+  fala?: string;
+  quemFala?: string;
+  aviso?: string;
+  icone?: string;
+  tom?: 'atencao' | 'pare' | 'bom';
+}
+
 /**
  * UM ENFEITE DA ESTUFA NO SAVE (a lojinha da Josefina vende, a dupla põe onde
  * quiser). Cada compra é uma UNIDADE com número próprio: dois anões são dois
@@ -629,6 +645,8 @@ export interface CarrinhoNaMao {
   aoAndar?: (v: number, dt: number) => void;
   /** bateu em alguma coisa com vontade */
   aoBater?: () => void;
+  /** a PIRUETA (escorregou na espuma): o conjunto roda no lugar `voltas` inteiras em `dura` segundos, sem obedecer; o motor apaga no fim */
+  pirueta?: { dura: number; voltas: number; t?: number; de?: { x: number; z: number; giro: number } };
 }
 
 /** Superficie que as cenas e os interativos usam para falar com o jogo. */
@@ -679,6 +697,8 @@ export interface GameAPI {
    * `null` esconde tudo.
    */
   painelDaViagem(dados: DadosDaViagem | null): void;
+  /** o painel da corrida de carrinho do aeroporto; `null` esconde. O aviso usa o mesmo lugar do da viagem. */
+  painelDaCorrida(dados: DadosDaCorrida | null): void;
   /** o botão da viagem, sempre na tela (o 👀 da visão do passageiro); `null` esconde, `ativo` o deixa marcado */
   botaoDaViagem(dados: { icone: string; rotulo: string; ativo: boolean } | null, aoTocar?: () => void): void;
   /**

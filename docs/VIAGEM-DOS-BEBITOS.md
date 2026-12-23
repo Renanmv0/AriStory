@@ -203,6 +203,26 @@ se controla empurra (o motor troca de personagem se precisar, e destroca no fim)
 corpo do carrinho é do motor (`g.empurrarCarrinho`, `Player.empurrar`): vira em arco, bate em vez de atravessar, dá ré sozinho
 quando a volta não cabe. Embalado, quem está sentado levanta os braços; nas batidas, reclama. As falas são provisórias.
 
+## A corrida de carrinho contra o Bento e o Beto (2026-12-23)
+
+O Renan aceitou a ideia: "faz sim, deixe engraçado e divertido". Três voltas no globo, com a largada e a chegada na fila dos
+carrinhos, no mesmo carrinho e com a mesma física do passeio. Começa na fila (que agora pergunta "Passear por aí" ou "Corrida contra
+o Bento e o Beto") ou na conversa com os dois, enquanto eles estão no saguão.
+
+- **As regras** (`src/minigames/corridaDeCarrinho/`, sem three): a pista é uma curva fechada (`Pista`), a conta das voltas de quem joga
+  só anda passando perto dela na ordem (`Contador`: cortar o globo não vale) e o carrinho deles (`Rival`) corre um pouco mais quando
+  está atrás e se distrai quando está na frente. A cada derrota seguida, eles vêm 4% mais devagar. `scripts/corridaDeCarrinho.mjs` corre
+  centenas de vezes: quem capricha ganha quase sempre, na média ganha umas 8 em 10, distraído perde mais do que ganha.
+- **A cena** (`src/eventos/aeroporto/corridaDeCarrinho.ts`; as peças em `src/world/aeroporto/pecasDaCorrida.ts`): o JUIZ é o coala, que
+  dorme no "dois" (a cabeça dele derruba a bandeira, e é isso que vale); o CAFEZINHO da Dona Filó dá pressa; a ESPUMA que escapou do banho do Pibble faz o carrinho rodopiar
+  (`CarrinhoNaMao.pirueta`, no motor); na segunda volta os porquinhos fazem a TROCA DE TURNO e o Ramón elogia o TIÃO no alto-falante, que
+  vira bolinha de vergonha e atravessa a pista; na última, o PIBBLE se deita no meio do caminho: dá para desviar, ou encostar, coçar a
+  barriga e sair voando (os porquinhos nunca resistem). O Ramón narra tudo como novela, numa linha só embaixo do painel.
+- **O prêmio**: na primeira vitória, a memória "Grande Prêmio do Saguão" e a roseta e a bandeirinha, que ficam no carrinho da dupla.
+- Parado na pista por uns segundos aparece o "Desistir da corrida".
+- A **cabine de fotos** foi para o lado da mureta da direita: no meio do saguão ela tapava a pista (e o Pibble) na câmera de sempre.
+- Todas as falas são provisórias.
+
 ## A voz de verdade do Pibble (2026-12-22)
 
 O Renan mandou o áudio do meme, cortado em quatro (`src/audio/gravados/`): "wash my belly", "clean my belly" (o rápido e o

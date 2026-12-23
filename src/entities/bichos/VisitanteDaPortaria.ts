@@ -114,6 +114,12 @@ export class VisitanteDaPortaria extends Bicho {
   private relogio = 0;
   private piscada = 3;
   private respiro = 0;
+  /**
+   * A CENA no comando (a corrida de carrinho do aeroporto): corre parado no lugar (quem o leva é o carrinho), e os braços, a cabeça
+   * e a bola de chiclete (0 a 1; negativa estoura) vão para onde ela mandar, no lugar do tique. `null` devolve.
+   */
+  cena: { correndo?: number; bracos?: readonly [{ x: number; z: number }, { x: number; z: number }]; cabeca?: { x: number; z: number }; bola?: number } | null = null;
+  private corrida = 0;
   /** o Tiquinho pulando de alegria (a cena liga quando um avião se mexe) */
   empolgado = false;
 
@@ -1084,7 +1090,9 @@ export class VisitanteDaPortaria extends Bicho {
     if (!this.extra.name) this.extra.name = 'extra';
   }
 
-  protected animar(dt: number, { andando, fase }: PoseDoBicho): void {
+  protected animar(dt: number, pose: PoseDoBicho): void {
+    const daCena = this.cena, corre = daCena?.correndo ?? 0; this.corrida += dt * corre;
+    const andando = pose.andando || corre > 0.05, fase = corre > 0.05 ? this.corrida : pose.fase;
     this.relogio += dt;
     const t = this.relogio;
     const lento = this.ficha === 'preguica' ? 0.5 : 1;
@@ -1173,7 +1181,12 @@ export class VisitanteDaPortaria extends Bicho {
     }
     // com o netinho no colo, o braço esquerdo dá a volta nele, segurando por baixo (o direito fica com a bengala)
     if (this.netinho) alvoE = { x: -0.62 + (andando ? passo * 0.05 : 0), z: -0.62 };
-    const suave = Math.min(1, dt * 6);
+    if (daCena) {
+      if (daCena.bracos) [alvoD, alvoE] = [{ ...daCena.bracos[0] }, { ...daCena.bracos[1] }];
+      if (daCena.cabeca) { cabecaX = daCena.cabeca.x; cabecaZ = daCena.cabeca.z; }
+      if (this.tique === 'chiclete') this.extra.scale.setScalar(daCena.bola === undefined ? 0.2 : daCena.bola < 0 ? 0.01 : 0.2 + daCena.bola * 1.7);
+    }
+    const suave = Math.min(1, dt * (daCena ? 11 : 6));
     if (bd) { bd.rotation.x += (alvoD.x - bd.rotation.x) * suave; bd.rotation.z += (alvoD.z - bd.rotation.z) * suave; }
     if (be) { be.rotation.x += (alvoE.x - be.rotation.x) * suave; be.rotation.z += (alvoE.z - be.rotation.z) * suave; }
     this.cabeca.rotation.x += (cabecaX - this.cabeca.rotation.x) * suave;

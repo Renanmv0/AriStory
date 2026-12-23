@@ -116,6 +116,19 @@ export const CLIMAS: Record<string, Clima> = {
     chocalho: true,
     escala: PENTA,
   },
+  // a corrida de carrinho do aeroporto: a família da viagem de carro com pressa — reto, pizzicato correndo, palmas e bumbo
+  'corrida-de-carrinho': {
+    bpm: 146,
+    tonica: 38, // ré
+    giro: [maj6(0), dom7(7), m7(2), dom7(7)],
+    melodia: 0.9,
+    chocalho: true,
+    reto: true,
+    ostinato: true,
+    bumbo: true,
+    palmas: true,
+    escala: PENTA,
+  },
   /**
    * A VIAGEM DE CARRO (o Bebito Mobile): música de estrada, de janela aberta —
    * a família do parque (maior, marimba, sétimas), mais andada (112), com o
