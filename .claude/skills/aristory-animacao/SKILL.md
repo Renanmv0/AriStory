@@ -75,7 +75,18 @@ vez. Use um peso por estado, como no Pelusa:
 this.marcha += ((walking ? 1 : 0) - this.marcha) * (1 - Math.exp(-dt * 10));
 ```
 
-e multiplique a amplitude por ele. A pose final fica igual; só a chegada muda.
+Só multiplicar a amplitude por `marcha` **não basta** no `CharacterRig`: ao
+parar, o seno troca de `phase * 2` para `phase`, o `swing` cai e as juntas são
+zeradas no mesmo quadro. O certo é:
+
+- calcular a passada sempre com `sin(phase * 2)` e guardar a última amplitude
+  de quando andava;
+- misturar a pose andando com a parada usando `marcha` (também o `bob` e a
+  inclinação do tronco e da cabeça), sem `walking ?` direto nas juntas;
+- para sentar e levantar (ramos que saem com `return`), guardar a pose das
+  juntas na troca e misturar dela para a nova.
+
+A pose final fica igual; só a chegada muda.
 
 ### 2. Antecipação e assentamento
 Todo gesto com intenção tem três tempos: um recuo pequeno, a ação, e um
