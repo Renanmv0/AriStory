@@ -100,7 +100,7 @@ efeito. Não reintroduza.
 ### Chão e manchas
 | chamada | para quê |
 |---|---|
-| `w.ground({ width, depth, color, x?, z?, y? })` | o piso da cena |
+| `w.ground({ width, depth, color, x?, z?, y?, pedaco? })` | o piso da cena; `pedaco: [x, z]` é obrigatório em chão de centenas de metros visto por câmera de cena (ver "Chão gigante") |
 | `w.patch(x, z, w, d, cor, rotY?, y?)` | retângulo pintado: calçada, quadra, tapete |
 | `w.disc(x, z, raio, cor, y?)` | círculo pintado: lago, praça, canteiro |
 | `w.ring(x, z, raio, largura, cor, y?)` | anel pintado: círculo central da quadra, marca no chão |
@@ -1009,6 +1009,42 @@ que quem joga não anda: pilota. O que ela ensinou:
     — some sem ninguém ver. Com 110 m o ensaio "nascia" no meio da névoa;
   - do lado da escola tem muro e grade: o que precisa ser visto (o estúdio
     da Valentina) vai para o lado aberto da pista.
+
+### Um destino que se VÊ chegar (o aeroporto, `eventos/aeroporto/naEstrada.ts`)
+
+Os últimos 350 m da viagem até o aeroporto são o molde de estrada com destino grande e coisa acontecendo no céu:
+
+- **O pedaço novo mora num QUADRO dele** (`world/aeroporto/avenidaDoAeroporto.ts`: `x` o lado, `z` os metros até o fim) e a
+  viagem chama UMA classe. A volta é o mesmo quadro virado (`rotation.y = π`), e o trecho é RETO: é a reta que deixa ver longe.
+- **A névoa abre ali**: `g.nevoaAte(perto, longe)` a cada quadro, misturando com o quanto o carro já entrou (165 → 340 m). Sem
+  isso o terminal nasceria no meio do nada.
+- **O que acontece no céu espera o carro PARAR.** O avião pousa enquanto a Dona Preguiça atravessa a faixa: é quando quem dirige pode
+  olhar. O que vem depois parte de um ACONTECIMENTO (o outro decola quando o primeiro toca o chão), nunca de um tempo cravado: no
+  celular a mesma cena dura menos.
+- **A câmera se inclina para o assunto, e não larga o carro**: um peso (`atencao()`) mistura o olhar com o avião da vez, mais forte com o
+  carro parado, com limite de ângulo.
+- **Meça o que o jogador vê, em segundos e em tela**: o `scripts/viagemAeroporto.mjs` projeta a caixa do avião a cada quadro e diz quanto
+  tempo ele apareceu e de que tamanho. Foi a medida, e não a foto, que mostrou a decolagem com 4 s no celular.
+- **Nada baixo por cima da pista**: a lente vai a 4,7 m (em pé, 6,4). Pórtico e placa suspensa com o vão a partir de 7 m, e placa de frente
+  para quem dirige é `rumoEm(s) + π`.
+- **Planta de beira de estrada tem duas versões** (`jardimPremium.ts`): a de perto e a de longe, trocadas a 46 m por trecho.
+
+### Chão gigante: a grama que comia o asfalto
+
+Um chão de centenas de metros feito de DOIS triângulos perde a conta de profundidade na câmera de cena (perspectiva, de perto): num
+ângulo a cada oito a grama aparecia por cima do deque e do asfalto. O ângulo de foto pode passar limpo e o do lado falhar. A cura é
+`pedaco: [x, z]` no `w.ground`, que corta o chão em quadros (a mesma imagem): 30 × 10 na estrada, 18 × 18 no estacionamento. Para achar,
+fotografe a mesma tomada com o chão ligado e desligado, girando a câmera de pouco em pouco, e compare o miolo do decalque.
+
+### O sol de uma cena, a água que reflete e as nuvens
+
+- **O motor não lê o `sunDir` do `ambient`.** Quem vira o sol é o `g.luzDoCeu({ sunDir })`, no primeiro quadro, e quem mexer na luz depois
+  tem que devolver o MESMO `sunDir`. O coração de sol da vaga (a cobertura com um furo) depende disso.
+- **`EspelhoDagua`** (`core/espelhoDagua.ts`): lâmina parada que reflete o mundo de verdade, na isométrica e na de cena. Só reflete o que foi
+  marcado com `refletir(obj)`, num quadro sim e outro não; a dupla entra pela marca `userData.gente`. O que mora só na
+  `CAMADA_DO_REFLEXO` (as nuvens da água) não aparece no mundo.
+- **`NuvensAoLonge`** (`world/aeroporto/nuvensAoLonge.ts`): o anel começa a 165 m de quem olha. A isométrica fica a 60 m do alvo, e nuvem a
+  menos de 150 m entra no quadro dela por dentro.
 
 ### Duas perguntas seguidas
 

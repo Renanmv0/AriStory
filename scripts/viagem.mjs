@@ -145,9 +145,10 @@ if (roda('partida')) {
   console.log('— a partida: sair de carro e "quem dirige dessa vez?"');
   for (const [indice, nome, id] of [[0, 'Ari', 'ari'], [1, 'Renan', 'renan']]) {
     const page = await pagina();
-    await abrir(page, 'bebito&cena=frente-da-casa');
+    // (o "Sair de carro" é o da garagem sem o carro por dentro; com ele, quem confere a porta e o menu é o carroPorDentro.mjs)
+    await abrir(page, 'bebito&semCarroPorDentro&cena=frente-da-casa');
     await comOCarro(page);
-    await abrir(page, 'bebito&cena=frente-da-casa');
+    await abrir(page, 'bebito&semCarroPorDentro&cena=frente-da-casa');
     const rotulos = await page.evaluate(() => window.jogo.current.world.interactables.map((i) => i.label));
     if (indice === 0) confere(rotulos.includes('Sair de carro'), `com o carro na garagem, a porta dele oferece "Sair de carro" (${rotulos.join(', ')})`);
     await page.evaluate(() => { void window.jogo.current.world.interactables.find((i) => i.id === 'frente:sair-de-carro').trigger(window.jogo); });

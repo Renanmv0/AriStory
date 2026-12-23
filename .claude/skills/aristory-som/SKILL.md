@@ -280,6 +280,12 @@ A partida: `tecla` (o "tac" do bico; o `n` sobe a pentatônica, e a fileira vira
 `telasLigando` (cinco sininhos), `motorPartindo` (o assobio que sobe, o "fuuum" do fogo e o sopro), `limpador`, `manete` (os
 dentinhos do trilho), `tremRecolhendo` (o motorzinho e o "tum" das tampas) e `furaNuvem`. Picos de 0,03 a 0,12.
 
+**A estrada e o estacionamento do aeroporto**: o que passa por cima de quem ouve não é um tom que decai, é uma `passagem()`
+(`nucleo.ts`): um sopro que cresce até o `pico` e vai embora, com o filtro abrindo e fechando (`freq: [longe, em cima, longe]`).
+`aviaoPassando` (7 s, enche tudo aos 2,7 s, com o assobio da turbina caindo de tom na passagem, 0,19), `aviaoSubindo` (o empuxo da
+decolagem, 0,12), `pneuNaPista` (os dois "iiic" do toque e o chiado, 0,17) e `patinhoDeBorracha` (a buzina do carro do Pibble, 0,11). O
+avião começa a soar ANTES de aparecer: a cena toca o som pelo relógio do pouso, e o `pico` cai na hora em que a sombra passa.
+
 **A corrida de carrinho** (`corrida-de-carrinho`, no aeroporto): o clima mais rápido do jogo, 146 bpm, trocado por `g.trocarMusica` enquanto a
 corrida dura. Pico 0,36 e força média 0,043, na faixa da viagem de carro e da rodada do jardim.
 

@@ -166,6 +166,14 @@ export class EspelhoDagua {
     this.uniforms.uTempoDaAgua.value += dt;
   }
 
+  /**
+   * Devolve a textura do reflexo à placa: a cena chama no `w.aoDesmontar`. O material fica, de propósito: o programa dele
+   * já está compilado, e a próxima visita ao aeroporto o aproveita.
+   */
+  dispose(): void {
+    this.alvo.dispose();
+  }
+
   private refazer(renderer: THREE.WebGLRenderer, cena: THREE.Scene, camera: THREE.Camera): void {
     this.pula = !this.pula;
     if (this.pula && this.quadros > 0) return;

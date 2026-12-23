@@ -13,6 +13,9 @@ Noel, as hortas/quadras da alameda, a rega e a onda verde. O carro conserva
 sua localização entre garagem, parque e clube. A rota da escola (de casa, do
 parque e do clube) veio em 2026-11-14, com a zona escolar, a turma da escola na
 estrada e a chegada animada no estacionamento dela: `docs/VIAGEM-ESCOLA.md`.
+A do aeroporto (só de casa, e só no ambiente de teste `?aeroporto`) veio em
+2026-12-23, com a avenida premium, os aviões e o estacionamento:
+`docs/VIAGEM-DOS-BEBITOS.md`.
 
 ## COMECE AQUI
 

@@ -79,6 +79,7 @@ export class AeroportoNaEstrada {
     if (this.chegando) this.avenida.group.position.z = -this.L;
     else this.avenida.group.rotation.y = Math.PI;
     w.add(this.avenida.group);
+    w.aoDesmontar(() => this.avenida.agua.dispose());
     w.root.add(this.nuvens.group);
     this.avioes.aoSoar = (som) => g.som(som);
     this.avioes.aoPassar = () => { this.tranco = 1; this.dizer(this.chegando ? 'passou' : 'deFrente', '✈️'); };

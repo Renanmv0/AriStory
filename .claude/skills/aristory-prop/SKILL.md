@@ -2149,6 +2149,25 @@ GRANDE de vários corpos:
   pintada duas vezes — a guia 16 cm maior por baixo, o concreto por cima — e
   a `BeiraDoCaminho` na linha de fora da guia.
 
+## O aeroporto por fora: a peça PREMIUM (`world/aeroporto/`)
+
+A avenida, o terminal e o estacionamento do aeroporto (pedido do Renan: "algo chique com uma vibe premium"). O que faz ler chique, e serve
+para o próximo lugar elegante:
+
+- **Poucos materiais, repetidos**: aço branco, madeira ripada, granito e UM fio de luz quente em tudo o que tem função (a guia, a borda da
+  cobertura, a cancela, o banco). Nada de dourado nem de cor nova por peça.
+- **Vegetação na régua**: capim, lavanda e agapanto em FAIXAS de uma espécie só, sebe e bola aparadas (`jardimPremium.ts`). Canteiro
+  misturado lê jardim de casa.
+- **Vazio e repetição**: a mesma palmeira imperial a cada 11 m, o mesmo poste, a mesma cobertura. Uma peça única por vista (a escultura).
+- **E a bobagem escondida**: em cada peça séria mora uma piada (o caixa que cobra um sorriso). É o que mantém a cara do jogo.
+- **Fachada de vidro com o lado de dentro aceso** (`terminalPorFora.ts`): o salão é uma imagem pintada recuada, com o piso e o teto de
+  verdade entre ela e o vidro; colada no vidro, lia como pôster.
+- **Letra em caixa** (`letrasEmCaixa`): a letra do canvas empilhada em camadas, a última clara. Mais leve que extrudar fonte.
+- **Coração de sol** (`coberturaDoCoracao`): um furo de verdade na cobertura e a sombra do motor desenha o coração no chão. Só funciona
+  com o sol da cena fixo, e o furo sai do lugar da vaga na direção do sol (`alto / tan`).
+- **Carro de fundo com três perfis** (`carrosElegantes.ts`: sedã, cupê, SUV) e a versão `longe`; menores que o Bebito Mobile, que é a
+  estrela do lote.
+
 ## Depois de criar
 
 Use a peça em pelo menos uma cena e rode o smoke test para ver como ela fica de

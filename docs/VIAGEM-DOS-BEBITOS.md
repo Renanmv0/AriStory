@@ -10,23 +10,24 @@ decidido** ("depois vamos pensar para onde vamos").
 
 - `https://renanmv0.github.io/AriStory/?aeroporto` abre direto no saguão, num save À PARTE
   (`aristory.save.v1.aeroporto`, que nasce como cópia do de verdade e nunca escreve nele);
-- a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as quatro cenas nem
-  são registradas, e nenhuma porta do jogo leva a elas;
+- **`?aeroporto&estrada`** começa na estrada, de casa até o aeroporto, e **`?aeroporto&estacionamento`** no estacionamento, com o
+  Bebito na vaga do coração (`eventos/aeroporto/atalhos.ts`);
+- a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as cinco cenas nem
+  são registradas, a rota não entra no menu do carro, e nenhuma porta do jogo leva a elas;
 - **o elenco inteiro já está lá** (2026-12-22): a turma do saguão e da sala, o Ramón no alto-falante, a Amália na porta do
   avião e, na cabine, o Comandante Themba e a Clotilde (ver o elenco);
 - **o avião decola**: entra-se nele, conhecem-se os pilotos, senta-se na fileira 12 e ele voa. Como o destino não foi
   escolhido, no ar pede-se aos pilotos para voltar, e ele pousa no mesmo aeroporto.
 
-**As quatro cenas** (o caminho): `aeroporto` (o saguão) → `sala-de-embarque` → `corredor-do-aviao` → `dentro-do-aviao`.
+**O caminho inteiro**: a garagem → a estrada (`viagem-de-carro`, a rota `casa-aeroporto`) → `estacionamento-do-aeroporto` →
+`aeroporto` (o saguão) → `sala-de-embarque` → `corredor-do-aviao` → `dentro-do-aviao`.
 
 **Provisório, à espera do Renan:** TODAS as falas, os nomes das coisas (o Cafezinho da
 Saudade…), os adesivos das malas e os textos das memórias são meus. Se ele der o texto, entra literal. **Do Renan** (2026-12-22): a companhia é a **WMB Airlines** ("Wash My
 Belly", do meme do pibble) e o CEO é um **pibble filhote**. O rosto e as cores são os do desenho que ele
 mandou, e as frases são "Wash my belly" e "Clean my belly".
 
-**O que falta decidir (perguntas ao Renan):** o destino; por onde se chega (o menu do Bebito Mobile, com a estrada até o
-aeroporto — "nós vamos dirigindo até um aeroporto"); e quais adesivos das
-malas trocar pelos de verdade.
+**O que falta decidir (perguntas ao Renan):** o destino; e quais adesivos das malas trocar pelos de verdade.
 
 ## O elenco do aeroporto
 
@@ -135,6 +136,69 @@ mais curta e sem a conversa dos pilotos.
 8. o avião saindo do chão por fora, a alavanca do trem na bicada, as três pernas dobrando, e furar a nuvem;
 9. "Hoje nós voamos.", o item um RISCADO, e os dois em cima das nuvens.
 
+## A estrada até o aeroporto e o estacionamento (2026-12-23)
+
+**Pedido do Renan:** "Faça a estrada ate o aeroporto, quando estivermos chegando perto poderemos ver avioes ou aterrisando ou
+decolando, e faça o estacionamento do aeroporto, tem que ser algo chique com uma vibe premium pois aeroporto é coisa chique".
+
+**A rota** (`casa-aeroporto` e `aeroporto-casa`, 1.000 m; `eventos/bebitoMobile/rota.ts`): o bairro e a avenida de sempre, uma VIA
+EXPRESSA ajardinada e, nos últimos 350 m, a **avenida do aeroporto**, reta: o pórtico de asas brancas, palmeiras imperiais num
+espelho d'água com jatos, lavanda, agapanto e capim na régua, postes em forma de asa, o fio de luz na guia e, à esquerda, a
+pista de pouso inteira. O aeroporto só se liga à casa (é de lá que saem as malas), e o "Aeroporto" só entra no menu do carro com
+`viagemNestaPagina()`. As outras rotas são as mesmas de antes, metro por metro.
+
+**Os aviões** (`eventos/aeroporto/avioesNaEstrada.ts`), os da WMB:
+
+1. a **Dona Preguiça atravessa a faixa** com o Tiquinho em cima da mala, devagar (`preguicaNaFaixa.ts`, a 232 m do fim). O carro
+   para, e enquanto ela anda um avião passa POR CIMA da avenida e pousa: a sombra, o vento nas palmeiras, a fumacinha dos pneus. "Olha,
+   Tiquinho… um avião…", e ele já pousou;
+2. o outro esperava na cabeceira: entra na pista **assim que o primeiro toca o chão**, corre do lado do carro e sobe em curva por
+   cima do terminal, na frente de quem chega;
+3. na volta para casa, um avião vem **de frente**, por cima dos dois.
+
+A câmera da viagem se inclina um pouco para o avião da vez, mais com o carro parado, e nunca tira o carro do quadro. O teste mede quanto
+cada um aparece: pousando, 20 s no computador e 12 s no celular em pé (até a largura inteira da tela); decolando, 30 s e 15 s.
+
+**O estacionamento** (`scenes/estacionamentoDoAeroporto.ts`, peças em `world/aeroporto/estacionamentoPremium.ts`): a fachada do
+terminal inteira (vidro com o saguão aceso atrás, o teto de madeira em onda, as colunas em árvore), a esplanada de granito, dois
+espelhos d'água que refletem DE VERDADE (`core/espelhoDagua.ts`: o céu, o terminal e a dupla de cabeça para baixo), carros elegantes
+debaixo de coberturas em asa com painel solar, e a cancela de luz. A **chegada** é animada (`eventos/bebitoMobile/noAeroporto.ts`): a
+avenida, a cancela subindo, o corredor e a VAGA DO CORAÇÃO, com o nome BEBITOS no chão.
+
+O que se faz lá (`eventos/aeroporto/noEstacionamento.ts` e `mirante.ts`):
+
+- **o coração de sol**: a cobertura da vaga tem um furo em coração, e o sol desenha outro no chão, bem onde os dois descem;
+- **a escultura**: um aviãozinho de papel, de aço, cujo rastro dá uma voltinha e faz um coração no ar;
+- **o espelho d'água**: os dois se veem de cabeça para baixo;
+- **o caixa**: a estadia custa um sorriso. "Sorriso aprovado. Troco: dois beijos.";
+- **o manobrista**: "Volto já: fui manobrar um avião". E um avião passa por cima deles;
+- **o carro do Pibble**: a vaga do CEO tem uma banheira de rodas, placa BELLY-1, e a buzina é um patinho;
+- **o mirante**: sentados no banco, os dois veem um pouso (batem palma) e uma decolagem, e pode-se ver mais um;
+- **a luneta**: aponta para o piloto do avião que espera, e ele pisca o farol.
+
+**Provisório, à espera do Renan:** as falas, as placas dos carros, que contam de quem eles são (ZZZ-1010 é o do coala, CAFE-100 o da
+Dona Filó, MAPA-2424 o dos gêmeos, VOO-1508 leva a data do namoro) e os textos das
+memórias ("De Bebito ao aeroporto", "O coração de sol", "O estacionamento mais barato do mundo", "Primeira fila").
+
+**Ideias guardadas (não fazer sem ele pedir):** o manobrista em pessoa, e os carros da turma do aeroporto no lote.
+
+**O que já custou foto aqui:**
+
+- **Chão gigante em dois triângulos come o decalque**: com 900 m (ou os 1.420 m da estrada), a conta de profundidade perde precisão no
+  triângulo que passa por trás da câmera de cena, e a grama aparecia por cima do deque e do asfalto em um ângulo a cada oito. O
+  `w.ground` ganhou `pedaco: [x, z]` (a estrada 30 × 10, o estacionamento 18 × 18): zero falhas em trezentos ângulos, e a mesma imagem.
+- **Tudo o que passa por cima da pista fica a 7 m ou mais** (a câmera de perseguição vai a 4,7 m; em pé, a 6,4), e placa de frente para quem
+  dirige é `rumoEm(s) + π`.
+- **O motor não lê o `sunDir` da cena**: quem vira o sol é o `g.luzDoCeu({ sunDir })`, no primeiro quadro, e toda conversa que mexe na
+  luz devolve o MESMO `sunDir` (sem isso o coração de sol mudava de lugar).
+- **Copa de palmeira na altura da câmera**: em pé a câmera recua e sobe, e entrava nas folhas. A tomada em pé é escrita à parte.
+- **Nuvem** (`world/aeroporto/nuvensAoLonge.ts`) só além de 150 m: mais perto, a câmera isométrica a veria por dentro. As do reflexo são
+  outras, e moram só na camada do espelho.
+- **O espelho d'água** só desenha o que foi marcado (`refletir`), e o corpo da dupla é achado pela marca `userData.gente`, dentro do grupo de
+  quem joga e do de quem acompanha.
+- **Peso**: o ponto mais pesado da avenida são 686 desenhos e 527 mil triângulos (o bairro da casa, que já existia, 446 e 355 mil, com mais
+  sombra). As plantas de longe trocam de geometria a 46 m, e a foto é a mesma.
+
 ## O mapa do código
 
 | arquivo (`src/world/aeroporto/`) | o que tem |
@@ -161,9 +225,19 @@ malas rolando do lado de cada um), `cartaoDeEmbarque.ts`, `prosa.ts` (a conversa
 **As alturas casam**: o piso da sala é a soleira da porta do avião (2,62 m acima do pátio), então o pátio fica em
 `CHAO_DO_PATIO`. O corredor sai da vidraça para `−Z`, vira para `−X` e o avião para com a porta (lado `+X`) na ponta dele.
 
+**A estrada e o estacionamento** (`src/world/aeroporto/`): `avenidaDoAeroporto.ts` (o trecho premium, a palmeira imperial, os postes, o
+pórtico, os jatos, a pista de pouso e a avenida montada, tudo no QUADRO dela: `x` o lado, `z` os metros até o terminal),
+`fimDaAvenida.ts` (a esplanada que fecha a viagem de ida), `jardimPremium.ts` (as plantas em faixa, com a versão de longe, a sebe e a
+bola aparadas), `terminalPorFora.ts`, `estacionamentoPremium.ts` (`PLANTA_PREMIUM`, a planta que a cena e a chegada leem),
+`carrosElegantes.ts` (sedã, cupê, SUV, o táxi e a banheira do CEO) e `nuvensAoLonge.ts`. A viagem chama UMA classe,
+`eventos/aeroporto/naEstrada.ts`.
+
 ## Testar
 
-`node scripts/aeroporto.mjs /tmp/ae` (`SO=fora|chegar|fazer|partida|voo|elenco|pibble|esteira|coplanar|peso`, `CENA=…`, `IDS=piano,globo`, `CEL=1`).
+`node scripts/viagemAeroporto.mjs /tmp/va` (`SO=rotas|fora|ida|portas|volta`, `CEL=1`, `QUEM=ari|renan`): a viagem inteira com o piloto de teste,
+cada avião medido na tela e fotografado em sequência, a chegada fase por fase, as portas, recarregar e a volta.
+
+E `node scripts/aeroporto.mjs /tmp/ae` para as cinco cenas (`SO=fora|chegar|fazer|partida|voo|elenco|pibble|esteira|coplanar|peso`, `CENA=…`, `IDS=piano,globo`, `CEL=1`).
 Peso na vista de entrada, com a turma: saguão 427 desenhos / 275 mil triângulos, sala 323 / 216 mil, corredor 215 / 109 mil, dentro do avião 491 / 310 mil (cinco
 bichos, as asas e o pátio). A `partida` grava a decolagem inteira e mede a ponta do bico em cada botão (até 12 mm);
 `VEZ=primeira|outra` separa as duas, para rodar ao mesmo tempo. Os sons do voo: `plimDoCinto`, `cacarejo`, `ventoDaCabine` (fundo, emendado) e `ovo`; a música das

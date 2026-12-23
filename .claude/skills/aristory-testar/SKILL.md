@@ -131,6 +131,12 @@ ruído. Qualquer outro erro de console é erro de verdade.
   somando malhas e triângulos por `userData.peca`) diz de onde vem. A frente
   da casa do Ari tinha 1.341 malhas em peças sem nome — eram os canteiros.
 
+- **`renderer.info` mente quando há render dentro do render** (o `EspelhoDagua` desenha a cena de novo no meio do quadro e zera a conta):
+  some por passada (sombra, espelho, principal), em vez de ler o número no fim. E ponha a câmera no lugar antes de medir, senão vale a
+  de um instante atrás.
+- **`?aeroporto&estrada[&semente=n]` e `?aeroporto&estacionamento`** abrem a estrada e o estacionamento da viagem dos bebitos direto, no
+  save de teste.
+
 - **Jogo de dirigir se testa com um PILOTO na cena**, e não com teclas no
   tempo: o Chromium sem placa roda a poucos quadros, e segurar uma seta por
   meio segundo vira um metro ou dez. O `scripts/viagem.mjs` liga o piloto

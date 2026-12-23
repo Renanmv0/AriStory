@@ -177,6 +177,7 @@ export const estacionamentoDoAeroporto: SceneDef = {
     const agua = new EspelhoDagua(juntas(xs.map(([a, b]) => new THREE.PlaneGeometry(b - a, EZ1 - EZ0).rotateX(-Math.PI / 2).translate((a + b) / 2, SECO, fundo))), { cor: P.aeroAguaFunda, altura: SECO, forca: 0.3, ondas: 0.9 });
     depuracaoDoEstacionamento.agua = agua;
     w.add(agua.malha);
+    w.aoDesmontar(() => agua.dispose());
     for (const [a, b] of xs) {
       const L = b - a, granito = (l: number, p: number, x: number, z: number): void => { const m = comTextura(new THREE.BoxGeometry(l, 0.3, p), granitoDoSaguao(2.4), P.aeroGranito); m.position.set(x, 0.15, z); bordas.add(m); };
       for (const s of [-1, 1]) {
