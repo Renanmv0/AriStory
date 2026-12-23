@@ -68,7 +68,7 @@ export const depuracaoDoEstacionamento: { cancela?: CancelaDeLuz; mirante?: Mira
 // ================================================================== o chão
 
 function chao(w: WorldBuilder): void {
-  w.ground({ width: 900, depth: 900, color: P.grass, textura: tapeteDeGrama(9) });
+  w.ground({ width: 900, depth: 900, color: P.grass, textura: tapeteDeGrama(9), pedaco: [18, 18] });
   let y = 0.002;
   /** um decalque na fila, com a geometria em metros do mundo */
   const pinta = (geos: THREE.BufferGeometry[], cor: number, mapa?: THREE.Texture, glow = 0): THREE.Mesh => {
@@ -196,12 +196,12 @@ export const estacionamentoDoAeroporto: SceneDef = {
     w.add(jatos.malha);
     let tempo = 0;
     // o céu: as nuvens de longe só para as câmeras baixas; da câmera de sempre, umas pequenas que passam no reflexo
-    const nuvens = new NuvensAoLonge(19, 733), naAgua = new NuvensNaAgua({ x: T.porta, z: fundo });
-    w.root.add(nuvens.malha, naAgua.malha);
+    const nuvens = new NuvensAoLonge(5, 733), naAgua = new NuvensNaAgua({ x: T.porta, z: fundo });
+    w.root.add(nuvens.group, naAgua.malha);
     w.onUpdate((dt) => {
       tempo += dt; agua.update(dt); jatos.update(dt, tempo, agua); vento.tique(dt);
       const baixa = g0.emCameraDeCena();
-      nuvens.malha.visible = baixa; naAgua.malha.visible = !baixa;
+      nuvens.group.visible = baixa; naAgua.malha.visible = !baixa;
       if (baixa) nuvens.update(dt, 0, 0); else naAgua.update(dt, g0.anguloDaCamera());
     });
 

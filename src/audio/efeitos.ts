@@ -791,7 +791,7 @@ export const EFEITOS: Record<SomNome, Receita> = {
   /** o avião pousando POR CIMA da avenida: vem crescendo, enche tudo aos 2,7 s e vai embora, com o assobio da turbina caindo de tom na passagem */
   aviaoPassando: ({ ctx, destino, t }) => {
     const PICO = 2.7;
-    passagem(ctx, destino, { quando: t, dur: 7, pico: PICO, vol: 0.34, freq: [170, 1150, 150] });
+    passagem(ctx, destino, { quando: t, dur: 7, pico: PICO, vol: 0.3, freq: [170, 1150, 150] });
     passagem(ctx, destino, { quando: t, dur: 5.4, pico: PICO - 0.12, vol: 0.1, freq: [900, 2600, 700], tipo: 'bandpass', q: 0.8 });
     // o assobio: agudo chegando, uma quarta abaixo indo embora (o Doppler)
     for (const [f, vol] of [[1174, 0.011], [1760, 0.005]] as const) {
@@ -814,7 +814,7 @@ export const EFEITOS: Record<SomNome, Receita> = {
   /** os pneus encostando na pista: o "iirc-iirc" da borracha (um trem, depois o outro) e o baque macio */
   pneuNaPista: ({ ctx, destino, t }) => {
     for (const [d, vol] of [[0, 1], [0.13, 0.7]] as const) {
-      chiado(ctx, destino, { quando: t + d, dur: 0.24, vol: 0.32 * vol, freq: 2100, glide: 1250, q: 5, sustenta: 0.4 });
+      chiado(ctx, destino, { quando: t + d, dur: 0.24, vol: 0.21 * vol, freq: 2100, glide: 1250, q: 5, sustenta: 0.4 });
       tom(ctx, destino, { freq: 1020, glide: 700, quando: t + d, dur: 0.17, vol: 0.022 * vol, tipo: 'sawtooth' });
     }
     tom(ctx, destino, { freq: 92, glide: 48, quando: t + 0.02, dur: 0.34, vol: 0.12, tipo: 'sine' });

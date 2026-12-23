@@ -154,7 +154,7 @@ export function montarDescobertas(w: WorldBuilder, t: Relogio, cam: CameraDePert
       porOsDois(g, [pp.x - 1.2, pp.z + 0.95, 2.35], [pp.x - 2.05, pp.z + 1.35, 2.1]);
       await cam.ir({ de: new V(pp.x + 0.3, 1.72, pp.z + 2.0), para: new V(pp.x + 0.05, 1.22, pp.z), fov: 34, fovEmPe: 44 }, 1.4);
       await conversa(g, [[R, '"Volto já: fui manobrar um avião."']]);
-      cam.cortar({ de: new V(pp.x + 1.55, 1.85, pp.z + 3.3), para: new V(pp.x - 0.85, 1.05, pp.z + 0.6), fov: 42, fovEmPe: 56 });
+      cam.cortar({ de: new V(pp.x + 1.55, 1.85, pp.z + 3.3), deEmPe: new V(pp.x - 0.75, 1.95, pp.z + 5.2), para: new V(pp.x - (window.innerWidth / window.innerHeight < 0.8 ? 1.1 : 0.85), 1.05, pp.z + 0.6), fov: 42, fovEmPe: 58 });
       await conversa(g, [[A, 'Manobrar um AVIÃO?']]);
       await cam.voltar(1.0);
       await passarPorCima();

@@ -1,10 +1,11 @@
 /**
- * O AEROPORTO da viagem dos bebitos (`docs/VIAGEM-DOS-BEBITOS.md`), no ambiente de teste (`?aeroporto`, save à parte):
+ * O AEROPORTO da viagem dos bebitos (`docs/VIAGEM-DOS-BEBITOS.md`), no ambiente de teste (`?aeroporto`, save à parte). O
+ * estacionamento é a quinta cena; a estrada até ele tem o teste dela (`scripts/viagemAeroporto.mjs`):
  *
  * - FORA: sem o `?aeroporto` as cenas nem existem, e o save de verdade não muda;
  * - CHEGAR: em cada cena, uma varredura de onde a dupla anda a partir da entrada: todo ponto de interação tem lugar
  *   alcançável em que o prompt é o DELE;
- * - FAZER: as interações das quatro cenas pela tela, uma por uma (o prompt, o E, as falas, as escolhas): no fim, a dupla
+ * - FAZER: as interações das cinco cenas pela tela, uma por uma (o prompt, o E, as falas, as escolhas): no fim, a dupla
  *   solta, fora dos colisores, sem câmera de cena; e o caminho inteiro (check-in, despacho, segurança, portão, corredor,
  *   a porta do avião) com as flags;
  * - VOO: a decolagem inteira pela fileira 12 (e sem conhecer os pilotos ela não sai), as interações no ar e a volta;
@@ -39,6 +40,7 @@ const foto = async (n) => { await p.evaluate(() => new Promise((r) => requestAni
 if (faz('fora')) {
   await abrir('/'); const antes = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
 await p.goto(new URL('/?cena=aeroporto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'aeroporto', 'sem o ?aeroporto a cena não existe'); erros.length = 0;
+  await p.goto(new URL('/?cena=estacionamento-do-aeroporto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'estacionamento-do-aeroporto', 'nem o estacionamento'); erros.length = 0;
   await abrir('/?aeroporto'); ok(await p.evaluate(() => window.jogo.current.def.id) === 'aeroporto', 'com ele o jogo abre no saguão');
   await p.evaluate(() => { window.jogo.setFlag('viagem:teste'); window.jogo.save.persist?.(); }); await p.waitForTimeout(400);
   ok(!(await p.evaluate(() => localStorage.getItem('aristory.save.v1') ?? '')).includes('viagem:teste'), 'o save de verdade não ganha nada da viagem'); void antes;
@@ -80,7 +82,7 @@ for (const cena of CENAS) {
       const quer = Object.entries(QUER).find(([k]) => id.includes(k))?.[1] ?? [];
       const foi = await p.evaluate(([id, quer]) => { const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); if (!it?.available) return null; let m = null, md = 9; for (let a = 0; a < 40; a++) for (const r of [0, 0.3, 0.6, 0.9, 1.2, 1.5]) { const x = it.x + Math.cos(a * 0.157) * r, z = it.z + Math.sin(a * 0.157) * r; if (r < md && window.livre(x, z) && window.quem(x, z) === it) { m = [x, z]; md = r; } } if (!m) return 'sem lugar'; window.robo.quer = [...quer]; window.robo.falas = []; window.robo.numeros = ['2828', '555']; j.debugPlace(m[0], m[1], Math.PI); window.fim = false; void it.trigger(j).then(() => { window.fim = true; }); return 'ok'; }, [id, quer]);
       if (foi === null) { console.log(`  (${id} desligada)`); continue; } if (foi !== 'ok') { ok(false, `${id}: ${foi}`); continue; }
-      const acabou = await p.waitForFunction(() => window.fim, null, { timeout: /pibble/.test(id) ? 110000 : 45000, polling: 150 }).then(() => true, () => false);
+      const acabou = await p.waitForFunction(() => window.fim, null, { timeout: /pibble|mirante/.test(id) ? 130000 : 45000, polling: 150 }).then(() => true, () => false);
       const e = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(); return { falas: window.robo.falas.length, preso: j.player.locked, camera: j.emCameraDeCena(), livre: window.livre(a.x, a.z, 0.3), y: a.y, par: Math.hypot(a.x - b.x, a.z - b.z) }; });
       ok(acabou && !e.preso && !e.camera && e.livre && Math.abs(e.y) < 0.06, `${id}: ${e.falas} falas, tudo devolvido${acabou ? '' : ' — NÃO ACABOU'}${e.preso ? ' — presos' : ''}${e.camera ? ' — a câmera ficou' : ''}${e.livre ? '' : ' — dentro de um colisor'}`);
       if (!acabou) { await foto(`preso-${id.replace(/:/g, '-')}`); await abrir(em(cena)); await instalar(); }

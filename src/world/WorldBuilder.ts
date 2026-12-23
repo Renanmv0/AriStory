@@ -60,6 +60,14 @@ export interface GroundOptions {
    * reflexo. So piso de interior polido usa (a boutique da Estella).
    */
   brilho?: number;
+  /**
+   * O chao em PEDACOS deste tamanho, `[x, z]` em metros. Sem isto ele sao dois
+   * triangulos — e, com centenas de metros, a conta de profundidade perde
+   * precisao embaixo de uma camera de cena (o triangulo passa por tras dela):
+   * em certos pontos a grama aparecia por cima do asfalto ou do deque. Pedacos
+   * pequenos no sentido em que a camera olha resolvem, com a mesma imagem.
+   */
+  pedaco?: readonly [number, number];
 }
 
 export interface DoorOptions {
@@ -176,11 +184,8 @@ export class WorldBuilder {
   }
 
   ground(opts: GroundOptions): THREE.Mesh {
-    // Chao de centenas de metros em DOIS triangulos perde precisao de profundidade
-    // perto de uma camera de cena: em certos angulos ele passava por cima dos
-    // decalques. Em pedacos de 30 m a conta fecha, e a imagem e a mesma.
-    const pedacos = (m: number): number => (m > 300 ? Math.ceil(m / 30) : 1);
-    const geo = new THREE.PlaneGeometry(opts.width, opts.depth, pedacos(opts.width), pedacos(opts.depth));
+    const [px, pz] = opts.pedaco ?? [opts.width, opts.depth];
+    const geo = new THREE.PlaneGeometry(opts.width, opts.depth, Math.ceil(opts.width / px), Math.ceil(opts.depth / pz));
     const empilhado = this.chaoAcimaDeOutro(opts.y);
     // `PlaneGeometry` da UV de 0 a 1, e nao em metros como o `ShapeGeometry`:
     // aqui o repeat precisa ser multiplicado pelo tamanho do chao para o

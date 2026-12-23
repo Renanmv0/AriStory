@@ -79,7 +79,7 @@ export class AeroportoNaEstrada {
     if (this.chegando) this.avenida.group.position.z = -this.L;
     else this.avenida.group.rotation.y = Math.PI;
     w.add(this.avenida.group);
-    w.root.add(this.nuvens.malha);
+    w.root.add(this.nuvens.group);
     this.avioes.aoSoar = (som) => g.som(som);
     this.avioes.aoPassar = () => { this.tranco = 1; this.dizer(this.chegando ? 'passou' : 'deFrente', '✈️'); };
     this.avioes.aoTocar = () => { if (this.chegando) this.dizer('pousou', '🛬'); };
@@ -151,13 +151,15 @@ export class AeroportoNaEstrada {
     for (const t of this.avenida.trechos) {
       const frente = this.chegando ? z - t.z1 : t.z0 - z, atras = this.chegando ? t.z0 - z : z - t.z1;
       t.grupo.visible = frente < this.alcance && atras < 26;
-      const longe = frente > 62;
+      const longe = frente > 46;
       if (t.grupo.userData.longe !== longe) { t.grupo.userData.longe = longe; for (const o of t.grupo.children) o.userData.aLonge?.(longe); }
     }
     this.avenida.update(dt, z);
-    // ---- os aviões: o pouso entra com a Dona Preguiça (ou sozinho, se por acaso o carro já passou dela); a decolagem, com o carro andando de novo
+    // ---- os aviões: o pouso entra com a Dona Preguiça (ou sozinho, se por acaso o carro já passou dela); o que esperava
+    // entra na pista assim que o outro toca o chão, e levanta voo na frente de quem chega, por cima do terminal
     if (this.chegando) {
       if (z < 318) this.dizer('avenida', '🌴');
+      if (a.relogios.pouso > TOCA + 0.2) a.decolar();
       if (z < 226) { a.pousar(3.2); a.decolar(); }
     } else if (s > 62) a.pousar(7.6);
     a.update(dt, { x: this.chegando ? l : -l, z });

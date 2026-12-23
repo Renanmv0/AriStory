@@ -8,8 +8,7 @@ import { juntas } from './kit';
 /**
  * ================================================== AS NUVENS DO AEROPORTO
  *
- * Quem chega olhando avião olha para o céu, e ele era uma cor só. São nuvens fofas num lote (um desenho para
- * todas), em roda e bem longe: só as câmeras baixas (a estrada, a chegada, o banco do mirante) as veem.
+ * Quem chega olhando avião olha para o céu, e ele era uma cor só. São nuvens fofas em lotes, em roda e bem longe: só as câmeras baixas (a estrada, a chegada, o banco do mirante) as veem.
  *
  * A LIÇÃO DA FRENTE DA CASA: nuvem na altura da câmera isométrica passa entre ela e a dupla. Aquela câmera fica a
  * 60 m de quem joga e corta o que está atrás dela; estas começam a 150 m, então nenhuma cai no quadro, em giro nenhum.
@@ -53,35 +52,49 @@ function lote(quantas: number): THREE.InstancedMesh {
 
 const eixo = new THREE.Object3D();
 
-export class NuvensAoLonge {
-  readonly malha: THREE.InstancedMesh;
-  private readonly lista: Array<{ a: number; d: number; y: number; e: number; l: number; v: number }> = [];
+interface NuvemAoLonge { a: number; d: number; y: number; e: number; l: number; v: number }
 
-  constructor(quantas = 19, semente = 4107) {
+export class NuvensAoLonge {
+  readonly group = new THREE.Group();
+  /** cinco fatias do horizonte, um lote cada: a que está fora da tela não é desenhada */
+  private readonly fatias: Array<{ malha: THREE.InstancedMesh; nuvens: NuvemAoLonge[] }> = [];
+  private static readonly POR_FATIA = 4;
+
+  constructor(fatias = 5, semente = 4107) {
     const r = sorteio(semente), tom = new THREE.Color(), longe = new THREE.Color(P.nuvemLonge), perto = new THREE.Color(0xffffff);
-    this.malha = lote(quantas);
-    this.malha.layers.enable(CAMADA_DO_REFLEXO);
-    for (let i = 0; i < quantas; i++) {
-      // uma em cada fatia do horizonte, umas rentes a ele e outras altas; a mais longe puxa para a cor do céu
-      const k = r(), d = 165 + k * 130, sobe = i % 3 === 0 ? 0.055 + r() * 0.05 : 0.13 + r() * 0.2;
-      this.lista.push({ a: ((i + 0.15 + r() * 0.7) / quantas) * Math.PI * 2, d, y: d * sobe, e: (5.2 + r() * 5.4) * (d / 200), l: 0.9 + r() * 0.7, v: (0.5 + r() * 0.6) / d });
-      this.malha.setColorAt(i, tom.copy(perto).lerp(longe, k));
+    const { POR_FATIA } = NuvensAoLonge, quantas = fatias * POR_FATIA;
+    this.group.name = 'nuvens-ao-longe';
+    for (let f = 0; f < fatias; f++) {
+      const malha = lote(POR_FATIA), nuvens: NuvemAoLonge[] = [];
+      malha.frustumCulled = true;
+      malha.layers.enable(CAMADA_DO_REFLEXO);
+      for (let k = 0; k < POR_FATIA; k++) {
+        // uma em cada pedaço do horizonte, umas rentes a ele e outras altas; a mais longe puxa para a cor do céu
+        const i = f * POR_FATIA + k, afasta = r(), d = 165 + afasta * 130, sobe = i % 3 === 0 ? 0.055 + r() * 0.05 : 0.13 + r() * 0.2;
+        nuvens.push({ a: ((i + 0.15 + r() * 0.7) / quantas) * Math.PI * 2, d, y: d * sobe, e: (5.2 + r() * 5.4) * (d / 200), l: 0.9 + r() * 0.7, v: (0.5 + r() * 0.6) / d });
+        malha.setColorAt(k, tom.copy(perto).lerp(longe, afasta));
+      }
+      this.fatias.push({ malha, nuvens });
+      this.group.add(malha);
     }
     this.update(0, 0, 0);
   }
 
   /** a roda acompanha quem olha (`x`, `z`): nuvem não tem paralaxe, e nunca se chega nela */
   update(dt: number, x: number, z: number): void {
-    this.malha.position.set(x, 0, z);
-    this.lista.forEach((n, i) => {
-      n.a += n.v * dt;
-      eixo.position.set(Math.sin(n.a) * n.d, n.y, Math.cos(n.a) * n.d);
-      eixo.rotation.set(0, n.a, 0);
-      eixo.scale.set(n.e * n.l, n.e * 0.86, n.e);
-      eixo.updateMatrix();
-      this.malha.setMatrixAt(i, eixo.matrix);
-    });
-    this.malha.instanceMatrix.needsUpdate = true;
+    this.group.position.set(x, 0, z);
+    for (const { malha, nuvens } of this.fatias) {
+      nuvens.forEach((n, k) => {
+        n.a += n.v * dt;
+        eixo.position.set(Math.sin(n.a) * n.d, n.y, Math.cos(n.a) * n.d);
+        eixo.rotation.set(0, n.a, 0);
+        eixo.scale.set(n.e * n.l, n.e * 0.86, n.e);
+        eixo.updateMatrix();
+        malha.setMatrixAt(k, eixo.matrix);
+      });
+      malha.instanceMatrix.needsUpdate = true;
+      malha.computeBoundingSphere();
+    }
   }
 }
 

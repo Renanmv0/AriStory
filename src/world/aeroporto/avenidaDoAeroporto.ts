@@ -506,13 +506,17 @@ export class Jatos {
     this.malha.name = 'jatos-dagua';
     this.update(0, 0, null);
   }
-  update(dt: number, tempo: number, agua: EspelhoDagua | null, perto?: (z: number) => boolean): void {
+  /** `perto` diz de onde pode cair um pingo na água; `aVista`, quais jatos se desenham (os outros nem entram no lote) */
+  update(dt: number, tempo: number, agua: EspelhoDagua | null, perto?: (z: number) => boolean, aVista?: (z: number) => boolean): void {
+    let n = 0;
     this.pontos.forEach(([x, z], i) => {
+      if (aVista && !aVista(z)) return;
       const onda = 0.5 + 0.5 * Math.sin(tempo * 1.5 + z * 0.16);
       const alto = (0.5 + 1.75 * onda * onda + 0.12 * Math.sin(tempo * 7 + i)) * this.alto;
       this.m.makeScale(1 + onda * 0.35, alto, 1 + onda * 0.35).setPosition(this.p.set(x, this.base, z));
-      this.malha.setMatrixAt(i, this.m);
+      this.malha.setMatrixAt(n++, this.m);
     });
+    this.malha.count = n;
     this.malha.instanceMatrix.needsUpdate = true;
     this.quando -= dt;
     if (agua && this.quando <= 0) {
@@ -816,7 +820,7 @@ export function montarAvenida(vento: Vento, chegando: boolean): AvenidaMontada {
   const update = (dt: number, zDoCarro: number): void => {
     tempo += dt;
     agua.update(dt);
-    jatos.update(dt, tempo, agua, (z) => z < zDoCarro + 4 && z > zDoCarro - 45);
+    jatos.update(dt, tempo, agua, (z) => z < zDoCarro + 4 && z > zDoCarro - 45, terminal ? (z) => z < zDoCarro + 12 && z > zDoCarro - 210 : (z) => z > zDoCarro - 12 && z < zDoCarro + 210);
     cabecaDoRadar.rotation.y = tempo * 1.1;
     manga.rotation.y = Math.sin(tempo * 0.8) * 0.22 + Math.sin(tempo * 2.3) * 0.06;
     manga.rotation.x = 0.12 + Math.sin(tempo * 3.1) * 0.05;

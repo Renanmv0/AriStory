@@ -259,7 +259,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   const paraAPista = (s: number, lado: number): number => rumoEm(s) + (lado > 0 ? Math.PI / 2 : -Math.PI / 2);
 
   // ------------------------------------------------------------------ o chão e a luz
-  w.ground({ width: 420, depth: L + 420, color: P.grass, z: -L / 2, textura: tapeteDeGrama(9) });
+  w.ground({ width: 420, depth: L + 420, color: P.grass, z: -L / 2, textura: tapeteDeGrama(9), pedaco: [30, 10] });
   w.setBounds(-200, -L - 200, 200, 200);
   if (rota.momento === 'tarde') {
     let posto = false;

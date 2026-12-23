@@ -90,9 +90,12 @@ export function montarBebitoNoAeroporto(w: WorldBuilder, entrada: ComandoDaCance
       // a vaga do coração vista de frente, com a cobertura branca em cima
       if (trecho >= 4) return de(posicao.clone().lerp(new THREE.Vector3(VAGA.x, 0, VAGA.z), 0.5).setY(1.1), 8.6, 5.4, 8.8, 1.55);
       // vindo pela avenida: a câmera vai atrás dele, por dentro da fila de palmeiras, com o terminal lá na frente
-      if (trecho === 0 && fase !== 'abrindo') return de(posicao.clone().add(new THREE.Vector3(-1.6, 1.1, -3)), 3.4, 4.6, 13.4, 1.3);
+      // (em pé ela vai no meio da pista e mais baixa: por cima da calçada, uma folha das palmeiras cruzava a tela)
+      if (trecho === 0 && fase !== 'abrindo') { const adiante = posicao.clone().add(new THREE.Vector3(-1.6, 1.1, -3)); return emPe ? de(adiante, 0.9, 4.3, 17.2, 1) : de(adiante, 3.4, 4.6, 13.4, 1); }
       if (fase === 'abrindo') return de(posicao.clone().add(new THREE.Vector3(-1.4, 0.9, 0)), 4.6, 4.4, 9.2, 1.5);
-      return de(posicao.clone().add(new THREE.Vector3(-0.6, 0.8, 0)), 8.2, 6.4, 9.6, 1.5);
+      // (em pé, mais de cima e quase de frente: de lado, a câmera recuada entrava na copa de uma palmeira da avenida)
+      const meio = posicao.clone().add(new THREE.Vector3(-0.6, 0.8, 0));
+      return emPe ? de(meio, 2.8, 8.8, 13.6, 1) : de(meio, 8.2, 6.4, 9.6, 1);
     },
   });
   return { carro, chegando: true };
