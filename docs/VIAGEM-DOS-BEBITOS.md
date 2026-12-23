@@ -218,6 +218,11 @@ o Bento e o Beto") ou na conversa com os dois, enquanto eles estão no saguão.
   (`CarrinhoNaMao.pirueta`, no motor); na segunda volta os porquinhos fazem a TROCA DE TURNO e o Ramón elogia o TIÃO no alto-falante, que
   vira bolinha de vergonha e atravessa a pista; na última, o PIBBLE se deita no meio do caminho: dá para desviar, ou encostar, coçar a
   barriga e sair voando (os porquinhos nunca resistem). O Ramón narra tudo como novela, numa linha só embaixo do painel.
+- **Os gestos** (skill de animação): toda pose dos porquinhos chega por peso. Embalado, quem empurra fica pendurado na barra, girando em
+  volta das MÃOS (pelos pés, a cabeça atravessava a grade); na troca de turno cada um pula para fora por um lado e dá a volta (pelo meio,
+  passavam um por dentro do outro); na barriga, quem empurra larga a barra, vai até o Pibble e coça. O Pibble sai do tapete antes de a
+  última volta começar, e no chão tomba 22° (a pose deitada é a da banheira, que segura as costas dele). Passada a linha, os dois
+  carrinhos vão parando, sem estalo. `FILME=troca,embalo,espuma,barriga,carinho,pirueta,chegada LADO=1.4` no teste filma quadro a quadro.
 - **O prêmio**: na primeira vitória, a memória "Grande Prêmio do Saguão" e a roseta e a bandeirinha, que ficam no carrinho da dupla.
 - Parado na pista por uns segundos aparece o "Desistir da corrida".
 - A **cabine de fotos** foi para o lado da mureta da direita: no meio do saguão ela tapava a pista (e o Pibble) na câmera de sempre.

@@ -86,6 +86,8 @@ export class Rival {
   s: number; l: number; v = 0; giro: number; x = 0; z = 0;
   /** parado por quê, e quanto falta */
   parada: Parada | null = null; falta = 0; preso = 0;
+  /** passou a bandeirada: solta o carrinho e vai parando, sem tranco */
+  acabou = false;
   private readonly paradas: Array<{ s: number; tipo: Parada; dura: number; l?: number }>;
   constructor(private readonly pista: Pista, s: number, l: number, private readonly folego = 1, marcas: { espuma: number; troca: number; barriga: number; /** de que lado da pista param para coçar a barriga (do lado do Pibble, sem subir nele) */ aoLado?: number }) {
     this.s = s; this.l = l; const a = pista.naPista(s, l); this.giro = a.giro; this.x = a.x; this.z = a.z; const T = pista.total;
@@ -93,7 +95,7 @@ export class Rival {
   }
   /** para onde ele quer ir: atrás corre mais, na frente se distrai (e no fim da última volta vai no que tem) */
   private querer(eles: number): number {
-    if (this.parada) return 0; const T = this.pista.total * VOLTAS, atras = eles - this.s; if (T - this.s < 12) return 4.55 * this.folego;
+    if (this.parada || this.acabou) return 0; const T = this.pista.total * VOLTAS, atras = eles - this.s; if (T - this.s < 12) return 4.55 * this.folego;
     return Math.max(3.3, Math.min(5.8, 4.55 + atras * 0.14)) * this.folego;
   }
   /** encosta em quem joga, estando em `(x, z, giro)`? */
@@ -104,7 +106,7 @@ export class Rival {
   passo(dt: number, q: QuemJoga): Parada | 'andou' | null {
     let aviso: Parada | 'andou' | null = null;
     if (this.parada) { this.falta -= dt; if (this.falta <= 0) { this.parada = null; aviso = 'andou'; } }
-    const px = this.paradas[0]; if (!this.parada && px && this.s >= px.s) { this.paradas.shift(); this.parada = px.tipo; this.falta = px.dura; aviso = px.tipo; }
+    const px = this.paradas[0]; if (!this.parada && !this.acabou && px && this.s >= px.s) { this.paradas.shift(); this.parada = px.tipo; this.falta = px.dura; aviso = px.tipo; }
     const alvo = this.querer(q.s); this.v += Math.max(-(this.parada ? 11 : 8) * dt, Math.min(4.5 * dt, alvo - this.v));
     // o lado: a linha de dentro nas curvas; com quem joga na frente, o lado que tem mais espaço
     let lado = Math.sin(this.s * 0.21) * 0.5; const adiante = q.s - this.s; if (this.parada) lado = this.l; else if (adiante > 0.3 && adiante < 4.2) { const d = this.pista.folga(this.s + 1.5, 1) - q.l, e = this.pista.folga(this.s + 1.5, -1) + q.l; lado = Math.abs(d - e) < 0.35 ? q.l + (this.l >= q.l ? 1.05 : -1.05) : d > e ? q.l + 1.05 : q.l - 1.05; }

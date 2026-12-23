@@ -27,8 +27,8 @@ export interface CarrinhoDaDupla {
   subirEm(g: GameAPI, ariSenta: boolean, x: number, z: number, giro: number): void;
   /** de volta à fila, os dois de pé do lado, e quem joga controla quem controlava */
   guardar(g: GameAPI): void;
-  /** o carrinho que se vê acompanha quem empurra (é o `aoAndar` do motor) */
-  andar(v: number, dt: number): void;
+  /** o carrinho que se vê acompanha quem empurra (é o `aoAndar` do motor); `coca` (0 a 1): quem está sentado coçando a barriga de alguém à frente */
+  andar(v: number, dt: number, coca?: number): void;
   /** quem empurra num lugar novo, com o carrinho (o meio dele) em `(x, z)` */
   por(g: GameAPI, x: number, z: number, giro: number): void;
   grita(quem: string, texto: string): void;
@@ -47,7 +47,7 @@ export function montarOCarrinho(w: WorldBuilder, malas: MalasNaMao, vaga: { x: n
   const banco = new THREE.Object3D(); banco.position.set(0, -0.14, -0.08); carrinho.add(banco);
   const zero = new THREE.Vector3();
   let outra: Parameters<CarrinhoDaDupla['oferecer']>[0] | null = null;
-  let passeando = false, trocou = false, ariSenta = false, tinhaMalas = false, andou = 0, rodou = 0, farra = 0, dor = 0, prox = 0, noGlobo = false;
+  let passeando = false, trocou = false, ariSenta = false, tinhaMalas = false, andou = 0, rodou = 0, farra = 0, dor = 0, prox = 0, noGlobo = false, vaivem = 0;
   carrinho.userData.passeio = (): object => ({ passeando, andou, farra });
 
   const porAqui = (x: number, z: number, giro: number): void => { carrinho.position.set(x, 0, z); carrinho.rotation.y = giro; };
@@ -59,12 +59,14 @@ export function montarOCarrinho(w: WorldBuilder, malas: MalasNaMao, vaga: { x: n
   const grita = (quem: string, texto: string): void => { w.game.toast(texto, quem === ARI.name ? '🧑🏼‍🦱' : '🧑🏻‍🦱'); };
 
   /** a cada passo de quem empurra: o carrinho vai junto, as rodinhas fazem barulho e quem está sentado se diverte (ou reclama) */
-  const rodar = (v: number, dt: number): void => {
+  const rodar = (v: number, dt: number, coca = 0): void => {
     const g = w.game, p = g.playerPosition(), a = g.playerFacing();
     porAqui(p.x + Math.sin(a) * ATRAS, p.z + Math.cos(a) * ATRAS, a);
     const passo = Math.abs(v) * dt; andou += passo; rodou += passo; if (rodou > 1.5) { rodou = 0; g.som('rodinhas'); }
     // embalado, quem vai sentado levanta os braços; na batida, segura firme
-    dor = Math.max(0, dor - dt); farra += ((v > 4 && dor === 0 ? 1 : 0) - farra) * (1 - Math.exp(-3.5 * dt)); g.poseNoCarro('parceiro', 'carrinho', farra);
+    dor = Math.max(0, dor - dt); farra += ((v > 4 && dor === 0 ? 1 : 0) - farra) * (1 - Math.exp(-3.5 * dt));
+    // (`coca`, 0 a 1: os braços para a frente, coçando depressa a barriga de alguém)
+    g.poseNoCarro('parceiro', 'carrinho', farra * (1 - coca) + (0.38 + Math.sin(vaivem += dt * 15) * 0.15) * coca);
   };
   const andar = (v: number, dt: number): void => {
     rodar(v, dt); const g = w.game, sentado = ariSenta ? A : R, empurra = ariSenta ? R : A;

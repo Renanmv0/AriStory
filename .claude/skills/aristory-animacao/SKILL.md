@@ -143,7 +143,8 @@ orelha; use o mesmo jeito, com sorteio próprio para não mudar o passeio.
 Foto parada não mostra movimento.
 
 1. `npm run typecheck`.
-2. Tire uma **sequência** de fotos do gesto, antes e depois, na mesma posição
+2. Tire uma **sequência** de fotos do gesto (o molde é o `FILME=` do `scripts/aeroporto.mjs`: o teste segura o relógio e anda a cena
+   de décimo em décimo; e, na mesma corrida, a medida do estalo: quanto cada pose muda de um passo para o outro), antes e depois, na mesma posição
    (`aristory-testar`), e olhe de frente, de lado e de costas, nos dois.
 3. Teste a interrupção: andar e parar no meio, apertar `T`, sentar durante o
    gesto, trocar de cena. Nada pode ficar torto.

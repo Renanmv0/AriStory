@@ -745,6 +745,16 @@ O 5º argumento do construtor (`traje`: `turista`, `vendedor`, `aviador`, `passa
 `entities/bichos/aeroporto/trajesDeViagem.ts` no corpo já montado, e desliga o que ela cobre (o colete e a gravata do
 Bento). Sem ele o bicho é exatamente o da portaria. Lugar novo com gente conhecida = um traje novo, e não outra classe.
 
+**A cena no comando** (`visitante.cena = { correndo, bracos, cabeca, bola }`; `null` devolve o tique): os porquinhos na corrida de carrinho do
+aeroporto (`eventos/aeroporto/corridaDeCarrinho.ts`). O carrinho os leva, a classe só anima. O que o filme quadro a quadro ensinou:
+
+- **quem se pendura gira em volta das MÃOS**: tombar pelo pé (a origem do grupo) jogava a cabeça dentro da grade. Tombe, e recue e suba o
+  grupo no mesmo peso, para a cabeça ficar onde estava e as pernas irem para trás;
+- **dois trocando de lugar não passam pelo meio**: cada um faz um arco por um lado (`x += lado · sen(π·e)`), senão se atravessam no ar;
+- **deitar no chão não é deitar no móvel**: a pose da banheira do Pibble deixava ele boiando em cima do rabo. Meça o ponto mais baixo das
+  costas e da cabeça e tombe o grupo até os dois pousarem juntos;
+- com giro E tombo, `rotation.order = 'YXZ'`: o tombo é sempre para a frente dele.
+
 ## Bicho que TRABALHA num posto: o molde `Funcionario` (o aeroporto)
 
 `entities/bichos/aeroporto/Funcionario.ts` é o molde para bicho em pé de feitio próprio (o Tião tatu, a Agatha coruja, a

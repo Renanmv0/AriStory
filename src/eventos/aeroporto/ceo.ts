@@ -6,7 +6,7 @@ import { fundir } from '../../world/fundir';
 import { BrilhosDeLimpo, GotasSoltas } from '../../world/lavagemDoOnibus';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { BanhoDoPibble, BARRIGA, DEITADO, mesaDoCeo, MESA_DO_CEO, tapeteDoCeo } from '../../world/aeroporto/mesaDoCeo';
-import { ritmoDoAeroporto, type CameraDePerto, type Relogio, type Tomada } from './ajudantes';
+import { ritmoDoAeroporto, suave, type CameraDePerto, type Relogio, type Tomada } from './ajudantes';
 import { carregarGravados } from '../../audio/gravados';
 import { A, conversa, emRoda, PIBBLE, R } from './prosa';
 import { dePosto } from './turmaDoSaguao';
@@ -146,7 +146,10 @@ export function montarOCeo(w: WorldBuilder, t: Relogio, cam: CameraDePerto, somb
   return {
     pibble,
     preparar: () => { emReuniao = true; reuniao.enabled = false; noPosto(); noChao(true); },
-    deitar: async (x, z, giro) => { noChao(false); pibble.tarefa = 'esperar'; await pibble.irPara(x, z, 1.9); pibble.encarar(x + Math.sin(giro) * 5, z + Math.cos(giro) * 5); pibble.tarefa = 'banho'; },
+    deitar: async (x, z, giro) => { noChao(false); pibble.tarefa = 'esperar'; await pibble.irPara(x, z, 1.9); pibble.encarar(x + Math.sin(giro) * 5, z + Math.cos(giro) * 5); pibble.tarefa = 'banho';
+      // (a pose é a da banheira, que segura as costas: no chão, sem tombar o corpo até as costas e a cabeça pousarem juntas, ele boiava em cima do rabo)
+      const o = pibble.group; void t.durante(0.6, (k) => { if (pibble.tarefa !== 'banho') return; const q = suave(k); o.rotation.x = -0.38 * q; o.position.y = 0.034 * q; });
+    },
     voltar: () => { noPosto(); noChao(true); emReuniao = false; reuniao.enabled = true; },
   };
 }

@@ -280,6 +280,9 @@ A partida: `tecla` (o "tac" do bico; o `n` sobe a pentatônica, e a fileira vira
 `telasLigando` (cinco sininhos), `motorPartindo` (o assobio que sobe, o "fuuum" do fogo e o sopro), `limpador`, `manete` (os
 dentinhos do trilho), `tremRecolhendo` (o motorzinho e o "tum" das tampas) e `furaNuvem`. Picos de 0,03 a 0,12.
 
+**A corrida de carrinho** (`corrida-de-carrinho`, no aeroporto): o clima mais rápido do jogo, 146 bpm, trocado por `g.trocarMusica` enquanto a
+corrida dura. Pico 0,36 e força média 0,043, na faixa da viagem de carro e da rodada do jardim.
+
 **Clima pela conta da cena**: quando o clima não é o do id, a cena diz qual com `musica: (g) => clima | undefined`
 no `SceneDef` (como o `outfit`); o motor relê ao entrar e a cada `g.trocarMusica(null)` — a casa volta à música de
 sempre quando a meia-noite amanhece só por isso.
