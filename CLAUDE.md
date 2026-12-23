@@ -326,6 +326,10 @@ e com o destino por decidir. E quem leva os dois até o céu (`eventos/aeroporto
 `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; o save é à parte (`aristory.save.v1.aeroporto`). O mapa e o
 que falta decidir estão em `docs/VIAGEM-DOS-BEBITOS.md` (abre com um "COMECE AQUI"); as falas e os adesivos são
 provisórios.
+**A REVISÃO DAS TELAS (2026-12-23) é a PRIMEIRA coisa a fazer depois do evento de Natal** (decisão do Renan): menus,
+armários, mochila, diário e o resto das telas, em `docs/REVISAO-DAS-TELAS.md` (abre com um "COMECE AQUI", a lista por
+ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/index.html`. Só análise até aqui, nada
+implementado; o estilo ele aprova na primeira tela pronta.
 `ESTACIONAMENTO.md` continua guardando o plano do futuro fiscal e das recompensas.
 Só a chegada animada foi autorizada nesta etapa. O piloto automático também
 conta para a nota e para os futuros desbloqueios por boa direção (decisão do Renan).

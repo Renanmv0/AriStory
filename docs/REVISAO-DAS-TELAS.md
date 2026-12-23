@@ -1,0 +1,100 @@
+# Revisão das telas (menus, armários, tudo que se abre)
+
+## COMECE AQUI
+
+**Decisão do Renan (2026-12-23): estas são as PRIMEIRAS mudanças a fazer depois do evento de Natal.** Até ele dizer
+que o Natal acabou (ou mandar começar antes), nada daqui é feito. Estado: **só análise, nada implementado.**
+
+- A revisão com as fotos e os três rascunhos (armário, menu e diário): abra `docs/revisao-das-telas/index.html` no
+  navegador. A mesma página está em https://claude.ai/artifact/5jAqQ8UoYJxGDWLEcEPoUg (só o Renan abre).
+- O pedido dele, literal: "ficar mais visualmente agradável, ficar com menos cara de IA, mas não é necessário, só um
+  toque a mais isso". É o jogo inteiro, o normal, e não só o Natal.
+- **Uma tela por vez**, com foto de antes e depois no computador e no celular (em pé e deitado). O estilo ainda NÃO foi
+  aprovado: os rascunhos são sugestão minha, e a primeira tela pronta é que ele aprova.
+- Ele ainda não escolheu por onde começar. A minha sugestão foi o item 1 e depois o 2: pergunte na hora.
+
+## A ideia
+
+O jogo tem duas famílias de tela. As que parecem um OBJETO daquele mundo estão ótimas e são o modelo: cardápio, escala do
+Walter (lousa), inscrições (mural), apostila, Bebito book, cartas do jardim, livro da estufa, lojinha da Josefina, Papita
+Delivery. As genéricas são o mesmo cartão creme com pílula, emoji e frase de ajuda: menu, controles, backup, mochila,
+diário, quadro de memórias, guarda-roupa, vestiários, ateliê e araras. O trabalho é levar as segundas para o jeito das
+primeiras.
+
+## A ordem sugerida
+
+### 1. Consertar o que atrapalha (pequeno)
+
+- [ ] Celular: os botões 📖 🎒 🔁 ✨ ficam por cima da caixa de fala e das escolhas. Esconder os três primeiros na conversa.
+- [ ] Celular: o balão de interação mostra a tecla "E" e a fala mostra "clique / E", que não existem lá.
+- [ ] As dicas brancas do alto somem em fundo claro (contraste 1,6 no quarto).
+- [ ] Celular deitado: o menu corta no "Recomeçar" e o "voltar pro jogo" fica escondido embaixo.
+- [ ] Celular deitado: as cartas do jardim aparecem cortadas em cima e embaixo na foto (conferir se dá para rolar).
+- [ ] Guarda-roupa: chapéu alto (cozinheiro, bruxo) sai cortado no alto do boneco (`characters/Previa.ts`).
+- [ ] Ateliê: o texto diz que prêmios e uniformes "ficam com as cores deles" (dois lugares em `ui/atelie.ts`). Mudou em
+      2026-12-15: hoje só as peças de `PECAS_SEM_TINTA` (`world/tintas.ts`) ficam de fora.
+- [ ] "Recomeçar o jogo" é o único botão rosa do menu. Destacar o "voltar pro jogo" e deixar o recomeçar pequeno, no fim.
+- [ ] Letra branca no rosa `--accent` tem contraste 2,5 (o recomendado é 4,5): um rosa mais escuro só onde vai letra.
+- [ ] Armário no celular: letras de 9 e 10 px nas vagas, e botões de 28 px de altura (o confortável é ~44).
+
+### 2. Retrato de verdade em cada roupa (grande, o maior ganho)
+
+- [ ] Guarda-roupa, vestiários do clube e da escola, ateliê e araras da boutique: a foto do MODELO no lugar do retângulo
+      com emoji (são 223 peças no armário cheio). A lojinha da Josefina e o Papita já fazem assim com os enfeites
+      (`retratoDaDecoracao`, `world/decoracoes.ts`). Fotografar só o que está na tela e guardar, para não pesar no celular;
+      a peça tingida pede foto nova.
+- [ ] Cada lugar com a sua cara: madeira e porta verde no quarto do Ari, armário de metal no clube, azul e amarelo na
+      escola, cabide e etiqueta na boutique, potes de tinta no ateliê.
+- [ ] Trocar as seis caixas pontilhadas de "vazio" por ícones pequenos em volta do boneco; "Comprar" e "Vestir" só aparecem
+      com uma peça escolhida.
+
+### 3. Diário em forma de álbum (médio)
+
+- [ ] Páginas de papel, fotos coladas, letra de mão, um capítulo por lugar (casa, parque, clube, escola, estrada). O que
+      falta é um espaço vazio na página, sem entregar o que é.
+- [ ] O quadro de memórias do quarto com a moldura de cortiça que ele tem na parede.
+
+### 4. Menu novo (pequeno)
+
+- [ ] Letreiro com o nome do jogo, botões organizados, e os controles só do aparelho em uso, com as teclas desenhadas.
+
+### 5. Mochila de tecido (médio)
+
+- [ ] Mochila aberta, com costura e bolsos, no lugar do painel meio transparente; retrato do item e só o nome (a
+      descrição ao tocar); as seis vagas de roupa alinhadas (hoje são cinco e o "Acessório" sobra); o dinheiro numa carteirinha.
+
+### 6. Acabamento comum (médio)
+
+- [ ] Ícones desenhados nos botões fixos, no lugar de emoji (o emoji muda de desenho em cada aparelho).
+- [ ] Um jeito só de fechar, no mesmo canto. Hoje são sete: "✕", "fechar ✕", "fechar", "sair", "sair da arara",
+      "voltar pro jogo" e "agora não".
+- [ ] Seis tamanhos de letra, o menor com 13 px (hoje 39 diferentes), e três ou quatro arredondamentos (hoje 53).
+- [ ] A letra de mão que pede Segoe Script/Segoe Print/Bradley Hand (nove lugares do `style.css`) passa a usar a Caveat e
+      a Kalam, que o jogo já carrega.
+- [ ] Frase de ajuda só na primeira visita.
+
+### 7. Detalhes (pequeno)
+
+- [ ] O rostinho de quem fala do lado do nome (`retratoDoFalante`, `world/retratoDoElenco.ts`, já existe). A caixa
+      costurada e a cor de cada um ficam. Tirar o emoji das escolhas simples.
+- [ ] Xadrez: tudo numa mesa, o retrato da Estella, as peças capturadas dos lados, peças desenhadas no lugar das letras.
+- [ ] Computador: papel de parede dos dois, ícones desenhados, um post-it.
+- [ ] Ferramentas da estufa: a silhueta da carta com a cor da raridade no lugar da parede de "?".
+
+## O que não fazer
+
+Não refazer as telas que já funcionam nem a cor da fala; não encher de textura (papel e madeira na moldura, o miolo
+limpo para ler); não mudar tudo de uma vez.
+
+## Onde mora
+
+Quase tudo está em `src/ui/Ui.ts` (o HTML das telas nasce no começo do arquivo) e `src/ui/style.css`; à parte, `atelie.ts`,
+`mesaDeXadrez.ts`, `painelDoQuintal.ts` (o computador), `lojaDaJosefina.ts`, `arsenal.ts` e `livroDeCartas.ts`. Os testes que
+leem estas telas, para rodar depois de cada mudança: `menu`, `backup`, `conta`, `mochila`, `itens`, `roupas`, `vestimenta`,
+`vagas`, `rolagemDoArmario`, `tinta`, `vestiario`, `uniforme`, `lojinha`, `memorias`, `xadrez`, `quintal`, `celular`, `joystick`.
+
+## O que a revisão não viu
+
+O painel do turno do Mania, a mesa da portaria e um iPhone de verdade (o celular foi o navegador de teste). Os números
+(contraste, letra, tamanho de botão) foram medidos nesse navegador, em 390 × 844 e 844 × 390. O "teste" nas fotos do
+diário é do save de teste, e não do jogo.
