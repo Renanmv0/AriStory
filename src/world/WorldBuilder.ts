@@ -176,7 +176,11 @@ export class WorldBuilder {
   }
 
   ground(opts: GroundOptions): THREE.Mesh {
-    const geo = new THREE.PlaneGeometry(opts.width, opts.depth, 1, 1);
+    // Chao de centenas de metros em DOIS triangulos perde precisao de profundidade
+    // perto de uma camera de cena: em certos angulos ele passava por cima dos
+    // decalques. Em pedacos de 30 m a conta fecha, e a imagem e a mesma.
+    const pedacos = (m: number): number => (m > 300 ? Math.ceil(m / 30) : 1);
+    const geo = new THREE.PlaneGeometry(opts.width, opts.depth, pedacos(opts.width), pedacos(opts.depth));
     const empilhado = this.chaoAcimaDeOutro(opts.y);
     // `PlaneGeometry` da UV de 0 a 1, e nao em metros como o `ShapeGeometry`:
     // aqui o repeat precisa ser multiplicado pelo tamanho do chao para o

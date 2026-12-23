@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import type { SceneAmbient, SceneDef } from '../core/types';
 import { PALETTE as P } from '../palette';
-import { EspelhoDagua } from '../core/espelhoDagua';
+import { CAMADA_DO_REFLEXO, EspelhoDagua } from '../core/espelhoDagua';
 import { flat, toon } from '../core/materials';
 import { Vento } from '../core/shaders';
 import type { WorldBuilder } from '../world/WorldBuilder';
@@ -10,6 +10,7 @@ import { sombrasDeContato, type SombraNoChao } from '../world/furniture';
 import { asfalto, dequeDeMadeira, tapeteDeGrama } from '../world/texturasDeChao';
 import { pedrisco, type PeDePlanta } from '../world/plantasDeJardim';
 import { comTextura, juntas, vidro } from '../world/aeroporto/kit';
+import { NuvensAoLonge, NuvensNaAgua } from '../world/aeroporto/nuvensAoLonge';
 import { por, texturaDePlaca, hex } from '../world/moveisDaBoutique';
 import { PortaAutomatica } from '../world/aeroporto/estrutura';
 import { COLUNA_DO_TERMINAL, terminalPorFora } from '../world/aeroporto/terminalPorFora';
@@ -191,15 +192,23 @@ export const estacionamentoDoAeroporto: SceneDef = {
     for (let x = -13.6; x < -2.6; x += 1.9) if (Math.abs(x - onde.escultura.x) > 3.4) pontos.push([x, EZ0 + 0.75]);
     for (let x = 7.4; x < 18.4; x += 1.9) pontos.push([x, EZ0 + 0.75]);
     const jatos = new Jatos(pontos, 0.5, SECO);
-    jatos.malha.layers.enable(3);
+    jatos.malha.layers.enable(CAMADA_DO_REFLEXO);
     w.add(jatos.malha);
     let tempo = 0;
-    w.onUpdate((dt) => { tempo += dt; agua.update(dt); jatos.update(dt, tempo, agua); vento.tique(dt); });
+    // o céu: as nuvens de longe só para as câmeras baixas; da câmera de sempre, umas pequenas que passam no reflexo
+    const nuvens = new NuvensAoLonge(19, 733), naAgua = new NuvensNaAgua({ x: T.porta, z: fundo });
+    w.root.add(nuvens.malha, naAgua.malha);
+    w.onUpdate((dt) => {
+      tempo += dt; agua.update(dt); jatos.update(dt, tempo, agua); vento.tique(dt);
+      const baixa = g0.emCameraDeCena();
+      nuvens.malha.visible = baixa; naAgua.malha.visible = !baixa;
+      if (baixa) nuvens.update(dt, 0, 0); else naAgua.update(dt, g0.anguloDaCamera());
+    });
 
     // ------------------------------------------------ o jardim: palmeiras nas pontas, a lavanda, o capim e as sebes na régua
     const palmeiras = w.add(palmeirasImperiais([{ x: -18.2, z: -2.4, escala: 0.94, semente: 3 }, { x: 31.2, z: 1.5, escala: 1.0, semente: 21 }, { x: 31.2, z: 12, escala: 1.03, semente: 8 }, { x: 31.2, z: 22.5, escala: 0.98, semente: 33 }, { x: 31.2, z: 33, escala: 1.04, semente: 14 }, { x: 20.9, z: 33, escala: 1.0, semente: 40 }], vento));
     w.blockCircle(-18.2, -2.4, 0.45);
-    agua.refletir(terminal, escultura, palmeiras);
+    agua.refletir(terminal, escultura, palmeiras, malas.pecas.ari, malas.pecas.renan);
     const roxas: PeDePlanta[] = [], capim: PeDePlanta[] = [], sebes = new THREE.Group();
     const faixa = (lista: PeDePlanta[], x0: number, x1: number, z: number, passo: number, escala: number): void => { for (let x = x0; x <= x1; x += passo) lista.push({ x: x + Math.sin(x * 7.1) * 0.08, z: z + Math.sin(x * 4.3) * 0.1, escala: escala + Math.sin(x * 9.7) * 0.05, semente: x * 3.3 + z }); };
     faixa(roxas, -20.6, -1.6, 0.42, 0.55, 0.52); faixa(roxas, 6.0, 19.4, 0.42, 0.55, 0.52);
@@ -300,6 +309,7 @@ export const estacionamentoDoAeroporto: SceneDef = {
     const { passarPorCima } = montarDescobertas(w, t, cam, AMBIENTE, {
       caixa: caixaDoSorriso, banheira, onde,
       destaques: { caixa: caixaDoSorriso.group, pulpito, escultura, banheira: banheira.group },
+      acertarMalas: () => malas.pegar(),
     });
     depuracaoDoEstacionamento.passar = passarPorCima;
     const bebito = montarBebitoNoAeroporto(w, { cancela, comandar: (aberta) => { ordem = aberta; } }, async () => {

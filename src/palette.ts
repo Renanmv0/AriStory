@@ -4018,6 +4018,10 @@ export const PALETTE = {
   aeroPista: 0x4a4f57,
   gramaDaPista: 0x93d063,
   aeroAguaFunda: 0x2f7f95,
+  /** as nuvens fofas do céu do aeroporto: o alto, a barriga azulada e a que está mais longe */
+  nuvemPorCima: 0xffffff,
+  nuvemPorBaixo: 0xc4def2,
+  nuvemLonge: 0xdff0fb,
   aeroLuzQuente: 0xffe9b8,
   aeroPalmeiraTronco: 0xcfc9bc,
   aeroPalmeiraAnel: 0xa8a294,

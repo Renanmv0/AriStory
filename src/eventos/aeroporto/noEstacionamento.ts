@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PALETTE as P } from '../../palette';
 import { flat } from '../../core/materials';
-import type { SceneAmbient } from '../../core/types';
+import type { GameAPI, SceneAmbient } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { PLANTA_PREMIUM as T, type CaixaDoSorriso } from '../../world/aeroporto/estacionamentoPremium';
 import type { BanheiraDoCeo } from '../../world/aeroporto/carrosElegantes';
@@ -24,6 +24,15 @@ export interface PecasDoEstacionamento {
   onde: { caixa: { x: number; z: number }; pulpito: { x: number; z: number }; escultura: { x: number; z: number } };
   banheira: BanheiraDoCeo;
   destaques: { caixa: THREE.Object3D; pulpito: THREE.Object3D; escultura: THREE.Object3D; banheira: THREE.Object3D };
+  /** a dupla mudou de lugar num corte de câmera: as malas vão junto, sem escorregar atrás */
+  acertarMalas: () => void;
+}
+
+/** os dois mudam de lugar (soltar destrava, e a cena trava de novo) e o par fica virado para onde a cena quer */
+function porOsDois(g: GameAPI, j: readonly [number, number, number], p: readonly [number, number, number]): void {
+  g.releasePlayer(...j); g.releaseCompanion(...p);
+  g.lockPlayer(true);
+  g.holdCompanion(p[0] + Math.sin(p[2]) * 3, p[1] + Math.cos(p[2]) * 3);
 }
 
 /** UM AVIÃO PASSA POR CIMA: da câmera de sempre só se vê a sombra dele correndo pelo chão, o sol apagando um instante e o barulho */
@@ -46,7 +55,8 @@ export function aviaoPorCima(w: WorldBuilder, t: Relogio, ceu: SceneAmbient): ()
       g.luzDoCeu({ ...ceu, sunIntensity: (ceu.sunIntensity ?? 1.8) * (1 - 0.55 * perto) });
     });
     sombra.visible = false;
-    g.luzDoCeu(null);
+    // (o ajuste leva a direção do sol da cena: devolvendo com `null` o coração de sol mudaria de lugar)
+    g.luzDoCeu({ sunDir: ceu.sunDir });
     passando = false;
   };
 }
@@ -60,7 +70,7 @@ export function montarDescobertas(w: WorldBuilder, t: Relogio, cam: CameraDePert
     onInteract: async (g) => {
       g.lockPlayer(true);
       const e = d.onde.escultura;
-      await cam.ir({ de: new V(3.1, 2.5, 1.5), para: new V(e.x + 1.2, 2.35, e.z), fov: 46, deEmPe: new V(1.0, 2.6, 1.9), fovEmPe: 62 }, 1.5);
+      await cam.ir({ de: new V(4.5, 2.3, 0.15), para: new V(e.x + 1.4, 2.35, e.z), fov: 44, deEmPe: new V(1.6, 2.5, 1.2), fovEmPe: 62 }, 1.5);
       if (!g.flag('viagem:viu-a-escultura')) {
         await conversa(g, [[A, 'É um aviãozinho de papel. De aço!'], [R, 'Repara no caminho que ele fez.']]);
         await cam.ir({ de: new V(e.x + 4.4, 2.5, e.z + 4.4), para: new V(e.x - 0.1, 2.5, e.z), fov: 44, fovEmPe: 58 }, 2.0);
@@ -78,11 +88,10 @@ export function montarDescobertas(w: WorldBuilder, t: Relogio, cam: CameraDePert
     id: 'aeroporto:espelho', x: T.passeio.x1 - 0.55, z: -2.7, radius: 1.3, label: 'Se ver no espelho d\'água', icon: '💧',
     onInteract: async (g) => {
       g.lockPlayer(true);
-      g.releasePlayer(T.passeio.x1 - 0.15, -3.25, Math.PI / 2);
-      g.releaseCompanion(T.passeio.x1 - 0.15, -2.2, Math.PI / 2);
-      g.lockPlayer(true);
-      g.holdCompanion(T.passeio.x1 + 6, -2.2);
-      await cam.ir({ de: new V(11.4, 1.55, -1.2), para: new V(4.9, 0.55, -2.7), fov: 40, fovEmPe: 52 }, 1.5);
+      // na beirada, e a câmera baixa e apontada para a água: os dois no alto do quadro e o reflexo inteiro acima da fala
+      const x = T.passeio.x1 + 0.42;
+      porOsDois(g, [x, -3.25, Math.PI / 2], [x, -2.2, Math.PI / 2]);
+      await cam.ir({ de: new V(x + 5.6, 1.25, -2.25), para: new V(x, -0.17, -2.72), fov: 50, fovEmPe: 52 }, 1.5);
       await conversa(g, [[A, 'Olha a gente ali embaixo!'], [R, 'De cabeça pra baixo e ainda bonitos.'], [A, 'Dá tchau pra gente.']]);
       g.comemorar('jogador'); g.comemorar('parceiro');
       await t.esperar(1.1);
@@ -99,15 +108,15 @@ export function montarDescobertas(w: WorldBuilder, t: Relogio, cam: CameraDePert
     onInteract: async (g) => {
       g.lockPlayer(true);
       caixa.pagar(false);
-      g.releasePlayer(cx.x - 0.52, cx.z + 2.05, Math.PI);
-      g.releaseCompanion(cx.x + 0.52, cx.z + 2.05, Math.PI);
-      g.lockPlayer(true);
-      g.holdCompanion(cx.x + 0.3, cx.z);
-      const daTela = { de: new V(cx.x - 1.9, 2.15, cx.z + 4.5), para: new V(cx.x + 0.05, 1.2, cx.z), fov: 42, fovEmPe: 54 };
+      // um de cada lado, para a tela aparecer inteira entre os dois; na foto (o corte) eles se juntam
+      const juntos = (meia: number): void => porOsDois(g, [cx.x - meia, cx.z + 2.05, Math.PI + meia * 0.18], [cx.x + meia, cx.z + 2.05, Math.PI - meia * 0.18]);
+      juntos(0.82);
+      const daTela = { de: new V(cx.x + 0.1, 1.95, cx.z + 5.0), para: new V(cx.x, 1.02, cx.z), fov: 40, fovEmPe: 56 };
       await cam.ir(daTela, 1.3);
       const jaPagou = g.flag('viagem:pagou-com-sorriso');
       await conversa(g, jaPagou ? [[A, 'Um sorriso de novo?'], [R, 'A gente tem saldo.']] : [[R, 'Valor da estadia: um sorriso.'], [A, 'Só um? Eu pago pelos dois!']]);
       // a máquina vê os dois: a tomada é a da camerazinha dela
+      juntos(0.46); d.acertarMalas();
       cam.cortar({ de: new V(cx.x, 1.72, cx.z + 0.14), para: new V(cx.x, 1.2, cx.z + 2.2), fov: 62, fovEmPe: 74, fixa: true });
       g.visorDeFoto(true); g.som('tecla');
       await t.esperar(0.9);
@@ -116,6 +125,7 @@ export function montarDescobertas(w: WorldBuilder, t: Relogio, cam: CameraDePert
       await g.baterFoto();
       await t.esperar(0.7);
       g.visorDeFoto(false);
+      juntos(0.82); d.acertarMalas();
       cam.cortar(daTela);
       caixa.pagar(true); g.som('acertou');
       await t.esperar(0.6);
@@ -140,12 +150,17 @@ export function montarDescobertas(w: WorldBuilder, t: Relogio, cam: CameraDePert
       g.lockPlayer(true);
       g.som('sino');
       if (g.flag('viagem:tocou-o-sino')) { await conversa(g, [[A, 'Ele ainda não voltou.'], [R, 'Deve estar procurando vaga pro avião.']]); g.lockPlayer(false); return; }
-      await cam.ir({ de: new V(pp.x + 2.2, 2.3, pp.z + 3.9), para: new V(pp.x + 0.05, 1.25, pp.z), fov: 44, fovEmPe: 56 }, 1.3);
-      await conversa(g, [[R, '"Volto já: fui manobrar um avião."'], [A, 'Manobrar um AVIÃO?']]);
+      // do lado do balcão: primeiro o aviso de perto, depois a cara dos dois
+      porOsDois(g, [pp.x - 1.2, pp.z + 0.95, 2.35], [pp.x - 2.05, pp.z + 1.35, 2.1]);
+      await cam.ir({ de: new V(pp.x + 0.3, 1.72, pp.z + 2.0), para: new V(pp.x + 0.05, 1.22, pp.z), fov: 34, fovEmPe: 44 }, 1.4);
+      await conversa(g, [[R, '"Volto já: fui manobrar um avião."']]);
+      cam.cortar({ de: new V(pp.x + 1.55, 1.85, pp.z + 3.3), para: new V(pp.x - 0.85, 1.05, pp.z + 0.6), fov: 42, fovEmPe: 56 });
+      await conversa(g, [[A, 'Manobrar um AVIÃO?']]);
       await cam.voltar(1.0);
       await passarPorCima();
       await conversa(g, [[A, '…Era ele?'], [R, 'Se era, dirige bem.']]);
       g.setFlag('viagem:tocou-o-sino');
+      g.freeCompanion();
       g.lockPlayer(false);
     },
   });
@@ -156,7 +171,7 @@ export function montarDescobertas(w: WorldBuilder, t: Relogio, cam: CameraDePert
     onInteract: async (g) => {
       g.lockPlayer(true);
       const { x, z } = T.ceo, apertar = async (): Promise<void> => { d.banheira.apertar(); g.som('patinhoDeBorracha'); await t.esperar(0.55); };
-      await cam.ir({ de: new V(x + 3.0, 2.15, z + 4.9), para: new V(x, 0.95, z + 0.5), fov: 42, fovEmPe: 56 }, 1.3);
+      await cam.ir({ de: new V(x + 2.7, 2.2, z + 5.5), para: new V(x + 0.05, 0.55, z + 0.7), fov: 42, fovEmPe: 56 }, 1.3);
       if (g.flag('viagem:carro-do-ceo')) { await apertar(); await apertar(); await conversa(g, [[A, 'Não canso disso.']]); } else {
         await conversa(g, [[A, 'O carro do Pibble é uma BANHEIRA?'], [R, 'Vaga do CEO, placa BELLY-1. Faz todo sentido.']]);
         await cam.ir({ de: new V(x + 1.25, 1.75, z + 3.5), para: new V(x, 1.15, z + 1.5), fov: 38, fovEmPe: 48 }, 1.0);
@@ -178,18 +193,16 @@ export async function descobriramOCoracaoDeSol(w: WorldBuilder, cam: CameraDePer
   if (g.flag('viagem:coracao-de-sol')) return false;
   g.setFlag('viagem:coracao-de-sol');
   const { x, z } = T.sombraDoCoracao;
-  /** os dois mudam de lugar no corte da câmera (soltar destrava, e a cena trava de novo) */
-  const por = (jx: number, jz: number, jg: number, px: number, pz: number, pg: number): void => { g.releasePlayer(jx, jz, jg); g.releaseCompanion(px, pz, pg); g.lockPlayer(true); g.holdCompanion(px + Math.sin(pg) * 3, pz + Math.cos(pg) * 3); };
   g.lockPlayer(true);
   g.holdCompanion(x, z);
   await cam.ir({ de: new V(4.8, 3.2, 10.4), para: new V(-0.9, 1.0, 4.7), fov: 42, fovEmPe: 58 }, 1.3);
   await conversa(g, [[A, 'Bebito… olha o chão.']]);
-  por(x + 1.45, z - 0.5, -Math.PI / 2 + 0.3, x + 1.5, z + 0.55, -Math.PI / 2 - 0.1);
+  porOsDois(g, [x + 1.45, z - 0.5, -Math.PI / 2 + 0.3], [x + 1.5, z + 0.55, -Math.PI / 2 - 0.1]);
   cam.cortar({ de: new V(x - 0.5, 3.9, z + 3.6), para: new V(x + 0.35, 0.15, z), fov: 42, fovEmPe: 60 });
   await conversa(g, [[R, 'É um coração de sol!']]);
   await cam.ir({ de: new V(x + 2.0, 0.7, z + 3.2), para: new V(T.coracao.x + 0.35, 3.72, z + 1.55), fov: 47, fovEmPe: 66 }, 1.9);
   await conversa(g, [[A, 'Fizeram um furo no telhado só pra isso?'], [R, 'Agora eu entendi por que cobram estacionamento.']]);
-  por(x - 0.33, z + 0.12, 0.35, x + 0.36, z + 0.06, 0.05);
+  porOsDois(g, [x - 0.33, z + 0.12, 0.35], [x + 0.36, z + 0.06, 0.05]);
   cam.cortar({ de: new V(x + 0.7, 4.3, z + 3.7), para: new V(x + 0.05, 0.42, z + 0.05), fov: 34, fovEmPe: 48 });
   g.soltarCoracoes(6, 'parceiro');
   await conversa(g, [[A, 'Cabe nós dois.']]);

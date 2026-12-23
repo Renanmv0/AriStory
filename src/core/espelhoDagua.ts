@@ -35,7 +35,8 @@ import { toon } from './materials';
  */
 
 /** a camada do three em que mora o que a água reflete */
-const CAMADA = 3;
+export const CAMADA_DO_REFLEXO = 3;
+const CAMADA = CAMADA_DO_REFLEXO;
 
 /** quantos pingos (anéis que abrem) a água mostra ao mesmo tempo */
 const PINGOS = 6;
@@ -173,7 +174,8 @@ export class EspelhoDagua {
     if (this.quadros % 40 === 0) {
       for (const f of cena.children) {
         f.traverse((o) => { if ((o as THREE.Light).isLight) o.layers.enable(CAMADA); });
-        if (f.userData.gente) f.traverse((o) => o.layers.enable(CAMADA));
+        // (o corpo mora dentro do grupo do jogador e do grupo de quem acompanha)
+        for (const c of f.children) if (c.userData.gente) c.traverse((o) => o.layers.enable(CAMADA));
       }
     }
     this.quadros++;

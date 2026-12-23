@@ -218,7 +218,7 @@ class AviaoNaEstrada {
     this.sombra.rotation.y = p.giro;
   }
   /** para onde o sol empurra a sombra, por metro de altura, no quadro da avenida */
-  readonly sol = { x: 14 / 22, z: 12 / 22 }; // (o `sunDir` da cena da viagem)
+  readonly sol = { x: 14 / 20, z: 9 / 20 }; // (o sol de sempre do jogo: o motor não lê o `sunDir` da cena)
 }
 
 export type SomDoAviao = 'aviaoPassando' | 'pneuNaPista' | 'aviaoSubindo' | 'turbina';

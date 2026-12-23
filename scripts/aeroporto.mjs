@@ -23,7 +23,7 @@ import { mkdir } from 'node:fs/promises';
 
 const OUT = process.argv[2] ?? '/tmp/ae', BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173', CEL = process.env.CEL === '1', SO = process.env.SO?.split(',');
 const VEZES = Number(process.env.VEZES ?? 6), IDS = process.env.IDS?.split(',');
-const CENAS = ['aeroporto', 'sala-de-embarque', 'corredor-do-aviao', 'dentro-do-aviao'].filter((c) => !process.env.CENA || process.env.CENA === c);
+const CENAS = ['estacionamento-do-aeroporto', 'aeroporto', 'sala-de-embarque', 'corredor-do-aviao', 'dentro-do-aviao'].filter((c) => !process.env.CENA || process.env.CENA === c);
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] });
 const falhas = [], erros = []; const ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) falhas.push(m); };
@@ -32,6 +32,8 @@ p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.
 const pronta = () => p.waitForFunction(() => window.jogo?.current?.world && !window.jogo.transitioning);
 const abrir = async (q) => { await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await pronta(); };
 const faz = (s) => !SO || SO.includes(s);
+/** o endereço de cada cena (o estacionamento abre pelo atalho dele, que põe o Bebito na vaga do coração) */
+const em = (cena) => cena === 'estacionamento-do-aeroporto' ? '/?aeroporto&estacionamento' : `/?aeroporto&cena=${cena}`;
 const foto = async (n) => { await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await p.screenshot({ path: `${OUT}/${n}${CEL ? '-cel' : ''}.png` }); };
 
 if (faz('fora')) {
@@ -58,13 +60,13 @@ const instalar = () => p.evaluate(([vezes]) => {
   }, 60);
   const r = window.aristoryAeroporto; if (r) r.ritmo.vezes = vezes;
 }, [VEZES]);
-const QUER = { totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['Passear', 'O Ari'], gemeos: ['Conversar'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], 'aeroporto:cafe': ['Pão de queijo'], tiao: ['Elogiar'], 'aeroporto:pibble': ['Lavar a barriga', 'Perguntar'], pescoco: ['Experimentar'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [], 'sala:ramon': ['Pegar o microfone', 'Declarar amor'], 'aviao:sentar': ['Olhar pela janela', 'Ler o cartão'] };
+const QUER = { 'aeroporto:rua': ['Ficar'], 'aeroporto:bebito-mobile': ['Agora não'], 'aeroporto:mirante': ['Levantar'], totem: ['12A'], 'aeroporto:balcao': ['A do Ari'], plastificadora: ['A do Renan'], carrinho: ['Passear', 'O Ari'], gemeos: ['Conversar'], cambio: [], achados: ['Outra prateleira', 'O cuatro'], 'aeroporto:cafe': ['Pão de queijo'], tiao: ['Elogiar'], 'aeroporto:pibble': ['Lavar a barriga', 'Perguntar'], pescoco: ['Experimentar'], comando: ['Apertar'], embarcar: ['Embarcar'], globo: [], 'sala:ramon': ['Pegar o microfone', 'Declarar amor'], 'aviao:sentar': ['Olhar pela janela', 'Ler o cartão'] };
 /** estes têm uma primeira conversa e outra depois: rodam duas vezes */
-const DUAS = /aeroporto:(carrinho|tiao|cafe|gemeos|pibble)|sala:(agatha|preguica|ramon)|corredor:amalia|aviao:(pilotos|amalia|gemeos)/;
+const DUAS = /aeroporto:(carrinho|tiao|cafe|gemeos|pibble|escultura|espelho|caixa|manobrista|carro-do-ceo|mirante|luneta)$|sala:(agatha|preguica|ramon)|corredor:amalia|aviao:(pilotos|amalia|gemeos)/;
 /** a ordem do caminho: as que mudam de cena ficam para o fim, à parte */
 const SAEM = ['aeroporto:embarque', 'sala:embarcar', 'corredor:aviao'];
 for (const cena of CENAS) {
-  await abrir(`/?aeroporto&cena=${cena}`); await instalar();
+  await abrir(em(cena)); await instalar();
   if (faz('peso')) { await p.waitForTimeout(800); console.log(cena, 'desenhos/triângulos:', await p.evaluate(() => { const r = window.jogo.renderer.info.render; return `${r.calls} / ${r.triangles}`; })); }
   if (faz('chegar')) {
     const r = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(); const trava = j.current.world.interactables.find((i) => i.id === 'sala:seguranca'); let pts = window.varrer(a.x, a.z); if (trava?.enabled) pts = pts.concat(window.varrer(15.4, 0.9)); const vistos = new Set(); for (const [x, z] of pts) { const q = window.quem(x, z); if (q) vistos.add(q); } return { n: pts.length, faltam: j.current.world.interactables.filter((i) => i.available && !vistos.has(i)).map((i) => i.id || i.label) }; });
@@ -81,7 +83,7 @@ for (const cena of CENAS) {
       const acabou = await p.waitForFunction(() => window.fim, null, { timeout: /pibble/.test(id) ? 110000 : 45000, polling: 150 }).then(() => true, () => false);
       const e = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(); return { falas: window.robo.falas.length, preso: j.player.locked, camera: j.emCameraDeCena(), livre: window.livre(a.x, a.z, 0.3), y: a.y, par: Math.hypot(a.x - b.x, a.z - b.z) }; });
       ok(acabou && !e.preso && !e.camera && e.livre && Math.abs(e.y) < 0.06, `${id}: ${e.falas} falas, tudo devolvido${acabou ? '' : ' — NÃO ACABOU'}${e.preso ? ' — presos' : ''}${e.camera ? ' — a câmera ficou' : ''}${e.livre ? '' : ' — dentro de um colisor'}`);
-      if (!acabou) { await foto(`preso-${id.replace(/:/g, '-')}`); await abrir(`/?aeroporto&cena=${cena}`); await instalar(); }
+      if (!acabou) { await foto(`preso-${id.replace(/:/g, '-')}`); await abrir(em(cena)); await instalar(); }
     }
     const fl = await p.evaluate(() => ['viagem:checkin', 'viagem:malas-despachadas', 'viagem:seguranca', 'viagem:na-porta-do-aviao'].map((f) => window.jogo.flag(f)));
     if (!IDS) { if (cena === 'aeroporto') ok(fl[0] && fl[1], 'o check-in e as malas despachadas'); if (cena === 'sala-de-embarque') ok(fl[2], 'passaram pela segurança'); }
@@ -89,7 +91,7 @@ for (const cena of CENAS) {
     if (sai && !IDS) { await p.evaluate(([id]) => { window.robo.quer = ['Embarcar']; const j = window.jogo, it = j.current.world.interactables.find((i) => i.id === id); j.debugPlace(it.x, it.z, 0); void it.trigger(j); }, sai); const foi = await p.waitForFunction((c) => window.jogo.current.def.id === c && !window.jogo.transitioning, sai[1], { timeout: 45000 }).then(() => true, () => false); ok(foi, `${sai[0]} leva a ${sai[1]}`); if (sai[1] === 'dentro-do-aviao') ok(await p.evaluate(() => window.jogo.flag('viagem:na-porta-do-aviao') && window.jogo.flag('viagem:embarcados')), 'passaram pela porta do avião'); }
   }
   if (faz('esteira') && cena === 'sala-de-embarque') {
-    if (faz('fazer')) await abrir(`/?aeroporto&cena=${cena}`); // (o embarque já tinha levado os dois para o corredor)
+    if (faz('fazer')) await abrir(em(cena)); // (o embarque já tinha levado os dois para o corredor)
     for (const [z, lado] of [[5.0, -1], [6.4, 1]]) { const de = await p.evaluate(([z]) => { const j = window.jogo; j.debugPlace(-0.5, z, 0); return j.playerPosition().x; }, [z]); await p.waitForFunction(([de, l]) => (window.jogo.playerPosition().x - de) * l > 1.5, [de, lado], { timeout: 30000 }).then(() => ok(true, `a pista de z ${z} leva para ${lado < 0 ? '−X' : '+X'}`), () => ok(false, `a pista de z ${z} não anda`)); }
   }
   await foto(`fim-${cena}`);
@@ -191,7 +193,7 @@ if (faz('elenco')) {
   await p.evaluate(() => window.jogo.setFlag('viagem:embarcados')); await abrir('/?aeroporto'); ok(await gemeosNoSaguao() === 0, 'com a dupla a bordo, o Bento e o Beto não estão mais no saguão');
   await p.evaluate(() => { window.jogo.setFlag('viagem:embarcados', false); window.jogo.setFlag('viagem:voando', false); });
   for (const [cena, quem] of [['aeroporto', { tiao: 0, 'dona-filo': 0.32, 'visitante-coala': 0, 'visitante-bento': 0, 'visitante-beto': 0, pibble: 0 }], ['sala-de-embarque', { agatha: 0.42, 'visitante-preguica': 0, ramon: 0.4 }], ['corredor-do-aviao', { amalia: 0 }], ['dentro-do-aviao', { amalia: 0, themba: -0.05, clotilde: 0.77 }]]) {
-    await abrir(`/?aeroporto&cena=${cena}`); const r = await p.evaluate((q) => { const v = {}; window.jogo.current.world.root.children.forEach((o) => { const n = o.userData.peca; if (n in q) (v[n] ??= []).push(o.position.y); }); return v; }, quem);
+    await abrir(em(cena)); const r = await p.evaluate((q) => { const v = {}; window.jogo.current.world.root.children.forEach((o) => { const n = o.userData.peca; if (n in q) (v[n] ??= []).push(o.position.y); }); return v; }, quem);
     for (const [n, y] of Object.entries(quem)) ok(r[n]?.some((k) => Math.abs(k - y) < 0.012), `${cena}: ${n} no posto`); if (cena === 'sala-de-embarque') ok(r['visitante-preguica']?.length === 2, 'o Tiquinho em cima da mureta da vidraça');
   }
 }
@@ -338,7 +340,7 @@ if (faz('pibble') && CENAS.includes('aeroporto')) {
   }
 }
 if (faz('coplanar')) for (const cena of CENAS) {
-  await abrir(`/?aeroporto&semFundir&cena=${cena}`);
+  await abrir(`${em(cena)}&semFundir`);
   const r = await p.evaluate(() => {
     const raiz = window.jogo.current.world.root, vistas = new Set(), achados = []; let n = 0; const V = window.jogo.playerPosition().constructor;
     raiz.traverse((peca) => {

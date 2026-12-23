@@ -6,6 +6,7 @@ import { beiraDaExpressa, montarAvenida, placaSobreAVia, type AvenidaMontada } f
 import { fundir } from '../../world/fundir';
 import { AVENIDA_DO_AEROPORTO, destinoDaRota, type Rota } from '../bebitoMobile/rota';
 import { AvioesNaEstrada, TOCA } from './avioesNaEstrada';
+import { NuvensAoLonge } from '../../world/aeroporto/nuvensAoLonge';
 import { PreguicaNaFaixa } from './preguicaNaFaixa';
 
 /**
@@ -48,6 +49,7 @@ const FALAS: Record<'ari' | 'renan', Record<'avenida' | 'preguica' | 'passou' | 
 export class AeroportoNaEstrada {
   readonly avenida: AvenidaMontada;
   readonly avioes: AvioesNaEstrada;
+  private readonly nuvens = new NuvensAoLonge();
   /** a travessia da avenida (só indo): a cena a trata como as outras */
   readonly preguica: PreguicaNaFaixa | null = null;
   /** até quantos metros à frente a cena desenha a pista (cresce na avenida, com a névoa) */
@@ -61,7 +63,7 @@ export class AeroportoNaEstrada {
   private tranco = 0;
 
   constructor(
-    private readonly w: WorldBuilder, private readonly rota: Rota, private readonly vento: Vento, naPista: NaPista,
+    private readonly w: WorldBuilder, private readonly rota: Rota, private readonly vento: Vento, private readonly naPista: NaPista,
     private readonly naBeira: (s: number, lado: number, afasta: number) => THREE.Vector3,
     private readonly rumoEm: (s: number) => number, altoDaCalcada: number,
     private readonly carona: { readonly name: string; readonly id: string },
@@ -77,6 +79,7 @@ export class AeroportoNaEstrada {
     if (this.chegando) this.avenida.group.position.z = -this.L;
     else this.avenida.group.rotation.y = Math.PI;
     w.add(this.avenida.group);
+    w.root.add(this.nuvens.malha);
     this.avioes.aoSoar = (som) => g.som(som);
     this.avioes.aoPassar = () => { this.tranco = 1; this.dizer(this.chegando ? 'passou' : 'deFrente', '✈️'); };
     this.avioes.aoTocar = () => { if (this.chegando) this.dizer('pousou', '🛬'); };
@@ -131,7 +134,8 @@ export class AeroportoNaEstrada {
   }
 
   update(dt: number, s: number, l: number): void {
-    const z = this.z(s), a = this.avioes;
+    const z = this.z(s), a = this.avioes, aqui = this.naPista(s, l);
+    this.nuvens.update(dt, aqui.x, aqui.z);
     // a névoa se abre chegando na avenida, e fecha de novo saindo dela
     const dentro = THREE.MathUtils.smoothstep(AVENIDA_DO_AEROPORTO.comprimento + 60 - z, 0, 90);
     this.w.game.nevoaAte(60 + 60 * dentro, 165 + 175 * dentro);

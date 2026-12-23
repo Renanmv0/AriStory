@@ -7,7 +7,7 @@ import { tapeteDeGrama } from '../../world/texturasDeChao';
 import { torreDeControle } from '../../world/aeroporto/aviaoBebito';
 import { biruta, hangar, laje, montarPistaDePouso, radar } from '../../world/aeroporto/avenidaDoAeroporto';
 import { BANCO_DO_MIRANTE, PLANTA_PREMIUM as T, bancoDoMirante, lunetaDoMirante } from '../../world/aeroporto/estacionamentoPremium';
-import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from './ajudantes';
+import { A, R, conversa, ritmoDoAeroporto, type CameraDePerto, type Fala, type Relogio } from './ajudantes';
 import { ACELERA, AvioesNaEstrada, TOCA } from './avioesNaEstrada';
 import type { MalasNaMao } from './malasNaMao';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -84,7 +84,8 @@ export class Mirante {
     w.onUpdate((dt) => this.update(dt));
   }
 
-  private update(dt: number): void {
+  private update(quadro: number): void {
+    const dt = quadro * ritmoDoAeroporto.vezes;
     this.tempo += dt;
     this.pista.update(dt);
     for (const f of this.mexe) f(this.tempo);
@@ -104,7 +105,9 @@ export class Mirante {
     if (v) {
       this.p.set(v.pose.x + PISTA.x, v.pose.y + 2, v.pose.z + PISTA.z);
       const dx = this.p.x - this.de.x, dz = this.p.z - this.de.z;
-      querGiro = THREE.MathUtils.clamp(Math.atan2(-dz, -dx), -0.62, 0.7);
+      // (até onde a dupla ainda aparece na beira do quadro)
+      const vai = this.emPe ? 0.34 : 0.48;
+      querGiro = THREE.MathUtils.clamp(Math.atan2(-dz, -dx), -vai, vai);
       querSubir = THREE.MathUtils.clamp((this.p.y - this.de.y) / Math.hypot(dx, dz), 0, 0.3);
     }
     const k = 1 - Math.exp(-dt * 2.3);
@@ -130,7 +133,8 @@ export class Mirante {
     if (this.malas.comEles) (['ari', 'renan'] as const).forEach((d, i) => { const m = this.malas.soltar(d); m.position.set(banco.x + 0.1, 0, banco.z + (i ? 1.75 : -1.75)); m.rotation.set(0, -Math.PI / 2, 0); });
     const a = this.avioes;
     a.rearmar();
-    this.de.set(-19.9, 2.55, this.emPe ? 11.7 : 13.9);
+    // bem atrás do banco: a dupla fica no meio do quadro, e a câmera gira para os dois lados sem perdê-la
+    this.de.set(-19.7, 2.6, banco.z + 0.3);
     this.giro = 0; this.sobe = 0; this.mirar();
     await this.cam.ir({ de: this.de.clone(), para: this.para.clone(), fov: this.lente, fixa: true }, 1.7);
     this.assistindo = true;

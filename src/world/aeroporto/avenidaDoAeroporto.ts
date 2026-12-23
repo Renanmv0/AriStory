@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../../palette';
 import { brilhoEmLote, flat, toon } from '../../core/materials';
-import { EspelhoDagua } from '../../core/espelhoDagua';
+import { CAMADA_DO_REFLEXO, EspelhoDagua } from '../../core/espelhoDagua';
 import { Vento } from '../../core/shaders';
 import { AVENIDA_DO_AEROPORTO, PISTA } from '../../eventos/bebitoMobile/rota';
 import { ALTO_DA_CALCADA, espelhoDaGuia, fita, type NaPista } from '../estrada';
@@ -707,7 +707,7 @@ export function montarAvenida(vento: Vento, chegando: boolean): AvenidaMontada {
   if (terminal) for (const [x, z] of terminal.jatos) pontos.push([x, z]);
   const jatos = new Jatos(pontos);
   group.add(jatos.malha);
-  jatos.malha.layers.enable(3);
+  jatos.malha.layers.enable(CAMADA_DO_REFLEXO);
 
   // ------------------------------------------------ o que acompanha a avenida, em pedaços de 50 m
   for (let z0 = 0; z0 < comprimento; z0 += 50) {
@@ -825,7 +825,7 @@ export function montarAvenida(vento: Vento, chegando: boolean): AvenidaMontada {
     terminal.update(dt, zDoCarro);
     // o terminal só entra no reflexo quando a bacia está perto (longe, ele seria desenhado duas vezes à toa)
     const perto = zDoCarro < 95;
-    if (perto !== refletindo) { refletindo = perto; for (const p of terminal.reflexosDePerto) p.traverse((o) => { if (perto) o.layers.enable(3); else o.layers.disable(3); }); }
+    if (perto !== refletindo) { refletindo = perto; for (const p of terminal.reflexosDePerto) p.traverse((o) => { if (perto) o.layers.enable(CAMADA_DO_REFLEXO); else o.layers.disable(CAMADA_DO_REFLEXO); }); }
   };
   return { group, trechos, agua, update };
 }
