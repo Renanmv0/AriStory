@@ -19,6 +19,8 @@ const erros = []; page.on('pageerror', (e) => erros.push(e.message));
 for (const id of quem) {
   await page.goto(`${BASE}/?portaria&cena=portaria&bloco=lontra,${id}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
+  // a bancada da guarita põe a câmera dela a cada quadro: aqui quem manda é o teste, senão toda foto sai da mesa
+  await page.evaluate(() => { const j = window.jogo; window.camera = j.setCameraOmbro.bind(j); j.setCameraOmbro = () => {}; });
   for (let i = 0; i < 3; i++) { const h = await page.evaluate(() => window.portaria.modelos[0].group.position.y); await page.waitForTimeout(600); const h2 = await page.evaluate(() => window.portaria.modelos[0].group.position.y); if (Math.abs(h - h2) < 1e-4 && i > 3) break; }
   for (const [nome, dist, alvo, lado] of [['rosto', 0.95, 0.3, 0.15], ['corpo', 1.7, 0.45, 0.9], ['costas', 1.7, 0.45, -1]]) {
     const info = await page.evaluate(([dist, alvoDesc, lado]) => {
@@ -33,7 +35,7 @@ for (const id of quem) {
       const y = rosto !== undefined && alvoDesc < 0.35 ? p.y + rosto : (rosto !== undefined && alvoDesc < 0.5 ? p.y + rosto * 0.6 : top - alvoDesc);
       // a câmera vai para onde o bicho olha (ou para as costas dele)
       const giro = m.rotation.y + (lado < 0 ? Math.PI : 0) + (lado > 0.5 ? 0.45 : 0);
-      window.jogo.setCameraOmbro(new V(p.x + Math.sin(giro) * dist, y + 0.08 + (dist > 1.2 ? 0.25 : 0), p.z + Math.cos(giro) * dist), new V(p.x, y, p.z), 38);
+      window.camera(new V(p.x + Math.sin(giro) * dist, y + 0.08 + (dist > 1.2 ? 0.25 : 0), p.z + Math.cos(giro) * dist), new V(p.x, y, p.z), 38);
       const nomes = ['corpo-do-visitante', 'braco-0', 'braco-1', 'perna-0', 'perna-1', 'cabeca-do-visitante'];
       const faltam = m.userData.peca?.startsWith('visitante-') ? nomes.filter((n) => !m.getObjectByName(n)) : [];
       return { top: +(top - p.y).toFixed(2), pe: +(bot - p.y).toFixed(3), rosto, faltam };
