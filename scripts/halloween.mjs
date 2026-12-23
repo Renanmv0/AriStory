@@ -83,14 +83,14 @@ const CEL = !!process.env.CEL;
  * do §8.3): quantas malhas a cena tem logo depois de montar. Sem o
  * `?halloween`, a casa tem que continuar exatamente assim.
  */
-const MALHAS_DA_CASA_ANTES = 346;
+// (remedidas em 2026-12-23, com o que entrou no jogo de sempre desde então; no parque, os prédios do horizonte viraram
+// dois grupos juntados: 5772 → 3190. As de antes dos consertos do Natal e as de depois são as mesmas nas outras cenas)
+const MALHAS_DA_CASA_ANTES = 412;
 /** as outras cenas que o evento toca, medidas no mesmo commit (save zerado) */
 const MALHAS_ANTES = {
-  // (o parque e o clube −33: o ônibus do ponto virou o ônibus da cidade em
-  // todo lugar, pedido do Renan — 66 malhas soltas do velho, 33 do novo)
-  'villa-lobos': 5794, clube: 2775, escola: 1704, 'escola-ginasio': 353, estufa: 3360, 'mania-de-churrasco': 642, quarto: 367,
+  'villa-lobos': 3190, clube: 2857, escola: 1676, 'escola-ginasio': 377, estufa: 3384, 'mania-de-churrasco': 666, quarto: 391,
   // a boutique da Estella (a etapa 3)
-  lojinha: 629,
+  lojinha: 656,
 };
 
 const browser = await chromium.launch({

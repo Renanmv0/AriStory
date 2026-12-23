@@ -803,8 +803,8 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     clarao.name = 'clarao-dos-farois';
     for (const lado of [-1, 1]) {
       const luz = pocaDeLuz(1, P.luzDoPoste, 0.85);
-      luz.scale.set(2.5, 8.5, 1);
-      luz.position.set(lado * 1.15, 0.045, 9.2);
+      luz.scale.set(2.7, 11, 1);
+      luz.position.set(lado * 1.2, 0.045, 12);
       luz.rotation.z = lado * -0.05;
       clarao.add(luz);
     }

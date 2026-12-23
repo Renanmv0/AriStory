@@ -105,6 +105,8 @@ for (;;) {
   }, null, { polling: 250 }).then((h) => h.jsonValue());
   if (r.fim) break;
   await p.waitForTimeout(900);
+  // (a fala vem letra a letra: lê só com ela inteira)
+  await p.waitForFunction(() => window.jogo.ui.typing == null, null, { timeout: 60000 }).catch(() => {});
   const texto = await p.evaluate(() => document.querySelector('.dialogue.show .text')?.textContent ?? '');
   falas.push(`${r.quem}: ${texto}`);
   n++;

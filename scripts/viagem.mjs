@@ -549,6 +549,8 @@ if (roda('bichos')) {
   await naEstrada(page);
   await viagem(page, { piloto: 'bom', vezes: 3 });
   const rota = await page.evaluate(() => window.aristoryBebitoMobile.viagem.rota);
+  // a conversa do encontro sorteado vem antes das travessias: sem avançá-la, o carro fica parado nela
+  if (rota.encontro) await jogarAte(page, () => window.jogo.current.world.root.userData.novidadesDaViagem.encontro.estado.fase === 'feito', 240000, 150);
   const ponto = (s, l) => page.evaluate(([a, b]) => window.aristoryBebitoMobile.viagem.naPista(a, b), [s, l]);
   const fotoEm = async (nome, sOlho, lOlho, alto, sAlvo, lAlvo, altoDoAlvo = 0.5) => {
     const de = await ponto(sOlho, lOlho);
