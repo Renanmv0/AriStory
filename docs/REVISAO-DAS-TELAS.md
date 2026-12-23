@@ -81,6 +81,10 @@ primeiras.
 - [ ] Computador: papel de parede dos dois, ícones desenhados, um post-it.
 - [ ] Ferramentas da estufa: a silhueta da carta com a cor da raridade no lugar da parede de "?".
 
+### 8. O calendário de parede (ideia nova, a planejar)
+
+- [ ] Os eventos e as datas dos dois num calendário da casa do Ari, no estilo novo: ver `CALENDARIO-DE-EVENTOS.md`.
+
 ## O que não fazer
 
 Não refazer as telas que já funcionam nem a cor da fala; não encher de textura (papel e madeira na moldura, o miolo

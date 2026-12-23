@@ -330,6 +330,8 @@ provisórios.
 armários, mochila, diário e o resto das telas, em `docs/REVISAO-DAS-TELAS.md` (abre com um "COMECE AQUI", a lista por
 ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/index.html`. Só análise até aqui, nada
 implementado; o estilo ele aprova na primeira tela pronta.
+Junto dela, também para DEPOIS do Natal e só no papel: o CALENDÁRIO DE PAREDE (os eventos, reviver os que já passaram e as
+datas dos dois), em `docs/CALENDARIO-DE-EVENTOS.md`, com as perguntas ao Renan.
 `ESTACIONAMENTO.md` continua guardando o plano do futuro fiscal e das recompensas.
 Só a chegada animada foi autorizada nesta etapa. O piloto automático também
 conta para a nota e para os futuros desbloqueios por boa direção (decisão do Renan).
