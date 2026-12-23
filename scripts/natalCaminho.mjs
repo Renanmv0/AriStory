@@ -123,8 +123,8 @@ try {
     await p.locator('.dialogue.show').waitFor();
     await umPouco(300);
     ok(!(await cartao()).show, '  escondido durante uma fala');
-    await p.evaluate(() => document.querySelector('.dialogue.show')?.click());
-    await p.waitForFunction(() => !document.querySelector('.dialogue.show'));
+    // (o primeiro clique pode só terminar de escrever a fala: clica até ela fechar)
+    await p.waitForFunction(() => { const d = document.querySelector('.dialogue.show'); d?.click(); return !d; }, null, { polling: 400 });
     await umPouco();
     ok((await cartao()).show, '  e de volta depois dela');
     // as teclas de ajuda somem e o cartão sobe para o canto
@@ -184,7 +184,7 @@ try {
     ['natal:2026:meia-noite', null],
     ['natal:2026:dia-de-natal', 'árvore grande do cruzamento', 0],
     ['natal-2026-arvore-do-parque', 'cada um da turma', 1],
-    [TURMA.slice(0, 4), 'cada um da turma', 1],
+    [TURMA.slice(0, 4), 'quem falta no parque: a sessão de fotos', 1],
     [TURMA.slice(4), 'jogar no par', 2],
     ['natal-2026-guerra-de-neve', 'campinho de frisbee', 3],
     // as duas que entraram em 2026-12-16, com os nomes do Renan (sem dizer o que tem lá)

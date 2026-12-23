@@ -778,7 +778,8 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   vertical-align: top;
   /* a altura manda (`--alto`), e a largura sai da proporção da peça (`--proporcao`, escrita pela `mostrarMemoria`);
      quando a tela é estreita, a largura para no 100% e a altura desce junto: a foto nunca estica */
-  --alto: min(52vh, 480px);
+  /* (os 300 px são o resto da folha: o título, a legenda, os pontinhos e o botão, para nada rolar para fora) */
+  --alto: max(170px, min(52vh, 480px, 88vh - 300px));
   width: min(100%, calc(var(--alto) * var(--proporcao, 1)));
   height: auto;
   min-width: 0;
@@ -854,7 +855,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
 
 /* TELA BAIXA (o celular deitado): empilhados, o quadro ficava do tamanho de um selo e o "fechar" caía para fora da
    tela. Aqui a folha vira duas colunas: a foto na altura toda, e do lado o título, a legenda e o botão. */
-@media (max-height: 520px) and (min-aspect-ratio: 1/1) {
+@media (max-height: 520px) and (min-aspect-ratio: 1/1), (max-height: 700px) and (min-aspect-ratio: 5/4) {
   .memorias .sheet {
     display: grid;
     grid-template-columns: auto minmax(150px, 230px);
@@ -873,7 +874,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   .memorias .pontos { grid-column: 2; grid-row: 5; flex-wrap: wrap; }
   .memorias .close { grid-column: 2; grid-row: 6; justify-self: center; margin-top: 12px; }
   #ui .memorias .quadro {
-    --alto: calc(100vh - 64px);
+    --alto: min(100vh - 64px, 520px);
     width: min(calc(100vw - 330px), calc(var(--alto) * var(--proporcao, 1)));
   }
 }

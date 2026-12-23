@@ -153,8 +153,13 @@ await page.screenshot({ path: `${OUT}-depois.png` });
 // As trinta levas da estufa só entram no quadro depois da flag do marco 30.
 const travadas = await page.evaluate(() => (window.aristoryMemorias ?? []).filter((m) => m.trava));
 let destravadaOk = true;
-// cada flag destrava mais uma: a k-ésima travada abre com o acervo + k + 1 pontinhos
-for (const [k, m] of travadas.entries()) {
+// cada flag destrava as memórias dela (a foto dos dois e o cartão do Renan vêm da mesma): depois da flag, os pontinhos
+// são o acervo mais todas as travadas cujas flags já vieram; antes dela, nada abre (se a flag ainda não veio)
+const flagsJaDadas = new Set();
+for (const m of travadas) {
+  const jaAberta = flagsJaDadas.has(m.trava);
+  flagsJaDadas.add(m.trava);
+  const abertas = travadas.filter((o) => flagsJaDadas.has(o.trava)).length;
   const antesDaFlag = await page.evaluate((id) => {
     window.jogo.abrirMemoria(id);
     return document.querySelectorAll('.memorias.show').length;
@@ -168,7 +173,7 @@ for (const [k, m] of travadas.entries()) {
   const p = await page.locator('.memorias .ponto').count();
   await page.screenshot({ path: `${OUT}-${m.id}.png` });
   console.log(`6. ${m.id}: antes da flag abriu ${antesDaFlag} · depois ${JSON.stringify(t)} com ${p} pontinhos`);
-  if (antesDaFlag !== 0 || t !== m.titulo || p !== acervo + k + 1) destravadaOk = false;
+  if (antesDaFlag !== (jaAberta ? 1 : 0) || t !== m.titulo || p !== acervo + abertas) destravadaOk = false;
   await page.keyboard.press('Escape');
   await page.waitForTimeout(400);
 }
