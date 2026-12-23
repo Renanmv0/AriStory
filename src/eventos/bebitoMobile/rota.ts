@@ -20,25 +20,30 @@
 export const SENTIDOS = [
   'ida', 'volta', 'parque-clube', 'clube-parque', 'casa-clube', 'clube-casa',
   'casa-escola', 'escola-casa', 'parque-escola', 'escola-parque', 'clube-escola', 'escola-clube',
+  'casa-aeroporto', 'aeroporto-casa',
 ] as const;
 export type Sentido = typeof SENTIDOS[number];
-export type DestinoDeCarro = 'casa' | 'parque' | 'clube' | 'escola';
+export type DestinoDeCarro = 'casa' | 'parque' | 'clube' | 'escola' | 'aeroporto';
 /** onde cada viagem termina (um `Record`: destino novo que esquecer um sentido não compila) */
 const DESTINO: Record<Sentido, DestinoDeCarro> = {
   'ida': 'parque', 'volta': 'casa', 'parque-clube': 'clube', 'clube-parque': 'parque', 'casa-clube': 'clube', 'clube-casa': 'casa',
   'casa-escola': 'escola', 'escola-casa': 'casa', 'parque-escola': 'escola', 'escola-parque': 'parque', 'clube-escola': 'escola', 'escola-clube': 'clube',
+  'casa-aeroporto': 'aeroporto', 'aeroporto-casa': 'casa',
 };
 export const destinoDaRota = (sentido: Sentido): DestinoDeCarro => DESTINO[sentido];
 /** a rota da Escola do Gatito (`docs/VIAGEM-ESCOLA.md`): ela vem ANTES da do clube, que também tem "clube" no nome */
 export const rotaDaEscola = (sentido: Sentido): boolean => sentido.includes('escola');
 export const rotaDoClube = (sentido: Sentido): boolean => sentido.includes('clube') && !rotaDaEscola(sentido);
-/** as rotas novas (clube e escola), com a pista de 1000 m e os eventos postos à mão */
-export const rotaNova = (sentido: Sentido): boolean => rotaDoClube(sentido) || rotaDaEscola(sentido);
+/** a estrada até o aeroporto da viagem dos bebitos (`docs/VIAGEM-DOS-BEBITOS.md`): só existe com `viagemNestaPagina()` */
+export const rotaDoAeroporto = (sentido: Sentido): boolean => sentido.includes('aeroporto');
+/** as rotas novas (clube, escola e aeroporto), com a pista de 1000 m e os eventos postos à mão */
+export const rotaNova = (sentido: Sentido): boolean => rotaDoClube(sentido) || rotaDaEscola(sentido) || rotaDoAeroporto(sentido);
 export type PersonagemNaEstrada = 'noel' | 'josefina' | 'capy' | 'walter' | 'estella' | 'mano' | 'cookie' | 'jeanluc' | 'gina' | 'tializ' | 'flynn' | 'valentina' | 'rocco';
 /** onde cada viagem COMEÇA (o par do `DESTINO`) */
 const ORIGEM: Record<Sentido, DestinoDeCarro> = {
   'ida': 'casa', 'volta': 'parque', 'parque-clube': 'parque', 'clube-parque': 'clube', 'casa-clube': 'casa', 'clube-casa': 'clube',
   'casa-escola': 'casa', 'escola-casa': 'escola', 'parque-escola': 'parque', 'escola-parque': 'escola', 'clube-escola': 'clube', 'escola-clube': 'escola',
+  'casa-aeroporto': 'casa', 'aeroporto-casa': 'aeroporto',
 };
 export const origemDaRota = (sentido: Sentido): DestinoDeCarro => ORIGEM[sentido];
 /** quem MORA em cada lugar e tem veículo para cruzar o Bebito na pista */
@@ -51,6 +56,8 @@ export const MORADORES: Record<DestinoDeCarro, readonly PersonagemNaEstrada[]> =
   // na corrida matinal, pela calçada e mais rápido que o Bebito (§3); na cena, só depois de conhecido no refeitório
   // e a Valentina, na limusine conversível rosa com o Pietro ao volante (§4); na cena, só depois de conhecida no marketing
   escola: ['tializ', 'flynn', 'valentina'],
+  // (a turma do aeroporto não tem carro: quem aparece nessa estrada é a Dona Preguiça, a pé, na faixa)
+  aeroporto: [],
 };
 /**
  * QUEM PODE APARECER numa viagem (decisão do Renan, 2026-11-15): cada um só
@@ -124,7 +131,7 @@ export const PISTA = {
 } as const;
 
 /** os trechos de paisagem */
-export type Bioma = 'bairro' | 'avenida' | 'parque' | 'hortas' | 'esportivo' | 'escolar';
+export type Bioma = 'bairro' | 'avenida' | 'parque' | 'hortas' | 'esportivo' | 'escolar' | 'expressa' | 'aeroporto';
 export interface Trecho {
   bioma: Bioma;
   de: number;
@@ -150,9 +157,14 @@ export interface Trecho {
  * - `ensaio-da-valentina`: a sessão de fotos da Valentina na calçada — passar
  *   DEVAGAR (ela posa e o flash dispara);
  * - `radar-escolar`: a placa que mostra a velocidade — passar DEVAGAR (ela sorri).
+ *
+ * Só na avenida do aeroporto:
+ * - `preguica`: a Dona Preguiça atravessando na faixa, no tempo dela, com o
+ *   Tiquinho em cima da mala — tem que PARAR, e é parado ali que se vê o
+ *   avião pousar por cima do carro.
  */
 export type TipoDeEvento = 'travessia' | 'semaforo' | 'obra' | 'buracos' | 'lombada' | 'poca' | 'onibus' | 'rega' | 'onda-verde'
-  | 'torcida' | 'bola-do-flynn' | 'ensaio-da-valentina' | 'radar-escolar';
+  | 'torcida' | 'bola-do-flynn' | 'ensaio-da-valentina' | 'radar-escolar' | 'preguica';
 /** os eventos de PASSAR DEVAGAR (o piloto automático tira o pé antes deles) */
 export const EVENTOS_DE_DEVAGAR: readonly TipoDeEvento[] = ['rega', 'ensaio-da-valentina', 'radar-escolar'];
 export type BichosDaTravessia = 'patos' | 'tigres';
@@ -191,6 +203,8 @@ export interface Rota {
   momento: 'dia' | 'tarde';
   /** os números da curva (a cena não precisa deles: usa `eixoDaRota`) */
   curva: { a1: number; k1: number; f1: number; a2: number; k2: number; f2: number };
+  /** o pedaço em que a pista é uma RETA, encostado numa das pontas (a avenida do aeroporto, paralela à pista dos aviões) */
+  reta?: { de: number; ate: number };
 }
 
 export const COMPRIMENTO_DA_ROTA = 640;
@@ -208,16 +222,21 @@ function sorteio(semente: number): () => number {
 }
 
 /** o `x` do meio da pista e a inclinação dela (dx/ds) em `s`: duas ondas, retas nas pontas */
-export function eixoDaRota(rota: Pick<Rota, 'curva' | 'comprimento'>, s: number): { x: number; inclina: number } {
+export function eixoDaRota(rota: Pick<Rota, 'curva' | 'comprimento' | 'reta'>, s: number): { x: number; inclina: number } {
   const { a1, k1, f1, a2, k2, f2 } = rota.curva;
+  // onde a pista faz curva: ela inteira, menos o pedaço reto encostado numa das pontas (a avenida do aeroporto)
+  const { reta } = rota;
+  const ini = reta && reta.de <= 0 ? reta.ate : 0;
+  const fim = reta && reta.ate >= rota.comprimento ? reta.de : rota.comprimento;
   // a envoltória: zero nas duas pontas (sair e chegar em linha reta), um no meio
-  const borda = 60;
-  const sobe = Math.min(1, Math.max(0, s / borda));
-  const desce = Math.min(1, Math.max(0, (rota.comprimento - s) / borda));
+  const bordaDeIda = ini > 0 ? 100 : 60;
+  const bordaDeVolta = fim < rota.comprimento ? 100 : 60;
+  const sobe = Math.min(1, Math.max(0, (s - ini) / bordaDeIda));
+  const desce = Math.min(1, Math.max(0, (fim - s) / bordaDeVolta));
   const suave = (t: number): number => t * t * (3 - 2 * t);
   const env = suave(sobe) * suave(desce);
-  const dSobe = s > 0 && s < borda ? (6 * sobe * (1 - sobe)) / borda : 0;
-  const dDesce = s < rota.comprimento && rota.comprimento - s < borda ? (-6 * desce * (1 - desce)) / borda : 0;
+  const dSobe = s > ini && s - ini < bordaDeIda ? (6 * sobe * (1 - sobe)) / bordaDeIda : 0;
+  const dDesce = s < fim && fim - s < bordaDeVolta ? (-6 * desce * (1 - desce)) / bordaDeVolta : 0;
   const dEnv = dSobe * suave(desce) + suave(sobe) * dDesce;
   const onda = a1 * Math.sin(k1 * s + f1) + a2 * Math.sin(k2 * s + f2);
   const dOnda = a1 * k1 * Math.cos(k1 * s + f1) + a2 * k2 * Math.cos(k2 * s + f2);
@@ -238,6 +257,7 @@ export function eixoDaRota(rota: Pick<Rota, 'curva' | 'comprimento'>, s: number)
  */
 export function gerarRota(semente: number, sentido: Sentido): Rota {
   if (rotaDaEscola(sentido)) return gerarRotaDaEscola(semente, sentido);
+  if (rotaDoAeroporto(sentido)) return gerarRotaDoAeroporto(semente, sentido);
   if (rotaDoClube(sentido)) return gerarRotaDoClube(semente, sentido);
   const rnd = sorteio(semente * 31 + (sentido === 'ida' ? 7 : 19));
   const comprimento = COMPRIMENTO_DA_ROTA;
@@ -426,6 +446,61 @@ function gerarRotaDaEscola(semente: number, sentido: Sentido): Rota {
   return {
     ...base, sentido, comprimento, chegada: comprimento - 16, eventos, coracoes, encontro,
     trechos: indo ? trechos : trechos.map(t => ({ bioma: t.bioma, de: comprimento - t.ate, ate: comprimento - t.de })).reverse(),
+  };
+}
+
+/**
+ * A AVENIDA DO AEROPORTO, em metros a partir da PONTA DELA (a do terminal): é
+ * a conta que a paisagem, os aviões (`eventos/aeroporto/avioesNaEstrada.ts`) e
+ * o teste dividem. A avenida é uma reta, com a pista dos aviões do lado.
+ */
+export const AVENIDA_DO_AEROPORTO = { comprimento: 350, faixaDaPreguica: 232 } as const;
+
+/**
+ * A ROTA DO AEROPORTO (`docs/VIAGEM-DOS-BEBITOS.md`, pedido do Renan,
+ * 2026-12-23): sai do bairro da casa, passa pela avenida de palmeiras, entra na
+ * via expressa ajardinada e termina na avenida do aeroporto, que é uma RETA de
+ * 350 m apontada para o terminal. "Quando estivermos chegando perto poderemos
+ * ver aviões, aterrissando ou decolando": por isso o fim é quase livre — só a
+ * faixa da Dona Preguiça, que faz o carro parar bem embaixo do pouso.
+ *
+ * As regras de sempre: 70 m ou mais entre um evento e outro, nada fecha as
+ * duas faixas, nenhum coração em cima da faixa de parar. Sem encontro: nem a
+ * casa nem o aeroporto têm morador de carro. E sempre de dia, como o saguão.
+ */
+function gerarRotaDoAeroporto(semente: number, sentido: Sentido): Rota {
+  const indo = destinoDaRota(sentido) === 'aeroporto';
+  const base = gerarRota(semente, indo ? 'ida' : 'volta');
+  const rnd = sorteio(semente * 67 + (indo ? 601 : 709));
+  const comprimento = 1000;
+  const { comprimento: avenida, faixaDaPreguica } = AVENIDA_DO_AEROPORTO;
+  const trechos: Trecho[] = [
+    { bioma: 'bairro', de: 0, ate: 200 }, { bioma: 'avenida', de: 200, ate: 320 },
+    { bioma: 'expressa', de: 320, ate: comprimento - avenida }, { bioma: 'aeroporto', de: comprimento - avenida, ate: comprimento },
+  ];
+  const tipos: Array<[TipoDeEvento, number]> = indo
+    ? [['poca', 78], ['lombada', 155], ['travessia', 235], ['semaforo', 318], ['obra', 408], ['onibus', 510], ['preguica', comprimento - faixaDaPreguica]]
+    : [['onibus', 385], ['obra', 510], ['semaforo', 610], ['travessia', 700], ['lombada', 790], ['poca', 880]];
+  const eventos = tipos.map(([tipo, s]): EventoDaRota => ({
+    // (a faixa da Dona Preguiça não é sorteada: é o ponto em que o avião cruza a avenida)
+    tipo, s: tipo === 'preguica' ? s : s + (rnd() - 0.5) * 6, faixa: rnd() < 0.5 ? 0 : 1,
+    ...(tipo === 'travessia' ? { bichos: indo ? 'patos' as const : 'tigres' as const, lado: 1 as const, quantos: 3 } : {}),
+    ...(tipo === 'preguica' ? { lado: 1 as const, quantos: 1 } : {}),
+  }));
+  const obra = eventos.find((e) => e.tipo === 'obra')!;
+  const onibus = eventos.find((e) => e.tipo === 'onibus')!;
+  const deParar = eventos.filter((e) => e.tipo === 'travessia' || e.tipo === 'preguica');
+  const livreDe = (e: EventoDaRota): number => PISTA.meios[e.faixa === 0 ? 1 : 0];
+  const coracoes: Coracao[] = [];
+  for (let s = 32; s < comprimento - 90; s += 7) {
+    if (deParar.some((e) => s > e.s - 16 && s < e.s + 6)) continue;
+    const l = s > obra.s - 35 && s < obra.s + 24 ? livreDe(obra) : s > onibus.s - 28 && s < onibus.s + 60 ? livreDe(onibus) : Math.sin(s * 0.045) * 1.55;
+    coracoes.push({ s, l });
+  }
+  return {
+    ...base, sentido, comprimento, chegada: comprimento - 16, eventos, coracoes, encontro: undefined, momento: 'dia',
+    reta: indo ? { de: comprimento - avenida + 10, ate: comprimento } : { de: 0, ate: avenida - 10 },
+    trechos: indo ? trechos : trechos.map((t) => ({ bioma: t.bioma, de: comprimento - t.ate, ate: comprimento - t.de })).reverse(),
   };
 }
 

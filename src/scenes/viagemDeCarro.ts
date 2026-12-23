@@ -29,11 +29,12 @@ import { PORTAO_DA_ESCOLA, gradeDaEscola, portaoDaEscola } from '../world/portar
 import { MastroComBandeira, bicicletario } from '../world/patioDaEscola';
 import { posteDoEstacionamento as posteDaEscola } from '../world/estacionamentoDaEscola';
 import {
-  EVENTOS_DE_DEVAGAR, PISTA, biomaEm, destinoDaRota, eixoDaRota, estrelasDaViagem, gerarRota, MEMORIA_DO_ROCCO, oRoccoCorreNoLugar, pedidoDeViagem, rotaNova, type DestinoDeCarro, type EventoDaRota, type PedidoDeViagem,
+  EVENTOS_DE_DEVAGAR, PISTA, biomaEm, destinoDaRota, eixoDaRota, rotaDoAeroporto, estrelasDaViagem, gerarRota, MEMORIA_DO_ROCCO, oRoccoCorreNoLugar, pedidoDeViagem, rotaNova, type DestinoDeCarro, type EventoDaRota, type PedidoDeViagem,
   type Rota,
 } from '../eventos/bebitoMobile/rota';
-import { FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NO_PARQUE, carroPorDentroNestaPagina } from '../eventos/BebitoMobile';
+import { FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NO_PARQUE, carroPorDentroNestaPagina } from '../eventos/BebitoMobile';
 import { agendarChegadaNaEscola } from '../eventos/bebitoMobile/naEscola';
+import { agendarChegadaNoAeroporto } from '../eventos/bebitoMobile/noAeroporto';
 import { CameraDeDentro } from '../eventos/bebitoMobile/cameraDeDentro';
 import { menuDoPassageiro } from '../eventos/bebitoMobile/passageiro';
 import { agendarChegadaNoParque } from '../eventos/bebitoMobile/chegadaNoParque';
@@ -49,6 +50,8 @@ import type { KombiDoMano } from '../world/kombiDoMano';
 import { OndaVerde, RegaNaAlameda } from '../eventos/bebitoMobile/novidadesDoClube';
 import { agendarChegadaNoClube } from '../eventos/bebitoMobile/chegadaNoClube';
 import { pedidoSalvo } from '../eventos/bebitoMobile/pedidoSalvo';
+import { AeroportoNaEstrada } from '../eventos/aeroporto/naEstrada';
+import { RECUO_DA_FAIXA, faixaPremium, trechoPremium } from '../world/aeroporto/avenidaDoAeroporto';
 
 /**
  * ==================================================== A VIAGEM DE CARRO
@@ -193,7 +196,7 @@ export const viagemDeCarro: SceneDef = {
 };
 
 /** o ícone do destino no painel da viagem */
-const ICONE_DO_DESTINO: Record<DestinoDeCarro, string> = { clube: '🏊', parque: '🌳', casa: '🏠', escola: '🏫' };
+const ICONE_DO_DESTINO: Record<DestinoDeCarro, string> = { clube: '🏊', parque: '🌳', casa: '🏠', escola: '🏫', aeroporto: '✈️' };
 
 function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   const g: GameAPI = w.game;
@@ -225,6 +228,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   const ida = destino === 'parque';
   const paraClube = destino === 'clube';
   const paraEscola = destino === 'escola';
+  const paraAeroporto = destino === 'aeroporto';
   // (as rotas de 1000 m, a do clube e a da escola: a primeira viagem que vira memória é a do parque)
   const novaRota = rotaNova(rota.sentido);
   const rnd = (): number => w.rng();
@@ -276,11 +280,14 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
    */
   const vento = new Vento({ forca: 0.07, altura: 1, direcao: [0.86, 0.5] });
   const trechos: Array<{ grupo: THREE.Group; s0: number; s1: number }> = [];
+  // a rota do aeroporto (só no `?aeroporto`): a via expressa, a avenida do terminal e os aviões
+  const aeroporto = rotaDoAeroporto(rota.sentido) ? new AeroportoNaEstrada(w, rota, vento, naPista, naBeira, rumoEm, ALTO_DA_CALCADA, pedido.motorista === ARI.id ? RENAN : ARI) : null;
   for (let s0 = -TRECHO; s0 < L + 60; s0 += TRECHO) {
     const s1 = s0 + TRECHO;
     const grupo = new THREE.Group();
     grupo.userData.peca = 'trecho-da-viagem';
-    grupo.add(trechoDeEstrada(naPista, s0, s1));
+    if (aeroporto?.acabou(s0)) break; // (dali em diante é a esplanada do terminal)
+    grupo.add(aeroporto?.premium(s0) ? trechoPremium(naPista, s0, s1) : trechoDeEstrada(naPista, s0, s1));
     const cenario = new THREE.Group();
     const flores: PeDePlanta[] = [];
     const moitas: PeDePlanta[] = [];
@@ -358,6 +365,9 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
       if (!doEnsaio(s0 + 33, 5)) por(tree('redonda', escala2, sem2), naBeira(s0 + 33, -1, afasta2), giro2);
       for (let k = 0; k < 3; k++) if (!doEnsaio(s0 + 17.5 + k * 0.9, 4)) flores.push({ ...xz(naBeira(s0 + 17.5 + k * 0.9, -1, 1.3)), escala: 0.85, semente: indice * 9 + k, cor: coresDasFlores[k] });
       if (!doEnsaio(s0 + 8, 4)) moitas.push({ ...xz(naBeira(s0 + 8, -1, 1.0)), escala: 1, semente: indice * 4 });
+    } else if (bioma === 'expressa' || bioma === 'aeroporto') {
+      // (a via expressa é daqui; a avenida do terminal é uma peça só, montada num quadro próprio)
+      if (bioma === 'expressa') for (const o of aeroporto?.beira(s0, s1, cenario) ?? []) grupo.add(o);
     } else {
       // a beira do parque: bosque dos dois lados, mais fechado, com capim e hortênsia na borda
       for (const lado of [-1, 1]) {
@@ -445,6 +455,8 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     pe.position.copy(naBeira(rota.chegada - 6, -1, 0.5));
     pe.rotation.y = rumoEm(rota.chegada) + Math.PI;
     chegada.add(pe);
+  } else if (paraAeroporto) {
+    // (o terminal, a esplanada e o estacionamento vêm com a avenida: `eventos/aeroporto/naEstrada.ts`)
   } else if (ida) {
     const roda = rodaAoLonge(13);
     roda.position.copy(naPista(L + 62, 20));
@@ -485,11 +497,12 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     muro.rotation.y = rumoEm(s) + Math.PI / 2;
     chegada.add(muro);
   }
-  const NOME_NA_PLACA: Record<DestinoDeCarro, string> = { clube: 'CLUBE', parque: 'VILLA LOBOS', casa: 'CASA', escola: 'ESCOLA' };
+  const NOME_NA_PLACA: Record<DestinoDeCarro, string> = { clube: 'CLUBE', parque: 'VILLA LOBOS', casa: 'CASA', escola: 'ESCOLA', aeroporto: 'AEROPORTO' };
   const placa = placaDeDestino(NOME_NA_PLACA[destino], '300 m');
   placa.position.copy(naPista(L - 300, PISTA.meia + PISTA.calcada + 0.6));
   placa.rotation.y = rumoEm(L - 300) + Math.PI;
-  chegada.add(placa);
+  // (a via expressa do aeroporto tem a placa dela, por cima da pista)
+  if (!paraAeroporto) chegada.add(placa);
   w.add(fundir(chegada));
 
   // ---------------------------------------------------------------- os eventos
@@ -503,6 +516,8 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     indice: number;
     /** quem atravessa e fecha a pista: os bichos, a torcida do Gatito ou a bola do Flynn */
     travessia?: Atravessando;
+    /** a que distância da faixa o carro para (sem ele, a `LINHA_DE_PARADA` de sempre) */
+    recuo?: number;
     ensaio?: EnsaioDaValentina;
     radar?: RadarEscolar;
     semaforo?: Semaforo;
@@ -599,6 +614,11 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     } else if (e.tipo === 'rega') {
       vivo.rega = new RegaNaAlameda(naPista, e.s, rumoEm(e.s)); w.add(vivo.rega.group);
       placaEm('rega', e.s - 30);
+    } else if (e.tipo === 'preguica') {
+      // (a avenida do aeroporto: a Dona Preguiça e o Tiquinho, embaixo do pouso)
+      w.add(faixaPremium(naPista, e.s));
+      vivo.recuo = RECUO_DA_FAIXA;
+      vivo.travessia = aeroporto?.preguica ?? undefined;
     } else if (e.tipo === 'torcida') {
       // as coelhinhas na faixa; o Gatito de guarda só depois de conhecido na escola
       w.add(faixaDePedestres(naPista, e.s));
@@ -629,7 +649,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     } else if (e.tipo === 'onda-verde') {
       vivo.onda = new OndaVerde(e.s, naPista, rumoEm); w.add(vivo.onda.group);
     } else if (e.tipo === 'onibus') {
-      const peca = new OnibusDaCidade({ destino: ida ? 'Villa Lobos' : 'Clube' });
+      const peca = new OnibusDaCidade({ destino: ida ? 'Villa Lobos' : paraAeroporto ? 'Aeroporto' : 'Clube' });
       w.add(fundir(peca.group));
       // ele anda até um pouco antes do evento seguinte e ENCOSTA na calçada (não atravessa faixa nem obra)
       const seguinte = rota.eventos[indice + 1];
@@ -730,7 +750,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     geada = new GeadaNoParaBrisa(carro.group, doSopro);
     geada.aoEmbacar = () => g.toast(`${carona.name}: Brrr! O Mano embaçou nosso para-brisa!`, '❄️');
   }
-  w.root.userData.novidadesDaViagem = { bebito: carro, pano, geada, cookie: vivos.find(v => v.cookie)?.cookie, encontro, noel: encontro?.personagem === 'noel' ? encontro : null, rega: vivos.find(v => v.rega)?.rega, onda: vivos.find(v => v.onda)?.onda };
+  w.root.userData.novidadesDaViagem = { aeroporto, bebito: carro, pano, geada, cookie: vivos.find(v => v.cookie)?.cookie, encontro, noel: encontro?.personagem === 'noel' ? encontro : null, rega: vivos.find(v => v.rega)?.rega, onda: vivos.find(v => v.onda)?.onda };
   let visaoAntesDoEncontro = false;
   let ultimaFala = -9;
   /** a carona é sempre o outro de quem foi escolhido para dirigir */
@@ -764,6 +784,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
       cameraPosta = true;
     } else olho.lerp(alvoDoOlho, 1 - Math.exp(-dt * 7));
     olhar.set(p.x + frente.x * 8, 1.1, p.z + frente.z * 8);
+    if (aeroporto) olhar.add(aeroporto.olharPara(dt, olho, olhar, estado.v)); // (o avião da vez, de leve)
     if (!aplicar) return;
     const doTeste = depuracaoDaViagem.camera;
     if (doTeste) g.setCameraOmbro(new V(...doTeste.de), new V(...doTeste.para));
@@ -870,7 +891,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
         if (falta < 30 && falta > -1) y = estado.v * estado.v / (2 * Math.max(0.5, falta)) > 4 || falta < 1.2 ? -1 : -0.4;
       }
       const parar = (vivo.travessia && vivo.travessia.estado !== 'feito') || (vivo.semaforo && vivo.semaforo.cor !== 'verde');
-      const ateALinha = e.s - LINHA_DE_PARADA - 2.9 - estado.s;
+      const ateALinha = e.s - (vivo.recuo ?? LINHA_DE_PARADA) - 2.9 - estado.s;
       if (parar && ateALinha > -1 && ateALinha < 26) {
         const precisa = (estado.v * estado.v) / (2 * Math.max(0.5, ateALinha));
         if (precisa > 5 || ateALinha < 1.2) y = -1;
@@ -1055,13 +1076,14 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
           t.comecar();
           if (e.tipo === 'torcida') g.toast(`${carona.name}: Olha a torcida atravessando! E o Gatito de guarda!`, '🐰');
           else if (e.tipo === 'bola-do-flynn') g.toast(`${carona.name}: Olha a bola!`, '🏀');
+          else if (e.tipo === 'preguica') aeroporto?.comecouATravessia();
           else comentar(e.bichos === 'patos' ? 'patos' : 'tigres', true);
         }
         // a turma desenhada só onde se vê: até a névoa apagar (165 m) e até sair por trás da câmera
         t.group.visible = d < 165 && d > -40;
         if (d < 80 && d > -30) t.update(dt);
         if (t.estado === 'atravessando' && d > -2) {
-          const linha = e.s - LINHA_DE_PARADA;
+          const linha = e.s - (vivo.recuo ?? LINHA_DE_PARADA);
           if (t.naPista && linha < limite) {
             limite = linha;
             dono = vivo;
@@ -1069,8 +1091,8 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
           if (d < 46) {
             const parado = estado.v < 0.4;
             if (parado) vivo.parou = true;
-            aviso = parado ? 'Esperando eles passarem…' : e.tipo === 'bola-do-flynn' ? 'Pare: a bola do Flynn!' : 'Pare na faixa!';
-            icone = e.tipo === 'torcida' ? '🐰' : e.tipo === 'bola-do-flynn' ? '🏀' : e.bichos === 'patos' ? '🦆' : '🐢';
+            aviso = parado ? (e.tipo === 'preguica' ? 'Sem pressa… é a Dona Preguiça' : 'Esperando eles passarem…') : e.tipo === 'bola-do-flynn' ? 'Pare: a bola do Flynn!' : 'Pare na faixa!';
+            icone = e.tipo === 'preguica' ? '🦥' : e.tipo === 'torcida' ? '🐰' : e.tipo === 'bola-do-flynn' ? '🏀' : e.bichos === 'patos' ? '🦆' : '🐢';
             tom = parado ? 'bom' : 'pare';
           }
         }
@@ -1090,6 +1112,9 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
               g.unlock({ id: 'torcida-na-faixa', title: 'A torcida atravessa', place: 'Na zona escolar', icon: '🐰', note: 'A Luna, a Sol e a Estrella atravessando na faixa da escola, de pompom e tudo, e a gente parado esperando. Do outro lado, teve torcida para o Bebito.' });
             } else if (e.tipo === 'bola-do-flynn') {
               g.toast('Flynn: Valeu por parar! Foi mal pela bola.', '🦊');
+            } else if (e.tipo === 'preguica') {
+              g.toast('Tiquinho: …!', '🦥');
+              aeroporto?.dizer('obrigado', '👋', 0.9);
             } else comentar('obrigado', true);
           }
         }
@@ -1297,7 +1322,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     if (estado.fase === 'partida') {
       if (relogio > 1.1 && !g.emDialogo()) {
         estado.fase = 'dirigindo';
-        if (novaRota) g.toast(`${carona.name}: Cinto colocado. Partiu ${({ clube: 'clube', parque: 'parque', casa: 'casa', escola: 'escola' } as const)[destino]}!`, '🚙');
+        if (novaRota) g.toast(`${carona.name}: Cinto colocado. Partiu ${({ clube: 'clube', parque: 'parque', casa: 'casa', escola: 'escola', aeroporto: 'aeroporto' } as const)[destino]}!`, '🚙');
         else comentar('partida', true);
       }
     } else if (estado.fase === 'dirigindo') {
@@ -1317,7 +1342,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
         estado.v = 0;
         estado.fase = 'fim';
       }
-      aviso = ({ clube: 'Chegando no clube!', parque: 'Chegando no Villa Lobos!', casa: 'Chegando em casa!', escola: 'Chegando na escola!' } as const)[destino];
+      aviso = ({ clube: 'Chegando no clube!', parque: 'Chegando no Villa Lobos!', casa: 'Chegando em casa!', escola: 'Chegando na escola!', aeroporto: 'Chegando no aeroporto!' } as const)[destino];
       icone = ICONE_DO_DESTINO[destino];
       tom = 'bom';
     } else estado.v = 0;
@@ -1438,7 +1463,8 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
 
     // ---- o que se vê: só os trechos de perto
     // A tomada do encontro olha também para trás: não cortar o asfalto no fundo.
-    for (const t of trechos) t.grupo.visible = t.s1 > estado.s - (encontro?.ativo ? 200 : 22) && t.s0 < estado.s + 160;
+    for (const t of trechos) t.grupo.visible = t.s1 > estado.s - (encontro?.ativo ? 200 : 22) && t.s0 < estado.s + (aeroporto?.alcance ?? 160);
+    aeroporto?.update(dt, estado.s, estado.l);
     // a câmera: a de perseguição, ou (visão do passageiro) a de dentro do carro, que desliza de uma para a outra
     if (encontro?.ativo) {
       filmar(dt, false);
@@ -1506,6 +1532,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     g.setFlag(FLAG_DO_CARRO_NO_PARQUE, destino === 'parque');
     g.setFlag(FLAG_DO_CARRO_NO_CLUBE, destino === 'clube');
     g.setFlag(FLAG_DO_CARRO_NA_ESCOLA, destino === 'escola');
+    if (rotaDoAeroporto(rota.sentido)) g.setFlag(FLAG_DO_CARRO_NO_AEROPORTO, paraAeroporto);
     g.setFlag('bebito:viagem-em-andamento', false);
     if (paraClube) {
       agendarChegadaNoClube(pedido.motorista);
@@ -1515,6 +1542,10 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     if (paraEscola) {
       agendarChegadaNaEscola(pedido.motorista);
       g.unlock({ id: 'de-bebito-a-escola', title: 'De Bebito à escola', place: 'Escola do Gatito', icon: '🏫', note: 'De Bebito pela zona escolar até a nossa vaga do coração, do outro lado da rua da escola. No caminho, a turma do Gatito inteira na pista.' });
+    }
+    if (paraAeroporto) {
+      agendarChegadaNoAeroporto(pedido.motorista);
+      g.unlock({ id: 'de-bebito-ao-aeroporto', title: 'De Bebito ao aeroporto', place: 'Na estrada', icon: '✈️', note: 'A avenida do aeroporto, com palmeiras no espelho d\'água. A Dona Preguiça atravessou bem devagar, e enquanto a gente esperava um avião pousou por cima do nosso carro.' });
     }
     g.painelDaViagem(null);
     g.botaoDaViagem(null);
@@ -1526,6 +1557,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     g.lockPlayer(false);
     const CHEGADA: Record<DestinoDeCarro, [string, string]> = {
       clube: ['clube', 'do-estacionamento'], parque: ['villa-lobos', 'do-carro'], casa: ['frente-da-casa', 'do-carro'], escola: ['escola-patio', 'do-estacionamento'],
+      aeroporto: ['estacionamento-do-aeroporto', 'do-carro'],
     };
     g.goTo(...CHEGADA[destino]);
   };

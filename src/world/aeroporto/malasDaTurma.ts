@@ -1,8 +1,9 @@
 import * as THREE from 'three';
 import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
-import { por, torneado, tubo } from '../moveisDaBoutique';
+import { hex, por, texturaDePlaca, torneado, tubo } from '../moveisDaBoutique';
 import { caixa, haste, pronta, rolo } from './kit';
+import { silhuetaDeAviao } from './texturasDoAeroporto';
 
 /**
  * AS MALINHAS DO BENTO E DO BETO (os dois são turistas no saguão). A do Bento é a mala alinhada: cinta reta,
@@ -37,4 +38,36 @@ export function malinhaDoBeto(): THREE.Group {
   // a boia de rosquinha, já cheia, encostada por cima
   const b = new THREE.Group(); b.position.set(0.02, 0.21, -0.2); b.rotation.set(0.32, 0, 0.2); g.add(b); por(b, new THREE.TorusGeometry(0.15, 0.056, 12, 34), P.turistaPalha); const cob = por(b, new THREE.TorusGeometry(0.15, 0.058, 12, 34), P.portariaChiclete, 0, 0, -0.006); cob.scale.set(0.985, 0.985, 0.9); for (let i = 0; i < 16; i++) { const a = i * 2.4, q = por(b, new THREE.CapsuleGeometry(0.005, 0.014, 2, 5), toon([0xffffff, P.turistaChinelo, P.aeroMarcaClara][i % 3]), Math.sin(a) * (0.13 + (i % 4) * 0.013), Math.cos(a) * (0.13 + (i % 4) * 0.013), -0.058); q.rotation.z = i; }
   return pronta(g, 'malinha-do-beto');
+}
+
+/** os selos de viagem colados na mala da avó: um avião antigo, uma palmeira, um coração e uma etiqueta de hotel, já desbotados */
+function selosDaVovo(): THREE.CanvasTexture {
+  return texturaDePlaca('selos-da-vovo', 512, 320, (c, w, h) => {
+    c.clearRect(0, 0, w, h);
+    const selo = (x: number, y: number, r: number, cor: string, giro: number, faz: () => void): void => { c.save(); c.translate(x, y); c.rotate(giro); c.fillStyle = '#fbf3e2'; c.beginPath(); c.arc(0, 0, r, 0, 7); c.fill(); c.fillStyle = cor; c.beginPath(); c.arc(0, 0, r * 0.88, 0, 7); c.fill(); faz(); c.restore(); };
+    selo(116, 104, 74, hex(P.aeroMarca), -0.2, () => { c.save(); c.rotate(-0.5); c.scale(118, 118); c.fillStyle = '#fbf3e2'; silhuetaDeAviao(c); c.fill(); c.restore(); });
+    selo(392, 212, 78, hex(P.aeroCoral), 0.24, () => { c.fillStyle = '#fbf3e2'; c.beginPath(); c.moveTo(0, 40); c.bezierCurveTo(-60, 0, -40, -46, 0, -18); c.bezierCurveTo(40, -46, 60, 0, 0, 40); c.fill(); });
+    c.save(); c.translate(384, 72); c.rotate(0.12); c.fillStyle = '#fbf3e2'; c.fillRect(-86, -40, 172, 80); c.fillStyle = hex(P.aeroCourinoAzul); c.fillRect(-78, -32, 156, 64); c.fillStyle = '#fbf3e2'; c.font = '700 34px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('HOTEL', 0, 2); c.restore();
+    c.save(); c.translate(150, 244); c.rotate(-0.1); c.fillStyle = '#fbf3e2'; c.fillRect(-96, -34, 192, 68); c.fillStyle = hex(P.turistaPalha); c.fillRect(-88, -26, 176, 52); c.fillStyle = hex(P.tiaoCouroEscuro); c.font = '700 26px system-ui, sans-serif'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('COM CUIDADO', 0, 2); c.restore();
+  });
+}
+
+/**
+ * A MALA DA DONA PREGUIÇA: a de couro de quando ela era aeromoça, deitada num carrinho de quatro rodinhas (o Tiquinho vai em
+ * cima). `alto` é onde ele pisa; o ponto `argola` é onde a correia prende. A frente (para onde ela é puxada) é `+Z`.
+ */
+export const MALA_DA_VOVO = { alto: 0.4, argola: [0, 0.2, 0.36] } as const;
+export function malaDaVovo(): THREE.Group {
+  const g = new THREE.Group(), L = 0.44, A = 0.27, F = 0.66, y = 0.125 + A / 2;
+  for (const sx of [-1, 1]) for (const sz of [-1, 1]) { rolo(g, P.malaRoda, 0.05, 0.035, 'x', sx * 0.16, 0.05, sz * 0.23, 14); por(g, new THREE.CylinderGeometry(0.02, 0.02, 0.037, 8).rotateZ(Math.PI / 2), P.aeroAluminio, sx * 0.16, 0.05, sz * 0.23); por(g, caixa(0.05, 0.06, 0.05, 0.01, 1), P.aeroGrafite, sx * 0.16, 0.095, sz * 0.23); }
+  por(g, caixa(L + 0.02, 0.026, F + 0.02, 0.012, 1), P.aeroGrafite, 0, 0.115, 0);
+  por(g, caixa(L, A, F, 0.045, 3), P.tiaLizMalaCouro, 0, y, 0);
+  por(g, new THREE.BoxGeometry(L + 0.004, 0.014, F + 0.004), P.tiaoCouroEscuro, 0, y + 0.02, 0);
+  for (const z of [-0.18, 0.18]) { por(g, caixa(L + 0.016, A + 0.016, 0.052, 0.01, 1), P.tiaoCouroEscuro, 0, y, z); for (const s of [-1, 1]) por(g, caixa(0.012, 0.05, 0.062, 0.004, 1), P.boutiqueOuro, s * (L / 2 + 0.011), y + 0.05, z); }
+  for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) por(g, new THREE.SphereGeometry(0.036, 10, 8), P.boutiqueOuro, sx * (L / 2 - 0.022), y + sy * (A / 2 - 0.022), sz * (F / 2 - 0.022));
+  for (const s of [-1, 1]) { const m = por(g, new THREE.PlaneGeometry(F - 0.12, A - 0.07), toon(0xffffff, { mapa: selosDaVovo(), decal: true }), s * (L / 2 + 0.0095), y, 0); m.rotation.y = s * Math.PI / 2; m.renderOrder = 2; }
+  por(g, new THREE.TorusGeometry(0.03, 0.007, 7, 18), P.boutiqueOuro, MALA_DA_VOVO.argola[0], MALA_DA_VOVO.argola[1], MALA_DA_VOVO.argola[2]);
+  // a almofadinha de crochê, para o neto não escorregar
+  por(g, caixa(0.36, 0.05, 0.4, 0.024, 3), P.turistaFlorida, 0, y + A / 2 + 0.018, 0); por(g, caixa(0.28, 0.052, 0.31, 0.024, 2), P.aeroVasoBranco, 0, y + A / 2 + 0.02, 0);
+  return pronta(g, 'mala-da-vovo');
 }

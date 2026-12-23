@@ -109,7 +109,7 @@ function coleteDeGuarda(): THREE.Group {
 }
 
 /** o caminho de uma travessia, de calçada a calçada, e o quadro dela */
-class Caminho {
+export class Caminho {
   readonly quadro = new THREE.Group();
   readonly comprimento: number;
   /** em que metros do caminho fica o asfalto */

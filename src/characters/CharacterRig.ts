@@ -350,6 +350,7 @@ export class CharacterRig {
 
   constructor(spec: CharacterSpec) {
     this.spec = spec;
+    this.group.userData.gente = true; // (o espelho d'água do aeroporto reflete quem anda em cena: `core/espelhoDagua.ts`)
     const h = spec.height;
     const w = BUILD_WIDTH[spec.build];
 

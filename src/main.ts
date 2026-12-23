@@ -1,6 +1,9 @@
 import { CAMPAINHA } from './eventos/natal/encomenda';
 import { NATAL_NO_JOGO, TESTE_DE_NATAL, adiantarNatal, casaMontada, pedidoFeito } from './eventos/Natal';
-import { CENA_DO_AEROPORTO, TESTE_DO_AEROPORTO } from './eventos/ViagemDosBebitos';
+import { TESTE_DO_AEROPORTO } from './eventos/ViagemDosBebitos';
+import { abrirNoAeroporto } from './eventos/aeroporto/atalhos';
+import { agendarChegadaNoAeroporto } from './eventos/bebitoMobile/noAeroporto';
+import { depuracaoDoEstacionamento } from './scenes/estacionamentoDoAeroporto';
 import { ELENCO } from './eventos/aeroporto/elenco';
 import { ritmoDoAeroporto } from './eventos/aeroporto/ajudantes';
 import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
@@ -92,8 +95,10 @@ const params = new URLSearchParams(location.search);
 // o Natal começa no quarto (o pedido do Papita no computador), segue na sala (a caixa de enfeites) e volta ao quarto
 // até a campainha tocar
 const natal = TESTE_DE_NATAL || NATAL_NO_JOGO;
+// ?aeroporto (e &estrada, &estacionamento): os atalhos do teste da viagem dos bebitos (`eventos/aeroporto/atalhos.ts`)
+const noAeroporto = abrirNoAeroporto(game, params);
 const pedida = params.get('cena') ?? (natal && !pedidoFeito(game) ? 'quarto' : natal && !casaMontada(game) ? 'casa'
-  : natal && !game.flag(CAMPAINHA) ? 'quarto' : TESTE_DO_AEROPORTO ? CENA_DO_AEROPORTO : undefined);
+  : natal && !game.flag(CAMPAINHA) ? 'quarto' : noAeroporto);
 // ?cena=viagem-de-carro&viagem=ida,renan,7 abre a estrada direto: o sentido
 // (ida ou volta), quem dirige e a semente da rota. É depuração: no jogo quem
 // faz o pedido é a porta do carro (`eventos/bebitoMobile/partida.ts`).
@@ -373,7 +378,7 @@ if (carro && carro.length >= 2 && carro.slice(0, 2).every(Number.isFinite)) {
 // o Bebito Mobile, para o `scripts/bebitoMobile.mjs`: o carro ainda não está em
 // cena nenhuma (ele chega pela quest do presente), e o teste o monta num
 // lugar vazio para fotografar de todos os lados, medir e conferir a ficha
-if (TESTE_DO_AEROPORTO) (window as unknown as { aristoryAeroporto: unknown }).aristoryAeroporto = { ritmo: ritmoDoAeroporto, elenco: ELENCO };
+if (TESTE_DO_AEROPORTO) (window as unknown as { aristoryAeroporto: unknown }).aristoryAeroporto = { ritmo: ritmoDoAeroporto, elenco: ELENCO, agendarChegada: agendarChegadaNoAeroporto, estacionamento: depuracaoDoEstacionamento };
 (window as unknown as { aristoryBebitoMobile: unknown }).aristoryBebitoMobile = {
   BebitoMobile, BEBITO_MOBILE, FICHA_DE_FABRICA, CATALOGO_DO_CARRO, DEF_DAS_VAGAS, VAGAS_DO_CARRO,
   copiarFicha, normalizarFicha, fundir,

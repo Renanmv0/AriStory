@@ -130,8 +130,8 @@ export function bancoDeEspera(n = 4, cor: number = P.aeroCourino): THREE.Group {
   return pronta(g, 'banco-de-espera');
 }
 
-/** O CANTEIRO de granito com o bambuzal (varas com nós e folha em lote) e as folhagens de baixo */
-export function canteiroDeBambu(l: number, p: number, alto = 2.2, semente = 9): THREE.Group {
+/** O CANTEIRO de granito com o bambuzal (varas com nós e folha em lote) e as folhagens de baixo. `longe` é o de fora do terminal, que ninguém vê de perto: a vara de cinco lados e o seixo de vinte faces */
+export function canteiroDeBambu(l: number, p: number, alto = 2.2, semente = 9, longe = false): THREE.Group {
   const g = new THREE.Group();
   const rnd = sorteio(semente);
   const pedra = granito();
@@ -142,14 +142,14 @@ export function canteiroDeBambu(l: number, p: number, alto = 2.2, semente = 9): 
   por(g, new THREE.BoxGeometry(l - 0.2, 0.04, p - 0.2), P.aeroTerra, 0, h - 0.08, 0);
   por(g, new THREE.BoxGeometry(l + 0.02, 0.03, p + 0.02), P.aeroGrafite, 0, 0.03, 0);
   // seixos brancos na terra
-  const seixo = new Lote(new THREE.IcosahedronGeometry(0.05, 1), toon(0xffffff));
+  const seixo = new Lote(new THREE.IcosahedronGeometry(0.05, longe ? 0 : 1), toon(0xffffff));
   const nada = new THREE.Quaternion();
   for (let i = 0; i < Math.round(l * p * 26); i++) seixo.por(null, new THREE.Vector3((rnd() - 0.5) * (l - 0.32), h - 0.05, (rnd() - 0.5) * (p - 0.32)), nada, new THREE.Vector3(0.7 + rnd() * 0.7, 0.45, 0.7 + rnd() * 0.6), [0xf5f2ea, 0xe2ddd2, 0xcfc9bd][i % 3]);
   seixo.montar(g);
   // as varas: gomos com o nó mais grosso
   const perfil: Array<[number, number]> = [];
-  for (let i = 0; i < 8; i++) perfil.push([0.86, i / 8 + 0.004], [0.8, i / 8 + 0.06], [0.86, i / 8 + 0.115], [1.12, i / 8 + 0.122]);
-  const vara = new Lote(torneado(perfil, 8), toon(0xffffff));
+  for (let i = 0; i < 8; i++) perfil.push([0.86, i / 8 + 0.004], ...(longe ? [] : [[0.8, i / 8 + 0.06]] as Array<[number, number]>), [0.86, i / 8 + 0.115], [1.12, i / 8 + 0.122]);
+  const vara = new Lote(torneado(perfil, longe ? 5 : 8), toon(0xffffff));
   const forma = new THREE.Shape(); forma.moveTo(0, 0); forma.quadraticCurveTo(0.09, 0.3, 0, 1); forma.quadraticCurveTo(-0.09, 0.3, 0, 0);
   const geoFolha = new THREE.ShapeGeometry(forma, 5);
   const fp = geoFolha.attributes.position;

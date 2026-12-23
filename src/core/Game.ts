@@ -3013,6 +3013,10 @@ export class Game implements GameAPI {
     else this.dirDoSol.copy(DIR_DO_SOL);
   }
 
+  nevoaAte(perto: number, longe: number): void {
+    if (this.scene.fog instanceof THREE.Fog) { this.scene.fog.near = perto; this.scene.fog.far = longe; }
+  }
+
   cameraLivre(alvo: THREE.Vector3 | null): void {
     if (!alvo) {
       if (!this.drone) return;

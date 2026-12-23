@@ -31,7 +31,7 @@ const V = THREE.Vector3;
 // ====================================================================== fitas
 
 /** uma fita de `l0` a `l1`, de `s0` a `s1`, na altura `y`; o UV é em metros (`l`, `s`) */
-function fita(naPista: NaPista, s0: number, s1: number, l0: number, l1: number, y: number, passo = 2): THREE.BufferGeometry {
+export function fita(naPista: NaPista, s0: number, s1: number, l0: number, l1: number, y: number, passo = 2): THREE.BufferGeometry {
   const pos: number[] = [];
   const uv: number[] = [];
   const n = Math.max(1, Math.round((s1 - s0) / passo));
@@ -56,7 +56,7 @@ function fita(naPista: NaPista, s0: number, s1: number, l0: number, l1: number, 
 }
 
 /** a face em pé da guia: de `y0` a `y1`, na linha `l`, virada para a pista */
-function espelhoDaGuia(naPista: NaPista, s0: number, s1: number, l: number, y0: number, y1: number): THREE.BufferGeometry {
+export function espelhoDaGuia(naPista: NaPista, s0: number, s1: number, l: number, y0: number, y1: number): THREE.BufferGeometry {
   const pos: number[] = [];
   const uv: number[] = [];
   const n = Math.max(1, Math.round((s1 - s0) / 2));

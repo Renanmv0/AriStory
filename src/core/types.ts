@@ -1173,6 +1173,12 @@ export interface GameAPI {
    */
   luzDoCeu(ajuste: Partial<SceneAmbient> | null): void;
   /**
+   * AFASTA OU APROXIMA A NÉVOA (onde ela começa e onde fecha, em metros), sem mexer na
+   * cor: a avenida do aeroporto abre a vista até o terminal. O `luzDoCeu` só troca a cor.
+   * Pode ser chamado todo quadro; trocar de cena volta à da cena.
+   */
+  nevoaAte(perto: number, longe: number): void;
+  /**
    * TROCA O CÉU DE BASE DA CENA (um evento que muda o tempo do lugar inteiro: o
    * inverno nevando do dia de Natal no Villa-Lobos). É o céu para onde o
    * `luzDoCeu(null)` volta — a noite da clareira passa e o dia que volta é este.

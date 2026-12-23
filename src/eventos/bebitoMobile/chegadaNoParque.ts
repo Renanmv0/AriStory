@@ -14,7 +14,8 @@ export function consumirChegadaNoParque(): string | null {
 }
 
 export interface ComandoDaCancela {
-  cancela: Cancela;
+  /** a cancela de cada lugar é uma peça: aqui só importa o quanto ela já abriu */
+  cancela: Pick<Cancela, 'abertura'>;
   /** null devolve o comando à aproximação de quem está a pé */
   comandar: (aberta: boolean | null) => void;
 }
@@ -45,11 +46,14 @@ export function animarChegadaNoParque(w: WorldBuilder, p: {
   tomada?: (posicao: THREE.Vector3, fase: string, trecho: number, emPe: boolean) => { de: THREE.Vector3; para: THREE.Vector3 };
   /** onde o parceiro desce e espera, a partir da descida (o de sempre: 1,3 m para o +X, e espera 2 m para o −X) */
   parceiro?: { solto: readonly [number, number]; espera: readonly [number, number] };
+  /** o pisca de quem entra e o de quem estaciona (o de sempre: direita, e esquerda na vaga) */
+  piscas?: readonly ['direita' | 'esquerda', 'direita' | 'esquerda'];
   /** quando a chegada acaba de vez (a câmera e os controles já devolvidos): o desfile da Valentina na escola começa aqui */
   aoConcluir?: () => void;
 }): void {
   const g = w.game;
   const { carro, entrada } = p;
+  const [piscaDaEntrada, piscaDaVaga] = p.piscas ?? ['direita', 'esquerda'];
   const estado = { fase: p.apresentacao ? 'apresentando' : 'aproximando', trecho: 0, progresso: 0, motorista: p.motorista };
   carro.group.userData.chegada = estado;
   let iniciou = false;
@@ -126,7 +130,7 @@ export function animarChegadaNoParque(w: WorldBuilder, p: {
       g.rideCompanion(jogadorDirige ? carro.assentos.passageiro : carro.assentos.motorista, new V(0, -0.47, 0), 1, 0);
       g.poseNoCarro('jogador', jogadorDirige ? 'dirigindo' : 'passageiro');
       g.poseNoCarro('parceiro', jogadorDirige ? 'passageiro' : 'dirigindo');
-      carro.pisca('direita');
+      carro.pisca(piscaDaEntrada);
       pular.hidden = false;
     }
     tempo += dt;
@@ -190,7 +194,7 @@ export function animarChegadaNoParque(w: WorldBuilder, p: {
           if (estado.trecho === 1) entrada.comandar(false);
           estado.trecho++;
           estado.fase = estado.trecho >= 3 ? 'estacionando' : 'entrando';
-          carro.pisca(estado.trecho >= 3 ? 'esquerda' : 'direita');
+          carro.pisca(estado.trecho >= 3 ? piscaDaVaga : piscaDaEntrada);
         }
       }
     }

@@ -1,5 +1,5 @@
 import { tocarGravado } from './gravados';
-import { chiado, dado, nota, tom } from './nucleo';
+import { chiado, dado, nota, tom, passagem } from './nucleo';
 
 /**
  * Um som para cada ação. Todos desenhados na hora, todos curtos e doces —
@@ -18,6 +18,7 @@ export type SomNome =
   | 'telefoneTocando'
   | 'linhaMuda'
   | 'ocupado'
+  | 'aviaoPassando' | 'pneuNaPista' | 'aviaoSubindo'
   | 'turbina'
   | 'plimDoCinto'
   | 'cacarejo'
@@ -26,6 +27,7 @@ export type SomNome =
   | 'pibbleFeliz'
   | 'rodinhas'
   | 'batidaDoCarrinho'
+  | 'patinhoDeBorracha'
   | 'washMyBelly'
   | 'cleanMyBelly'
   | 'cleanMyBellyLongo'
@@ -786,6 +788,42 @@ export const EFEITOS: Record<SomNome, Receita> = {
   },
 
   /** o avião decolando do outro lado do vidro: um sopro grave que sobe e vai embora */
+  /** o avião pousando POR CIMA da avenida: vem crescendo, enche tudo aos 2,7 s e vai embora, com o assobio da turbina caindo de tom na passagem */
+  aviaoPassando: ({ ctx, destino, t }) => {
+    const PICO = 2.7;
+    passagem(ctx, destino, { quando: t, dur: 7, pico: PICO, vol: 0.34, freq: [170, 1150, 150] });
+    passagem(ctx, destino, { quando: t, dur: 5.4, pico: PICO - 0.12, vol: 0.1, freq: [900, 2600, 700], tipo: 'bandpass', q: 0.8 });
+    // o assobio: agudo chegando, uma quarta abaixo indo embora (o Doppler)
+    for (const [f, vol] of [[1174, 0.011], [1760, 0.005]] as const) {
+      const osc = ctx.createOscillator(), ganho = ctx.createGain();
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(f, t);
+      osc.frequency.linearRampToValueAtTime(f * 1.02, t + PICO - 0.35);
+      osc.frequency.exponentialRampToValueAtTime(f * 0.72, t + PICO + 0.75);
+      osc.frequency.linearRampToValueAtTime(f * 0.66, t + 6);
+      ganho.gain.value = 0.0001;
+      ganho.gain.setValueAtTime(0.0001, t);
+      ganho.gain.exponentialRampToValueAtTime(vol, t + PICO - 0.1);
+      ganho.gain.exponentialRampToValueAtTime(0.0001, t + 6);
+      osc.connect(ganho);
+      ganho.connect(destino);
+      osc.start(t);
+      osc.stop(t + 6.05);
+    }
+  },
+  /** os pneus encostando na pista: o "iirc-iirc" da borracha (um trem, depois o outro) e o baque macio */
+  pneuNaPista: ({ ctx, destino, t }) => {
+    for (const [d, vol] of [[0, 1], [0.13, 0.7]] as const) {
+      chiado(ctx, destino, { quando: t + d, dur: 0.24, vol: 0.32 * vol, freq: 2100, glide: 1250, q: 5, sustenta: 0.4 });
+      tom(ctx, destino, { freq: 1020, glide: 700, quando: t + d, dur: 0.17, vol: 0.022 * vol, tipo: 'sawtooth' });
+    }
+    tom(ctx, destino, { freq: 92, glide: 48, quando: t + 0.02, dur: 0.34, vol: 0.12, tipo: 'sine' });
+  },
+  /** o outro decolando: os motores no máximo do lado do carro, e o ronco se afastando para o céu */
+  aviaoSubindo: ({ ctx, destino, t }) => {
+    passagem(ctx, destino, { quando: t, dur: 7.5, pico: 2.2, vol: 0.24, freq: [240, 820, 120] });
+    passagem(ctx, destino, { quando: t + 0.2, dur: 5, pico: 1.9, vol: 0.055, freq: [1400, 2100, 600], tipo: 'bandpass', q: 0.9 });
+  },
   turbina: ({ ctx, destino, t }) => {
     chiado(ctx, destino, { quando: t, dur: 2.6, vol: 0.09, freq: 260, glide: 900, sustenta: 0.5 }); tom(ctx, destino, { freq: 210, glide: 520, quando: t, dur: 2.2, vol: 0.022, tipo: 'sine' });
   },
@@ -820,6 +858,14 @@ export const EFEITOS: Record<SomNome, Receita> = {
     tom(ctx, destino, { freq: 150, glide: 82, quando: t, dur: 0.16, vol: 0.12, tipo: 'sine' });
     chiado(ctx, destino, { quando: t, dur: 0.09, vol: 0.07, freq: 700, glide: 300, q: 0.9 });
     for (const [f, d] of [[1240, 0], [1660, 0.05], [1240, 0.11]] as const) tom(ctx, destino, { freq: f, quando: t + 0.02 + d, dur: 0.12, vol: 0.022, tipo: 'triangle' });
+  },
+  /** o PATINHO DE BORRACHA do carro do CEO: o "quíí" fanhoso de quem aperta e o "uíí" menor do ar voltando */
+  patinhoDeBorracha: ({ ctx, destino, t, n }) => {
+    const k = n % 2 ? 1.06 : 1;
+    tom(ctx, destino, { freq: 720 * k, glide: 1520 * k, quando: t, dur: 0.17, vol: 0.075, tipo: 'sawtooth', abafo: 3400, ataque: 0.012 });
+    tom(ctx, destino, { freq: 1080 * k, glide: 2280 * k, quando: t, dur: 0.15, vol: 0.03, tipo: 'triangle', ataque: 0.012 });
+    chiado(ctx, destino, { quando: t, dur: 0.12, vol: 0.03, freq: 3800, glide: 5200, q: 1.2 });
+    tom(ctx, destino, { freq: 1240 * k, glide: 690 * k, quando: t + 0.2, dur: 0.16, vol: 0.04, tipo: 'sawtooth', abafo: 2600, ataque: 0.02 });
   },
   // a voz DE VERDADE dele, do áudio do meme que o Renan mandou (`gravados.ts`); sem o arquivo, a vozinha desenhada
   washMyBelly: (r) => { if (!tocarGravado(r.ctx, r.destino, r.t, 'washMyBelly', 0.2)) EFEITOS.pibble(r); },

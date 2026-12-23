@@ -1,0 +1,32 @@
+import type { GameAPI } from '../../core/types';
+import { FASES_DO_PRESENTE, FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NO_PARQUE } from '../BebitoMobile';
+import { pedirViagem } from '../bebitoMobile/rota';
+import { CENA_DO_AEROPORTO, TESTE_DO_AEROPORTO } from '../ViagemDosBebitos';
+
+/**
+ * OS ATALHOS DO TESTE DO AEROPORTO (só no `?aeroporto`, que tem um save à parte):
+ *
+ *   ?aeroporto                    o saguão, com o Bebito estacionado lá fora
+ *   ?aeroporto&estrada            a viagem de carro, de casa até o aeroporto (dirige quem o jogador controla)
+ *   ?aeroporto&estacionamento     o estacionamento, com o carro na vaga do coração
+ *
+ * Devolve a cena em que a página abre. O save de teste ganha o carro se ainda não o tem: a quest do presente é outra história.
+ */
+export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | undefined {
+  if (!TESTE_DO_AEROPORTO) return undefined;
+  if (!g.flag(FASES_DO_PRESENTE.ganhou)) for (const f of Object.values(FASES_DO_PRESENTE)) g.setFlag(f);
+  if (params.has('cena')) return undefined; // (o teste escolhe a cena, e onde o carro está)
+  const carroNoAeroporto = (la: boolean): void => {
+    for (const f of [FLAG_DO_CARRO_NO_PARQUE, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NA_ESCOLA]) g.setFlag(f, false);
+    g.setFlag(FLAG_DO_CARRO_NO_AEROPORTO, la);
+  };
+  if (params.has('estrada')) {
+    carroNoAeroporto(false);
+    pedirViagem({ sentido: 'casa-aeroporto', motorista: g.playerId(), semente: Number(params.get('semente')) || 1 + Math.floor(Math.random() * 900) });
+    return 'viagem-de-carro';
+  }
+  if (params.has('estacionamento')) { carroNoAeroporto(true); return 'estacionamento-do-aeroporto'; }
+  // (na primeira vez, o carro já está lá fora; depois ele fica onde a dupla o deixou)
+  if (!g.flag('viagem:carro-posto')) { g.setFlag('viagem:carro-posto'); carroNoAeroporto(true); }
+  return CENA_DO_AEROPORTO;
+}

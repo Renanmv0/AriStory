@@ -69,16 +69,18 @@ export const FASES_DO_PRESENTE = {
 } as const;
 
 /**
- * ONDE O CARRO ESTÁ: em casa, no parque ou no estacionamento do clube.
+ * ONDE O CARRO ESTÁ: em casa, no parque, no estacionamento do clube, da escola ou do aeroporto.
  * Quem muda é a chegada de cada viagem (`scenes/viagemDeCarro.ts`).
  */
 export const FLAG_DO_CARRO_NO_PARQUE = 'bebito:carro-no-parque';
 export const FLAG_DO_CARRO_NO_CLUBE = 'bebito:carro-no-clube';
 export const FLAG_DO_CARRO_NA_ESCOLA = 'bebito:carro-na-escola';
+/** só na viagem dos bebitos (`eventos/ViagemDosBebitos.ts`, hoje no `?aeroporto`) */
+export const FLAG_DO_CARRO_NO_AEROPORTO = 'bebito:carro-no-aeroporto';
 
 /** Mantém os saves antigos: sem as flags, o carro continua na garagem. */
-export function localDoBebito(g: { flag: (chave: string) => boolean }): 'casa' | 'parque' | 'clube' | 'escola' {
-  return g.flag(FLAG_DO_CARRO_NA_ESCOLA) ? 'escola' : g.flag(FLAG_DO_CARRO_NO_CLUBE) ? 'clube' : g.flag(FLAG_DO_CARRO_NO_PARQUE) ? 'parque' : 'casa';
+export function localDoBebito(g: { flag: (chave: string) => boolean }): 'casa' | 'parque' | 'clube' | 'escola' | 'aeroporto' {
+  return g.flag(FLAG_DO_CARRO_NO_AEROPORTO) ? 'aeroporto' : g.flag(FLAG_DO_CARRO_NA_ESCOLA) ? 'escola' : g.flag(FLAG_DO_CARRO_NO_CLUBE) ? 'clube' : g.flag(FLAG_DO_CARRO_NO_PARQUE) ? 'parque' : 'casa';
 }
 
 /**

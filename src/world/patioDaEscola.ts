@@ -175,7 +175,7 @@ export class MastroComBandeira {
   private tempo: number;
   private readonly comprimento: number;
 
-  constructor(qual: Bandeira, alto = 9, comprimento = 2.2, fase = 0) {
+  constructor(qual: Bandeira | THREE.Texture, alto = 9, comprimento = 2.2, fase = 0) {
     this.group.userData.peca = 'mastro';
     this.tempo = fase;
     this.comprimento = comprimento;
@@ -212,7 +212,7 @@ export class MastroComBandeira {
     const geo = new THREE.PlaneGeometry(comprimento, H, 16, 8);
     geo.translate(comprimento / 2 + 0.07, 0, 0);
     this.base = Float32Array.from(geo.getAttribute('position').array as Float32Array);
-    this.pano = new THREE.Mesh(geo, toon(0xffffff, { mapa: panoDaBandeira(qual), doubleSide: true }));
+    this.pano = new THREE.Mesh(geo, toon(0xffffff, { mapa: typeof qual === 'string' ? panoDaBandeira(qual) : qual, doubleSide: true }));
     this.pano.name = 'pano-da-bandeira';
     // o pano muda de forma a cada quadro: a esfera envolvente de nascença não vale mais
     this.pano.frustumCulled = false;

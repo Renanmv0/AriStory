@@ -14,7 +14,7 @@ import { montarOCeo } from '../eventos/aeroporto/ceo';
 import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
 import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
-import { BebitoMobile } from '../world/bebitoMobile/BebitoMobile';
+import { carroElegante } from '../world/aeroporto/carrosElegantes';
 import { fundir, fundirComoFundo } from '../world/fundir';
 import { OnibusDaCidade } from '../world/onibusDaCidade';
 import { lamp, tree } from '../world/props';
@@ -135,11 +135,14 @@ export const aeroporto: SceneDef = {
     w.blockBox(PORTA_X, Z1 + 0.5, 1.6, 0.2);
     w.onUpdate((dt) => { const p = g0.playerPosition(); porta.alvo = Math.hypot(p.x - PORTA_X, p.z - Z1) < 3.4 ? 1 : 0; porta.update(dt); });
     w.interact({
-      id: 'aeroporto:rua', x: PORTA_X, z: 13.6, radius: 1.5, label: 'Olhar a rua', icon: '🚕',
+      id: 'aeroporto:rua', x: PORTA_X, z: 13.6, radius: 1.5, label: 'Sair pro estacionamento', icon: '🚗',
       onInteract: async (g) => {
-        await conversa(g, [[A, 'Ainda dá tempo de voltar pra casa e esquecer tudo.'], [R, 'Esquecer a viagem?'], [A, 'Não! Esquecer o que eu esqueci de pôr na mala.']]);
-        if (!g.flag(CHECKIN_FEITO) && !g.flag(MALAS_DESPACHADAS)) return;
-        if (await g.ask('(Ambiente de teste) Começar o aeroporto de novo, com as malas na mão?', ['Começar de novo', 'Deixa assim']) !== 0) return;
+        // (na primeira vez que os dois pensam em sair)
+        if (!g.flag('viagem:quase-saiu')) { g.setFlag('viagem:quase-saiu'); await conversa(g, [[A, 'Ainda dá tempo de voltar pra casa e esquecer tudo.'], [R, 'Esquecer a viagem?'], [A, 'Não! Esquecer o que eu esqueci de pôr na mala.']]); }
+        const deNovo = g.flag(CHECKIN_FEITO) || g.flag(MALAS_DESPACHADAS);
+        const i = await g.ask('Sair pro estacionamento?', ['Sair', 'Ficar', ...(deNovo ? ['(Teste) Começar o aeroporto de novo'] : [])]);
+        if (i === 0) { g.som('porta'); g.goTo('estacionamento-do-aeroporto', 'do-saguao'); return; }
+        if (i !== 2) return;
         g.setFlag(CHECKIN_FEITO, false); g.setFlag(MALAS_DESPACHADAS, false); g.setFlag(PASSOU_NA_SEGURANCA, false); for (const f of [NA_PORTA_DO_AVIAO, EMBARCADOS, VOANDO]) g.setFlag(f, false); malas.pegar(); g.toast('As malas voltaram pra mão de vocês', '🧳');
       },
     });
@@ -385,7 +388,8 @@ export const aeroporto: SceneDef = {
     });
 
     // ============================================================ lá fora: o Bebito esperando na calçada e o ônibus
-    const bebito = new BebitoMobile(g0.fichaDoBebitoMobile()); w.add(fundir(w.place(bebito.group, 9.2, 0, Z1 + 8.4, Math.PI / 2)));
+    // (o Bebito mora no estacionamento, do outro lado da porta: `scenes/estacionamentoDoAeroporto.ts`)
+    w.add(w.place(carroElegante(P.aeroPlaca, 'seda', 'TAXI-001'), 9.2, 0, Z1 + 8.4, Math.PI / 2));
     w.add(fundir(w.place(new OnibusDaCidade({ destino: 'Aeroporto' }).group, -14.5, 0, Z1 + 8.9, Math.PI / 2)));
     for (const grupo of [[-20, -11, -3.4], [16, 24, 31]]) { const v = new THREE.Group(); grupo.forEach((x, i) => { v.add(w.place(tree(i % 2 ? 'florida' : 'redonda', 0.8, 40 + x), x, 0, Z1 + 5.4)); v.add(w.place(lamp(), x + 3.4, 0, Z1 + 5.6)); }); w.add(fundirComoFundo(v)); }
 
