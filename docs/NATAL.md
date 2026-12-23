@@ -1782,6 +1782,9 @@ O Renan pediu uma revisão do Natal inteiro perto da data, e aprovou os conserto
   `g.aconchegar`; as três falas novas são provisórias), e o cartão entra no quadro de memórias do lado da foto
   pintada, para reler sempre. A foto de verdade fica numa cópia pequena só no aparelho (`guardarNossaFoto`); sem ela,
   a polaroid mostra o meio da foto pintada.
+  O enquadramento (pedido do Renan: "está meio torto"): a câmera da foto é bem de frente e reta para o meio dos dois
+  (`naFoto`), a árvore entra sozinha à direita, no celular em pé ela recua até o recorte 4 por 3 caber os dois, e a
+  polaroid do cartão ficou reta.
 - **O painel de quadro em tela baixa** (o celular deitado): a foto na altura toda e, do lado, o título, a legenda e o
   "fechar", que caía para fora. Vale para o cartão, as cartinhas da árvore dos desejos, a lista de presentes e as
   memórias. E a figura não estica mais em tela estreita (a proporção manda).

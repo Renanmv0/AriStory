@@ -183,11 +183,17 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
   };
 
   const S = pecas.assento.position;
-  // o sofá olha para a TV (`−X`): a tomada de conversa é a da meia-noite, e a FOTO é do lado da TV, de frente para
-  // os dois (o Ari em `z ≈ S.z − 0,5`, o Renan em `S.z + 0,5`), mirando um tico para o `+Z` para a árvore (no
-  // `+X/+Z` da sala) aparecer atrás deles
+  // o sofá olha para a TV (`−X`): a tomada de conversa é a da meia-noite, e a FOTO é do lado da TV, bem DE FRENTE e
+  // reta para o meio dos dois (o Ari em `z ≈ S.z − 0,5`, o Renan em `S.z + 0,5`): a árvore entra sozinha à direita.
+  // (Mirando de lado para pegar a árvore, o Ari saía cortado na beira do cartão e o sofá ficava torto; o Renan viu)
   const NO_SOFA: Tomada = [v(S.x - 2.35, 1.5, S.z + 1.1), v(S.x - 0.05, 0.92, S.z)];
-  const NA_FOTO: Tomada = [v(S.x - 2.15, 1.2, S.z + 0.12), v(S.x + 0.2, 0.98, S.z + 0.42)];
+  const naFoto = (): Tomada => {
+    const mira = v(S.x + 0.2, 1.06, S.z);
+    const tela = typeof window !== 'undefined' ? window.innerWidth / Math.max(1, window.innerHeight) : 1.4;
+    // o cartão recorta 4 por 3 do meio da tela: em pé, o recorte é uma faixa baixa, e a câmera recua até os dois caberem
+    const recuo = Math.max(1, 1.075 / tela);
+    return [mira.clone().add(v(-2.45, recuo > 1 ? 0.34 : 0.24, 0).multiplyScalar(recuo)), mira];
+  };
 
   return {
     estado,
@@ -232,7 +238,8 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
         if (!viva) return;
 
         // a foto: o celular na TV, o timer, o "Xiiis!" e o flash
-        filmar(NA_FOTO);
+        alvo = naFoto();
+        const naLente = alvo;
         await animar(1.4);
         if (!viva) return;
         await g.say(['Três, dois, um…'], R);
@@ -249,8 +256,8 @@ export function montarUltimaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Ul
         estado.foto = await g.fotografarATela();
         if (!viva) return;
         g.som('fotoFlash');
-        const de = camera ? camera.de : NA_FOTO[0];
-        const para = camera ? camera.para : NA_FOTO[1];
+        const de = camera ? camera.de : naLente[0];
+        const para = camera ? camera.para : naLente[1];
         const dir = para.clone().sub(de).normalize();
         flash.position.copy(de).addScaledVector(dir, 0.35);
         flash.lookAt(de);

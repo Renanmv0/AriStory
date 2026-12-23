@@ -136,10 +136,9 @@ function pintarOCartao(ctx: CanvasRenderingContext2D, w: number, h: number, t: n
     azevinho(ctx, 30, 470, -0.75);
     azevinho(ctx, 370, 470, Math.PI + 0.75);
 
-    // a polaroid, um tiquinho torta, com a sombra no papel
+    // a polaroid, retinha (torta, a foto parecia mal enquadrada; o Renan pediu), com a sombra no papel
     ctx.save();
     ctx.translate(200, 160);
-    ctx.rotate(-0.035);
     // a foto é deitada (4 por 3): o recorte do meio da tela, que no celular em pé é a largura inteira
     const L = 272, A = 204;
     ctx.fillStyle = 'rgba(80,50,30,0.18)';
@@ -161,7 +160,6 @@ function pintarOCartao(ctx: CanvasRenderingContext2D, w: number, h: number, t: n
     // a fita que prende a polaroid no cartão
     ctx.save();
     ctx.translate(0, -A / 2 - 12);
-    ctx.rotate(0.05);
     ctx.fillStyle = 'rgba(232,214,170,0.82)';
     ctx.fillRect(-34, -10, 68, 20);
     ctx.restore();
