@@ -173,10 +173,12 @@ if (faz('ida')) {
     if (c.fase === 'concluida' && c.solto && falas >= 5) break;
     await p.waitForTimeout(60);
   }
+  // (as malas aparecem no quadro seguinte ao que solta a dupla)
+  await p.waitForFunction(() => { const m = window.aristoryAeroporto.estacionamento.malas; return m?.pecas.ari.visible && m.pecas.renan.visible; }, null, { timeout: 15000 }).catch(() => {});
   const f = await p.evaluate(() => { const j = window.jogo, c = j.scene.getObjectByName('bebito-mobile'), ds = window.aristoryAeroporto.estacionamento; return { x: c.position.x, z: c.position.z, quem: c.userData.chegada.motorista, falas: window.robo.falas, la: j.flag('bebito:carro-no-aeroporto'), parque: j.flag('bebito:carro-no-parque'), viajar: j.current.world.interactables.find((i) => i.id === 'aeroporto:bebito-mobile').enabled, memorias: ['de-bebito-ao-aeroporto', 'vaga-do-coracao-no-aeroporto'].map((m) => j.temMemoria(m)), malas: [ds.malas?.pecas.ari, ds.malas?.pecas.renan].every((m) => m?.visible) }; });
   ok(['apresentando', 'abrindo', 'entrando', 'estacionando', 'descendo'].every((x) => fases.includes(x)), `a chegada fase por fase: ${fases.join(' → ')}`);
   ok(Math.abs(f.x - VAGA.x) < 0.05 && Math.abs(f.z - VAGA.z) < 0.05 && f.quem === QUEM && f.la && !f.parque && f.viajar, `o carro na vaga do coração (${f.x.toFixed(2)}, ${f.z.toFixed(2)}), dirigido por ${f.quem}, e morando no aeroporto`);
-  ok(f.falas.length >= 5 && f.memorias.every(Boolean) && f.malas, `o coração de sol: ${f.falas.length} falas, as duas memórias e as malas na mão`);
+  ok(f.falas.length >= 5 && f.memorias.every(Boolean) && f.malas, `o coração de sol: ${f.falas.length} falas, as duas memórias (${f.memorias.join(', ')}) e as malas na mão (${f.malas})`);
   await p.waitForTimeout(500); ok(await livre(), 'a dupla solta e fora dos colisores'); await foto('livres');
 }
 

@@ -501,7 +501,7 @@ if (roda('estacionamento')) {
   confere(lote.descidaLivre, `a dupla desce na passagem, fora de qualquer colisor (${lote.descida})`);
   confere(lote.ruins.length === 0, `da vaga ao portão do parque, a pé, nada no caminho${lote.ruins.length ? ' — bate em ' + JSON.stringify(lote.ruins) : ''}`);
   confere(lote.fechado, 'a cerca viva fecha o lote: só se entra pela passagem e pela entrada da cancela');
-  confere(lote.rotulos.includes('Voltar pra casa de carro'), 'na passagem, o carro oferece "Voltar pra casa de carro"');
+  confere(lote.rotulos.includes('Viajar de Bebito Mobile'), 'na passagem, o carro oferece "Viajar de Bebito Mobile"');
   // as fotos: a vista de sempre, girando, e de cima
   await page.evaluate(() => window.jogo.setZoom(14));
   await page.waitForTimeout(1000);
