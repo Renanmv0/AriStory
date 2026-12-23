@@ -93,6 +93,7 @@ async function falasAteOFim(prefixo, aoFalar = async () => {}) {
         const c = cv.getContext('2d');
         const px = c.getImageData(Math.floor(cv.width * 0.5), Math.floor(cv.height * 0.33), 1, 1).data;
         return { titulo: document.querySelector('.memorias h2')?.textContent ?? '', legenda: document.querySelector('.memorias .legenda')?.textContent ?? '',
+          fecharNaTela: (() => { const r = document.querySelector('.memorias .close').getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight; })(),
           kalam: document.fonts.check('25px Kalam'), meio: [...px].slice(0, 3) };
       });
       console.log(`   o cartão: aberto=${await p.evaluate(() => window.jogo.ui.memoriasOpen)}`);
@@ -196,7 +197,18 @@ if (roda('cena') || roda('fim')) {
   ok(cartao?.titulo === 'Feliz Natal', `  com o título (${cartao?.titulo})`);
   ok(cartao?.kalam === true, '  e a letra do Renan carregada (Kalam)');
   ok(cartao && cartao.meio.some((c) => c < 235), `  com a foto no meio (o pixel do meio da polaroid: ${cartao?.meio})`);
+  ok(cartao?.fecharNaTela, '  com o "fechar" inteiro na tela');
+  ok(falas.findIndex((f) => f.includes('eu choro')) < falas.findIndex((f) => f.includes('Bora dormir')) && falas.some((f) => f.includes('eu choro')), 'o Ari reage ao cartão antes do "bora dormir"');
   ok(await flag('natal:2026:foto-dos-dois'), 'a flag da foto');
+  // o cartão no quadro de memórias, para reler, com a foto de verdade guardada neste aparelho
+  ok(await p.evaluate(() => Object.keys(localStorage).some((k) => k.endsWith('.nossa-foto') && localStorage.getItem(k).startsWith('data:image/jpeg'))), 'a cópia da foto no aparelho');
+  await p.evaluate(() => window.jogo.abrirMemoria('cartao-do-renan'));
+  await p.waitForFunction(() => document.querySelector('.memorias.show h2')?.textContent === 'O cartão do Renan', null, { timeout: 10000 }).catch(() => {});
+  await p.waitForTimeout(900);
+  ok(await p.evaluate(() => document.querySelector('.memorias.show h2')?.textContent === 'O cartão do Renan'), 'o cartão se relê no quadro de memórias');
+  await foto('cena-91-cartao-no-quadro');
+  await p.keyboard.press('Escape');
+  await p.waitForTimeout(400);
   const l2 = await lembrete();
   ok(l2?.titulo === 'Natal: o fim', `o lembrete aponta a cama (${l2?.titulo}: ${l2?.texto})`);
   ok((await rotulos()).includes('Sentar no sofá'), 'o sofá volta a ser sofá');

@@ -1061,8 +1061,8 @@ passamos um Natal juntos" (por isso as falas da noite só lembram o dia do jogo,
   do desenho), com o flash.
 - **O cartão.** Abre no quadro (`g.lerCarta`): o papel creme com filete e azevinho, a polaroid 4 por 3 (o recorte do
   meio da tela; no celular em pé, a largura inteira) com a data, a mensagem do Renan na letra dele (a Kalam, a mesma
-  do Bebito book) e a neve caindo devagar. A foto NÃO vai para o save (é grande, e o save vai para a nuvem): ela vive
-  no cartão daquele momento.
+  do Bebito book) e a neve caindo devagar. A foto NÃO vai para o save (é grande, e o save vai para a nuvem): fica uma
+  cópia pequena só no aparelho. Desde 2026-12-23 o cartão se relê no quadro de memórias, e o Ari reage a ele (§5.17).
 - **O fim.** Depois da foto, a cama do quarto vira "🌙 Dormir: o fim do Natal" (com a pergunta antes, porque não volta
   atrás). Os dois deitam, "Boa noite, princeso.", o abajur apaga, e só por baixo da cortina do sono é marcado o fim
   (`FIM_DO_NATAL`). Eles acordam no dia 26 com a roupa de antes da última noite, ganham a memória "Nosso primeiro
@@ -1765,6 +1765,40 @@ mochila cheia). O que só aparecia assim, e foi consertado:
 Os testes são o `scripts/natalNoiteLaFora.mjs` e o `scripts/natalCompleto.mjs`, um robô que joga o Natal inteiro, do
 pedido do Papita ao fim, sem recarregar a página. Em cima do save avançado ele termina sem erro, e nada do save some:
 a carteira, a mochila, as roupas, as tintas, o carro e o quintal são os de antes, com 16 enfeites a mais no baú.
+
+### 5.17 Os consertos da revisão (FEITO, 2026-12-23)
+
+O Renan pediu uma revisão do Natal inteiro perto da data, e aprovou os consertos ("se não, pode fazer"). O que mudou:
+
+- **As duas noites em casa.** A penumbra era a do Halloween, e nas tomadas de perto os rostos e a foto dos dois saíam
+  quase pretos. `anoitecerEmCasa` ganhou um terceiro parâmetro (a luz por cima da de sempre; o Halloween não passa
+  nada e continua igual) e o `luzDe(direção)`, que põe a luz do lado da câmera na tomada (`LUZ_DA_NOITE_DE_NATAL` e
+  `LUZ_NO_SOFA`, em `luzDeNatalDeNoite.ts`). A rua pintada na janela da sala tem a versão de noite (a lua, as estrelas
+  e as janelas acesas), e volta ao dia sozinha quando o dia 25 amanhece.
+- **A dança da meia-noite.** De doze ângulos fotografados, em nenhum se vê um rosto: no abraço eles se encostam e somem
+  no cabelo. Então a dança é filmada inteira, de perfil, com a árvore acesa atrás, e as falas passaram para depois da
+  voltinha, com os dois soltos, lado a lado, virados para a câmera.
+- **O cartão do Renan** (`eventos/natal/cartaoDoRenan.ts`). O Ari reage (encosta a cabeça no ombro do Renan,
+  `g.aconchegar`; as três falas novas são provisórias), e o cartão entra no quadro de memórias do lado da foto
+  pintada, para reler sempre. A foto de verdade fica numa cópia pequena só no aparelho (`guardarNossaFoto`); sem ela,
+  a polaroid mostra o meio da foto pintada.
+- **O painel de quadro em tela baixa** (o celular deitado): a foto na altura toda e, do lado, o título, a legenda e o
+  "fechar", que caía para fora. Vale para o cartão, as cartinhas da árvore dos desejos, a lista de presentes e as
+  memórias. E a figura não estica mais em tela estreita (a proporção manda).
+- **A estrada do Bebito** é nevada desde a primeira neve (`montarNeve` com `chaoSolto`, a pista só polvilhada, os
+  canteiros enterrados, os flocos fora do carro) e é noite nas duas noites de Natal (as poças dos postes, as janelas
+  acesas, o farol pintado na pista). No dia 25 ninguém da turma cruza a estrada: estão todos no parque. Teste:
+  `scripts/natalEstrada.mjs`. A faísca da neve só pisca perto nas câmeras de cena (longe, virava chuvisco).
+- **O jardim do Ari** tem as copas, as sebes e os telhados vizinhos brancos (`nevarEmCima`).
+- **O dia 25.** A mesa de piquenique não leva mais para a ceia da véspera; a Josefina não aparece na estufa de quem
+  ainda não a abriu; a dica da turma diz só quem FALTA; e no celular o cartãozinho mostra o próximo item e os
+  presentes achados (a lista inteira está no diário).
+- **Miúdos.** O placar da guerra de neve numa linha só no celular, com o aviso embaixo dele; o espelho da boutique com
+  reflexo desde o primeiro quadro; e seis falas acertadas ("a nossa estrela de baunilha", "desde a ceia", as perguntas
+  que diziam "vocês" com o nome do Ari).
+- **O peso do parque.** Os 36 prédios do horizonte eram 2.262 malhas soltas: viraram dois grupos juntados, e os
+  canteiros também. Numa câmera baixa para o norte, 2.581 → 1.048 desenhos por quadro; para o leste, 1.397 → 406; com
+  a mesma imagem.
 
 ## 6. Depois (perguntas ao Renan)
 

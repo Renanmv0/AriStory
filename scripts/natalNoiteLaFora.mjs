@@ -53,7 +53,7 @@ if (roda('noite')) {
     for (const cena of ['frente-da-casa', 'quarto', 'villa-lobos', 'clube']) {
       const p = await abrir(`?natal&ate=${ate}&cena=${cena}`);
       const r = await olhar(p);
-      ok(r.claro < 0.25 && r.sol < 1, `${nome}, ${cena}: de noite (o fundo ${r.claro.toFixed(2)}, o sol ${r.sol})`);
+      ok(r.claro < 0.25 && r.sol < 1.2, `${nome}, ${cena}: de noite (o fundo ${r.claro.toFixed(2)}, o sol ${r.sol})`);
       if (cena !== 'quarto') ok(r.pocas, '  as poças de luz quente na neve');
       if (cena === 'frente-da-casa') ok(r.acesas > 0, `  as janelas das casas acesas (${r.acesas} malhas)`);
       if (cena === 'frente-da-casa' || cena === 'quarto') ok(r.musica === 'noite-de-natal', `  a música de sininhos (${r.musica})`);

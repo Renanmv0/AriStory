@@ -236,6 +236,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
           await g.say([texto], quem);
         }
       };
+      let manha = false;
       g.lockPlayer(true);
       g.ridePlayer(pecas.assento, v(-0.52, 0.02, 0), 1, 0);
       g.rideCompanion(pecas.assento, v(0.52, 0.02, 0), 1, 0);
@@ -358,6 +359,8 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
         g.setFlag(DIA_DE_NATAL);
         g.trocarMusica(null); // a canção da noite dá lugar à música de sempre da casa
         noite.amanhecer();
+        g.luzDoCeu({ sunDir: LUZ_NO_SOFA }); // (o bom dia ainda é filmado da TV)
+        manha = true;
         luzDeNatalNaSala(w, false);
         festa = 0;
         relogio.visible = false;
@@ -379,6 +382,7 @@ export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): Nata
         if (viva) {
           g.dancaLenta(null);
           noite.luzDe(null);
+          if (manha) g.luzDoCeu(null);
           g.setSitting(false);
           g.setCameraOmbro(null);
           alvo = null;
