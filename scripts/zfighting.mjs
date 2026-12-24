@@ -63,6 +63,22 @@ const PECAS = [
   // a roda da sorte e o tablado da pescaria, também nos chalés (SEM_FUNDIR=1)
   ['roda-da-sorte', 'chales', [], 'aeroporto'],
   ['pesqueiro', 'chales', [], 'aeroporto'],
+  // o aeroportinho da cidade de lá e o táxi (`world/aeroportinho/`; SEM_FUNDIR=1)
+  ['estacao-da-cidadezinha', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['torre-do-caramelo', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['escada-do-aviao', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['taxi-da-cidadezinha', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['biruta-de-meia', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['plaquinha-do-caramelo', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['alfandega-da-cidadezinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['cafe-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['espera-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['livro-de-visitas-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['quadro-de-voos-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['salinha-do-aeroportinho', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['cerca-de-tora', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],
+  ['carrinho-de-lenha', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],
+  ['troncos-das-vagas', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],
   // o Chalé VIP, por fora e por dentro (SEM_FUNDIR=1)
   ['chale-vip', 'chales', [], 'aeroporto'],
   ['casca-do-salao', 'chale-vip', [], 'aeroporto'],

@@ -14,6 +14,8 @@ import { chromium } from 'playwright';
 
 const OUT = process.argv[2] ?? './musica';
 const SEGUNDOS = Number(process.argv[3] ?? 40);
+/** CLIMAS=aeroportinho,padrao rende só essas músicas */
+const SO_CLIMAS = process.env.CLIMAS?.split(',') ?? null;
 const SONS = process.env.SONS?.split(',') ?? null;
 const BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173';
 const CHROME = process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
@@ -55,7 +57,7 @@ await page.waitForTimeout(2600);
 const climas = await page.evaluate(() => Object.keys(window.aristoryAudio.CLIMAS));
 let ruim = 0;
 
-for (const clima of SONS ? [] : climas) {
+for (const clima of SONS ? [] : climas.filter((c) => !SO_CLIMAS || SO_CLIMAS.includes(c))) {
   const dados = await page.evaluate(
     async ([clima, segundos]) => {
       const { Musica } = window.aristoryAudio;

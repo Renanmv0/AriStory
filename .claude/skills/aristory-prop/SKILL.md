@@ -2215,3 +2215,11 @@ O Renan não gosta de janela pintada: atrás do vidro mora um cômodo modelado, 
 - **Tudo pintado com `claro(cor, k)`** (a luz de dentro) e juntado no fim por `juntarClaros`, UMA malha com a cor nos vértices; os
   vidros e os riscos de reflexo viram duas (`juntarVidros`). Solto, eram 240 desenhos a mais por quadro.
 - Nada lá dentro faz sombra: a sombra do telhado já cai na fachada.
+
+## O táxi e o terminal da cidadezinha (`world/aeroportinho/`)
+
+- **Penduricalho de retrovisor fica curtinho**: com o cordão de 15 cm ele cai no olho de quem vai atrás, em toda câmera de frente.
+- **Página que se escreve em jogo** (o livro de visitas): a textura de canvas é repintada (`assinarOLivro`, `needsUpdate`), e o que
+  foi escrito volta do save ao montar.
+- **Papel colado numa malha é FILHO dela, e tudo bem**: a junção passa os filhos para o dono (`salvarFilhos`, `world/fundir.ts`).
+  Antes ela os perdia sem avisar.

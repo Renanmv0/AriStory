@@ -27,14 +27,14 @@ condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesm
 - `…/?aeroporto&chales&chegada` toca a **cena de abertura** outra vez (sem isso ela só toca uma vez por save); `&semChegada` pula;
 - `…/?aeroporto&chales&vip` abre dentro do Chalé VIP; `…/?aeroporto&chales&chaveiros` dá um de cada chaveiro (a chave junto);
 - a chave é a da viagem (`VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
-- por enquanto se sai pelo pórtico, de volta ao saguão do aeroporto.
+- chega-se de táxi, vindo do aeroportinho da cidade de lá (`docs/AEROPORTINHO.md`): o táxi para no estacionamento de terra, e a cena de
+  abertura começa quando os dois cruzam o pórtico (pedido dele, 2026-12-24). Volta-se pelo mesmo táxi.
 
 **A ideia inteira, em etapas** (a ordem é escolha dele, depois de julgar o lugar):
 
 1. ✅ o condomínio de chalés: o rio, a casa grande, a mata, os castores e o que se faz lá fora;
-2. a chegada: o aeroporto pequeno e o táxi até o pórtico;
-3. no aeroporto grande, o lugar de ver os destinos (o globo e o painel de palhetas já existem no saguão), e o avião que
-   passa a ir de verdade para lá (hoje ele dá uma volta e pousa no mesmo lugar);
+2. ✅ a chegada: o aeroporto pequeno, o táxi e o estacionamento de terra (`docs/AEROPORTINHO.md`), com o avião indo de verdade para lá;
+3. no aeroporto grande, o lugar de ver os destinos (o globo e o painel de palhetas já existem no saguão);
 4. a questzinha no clube ou no Villa-Lobos: alguém conta que tem um aeroporto perto;
 5. ✅ por dentro: o Chalé VIP, a casa grande (com o DONO do condomínio) e o chalé dos dois;
 6. mais personagens (o dono do bilhete "Volto já. Fui ver o rio." é a porta aberta para um) e o MISTÉRIO.
@@ -112,7 +112,7 @@ Memórias: "O recepcionista oficial", "Rio abaixo", "Nós três no rio", "Sopa d
 
 ## A cena de abertura: o recepcionista oficial
 
-Na primeira vez que os dois chegam pelo pórtico (`src/eventos/chales/chegada.ts`, 42 falas PROVISÓRIAS): o lugar visto por
+Na primeira vez que os dois CRUZAM o pórtico, vindos do estacionamento (`src/eventos/chales/chegada.ts`, 42 falas PROVISÓRIAS): o lugar visto por
 trás deles; um balcãozinho de graveto com a placa "RESEPSÃO" a carvão e ninguém; quem joga toca o sininho; um barquinho de papel
 NAVEGA atrás do tampo ("Barquinho navega na ÁGUA, bebito") e, embaixo dele, pula o **Gravetinho**: "Recepcionista, guia,
 salva-vidas e VICE-DONO!" ("O dono ainda não sabe").

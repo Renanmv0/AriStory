@@ -128,7 +128,7 @@ if (faz('voo') && CENAS.includes('dentro-do-aviao')) {
     const e = await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(); return { n: window.robo.falas.length, bom: !j.player.locked && !j.emCameraDeCena() && window.livre(a.x, a.z, 0.3) }; }); ok(foi && e.bom, `no ar, ${id}: ${e.n} falas, tudo devolvido`);
   }
   ok(await p.evaluate(() => window.jogo.flag('viagem:viu-o-ovo') && window.jogo.current.world.root.getObjectByName('ovo-da-clotilde')?.visible), 'a turbulência deixou o ovo no colo da Clotilde');
-  await aciona('aviao:pilotos', ['Pedir pra voltar']); const desceu = await chegou(false, 60); ok(desceu, 'voltaram para o portão'); if (!desceu) await foto('preso-pouso');
+  await marcar('la'); await aciona('aviao:pilotos', ['Pedir pra pousar']); const desceu = await chegou(false, 60); ok(desceu, 'vindo da cidadezinha, pousam no portão (na ida é no aeroportinho: `aeroportinho.mjs`)'); if (!desceu) await foto('preso-pouso');
 }
 /**
  * O ORELHÃO: disca pelo teclado de verdade e pelos botões, apaga, engana-se, liga cada número, e o 1508 inteiro (o painel "COM VOCE", a

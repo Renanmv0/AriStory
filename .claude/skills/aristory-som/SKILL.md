@@ -300,6 +300,11 @@ fanfarra de cada raridade (`sorteComum` 0,14, `sorteRara` 0,17, `sorteDourada` 0
 mansa (`peixinhoCurioso`, `peixinhoTroca`, `peixinhoMastiga`, `peixinhoBeijo`, `peixinhoSusto`, `cestinhaDesce`, `cestinhaSobe`,
 `tralhaNoBalde`, `fichaNoBalde`), de 0,04 a 0,13. Para medir só os seus: `SONS=a,b node scripts/musica.mjs /tmp/som`.
 
+**O aeroportinho e o táxi** (`docs/AEROPORTINHO.md`): `zurro` (a burrinha: o "í" rouco puxando o ar e o "ó" soltando),
+`motorPipoco` (o motor velho falhando), `manivela` (um meio giro de ferro; a cena toca em fila) e `cascos` (o galope em três
+tempos, 1,5 s, para emendar). Picos: 0,12, 0,14, 0,06 e 0,08. O clima `aeroportinho` é a tarde de interior: 84 bpm em sol, pico
+0,33. `CLIMAS=aeroportinho node scripts/musica.mjs …` rende só a música pedida.
+
 **Clima pela conta da cena**: quando o clima não é o do id, a cena diz qual com `musica: (g) => clima | undefined`
 no `SceneDef` (como o `outfit`); o motor relê ao entrar e a cada `g.trocarMusica(null)` — a casa volta à música de
 sempre quando a meia-noite amanhece só por isso.

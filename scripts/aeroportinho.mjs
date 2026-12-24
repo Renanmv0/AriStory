@@ -12,7 +12,7 @@
  *
  * O relógio é do TESTE (como no `chales.mjs`): cada passo do jogo é de 0,05 s, e só a foto desenha.
  *
- * Uso: node scripts/aeroportinho.mjs /tmp/ap   (SO=fora|pouso|campo|salinha|taxi|volta; IDS=esteira; QUEM=renan; CEL=1; SEM_FOTOS=1)
+ * Uso: node scripts/aeroportinho.mjs /tmp/ap   (SO=fora|pouso|campo|salinha|taxi|volta|coplanar; IDS=esteira; QUEM=renan; CEL=1; SEM_FOTOS=1)
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -119,6 +119,24 @@ if (faz('volta')) {
   await p.evaluate(() => { const i = window.jogo.current.world.interactables.find((q) => q.id === 'aeroportinho:subir'); window.jogo.releasePlayer(i.x, i.z, -1.5); return window.andar(6); }); await p.evaluate(() => { window.tocar('aeroportinho:subir', ['Voltar']); }); await ate('decola', async () => await cenaAtual() !== 'aeroportinho', { passos: 60, teto: 60 }); ok(await cenaAtual() === 'dentro-do-aviao' && await flag('viagem:voando') && await flag('viagem:la'), 'o avião decola do aeroportinho, com os dois no ar');
   await marcar('viagem:conheceu-os-pilotos'); await marcar('viagem:soube-da-promessa'); await p.evaluate(() => window.andar(10)); await p.evaluate(() => { window.tocar('aviao:pilotos', ['pousar']); }); await ate('pousa', async () => !(await flag('viagem:voando')) && await solto(), { passos: 100, teto: 60 }); ok(!(await flag('viagem:la')) && await cenaAtual() === 'dentro-do-aviao', 'e pousa no aeroporto grande, no portão');
   await marcar('viagem:voando'); await marcar('viagem:cidadezinha', false); await p.evaluate(() => { window.tocar('aviao:pilotos', ['pousar']); }); const f = await ate('ida', async () => await cenaAtual() !== 'dentro-do-aviao', { passos: 100, teto: 40 }); ok(await cenaAtual() === 'aeroportinho' && f.some((x) => /pista de terra/.test(x)), 'e, na ida, os pilotos levam ao aeroportinho');
+}
+
+/** as faces no mesmo plano, também nas caixas de quina redonda (o `zfighting.mjs` só mede `BoxGeometry`) */
+if (faz('coplanar')) for (const [cena, q] of [['aeroportinho', '&cidadezinha&ja'], ['aeroportinho-por-dentro', '&salinha'], ['estradinha-do-taxi', '&taxi&ja'], ['chales', '&chales&entrada=do-taxi&semChegada']]) {
+  await abrir(`/?aeroporto${q}&semFundir`, cena);
+  const r = await p.evaluate(() => {
+    const raiz = window.jogo.current.world.root, vistas = new Set(), achados = []; let n = 0; const V = window.jogo.playerPosition().constructor;
+    raiz.traverse((peca) => {
+      const nome = peca.userData?.peca; if (!nome || vistas.has(nome)) return; vistas.add(nome); peca.updateWorldMatrix(true, true); const inv = peca.matrixWorld.clone().invert(), cx = [];
+      peca.traverse((m) => {
+        if (!m.visible || !m.isMesh || m.isInstancedMesh || !/Box/.test(m.geometry.type) || Array.isArray(m.material) || m.material.transparent) return; const M = inv.clone().multiply(m.matrixWorld), e = M.elements; if ([0, 1, 2, 4, 5, 6, 8, 9, 10].some((i) => Math.abs(e[i]) > 1e-4 && Math.abs(Math.abs(e[i]) - 1) > 1e-4)) return;
+        m.geometry.computeBoundingBox(); const b = m.geometry.boundingBox.clone().applyMatrix4(M); cx.push({ min: b.min.toArray(), max: b.max.toArray(), cor: m.material.color.getHex() });
+      });
+      n += cx.length; for (let i = 0; i < cx.length; i++) for (let k = i + 1; k < cx.length; k++) { const A = cx[i], B = cx[k]; if (A.cor === B.cor) continue; for (let x = 0; x < 3; x++) { const o = (x + 1) % 3, q = (x + 2) % 3, a = Math.min(A.max[o], B.max[o]) - Math.max(A.min[o], B.min[o]), c = Math.min(A.max[q], B.max[q]) - Math.max(A.min[q], B.min[q]); if (a < 0.02 || c < 0.02 || a * c < 0.002) continue; for (const f of ['min', 'max']) { if (x === 1 && f === 'min') continue; if (Math.abs(A[f][x] - B[f][x]) < 0.0012) achados.push(`${nome}: ${'xyz'[x]} ${f} ${A[f][x].toFixed(3)} · ${(a * c).toFixed(3)} m² · #${A.cor.toString(16)} × #${B.cor.toString(16)}`); } } }
+    }); void V;
+    return { n, achados };
+  });
+  ok(r.achados.length === 0, `${cena}: ${r.n} caixas, ${r.achados.length} pares de faces no mesmo plano`); for (const a of [...new Set(r.achados)].slice(0, 40)) console.log('   ' + a);
 }
 
 ok(erros.length === 0, `nenhum erro no console${erros.length ? `: ${[...new Set(erros)].slice(0, 3).join(' | ')}` : ''}`);

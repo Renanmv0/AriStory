@@ -86,7 +86,7 @@ export class Estacao {
     }
     const fu = quadro(0, -F, Math.PI); por(fu, uvDeParede(extrudar(forma(ret(-L, 0, L, E.parede), []), 0.24, -0.24)), mat); por(fu, uvDeParede(new THREE.BoxGeometry(E.largura + 0.04, 0.72, 0.05), 0, 0.36, 0), barra, 0, 0.36, 0);
     // a caixa de correio, o extintor (um balde de areia) e o mapa da cidade na parede
-    { const c = quadro(0, F, 0); por(c, macia(0.3, 0.42, 0.18, 0.05), P.fabricRed, -0.02 + 2.3, 1.42, 0.1); por(c, macia(0.2, 0.03, 0.02, 0.005), P.taxiPreto, 2.28, 1.53, 0.192); por(c, torneado([[0, 0], [0.12, 0], [0.16, 0.28], [0.145, 0.28], [0.11, 0.03], [0, 0.03]], 16), P.birutaListra, -2.28, 1.1, 0.2); por(c, new THREE.TorusGeometry(0.15, 0.009, 6, 18, Math.PI), P.taxiPreto, -2.28, 1.38, 0.2); por(c, new THREE.CylinderGeometry(0.138, 0.138, 0.02, 16), 0xe9cf9b, -2.28, 1.33, 0.2); }
+    { const c = quadro(0, F, 0); por(c, macia(0.3, 0.42, 0.17, 0.05), P.fabricRed, -0.02 + 2.3, 1.42, 0.1); por(c, macia(0.2, 0.03, 0.02, 0.005), P.taxiPreto, 2.28, 1.53, 0.192); por(c, torneado([[0, 0], [0.12, 0], [0.16, 0.28], [0.145, 0.28], [0.11, 0.03], [0, 0.03]], 16), P.birutaListra, -2.28, 1.1, 0.2); por(c, new THREE.TorusGeometry(0.15, 0.009, 6, 18, Math.PI), P.taxiPreto, -2.28, 1.38, 0.2); por(c, new THREE.CylinderGeometry(0.138, 0.138, 0.02, 16), 0xe9cf9b, -2.28, 1.33, 0.2); }
   }
   private floreira(x: number, y: number, z: number, w: number, s: number): void {
     const r = sorteio(Math.abs(Math.round(s * 97)) + 5), cores = [P.fabricRed, P.casinhaRosa, 0xffffff, P.taxiAmarelo]; por(this.group, new THREE.BoxGeometry(w - 0.06, 0.04, 0.15), 0x7d5638, x, y - 0.01, z);
@@ -116,7 +116,7 @@ export class Estacao {
     }
     const n = 30; for (let i = 0; i < n; i++) { const c = por(g, new THREE.CylinderGeometry(0.125, 0.15, (meia * 2) / n + 0.09, 10, 1, false, 0, Math.PI), P.estacaoTelhaClara, -meia + (i + 0.5) * (meia * 2) / n, E.cumeeira + 0.07, 0); c.rotation.set(0, 0, Math.PI / 2 + 0.02); }
     // a chaminé do fogão a lenha
-    por(g, uvDeParede(new THREE.BoxGeometry(0.62, 1.6, 0.62)), toon(P.estacaoParede, { mapa: reboco(1.6) }), 4.2, 4.72, -1.1); por(g, macia(0.78, 0.12, 0.78, 0.03), P.estacaoFaixa, 4.2, 5.46, -1.1); for (const s of [-1, 1]) por(g, macia(0.08, 0.22, 0.6, 0.02), P.estacaoParede, 4.2 + s * 0.24, 5.6, -1.1); por(g, macia(0.76, 0.06, 0.74, 0.02), P.estacaoTelha, 4.2, 5.73, -1.1);
+    por(g, uvDeParede(new THREE.BoxGeometry(0.62, 1.58, 0.62)), toon(P.estacaoParede, { mapa: reboco(1.6) }), 4.2, 4.71, -1.1); por(g, macia(0.78, 0.12, 0.78, 0.03), P.estacaoFaixa, 4.2, 5.46, -1.1); for (const s of [-1, 1]) por(g, macia(0.08, 0.22, 0.6, 0.02), P.estacaoParede, 4.2 + s * 0.24, 5.6, -1.1); por(g, macia(0.76, 0.06, 0.74, 0.02), P.estacaoTelha, 4.2, 5.73, -1.1);
     // a PLACA em pé na beira do telhado, nos dois mourões, com as lampadinhas de baixo
     const zp = F + 0.18, yp = 3.62; por(g, macia(6.3, 1.12, 0.1, 0.03), madeiraDaEstacao(P.estacaoMadeira), 0, yp, zp); por(g, new THREE.PlaneGeometry(6.12, 0.96), toon(0xffffff, { mapa: texturaDePlaca('estacao-placa', 1530, 240, pintarPlaca), glow: 0.05 }), 0, yp, zp + 0.053); for (const s of [-1, 1]) { por(g, macia(0.13, 1.35, 0.13, 0.03), madeiraDaEstacao(P.estacaoMadeira), s * 2.7, yp - 0.1, zp - 0.09); }
     por(g, tubo(Array.from({ length: 13 }, (_, i) => [-3.1 + i * 0.517, yp + 0.62 + (i % 2 ? -0.05 : 0.02), zp + 0.05] as const), 0.008, 60, 5), P.taxiPreto); for (let i = 0; i < 12; i++) por(g, new THREE.SphereGeometry(0.045, 9, 7), toon(P.taxiLuz, { glow: 0.65 }), -2.85 + i * 0.517, yp + 0.55, zp + 0.06);

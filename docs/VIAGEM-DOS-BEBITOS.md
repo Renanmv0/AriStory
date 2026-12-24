@@ -5,7 +5,7 @@
 **O que é.** A viagem de avião do Ari e do Renan (ideia do Renan, 2026-12-22): os dois vão até um aeroporto grande, fazem
 o check-in, despacham as malas e entram no avião pelo corredor que acopla nele. **O destino foi escolhido em 2026-12-24**: um
 resort de chalés na floresta, com o rio passando por baixo da casa principal e uma família de castores — o plano e o lugar,
-já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). Falta ligar o avião a ele.
+já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no aeroportinho da cidade de lá, e de lá se vai de táxi (`docs/AEROPORTINHO.md`).
 
 **Estado.** ESCONDIDO, em ambiente de teste (pedido dele: "faça tudo em um ambiente de teste, não no jogo oficial"):
 
@@ -17,8 +17,8 @@ já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). Falta ligar o avi�
   são registradas, a rota não entra no menu do carro, e nenhuma porta do jogo leva a elas;
 - **o elenco inteiro já está lá** (2026-12-22): a turma do saguão e da sala, o Ramón no alto-falante, a Amália na porta do
   avião e, na cabine, o Comandante Themba e a Clotilde (ver o elenco);
-- **o avião decola**: entra-se nele, conhecem-se os pilotos, senta-se na fileira 12 e ele voa. Como o voo ainda não
-  vai até os chalés, no ar pede-se aos pilotos para voltar, e ele pousa no mesmo aeroporto.
+- **o avião decola**: entra-se nele, conhecem-se os pilotos, senta-se na fileira 12 e ele voa. No ar, pede-se aos pilotos para
+  pousar: na ida é no aeroportinho, e na volta, no aeroporto grande.
 
 **O caminho inteiro**: a garagem → a estrada (`viagem-de-carro`, a rota `casa-aeroporto`) → `estacionamento-do-aeroporto` →
 `aeroporto` (o saguão) → `sala-de-embarque` → `corredor-do-aviao` → `dentro-do-aviao`.

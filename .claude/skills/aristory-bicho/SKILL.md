@@ -945,3 +945,12 @@ colada — de longe qualquer bolota parece um gato.
 O bicho é de alguém de verdade. Não invente: **peça a foto**, o nome, de quem
 ele é e o jeito dele (agitado, dorminhoco, medroso). As falas do carinho também
 são dele — escreva um provisório, diga que é seu, e troque quando ele mandar.
+
+## Bicho que anda DE QUATRO por ficha, e bicho que troca (o aeroportinho)
+
+- **`QuatroPatas`** (`entities/bichos/aeroportinho/QuatroPatas.ts`): burrinha, cabrita e potro são fichas da mesma classe (cores,
+  orelha, crina, chifre, cestos, `tipo`), com pasto, zurro, pulo, alerta e o galope. O Renan gosta que alguns bichos do jogo andem em
+  quatro patas: para o próximo animal de casco, comece por uma ficha nova.
+- **O Caramelo** (`Caramelo.ts`) corre de quatro e trabalha de pé: a passagem é um peso (`quatroPatas`), e o CHAPÉU é quem diz o cargo
+  (`vestir('malas')`), num pulinho em que um sai e o outro entra. `EmCena` (`eventos/aeroportinho/oCaramelo.ts`) guarda o que toda
+  cena dele pede: falar mexendo a boca, correr pelos pontos e chegar de pé, pular no caixote.

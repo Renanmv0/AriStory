@@ -1341,3 +1341,19 @@ A `CameraDePerto` recua a tomada sozinha no celular em pé, a menos que ela seja
 recuo põe a câmera DENTRO da cabeça de quem está atrás dela — no computador fica perfeito, no celular é um borrão. Toda tomada com alguém
 atrás é `fixa: true`; se o assunto é largo (os dois nas poltronas), o celular ganha a dele, de lado (`get dupla()` com `emPe()`, em
 `eventos/chales/dentroDaCasaGrande.ts`). E fotografe a conversa inteira com `CEL=1`, fala por fala: foto de uma fala só não pega.
+
+## Estrada que não acaba, veículo com câmera, e o lugar pequeno (o aeroportinho)
+
+- **A estrada é um AZULEJO** (`world/aeroportinho/estradinha.ts`): 162 m montados uma vez e postos em cópias à frente; a curva é
+  uma conta PERIÓDICA (`eixo(s)`), então a emenda não existe, e o carro só anda em `s`. O que é da mata vai em terços do azulejo,
+  para o que ficou atrás da câmera não ser desenhado.
+- **Nunca `g.escurecerTela(false)` depois de um `g.goTo`**: ele já tem o véu dele, e tirar o véu na mão mostra a cena velha por um
+  terço de segundo.
+- **Balcão com bicho baixinho pede CAIXOTE** (e o pulinho para subir): sem ele só aparecem os olhos.
+- **Close de ler (placa, livro, foto)**: a dupla vai para um canto livre FORA do quadro. Ache o canto por conta (os pontos livres
+  de colisor fora do cone da lente), e não no olho.
+- **Celular em pé com três em cena**: a tomada recua (`deEmPe` na `Tomada`); só abrir a lente deforma e ainda corta.
+- **Passagem que é regra** (a cidade só pelo terminal): a varredura do teste sai de um lado e confere que NÃO alcança os prompts do
+  outro. Foi assim que apareceu o vão atrás do prédio.
+- **Cena que começa ao cruzar um lugar**: a conta é pela posição a cada quadro, só com quem joga solto, e a flag de "já foi" vem no
+  fim da cena.
