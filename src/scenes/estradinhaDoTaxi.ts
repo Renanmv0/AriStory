@@ -28,7 +28,7 @@ interface Visao { de: THREE.Vector3; para: THREE.Vector3; fov: number; emPe: num
 const VISOES = {
   larga: { de: V(6.6, 3.7, 9.6), para: V(-0.2, 0.9, 1.2), fov: 46, emPe: 62 }, atras: { de: V(-1.9, 2.9, -6.9), para: V(0.2, 1.15, 5), fov: 52, emPe: 66 }, turma: { de: V(-0.55, 1.72, 2.62), para: V(0.06, 1.3, -0.4), fov: 43, emPe: 56 },
   lado: { de: V(-3.7, 1.62, 0.85), para: V(0.1, 1.2, -0.42), fov: 42, emPe: 60 }, ele: { de: V(-0.35, 1.62, 1.95), para: V(0.42, 1.34, 0.2), fov: 44, emPe: 54 }, osDois: { de: V(0.0, 1.62, 1.3), para: V(0.0, 1.36, -0.8), fov: 48, emPe: 62 },
-  placa: { de: V(-4.05, 1.3, -3.7), para: V(-1.5, 1.15, 5.0), fov: 46, emPe: 60, parada: true }, corrida: { de: V(-6.4, 1.5, 5.6), para: V(-1.0, 1.0, -0.4), fov: 50, emPe: 70 }, manivela: { de: V(-3.35, 1.3, 4.35), para: V(0.05, 0.95, 1.95), fov: 48, emPe: 62 },
+  placa: { de: V(-4.05, 1.3, -3.7), para: V(-1.5, 1.15, 5.0), fov: 46, emPe: 60, parada: true }, corrida: { de: V(-6.4, 1.5, 5.6), para: V(-1.0, 1.0, -0.4), fov: 50, emPe: 86 }, manivela: { de: V(-3.35, 1.3, 4.35), para: V(0.05, 0.95, 1.95), fov: 48, emPe: 62 },
 } satisfies Record<string, Visao>;
 /** o que o teste lê */
 export const depuracaoDoTaxi: { s: number; v: number; ritmo: typeof ritmoDoAeroporto } = { s: 0, v: 0, ritmo: ritmoDoAeroporto };
