@@ -394,3 +394,21 @@ export function mergulhar(base: THREE.Material, o: { nivel: number; agua: number
   mat.customProgramCacheKey = () => `mergulho${o.nada ? '-nada' : ''}`;
   return mat;
 }
+
+/**
+ * O PEIXE DE AQUÁRIO, visto de lado: o corpo ondula do nariz ao rabo (`aNado` é a fase e a força de cada cópia). O desenho
+ * tem o nariz no `+Z` e meio comprimento 1. Um material para todos (a cor vem nos vértices).
+ */
+let nadoDeAquario: THREE.MeshToonMaterial | null = null;
+export function nadar(): THREE.MeshToonMaterial {
+  if (nadoDeAquario) return nadoDeAquario;
+  const mat = toon(0xffffff, { corPorVertice: true, doubleSide: true }).clone();
+  mat.onBeforeCompile = (shader) => {
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', '#include <common>\n attribute vec2 aNado;')
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        { float rabo = clamp((0.55 - position.z) / 1.7, 0.0, 1.2); transformed.x += sin(aNado.x + position.z * 2.3) * aNado.y * (0.12 + rabo * rabo); }`);
+  };
+  mat.customProgramCacheKey = () => 'nado-de-aquario';
+  return (nadoDeAquario = mat);
+}

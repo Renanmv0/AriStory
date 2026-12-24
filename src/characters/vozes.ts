@@ -24,6 +24,8 @@ import { Amalia } from '../entities/bichos/aeroporto/Amalia';
 import { Themba } from '../entities/bichos/aeroporto/Themba';
 import { Clotilde } from '../entities/bichos/aeroporto/Clotilde';
 import { Pibble } from '../entities/bichos/aeroporto/Pibble';
+import { Aquino } from '../entities/bichos/chales/Aquino';
+import { Nemesio } from '../world/chales/peixeSecretario';
 import { Tiao } from '../entities/bichos/aeroporto/Tiao';
 import { PALETTE as P } from '../palette';
 import { FICHA_DA_LUNA, FICHA_DA_SOL, FICHA_DA_ESTRELLA } from '../entities/bichos/CoelhaDaTorcida';
@@ -69,6 +71,8 @@ export const VOZES: ReadonlyArray<VozDaFala> = [
   Themba.voz,
   Clotilde.voz,
   Pibble.voz,
+  Aquino.voz,
+  Nemesio.voz,
   FICHA_DO_TOCO.voz,
   FICHA_DA_TORA.voz,
   FICHA_DO_GRAVETINHO.voz,

@@ -3,6 +3,7 @@ import { brilhoEmLote } from '../../core/materials';
 import type { AguaDoRio } from '../../core/aguaDoRio';
 import type { GameAPI } from '../../core/types';
 import { PALETTE as P } from '../../palette';
+import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, podeEntrarNoNosso } from './acesso';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { OFURO } from '../../world/chales/cantinhos';
 import { ANEL, TRONCOS_CAIDOS } from '../../world/chales/floresta';
@@ -112,17 +113,16 @@ export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: 
     },
   });
 
-  // ------------------------------------------------------------ as portas que ainda não abrem
+  // ------------------------------------------------------------ as portas: a do chalé do coração pede a chave do Seu Aquino
   const nosso = CHALES[0], dx = Math.sin(nosso.giro), dz = Math.cos(nosso.giro); let espiou = 0;
   w.interact({
-    id: 'chales:nosso-chale', x: nosso.x + dx * 4.0, z: nosso.z + dz * 4.0, radius: 1.5, label: 'Espiar o chalé do coração', icon: '💛',
-    onInteract: async (g) => { await conversa(g, espiou++ === 0 ? [[A, 'Tem um coração na porta.'], [R, 'Então é o nosso.'], [A, 'E se for de outro casal com coração?'], [R, 'A gente briga. Mas com educação.']] : [[A, 'Dá pra ver uma luzinha lá dentro.'], [R, 'E tá trancado. Alguém tem a chave.']]); },
+    id: 'chales:nosso-chale', x: nosso.x + dx * 4.0, z: nosso.z + dz * 4.0, radius: 1.5, label: 'O chalé do coração', icon: '❤️',
+    onInteract: async (g) => {
+      if (podeEntrarNoNosso(g)) { if (!g.flag('chales:nosso-entrou')) await conversa(g, [[A, 'Posso girar a chave?'], [R, 'Junto.'], [A, 'Um, dois…'], [R, 'Você girou no dois.'], [A, 'Tava ansioso.']]); g.som('porta'); g.goTo(CENA_DO_NOSSO_CHALE, 'porta'); return; }
+      await conversa(g, espiou++ % 2 === 0 ? [[A, 'Tem um coração na porta.'], [R, 'Então é o nosso.'], [A, 'Tá trancado.'], [R, 'A chave deve estar com o dono do condomínio. Na casa grande, em cima do rio.']] : [[A, 'Dá pra ver uma luzinha lá dentro.'], [R, 'Primeiro a chave, bebito. O dono fica na casa grande.']]);
+    },
   });
-  const portaX = CASA.x + (CASA.dentro + CASA.fora) / 2; let bateu = 0;
-  w.interact({
-    id: 'chales:casa-grande', x: portaX, z: CASA.z + CASA.fundo + 0.9, radius: 1.4, label: 'Bater na porta da casa grande', icon: '🚪',
-    onInteract: async (g) => { g.som('porta'); await conversa(g, bateu++ % 2 === 0 ? [[R, 'Toc, toc, toc.'], [A, 'Ninguém.'], [R, 'Tem um bilhete: “Volto já. Fui ver o rio.”'], [A, 'O rio é embaixo da casa.'], [R, 'Então ele volta logo mesmo.']] : [[A, 'Ainda foi ver o rio.'], [R, 'Eu também não voltaria.']]); },
-  });
+  w.door({ x: CASA.x + (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 0.9, radius: 1.4, to: CENA_DA_CASA_GRANDE, entry: 'porta', label: 'Entrar na casa grande', icon: '🚪' });
 
   // ------------------------------------------------------------ os sons do lugar, e o quadro que abre perto da casa grande
   let som = 0, perto = false;

@@ -50,7 +50,7 @@ export const chales: SceneDef = {
   ambient: AMBIENTE,
   spawn: { x: LUGARES.portico.x + 1.4, z: LUGARES.portico.z, facing: Math.PI / 2 },
   // (quem sai do Chalé VIP pisa no deque, de costas para a porta)
-  entries: { vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
+  entries: { 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
   build(w) {
     const g = w.game, vento = new Vento();
     w.setBounds(LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
@@ -62,7 +62,7 @@ export const chales: SceneDef = {
     const queda = new Cachoeira(rio.agua.uniforms.uTempo); w.add(fundirComoFundo(w.place(queda.group, 3.2, 0, -33.2)));
     const dique = new Barragem(rio.agua.uniforms.uTempo); w.add(dique.group);
     // ---------------------------------------------------------------- as casas e as travessias
-    const casa = new CasaGrande(), roda = new RodaDaSorte(); w.add(w.place(casa.group, CASA.x, 0, CASA.z), roda.group);
+    const casa = new CasaGrande(vento), roda = new RodaDaSorte(); w.add(w.place(casa.group, CASA.x, 0, CASA.z), roda.group);
     const casinhas = CHALES.map((c) => { const k = new Chalezinho(JEITOS[c.nome]); w.add(w.place(k.group, c.x, 0, c.z, c.giro)); return k; });
     const vip = new ChaleVip(vento); w.add(w.place(vip.group, VIP.x, 0, VIP.z, VIP.giro));
     w.add(ponteDosChales()); w.add(pedrasDePular()); w.add(caisDaBoia()); w.add(pesqueiro());

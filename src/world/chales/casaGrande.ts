@@ -1,14 +1,16 @@
 import * as THREE from 'three';
 import { PALETTE as P } from '../../palette';
 import { toon } from '../../core/materials';
+import type { Vento } from '../../core/shaders';
 import { fundir, juntarCores } from '../fundir';
 import { Lote } from '../lojaDeRoupas';
 import { por, torneado } from '../moveisDaBoutique';
 import { heraNosMuros } from '../plantasDeJardim';
-import { novaTextura, sorteio } from '../texturasDeChao';
+import { sorteio } from '../texturasDeChao';
 import { FumacaDeChamine, Obra, blocoDePedra, caixaDeFuro, coracao, gradeDeToras, janela, lampiao, parede, paredeDeTabuas, porta } from './construcao';
 import { aguaDeTelhado, tabua, tora, v3 } from './kit';
 import { CASA } from './planta';
+import { SalaoDaCasaGrande, comodo, juntarComodos, juntarVidros } from './salaoDaCasaGrande';
 
 /**
  * ================================================== A CASA GRANDE, POR CIMA DO RIO
@@ -29,43 +31,6 @@ const CAI = 1.02, ABA = 7.0;
 const noTelhado = (x: number): number => TOPO - Math.abs(x) * CAI;
 const FLORES = [P.florDaMataRosa, P.chalePortaVermelha, P.florDaMataBranca, P.florDaMataRosa, P.florDaMataAmarela];
 
-/** o SALÃO pintado atrás do vidro: a lareira de pedra acesa, a escada, o lustre de roda e as poltronas, na luz do fim de tarde */
-function salaoPintado(): THREE.CanvasTexture {
-  const t = novaTextura('chales-salao', 1, (c, s) => {
-    const k = new THREE.Color(), css = (hex: number, l = 0): string => `#${k.set(hex).offsetHSL(0, 0, l).getHexString()}`, rnd = sorteio(1508);
-    const g = c.createRadialGradient(s * 0.5, s * 0.66, s * 0.04, s * 0.5, s * 0.6, s * 0.78);
-    g.addColorStop(0, '#fff4d2'); g.addColorStop(0.4, '#ffd994'); g.addColorStop(1, '#d9924e');
-    c.fillStyle = g; c.fillRect(0, 0, s, s);
-    // as toras da parede do fundo e as tesouras do telhado
-    c.strokeStyle = 'rgba(130,74,34,0.22)'; c.lineWidth = s * 0.007; for (let y = 0.34; y < 0.9; y += 0.052) { c.beginPath(); c.moveTo(0, s * y); c.lineTo(s, s * y); c.stroke(); }
-    c.strokeStyle = 'rgba(112,62,30,0.55)'; c.lineWidth = s * 0.022; for (const d of [0, 0.1]) { c.beginPath(); c.moveTo(s * (0.02 + d), s * 0.52); c.lineTo(s * 0.5, s * (0.02 + d)); c.lineTo(s * (0.98 - d), s * 0.52); c.stroke(); } c.beginPath(); c.moveTo(s * 0.2, s * 0.33); c.lineTo(s * 0.8, s * 0.33); c.stroke();
-    // a lareira, da base ao teto, com o fogo
-    c.fillStyle = css(P.chalePedra, -0.06); c.beginPath(); c.moveTo(s * 0.36, s * 0.95); c.lineTo(s * 0.36, s * 0.6); c.lineTo(s * 0.41, s * 0.5); c.lineTo(s * 0.42, s * 0.12); c.lineTo(s * 0.58, s * 0.12); c.lineTo(s * 0.59, s * 0.5); c.lineTo(s * 0.64, s * 0.6); c.lineTo(s * 0.64, s * 0.95); c.closePath(); c.fill();
-    for (let i = 0; i < 90; i++) { const y = 0.13 + rnd() * 0.8, m = y < 0.5 ? 0.07 : 0.13, x = 0.5 + (rnd() * 2 - 1) * m; c.fillStyle = css([P.chalePedraClara, P.chalePedra, P.chalePedraEscura][Math.floor(rnd() * 3)], rnd() * 0.05); c.beginPath(); c.ellipse(s * x, s * y, s * (0.012 + rnd() * 0.012), s * (0.008 + rnd() * 0.007), 0, 0, 7); c.fill(); }
-    c.fillStyle = css(P.chaleViga); c.fillRect(s * 0.34, s * 0.6, s * 0.32, s * 0.026);
-    c.fillStyle = '#4a2a1a'; c.beginPath(); c.moveTo(s * 0.42, s * 0.93); c.lineTo(s * 0.42, s * 0.76); c.quadraticCurveTo(s * 0.5, s * 0.67, s * 0.58, s * 0.76); c.lineTo(s * 0.58, s * 0.93); c.closePath(); c.fill();
-    for (const [w, h, cor] of [[0.05, 0.13, '#ff8a3c'], [0.034, 0.1, '#ffb84a'], [0.018, 0.065, '#fff0b0']] as const) { c.fillStyle = cor; c.beginPath(); c.moveTo(s * (0.5 - w), s * 0.92); c.quadraticCurveTo(s * (0.5 - w * 0.9), s * (0.92 - h * 0.6), s * 0.5, s * (0.92 - h)); c.quadraticCurveTo(s * (0.5 + w * 0.9), s * (0.92 - h * 0.6), s * (0.5 + w), s * 0.92); c.closePath(); c.fill(); }
-    // a escada de cada lado, subindo para o mezanino
-    c.strokeStyle = 'rgba(112,62,30,0.75)'; c.lineWidth = s * 0.016;
-    for (const l of [0, 1]) { c.save(); if (l) { c.translate(s, 0); c.scale(-1, 1); } c.beginPath(); c.moveTo(s * 0.3, s * 0.95); c.lineTo(s * 0.07, s * 0.6); c.stroke(); c.lineWidth = s * 0.009; c.beginPath(); c.moveTo(s * 0.3, s * 0.85); c.lineTo(s * 0.07, s * 0.5); c.stroke(); for (let i = 0; i < 7; i++) { const x = 0.3 - i * 0.036, y = 0.95 - i * 0.055; c.beginPath(); c.moveTo(s * x, s * y); c.lineTo(s * x, s * (y - 0.1)); c.stroke(); } c.lineWidth = s * 0.016; c.restore(); }
-    // as poltronas e o abajur
-    for (const [x, cor] of [[0.24, P.chalePortaVermelha], [0.76, P.chalePortaVerde]] as const) { c.fillStyle = css(cor); c.beginPath(); c.ellipse(s * x, s * 0.87, s * 0.055, s * 0.07, 0, 0, 7); c.fill(); c.fillStyle = css(cor, -0.08); c.fillRect(s * (x - 0.065), s * 0.88, s * 0.13, s * 0.07); }
-    // o lustre de roda, com as velas
-    c.strokeStyle = '#5a3620'; c.lineWidth = s * 0.008; c.beginPath(); c.moveTo(s * 0.5, s * 0.08); c.lineTo(s * 0.5, s * 0.36); c.moveTo(s * 0.5, s * 0.3); c.lineTo(s * 0.36, s * 0.4); c.moveTo(s * 0.5, s * 0.3); c.lineTo(s * 0.64, s * 0.4); c.stroke();
-    c.lineWidth = s * 0.018; c.beginPath(); c.ellipse(s * 0.5, s * 0.41, s * 0.155, s * 0.03, 0, 0, 7); c.stroke();
-    for (let i = 0; i < 7; i++) { const x = 0.5 + Math.cos(i * 0.9) * 0.155, y = 0.4 + Math.sin(i * 0.9) * 0.03, h = c.createRadialGradient(s * x, s * (y - 0.03), 0, s * x, s * (y - 0.03), s * 0.045); h.addColorStop(0, 'rgba(255,255,240,1)'); h.addColorStop(0.3, 'rgba(255,240,180,0.8)'); h.addColorStop(1, 'rgba(255,220,140,0)'); c.fillStyle = h; c.fillRect(s * (x - 0.05), s * (y - 0.08), s * 0.1, s * 0.1); }
-  }, 1024);
-  t.repeat.set(1, 1);
-  return t;
-}
-let doSalao: THREE.MeshToonMaterial | null = null;
-function vidroDoSalao(): THREE.MeshToonMaterial {
-  if (doSalao) return doSalao;
-  const m = toon(0xffffff, { mapa: salaoPintado() }).clone();
-  m.emissive = new THREE.Color(0xffffff); m.emissiveMap = salaoPintado(); m.emissiveIntensity = 0.45;
-  return (doSalao = m);
-}
-
 export class CasaGrande {
   readonly group: THREE.Group;
   private readonly fumaca = new FumacaDeChamine(11, 1.35);
@@ -73,23 +38,27 @@ export class CasaGrande {
   private readonly lampioes: THREE.Group[] = [];
   private t = 0;
 
-  constructor() {
+  private readonly salaoDeDentro: SalaoDaCasaGrande;
+
+  constructor(vento: Vento) {
     const o = new Obra(), g = o.group;
     this.pernas(o); this.piso(g); this.salao(o); this.telhado(o); this.varanda(o); this.chamine(g); this.miudezas(o);
     this.group = o.fechar('casa-grande');
-    fundir(juntarCores(this.group));
+    juntarComodos(this.group); fundir(juntarCores(this.group)); juntarVidros(this.group);
+    this.salaoDeDentro = new SalaoDaCasaGrande(noTelhado, FRENTE, vento); this.group.add(this.salaoDeDentro.group);
   }
 
   // ------------------------------------------------------------------ as pernas de pedra
   private pernas(o: Obra): void {
     const g = o.group, meio = (D + F) / 2, l = F - D;
     for (const s of [-1, 1]) {
-      blocoDePedra(g, l, Y + 1.2, Z * 2, s * meio, -1.3, 0, 3 + s);
+      const h = (Y + 1.2) / 2 - 1.3, vao = (x: number, y: number, w: number, a: number): Array<readonly [number, number]> => caixaDeFuro(x - w / 2, y - h, x + w / 2, y + a - h);
+      blocoDePedra(g, l, Y + 1.2, Z * 2, s * meio, -1.3, 0, 3 + s, { frente: [vao(s * 1.0, 0.95, 0.95, 1.05)], lado: [-2.3, 1.9].map((x) => vao(x, 1.0, 1.05, 1.15)), s });
       // o respaldo de madeira em cima da pedra
       tabua(g, l + 0.24, 0.24, Z * 2 + 0.24, P.chaleViga, s * meio, Y - 0.16, 0);
       const f = o.quadro(s * meio, 0, Z, 0);
       porta(f, s * -0.62, 0.02, 1.2, 2.1, s > 0 ? P.chalePortaVermelha : P.chalePortaVerde);
-      janela(o, f, s * 1.0, 0.95, { largura: 0.95, alto: 1.05, jeito: 1 + (s > 0 ? 1 : 0), flores: FLORES, semente: 4 + s });
+      janela(o, f, s * 1.0, 0.95, { largura: 0.95, alto: 1.05, jeito: 1 + (s > 0 ? 1 : 0), flores: FLORES, semente: 4 + s, comodo: comodo(s > 0 ? 'cozinha' : 'leitura') });
       // o telhadinho em cima da porta, com as duas mãos-francesas
       const tx = s * -0.62;
       aguaDeTelhado(g, o.telhas, { alto: v3(s * meio + tx - 0.95, 2.86, Z - 0.02), ao: v3(1, 0, 0), comprimento: 1.9, desce: v3(0, -0.46, 0.888), queda: 0.95, cor: P.chaleTelhaVerde, semente: 8 + s, fiada: 0.33, largura: 0.3, musgo: 0.3 });
@@ -97,7 +66,7 @@ export class CasaGrande {
       this.lampioes.push(lampiao(f, tx + s * 1.02 * -1, 2.24, 0.2, 1, 1.1)); tora(f, v3(tx - s * 1.02, 2.26, 0), v3(tx - s * 1.02, 2.26, 0.28), 0.018, P.chaleFerro, { gomos: 6 });
       // o lado de fora: duas janelas, e a hera que sobe na pedra
       const lado = o.quadro(s * F, 0, 0, s * Math.PI / 2);
-      for (const x of [-2.3, 1.9]) janela(o, lado, x, 1.0, { largura: 1.05, alto: 1.15, jeito: x > 0 ? 0 : 1, folhas: s > 0 ? P.chalePortaVermelha : P.chalePortaVerde, flores: FLORES, semente: 9 + x + s });
+      for (const x of [-2.3, 1.9]) janela(o, lado, x, 1.0, { largura: 1.05, alto: 1.15, jeito: x > 0 ? 0 : 1, folhas: s > 0 ? P.chalePortaVermelha : P.chalePortaVerde, flores: FLORES, semente: 9 + x + s, comodo: comodo(x > 0 ? 'aquario' : s > 0 ? 'despensa' : 'cozinha') });
     }
     // a pilha de lenha encostada na perna da direita, debaixo do beiral
     const rnd = sorteio(515);
@@ -120,10 +89,9 @@ export class CasaGrande {
     const g = o.group, meia = 5.45, tab = paredeDeTabuas(P.chaleTabua), f = o.quadro(0, 0, FRENTE, 0);
     const vao: Array<readonly [number, number]> = [[-3.6, Y + 0.05], [3.6, Y + 0.05], [3.6, noTelhado(3.6) - 0.95], [0, TOPO - 1.05], [-3.6, noTelhado(3.6) - 0.95]];
     parede(f, [[-meia, Y], [meia, Y], [meia, noTelhado(meia) - 0.12], [0, TOPO - 0.12], [-meia, noTelhado(meia) - 0.12]], tab, [vao]);
-    // o vidro: a pintura do salão no contorno do vão
-    const forma = new THREE.Shape(vao.map(([x, y]) => new THREE.Vector2(x, y))), geo = new THREE.ShapeGeometry(forma), uv = geo.attributes.uv as THREE.BufferAttribute, y0 = Y + 0.05, y1 = TOPO - 1.05;
-    for (let i = 0; i < uv.count; i++) uv.setXY(i, (uv.getX(i) + 3.6) / 7.2, (uv.getY(i) - y0) / (y1 - y0));
-    por(f, geo, vidroDoSalao(), 0, 0, -0.1);
+    // o vidro (o que se vê atrás dele é o salão de verdade: `salaoDaCasaGrande.ts`)
+    const y0 = Y + 0.05; const v = por(f, new THREE.ShapeGeometry(new THREE.Shape(vao.map(([x, y]) => new THREE.Vector2(x, y)))), toon(P.chaleVidro, { opacity: 0.1 }), 0, 0, -0.1); v.name = 'vidro-da-janela'; v.userData.semSombra = true; v.renderOrder = 5;
+    const refl = new THREE.ShapeGeometry([[-2.9, 0.5], [-2.2, 0.16], [0.9, 0.42]].map(([x, l]) => new THREE.Shape([[x, y0 + 0.1], [x + l, y0 + 0.1], [x + l + 1.1, y0 + 3.2], [x + 1.1, y0 + 3.2]].map(([a, b]) => new THREE.Vector2(a, b))))); const rf = por(f, refl, toon(0xffffff, { opacity: 0.12, glow: 1 }), 0, 0, -0.09); rf.name = 'reflexo-da-janela'; rf.userData.semSombra = true; rf.renderOrder = 6;
     // o caixilho: os montantes até a linha do telhado, as duas travessas, e a moldura inclinada
     const alto = (x: number): number => TOPO - 1.05 - Math.abs(x) * ((TOPO - 1.05 - (noTelhado(3.6) - 0.95)) / 3.6);
     for (const x of [-3.6, -2.4, -1.2, 0, 1.2, 2.4, 3.6]) { const h = alto(x) - y0; tabua(f, Math.abs(x) > 3 ? 0.16 : 0.09, h, 0.13, P.chaleCaixilho, x, y0 + h / 2, 0.0); }
@@ -138,13 +106,13 @@ export class CasaGrande {
     // as alas, em cima de cada perna: a paredinha da frente, a janela com a jardineira e o lado
     for (const s of [-1, 1]) {
       const c = 7.4, zf = FRENTE - 0.3, q = o.quadro(s * c, 0, zf, 0), cume = 7.8, cai = 1.05;
-      parede(q, [[-2.0, Y], [1.6 * 1, Y], [1.6, cume - 1.6 * cai - 0.1], [0, cume - 0.1], [-2.0, cume - 2.0 * cai - 0.1]].map(([x, y]) => [s > 0 ? x : -x, y] as const), paredeDeTabuas(P.chaleTabuaClara));
-      janela(o, q, s * 0.35, Y + 1.0, { largura: 1.25, alto: 1.35, jeito: s > 0 ? 0 : 1, folhas: s > 0 ? P.chalePortaAzul : P.chalePortaAmarela, flores: FLORES, semente: 20 + s });
+      parede(q, [[-2.0, Y], [1.6 * 1, Y], [1.6, cume - 1.6 * cai - 0.1], [0, cume - 0.1], [-2.0, cume - 2.0 * cai - 0.1]].map(([x, y]) => [s > 0 ? x : -x, y] as const), paredeDeTabuas(P.chaleTabuaClara), [caixaDeFuro(s * 0.35 - 0.625, Y + 1.0, s * 0.35 + 0.625, Y + 2.35)]);
+      janela(o, q, s * 0.35, Y + 1.0, { largura: 1.25, alto: 1.35, jeito: s > 0 ? 0 : 1, folhas: s > 0 ? P.chalePortaAzul : P.chalePortaAmarela, flores: FLORES, semente: 20 + s, comodo: comodo(s > 0 ? 'quarto' : 'leitura') });
       por(q, coracao(0.16), toon(P.chaleVidroAceso, { glow: 0.5 }), s * 0.1, cume - 0.85, 0.005);
       tora(q, v3(s * 1.62, Y - 0.2, 0.02), v3(s * 1.62, cume - 1.62 * cai, 0.02), 0.14, P.chaleTora);
       const lado = o.quadro(s * F, 0, 0, s * Math.PI / 2);
-      parede(lado, [[-zf, Y], [Z - 0.5, Y], [Z - 0.5, 6.0], [-zf, 6.0]], paredeDeTabuas(P.chaleTabuaClara));
-      for (const x of [-2.2, 1.8]) janela(o, lado, x, Y + 0.85, { largura: 1.05, alto: 1.15, jeito: x > 0 ? 1 : 0, folhas: s > 0 ? P.chalePortaAzul : P.chalePortaAmarela, flores: FLORES, semente: 30 + x + s });
+      parede(lado, [[-zf, Y], [Z - 0.5, Y], [Z - 0.5, 6.0], [-zf, 6.0]], paredeDeTabuas(P.chaleTabuaClara), [-2.2, 1.8].map((x) => caixaDeFuro(x - 0.525, Y + 0.85, x + 0.525, Y + 2.0)));
+      for (const x of [-2.2, 1.8]) janela(o, lado, x, Y + 0.85, { largura: 1.05, alto: 1.15, jeito: x > 0 ? 1 : 0, folhas: s > 0 ? P.chalePortaAzul : P.chalePortaAmarela, flores: FLORES, semente: 30 + x + s, comodo: comodo(x > 0 ? 'quarto' : 'leitura') });
       // os dois telhadinhos da ala
       const z0 = ATRAS + 0.35, comp = zf + 1.0 - z0;
       aguaDeTelhado(g, o.telhas, { alto: v3(s * c, cume, z0), ao: v3(0, 0, 1), comprimento: comp, desce: v3(s * 0.69, -0.724, 0), queda: 3.75, cor: P.chaleTelhaVerde, semente: 40 + s, fiada: 0.5, largura: 0.42, musgo: 0.55 });
@@ -155,7 +123,7 @@ export class CasaGrande {
     // o fundo, que só as câmeras de cena veem
     const t = o.quadro(0, 0, -FRENTE, Math.PI);
     parede(t, [[-F, Y], [F, Y], [F, 6.0], [meia, 6.0], [0, TOPO - 0.12], [-meia, 6.0], [-F, 6.0]], tab, [caixaDeFuro(-0.9, Y + 1, 0.9, Y + 2.4)]);
-    janela(o, t, 0, Y + 1, { largura: 1.8, alto: 1.4, jeito: 1, montantes: 2 });
+    janela(o, t, 0, Y + 1, { largura: 1.8, alto: 1.4, jeito: 1, montantes: 2, comodo: comodo('leitura') });
   }
 
   // ------------------------------------------------------------------ o telhado grande
@@ -238,7 +206,7 @@ const muro = { espessura: 0.06, altura: 2.98, cobre: 0.8, queda: 2.3 } as const;
 
   update(dt: number): void {
     this.t += dt;
-    this.fumaca.update(dt);
+    this.fumaca.update(dt); this.salaoDeDentro.update(dt);
     this.catavento.rotation.y = 0.6 + Math.sin(this.t * 0.35) * 0.5 + Math.sin(this.t * 0.83) * 0.16;
     this.lampioes.forEach((l, i) => { l.rotation.z = Math.sin(this.t * 1.1 + i * 1.3) * 0.045; });
   }

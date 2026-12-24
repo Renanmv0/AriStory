@@ -188,7 +188,7 @@ if (faz('elenco')) {
       b.group.traverse((o) => { if (!o.isMesh) return; const a = o.geometry.attributes.position; tri += (o.geometry.index?.count ?? a.count) / 3; for (let q = o; q; q = q.parent) if (!q.visible) return; for (let i = 0; i < a.count; i++) { v.fromBufferAttribute(a, i).applyMatrix4(o.matrixWorld); mn = Math.min(mn, v.y); mx = Math.max(mx, v.y); } });
       g.setCameraOmbro(new V(6 + mx * 1.1, mx * 0.75, 6 + mx * 1.6), new V(6, mx * 0.5, 6), 36); return { pe: mn, alto: mx, tri: Math.round(tri) };
     }, id);
-    ok(Math.abs(m.pe) < 0.02 && m.alto > 0.3 && m.alto < 1.8, `${id}: o pé no chão (${m.pe.toFixed(3)}), ${m.alto.toFixed(2)} m, ${m.tri} triângulos`); await foto(`elenco-${id}`);
+    ok(Math.abs(m.pe) < 0.02 && m.alto > 0.3 && m.alto < (id === 'aquino' ? 2.6 : 1.8), `${id}: o pé no chão (${m.pe.toFixed(3)}), ${m.alto.toFixed(2)} m, ${m.tri} triângulos`); await foto(`elenco-${id}`);
   }
   // (abrir o avião embarca o Bento e o Beto: aí eles saem do saguão, e quem começa de novo os encontra lá)
   const gemeosNoSaguao = () => p.evaluate(() => window.jogo.current.world.root.children.filter((o) => /visitante-(bento|beto)/.test(o.userData.peca)).length);

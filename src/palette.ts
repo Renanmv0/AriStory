@@ -2299,6 +2299,8 @@ export const PALETTE = {
   falaPelusa: 0xc9b8a6, // o bege-acinzentado do pelo
   falaPietro: 0x1f63c6, // o azul do pavão
   // a turma do aeroporto (`entities/bichos/aeroporto/`, docs/VIAGEM-DOS-BEBITOS.md)
+  falaAquino: 0x3a5484, // o azul do terno
+  falaNemesio: 0xe9762c, // o laranja das escamas
   falaToco: 0xd98f1e, // o capacete de obra
   falaTora: 0xc9544a, // o lenço xadrez
   falaGravetinho: 0x5f9e3a, // a folha na cabeça
@@ -4217,6 +4219,14 @@ export const PALETTE = {
   bambu: 0xd9c06a, bambuNo: 0xa98c3f, linhaDePesca: 0xfdfaf0, boinhaVermelha: 0xe85a4f,
   tralhaBota: 0x4f8f6a, tralhaBotaSola: 0x33493d, tralhaPatinho: 0xffd23f, tralhaBico: 0xf58a3a, tralhaLata: 0xc9d3db, tralhaXicara: 0xf3a7b8, tralhaLente: 0x7ec4e8, tralhaGuarda: 0xf0566e,
   confianca: 0xf2607d, confiancaVazia: 0x5c3550, confiancaBorda: 0xfff6ea,
+  // ---- a CASA GRANDE por dentro: o dono do condomínio (um ursão de terno), o peixe secretário e os aquários
+  ursaoPelo: 0x5c4133, ursaoPeloClaro: 0x7d5a47, ursaoFocinho: 0xd3ad87, ursaoPrata: 0xdad3ca, ursaoNariz: 0x2b1f1d, ursaoBoca: 0x7a2f35, ursaoLingua: 0xe88a88,
+  ursaoTerno: 0x3a4d78, ursaoTernoLapela: 0x566ca0, ursaoColete: 0x8e3b49, ursaoCamisa: 0xfdf8ee, ursaoGravata: 0x2f918d, ursaoSapato: 0x3c2824, ursaoOuro: 0xe6b34a,
+  nemesioEscama: 0xf98a35, nemesioEscamaClara: 0xffb45c, nemesioBarriga: 0xffe9c9, nemesioVeu: 0xffc58a, nemesioVeuPonta: 0xfff0dc, nemesioGravata: 0x2b2a38,
+  aquarioFundo: 0x0e557d, aquarioMeio: 0x2495ba, aquarioClaro: 0x7fdce0, aquarioLuz: 0xd2fbf2, aquarioAreia: 0xf1dcb0, aquarioPedra: 0x7f8ba6,
+  coralRosa: 0xf57f97, coralLaranja: 0xff9a5a, coralRoxo: 0x9a78d6, coralAmarelo: 0xffd56b, algaClara: 0x7ccf73, algaFunda: 0x3d9a72,
+  peixePalhaco: 0xff7b2e, peixeCirurgiao: 0x2f66e0, peixeCirurgiaoCauda: 0xffd83b, peixeBorboleta: 0xffdf45, peixeNeon: 0x2fd0ee, peixeNeonCauda: 0xf2425e, peixeDisco: 0xe56a4a, peixeDiscoRisco: 0x4fc7c4, peixeBaiacu: 0xf2d489, peixeBaiacuPinta: 0xb98544, peixeArraia: 0x6f86b8, peixeArraiaBarriga: 0xe9eefa, cavaloMarinho: 0xffb03b, cavaloMarinhoCrista: 0xf07a4a, aguaViva: 0xf7b6e2, aguaVivaLuz: 0xffe3f6,
+  gabineteParede: 0x5f7d74, gabineteLambri: 0x7a4a2e, gabineteLambriClaro: 0x986040, gabineteCouro: 0x2f6a5c, gabineteTapete: 0x9c3f45, gabineteTapeteBorda: 0xe8c27a,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

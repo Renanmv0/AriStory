@@ -1,7 +1,7 @@
 import type { SceneDef } from '../core/types';
 import { PALETTE as P } from '../palette';
 import { CameraDePerto, relogio } from '../eventos/aeroporto/ajudantes';
-import { CENA_DO_VIP } from '../eventos/chales/chaleVip';
+import { CENA_DO_VIP } from '../eventos/chales/acesso';
 import { dentroDoVip, maisRaros, pisoDoSalao } from '../eventos/chales/dentroDoVip';
 import { CENA_DOS_CHALES } from '../eventos/ViagemDosBebitos';
 import { Redomas, SALAO as S, SalaDoFogo, Vitrola, assentarOSalao, banhoDoVip, camaDoVip, cantoDeLer, cascaDoSalao, cozinhaDoVip } from '../world/chales/chaleVipPorDentro';

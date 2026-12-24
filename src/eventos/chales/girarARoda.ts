@@ -232,7 +232,7 @@ export function rodaDaSorteNosChales(w: WorldBuilder, o: { roda: RodaDaSorte; ag
   /** a conversa depois de um prêmio: só quando ele merece (comum repetido não para o jogo) */
   const comentar = async (g: GameAPI, s: OQueSaiu): Promise<void> => {
     const n = g.roda().giros, nome = chaveiroPorId(s.id)?.nome ?? '';
-    if (s.raridade === 'secreta') { await conversa(g, [[A, 'Esse chaveiro é uma chave.'], [R, 'É uma chave de VERDADE.'], [A, 'Com um coração na ponta. Onde foi que a gente viu um coração igual?'], [R, 'Na fechadura do chalé grandão. Lá em cima.'], [A, '…vamos guardar bem.']]); return; }
+    if (s.raridade === 'secreta') { await conversa(g, [[A, 'Esse chaveiro é uma chave.'], [R, 'É uma chave de VERDADE.'], [A, 'Com um coração na ponta. Onde foi que a gente viu um coração igual?'], [R, 'Na fechadura do chalé grandão. Lá em cima.'], [A, 'Será que o dono do condomínio sabe o que ela abre?']]); return; }
     if (!s.novo) { if (g.flag('chales:primeiro-repetido')) return; g.setFlag('chales:primeiro-repetido'); await conversa(g, [[A, 'Esse a gente já tinha.'], [R, 'Mas veio com moedinha, olha.'], [A, 'Juntando bastante, dá pra trocar por um que falta.'], [R, 'Então repetido também presta.']]); return; }
     if (n <= 1) { await conversa(g, [[R, `${nome}!`], [A, 'Que coisa mais bem feitinha!'], [R, 'Tava boiando no rio dentro de uma BOLOTA.'], [A, 'Vou pendurar na cintura agora mesmo.']]); return; }
     const raras: ReadonlyArray<readonly Fala[]> = [[[A, 'Rosada! Quando fica rosada é boa!'], [R, 'Eu vi primeiro.']], [[R, 'Olha o acabamento disso.'], [A, 'Você falou igual vendedor.']], [[A, 'Esse vai combinar com tudo.'], [R, 'Você fala isso de todos.']]];

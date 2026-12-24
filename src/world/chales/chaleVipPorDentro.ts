@@ -54,7 +54,7 @@ function paisagem(cachoeira: boolean): THREE.CanvasTexture {
   return t;
 }
 const vistas = new Map<boolean, THREE.MeshToonMaterial>();
-function vista(cachoeira: boolean): THREE.MeshToonMaterial { let m = vistas.get(cachoeira); if (!m) { const t = paisagem(cachoeira); m = toon(0xffffff, { mapa: t }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = t; m.emissiveIntensity = 0.55; vistas.set(cachoeira, m); } return m; }
+export function vista(cachoeira: boolean): THREE.MeshToonMaterial { let m = vistas.get(cachoeira); if (!m) { const t = paisagem(cachoeira); m = toon(0xffffff, { mapa: t }).clone(); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = t; m.emissiveIntensity = 0.55; vistas.set(cachoeira, m); } return m; }
 
 // ================================================================== a casca
 

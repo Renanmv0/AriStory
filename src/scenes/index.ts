@@ -24,6 +24,8 @@ import { dentroDoAviao } from './dentroDoAviao';
 import { salaDeEmbarque } from './salaDeEmbarque';
 import { chales } from './chales';
 import { chaleVip } from './chaleVip';
+import { casaGrande } from './casaGrande';
+import { nossoChale } from './nossoChale';
 import { villaLobos } from './villaLobos';
 
 /**
@@ -38,7 +40,7 @@ export const SCENES: Record<string, SceneDef> = {
   [villaLobos.id]: villaLobos,
   ...((NATAL_NO_JOGO || TESTE_DE_NATAL) ? {[ceiaDeNatal.id]:ceiaDeNatal} : {}),
   // o aeroporto da viagem dos bebitos, em construção: só no `?aeroporto` (eventos/ViagemDosBebitos.ts)
-  ...(viagemNestaPagina() ? { [aeroporto.id]: aeroporto, [estacionamentoDoAeroporto.id]: estacionamentoDoAeroporto, [salaDeEmbarque.id]: salaDeEmbarque, [corredorDoAviao.id]: corredorDoAviao, [dentroDoAviao.id]: dentroDoAviao, [chales.id]: chales, [chaleVip.id]: chaleVip } : {}),
+  ...(viagemNestaPagina() ? { [aeroporto.id]: aeroporto, [estacionamentoDoAeroporto.id]: estacionamentoDoAeroporto, [salaDeEmbarque.id]: salaDeEmbarque, [corredorDoAviao.id]: corredorDoAviao, [dentroDoAviao.id]: dentroDoAviao, [chales.id]: chales, [chaleVip.id]: chaleVip, [casaGrande.id]: casaGrande, [nossoChale.id]: nossoChale } : {}),
   // a frente da casa do Ari (o jardim e a garagem do Bebito Mobile). Só se chega com a
   // chave do carro ligada (`eventos/BebitoMobile.ts`): sem ela, a porta da casa sai no parque
   [frenteDaCasa.id]: frenteDaCasa,

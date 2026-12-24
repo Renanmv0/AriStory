@@ -19,9 +19,11 @@ O destino da viagem dos bebitos.
 > personagens. Ainda quero adicionar coisas ao aeroporto […] Claro que no destino a gente vai chegar em um aeroporto menor,
 > onde nós pegaríamos um táxi para esse chalé. Ainda não decidi o nome do condomínio de chalés, ou do resort no caso.
 
-**Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas e a pescaria); e o CHALÉ VIP, por fora e por dentro.** ESCONDIDO, no mesmo ambiente de teste do aeroporto:
+**Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas e a pescaria); o CHALÉ VIP, a CASA GRANDE com o dono do
+condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesmo ambiente de teste do aeroporto:
 
 - `https://renanmv0.github.io/AriStory/?aeroporto&chales` abre direto lá, no save à parte (`aristory.save.v1.aeroporto`);
+- `…/?aeroporto&chales&casa` abre dentro da casa grande (a primeira visita ao dono); `…&coracao`, no chalé dos dois, já com a chave;
 - `…/?aeroporto&chales&vip` abre dentro do Chalé VIP; `…/?aeroporto&chales&chaveiros` dá um de cada chaveiro (a chave junto);
 - a chave é a da viagem (`VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
 - por enquanto se sai pelo pórtico, de volta ao saguão do aeroporto.
@@ -33,10 +35,10 @@ O destino da viagem dos bebitos.
 3. no aeroporto grande, o lugar de ver os destinos (o globo e o painel de palhetas já existem no saguão), e o avião que
    passa a ir de verdade para lá (hoje ele dá uma volta e pousa no mesmo lugar);
 4. a questzinha no clube ou no Villa-Lobos: alguém conta que tem um aeroporto perto;
-5. por dentro: ✅ o Chalé VIP; faltam a casa grande (é lá que vai morar o DONO do condomínio) e o chalé dos dois;
+5. ✅ por dentro: o Chalé VIP, a casa grande (com o DONO do condomínio) e o chalé dos dois;
 6. mais personagens (o dono do bilhete "Volto já. Fui ver o rio." é a porta aberta para um) e o MISTÉRIO.
 
-**Perguntas ao Renan:** o nome do resort; os nomes e as falas dos castores; o que fica, o que sai e o que falta no lugar; e
+**Perguntas ao Renan:** o nome do resort; os nomes e as falas dos castores, do urso e do peixe; o que fica, o que sai e o que falta no lugar; e
 que tipo de mistério ele imagina.
 
 **O que ele pediu depois (2026-12-24)**, palavra por palavra — o detalhe em "O gacha, os chaveiros e o chalé especial":
@@ -65,10 +67,18 @@ que tipo de mistério ele imagina.
 > e diz que é o premio secreto, acesso ao Chale VIP! Mas por agora foque em construir o chale maior! Nao precisa ser grande como
 > o predio central, mas um chale mais espaçoso e mais premium
 
+> O predio central (que fica acima do lago) tem as janelas como desenhos mesmo, gostaria que fossem modelos na parte de dentro,
+> mas ao entrar pela porta sera outro ambiente (igual voce fez no chale vip). E o chale de coração é o primeiro que vamos usar
+> entao faça o interior dele tambem, mas menor do que o VIP claro. Antes de podermos entrar nele temos que falar com o dono do
+> condominio, que vai ser um Ursão alto e bem vestido, que é viciado em peixes, ele tem aquarios e quadros de peixes, mas ele não
+> come, so adora eles. Ele tem um aquario em cima da mesa com um peixe de estimação que fala engraçado, ele tenta falar com um
+> secretário chique mas sempre fala um fato interessante sobre peixes depois, uma curiosidade aleatoria sobre algum peixe. O Urso
+> é bem vestido e parece intimidador mas é gente boa, fala serio sobre o condomínio mas mais animaod falando sobre peixes
+
 E a descida de boia fica como está: "Por enquanto vamos deixar so a animação mesmo".
 
-**Provisório, à espera dele:** o nome da cena ("Os chalés do rio"), os nomes dos castores (Seu Toco, Dona Tora, Gravetinho),
-TODAS as falas e os textos das memórias. Não há placa com nome em lugar nenhum do resort, de propósito.
+**Provisório, à espera dele:** o nome da cena ("Os chalés do rio"), os nomes dos castores (Seu Toco, Dona Tora, Gravetinho), do
+urso (Seu Aquino) e do peixe (Nemésio), TODAS as falas e os textos das memórias. Não há placa com nome em lugar nenhum do resort, de propósito.
 
 ## O lugar
 
@@ -90,7 +100,7 @@ floresta. Seis chalezinhos (o do coração é o dos dois), a fogueira, o ofurô,
 | o ofurô | de roupa de banho, "sopa de bebito" |
 | a mata | a rede, a fogueira, três troncos de sentar, e a **roda de cogumelos** que acende um por um — a semente do mistério: ninguém explica |
 | a chegada | o **mural dos chaveiros** (abaixo) |
-| as portas | o chalé do coração e a casa grande, trancados |
+| as portas | a **casa grande** (aberta: é lá que se fala com o dono), o **chalé do coração** (só com a chave que ele dá) e o Chalé VIP |
 
 Memórias: "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da barragem", "O mural dos chaveiros".
 
@@ -186,6 +196,35 @@ Por partes, nesta ordem:
   conchinha, cochilar), as redomas, a vitrola que toca a dança dos dois, a cozinha e a banheira. Memórias: "O Chalé VIP", "A cama
   de roupa", "Para dois", "Fogueira com botão" e "O sabor é rosa". Falas e textos PROVISÓRIOS.
 
+## A casa grande e o dono do condomínio
+
+**As chaves** (`src/eventos/chales/acesso.ts`): o Seu Aquino dá a do chalé do coração na primeira conversa; e, com o chaveiro que é
+uma chave (o prêmio secreto da roda) na coleção, a conversa seguinte com ele são os PARABÉNS, que liberam o Chalé VIP. O chaveiro
+sozinho não abre mais a porta (quem já tinha entrado continua entrando).
+
+- **por fora** (`world/chales/casaGrande.ts`): as janelas não são mais pintura. Atrás da vidraça grande mora um salão de verdade
+  (`SalaoDaCasaGrande`, em `salaoDaCasaGrande.ts`): o aquário aceso com os peixes nadando, a mesa com o Nemésio de miniatura, o
+  mezanino de livros, os retratos, a lareira embaixo da chaminé, o lustre. Atrás de cada janelinha, um cômodo de 95 cm de fundo
+  (`comodo('cozinha' | 'leitura' | 'quarto' | 'despensa' | 'aquario')`) com cortina, prateleira e abajur: a parede tem o furo;
+- **por dentro** (a cena `casa-grande`, medidas em `GABINETE`): o gabinete verde do dono. O aquário-parede de 6 m com sete espécies
+  (`aquarios.ts`), a coluna dos cavalos-marinhos que dançam, a das águas-vivas, os retratos de peixes ilustres, a vigia no chão
+  com o rio passando embaixo, a maquete do condomínio (a luz do último chalé está acesa) e a mesa de audiência;
+- **o Seu Aquino** (`entities/bichos/chales/Aquino.ts`): 2,40 m, terno risca de giz, colete vinho, gravata de peixinhos. Seco no
+  condomínio, em festa nos peixes; **nunca comeu nenhum**. Pose por `tarefa`; a chave aparece na pata (`naPata`);
+- **o Nemésio** (`world/chales/peixeSecretario.ts`): o secretário, de monóculo, bigode e gravata-borboleta. Fala de escritório e não
+  aguenta: "A propósito!". As dezesseis curiosidades de `eventos/chales/curiosidades.ts` são **verdadeiras** — uma nova também
+  tem que ser. Peixe não tem pálpebra: ele não pisca, e se gaba disso;
+- **o que se faz** (`eventos/chales/dentroDaCasaGrande.ts`): a primeira visita (o urso de costas), a audiência (condomínio, peixes ou
+  só um oi), o Nemésio, a comida do aquário, os cavalos-marinhos, as águas-vivas, a galeria, a vigia e a maquete.
+
+## O chalé do coração, por dentro
+
+A cena `nosso-chale` (peças em `world/chales/nossoChalePorDentro.ts`, medidas em `RANCHO`): um cômodo só de 7,8 por 6,8 m debaixo do "A",
+um terço do VIP. A janela de coração, as duas claraboias, a cama com a colcha de retalhos, o fogareiro vermelho, o sofazinho, a
+cozinha de boneca, a mesinha com a cesta de boas-vindas (biscoito em forma de estrela: em forma de peixe o Seu Aquino não
+consegue) e o livro de visitas, onde o hóspede do último chalé também assinou, sem nome. O que se faz está em
+`eventos/chales/dentroDoNossoChale.ts`: a primeira vez, a cama (beijinho, conchinha, cochilar), o sofá, a cesta, a cozinha e o livro.
+
 ## O mapa do código
 
 - `src/world/chales/planta.ts` — **o rio é UMA conta**: por onde ele passa, a largura, a margem, o nível (com o degrau da
@@ -207,7 +246,8 @@ Por partes, nesta ordem:
 
 `scripts/chales.mjs` (~1 min por parte): FORA, ANDAR (a varredura de onde se pisa: ninguém na água fora da ponte, das pedras
 e do cais, e todo prompt alcançável), BOIA (tomada por tomada), FAZER (cada interação, com foto de cada fala), OBRA (a missão
-inteira, recarregando no meio), VIP (a porta sem e com a chave, a primeira vez lá dentro, cada canto do salão, o peso e a saída) e PESO. **O relógio é do teste**: a página não desenha sozinha, cada passo do jogo é de 0,05 s
+inteira, recarregando no meio), CASA (a primeira visita ao dono, fala por fala), CASA2 (cada canto da casa
+grande e os parabéns do prêmio secreto), CORACAO (sem e com a chave, a primeira vez, cada canto e a saída), VIP (a porta sem e com a chave, a primeira vez lá dentro, cada canto do salão, o peso e a saída) e PESO. **O relógio é do teste**: a página não desenha sozinha, cada passo do jogo é de 0,05 s
 e só a foto desenha — por isso a descida de um minuto roda em segundos.
 
 `node scripts/chaveiros.mjs /tmp/chv` testa os chaveiros (`SO=fora|save|painel|corpo|fotos|mural`, `IDS=` no corpo, `CEL=1`);
@@ -238,6 +278,13 @@ pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/
 - **Tranco se mede pela MUDANÇA do passo** de um quadro para o outro, e não pelo tamanho dele: subir depressa não é tranco.
 - **No salão do VIP, quem conversa fica AO LADO da peça, nunca entre ela e a câmera**: na primeira versão os dois tapavam as redomas, a
   vitrola e a ilha, e a coifa do fogo tapava o Ari no sofá. No celular em pé, três dessas tomadas têm câmera própria (`emPe`).
-- **O peso** (vista de longe): 309 a 393 desenhos (o salão do VIP, 253) e 382 a 560 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
+- **Tomada sem `fixa` recua sozinha no celular em pé**, e com uma cabeça atrás dela a câmera entrava no cabelo do Ari e na nuca do
+  urso: metade da conversa era um borrão marrom, só no celular. Tomada com alguém ou alguma coisa atrás é `fixa` e tem a versão `emPe()`.
+- **Quem acompanha se vira para quem joga** assim que é solto: para ele ficar de frente para a câmera, `g.holdCompanion` num ponto à
+  frente dele, e `g.freeCompanion()` no fim.
+- **O interior atrás de uma janela é UMA malha** (`juntarClaros`): cada cor com brilho próprio era um desenho a mais, e a vista da casa
+  foi de 393 para 632. Com a cor nos vértices (e a luz de dentro multiplicada nela) ficou em 419, com o aquário vivo, a mesma imagem.
+- **Foto de fora comparada com a de antes pede a MESMA ordem de tomadas**: a área da sombra segue a dupla, e a casa fora dela clareia.
+- **O peso** (vista de longe): 315 a 419 desenhos (o salão do VIP, 253; a casa grande por dentro, 294; o chalé do coração, 209) e 424 a 633 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
   veio viram uma malha só com a cor nos vértices (`juntarCores`, `world/fundir.ts`): um quarto dos desenhos a menos, a mesma
   imagem pixel a pixel.

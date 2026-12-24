@@ -1334,3 +1334,10 @@ fazem uma coreografia no mundo e voltam:
 - **Mundo de fora trocado por baixo de uma nuvem**: o `nublar(k)` põe um véu branco colado na lente; no branco cheio a pista vira céu.
 - **Turbulência** é a tomada que treme (`CameraDePerto.tremer`), com o mundo de fora balançando junto.
 - Cena que muda de estado no meio (chão ↔ ar) recarrega a si mesma por baixo da tela escura: quem está onde se decide no `build`.
+
+## Conversa sentada com câmera de cena: o celular em pé (a casa grande dos chalés)
+
+A `CameraDePerto` recua a tomada sozinha no celular em pé, a menos que ela seja `fixa`. Com gente sentada de frente uma para a outra, o
+recuo põe a câmera DENTRO da cabeça de quem está atrás dela — no computador fica perfeito, no celular é um borrão. Toda tomada com alguém
+atrás é `fixa: true`; se o assunto é largo (os dois nas poltronas), o celular ganha a dele, de lado (`get dupla()` com `emPe()`, em
+`eventos/chales/dentroDaCasaGrande.ts`). E fotografe a conversa inteira com `CEL=1`, fala por fala: foto de uma fala só não pega.

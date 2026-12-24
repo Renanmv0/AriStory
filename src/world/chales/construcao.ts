@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../../palette';
 import { toon } from '../../core/materials';
 import { uvEmMetrosPorTriangulo } from '../acabamento';
@@ -61,9 +62,16 @@ export function parede(q: THREE.Object3D, contorno: ReadonlyArray<readonly [numb
 }
 export const caixaDeFuro = (x0: number, y0: number, x1: number, y1: number): Array<readonly [number, number]> => [[x0, y0], [x1, y0], [x1, y1], [x0, y1]];
 
+export interface VaosDoBloco { frente: ReadonlyArray<ReadonlyArray<readonly [number, number]>>; lado: ReadonlyArray<ReadonlyArray<readonly [number, number]>>; /** o lado de fora: 1 é o `+X` */ s: number }
+/** a caixa de seis faces com os vãos recortados na da frente e na de fora */
+function caixaComVaos(l: number, a: number, p: number, v: VaosDoBloco): THREE.BufferGeometry {
+  const face = (w: number, furos: VaosDoBloco['frente']): THREE.BufferGeometry => { const f = new THREE.Shape([[-w / 2, -a / 2], [w / 2, -a / 2], [w / 2, a / 2], [-w / 2, a / 2]].map(([x, y]) => new THREE.Vector2(x, y))); for (const q of furos) f.holes.push(new THREE.Path(q.map(([x, y]) => new THREE.Vector2(x, y)))); return new THREE.ShapeGeometry(f); };
+  return mergeGeometries([face(l, v.frente).translate(0, 0, p / 2), face(l, []).rotateY(Math.PI).translate(0, 0, -p / 2), face(p, v.s > 0 ? v.lado : []).rotateY(Math.PI / 2).translate(l / 2, 0, 0), face(p, v.s < 0 ? v.lado : []).rotateY(-Math.PI / 2).translate(-l / 2, 0, 0), new THREE.PlaneGeometry(l, p).rotateX(-Math.PI / 2).translate(0, a / 2, 0)])!;
+}
+
 /** o bloco de pedra (a perna da casa, a chaminé): quatro faces com o muro em metros, a quina quebrada por pedras */
-export function blocoDePedra(pai: THREE.Object3D, l: number, a: number, p: number, x: number, y: number, z: number, semente = 1): void {
-  const g = uvEmMetrosPorTriangulo(new THREE.BoxGeometry(l, a, p));
+export function blocoDePedra(pai: THREE.Object3D, l: number, a: number, p: number, x: number, y: number, z: number, semente = 1, /** os vãos de janela, no quadro de cada face (o meio do bloco é o zero) */ vaos?: VaosDoBloco): void {
+  const g = uvEmMetrosPorTriangulo(vaos ? caixaComVaos(l, a, p, vaos) : new THREE.BoxGeometry(l, a, p));
   // (a fiada corre deitada em todas as faces: o `v` é sempre a altura)
   const pos = g.attributes.position, nor = g.attributes.normal, uv = g.attributes.uv as THREE.BufferAttribute;
   for (let i = 0; i < pos.count; i++) if (Math.abs(nor.getY(i)) < 0.5) uv.setXY(i, (Math.abs(nor.getX(i)) > 0.5 ? pos.getZ(i) + z + 0.7 : pos.getX(i) + x) + semente * 0.31, pos.getY(i) + y + a / 2);
@@ -113,11 +121,11 @@ export function vidroAceso(jeito = 0): THREE.MeshToonMaterial {
   return m;
 }
 
-export interface OpcoesDaJanela { largura: number; alto: number; jeito?: number; folhas?: number | null; /** as cores das flores da jardineira */ flores?: readonly number[] | null; semente?: number; /** quantos montantes em pé */ montantes?: number }
+export interface OpcoesDaJanela { largura: number; alto: number; jeito?: number; folhas?: number | null; /** as cores das flores da jardineira */ flores?: readonly number[] | null; semente?: number; /** quantos montantes em pé */ montantes?: number; /** o cômodo de verdade atrás do vão, no lugar do vidro pintado (o vão é de quem levanta a parede) */ comodo?: (q: THREE.Object3D, x: number, y: number, l: number, a: number) => void }
 /** a janela no quadro da parede, com o meio em `x` e o peitoril em `y`: caixilho, cruz, venezianas abertas e a jardineira */
 export function janela(o: Obra, q: THREE.Object3D, x: number, y: number, op: OpcoesDaJanela): void {
   const { largura: l, alto: a } = op, e = 0.09;
-  por(q, new THREE.PlaneGeometry(l, a), vidroAceso(op.jeito ?? 0), x, y + a / 2, 0.012);
+  if (op.comodo) op.comodo(q, x, y, l, a); else por(q, new THREE.PlaneGeometry(l, a), vidroAceso(op.jeito ?? 0), x, y + a / 2, 0.012);
   for (const s of [-1, 1]) tabua(q, e, a + 0.02, 0.1, P.chaleCaixilho, x + s * (l / 2 + e / 2 - 0.01), y + a / 2, 0.045);
   tabua(q, l + e * 2 + 0.08, e, 0.13, P.chaleCaixilho, x, y + a + e / 2 - 0.005, 0.05); tabua(q, l + e * 2 + 0.16, 0.07, 0.2, P.chaleCaixilho, x, y - 0.03, 0.07);
   const n = op.montantes ?? 1;

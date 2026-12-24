@@ -2,20 +2,18 @@ import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import { VIP, doVip } from '../../world/chales/planta';
 import type { WorldBuilder } from '../../world/WorldBuilder';
+import { CENA_DO_VIP, temAcessoAoVip, temPremioParaMostrar } from './acesso';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
 
 /**
  * O CHALÉ VIP POR FORA (`world/chales/chaleVip.ts`): a porta, o sofá do fogo e a banheira do deque.
  *
  * A HISTÓRIA que o Renan decidiu (2026-12-24, em `docs/CHALES.md`): a chave é o prêmio secreto da roda, e quem entrega o
- * acesso é o DONO DO CONDOMÍNIO, dentro do prédio central. Ele ainda não existe, então por enquanto a própria chave abre a
- * porta e libera a banheira. Quando ele nascer, `temAcesso` é o único lugar a mudar.
+ * acesso é o DONO DO CONDOMÍNIO, dentro do prédio central: o Seu Aquino (`acesso.ts`, `dentroDaCasaGrande.ts`).
  *
  * As falas são PROVISÓRIAS (minhas, até o Renan mandar as dele).
  */
-export const CENA_DO_VIP = 'chale-vip';
-export const CHAVE_DO_VIP = 'chave-do-chale';
-export const temAcesso = (g: GameAPI): boolean => g.quantosChaveiros(CHAVE_DO_VIP) > 0;
+
 const v3 = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z), noDeque = (x: number, y: number, z: number): THREE.Vector3 => { const [a, b] = doVip(x, z); return v3(a, y, b); };
 
 export function chaleVipPorFora(w: WorldBuilder, { cam, t }: { cam: CameraDePerto; t: Relogio }): void {
@@ -28,11 +26,12 @@ export function chaleVipPorFora(w: WorldBuilder, { cam, t }: { cam: CameraDePert
   w.interact({
     id: 'chales:vip-porta', x: P.x, z: P.z, radius: 1.3, label: 'Olhar a porta do Chalé VIP', icon: '🗝️',
     onInteract: async (g) => {
-      if (temAcesso(g)) {
+      if (temAcessoAoVip(g)) {
         g.lockPlayer(true); soltar(g, 0, VIP.frente + 0.95, giro + Math.PI); await cam.ir({ de: noDeque(1.9, 2.3, 5.7), para: noDeque(0, 1.45, 2.4), fov: 46, fovEmPe: 60 }, 1.2);
         if (!g.flag('chales:vip-entrou')) await conversa(g, [[R, 'Coração na chave.'], [A, 'Coração na fechadura.'], [R, 'Gira você.'], [A, 'Gira comigo.']]);
         g.som('porta'); await t.esperar(0.5); g.lockPlayer(false); g.goTo(CENA_DO_VIP, 'porta'); return;
       }
+      if (temPremioParaMostrar(g)) { await conversa(g, [[A, 'A chave entra!'], [R, 'Entra, mas não gira.'], [A, 'Será que tem que pedir pro dono?'], [R, 'A casa grande. Vamos.']]); return; }
       if (bateu++ > 0) { await conversa(g, bateu % 2 ? [[R, 'Continua trancado.'], [A, 'E continua lindo. Que raiva.']] : [[A, 'Se eu encostar o nariz no vidro dá pra ver a cama.'], [R, 'Dá pra ver a marca do seu nariz também.']]); return; }
       g.lockPlayer(true); soltar(g, 0, VIP.frente + 1.0, giro + Math.PI); g.holdCompanion(...doVip(0, VIP.frente));
       await cam.ir({ de: noDeque(3.0, 3.0, 9.4), para: noDeque(0.2, 3.1, 2.4), fov: 50, fovEmPe: 68 }, 1.8); await t.esperar(0.8);
@@ -65,7 +64,7 @@ export function chaleVipPorFora(w: WorldBuilder, { cam, t }: { cam: CameraDePert
   w.interact({
     id: 'chales:vip-banheira', x: PB.x, z: PB.z, radius: 1.2, label: 'Banheira de água quente', icon: '🫧',
     onInteract: async (g) => {
-      if (!temAcesso(g)) {
+      if (!temAcessoAoVip(g)) {
         g.lockPlayer(true); soltar(g, 1.9, 4.6, giro + 1.9); g.holdCompanion(...doVip(B.x, B.z)); await cam.ir({ de: noDeque(B.x + 0.4, D + 2.3, B.z + 4.6), para: noDeque(B.x - 1.35, D + 0.85, B.z + 0.5), fov: 50, fovEmPe: 62 }, 1.2);
         await conversa(g, olhou++ % 2 === 0 ? [[A, 'Tá ligada. Com luz e tudo.'], [R, 'E sem ninguém.'], [A, 'Só um pé.'], [R, 'É de quem tem a chave, bebito.'], [A, 'Então a gente ACHA essa chave.']] : [[R, 'Você já tá tirando o tênis?'], [A, 'Tava entrando uma pedrinha.']]);
         await cam.voltar(); g.freeCompanion(); g.lockPlayer(false); return; }

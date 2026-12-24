@@ -72,6 +72,22 @@ const PECAS = [
   ['vitrola', 'chale-vip', [], 'aeroporto'],
   ['canto-de-ler', 'chale-vip', [], 'aeroporto'],
   ['banho-do-vip', 'chale-vip', [], 'aeroporto'],
+  // a casa grande (por fora, com o salão atrás da vidraça, e por dentro) e o chalé do coração
+  ['casa-grande', 'chales', [], 'aeroporto'],
+  ['casca-do-gabinete', 'casa-grande', [], 'aeroporto'],
+  ['mesa-do-dono', 'casa-grande', [], 'aeroporto'],
+  ['assentos-do-gabinete', 'casa-grande', [], 'aeroporto'],
+  ['estante-do-gabinete', 'casa-grande', [], 'aeroporto'],
+  ['parede-da-galeria', 'casa-grande', [], 'aeroporto'],
+  ['maquete', 'casa-grande', [], 'aeroporto'],
+  ['vigia', 'casa-grande', [], 'aeroporto'],
+  ['aquario-parede', 'casa-grande', [], 'aeroporto'],
+  ['aquario-do-nemesio', 'casa-grande', [], 'aeroporto'],
+  ['casca-do-rancho', 'nosso-chale', [], 'aeroporto'],
+  ['cama-do-rancho', 'nosso-chale', [], 'aeroporto'],
+  ['fogareiro', 'nosso-chale', [], 'aeroporto'],
+  ['sofazinho', 'nosso-chale', [], 'aeroporto'],
+  ['cantinhos-do-rancho', 'nosso-chale', [], 'aeroporto'],
   // o provador de Natal na beira do portão (NATAL.md §5.14)
   ['provador-de-natal', 'villa-lobos&ate=dia', [], 'natal'],
   // o tablado das coelhinhas na praça da roda (`world/natal/tabladoDasCoelhas.ts`, só no dia 25)

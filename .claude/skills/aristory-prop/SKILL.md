@@ -2203,3 +2203,15 @@ verdade (`.claude/skills/aristory-testar`). Peça que ninguém usa não entra no
 - **Redoma de vidro some no claro**: opacidade 0,2 mais dois risquinhos brancos de reflexo (tubo fino) é o que diz que há vidro.
 - **Tubo de chaminé suspensa** para no meio do alto (4,5 m): comprido até a cumeeira, ele riscava a cozinha na isométrica.
 - **Tablado que se pisa** é `g.relevo` com a beira em rampa de 30 cm (`pisoDoSalao`).
+
+## Janela com o cômodo DE VERDADE atrás (a casa grande dos chalés, `world/chales/salaoDaCasaGrande.ts`)
+
+O Renan não gosta de janela pintada: atrás do vidro mora um cômodo modelado, raso.
+
+- **A parede tem o furo** (`parede(…, furos)`; na pedra, os `vaos` do `blocoDePedra`), e a `janela` recebe `comodo`: uma caixa de 95 cm
+  com as faces viradas para dentro, a cortina presa dos lados, a prateleira ou a cama no fundo e um abajur.
+- **Vidraça grande vista de cima**: a câmera de 34° enxerga o chão, o fundo e a parede do `−X`; o fundo fica a 3,5 m, e o que importa
+  (o aquário vivo) mora na parede do fundo, na altura da travessa do meio.
+- **Tudo pintado com `claro(cor, k)`** (a luz de dentro) e juntado no fim por `juntarClaros`, UMA malha com a cor nos vértices; os
+  vidros e os riscos de reflexo viram duas (`juntarVidros`). Solto, eram 240 desenhos a mais por quadro.
+- Nada lá dentro faz sombra: a sombra do telhado já cai na fachada.
