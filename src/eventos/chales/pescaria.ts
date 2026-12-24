@@ -148,7 +148,7 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
     const de = MOSTRA.clone(), ate = doPoco(j.cesta.u + alem, j.cesta.v, NO_FUNDO); alvo.copy(de); void cam.ir(emPe() ? T.pocoEmPe : T.poco, 1.7); await t.esperar(0.5); let entrou = false;
     await t.durante(1.1, (k) => { alvo.lerpVectors(de, ate, suave(k)); alvo.y += Math.sin(k * Math.PI) * 0.1; if (!entrou && alvo.y < NIVEL.alto) { entrou = true; g.som('cestinhaDesce'); agua.marola(alvo.x, alvo.z, 0.8); respingar(alvo, 10, 0.8); } });
     parado = false; desde = tempo;
-    await new Promise<void>((pronto) => { terminou = pronto; }); terminou = null; D.rodadas++; g.bump('pescaria.rodadas'); placar.fechar(); placar = null; parado = true;
+    await new Promise<void>((pronto) => { terminou = pronto; }); terminou = null; D.rodadas++; g.bump('pescaria.rodadas'); placar.fechar(); placar = null; parado = true; cardume.recolher = true;
     return j;
   };
   /** o E guarda a vara no meio da rodada, com a pergunta (lido DENTRO do quadro: a tecla de ação só vale nele) */
@@ -218,7 +218,7 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
         // (a conta anda em passos curtos, para um quadro engasgado não assustar ninguém)
         const [mu, mv] = manche(); sobra = Math.min(sobra + dt, 0.5); while (sobra >= 1 / 60) { sobra -= 1 / 60; j.passo(1 / 60, mu, mv); }
         avisar(); if (!subindo && j.migalhas > 0) doPoco(j.cesta.u + alem, j.cesta.v, NO_FUNDO + Math.sin(tempo * 1.8) * 0.012, alvo); placar?.restam(j.migalhas);
-        ondinha -= dt * (0.3 + j.pressa * 1.6); if (ondinha <= 0 && j.pressa > 0.22 && !subindo) { ondinha = 0.5; agua.marola(alvo.x, alvo.z, Math.min(0.75, 0.12 + j.pressa * 0.42)); }
+        ondinha -= dt * (0.3 + j.pressa * 1.6); if (ondinha <= 0 && j.pressa > 0.22 && !subindo) { ondinha = 0.8; agua.marola(alvo.x, alvo.z, Math.min(0.5, 0.1 + j.pressa * 0.28)); }
       }
       if (j) {
         cardume.update(j.peixes, dt, j.poco, alem); if (subindo) subir();

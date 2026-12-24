@@ -28,7 +28,7 @@ for (const [nome, f] of Object.entries({ ...JEITOS, 'delicado em pé': JEITOS.de
     let z = s * 7919 + 13; const j = new M.Pescaria(() => (z = (z * 16807) % 2147483647) / 2147483647, nome.endsWith('em pé') ? M.POCO_EM_PE : M.POCO), m = {}, antes = new Map();
     while (!j.acabou && j.t < 400) {
       const [a, b] = f(j, m); j.passo(1 / 60, a, b);
-      if (++n % 6 === 0 && j.t > 2) for (let a = 0; a < j.peixes.length; a++) for (let b = a + 1; b < j.peixes.length; b++) { pares++; if (M.apertoEntre(j.peixes[a], j.peixes[b]).quanto > (M.PEIXES[j.peixes[a].especie].tam + M.PEIXES[j.peixes[b].especie].tam) * 0.155) juntos++; }
+      if (++n % 6 === 0) for (let a = 0; a < j.peixes.length; a++) for (let b = a + 1; b < j.peixes.length; b++) { pares++; if (M.apertoEntre(j.peixes[a], j.peixes[b]).quanto > (M.PEIXES[j.peixes[a].especie].tam + M.PEIXES[j.peixes[b].especie].tam) * 0.155) juntos++; }
       for (const p of j.peixes) { const q = antes.get(p.n); if (q) salto = Math.max(salto, Math.hypot(p.u - q[0], p.v - q[1])); antes.set(p.n, [p.u, p.v]); if (j.vazia <= 0 && Math.hypot(p.u - j.cesta.u, p.v - j.cesta.v) < M.PEIXES[p.especie].tam * 0.45) dentro++; /* (com ela lá em cima, a água é deles) */ }
       for (const a of j.avisos.splice(0)) if (a.tipo === 'trocou' && a.peixe.especie === 'bigode') bigodes++;
     }

@@ -68,7 +68,7 @@ export const COISAS: Record<CoisaDoJogo, Monta> = {
     f.tubo(W, Array.from({ length: 16 }, (_, i): P3 => { const a = i * 0.62, r = 0.022 + i * 0.0076; return [-0.29 + Math.cos(a) * r, -0.47 + Math.sin(a) * r, -0.05]; }), 0.034, 34, 8);
     f.bola(P.chaveiroNuvemFundo, [0.022, 0.022, 0.012], [-0.29, -0.47, -0.012], undefined, 8);
     if (rara) nuvem(f, 0, -0.72, 0.02, 1.05);
-    return { topo: 0.33 };
+    return { topo: 0.33, z: rara ? -0.07 : 0 }; // (a voadora vai um dedo à frente: de colo, a nuvem entrava na perna)
   },
 
   frisbee: (f, rara) => {

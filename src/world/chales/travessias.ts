@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PALETTE as P } from '../../palette';
 import { toon } from '../../core/materials';
-import { fundir } from '../fundir';
+import { fundir, juntarCores } from '../fundir';
 import { por, torneado } from '../moveisDaBoutique';
 import { Obra, coracao, lampiao } from './construcao';
 import { PINTADA, geoPedra, madeira, pedra, pintada, tabua, tora, v3 } from './kit';
@@ -52,7 +52,7 @@ export function ponteDosChales(): THREE.Group {
   // as cabeceiras de pedra, no alto de cada margem
   for (const e of [-1, 1]) for (const [dx, dz, r] of [[-0.55, 1.35, 0.42], [0.1, 1.55, 0.36], [-0.55, -1.35, 0.44], [0.12, -1.5, 0.34], [-1.3, 1.42, 0.38], [-1.3, -1.42, 0.36]] as const) pedra(g, r, dz * 7 + e, e * (M + dx), -0.14 + (dx < -1 ? -0.12 : 0), dz, { achata: 0.7, musgo: 0.55 });
   g.position.set(EIXO_DA_PONTE.x, 0, EIXO_DA_PONTE.z); g.rotation.y = EIXO_DA_PONTE.giro;
-  return fundir(o.fechar('ponte-dos-chales'));
+  return fundir(juntarCores(o.fechar('ponte-dos-chales')));
 }
 
 /** as PEDRAS DE PULAR: chatas em cima (onde se pisa), com o musgo na beira; uma malha, já no lugar do mundo */
@@ -91,7 +91,7 @@ export function boiaDeDois(): THREE.Group {
     por(g, new THREE.CylinderGeometry(BOIA.raio - 0.16, BOIA.raio - 0.16, 0.03, 16), P.boiaBranca, s * BOIA.lado, 0.05, 0);
     for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 1.5 - Math.PI * 0.75 + (s > 0 ? 0 : Math.PI), b = a + (Math.PI * 1.5) / 7, r = BOIA.raio + BOIA.tubo + 0.02, y = BOIA.tubo * 0.78, m = (a + b) / 2; const c = [v3(s * BOIA.lado + Math.cos(a) * r, y, Math.sin(a) * r), v3(s * BOIA.lado + Math.cos(m) * (r + 0.03), y - 0.07, Math.sin(m) * (r + 0.03)), v3(s * BOIA.lado + Math.cos(b) * r, y, Math.sin(b) * r)]; por(g, new THREE.TubeGeometry(new THREE.CatmullRomCurve3(c), 6, 0.014, 5), P.boiaCoral); }
   }
-  return fundir(g);
+  return fundir(juntarCores(g));
 }
 
 /** o CAIS: `x` vai do barranco para dentro d'água (negativo é a água), com o cavalete das boias e a escadinha */
@@ -112,6 +112,6 @@ export function caisDaBoia(): THREE.Group {
   por(g, torneado([[0.0001, 0], [0.15, 0], [0.19, 0.34], [0.17, 0.34], [0.0001, 0.04]], 14), P.chalePortaAzul, cx + 1.5, 0.0, z + 0.1);
   for (const [dx, r] of [[0, 0.12], [0.07, -0.14]] as const) { tora(g, v3(cx + 1.5 + dx, 0.08, z + 0.1), v3(cx + 1.5 + dx + r, 0.72, z + 0.06), 0.02, P.chaleTabuaClara, { gomos: 6 }); por(g, new THREE.SphereGeometry(0.1, 8, 6).scale(0.75, 1.25, 0.22), P.boiaCoral, cx + 1.5 + dx + r * 1.15, 0.84, z + 0.055); }
   g.position.set(CAIS.x, 0, CAIS.z); g.rotation.y = CAIS.giro;
-  return fundir(g);
+  return fundir(juntarCores(g));
 }
 void toon; void madeira;

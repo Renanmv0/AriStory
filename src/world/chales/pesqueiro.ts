@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { PALETTE as P } from '../../palette';
-import { fundir } from '../fundir';
+import { fundir, juntarCores } from '../fundir';
 import { por, torneado } from '../moveisDaBoutique';
 import { lampiao } from './construcao';
 import { PINTADA, pedra, tabua, tora, v3 } from './kit';
@@ -70,5 +70,5 @@ export function pesqueiro(): THREE.Group {
   tora(g, v3(fora - 0.35, -0.1, -(m + 0.12)), v3(fora - 0.35, 1.55, -(m + 0.12)), 0.065, P.chaleTora); lampiao(g, fora - 0.35, 1.62, -(m + 0.12), 0.9, 1.1);
   g.position.set(PESQUEIRO.x, 0, PESQUEIRO.z); g.rotation.y = PESQUEIRO.giro;
   void PINTADA;
-  return fundir(g);
+  return fundir(juntarCores(g));
 }

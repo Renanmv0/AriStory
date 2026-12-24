@@ -7,12 +7,14 @@
  * uma imitação feita à parte.
  *
  * Uso: node scripts/musica.mjs /caminho/prefixo [segundos]
+ * SONS=moeda,ploft mede só esses efeitos, um a um (o pico e quanto dura cada um), sem render as músicas
  */
 import { writeFileSync } from 'node:fs';
 import { chromium } from 'playwright';
 
 const OUT = process.argv[2] ?? './musica';
 const SEGUNDOS = Number(process.argv[3] ?? 40);
+const SONS = process.env.SONS?.split(',') ?? null;
 const BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173';
 const CHROME = process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium-1194/chrome-linux/chrome';
 
@@ -53,7 +55,7 @@ await page.waitForTimeout(2600);
 const climas = await page.evaluate(() => Object.keys(window.aristoryAudio.CLIMAS));
 let ruim = 0;
 
-for (const clima of climas) {
+for (const clima of SONS ? [] : climas) {
   const dados = await page.evaluate(
     async ([clima, segundos]) => {
       const { Musica } = window.aristoryAudio;
@@ -118,9 +120,9 @@ for (const clima of climas) {
 
 // ------------------------------------------------------------ os efeitos
 // todos em fila, um por segundo: dá para ouvir o jogo inteiro em vinte segundos
-const efeitos = await page.evaluate(async () => {
+const efeitos = await page.evaluate(async (so) => {
   const { EFEITOS } = window.aristoryAudio;
-  const nomes = Object.keys(EFEITOS);
+  const nomes = Object.keys(EFEITOS).filter((n) => !so || so.includes(n));
   const taxa = 44100;
   const ctx = new OfflineAudioContext(1, Math.ceil(taxa * (nomes.length + 1)), taxa);
   const saida = ctx.createGain();
@@ -132,12 +134,28 @@ const efeitos = await page.evaluate(async () => {
   });
   const buf = await ctx.startRendering();
   return { nomes, pcm: Array.from(buf.getChannelData(0)) };
-});
+}, SONS);
 const pcmEfeitos = Float32Array.from(efeitos.pcm);
 let picoEfeitos = 0;
 for (const v of pcmEfeitos) picoEfeitos = Math.max(picoEfeitos, Math.abs(v));
 writeFileSync(`${OUT}-efeitos.wav`, wav(pcmEfeitos, 44100));
 console.log(`efeitos     ${efeitos.nomes.length} sons, um por segundo, pico ${picoEfeitos.toFixed(2)} → ${OUT}-efeitos.wav`);
+if (SONS) {
+  // um a um, num contexto só dele (na fila, o rabo de um vaza para a vaga do seguinte)
+  const cada = await page.evaluate(async (nomes) => {
+    const { EFEITOS } = window.aristoryAudio, taxa = 44100;
+    return Promise.all(nomes.map(async (nome) => {
+      let pico = 0, dura = 0;
+      for (const n of [0, 1]) {
+        const ctx = new OfflineAudioContext(1, taxa * 4, taxa); EFEITOS[nome]({ ctx, destino: ctx.destination, t: 0.1, n });
+        const a = (await ctx.startRendering()).getChannelData(0); a.forEach((v, i) => { const m = Math.abs(v); if (m > pico) pico = m; if (m > 0.004) dura = Math.max(dura, i / taxa - 0.1); });
+      }
+      return [nome, pico, dura];
+    }));
+  }, efeitos.nomes);
+  for (const [nome, pico, dura] of cada) console.log(`  ${nome.padEnd(20)} pico ${pico.toFixed(3)} · ${dura.toFixed(2)} s`);
+  const falta = SONS.filter((n) => !efeitos.nomes.includes(n)); if (falta.length) { console.log('não existe:', falta.join(', ')); ruim += 1; }
+}
 console.log('ordem:', efeitos.nomes.join(' · '));
 if (picoEfeitos < 0.02 || picoEfeitos > 0.99) ruim += 1;
 
@@ -153,7 +171,7 @@ if (picoEfeitos < 0.02 || picoEfeitos > 0.99) ruim += 1;
  * instantes que o jogo produz e que caem um fio acima, e também meia amostra
  * depois (que nunca estala): o pico não pode pular de um para o outro.
  */
-const estalos = await page.evaluate(async () => {
+const estalos = await page.evaluate(async (so) => {
   const { EFEITOS } = window.aristoryAudio;
   /*
    * A 48 kHz o jogo cria um buffer de ruído NOVO (ele é guardado por taxa), e é
@@ -183,20 +201,21 @@ const estalos = await page.evaluate(async () => {
   };
   const ruins = [];
   try {
-    for (const nome of Object.keys(EFEITOS)) {
-      let certo = 0;
-      let torto = 0;
-      for (const t of instantes) {
-        torto = Math.max(torto, await pico(nome, t));
-        certo = Math.max(certo, await pico(nome, t + 0.5 / taxa));
+    // (seis efeitos por vez: cada contexto rende na sua linha, e são centenas de renders)
+    const fila = Object.keys(EFEITOS).filter((n) => !so || so.includes(n));
+    const medir = async () => {
+      for (let nome = fila.shift(); nome; nome = fila.shift()) {
+        const tortos = await Promise.all(instantes.map((t) => pico(nome, t))), certos = await Promise.all(instantes.map((t) => pico(nome, t + 0.5 / taxa)));
+        const torto = Math.max(...tortos), certo = Math.max(...certos);
+        if (torto > Math.max(0.3, certo * 2)) ruins.push(`${nome} (${certo.toFixed(2)} → ${torto.toFixed(2)})`);
       }
-      if (torto > Math.max(0.3, certo * 2)) ruins.push(`${nome} (${certo.toFixed(2)} → ${torto.toFixed(2)})`);
-    }
+    };
+    await Promise.all([1, 2, 3, 4, 5, 6].map(medir));
   } finally {
     Math.random = sorteio;
   }
   return ruins;
-});
+}, SONS);
 console.log(estalos.length ? `ESTALO no começo de: ${estalos.join(', ')}` : 'nenhum efeito estala começando onde o relógio do jogo começa');
 if (estalos.length) ruim += 1;
 

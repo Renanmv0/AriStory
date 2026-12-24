@@ -294,6 +294,12 @@ avião começa a soar ANTES de aparecer: a cena toca o som pelo relógio do pous
 **A corrida de carrinho** (`corrida-de-carrinho`, no aeroporto): o clima mais rápido do jogo, 146 bpm, trocado por `g.trocarMusica` enquanto a
 corrida dura. Pico 0,36 e força média 0,043, na faixa da viagem de carro e da rodada do jardim.
 
+**A roda da sorte e a pescaria dos chalés**: a máquina de madeira (`mordidaDaFicha`, `alavancaDeMadeira`, `catraca`,
+`bolotaNoCopo`, `copoAtira`, `bolotaNoFunil`, `bolotaRolando`, `sininhoDaCalha`, `bolotaNaPalha`, `bolotaTreme`, `bolotaAbre`), a
+fanfarra de cada raridade (`sorteComum` 0,14, `sorteRara` 0,17, `sorteDourada` 0,17, `sorteSecreta` 0,15), `moedinhas`; e a água
+mansa (`peixinhoCurioso`, `peixinhoTroca`, `peixinhoMastiga`, `peixinhoBeijo`, `peixinhoSusto`, `cestinhaDesce`, `cestinhaSobe`,
+`tralhaNoBalde`, `fichaNoBalde`), de 0,04 a 0,13. Para medir só os seus: `SONS=a,b node scripts/musica.mjs /tmp/som`.
+
 **Clima pela conta da cena**: quando o clima não é o do id, a cena diz qual com `musica: (g) => clima | undefined`
 no `SceneDef` (como o `outfit`); o motor relê ao entrar e a cada `g.trocarMusica(null)` — a casa volta à música de
 sempre quando a meia-noite amanhece só por isso.

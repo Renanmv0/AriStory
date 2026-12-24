@@ -585,6 +585,19 @@ pontos de pesca ficam nos vãos da beira (longe de ninféia, pedra e tronco).
 estados própria (sol, pulando, nadando só com a cabeça de fora, subindo). O
 casco é canvas visto de cima, com o UV projetado de cima também.
 
+## Peixe visto DE CIMA (a pescaria dos chalés, `world/chales/peixes.ts`)
+
+- **A cara mora no lombo**: cor, listra e olho são desenhados para quem olha de cima; no tamanho das regras o peixe vira um
+  risquinho, então ele é desenhado 1,3 vez maior. A sombra no leito é o que diz que ele está NO MEIO da água.
+- **Um lote por espécie**, com o nado no vertex shader (`mergulhar(mat, { nada: true })` e o atributo `aNado`: a fase e a força
+  por cópia). A água dos chalés é opaca (pinta o próprio fundo): `mergulhar` traz a peça para a frente dela e a tinge pela
+  fundura.
+- **Corpo comprido são três rodelas** (cabeça, meio, rabo) para um não nadar por dentro do outro, e o empurrão é uma VELOCIDADE
+  que chega macia; virar também (`vira`), e o grandão vira mais devagar.
+- **Pulo com impulso**: afunda um tico, acelera embaixo d'água, voa solto e freia lá embaixo (`alturaDoPulo`). E ele vai embora
+  ATRAVESSANDO o poço, senão, no celular em pé, some antes de pular.
+- **Nada de machucar** (pedido do Renan): sem anzol, sem puxar, sem tirar da água.
+
 ## Bicho de água em TERRA (a travessia da viagem de carro)
 
 Os patos e os tigres-d'água do lago atravessam a faixa de pedestres da

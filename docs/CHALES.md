@@ -19,7 +19,7 @@ O destino da viagem dos bebitos.
 > personagens. Ainda quero adicionar coisas ao aeroporto […] Claro que no destino a gente vai chegar em um aeroporto menor,
 > onde nós pegaríamos um táxi para esse chalé. Ainda não decidi o nome do condomínio de chalés, ou do resort no caso.
 
-**Estado: só a etapa 1, o LUGAR.** ESCONDIDO, no mesmo ambiente de teste do aeroporto:
+**Estado: a etapa 1, o LUGAR, e o gacha (os chaveiros, a roda d'água, as moedinhas e a pescaria).** ESCONDIDO, no mesmo ambiente de teste do aeroporto:
 
 - `https://renanmv0.github.io/AriStory/?aeroporto&chales` abre direto lá, no save à parte (`aristory.save.v1.aeroporto`);
 - a chave é a da viagem (`VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
@@ -51,6 +51,13 @@ que tipo de mistério ele imagina.
 > Depois, preciso que em algum lugar do condomínio chalés tenha um lugar para vermos qual chaveiros já temos e as silhuetas
 > com ??? dos que ainda não desbloqueamos, inclusive queria mais chaveiros, gostei bastante dos de personagens, mas queria
 > outros de outras coisas, como um do cinnamorol, um de frisbee e vários outros que façam referências a outras coisas do jogo
+
+> pode fazer a roda d'agua! Uma animação bem bonita e bem feita pra tirar as capsula que vem os chaveiros, vamos fazer alguns
+> minigames que vão dar as fichas, pode ser um de pescar, mas vamos tentar fazer de forma que nao parece que estamos machucando
+> os peixes, mas irao ter mais minigames depois
+
+> Inclusive ao pegar chaveiros repetidos, ganhamos uma outra moedinha que podemos trocar por chaveiros que ainda nao temos, mas
+> tem que ser bastante moedinhas para trocar por um novo, ainda mais nos raros
 
 E a descida de boia fica como está: "Por enquanto vamos deixar so a animação mesmo".
 
@@ -86,9 +93,9 @@ Memórias: "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da ba
 Por partes, nesta ordem:
 
 1. ✅ **os chaveiros** (o mini slot, a coleção, os 79 modelos, o balanço na cintura e o mural da chegada) — só no `?aeroporto`;
-2. **a roda d'água** da casa grande é a máquina: uma ficha de madeira entra, a roda gira e pesca uma cápsula do rio. Uma ficha
-   de graça por dia, a rara garantida de tempos em tempos, e repetidas trocadas por uma que falta. O que dá as fichas: a minha
-   sugestão é PESCARIA no cais (calma, sem tempo certo); a outra é segurar a barragem. **Ele ainda não escolheu**;
+2. ✅ **a roda d'água** é a máquina (a ficha entra, a roda pesca uma bolota, a bolota abre num chaveiro), com as
+   **moedinhas** dos repetidos, e ✅ **a pescaria sem anzol**, o primeiro minigame que dá fichas. "Irao ter mais minigames
+   depois": **quais, ele diz**;
 3. **o chalé especial**, maior e mais bonito, que a cápsula secreta abre (a chave) e que se enfeita com os prêmios;
 4. **o hóspede misterioso** do último chalé (a luz que acende sozinha, os castores que mudam de assunto). Quem é: **ele ainda
    não disse** (sugeri alguém tímido e fofo, que se esconde da voz do orelhão).
@@ -117,10 +124,46 @@ Por partes, nesta ordem:
   placa diz quantos são. "Ver os chaveiros" leva a câmera até ele (no celular em pé ela passeia de ponta a ponta) e dali se
   escolhe um para a cintura. No computador o mouse diz o nome e o clique balança. São os mesmos retratos do painel, num atlas só:
   79 chaveiros em dois desenhos.
-- **Ver agora**: `?aeroporto&chales&chaveiros` põe um de cada na coleção do save de teste (ainda não há de onde tirar).
+- **Ver agora**: `?aeroporto&chales&chaveiros` põe um de cada na coleção do save de teste, sem precisar da roda.
 - **Chaveiro novo**: uma linha em `chaveirosData.ts` e uma função em `chaveiros/coisas.ts`; o painel, o retrato, o mural (até 26
   figuras em duas faixas; a 27ª abre a terceira) e o corpo saem sozinhos. Menos de 10 mil triângulos e 5 desenhos; figura funda
   demais não assenta no colo de quem senta: `chato` achata (a barraca).
+
+### A roda da sorte (parte 2, feita)
+
+- **Onde**: num deque na beira do rio, do lado da casa grande (`RODA_DA_SORTE` em `planta.ts`; "🎡 Pescar uma bolota").
+- **O que acontece**: um dá a ficha ao CASTOR DE MADEIRA (o vovô), o outro puxa o rabo dele, e a roda dispara. Os copos passam
+  pelo rio, um pesca uma BOLOTA, ela cai no funil, desce a calha em espiral batendo nos sininhos e para no ninho, na frente dos
+  dois. Ali a cor dela vai mudando (o suspense), ela treme, a casca abre, e o chaveiro sobe girando num raio de luz. Comum leva
+  ~9 s; rara e dourada, ~17 s; a secreta, ~20 s. Segurar o E apressa.
+- **As contas** são puras, em `src/minigames/rodaDagua/` (mudar a sorte é mudar `SORTE` ali): dourada 10% e rara 28% num giro
+  qualquer; no máximo 5 giros sem rara e 10 sem dourada; em 60% das vezes a roda escolhe entre os que FALTAM; a chave do chalé
+  vem entre o 12º e o 30º giro. A coleção inteira leva uns 190 giros. O chaveiro e a ficha já estão no save quando a roda começa
+  a girar: fechar o jogo no meio não perde nada.
+- **As MOEDINHAS**: um repetido vira 1 (comum), 3 (rara) ou 8 (dourada). Um que falta custa 15, 40 ou 90, escolhido na sombra
+  do painel ou do mural. A chave não se compra.
+- **As fichas**: a primeira do dia é da casa (está no pé do castor); as outras vêm dos minigames (`g.ganharFichas(n)`).
+- **No save**: `roda?: RodaNoSave`, que só nasce com a primeira ficha — o save do jogo oficial não muda.
+- **O código**: a máquina em `src/world/chales/rodaDaSorte.ts` e `bolotas.ts`, a cena em `src/eventos/chales/girarARoda.ts`, o
+  cartão em `src/ui/cartaoDaSorte.ts`, a troca em `src/ui/painelDeChaveiros.ts`.
+
+### A pescaria sem anzol (parte 2, feita)
+
+- **Onde**: um tablado com duas almofadas na beira do remanso (`src/world/chales/pesqueiro.ts`; "🎣 Pescar sem anzol").
+- **A ideia**: na ponta da vara não tem anzol, tem uma CESTINHA com uma migalha de pão. Quem joga leva a cestinha pela água, vista
+  de cima; o peixe que confia (o coração dele enche) encosta o nariz, deixa na cestinha o que achou no fundo, come a migalha, dá
+  um beijinho de bolha e vai embora pulando. Ninguém é fisgado, puxado nem sai da água. Cestinha com pressa assusta: ele foge com
+  um "!", passa um tempo desconfiado e volta. Não há hora certa de apertar nada.
+- **Quem nada ali**: a bolotinha (enxerida, não tem medo, quase só traz tralha), o lambari, a carpa, o listrado (tímido, quase
+  sempre com ficha) e o BIGODUDO (raro, no máximo um por rodada, três fichas).
+- **Uma rodada**: cinco migalhas, ~1 minuto, ~3 fichas para quem vai com calma e ~2 para quem corre. A tralha (a bota, a colher,
+  o patinho, os óculos, a xícara, o guarda-chuvinha) o Gravetinho leva no fim: três valem uma ficha, e ninguém sai sem nenhuma.
+  O que vem na cestinha entra no save na hora. O E (✨ no celular) guarda a vara no meio.
+- **O código**: as regras em `src/minigames/pescaria/` (sem three; no celular em pé o poço é mais alto e mais estreito,
+  `POCO_EM_PE`), a cena em `src/eventos/chales/pescaria.ts`, os peixes em `src/world/chales/peixes.ts`, a vara em
+  `varaDeCestinha.ts`, o placar em `src/ui/placarDaPescaria.ts`.
+- **Provisório**: todas as falas, os nomes dos peixes e a memória "Pescaria sem anzol".
+- **Minigame novo de fichas**: `g.ganharFichas(n)` na hora em que se ganha, e `mostrarBolsa(g.roda())` para a conta aparecer.
 
 ## O mapa do código
 
@@ -135,7 +178,7 @@ Por partes, nesta ordem:
   (tudo em lote por pedaço do mapa), `barragem`, `cantinhos` (o pórtico, os lampiões, o ofurô, a roda da fogueira, a árvore
   roída), `muralDeChaveiros`, `construcao` e `kit` (as peças de madeira e pedra que as outras usam);
 - `src/entities/bichos/chales/Castor.ts` — uma classe e uma ficha por castor, no molde dos funcionários do aeroporto;
-- `src/eventos/chales/`: `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `mural`;
+- `src/eventos/chales/`: `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `mural`, `girarARoda`, `pescaria`;
 - `src/scenes/chales.ts` só monta. Os sons são `rioCorrendo`, `cachoeira`, `roer`, `raboNoBarro` e `eco`; a música, o clima
   `chales`.
 
@@ -146,7 +189,10 @@ e do cais, e todo prompt alcançável), BOIA (tomada por tomada), FAZER (cada in
 inteira, recarregando no meio) e PESO. **O relógio é do teste**: a página não desenha sozinha, cada passo do jogo é de 0,05 s
 e só a foto desenha — por isso a descida de um minuto roda em segundos.
 
-`node scripts/chaveiros.mjs /tmp/chv` testa os chaveiros (`SO=fora|save|painel|corpo|fotos|mural`, `IDS=` no corpo, `CEL=1`).
+`node scripts/chaveiros.mjs /tmp/chv` testa os chaveiros (`SO=fora|save|painel|corpo|fotos|mural`, `IDS=` no corpo, `CEL=1`);
+`node scripts/roda.mjs /tmp/ro`, a roda e as moedinhas (`SO=regras|giro|troca|peso`); `node scripts/pescaria.mjs`, as contas da
+pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/pescariaCena.mjs /tmp/pc`, a pescaria na tela
+(`SO=primeira|manche`, `CEL=1`).
 
 ## O que já custou foto
 
@@ -160,4 +206,15 @@ e só a foto desenha — por isso a descida de um minuto roda em segundos.
 - **O barro da barragem passava na frente das bicas** e a água lia como retalho: nas bicas o dique afunda até embaixo.
 - **O teste congelava o jogo entre duas falas**, e quem estava se virando aparecia de costas na foto: hoje ele anda um
   segundo antes de fotografar.
-- **O peso** (vista de longe): 281 a 380 desenhos e 330 a 466 mil triângulos; a mata é toda em lote.
+- **Peixe se vê DE CIMA**: a cor e o desenho vão no lombo, a cabeça é grande e a sombra no leito é o que diz que ele está no meio
+  da água. No tamanho de verdade virava risquinho: 1,3 vez.
+- **A água é opaca** (ela pinta o próprio fundo): o que nada usa `mergulhar()` de `core/aguaDoRio.ts`, que o traz para a frente da
+  superfície e o tinge pela fundura.
+- **Corpo comprido não é uma bola**: com uma distância só, o nariz de um peixe entrava no rabo do outro. São três rodelas por
+  peixe (`apertoEntre`), e o empurrão é uma velocidade que chega macia.
+- **O pulo precisa de impulso**: saindo já na velocidade cheia, era um tranco de 24 cm num quadro. Ele afunda um tico, acelera
+  dentro d'água, voa solto e freia lá embaixo.
+- **Tranco se mede pela MUDANÇA do passo** de um quadro para o outro, e não pelo tamanho dele: subir depressa não é tranco.
+- **O peso** (vista de longe): 306 a 390 desenhos e 382 a 560 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
+  veio viram uma malha só com a cor nos vértices (`juntarCores`, `world/fundir.ts`): um quarto dos desenhos a menos, a mesma
+  imagem pixel a pixel.

@@ -34,8 +34,8 @@ const ladoDeDentro = uniaoSuave(1.5,
   ...caminho(0.62, no.praca, [-13.0, 0.6], naFrente(bebitos, 4.2)),
   ...caminho(0.62, [-13.4, 1.6], [-10.6, -3.4], [-8.4, -7.2], PORTA_ESQ),
   ...caminho(0.62, [-20.2, 4.6], [-22.0, -2.6], [-22.4, -7.4], naFrente(pinha, 4.2)), ...caminho(0.68, no.praca, [-20.2, 4.6]),
-  ...caminho(0.62, [-20.4, 16.4], [-15.4, 19.4], [LUGARES.prainha.x - 3.2, LUGARES.prainha.z + 0.4]),
-  ...caminho(0.66, [-17.2, 18.4], [-14.6, 18.7], [PESQUEIRO.x + PESQUEIRO.ux * (PESQUEIRO.fora + 0.35), PESQUEIRO.z + PESQUEIRO.uz * (PESQUEIRO.fora + 0.35)]),
+  // (o tablado da pescaria, na beira do remanso)
+  ...caminho(0.66, [-20.4, 16.4], [-17.4, 18.0], [-14.6, 18.7], [PESQUEIRO.x + PESQUEIRO.ux * (PESQUEIRO.fora + 0.35), PESQUEIRO.z + PESQUEIRO.uz * (PESQUEIRO.fora + 0.35)]),
 );
 const ladoDeLa = uniaoSuave(1.5,
   ...caminho(0.86, R, no.dir, no.sobe, no.alto, [11.2, -23.4], [CAIS.x + CAIS.ux * (CAIS.fora + 0.4), CAIS.z + CAIS.uz * (CAIS.fora + 0.4)]),

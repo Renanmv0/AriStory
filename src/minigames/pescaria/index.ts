@@ -29,7 +29,7 @@ export const TRALHAS: readonly Tralha[] = ['bota', 'colher', 'patinho', 'oculos'
 export interface Poco { ru: number; rv: number }
 export const POCO: Poco = { ru: 1.7, rv: 2.35 };
 /** no celular em pé a tela é alta e estreita: o poço também */
-export const POCO_EM_PE: Poco = { ru: 2.2, rv: 1.6 };
+export const POCO_EM_PE: Poco = { ru: 2.35, rv: 1.34 };
 export const MIGALHAS = 5, NO_POCO = 5;
 /** a cestinha: a maior velocidade e em quanto tempo ela pega embalo (toque curto = passo de fininho) */
 export const CESTA = { vmax: 1.75, embalo: 0.55 } as const;
@@ -47,7 +47,7 @@ export interface Peixe {
   estado: EstadoDoPeixe; t: number; /** 0 a 1 */ confianca: number;
   alvoU: number; alvoV: number;
   /** segundos que ele ainda passa sem querer saber da cestinha (levou um susto) */
-  cisma: number; /** o empurrãozinho de quem está perto (uma velocidade, que chega e passa macia) */ pu: number; pv: number;
+  cisma: number; /** o empurrãozinho de quem está perto (uma velocidade, que chega e passa macia) */ pu: number; pv: number; /** quanto está virando agora: ninguém começa nem para de virar de uma vez */ vira: number;
 }
 export type Aviso = { tipo: 'susto' | 'encostou' | 'trocou' | 'foi' | 'chegou'; peixe: Peixe };
 
@@ -84,6 +84,8 @@ export class Pescaria {
 
   /** para onde ele passeia: os tímidos não vão sozinhos para perto da cestinha (é ela que vai até eles) */
   private passeio(e: Especie): { u: number; v: number } { let q = this.sorteado(); for (let i = 0; i < 8 && e !== 'bolotinha' && Math.hypot(q.u - this.cesta.u, q.v - this.cesta.v) < 1.35; i++) q = this.sorteado(); return q; }
+  /** um canto do poço longe de quem já está nele (ninguém nasce em cima de ninguém) */
+  private folgado(): { u: number; v: number } { let m = this.sorteado(), melhor = -1; for (let i = 0; i < 14; i++) { const q = i ? this.sorteado() : m, d = Math.min(Math.hypot(q.u, q.v) * 1.2, 9, ...this.peixes.map((p) => Math.hypot(p.u - q.u, p.v - q.v))); if (d > melhor) { melhor = d; m = q; } } return m; }
   private sorteado(): { u: number; v: number } { const a = this.acaso() * Math.PI * 2, r = Math.sqrt(this.acaso()) * 0.9; return { u: Math.cos(a) * r * this.poco.ru, v: Math.sin(a) * r * this.poco.rv }; }
   private carregar(e: Especie): Carga {
     const comFicha = this.peixes.filter((p) => p.carga.tipo === 'ficha' && p.estado !== 'feliz').length, j = PEIXES[e], s = this.acaso();
@@ -97,8 +99,8 @@ export class Pescaria {
     // sempre um ou dois enxeridos; o bigodudo é raro, e um só por rodada
     const especie: Especie = !this.jaVeioBigode && !jaDentro && s < 0.12 ? 'bigode' : bolotas === 0 || (bolotas < 2 && s < 0.4) ? 'bolotinha' : s < 0.62 ? 'lambari' : s < 0.84 ? 'carpa' : 'listrado';
     if (especie === 'bigode') this.jaVeioBigode = true;
-    const para = jaDentro ? this.sorteado() : this.passeio(especie), lado = this.acaso() < 0.5 ? -1 : 1, de = jaDentro ? this.sorteado() : { u: this.poco.ru * (0.4 + this.acaso() * 0.9), v: lado * this.poco.rv * 1.65 };
-    const p: Peixe = { n: this.numero++, especie, carga: this.carregar(especie), u: de.u, v: de.v, rumo: Math.atan2(para.v - de.v, para.u - de.u), vel: 0, estado: 'passeando', t: 0, confianca: 0, alvoU: para.u, alvoV: para.v, cisma: 0, pu: 0, pv: 0 };
+    const para = jaDentro ? this.sorteado() : this.passeio(especie), lado = this.acaso() < 0.5 ? -1 : 1, de = jaDentro ? this.folgado() : { u: this.poco.ru * (0.4 + this.acaso() * 0.9), v: lado * this.poco.rv * 1.65 };
+    const p: Peixe = { n: this.numero++, especie, carga: this.carregar(especie), u: de.u, v: de.v, rumo: Math.atan2(para.v - de.v, para.u - de.u), vel: 0, estado: 'passeando', t: 0, confianca: 0, alvoU: para.u, alvoV: para.v, cisma: 0, pu: 0, pv: 0, vira: 0 };
     this.peixes.push(p); if (!jaDentro) this.avisos.push({ tipo: 'chegou', peixe: p });
   }
 
@@ -155,7 +157,8 @@ export class Pescaria {
       case 'assustado': { quer = 1.7 * Math.exp(-p.t * 1.1) + 0.3; curva = 6; if (p.t > 2.0) { p.estado = 'passeando'; p.t = 0; const q = this.passeio(p.especie); p.alvoU = q.u; p.alvoV = q.v; } break; }
     }
     const rumo = Math.atan2(av - p.v, au - p.u); let g = rumo - p.rumo; while (g > Math.PI) g -= Math.PI * 2; while (g < -Math.PI) g += Math.PI * 2;
-    p.rumo += Math.max(-curva * dt, Math.min(curva * dt, g));
+    curva *= Math.min(1, 0.7 + 0.075 / j.tam - 0.05 * j.tam); // (o grandão vira mais devagar)
+    p.vira += (Math.max(-curva, Math.min(curva, g * 6)) - p.vira) * (1 - Math.exp(-dt * 11)); p.rumo += p.vira * dt;
     // virando muito, anda menos (senão orbita o alvo)
     p.vel += (quer * (1 - Math.min(0.75, Math.abs(g) * 0.45)) - p.vel) * (1 - Math.exp(-dt * 3.2)); p.u += Math.cos(p.rumo) * p.vel * dt; p.v += Math.sin(p.rumo) * p.vel * dt;
     // ninguém passa por dentro de ninguém, nem da cestinha

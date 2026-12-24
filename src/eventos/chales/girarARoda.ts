@@ -262,7 +262,7 @@ export function rodaDaSorteNosChales(w: WorldBuilder, o: { roda: RodaDaSorte; ag
       for (;;) {
         const s = g.roda(), barato = maisBarato(g), da = barato !== null && s.moedinhas >= barato, op: string[] = [];
         if (s.fichas) op.push(girou ? `Girar de novo (${s.fichas})` : 'Dar uma ficha para o vovô'); if (da) op.push('Trocar moedinhas'); op.push(girou ? 'Chega por hoje' : 'Agora não');
-        const fala = s.fichas ? `Vocês têm ${s.fichas} ${s.fichas === 1 ? 'ficha' : 'fichas'}.` : girou ? 'As fichas acabaram.' : 'O vovô está de boca aberta, mas vocês estão sem ficha.';
+        const fala = s.fichas ? `Vocês têm ${s.fichas} ${s.fichas === 1 ? 'ficha' : 'fichas'}.` : girou ? 'As fichas acabaram. Os peixes do remanso sempre acham mais.' : 'O vovô está de boca aberta, mas vocês estão sem ficha. Os peixes do remanso sempre acham uma.';
         const r = op[await g.ask(fala, op)];
         if (r === 'Trocar moedinhas') { await g.abrirColecaoDeChaveiros(true); mostrarBolsa(g.roda()); continue; }
         if (!s.fichas || r === op[op.length - 1]) break;
@@ -274,6 +274,8 @@ export function rodaDaSorteNosChales(w: WorldBuilder, o: { roda: RodaDaSorte; ag
         await guardar(g, premio, usa); if (escuro > 0) await escurecer(g, 0, 1.2);
         velAlvo = 0.32; agitoAlvo = 0; roda.modo = 'dormindo'; roda.corDasLuzes.set(P.luzinhaDaRodaAcesa); posar(g, 'jogador', PARADO); posar(g, 'parceiro', PARADO);
       }
+      // (de onde vem mais ficha: uma vez só, até a dupla achar o tablado da pescaria)
+      if (girou && !g.roda().fichas && !g.flag('chales:pescaria') && !g.flag('chales:dica-da-pescaria')) { g.setFlag('chales:dica-da-pescaria'); await conversa(g, [[A, 'E onde a gente arruma mais ficha?'], [R, 'Os peixes acham no fundo do remanso. Tem um tablado com duas almofadas lá na beira.'], [A, 'Duas almofadas? É pra gente!']]); }
       devolverOGravetinho(); mostrarBolsa(null); g.poseLivreNaCena('jogador', null); g.poseLivreNaCena('parceiro', null); velAlvo = 0.32;
       if (girou) { g.releasePlayer(PONTO.x - 0.6, PONTO.z + 0.7, 0.6); g.releaseCompanion(PONTO.x + 0.4, PONTO.z + 0.9, 0.6); g.lockPlayer(true); }
       await cam.voltar(girou ? 1.4 : 0.9); g.freeCompanion(); g.lockPlayer(false);

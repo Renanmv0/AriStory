@@ -1065,6 +1065,16 @@ fotografe a mesma tomada com o chão ligado e desligado, girando a câmera de po
 - **`NuvensAoLonge`** (`world/aeroporto/nuvensAoLonge.ts`): o anel começa a 165 m de quem olha. A isométrica fica a 60 m do alvo, e nuvem a
   menos de 150 m entra no quadro dela por dentro.
 
+### Um minigame CALMO com câmera de cena (a pescaria dos chalés, `eventos/chales/pescaria.ts`)
+
+- **As regras são uma classe sem three** (`minigames/pescaria/`: `passo(dt, mu, mv)`, os `avisos` que a cena consome), com um
+  piloto por jeito de jogar: o teste sem navegador prova que a calma rende mais que a pressa.
+- **O manche** é o `g.olharLivre()` girado pela câmera da tomada (a seta vai para onde a TELA mostra), e o E cru
+  (`g.acaoCrua()`) só vale lido DENTRO do quadro — numa promessa entre quadros ele já passou.
+- **No celular em pé o campo muda de forma**, e não só a câmera: o poço é mais comprido e mais estreito (`POCO_EM_PE`), com a
+  mesma conta de rendimento conferida. Os botões que não servem ali somem por uma classe no `body` (`pescando`).
+- **Prêmio no save na hora em que aparece**, e a memória (o aviso no alto) só no fim, para não tapar o placar.
+
 ### Duas perguntas seguidas
 
 `g.ask` atrás de `g.ask` ("Ir de carro?" e logo "Quem dirige dessa vez?")

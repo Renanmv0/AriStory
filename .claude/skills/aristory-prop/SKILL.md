@@ -854,6 +854,10 @@ ali só de olhar:
 As medidas que a cena usa ficam em `BALCAO_DE_TINGIMENTO` (o colisor e o
 balde). A cena chama `update` só com o mezanino à vista.
 
+**Muita madeira do mesmo veio em tons diferentes** (chalé, ponte, deque, a roda da sorte): `fundir(juntarCores(peca))`
+(`world/fundir.ts`) junta por MAPA, com a cor de cada tábua nos vértices, dentro das mesmas fronteiras da `fundir()`. Nos chalés
+tirou um quarto dos desenhos por quadro, com a foto igual pixel a pixel.
+
 **O peso, e as duas juntas que o devolveram sem mudar a imagem:**
 
 - a cartela em leque nasceu com uma textura por tira e um material por

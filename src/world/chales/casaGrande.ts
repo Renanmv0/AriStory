@@ -1,14 +1,14 @@
 import * as THREE from 'three';
 import { PALETTE as P } from '../../palette';
 import { toon } from '../../core/materials';
-import { fundir } from '../fundir';
+import { fundir, juntarCores } from '../fundir';
 import { Lote } from '../lojaDeRoupas';
 import { por, torneado } from '../moveisDaBoutique';
 import { heraNosMuros } from '../plantasDeJardim';
 import { novaTextura, sorteio } from '../texturasDeChao';
 import { FumacaDeChamine, Obra, blocoDePedra, caixaDeFuro, coracao, gradeDeToras, janela, lampiao, parede, paredeDeTabuas, porta } from './construcao';
 import { aguaDeTelhado, tabua, tora, v3 } from './kit';
-import { CASA, NIVEL } from './planta';
+import { CASA } from './planta';
 
 /**
  * ================================================== A CASA GRANDE, POR CIMA DO RIO
@@ -77,7 +77,7 @@ export class CasaGrande {
     const o = new Obra(), g = o.group;
     this.pernas(o); this.piso(g); this.salao(o); this.telhado(o); this.varanda(o); this.chamine(g); this.miudezas(o);
     this.group = o.fechar('casa-grande');
-    fundir(this.group);
+    fundir(juntarCores(this.group));
   }
 
   // ------------------------------------------------------------------ as pernas de pedra
@@ -241,42 +241,5 @@ const muro = { espessura: 0.06, altura: 2.98, cobre: 0.8, queda: 2.3 } as const;
     this.fumaca.update(dt);
     this.catavento.rotation.y = 0.6 + Math.sin(this.t * 0.35) * 0.5 + Math.sin(this.t * 0.83) * 0.16;
     this.lampioes.forEach((l, i) => { l.rotation.z = Math.sin(this.t * 1.1 + i * 1.3) * 0.045; });
-  }
-}
-
-// ================================================================== a roda-d'água
-
-/** a RODA-D'ÁGUA encostada na perna da direita: gira com a correnteza, e as pás saem pingando. O eixo corre no `x` */
-export class RodaDagua {
-  static readonly RAIO = 1.55;
-  readonly group = new THREE.Group();
-  private readonly roda = new THREE.Group();
-  private readonly gotas: THREE.InstancedMesh;
-  private t = 0;
-  private readonly m = new THREE.Matrix4();
-  constructor() {
-    const R = RodaDagua.RAIO, L = 0.62, r = this.roda, g = this.group;
-    g.userData.peca = 'roda-dagua'; r.name = 'roda';
-    r.position.y = NIVEL.alto + R - 0.42;
-    const N = 12;
-    for (const s of [-1, 1]) {
-      const x = s * L / 2;
-      for (const raio of [R - 0.12, R * 0.62]) for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, b = ((i + 1) / N) * Math.PI * 2; tora(r, v3(x, Math.cos(a) * raio, Math.sin(a) * raio), v3(x, Math.cos(b) * raio, Math.sin(b) * raio), raio > 1 ? 0.06 : 0.045, P.chaleTora, { gomos: 6, semPontas: true }); }
-      for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; tora(r, v3(x, 0, 0), v3(x, Math.cos(a) * (R - 0.1), Math.sin(a) * (R - 0.1)), 0.05, P.chaleTabuaClara, { gomos: 6, semPontas: true }); }
-    }
-    for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2, d = R - 0.06; tabua(r, L + 0.1, 0.34, 0.04, i % 2 ? P.chaleTabua : P.chaleTabuaClara, 0, Math.cos(a) * d, Math.sin(a) * d, [a, 0, 0]); }
-    g.add(r);
-    // o eixo, que entra na casa, e o cavalete de fora
-    tora(r, v3(-L / 2 - 0.3, 0, 0), v3(L / 2 + 1.6, 0, 0), 0.1, P.chaleViga);
-    for (const z of [-0.55, 0.55]) tora(g, v3(-L / 2 - 0.2, NIVEL.alto - 0.8, z), v3(-L / 2 - 0.2, r.position.y + 0.1, z * 0.16), 0.08, P.chaleTora);
-    this.gotas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(0.035, 0), toon(P.rioEspuma, { glow: 0.3 }), 18);
-    this.gotas.frustumCulled = false; this.gotas.userData.semSombra = true; g.add(this.gotas);
-    fundir(g); this.update(0);
-  }
-  update(dt: number): void {
-    this.t += dt;
-    const R = RodaDagua.RAIO; this.roda.rotation.x += dt * 0.55;
-    for (let i = 0; i < 18; i++) { const k = (this.t * 0.9 + i * 0.137) % 1, a = -0.5 - (i % 6) * 0.24, y = this.roda.position.y - Math.cos(a) * R * 0.95, z = Math.sin(-a) * -R * 0.95; const cai = y - k * k * 1.6; this.m.makeTranslation(((i * 0.37) % 1 - 0.5) * 0.6, Math.max(NIVEL.alto, cai), z); if (cai <= NIVEL.alto) this.m.scale(v3(0, 0, 0)); this.gotas.setMatrixAt(i, this.m); }
-    this.gotas.instanceMatrix.needsUpdate = true;
   }
 }

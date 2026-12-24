@@ -2,7 +2,7 @@ import * as THREE from 'three';
 import { brilhoEmLote, flat, polido } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { uvEmMetrosPorTriangulo } from '../acabamento';
-import { fundir } from '../fundir';
+import { fundir, juntarCores } from '../fundir';
 import { Lote } from '../lojaDeRoupas';
 import { por, torneado } from '../moveisDaBoutique';
 import { sorteio } from '../texturasDeChao';
@@ -144,7 +144,7 @@ export class RodaDaSorte {
     g.add(this.luzesDoTrilho, this.halosDoTrilho);
     for (const l of [this.luzes, this.halos, this.luzesDoTrilho, this.halosDoTrilho]) { l.userData.semSombra = true; l.frustumCulled = false; l.name = 'luzinhas'; for (let i = 0; i < l.count; i++) l.setColorAt(i, this.apagada); }
     this.gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.017, 6, 5), toon(P.rioRaso, { glow: 0.35, opacity: 0.85 }), 34); this.gotas.frustumCulled = false; this.gotas.userData.semSombra = true; this.gotas.name = 'gotas'; g.add(this.gotas);
-    const pronta = o.fechar('roda-da-sorte'); fundir(pronta); this.group.add(pronta); this.group.userData.peca = 'roda-da-sorte'; pronta.userData.peca = undefined;
+    const pronta = o.fechar('roda-da-sorte'); fundir(juntarCores(pronta)); this.group.add(pronta); this.group.userData.peca = 'roda-da-sorte'; pronta.userData.peca = undefined;
     this.group.position.set(M.x, 0, M.z);
     this.update(0);
   }

@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { PALETTE as P } from '../../palette';
 import { toon } from '../../core/materials';
-import { fundir } from '../fundir';
+import { fundir, juntarCores } from '../fundir';
 import { por } from '../moveisDaBoutique';
 import { novaTextura, sorteio } from '../texturasDeChao';
 import { FumacaDeChamine, Obra, blocoDePedra, coracao, gradeDeToras, janela, lampiao, parede, paredeDeTabuas, porta, vidroAceso } from './construcao';
@@ -105,7 +105,7 @@ export class Chalezinho {
     if (j.chamine) { const x = -1.35, y0 = 2.0, a = H + 0.55 - y0; blocoDePedra(g, 0.78, a, 0.78, x, y0, -1.2, j.semente); tabua(g, 0.98, 0.12, 0.98, P.chalePedraClara, x, y0 + a + 0.05, -1.2); this.fumaca = new FumacaDeChamine(8, 0.85, j.semente * 0.21); this.fumaca.malha.position.set(x, y0 + a + 0.12, -1.2); g.add(this.fumaca.malha); }
     // os vasinhos no degrau e a flor no pé da parede
     this.group = o.fechar('chalezinho');
-    fundir(this.group);
+    fundir(juntarCores(this.group));
   }
 
   private balanco(g: THREE.Object3D, x: number, y: number, z: number, giro: number, cor: number): void {

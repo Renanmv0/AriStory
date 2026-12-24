@@ -3,7 +3,7 @@ import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../../palette';
 import { brilhoEmLote, luzNoChao, toon } from '../../core/materials';
 import { troncoCaido } from '../acampamento';
-import { fundir } from '../fundir';
+import { fundir, juntarCores } from '../fundir';
 import { por, torneado } from '../moveisDaBoutique';
 import { sorteio } from '../texturasDeChao';
 import { coracao, lampiao } from './construcao';
@@ -32,7 +32,7 @@ export function porticoDeTroncos(): THREE.Group {
   // a grinalda de folha e flor na viga
   const rnd = sorteio(88), folhas: THREE.BufferGeometry[] = []; for (let i = 0; i < 90; i++) { const x = (rnd() - 0.5) * (L * 2 + 0.9), a = rnd() * 6.28, f = new THREE.PlaneGeometry(0.13, 0.2, 1, 1).rotateX(-0.6 + rnd() * 1.2).rotateZ(rnd() * 6).translate(x, H + 0.2 + Math.sin(a) * 0.2, Math.cos(a) * 0.23); folhas.push(pintada(f, [P.leafMid, P.leafDark, P.leafLight][i % 3])); if (i % 5 === 0) folhas.push(pintada(new THREE.IcosahedronGeometry(0.06, 0).scale(1, 0.7, 1).translate(x + 0.05, H + 0.2 + Math.sin(a) * 0.26, Math.cos(a) * 0.28 + 0.03), [P.florDaMataRosa, P.florDaMataBranca, P.florDaMataAmarela][Math.floor(rnd() * 3)])); }
   por(g, mergeGeometries(folhas), toon(0xffffff, { corPorVertice: true, doubleSide: true }));
-  return fundir(g);
+  return fundir(juntarCores(g));
 }
 
 /** os LAMPIÕES DA TRILHA: um poste torto de galho com o lampião pendurado, todos numa peça só; a poça de luz num lote */
@@ -43,7 +43,7 @@ export function lampioesDaTrilha(postes: ReadonlyArray<readonly [number, number,
     tora(q, v3(0, -0.1, 0), v3(0.06, 1.95, 0), 0.075, P.casacaClara, { r2: 0.055, comCasca: true, gomos: 8 }); tora(q, v3(0.05, 1.72, 0), v3(0.52, 1.98, 0), 0.036, P.casacaClara, { comCasca: true, gomos: 7 }); tora(q, v3(0.055, 1.38, 0), v3(0.32, 1.86, 0), 0.026, P.casacaClara, { comCasca: true, gomos: 6 });
     lampiao(q, 0.44, 1.92, 0, 1.15, 0); pedra(q, 0.17, x, 0.12, 0, 0.1, { musgo: 0.5 }); pedra(q, 0.14, z, -0.13, 0, 0.05, { musgo: 0.5 }); pedra(q, 0.13, x + z, 0.02, 0, -0.14, { musgo: 0.5 });
   }
-  const f = new THREE.Group(); f.add(n); g.add(fundir(f));
+  const f = new THREE.Group(); f.add(n); g.add(fundir(juntarCores(f)));
   const m = new THREE.Matrix4(), halos = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), brilhoEmLote(P.chaleVidroAceso, 0.45), postes.length), pocas = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), luzNoChao(P.chaleVidroAceso, 0.22), postes.length);
   postes.forEach(([x, z, giro], i) => { const lx = x + Math.cos(giro) * 0.44, lz = z - Math.sin(giro) * 0.44; halos.setMatrixAt(i, m.makeScale(1.35, 1.35, 1.35).setPosition(lx, 1.6, lz)); pocas.setMatrixAt(i, m.makeScale(3.2, 1, 3.2).setPosition(lx, 0.012, lz)); });
   for (const l of [halos, pocas]) { l.userData.semSombra = true; l.computeBoundingSphere(); g.add(l); } pocas.renderOrder = 3;
@@ -75,7 +75,7 @@ export class Ofuro {
     this.agua = por(g, new THREE.CircleGeometry(R - 0.03, 32).rotateX(-Math.PI / 2), toon(P.ofuroAgua, { opacity: 0.88 }), 0, OFURO.agua, 0); this.agua.name = 'agua-do-ofuro'; this.agua.userData.semSombra = true;
     const rnd = sorteio(12), pet: THREE.BufferGeometry[] = []; for (let i = 0; i < 16; i++) { const a = rnd() * 6.28, r = (0.35 + rnd() * 0.6) * (R - 0.1); pet.push(pintada(new THREE.CircleGeometry(0.038, 6).scale(1, 1.4, 1).rotateX(-Math.PI / 2 + 0.12).rotateY(rnd() * 6).translate(Math.cos(a) * r, 0, Math.sin(a) * r), i % 3 ? P.florDaMataRosa : P.florDaMataBranca)); }
     const petalas = por(g, mergeGeometries(pet), PINTADA(), 0, OFURO.agua + 0.012, 0); petalas.name = 'petalas'; petalas.userData.semSombra = true;
-    fundir(g);
+    fundir(juntarCores(g));
     this.vapor = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), brilhoEmLote(P.vaporClaro, 0.14), 12); this.vapor.frustumCulled = false; this.vapor.userData.semSombra = true; for (let i = 0; i < 12; i++) this.vapor.setColorAt(i, this.c.setScalar(0)); g.add(this.vapor); this.update(0);
   }
   update(dt: number): void {
@@ -92,7 +92,7 @@ export function rodaDaFogueira(): THREE.Group {
   por(g, new THREE.CylinderGeometry(0.21, 0.24, 0.44, 12, 1, true), casca(P.casacaClara), 1.75, 0.22, 1.55); por(g, new THREE.CircleGeometry(0.208, 12).rotateX(-Math.PI / 2), corte(), 1.75, 0.441, 1.55);
   por(g, torneado([[0.0001, 0], [0.11, 0], [0.14, 0.05], [0.128, 0.05], [0.0001, 0.015]], 16), P.chalePortaAzul, 1.75, 0.442, 1.55); for (let i = 0; i < 7; i++) por(g, new THREE.CapsuleGeometry(0.024, 0.02, 3, 8), i % 3 ? P.boiaBranca : P.florDaMataRosa, 1.75 + Math.cos(i * 0.95) * 0.06, 0.49 + (i === 6 ? 0.045 : 0), 1.55 + Math.sin(i * 0.95) * 0.06).rotation.z = i;
   for (const [dx, a] of [[0.1, 0.12], [0.16, -0.05]] as const) tora(g, v3(1.98 + dx, 0, 1.4), v3(1.86 + dx + a, 0.95, 1.52), 0.011, P.gravetoMarrom, { gomos: 5 });
-  return fundir(g);
+  return fundir(juntarCores(g));
 }
 /** os três troncos: [x, z, giro, comprimento] em volta da fogueira */
 export const RODA: ReadonlyArray<readonly [number, number, number, number]> = [[-0.1, -2.05, 0.04, 2.2], [-2.05, 0.15, Math.PI / 2 - 0.08, 2.1], [2.05, -0.35, -Math.PI / 2 + 0.3, 1.9]];
@@ -122,5 +122,5 @@ export function arvoreRoida(): THREE.Group {
   tora(g, v3(2.3, 0.2, 0.0), v3(3.5, 0.2, 1.9), 0.2, P.casacaClara, { comCasca: true, gomos: 11 });
   const l: THREE.BufferGeometry[] = []; for (let i = 0; i < 90; i++) { const c = i % 3, [cx, cz] = [[0, 0], [1.9, -1.35], [-1.7, 1.75]][c], a = rnd() * 6.28, r = 0.32 + Math.pow(rnd(), 1.4) * 0.75, t = 0.035 + rnd() * 0.04; l.push(pintada(new THREE.TetrahedronGeometry(t).scale(1.3, 0.4, 0.8).rotateY(rnd() * 6).translate(cx + Math.cos(a) * r, 0.018 + rnd() * 0.02, cz + Math.sin(a) * r), rnd() < 0.7 ? P.roidoClaro : P.roidoMiolo)); }
   por(g, mergeGeometries(l), PINTADA());
-  return fundir(g);
+  return fundir(juntarCores(g));
 }

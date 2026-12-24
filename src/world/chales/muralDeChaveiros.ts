@@ -4,7 +4,7 @@ import { PALETTE as P } from '../../palette';
 import { retratoDoChaveiro, sombraDoChaveiro } from '../chaveiros';
 import { faisca } from '../chaveiros/forja';
 import { CHAVEIROS, CHAVE_DO_CHALE, COLECAO, chaveiroPorId } from '../chaveirosData';
-import { fundir } from '../fundir';
+import { fundir, juntarCores } from '../fundir';
 import { Lote } from '../lojaDeRoupas';
 import { por, torneado } from '../moveisDaBoutique';
 import { sorteio } from '../texturasDeChao';
@@ -153,7 +153,7 @@ export class MuralDeChaveiros {
     for (const s of [-1, 1]) tora(g, v3(1.06 + s * 0.24, topo + 0.42, 0.055), v3(1.06 + s * 0.24, topo + 0.5, 0.05), 0.006, P.chaleFerro, { gomos: 4, semPontas: true });
     tabua(g, 0.68, 0.36, 0.03, P.chaleViga, 1.06, topo + 0.29, 0.06, [0, 0, -0.03]); this.conta.malha.position.set(1.06, topo + 0.29, 0.079); this.conta.malha.rotation.z = -0.03; g.add(this.conta.malha);
 
-    this.group.add(fundir(o.fechar('mural-de-chaveiros'))); this.group.userData.peca = 'mural-de-chaveiros';
+    this.group.add(fundir(juntarCores(o.fechar('mural-de-chaveiros')))); this.group.userData.peca = 'mural-de-chaveiros';
     // ---------------------------------------------------------------- as figuras: duas malhas com o mesmo atlas
     const mat = toon(0xffffff, { mapa: this.t.textura }); mat.transparent = true; mat.alphaTest = 0.12; mat.depthWrite = false;
     this.sombras = new THREE.Mesh(quadros(), mat); this.sombras.name = 'sombras-do-mural'; this.sombras.userData.semSombra = true; this.sombras.renderOrder = 1;

@@ -123,7 +123,9 @@ export class Cardume {
     for (const m of [...Object.values(this.lotes).map((l) => l.malha), this.sombras, this.coracoes]) { m.frustumCulled = false; m.userData.semSombra = true; m.castShadow = m.receiveShadow = false; m.count = 0; }
   }
 
-  esquecer(): void { this.corpos.clear(); this.nariz.clear(); }
+  /** acabou a rodada: quem ainda está no poço mergulha e some no fundo */
+  recolher = false;
+  esquecer(): void { this.corpos.clear(); this.nariz.clear(); this.recolher = false; }
   /** o peixe encosta o nariz na cestinha: um empurrãozinho, para a frente e de volta */
   private readonly m = new THREE.Matrix4(); private readonly q = new THREE.Quaternion(); private readonly e = new THREE.Euler(0, 0, 0, 'YXZ'); private readonly s = new THREE.Vector3(); private readonly p = new THREE.Vector3();
 
@@ -134,12 +136,12 @@ export class Cardume {
       const j = PEIXES[x.especie], tam = j.tam * MAIOR, a = doPoco(0, 0, 0, p), rx = a.x, rz = a.z; doPoco(Math.cos(x.rumo), Math.sin(x.rumo), 0, p); const giro = Math.atan2(p.x - rx, p.z - rz);
       let c = this.corpos.get(x.n); if (!c) { c = { fase: x.n * 1.7, forca: 0.1, giro, aba: 0, some: 0, susto: 0, pop: 0, nariz: 0 }; this.corpos.set(x.n, c); }
       // nasce e some lá no escuro, encolhendo (ninguém aparece do nada no meio do poço)
-      const longe = Math.abs(x.v) / poco.rv, alvoSome = x.estado === 'feliz' ? 1 - THREE.MathUtils.smoothstep(longe, 1.35, 1.58) : 1 - THREE.MathUtils.smoothstep(longe, 1.3, 1.62); c.some += (alvoSome - c.some) * (1 - Math.exp(-dt * 6));
+      const longe = Math.abs(x.v) / poco.rv, alvoSome = this.recolher ? 0 : x.estado === 'feliz' ? 1 - THREE.MathUtils.smoothstep(longe, 1.35, 1.58) : 1 - THREE.MathUtils.smoothstep(longe, 1.3, 1.62); c.some += (alvoSome - c.some) * (1 - Math.exp(-dt * (this.recolher ? 2.6 : 6)));
       const vira = giroDe(giro - c.giro); c.giro = giro; c.aba += (THREE.MathUtils.clamp((vira / Math.max(dt, 0.004)) * 0.16, -0.5, 0.5) - c.aba) * (1 - Math.exp(-dt * 7));
       c.fase += dt * (3.4 + x.vel * 13); c.forca += (0.075 + Math.min(0.26, x.vel * 0.24) - c.forca) * (1 - Math.exp(-dt * 6));
       const pulo = x.estado === 'feliz' ? alturaDoPulo(x.t) : 0, toca = x.estado === 'trocando' ? Math.sin(Math.min(1, x.t / 0.5) * Math.PI) * 0.05 + (x.t > 0.75 ? Math.abs(Math.sin((x.t - 0.75) * 9)) * 0.03 : 0) : 0;
       c.nariz += ((x.estado === 'feliz' ? rumoDoPulo(x.t) : 0) - c.nariz) * (1 - Math.exp(-dt * 13)); const subindo = c.nariz, y = NIVEL.alto - FUNDURA - (x.especie === 'bigode' ? 0.06 : 0) + Math.sin(c.fase * 0.31 + x.n) * 0.018 + pulo;
-      doPoco(x.u + alem, x.v, y, p); p.x += Math.sin(giro) * toca; p.z += Math.cos(giro) * toca;
+      doPoco(x.u + alem, x.v, this.recolher ? y - (1 - c.some) * 0.35 : y, p); p.x += Math.sin(giro) * toca; p.z += Math.cos(giro) * toca;
       const k = tam * Math.max(0.0001, c.some); q.setFromEuler(e.set(-subindo * 0.95, giro, -c.aba)); m.compose(p, q, s.setScalar(k));
       const L = this.lotes[x.especie], n = conta[x.especie]++; L.malha.setMatrixAt(n, m); L.nado.setXY(n, c.fase, c.forca);
       const N = this.nariz.get(x.n) ?? { p: new THREE.Vector3(), giro: 0, tam: 0, y: 0 }; N.p.set(p.x + Math.sin(giro) * k * 1.1, p.y - k * 0.1 + subindo * k * 0.8, p.z + Math.cos(giro) * k * 1.1); N.giro = giro; N.tam = c.some; N.y = p.y; this.nariz.set(x.n, N);
