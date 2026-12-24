@@ -115,6 +115,7 @@ function fundirDentro(raiz: THREE.Object3D): void {
     malha.receiveShadow = lista.some((m) => m.receiveShadow);
     raiz.add(malha);
     for (const m of lista) {
+      salvarFilhos(m, raiz);
       m.removeFromParent();
       m.geometry.dispose();
     }
@@ -127,6 +128,12 @@ function fundirDentro(raiz: THREE.Object3D): void {
     fundirDentro(f);
   }
 }
+
+/**
+ * O que mora DENTRO de uma malha juntada (o papel colado na capa, o vidro na moldura) e não entrou na junção passa para o
+ * dono, no mesmo lugar: a malha sai de cena, e levava os filhos dela junto.
+ */
+function salvarFilhos(m: THREE.Object3D, dono: THREE.Object3D): void { for (const f of [...m.children]) dono.attach(f); }
 
 function ehFronteira(o: THREE.Object3D): boolean {
   if ((o as THREE.Mesh).isMesh) return false;
@@ -211,7 +218,7 @@ export function juntarPorCor(raiz: THREE.Group): void {
   if (pedacos.length < 2) return;
   const junta = mergeGeometries(pedacos);
   if (!junta) return;
-  for (const m of sair) m.removeFromParent();
+  for (const m of sair) { salvarFilhos(m, raiz); m.removeFromParent(); }
   raiz.add(new THREE.Mesh(junta, toon(0xffffff, { corPorVertice: true })));
 }
 
@@ -256,7 +263,7 @@ export function juntarCores<T extends THREE.Object3D>(raiz: T): T {
       });
       const junta = mergeGeometries(geos); for (const g of geos) g.dispose(); if (!junta) continue;
       const malha = new THREE.Mesh(junta, toon(0xffffff, { corPorVertice: true, ...(mapa ? { mapa } : {}) })); malha.castShadow = lista.some((m) => m.castShadow); malha.receiveShadow = lista.some((m) => m.receiveShadow);
-      dono.add(malha); for (const m of lista) m.removeFromParent();
+      dono.add(malha); for (const m of lista) { salvarFilhos(m, dono); m.removeFromParent(); }
     }
     for (const f of fronteiras) dentro(f);
   };

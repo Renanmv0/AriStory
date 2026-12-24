@@ -56,13 +56,14 @@ export function montarAEstradinha(w: WorldBuilder, vento: Vento): Estradinha {
   pintarOChao(w); const r = sorteio(1212), azulejo = new THREE.Group(), pes: Array<readonly [number, number, number, 'redonda' | 'florida' | 'pinheiro']> = [];
   // as árvores: poucas no começo da beira, e mais fechadas no fundo; pinheiros aparecendo do lado do rio
   for (let i = 0; i < 34; i++) { const l = (i % 2 ? 1 : -1) * (i % 3 ? 14 + r() * 20 : 6.8 + r() * 3), [x, z] = naBeira(3 + (i / 34) * (VOLTA - 6) + r() * 3, l); pes.push([x, z, 0.95 + r() * 0.5, r() < 0.2 ? 'florida' : r() < 0.3 ? 'pinheiro' : 'redonda']); }
-  azulejo.add(bosque(pes.filter((p) => !(p[0] > 4 && Math.abs(p[1] - 84) < 5))));
+  /** em terços do azulejo: o que está atrás da câmera não se desenha */
+  const terco = (z: number, k: number): boolean => Math.min(2, Math.floor((z / VOLTA) * 3)) === k; for (let k = 0; k < 3; k++) azulejo.add(bosque(pes.filter((p) => !(p[0] > 4 && Math.abs(p[1] - 84) < 5) && terco(p[1], k))));
   const parado = new THREE.Group(), pousar = (o: THREE.Object3D, z: number, l: number, giro: number): void => { const [x, zz] = naBeira(z, l); o.position.set(x, 0, zz); o.rotation.y = rumo(z) + giro; parado.add(o); };
   for (const z of PLACAS) { const p = plaquinhaDaTorre('chales', ['CHALÉS', 'logo ali'], 1.3); p.scale.setScalar(1.15); pousar(p, z, -3.05, Math.PI + 0.25); const [x, zz] = naBeira(z - 0.35, -2.55), o = new THREE.Group(); por(o, new THREE.SphereGeometry(0.095, 16, 12), P.laranjaDaEstrada, 0, 0.09, 0); por(o, new THREE.SphereGeometry(0.02, 8, 6), P.leafDark, 0.03, 0.175, 0); o.position.set(x, 0, zz); parado.add(o); }
   pousar(barraquinha(), 84, 4.0, -Math.PI / 2); for (const [z, l, g] of [[34, 8.5, 0.4], [36.2, 9.6, 1.3], [38, 8.1, 0.1], [118, -9, 0.7], [120.4, -8.2, 2.1], [150, 8.8, 0.9]] as const) pousar(feno(), z, l, g);
   azulejo.add(fundirComoFundo(parado), cercaDeFazenda(-4.7), cercaDeFazenda(5.6));
   const tufos = (n: number, l0: number, l1: number, e: number, s: number): Array<{ x: number; z: number; escala: number; semente: number }> => Array.from({ length: n }, (_, i) => { const lado = i % 2 ? 1 : -1, [x, z] = naBeira(1.5 + (i / n) * (VOLTA - 3) + r(), lado * (l0 + r() * (l1 - l0))); return { x, z, escala: e + r() * 0.3, semente: i * 2.7 + s }; }).filter((p) => !(p.x > eixo(p.z) && Math.abs(p.z - 84) < 3));
-  azulejo.add(capins(tufos(22, 3.0, 4.2, 0.45, 3), vento), lavandas(tufos(30, 2.9, 3.9, 0.7, 40), vento), margaridas(tufos(20, 2.7, 6, 0.8, 90).map((p) => ({ ...p, raio: 0.6, quantas: 9 })), vento));
+  const cs = tufos(22, 3.0, 4.2, 0.45, 3), ls = tufos(30, 2.9, 3.9, 0.7, 40), ms = tufos(20, 2.7, 6, 0.8, 90).map((p) => ({ ...p, raio: 0.6, quantas: 9 })); for (let k = 0; k < 3; k++) { const q = (p: { z: number }): boolean => terco(p.z, k); azulejo.add(capins(cs.filter(q), vento), lavandas(ls.filter(q), vento), margaridas(ms.filter(q), vento)); }
   azulejo.traverse((o) => { if ((o as THREE.Mesh).isMesh) (o as THREE.Mesh).receiveShadow = true; }); w.add(azulejo); const copias = [-1, 1].map((k) => { const c = azulejo.clone(); c.position.z = k * VOLTA; w.add(c); return c; });
   return { placas: PLACAS, update: (_dt, z) => { copias[0].visible = z < 40; } };
 }

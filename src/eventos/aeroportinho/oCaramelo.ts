@@ -24,5 +24,7 @@ export class EmCena {
     const { c } = this; c.pararDeEncarar(); c.tarefa = 'esperar'; c.group.visible = true; c.quatroPatas = true; for (const [x, z] of pontos) await c.irPara(x, z, v);
     c.quatroPatas = false; c.encarar(c.x + Math.sin(giro) * 5, c.z + Math.cos(giro) * 5); await this.t.esperar(0.35); if (chapeu) await this.vestir(chapeu);
   }
+  /** o pulinho em arco até (x, y, z): para subir no caixote de trás do balcão, e para descer dele */
+  async pular(x: number, y: number, z: number): Promise<void> { const p = this.c.group.position, de = p.clone(), alto = 0.14 + Math.abs(y - de.y) * 0.35; this.c.pararDeEncarar(); await this.t.durante(0.34, (k) => { p.set(de.x + (x - de.x) * k, de.y + (y - de.y) * k + alto * 4 * k * (1 - k), de.z + (z - de.z) * k); }); p.set(x, y, z); }
   async vestir(q: ChapeuDoCaramelo): Promise<void> { if (this.c.chapeu === q) return; this.c.vestir(q); await this.t.esperar(0.62); }
 }

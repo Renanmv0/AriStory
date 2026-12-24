@@ -67,7 +67,7 @@ export const aeroportinho: SceneDef = {
   ambient: AMBIENTE,
   musica: () => 'aeroportinho',
   spawn: { x: PE_DA_ESCADA.x + 0.6, z: PE_DA_ESCADA.z + 0.3, facing: Math.PI / 2 },
-  entries: { aviao: { x: PE_DA_ESCADA.x + 0.6, z: PE_DA_ESCADA.z + 0.3, facing: Math.PI / 2 }, pista: { x: L.portaDaPista.x, z: L.portaDaPista.z + 1.2, facing: 0 }, rua: { x: L.portaDaRua.x, z: L.portaDaRua.z + 1.2, facing: 0 }, taxi: { x: L.taxi.x - 1.2, z: L.taxi.z - 1.75, facing: Math.PI } },
+  entries: { aviao: { x: PE_DA_ESCADA.x + 0.6, z: PE_DA_ESCADA.z + 0.3, facing: Math.PI / 2 }, pista: { x: L.portaDaPista.x, z: L.portaDaPista.z + 1.2, facing: 0 }, rua: { x: L.portaDaRua.x, z: L.portaDaRua.z + 1.2, facing: 0 }, taxi: { x: L.taxi.x - 1.3, z: L.taxi.z - 1.85, facing: -Math.PI / 2 } },
   build(w) {
     const g = w.game, vento = new Vento(), t = relogio(w), cam = new CameraDePerto(g, t);
     w.setBounds(LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1); chao(w, vento); const longe = arredores(w, vento), nuvens = new NuvensAoLonge(5, 1987); w.root.add(nuvens.group);
@@ -75,8 +75,9 @@ export const aeroportinho: SceneDef = {
     const estacao = new Estacao(); w.add(estacao.group); const F = ESTACAO.fundo / 2, X = ESTACAO.largura / 2; w.blockBox(0, 0, X + 0.05, F - 0.02); w.blockBox(-5.18, F + 0.45, 0.55, 0.3); w.blockBox(5.12, F + 0.45, 0.55, 0.3); w.blockBox(-1.45, F + 0.55, 0.68, 0.42); w.blockBox(1.0, F + 0.42, 0.95, 0.32);
     const torre = new TorreDoCaramelo(); w.add(w.place(torre.group, L.torre.x, 0, L.torre.z)); for (const sx of [-1, 1]) for (const sz of [-1, 1]) w.blockCircle(L.torre.x + sx * TORRE.pe, L.torre.z + sz * TORRE.pe, 0.26); w.blockBox(L.torre.x, L.torre.z + TORRE.pe + 0.5, 0.34, 0.2);
     w.add(w.place(plaquinhaDaTorre('torre', ['TORRE DE CONTROLE', 'favor não acenar']), L.torre.x - 1.75, 0, L.torre.z + 2.35, 0.35)); w.blockCircle(L.torre.x - 1.75, L.torre.z + 2.35, 0.2);
-    w.add(cerquinha([[CERCA.x, F + 2.62, CERCA.x, CERCA.z], [CERCA.x, CERCA.z, -15.9, CERCA.z]])); w.blockBox(CERCA.x, (F + CERCA.z) / 2, 0.12, (CERCA.z - F) / 2 + 0.1); w.blockBox(-8, CERCA.z + 2.5, 8.1, 2.62);
-    const pneus: Array<[number, number, number]> = []; for (let z = PISTA.z0 + 8; z < PISTA.z1 - 4; z += 7.4) for (const s of [-1, 1]) if (s < 0 || z < -11 || z > 9) pneus.push([PISTA.x + s * PISTA.pneus, z, Math.PI / 2]); w.add(pneusCaiados(pneus));
+    w.add(cerquinha([[CERCA.x, F + 2.62, CERCA.x, CERCA.z], [CERCA.x, CERCA.z, -15.9, CERCA.z], [-6.2, -F + 0.05, -7.7, -4.7]])); w.blockBox(-6.95, -3.85, 1.15, 0.14, Math.atan2(-1.75, -1.5)); // (para a cidade, só passando pelo terminal)
+    w.blockBox(CERCA.x, (F + CERCA.z) / 2, 0.12, (CERCA.z - F) / 2 + 0.1); w.blockBox(-8, CERCA.z + 2.5, 8.1, 2.62);
+    const pneus: Array<[number, number, number]> = []; for (let z = PISTA.z0 + 8; z < PISTA.z1 - 4; z += 7.4) for (const s of [-1, 1]) if (s < 0 || z < -11 || z > 9) pneus.push([PISTA.x + s * PISTA.pneus, z, Math.PI / 2]); for (const [a, b] of [[-999, -60], [-60, 20], [20, 999]]) w.add(pneusCaiados(pneus.filter((q) => q[1] >= a && q[1] < b)));
     // (o que fecha: a rua, atrás da estação, e o lado da cidade)
     w.blockBox(2.0, 12.4, 1.8, 1.4); w.blockBox(X + 0.6, -5.6, 14, 1.2);
     w.add(sombrasDeContato([{ x: 0, y: 0.02, z: F + 0.25, largura: ESTACAO.largura + 0.8, fundura: 1.5, giro: 0 }, { x: L.torre.x, y: 0.02, z: L.torre.z, largura: 4.4, fundura: 4.4, giro: 0 }, { x: L.taxi.x, y: 0.02, z: L.taxi.z, largura: 5.2, fundura: 2.6, giro: 0 }], 0.4));
