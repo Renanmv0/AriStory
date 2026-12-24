@@ -59,6 +59,10 @@ Já existem bons moldes no jogo. Copie deles antes de inventar:
 - Quem escreve uma junta que ninguém mais zera tem que **devolvê-la** no fim
   (ver `setPoseLivre(null)` e `setDanca(0)`).
 - O olho aberto é `scale.y = 1.25`, não 1.
+- **Perna sem joelho não dobra na borda.** Quem senta na beira de um tablado, muro ou cais com o quadril para dentro e a
+  perna caindo atravessa a tábua (a pescaria dos chalés, que o Renan viu na foto). O quadril fica a uns 15 cm da borda,
+  na altura da almofada, e a coxa sai por cima dela (`frente` perto de 1,2), ou o quadril fica em cima da borda com a perna
+  caindo (a ponta do trapiche). Olhe de LADO e meça: `scripts/pescariaCena.mjs` confere o lado de baixo da perna.
 - **São sempre dois em cena.** Animação de um pede pensar no outro, e vale com
   o `T` (quem é controlado troca).
 - Altura do corpo se escreve com `poeAltura` (soma o patins), não direto em

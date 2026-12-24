@@ -46,7 +46,7 @@ export function pesqueiro(): THREE.Group {
     pedra(g, 0.3, 700 + s * 3, dentro + 1.72, NIVEL.alto - 0.02, s * (m + 0.2), { musgo: 0.5 }); pedra(g, 0.2, 711 + s, dentro + 1.42, NIVEL.alto - 0.05, s * (m + 0.36), { musgo: 0.3 });
   }
   // as duas almofadas na ponta
-  for (const [z, cor, botao] of [[-0.46, P.boiaCoral, P.boiaBranca], [0.46, P.chalePortaAzul, P.boiaBranca]] as const) { const q = almofada(cor, botao); q.position.set(dentro + 0.34, 0.035, z); g.add(q); }
+  for (const [z, cor, botao] of [[-0.46, P.boiaCoral, P.boiaBranca], [0.46, P.chalePortaAzul, P.boiaBranca]] as const) { const q = almofada(cor, botao); q.position.set(dentro + 0.31, 0.035, z); q.scale.y = 1.25; g.add(q); }
   // o pote das migalhas (barro, com a tampa de pano), do lado de quem ajuda
   por(g, torneado([[0.0001, 0], [0.1, 0], [0.15, 0.05], [0.162, 0.13], [0.13, 0.21], [0.112, 0.235], [0.128, 0.26], [0.1, 0.262], [0.09, 0.22], [0.0001, 0.2]], 22), P.chaleTelhaClara, dentro + 0.36, 0.035, 1.02);
   por(g, new THREE.TorusGeometry(0.155, 0.012, 6, 24).rotateX(Math.PI / 2), P.boiaBranca, dentro + 0.36, 0.17, 1.02);

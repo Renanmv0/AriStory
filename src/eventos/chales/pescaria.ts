@@ -20,7 +20,7 @@ import { GRAVETINHO, TORA } from './obraDosCastores';
 /**
  * A PESCARIA SEM ANZOL (`docs/CHALES.md`): o minigame que dá as fichas da roda d'água, no tablado do remanso.
  *
- * Os dois sentam na beira, com o pé na água. Na ponta da vara tem uma cestinha com uma migalha, e quem joga a leva pela
+ * Os dois sentam na beira, com o pé balançando por cima da água. Na ponta da vara tem uma cestinha com uma migalha, e quem joga a leva pela
  * água: o peixe que confia encosta, deixa o que achou no fundo, come a migalha, dá um beijinho de bolha e vai embora
  * pulando. Nenhum peixe é fisgado, puxado ou tirado da água, e não há hora certa de apertar nada. As regras são contas
  * puras (`minigames/pescaria`); aqui é o que se vê.
@@ -43,6 +43,14 @@ const GIRO = Math.atan2(Q.nx, Q.nz), ACHOU: Record<Tralha, string> = { bota: 'UM
 const SUSTOS = ['DEVAGARINHO…', 'SHHH…', 'SEM PRESSA!', 'ELE É TÍMIDO!'] as const, DA_FICHA = ['FICHA!', 'MAIS UMA!', 'VALEU, PEIXE!', 'QUE BONZINHO!'] as const;
 /** a ficha e a moedinha vão deitadas no nariz, com a face para cima: de pé, vistas de cima, seriam um risco */
 const DEITADA = -1.15;
+/**
+ * SENTADOS NA BEIRA: a perna do chibi é reta, sem joelho, então quem senta para dentro do tablado enfia a perna na tábua (foi
+ * assim na primeira versão, e o Renan viu na foto). O quadril fica quase em cima da borda, alto como quem está na almofada,
+ * e a coxa sai por cima dela. A conta, com o quadril a `NA_BEIRA` da borda e `QUADRIL` acima do tampo: a borda fica a
+ * `QUADRIL·sen(coxa) − NA_BEIRA·cos(coxa)` do meio da perna, e isso tem que passar da grossura dela (~8 cm) no ponto mais
+ * baixo do balanço. O `scripts/pescariaCena.mjs` mede.
+ */
+const NA_BEIRA = 0.15, QUADRIL = 0.165, COXA = 1.2, BALANCO = 0.09;
 const emPe = (): boolean => innerWidth / innerHeight < 0.8;
 const lerp = THREE.MathUtils.lerp, limita = THREE.MathUtils.clamp;
 
@@ -51,7 +59,7 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
   const cardume = new Cardume(agua), vara = new VaraDeCestinha(agua), gotas = new Particulas(80, 0.35, 1, 5), brilhos = new Particulas(70, 0.22, 1, 5); D.cardume = cardume;
   gotas.malha.userData.semSombra = brilhos.malha.userData.semSombra = true; w.root.add(cardume.group, vara.group, gotas.malha, brilhos.malha);
   const grito = new GritoNoAr(P.boiaCoral); w.root.add(grito.sprite);
-  const bancos = [0.46, -0.46].map((v) => { const q = new THREE.Object3D(), p = doPoco(-Q.adiante - 0.3, v, TOPO_DO_PESQUEIRO); q.position.copy(p); q.rotation.y = GIRO; w.root.add(q); return q; });
+  const bancos = [0.46, -0.46].map((v) => { const q = new THREE.Object3D(), p = doPoco(-Q.adiante - NA_BEIRA, v, TOPO_DO_PESQUEIRO); q.position.copy(p); q.rotation.y = GIRO; w.root.add(q); return q; });
   const punho = new THREE.Object3D(), mao = v3(0, 0, 0), alvo = v3(0, NO_FUNDO, 0), mira = v3(0, 0, 0), corre = v3(0, 0, 0), a = v3(0, 0, 0), b = v3(0, 0, 0);
   let alem = 0, jogo: Pescaria | null = null, placar: PlacarDaPescaria | null = null, parado = true, sobra = 0, vezes = 0, gritou = 0, ondinha = 0, tempo = 0;
   /** o que cada peixe carrega, e o que está subindo na cestinha */
@@ -62,7 +70,7 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
   const brilhar = (p: THREE.Vector3, n: number, cores: readonly number[]): void => { for (let i = 0; i < n; i++) { const c = Math.random() * 6.283, f = 0.5 + Math.random() * 0.7; brilhos.emitir({ x: p.x, y: p.y, z: p.z, vx: Math.cos(c) * f, vy: 0.5 + Math.random() * 1.1, vz: Math.sin(c) * f, vida: 0.7 + Math.random() * 0.4, tamanho: 0.014 + Math.random() * 0.012, cor: cores[i % cores.length], gravidade: 2.4, arrasto: 1.4 }); } };
 
   // ---------------------------------------------------------------- os dois sentados na beira
-  const quemPesca = pose({ noAr: 1, sobe: 0.17 }), quemAjuda = pose({ noAr: 1, sobe: 0.17 });
+  const quemPesca = pose({ noAr: 1, sobe: QUADRIL }), quemAjuda = pose({ noAr: 1, sobe: QUADRIL });
   let ergue = 0, estica = 0, vibra = 0, calma = 0;
   const chegar = (x: number, y: number, k: number): number => x + (y - x) * k;
   const corpos = (dt: number): void => {
@@ -72,12 +80,12 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
     const olha = (c: PoseLivre, v: number, baixo: number): void => { c.cabeca.torce = chegar(c.cabeca.torce, v, k); c.cabeca.frente = chegar(c.cabeca.frente, baixo + Math.sin(s * 1.1 + v) * 0.012, k); };
     olha(p, -(lado - 0.12), jogo ? 0.27 - ergue * 0.34 : 0.04); olha(q, -(lado + 0.12), jogo ? 0.27 - ergue * 0.34 : 0.04);
     // a mão da vara vai um tico para o lado da cestinha, e sobe quando ela sobe
-    p.bracoD.frente = chegar(p.bracoD.frente, 1.02 + ergue * 0.42, k); p.bracoD.abre = chegar(p.bracoD.abre, -0.05 + lado * 0.35, k); p.bracoE.frente = chegar(p.bracoE.frente, 0.92 + ergue * 0.42, k); p.bracoE.abre = chegar(p.bracoE.abre, -0.36, k); p.tronco.frente = chegar(p.tronco.frente, 0.09 - ergue * 0.14, k); p.tronco.torce = chegar(p.tronco.torce, -lado * 0.3, k);
+    p.bracoD.frente = chegar(p.bracoD.frente, 1.2 + ergue * 0.42, k); p.bracoD.abre = chegar(p.bracoD.abre, -0.05 + lado * 0.35, k); p.bracoE.frente = chegar(p.bracoE.frente, 1.1 + ergue * 0.42, k); p.bracoE.abre = chegar(p.bracoE.abre, -0.36, k); p.tronco.frente = chegar(p.tronco.frente, 0.09 - ergue * 0.14, k); p.tronco.torce = chegar(p.tronco.torce, -lado * 0.3, k);
     // quem ajuda: a mão no colo; pega o que veio; pede calma; vibra
     const vivas = vibra > 0 ? 1 : 0, psiu = calma > 0 ? 1 : 0; q.bracoE.frente = chegar(q.bracoE.frente, 0.42 + estica * 0.9 + vivas * 2.1, k); q.bracoE.abre = chegar(q.bracoE.abre, 0.04 + vivas * 0.4, k); q.bracoD.frente = chegar(q.bracoD.frente, 0.42 + estica * 1.02 + vivas * 2.1 + psiu * 1.0 + psiu * Math.sin(s * 11) * 0.16, k); q.bracoD.abre = chegar(q.bracoD.abre, 0.04 + vivas * 0.4 - estica * 0.16 + psiu * 0.2, k);
     q.tronco.frente = chegar(q.tronco.frente, 0.09 + estica * 0.16 - vivas * 0.12, k); q.tronco.torce = chegar(q.tronco.torce, -lado * 0.2, k);
     // o pé brincando na água
-    for (const [c, f] of [[p, 0], [q, 1.9]] as const) { c.pernaE.frente = 0.44 + Math.sin(s * 1.5 + f) * 0.16; c.pernaD.frente = 0.44 - Math.sin(s * 1.5 + f) * 0.16; c.pernaE.abre = c.pernaD.abre = 0.05; }
+    for (const [c, f] of [[p, 0], [q, 1.9]] as const) { c.pernaE.frente = COXA + Math.sin(s * 1.5 + f) * BALANCO; c.pernaD.frente = COXA - Math.sin(s * 1.5 + f) * BALANCO; c.pernaE.abre = c.pernaD.abre = 0.05; }
   };
   const sentar = (g: GameAPI): void => {
     g.ridePlayer(bancos[0], v3(0, 0, 0), 1, 0); g.rideCompanion(bancos[1], v3(0, 0, 0), 1, 0); g.poseLivreNaCena('jogador', quemPesca); g.poseLivreNaCena('parceiro', quemAjuda); g.segurarNaCena(g.playerId(), punho, 'none');
