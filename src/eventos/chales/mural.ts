@@ -50,7 +50,11 @@ export function muralDosChaveiros(w: WorldBuilder, o: { cam: CameraDePerto; t: R
       ];
       if (!ja) await conversa(g, [[A, 'Olha, são os chaveiros!'], [R, 'E esses escuros?'], [A, 'São os que a gente ainda não achou.'], [R, 'E o buraquinho lá em cima, com telhado e tudo?'], [A, '…esse deve ser importante.']]); else await conversa(g, outras[vez++ % outras.length]);
       if (!ja) { g.setFlag('chales:mural'); g.unlock({ id: 'chales-mural', title: 'O mural dos chaveiros', place: 'Os chalés do rio', note: 'Um pino para cada um. Os que faltam já têm lugar guardado.', icon: '🔑' }); }
-      while (await g.ask(`Vocês têm ${mural.temos} de ${CHAVEIROS.length}.`, ['Escolher um para a cintura', 'Voltar']) === 0) await g.abrirColecaoDeChaveiros();
+      for (;;) {
+        const n = g.roda().moedinhas, op = ['Escolher um para a cintura', ...(n ? [`Trocar moedinhas (${n})`] : []), 'Voltar'], r = await g.ask(`Vocês têm ${mural.temos} de ${CHAVEIROS.length}.`, op);
+        if (r === op.length - 1) break;
+        await g.abrirColecaoDeChaveiros(r === 1); contar();
+      }
       passeando = false; await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
     },
   });

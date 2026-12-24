@@ -147,6 +147,20 @@ export const LUGARES = {
   mural: { x: -24.5, z: 15.5, giro: 0.74 },
 } as const;
 
+/**
+ * A RODA DA SORTE (`rodaDaSorte.ts`), na margem de lá, logo depois da varanda da casa grande: o meio da roda dentro
+ * d'água, o deque da margem até a beira, e onde ficam o castor de madeira que come a ficha e o ninho em que a bolota cai
+ * (tudo no mundo: o quadro da peça é o meio da roda, sem giro).
+ */
+export const RODA_DA_SORTE = {
+  x: 2.0, z: -5.5, raio: 1.72, eixo: NIVEL.alto + 1.72 - 0.47,
+  deque: { x0: 2.85, x1: 6.7, z0: -6.95, z1: -3.55, y: 0.06 },
+  totem: { x: 5.25, z: -6.45, giro: 0.55 },
+  poste: { x: 4.0, z: -6.35 },
+  ninho: { x: 3.55, z: -4.15, y: 0.42 },
+} as const;
+const noDequeDaRoda = (x: number, z: number, m = 0): boolean => { const D = RODA_DA_SORTE.deque; return x > D.x0 - m && x < D.x1 + m && z > D.z0 - m && z < D.z1 + m; };
+
 /** até onde se anda */
 export const LIMITES = { x0: -30.5, z0: -28.6, x1: 30, z1: 32.5 } as const;
 
@@ -198,6 +212,7 @@ function nasPedras(x: number, z: number): boolean {
 
 /** a altura em que se PISA (o relevo da cena): o terreno, a ponte e as pedras */
 export function pisoEm(x: number, z: number): number {
+  if (noDequeDaRoda(x, z, 0.12)) return RODA_DA_SORTE.deque.y;
   const dx = x - EIXO_DA_PONTE.x, dz = z - EIXO_DA_PONTE.z, a = dx * EIXO_DA_PONTE.ux + dz * EIXO_DA_PONTE.uz, b = -dx * EIXO_DA_PONTE.uz + dz * EIXO_DA_PONTE.ux;
   if (Math.abs(b) < PONTE.largura / 2 + 0.05 && Math.abs(a) < PONTE.meia + 0.4) return Math.max(arcoDaPonte(a), 0);
   if (nasPedras(x, z)) { const r = doRio(x, z); return Math.max(TOPO_DAS_PEDRAS - THREE.MathUtils.smoothstep(r.fora, -0.3, 0.6) * 0.12, r.fora > 0 ? alturaDaMargem(r.s, r.fora) : -1); }

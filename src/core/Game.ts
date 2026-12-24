@@ -17,6 +17,7 @@ import { CharacterRig } from '../characters/CharacterRig';
 import type { PoseLivre } from '../characters/poseLivre';
 import { Previa } from '../characters/Previa';
 import { chaveirosNestaPagina } from '../eventos/ViagemDosBebitos';
+import { hoje, type OQueSaiu } from '../minigames/rodaDagua';
 import { VOZES } from '../characters/vozes';
 import {
   FLAG_DO_ATELIE, PRECO_DO_ATELIE, chaveDaTinta, corAtual, podeTingir, temDetalhe, type ParteDaTinta,
@@ -214,9 +215,10 @@ export class Game implements GameAPI {
     this.ui.onAbrirMochila = () => this.pintarMochila();
     this.ui.onAbrirChaveiros = () => this.abrirChaveiros();
     this.ui.chaveiros.aoEscolher = (id) => this.pendurarChaveiro(id);
+    this.ui.chaveiros.aoTrocar = (id) => this.trocarMoedinhas(id);
     this.ui.chaveiros.aoTrocarPessoa = () => this.input.tapSwap();
     this.ui.chaveiros.aoGirar = (d) => this.previaDaCintura?.girar(d);
-    this.ui.chaveiros.aoFechar = () => { this.pintarMochila(); this.ui.telaMudou(); const f = this.fecharamOsChaveiros; this.fecharamOsChaveiros = null; f?.(); };
+    this.ui.chaveiros.aoFechar = () => { this.trocandoMoedinhas = false; this.pintarMochila(); this.ui.telaMudou(); const f = this.fecharamOsChaveiros; this.fecharamOsChaveiros = null; f?.(); };
     this.ui.onAbrirArmario = () => this.pintarArmario();
     this.ui.onGirarBoneco = (d) => this.previa.girar(d);
     // o nome do outro, no alto do guarda-roupa: o T de quem joga no celular
@@ -1398,8 +1400,28 @@ export class Game implements GameAPI {
   }
 
   private fecharamOsChaveiros: (() => void) | null = null;
-  abrirColecaoDeChaveiros(): Promise<void> {
-    return new Promise((pronto) => { this.fecharamOsChaveiros = pronto; this.abrirChaveiros(); });
+  /** a coleção aberta para TROCAR moedinhas (no mural e na roda), e não para pendurar */
+  private trocandoMoedinhas = false;
+  abrirColecaoDeChaveiros(trocando = false): Promise<void> {
+    return new Promise((pronto) => { this.trocandoMoedinhas = trocando; this.fecharamOsChaveiros = pronto; this.abrirChaveiros(); });
+  }
+
+  pendurarNaCintura(id: string | null): void {
+    if (this.save.pendurarChaveiro(this.playerId(), id)) this.repintarMochila();
+  }
+
+  roda(): { fichas: number; moedinhas: number; giros: number; doDia: boolean } {
+    const { fichas, moedinhas, giros, dia } = this.save.roda;
+    return { fichas, moedinhas, giros, doDia: dia !== hoje() };
+  }
+
+  ganharFichas(n: number): number { return this.save.ganharFichas(n); }
+  pegarFichaDoDia(): boolean { return this.save.pegarFichaDoDia(); }
+
+  girarARoda(): OQueSaiu | null {
+    const saiu = this.save.girarARoda();
+    this.repintarMochila();
+    return saiu;
   }
 
   /** a coleção, com o boneco de quem joga de perto (abrir de novo repinta) */
@@ -1412,7 +1434,14 @@ export class Game implements GameAPI {
     this.ui.abrirChaveiros({
       atual: this.player.name, outro: this.companionName(), tem: this.save.chaveiros,
       usa: this.save.chaveiroDe(quem), usaOOutro: this.save.chaveiroDe(this.companionId()),
+      moedinhas: this.save.roda.moedinhas, trocando: this.trocandoMoedinhas,
     });
+  }
+
+  private trocarMoedinhas(id: string): boolean {
+    if (!this.save.trocarMoedinhas(id)) return false;
+    this.repintarMochila(); this.abrirChaveiros();
+    return true;
   }
 
   private pendurarChaveiro(id: string | null): void {

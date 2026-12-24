@@ -1,0 +1,33 @@
+/* a roda d'água dos chalés (`cartaoDaSorte.ts`): a etiqueta do chaveiro, a bolsa e a dica da pressa */
+.cartao-da-sorte {
+  --metal: #b9c2cb;
+  position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 60; transform: translateX(-50%);
+  display: grid; justify-items: center; gap: 3px; min-width: 270px; max-width: calc(100vw - 32px); box-sizing: border-box;
+  padding: 15px 30px 13px; border-radius: 6px 6px 20px 20px; background: #fffaf2; border-top: 7px solid var(--metal);
+  color: var(--ink); font-family: inherit; text-align: center; box-shadow: var(--shadow); animation: etiqueta 0.42s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+/* o furinho por onde a etiqueta pendura */
+.cartao-da-sorte::before { content: ''; position: absolute; top: -17px; width: 13px; height: 13px; border-radius: 50%; background: #fffaf2; border: 5px solid var(--metal); }
+.cartao-da-sorte.rara { --metal: #e0978a; }
+.cartao-da-sorte.dourada { --metal: #e6ab36; }
+.cartao-da-sorte.secreta { --metal: #a8324a; }
+.cartao-da-sorte b { font-size: 23px; line-height: 1.15; }
+.cartao-da-sorte .raridade { font-size: 14px; font-weight: 800; color: var(--ink-soft); }
+.cartao-da-sorte .nota { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 6px; margin-top: 3px; font-size: 15px; font-weight: 800; color: var(--accent-deep); }
+.cartao-da-sorte .nota.repetido { color: #a45a2a; }
+.cartao-da-sorte .nota img { width: 22px; height: 22px; object-fit: contain; }
+.cartao-da-sorte i { margin-top: 5px; font-style: normal; font-size: 12.5px; font-weight: 700; color: var(--ink-soft); animation: aparece 0.4s 1.1s backwards; }
+@keyframes etiqueta { from { opacity: 0; transform: translate(-50%, 26px) rotate(-2.5deg); } }
+@keyframes aparece { from { opacity: 0; } }
+
+.bolsa-da-sorte {
+  position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; z-index: 40; transform: translateX(-50%); display: flex; gap: 16px;
+  padding: 6px 16px 6px 11px; border-radius: 18px; background: rgba(255, 250, 242, 0.94); color: var(--ink); font-weight: 800; box-shadow: 0 4px 14px rgba(53, 48, 74, 0.16); pointer-events: none;
+}
+.bolsa-da-sorte span { display: flex; align-items: center; gap: 6px; font-size: 17px; font-variant-numeric: tabular-nums; }
+.bolsa-da-sorte img { width: 28px; height: 28px; object-fit: contain; }
+.bolsa-da-sorte .mudou img { animation: pulinho 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes pulinho { 40% { transform: translateY(-7px) scale(1.18); } }
+
+.dica-da-pressa { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%); color: #fff; font-size: 14px; font-weight: 800; text-shadow: 0 1px 6px rgba(30, 40, 30, 0.75); pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .cartao-da-sorte, .cartao-da-sorte i, .bolsa-da-sorte .mudou img { animation: none; } }

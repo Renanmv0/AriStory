@@ -19,10 +19,11 @@ export interface Relogio {
   /** roda `f(k)` de 0 a 1 durante `s` segundos do JOGO e resolve no fim */
   durante(s: number, f: (k: number, dt: number) => void): Promise<void>;
 }
-export function relogio(w: WorldBuilder): Relogio {
+/** `pressa` é o ritmo de UMA cena por cima do de todas (quem segura o E na roda d'água) */
+export function relogio(w: WorldBuilder, pressa: () => number = () => 1): Relogio {
   const tarefas: Array<{ t: number; s: number; f: (k: number, dt: number) => void; pronto: () => void }> = [];
   w.onUpdate((quadro) => {
-    const dt = quadro * ritmoDoAeroporto.vezes;
+    const dt = quadro * ritmoDoAeroporto.vezes * pressa();
     for (let i = tarefas.length - 1; i >= 0; i--) {
       const x = tarefas[i]; x.t += dt; const k = Math.min(1, x.t / x.s); x.f(k, dt);
       if (k >= 1) { tarefas.splice(i, 1); x.pronto(); }

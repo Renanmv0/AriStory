@@ -27,6 +27,7 @@ import { EDICAO_DO_HALLOWEEN, HALLOWEEN_NO_JOGO } from '../eventos/Halloween';
 import type { ParteDaTinta, TintaDaPeca } from '../world/tintas';
 import { copiarFicha, normalizarFicha, type FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
 import { chaveiroPorId, normalizarChaveiros, type ChaveirosNoSave } from '../world/chaveirosData';
+import { girar, hoje, normalizarRoda, precoDe, rodaNova, type OQueSaiu, type RodaNoSave } from '../minigames/rodaDagua';
 
 /**
  * Vagas da mochila (o que se carrega na mao).
@@ -216,6 +217,8 @@ interface SaveData {
    * save depois do primeiro: enquanto a viagem está desligada, o save do jogo continua igual ao de antes.
    */
   chaveiros?: ChaveirosNoSave;
+  /** A RODA D'ÁGUA dos chalés (`minigames/rodaDagua`): as fichas, as moedinhas e as garantias. Como os chaveiros, só depois da primeira */
+  roda?: RodaNoSave;
   /** uma mochila POR PESSOA, chaveada pelo id da ficha ('ari', 'renan') */
   inventarios: Record<string, SaveInventario>;
 }
@@ -636,6 +639,8 @@ export class SaveState {
       };
       const chaveiros = normalizarChaveiros(parsed.chaveiros);
       if (chaveiros) dados.chaveiros = chaveiros;
+      const roda = normalizarRoda(parsed.roda);
+      if (roda) dados.roda = roda;
       return dados;
     }
   }
@@ -833,6 +838,48 @@ export class SaveState {
     if (!c || (id !== null && !c.tem[id])) return false;
     if (id === null) delete c.usa[quem]; else c.usa[quem] = id;
     this.persist();
+    return true;
+  }
+
+  // ------------------------------------------------------- a roda d'água
+
+  /** as fichas e as moedinhas que a dupla tem, e quantas vezes a roda girou */
+  get roda(): Readonly<RodaNoSave> {
+    return this.data.roda ?? rodaNova();
+  }
+
+  ganharFichas(n: number): number {
+    const r = (this.data.roda ??= rodaNova());
+    r.fichas = Math.max(0, Math.min(999, r.fichas + Math.floor(n)));
+    this.persist();
+    return r.fichas;
+  }
+
+  /** A ficha da casa, uma por dia: `true` se a de hoje ainda não tinha sido pega. */
+  pegarFichaDoDia(): boolean {
+    const r = (this.data.roda ??= rodaNova()), d = hoje();
+    if (r.dia === d) return false;
+    r.dia = d;
+    this.ganharFichas(1);
+    return true;
+  }
+
+  /** GIRAR: gasta uma ficha e já põe na coleção o que saiu (a animação vem depois: recarregar no meio não perde nada). */
+  girarARoda(): OQueSaiu | null {
+    const r = this.data.roda;
+    if (!r || r.fichas < 1) return null;
+    r.fichas--;
+    const saiu = girar(r, this.chaveiros);
+    this.ganharChaveiro(saiu.id);
+    return saiu;
+  }
+
+  /** TROCAR moedinhas pelo que falta. */
+  trocarMoedinhas(id: string): boolean {
+    const r = this.data.roda, preco = precoDe(id, this.chaveiros);
+    if (!r || preco === null || r.moedinhas < preco) return false;
+    r.moedinhas -= preco;
+    this.ganharChaveiro(id);
     return true;
   }
 

@@ -273,6 +273,29 @@ export function luzNoChao(color: number, forca = 0.55): THREE.MeshBasicMaterial 
 }
 
 /**
+ * OS RAIOS atrás de um prêmio (a bolota que abre na roda d'água): o desenho de sol — fatias largas e finas saindo do
+ * meio, que somem antes da beira — por cima do que está atrás (somado, de dia, ele estourava os rostos), num plano que quem usa vira para a câmera e gira. Sem
+ * cache: cada plano é dono do seu (a força e a cor mudam a cada prêmio).
+ */
+let texturaDeRaios: THREE.CanvasTexture | null = null;
+export function raiosDeLuz(color: number): THREE.MeshBasicMaterial {
+  if (!texturaDeRaios) {
+    const canvas = document.createElement('canvas'), n = 512, c = n / 2; canvas.width = canvas.height = n;
+    const ctx = canvas.getContext('2d');
+    if (ctx) {
+      const fatia = (a: number, meia: number, alfa: number): void => { ctx.fillStyle = `rgba(255,255,255,${alfa})`; ctx.beginPath(); ctx.moveTo(c, c); ctx.arc(c, c, c, a - meia, a + meia); ctx.closePath(); ctx.fill(); };
+      for (let i = 0; i < 14; i++) { const a = (i / 14) * Math.PI * 2; fatia(a, 0.115, 0.62); fatia(a, 0.06, 0.45); fatia(a + 0.224, 0.035, 0.4); }
+      const some = ctx.createRadialGradient(c, c, c * 0.06, c, c, c); some.addColorStop(0, 'rgba(0,0,0,0)'); some.addColorStop(0.3, 'rgba(0,0,0,0.12)'); some.addColorStop(0.72, 'rgba(0,0,0,0.7)'); some.addColorStop(1, 'rgba(0,0,0,1)');
+      ctx.globalCompositeOperation = 'destination-out'; ctx.fillStyle = some; ctx.fillRect(0, 0, n, n);
+      const miolo = ctx.createRadialGradient(c, c, 0, c, c, c * 0.42); miolo.addColorStop(0, 'rgba(255,255,255,0.7)'); miolo.addColorStop(1, 'rgba(255,255,255,0)');
+      ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = miolo; ctx.fillRect(0, 0, n, n);
+    }
+    texturaDeRaios = new THREE.CanvasTexture(canvas);
+  }
+  return new THREE.MeshBasicMaterial({ color, map: texturaDeRaios, transparent: true, opacity: 0, depthWrite: false, fog: false });
+}
+
+/**
  * A LUZ QUENTE NUMA SUPERFÍCIE CLARA (a neve de noite): a `luzNoChao` SOMA, e na neve, que já é quase branca, a
  * soma estoura em branco — a poça vira um clarão sem cor. Esta MULTIPLICA o que está embaixo pela cor, no mesmo
  * degradê redondo: o meio fica tingido (a neve amarelada embaixo do poste) e a borda some no que já estava. Junto

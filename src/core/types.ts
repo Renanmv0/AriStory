@@ -12,6 +12,7 @@ import type {
   AcaoNaLoja, BotaoDoPosicionador, CartaNaTela, ConteudoDaLoja, ConteudoDoArsenal, ConteudoDoLivro, ContextoDaEscolha,
   EstadoDoPosicionador, FimDoJardim, PainelDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
+import type { OQueSaiu } from '../minigames/rodaDagua';
 import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
 import type { EstiloDeRegador } from '../world/regador';
 import type { MemoriaPintada } from '../world/memoriasData';
@@ -794,8 +795,18 @@ export interface GameAPI {
   ganharChaveiro(id: string): number;
   /** quantos deste chaveiro vocês têm */
   quantosChaveiros(id: string): number;
-  /** abre a coleção de chaveiros (a do mini slot da mochila) e resolve quando ela fecha */
-  abrirColecaoDeChaveiros(): Promise<void>;
+  /** abre a coleção de chaveiros (a do mini slot da mochila) e resolve quando ela fecha; `trocando` é a troca de moedinhas */
+  abrirColecaoDeChaveiros(trocando?: boolean): Promise<void>;
+  /** pendura (ou tira, com `null`) um chaveiro da coleção na cintura de quem joga */
+  pendurarNaCintura(id: string | null): void;
+  /** A RODA D'ÁGUA dos chalés (`minigames/rodaDagua`): as fichas que a giram, as moedinhas dos repetidos e quantos giros já foram */
+  roda(): { fichas: number; moedinhas: number; giros: number; doDia: boolean };
+  /** mais fichas para a roda (o prêmio dos minigames dos chalés); devolve quantas há agora */
+  ganharFichas(n: number): number;
+  /** a ficha da casa, uma por dia: `true` se a de hoje ainda não tinha sido pega */
+  pegarFichaDoDia(): boolean;
+  /** gasta uma ficha e já guarda o que saiu; `null` sem ficha. A animação é da cena, depois */
+  girarARoda(): OQueSaiu | null;
   /** já pagaram por esta peça (ou ela já está com quem joga)? */
   jaTemPeca(id: string): boolean;
   /**

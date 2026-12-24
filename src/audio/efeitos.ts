@@ -15,6 +15,23 @@ export type SomNome =
   | 'cachoeira'
   | 'roer'
   | 'raboNoBarro'
+  // a roda da sorte: a ficha, a alavanca, a bolota pelo caminho e o que saiu dela
+  | 'mordidaDaFicha'
+  | 'alavancaDeMadeira'
+  | 'catraca'
+  | 'bolotaNoCopo'
+  | 'copoAtira'
+  | 'bolotaNoFunil'
+  | 'bolotaRolando'
+  | 'sininhoDaCalha'
+  | 'bolotaNaPalha'
+  | 'bolotaTreme'
+  | 'bolotaAbre'
+  | 'sorteComum'
+  | 'sorteRara'
+  | 'sorteDourada'
+  | 'sorteSecreta'
+  | 'moedinhas'
   | 'passo'
   | 'pianoDoAeroporto'
   | 'avisoDoAeroporto'
@@ -212,6 +229,11 @@ export interface Contexto {
 
 type Receita = (c: Contexto) => void;
 
+/** um sininho: a fundamental que fica e o brilho que some antes */
+function sininho(ctx: AudioContext, destino: AudioNode, midi: number, quando: number, dur: number, vol: number): void {
+  tom(ctx, destino, { freq: nota(midi), quando, dur, vol, ataque: 0.004 }); tom(ctx, destino, { freq: nota(midi) * 3, quando, dur: dur * 0.4, vol: vol * 0.28, ataque: 0.003 }); tom(ctx, destino, { freq: nota(midi) * 4.2, quando, dur: dur * 0.18, vol: vol * 0.16, ataque: 0.002 });
+}
+
 export const EFEITOS: Record<SomNome, Receita> = {
   /**
    * OS CHALÉS DO RIO (`docs/CHALES.md`). `rioCorrendo` e `cachoeira` são o FUNDO: um sopro comprido que entra e sai
@@ -242,6 +264,76 @@ export const EFEITOS: Record<SomNome, Receita> = {
   roer: ({ ctx, destino, t, n }) => {
     for (let i = 0; i < 4; i++) { const q = t + i * 0.082 + Math.random() * 0.01; chiado(ctx, destino, { quando: q, dur: 0.035, vol: 0.075, freq: 2300 + ((n + i) % 3) * 420, q: 2.4 }); tom(ctx, destino, { freq: 330 + ((n + i) % 2) * 60, glide: 240, quando: q, dur: 0.028, vol: 0.035, ataque: 0.002, tipo: 'triangle' }); }
   },
+  /**
+   * A RODA DA SORTE (`eventos/chales/girarARoda.ts`), na ordem em que tocam. Tudo é madeira, cobre e palha; o metal fino
+   * fica para os sininhos, que sobem um degrau da pentatônica a cada toque. As quatro sortes são a mesma ideia crescendo:
+   * a comum é um "tcharan" de três notas, a rara sobe a escada, a dourada abre em acorde com o carrilhão por cima, e a
+   * secreta não é festa: é uma caixinha de música, menor e devagar.
+   */
+  mordidaDaFicha: ({ ctx, destino, t, n }) => {
+    // três mordidas (clac de madeira oca) e, na última, o "glup"
+    tom(ctx, destino, { freq: n % 3 === 0 ? 300 : 345, glide: 190, quando: t, dur: 0.09, vol: 0.12, ataque: 0.002, tipo: 'triangle' });
+    chiado(ctx, destino, { quando: t, dur: 0.05, vol: 0.09, freq: 1700, glide: 800, q: 1.4 });
+    if (n % 3 === 2) tom(ctx, destino, { freq: 420, glide: 130, quando: t + 0.13, dur: 0.17, vol: 0.1, ataque: 0.012 });
+  },
+  alavancaDeMadeira: ({ ctx, destino, t }) => {
+    for (let i = 0; i < 9; i++) tom(ctx, destino, { freq: 210 + i * 13, glide: 175 + i * 11, quando: t + i * 0.045, dur: 0.05, vol: 0.035, ataque: 0.002, tipo: 'sawtooth', abafo: 900 });
+    tom(ctx, destino, { freq: 150, glide: 74, quando: t + 0.44, dur: 0.2, vol: 0.17, ataque: 0.003 });
+    chiado(ctx, destino, { quando: t + 0.44, dur: 0.09, vol: 0.1, freq: 1200, glide: 500, q: 0.9 });
+  },
+  catraca: ({ ctx, destino, t, n }) => {
+    tom(ctx, destino, { freq: n % 2 ? 610 : 520, glide: n % 2 ? 420 : 360, quando: t, dur: 0.045, vol: 0.05, ataque: 0.001, tipo: 'triangle' });
+    chiado(ctx, destino, { quando: t, dur: 0.03, vol: 0.05, freq: 2100, q: 2 });
+  },
+  bolotaNoCopo: ({ ctx, destino, t }) => {
+    chiado(ctx, destino, { quando: t, dur: 0.34, vol: 0.1, freq: 900, glide: 2400, q: 0.7 });
+    tom(ctx, destino, { freq: 330, glide: 660, quando: t + 0.05, dur: 0.1, vol: 0.09, ataque: 0.006 });
+    tom(ctx, destino, { freq: nota(81), quando: t + 0.2, dur: 0.5, vol: 0.055, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(81) * 2.76, quando: t + 0.2, dur: 0.22, vol: 0.02 });
+  },
+  copoAtira: ({ ctx, destino, t }) => {
+    tom(ctx, destino, { freq: 190, glide: 520, quando: t, dur: 0.16, vol: 0.12, ataque: 0.004, tipo: 'triangle' });
+    tom(ctx, destino, { freq: nota(74), quando: t + 0.02, dur: 0.6, vol: 0.05, tipo: 'triangle' });
+    chiado(ctx, destino, { quando: t + 0.04, dur: 0.42, vol: 0.06, freq: 700, glide: 2900, q: 1.1 });
+  },
+  bolotaNoFunil: ({ ctx, destino, t }) => {
+    // a volta no cobre: cada passada mais perto da outra, e mais grave
+    for (let i = 0, q = 0; i < 9; i++) { tom(ctx, destino, { freq: 740 - i * 46, glide: 690 - i * 46, quando: t + q, dur: 0.15, vol: 0.05 + i * 0.004, ataque: 0.02, tipo: 'triangle' }); chiado(ctx, destino, { quando: t + q, dur: 0.13, vol: 0.05, freq: 1500 - i * 90, q: 1.6 }); q += 0.19 - i * 0.017; }
+  },
+  bolotaRolando: ({ ctx, destino, t, n }) => {
+    tom(ctx, destino, { freq: 250 + (n % 4) * 26, glide: 205, quando: t, dur: 0.07, vol: 0.055, ataque: 0.003, tipo: 'triangle' });
+    chiado(ctx, destino, { quando: t, dur: 0.11, vol: 0.05, freq: 760 + (n % 3) * 130, q: 1.2 });
+  },
+  sininhoDaCalha: ({ ctx, destino, t, n }) => {
+    const f = nota(DO + 12 + PENTA[(n % 3) * 2]);
+    tom(ctx, destino, { freq: f, quando: t, dur: 0.95, vol: 0.075, ataque: 0.003 }); tom(ctx, destino, { freq: f * 2.76, quando: t, dur: 0.34, vol: 0.024 }); tom(ctx, destino, { freq: f * 5.4, quando: t, dur: 0.12, vol: 0.01 });
+  },
+  bolotaNaPalha: ({ ctx, destino, t }) => {
+    chiado(ctx, destino, { quando: t, dur: 0.24, vol: 0.15, freq: 2600, glide: 900, q: 0.6 }); chiado(ctx, destino, { quando: t + 0.16, dur: 0.14, vol: 0.06, freq: 3000, q: 0.8 });
+    tom(ctx, destino, { freq: 170, glide: 95, quando: t, dur: 0.14, vol: 0.12, ataque: 0.004 });
+  },
+  bolotaTreme: ({ ctx, destino, t, n }) => {
+    for (let i = 0; i < 5; i++) tom(ctx, destino, { freq: 420 + (n % 4) * 60 + (i % 2) * 50, glide: 330, quando: t + i * 0.055, dur: 0.045, vol: 0.06, ataque: 0.002, tipo: 'triangle' });
+  },
+  bolotaAbre: ({ ctx, destino, t }) => {
+    tom(ctx, destino, { freq: 240, glide: 900, quando: t, dur: 0.11, vol: 0.17, ataque: 0.002, tipo: 'triangle' }); chiado(ctx, destino, { quando: t, dur: 0.07, vol: 0.13, freq: 1900, q: 0.8 });
+    chiado(ctx, destino, { quando: t + 0.05, dur: 0.6, vol: 0.05, freq: 2400, glide: 6800, q: 0.8 });
+  },
+  sorteComum: ({ ctx, destino, t }) => { [0, 2, 4].forEach((g, i) => sininho(ctx, destino, DO + PENTA[g], t + i * 0.11, 0.6 + i * 0.12, 0.085)); },
+  sorteRara: ({ ctx, destino, t }) => {
+    [0, 1, 2, 3, 4, 5].forEach((g, i) => sininho(ctx, destino, DO + PENTA[g], t + i * 0.085, 0.55 + i * 0.1, 0.075));
+    for (const g of [0, 2, 5]) sininho(ctx, destino, DO + 12 + PENTA[g], t + 0.62, 1.3, 0.045);
+  },
+  sorteDourada: ({ ctx, destino, t }) => {
+    // o acorde abre como um sol (ré-fá#-lá-dó#-mi), e o carrilhão desce por cima
+    [-10, -3, 2, 6, 9].forEach((g, i) => { tom(ctx, destino, { freq: nota(DO + g), quando: t + i * 0.03, dur: 2.6, vol: 0.048, ataque: 0.05, tipo: 'triangle' }); });
+    [14, 16, 18, 21, 26, 30].forEach((g, i) => sininho(ctx, destino, DO + g - 2, t + 0.1 + i * 0.1, 0.9 + i * 0.1, 0.05));
+    for (let i = 0; i < 12; i++) sininho(ctx, destino, DO + 24 - [0, 3, 5, 8, 10, 12][i % 6] + 2, t + 1.0 + i * 0.085, 0.5, 0.022);
+  },
+  sorteSecreta: ({ ctx, destino, t }) => {
+    [9, 12, 16, 14, 12, 7, 9].forEach((g, i) => sininho(ctx, destino, DO + g, t + i * 0.3, 1.5, 0.07));
+    for (const g of [-3, 4]) tom(ctx, destino, { freq: nota(DO + g), quando: t, dur: 3.4, vol: 0.036, ataque: 0.5, tipo: 'triangle' });
+  },
+  moedinhas: ({ ctx, destino, t }) => { for (let i = 0; i < 5; i++) { const f = nota(DO + 19 + PENTA[[2, 0, 3, 1, 4][i]]); tom(ctx, destino, { freq: f, quando: t + i * 0.075, dur: 0.26, vol: 0.05, ataque: 0.002 }); tom(ctx, destino, { freq: f * 2.42, quando: t + i * 0.075, dur: 0.1, vol: 0.022 }); } },
   raboNoBarro: ({ ctx, destino, t, n }) => {
     tom(ctx, destino, { freq: n % 2 ? 150 : 168, glide: 62, quando: t, dur: 0.16, vol: 0.13, ataque: 0.003, tipo: 'sine' });
     chiado(ctx, destino, { quando: t, dur: 0.12, vol: 0.09, freq: 900, glide: 380, q: 0.8 });

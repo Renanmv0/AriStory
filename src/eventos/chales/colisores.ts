@@ -1,7 +1,7 @@
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { RODA } from '../../world/chales/cantinhos';
 import { TRONCOS_CAIDOS } from '../../world/chales/floresta';
-import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, S, doRio, naAgua, noRio, pisoEm } from '../../world/chales/planta';
+import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, doRio, naAgua, noRio, pisoEm } from '../../world/chales/planta';
 import { LAMPIOES } from '../../world/chales/trilhas';
 import { CAIS } from '../../world/chales/travessias';
 
@@ -64,6 +64,8 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   const Mu = LUGARES.mural; w.blockBox(Mu.x, Mu.z, 2.55, 0.42, -Mu.giro);
   w.blockCircle(LUGARES.ofuro.x, LUGARES.ofuro.z, 1.3);
   w.blockBox(LUGARES.rede.x, LUGARES.rede.z, 1.75, 0.55, -LUGARES.rede.giro);
+  // ---- a roda d'água: a beira do deque com a corda, o castor de madeira, o poste do caracol, o ninho e o lampião
+  const D = RODA_DA_SORTE; w.blockBox(D.deque.x0 + 0.05, -5.0, 0.2, 1.55); w.blockCircle(D.totem.x, D.totem.z, 0.5); w.blockCircle(D.poste.x, D.poste.z, 0.55); w.blockCircle(D.ninho.x, D.ninho.z, 0.34); w.blockCircle(D.deque.x1 - 0.12, D.deque.z0 + 0.12, 0.14); w.blockBox(3.52, -5.2, 0.22, 0.75); w.blockBox(D.deque.x1 - 1.0, D.deque.z0 + 0.14, 0.7, 0.16);
   const Q = LUGARES.roendo; w.blockCircle(Q.x, Q.z, 0.42); w.blockCircle(Q.x + 1.9, Q.z - 1.35, 0.36); w.blockCircle(Q.x - 1.7, Q.z + 1.75, 0.32); muro(w, Q.x + 2.3, Q.z, Q.x + 3.5, Q.z + 1.9, 0.2);
 }
 void BARRANCO; void doRio;
