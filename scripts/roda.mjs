@@ -53,7 +53,7 @@ if (!['giro', 'troca', 'peso'].some(faz)) { process.exit(falhas.length ? 1 : 0);
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] });
 const erros = [], p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 960, height: 600 } }); p.setDefaultTimeout(60000);
 p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 400)); });
-const abrir = async (q = '/?aeroporto&chales') => {
+const abrir = async (q = '/?aeroporto&chales&semChegada') => {
   await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.jogo?.current?.def?.id === 'chales' && !window.jogo.transitioning); await p.waitForTimeout(400);
   await p.evaluate(() => {
     const j = window.jogo; j.renderer.setAnimationLoop(null); const desenha = j.renderer.render.bind(j.renderer); let agora = false, passo = 0.05; j.renderer.render = (a, c) => { if (agora) desenha(a, c); }; j.clock.getDelta = () => passo;
@@ -107,7 +107,7 @@ if (faz('giro')) {
 }
 
 if (faz('troca')) {
-  await abrir('/?aeroporto&chales'); await p.evaluate(() => { const j = window.jogo; j.save.ganharFichas(1); j.save.data.roda.moedinhas = 57; j.save.data.roda.dia = '2000-01-01'; j.setFlag('chales:roda'); j.setFlag('chales:mural'); window.respostas = ['Trocar moedinhas', 'ultima']; window.tocar('chales:mural'); });
+  await abrir('/?aeroporto&chales&semChegada'); await p.evaluate(() => { const j = window.jogo; j.save.ganharFichas(1); j.save.data.roda.moedinhas = 57; j.save.data.roda.dia = '2000-01-01'; j.setFlag('chales:roda'); j.setFlag('chales:mural'); window.respostas = ['Trocar moedinhas', 'ultima']; window.tocar('chales:mural'); });
   for (let i = 0; i < 60 && !(await p.evaluate(() => !!document.querySelector('.painel-de-chaveiros.show'))); i++) await p.evaluate(() => window.andar(5));
   await p.waitForTimeout(1200); const ver = () => p.evaluate(() => { const q = (s) => document.querySelector(`.painel-de-chaveiros ${s}`), b = q('.compra'); return { frase: q('.na-cintura b').textContent, compra: b.hidden ? null : b.textContent, da: !b.disabled, moedas: q('.moedas b').textContent, sombra: q('.ch[data-id="cogumelo"] small')?.textContent, chave: q('.ch[data-id="chave-do-chale"] small')?.textContent }; });
   const toca = async (id) => { await p.evaluate((i) => document.querySelector(`.painel-de-chaveiros .ch[data-id="${i}"]`).scrollIntoView({ block: 'center' }), id); await p.click(`.painel-de-chaveiros .ch[data-id="${id}"]`); };

@@ -854,6 +854,12 @@ patas, `conversando`, `olhar`). A cena só troca a `tarefa` (`roer`, `barro`, `n
 dois dentões, a orelha miúda e o rabo de remo xadrez sempre à vista. Nadando, o corpo deita e só a cabeça, as costas e o rabo
 ficam de fora; para conversar na beira, suba 13 cm, senão a água tapa a boca.
 
+**O filhote ganhou a cara dele** (o Gravetinho, o recepcionista): `filhote: true` na ficha é a cabeça 10% maior, o sorriso, a boquinha
+que abre quando `falando`, o segundo dente ainda nascendo e as boinhas de braço; o chapéu é o `barquinho` (`pularOChapeu()` no
+susto). O que faz um personagem pequeno ser lembrado é UMA coisa na cabeça com história (o mapa do lugar dobrado), uma peça de roupa que
+seja piada (boinha de braço num castor) e um defeito fofo (o dente). Boca em focinho de bolota: calcule o `z` pela esfera do
+focinho, senão os cantos afundam nela e o sorriso vira bigode.
+
 ## A pose
 
 Tudo por seno, como o resto do jogo. A base entrega `andando`, `sentado`,

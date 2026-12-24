@@ -44,7 +44,7 @@ export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: 
       agua.marola(p3.x, p3.z, 1); g.som('tibum'); await t.durante(0.35, (k) => { G.group.position.y = TOPO_DAS_PEDRAS + Math.sin(k * 2.6) * 0.2 - k * k * 1.1; });
       G.tarefa = 'nadar'; G.group.position.copy(casa); G.group.rotation.y = giro; turma.soltar(true);
       g.mirarJogador(null); await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
-      if (!ja) { g.setFlag('chales:foto-no-rio'); g.unlock({ id: 'chales-foto', title: 'Nós três no rio', place: 'Os chalés do rio', note: 'Era para sermos dois. O castor apareceu na hora do clique, de folha na cabeça e tudo.', icon: '📸' }); }
+      if (!ja) { g.setFlag('chales:foto-no-rio'); g.unlock({ id: 'chales-foto', title: 'Nós três no rio', place: 'Os chalés do rio', note: 'Era para sermos dois. O castor apareceu na hora do clique, de barquinho na cabeça e tudo.', icon: '📸' }); }
     },
   });
 

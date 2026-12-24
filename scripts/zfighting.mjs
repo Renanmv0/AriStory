@@ -59,6 +59,7 @@ const PECAS = [
   ['placar-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
   // o mural dos chaveiros na chegada dos chalés (`world/chales/muralDeChaveiros.ts`; SEM_FUNDIR=1)
   ['mural-de-chaveiros', 'chales', [], 'aeroporto'],
+  ['recepcao-do-gravetinho', 'chales', ['chales:recebidos'], 'aeroporto'],
   // a roda da sorte e o tablado da pescaria, também nos chalés (SEM_FUNDIR=1)
   ['roda-da-sorte', 'chales', [], 'aeroporto'],
   ['pesqueiro', 'chales', [], 'aeroporto'],

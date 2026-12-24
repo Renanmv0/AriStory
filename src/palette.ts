@@ -2303,7 +2303,7 @@ export const PALETTE = {
   falaNemesio: 0xe9762c, // o laranja das escamas
   falaToco: 0xd98f1e, // o capacete de obra
   falaTora: 0xc9544a, // o lenço xadrez
-  falaGravetinho: 0x5f9e3a, // a folha na cabeça
+  falaGravetinho: 0x5f9e3a, // a folha de vela do barquinho
   falaTiao: 0xa9682f, // o couro do chapéu de vaqueiro
   falaAgatha: 0x6d7a4f, // o tweed da capa de detetive
   falaFilo: 0xb5524a, // o xadrez do avental
@@ -4149,6 +4149,9 @@ export const PALETTE = {
   castorLenco: 0xd8584c,
   castorLencoClaro: 0xfff1dc,
   castorFolha: 0x7fbf4f,
+  // o barquinho de papel do Gravetinho (dobrado do mapa do condomínio), as boinhas de braço e a tinta das letras dele
+  papelDoMapa: 0xfff6e0, mapaRio: 0x7fcbe0, mapaRioBeira: 0x4a9fc0, mapaTrilha: 0xc98e4e, mapaMata: 0x6fa84c, mapaChale: 0xb5703f,
+  boinhaCoral: 0xff7a5c, boinhaBranca: 0xfffaf0, boinhaBico: 0xffd15c, carvaoDoCastor: 0x4a3a34, castorBoca: 0x8c3a3a, castorLingua: 0xff9a94,
   // a boia de dois lugares e o cais
   boiaAmarela: 0xffd15c,
   boiaBranca: 0xfffaf0,

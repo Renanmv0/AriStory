@@ -24,6 +24,7 @@ condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesm
 
 - `https://renanmv0.github.io/AriStory/?aeroporto&chales` abre direto lá, no save à parte (`aristory.save.v1.aeroporto`);
 - `…/?aeroporto&chales&casa` abre dentro da casa grande (a primeira visita ao dono); `…&coracao`, no chalé dos dois, já com a chave;
+- `…/?aeroporto&chales&chegada` toca a **cena de abertura** outra vez (sem isso ela só toca uma vez por save); `&semChegada` pula;
 - `…/?aeroporto&chales&vip` abre dentro do Chalé VIP; `…/?aeroporto&chales&chaveiros` dá um de cada chaveiro (a chave junto);
 - a chave é a da viagem (`VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
 - por enquanto se sai pelo pórtico, de volta ao saguão do aeroporto.
@@ -75,6 +76,11 @@ que tipo de mistério ele imagina.
 > secretário chique mas sempre fala um fato interessante sobre peixes depois, uma curiosidade aleatoria sobre algum peixe. O Urso
 > é bem vestido e parece intimidador mas é gente boa, fala serio sobre o condomínio mas mais animaod falando sobre peixes
 
+> Eu queria que criasse uma cena de abertura quando vamos a primeira vez pra lá. Então quando aparecemos no chalé a primeira
+> vez, o gravetinho, ele recebe a gente e fala pra falar com o seu Aquino na casa principal. Ele fala rapidinho o que tem no
+> condomínio pra gente fazer. Mantém a personalidade dele bem única. Uma característica para ele, como os outros castores também
+> têm. Algum detalhe na cabeça, alguma roupinha específica, algo que deixe ele bonitinho e único e memorável.
+
 E a descida de boia fica como está: "Por enquanto vamos deixar so a animação mesmo".
 
 **Provisório, à espera dele:** o nome da cena ("Os chalés do rio"), os nomes dos castores (Seu Toco, Dona Tora, Gravetinho), do
@@ -99,10 +105,31 @@ floresta. Seis chalezinhos (o do coração é o dos dois), a fogueira, o ofurô,
 | a prainha | chamar o **Gravetinho**, que fica "dez minutos" embaixo d'água |
 | o ofurô | de roupa de banho, "sopa de bebito" |
 | a mata | a rede, a fogueira, três troncos de sentar, e a **roda de cogumelos** que acende um por um — a semente do mistério: ninguém explica |
-| a chegada | o **mural dos chaveiros** (abaixo) |
+| a chegada | a **recepção do Gravetinho** (abaixo) e o **mural dos chaveiros** |
 | as portas | a **casa grande** (aberta: é lá que se fala com o dono), o **chalé do coração** (só com a chave que ele dá) e o Chalé VIP |
 
-Memórias: "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da barragem", "O mural dos chaveiros".
+Memórias: "O recepcionista oficial", "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da barragem", "O mural dos chaveiros".
+
+## A cena de abertura: o recepcionista oficial
+
+Na primeira vez que os dois chegam pelo pórtico (`src/eventos/chales/chegada.ts`, 42 falas PROVISÓRIAS): o lugar visto por
+trás deles; um balcãozinho de graveto com a placa "RESEPSÃO" a carvão e ninguém; quem joga toca o sininho; um barquinho de papel
+NAVEGA atrás do tampo ("Barquinho navega na ÁGUA, bebito") e, embaixo dele, pula o **Gravetinho**: "Recepcionista, guia,
+salva-vidas e VICE-DONO!" ("O dono ainda não sabe").
+
+- **O jeito dele**: tem pressa de tudo, aumenta tudo e se deu o cargo sozinho. **Na cabeça**, o barquinho de papel dobrado do mapa
+  do condomínio (`world/chales/barquinho.ts`), com uma folha de vela; **nos braços**, as boinhas que a mãe obriga ("Mas você é um
+  castor." "FALA ISSO PRA ELA!"); **na boca**, um dentão e outro ainda nascendo. O chaveiro dele é igual;
+- **a visita-relâmpago**: numa respirada só (fala acelerada), um corte por frase e os três em cada lugar — a boia, a roda d'água, a
+  pescaria, o ofurô, o pai na árvore e a barragem "que eu fiz SOZINHO", com a Dona Tora ouvindo. Os cogumelos e o último chalé
+  ficam de fora, de propósito: são segredo;
+- **o recado**: a chave do chalé está com o **Seu Aquino**, na casa grande; "Ele é… GRANDE". Que ele é um urso, ninguém conta. Quem já
+  conhecia o dono (o save de antes) ouve outra fala;
+- "aqui é proibido correr", e ele sai correndo para o rio. Fica a memória "O recepcionista oficial" e o prompt **"Tocar o
+  sininho"**: ele aparece de novo e refaz a visita, se pedirem.
+
+O balcão é `world/chales/recepcao.ts` (`naRecepcao(lado, y, frente)` dá os lugares em volta dele). Ele fica do lado de dentro do
+pórtico, à esquerda de quem entra, e não tapa a trilha nem o mural. Quem volta de dentro de um chalé não é recebido: a cena olha se a dupla está no pórtico.
 
 ## O gacha, os chaveiros e o chalé especial
 
@@ -236,16 +263,16 @@ consegue) e o livro de visitas, onde o hóspede do último chalé também assino
 - `src/world/chales/`: `terreno` (o gramado, o barranco em que se pisa, a malha do rio), `cachoeira`, `casaGrande`,
   `chalezinho` (uma ficha por chalé, `JEITOS`), `travessias` (a ponte, as pedras, o cais, a boia), `trilhas`, `floresta`
   (tudo em lote por pedaço do mapa), `barragem`, `cantinhos` (o pórtico, os lampiões, o ofurô, a roda da fogueira, a árvore
-  roída), `muralDeChaveiros`, `construcao` e `kit` (as peças de madeira e pedra que as outras usam);
+  roída), `muralDeChaveiros`, `recepcao`, `barquinho`, `construcao` e `kit` (as peças de madeira e pedra que as outras usam);
 - `src/entities/bichos/chales/Castor.ts` — uma classe e uma ficha por castor, no molde dos funcionários do aeroporto;
-- `src/eventos/chales/`: `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `mural`, `girarARoda`, `pescaria`;
+- `src/eventos/chales/`: `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `chegada`, `mural`, `girarARoda`, `pescaria`;
 - `src/scenes/chales.ts` só monta. Os sons são `rioCorrendo`, `cachoeira`, `roer`, `raboNoBarro` e `eco`; a música, o clima
   `chales`.
 
 ## Testar
 
 `scripts/chales.mjs` (~1 min por parte): FORA, ANDAR (a varredura de onde se pisa: ninguém na água fora da ponte, das pedras
-e do cais, e todo prompt alcançável), BOIA (tomada por tomada), FAZER (cada interação, com foto de cada fala), OBRA (a missão
+e do cais, e todo prompt alcançável), CHEGADA (a cena de abertura fala por fala, recarregar sem repetir, o sininho), BOIA (tomada por tomada), FAZER (cada interação, com foto de cada fala), OBRA (a missão
 inteira, recarregando no meio), CASA (a primeira visita ao dono, fala por fala), CASA2 (cada canto da casa
 grande e os parabéns do prêmio secreto), CORACAO (sem e com a chave, a primeira vez, cada canto e a saída), VIP (a porta sem e com a chave, a primeira vez lá dentro, cada canto do salão, o peso e a saída) e PESO. **O relógio é do teste**: a página não desenha sozinha, cada passo do jogo é de 0,05 s
 e só a foto desenha — por isso a descida de um minuto roda em segundos.
@@ -285,6 +312,12 @@ pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/
 - **O interior atrás de uma janela é UMA malha** (`juntarClaros`): cada cor com brilho próprio era um desenho a mais, e a vista da casa
   foi de 393 para 632. Com a cor nos vértices (e a luz de dentro multiplicada nela) ficou em 419, com o aquário vivo, a mesma imagem.
 - **Foto de fora comparada com a de antes pede a MESMA ordem de tomadas**: a área da sombra segue a dupla, e a casa fora dela clareia.
+- **Varal na altura do rosto de quem atende tapa o rosto**: a cordinha de folhas do balcão subiu para 1,8 m, e na câmera de sempre ela
+  ainda lê como enfeite.
+- **Sorriso em focinho de bolota**: os cantos da boca ficavam DENTRO do focinho e sobrava um bigode triste. Os pontos do traço saem da
+  conta da esfera do focinho, um fio para fora.
+- **Corte rápido com os três em cena**: cada tomada foi conferida com a dupla ao lado do assunto, e não atrás dele nem entre ele e a
+  câmera; no celular em pé, a mesma tomada com a lente mais aberta.
 - **O peso** (vista de longe): 315 a 419 desenhos (o salão do VIP, 253; a casa grande por dentro, 294; o chalé do coração, 209) e 424 a 633 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
   veio viram uma malha só com a cor nos vértices (`juntarCores`, `world/fundir.ts`): um quarto dos desenhos a menos, a mesma
   imagem pixel a pixel.

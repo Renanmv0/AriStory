@@ -20,7 +20,7 @@ const navegador = await chromium.launch({ executablePath: process.env.CHROME_PAT
 const pagina = await navegador.newPage(CEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1.5 } : { viewport: { width: 1000, height: 640 } });
 const erros = []; pagina.on('pageerror', (e) => erros.push(e.message)); pagina.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 300)); });
 const abrir = async () => {
-  await pagina.goto(`${URL_}/?aeroporto&chales&semente=${process.env.SEMENTE ?? (CEL ? 3 : 7)}`, { waitUntil: 'domcontentloaded' }); await pagina.waitForFunction(() => window.jogo?.current?.def?.id === 'chales' && !window.jogo.transitioning, null, { timeout: 60000 });
+  await pagina.goto(`${URL_}/?aeroporto&chales&semChegada&semente=${process.env.SEMENTE ?? (CEL ? 3 : 7)}`, { waitUntil: 'domcontentloaded' }); await pagina.waitForFunction(() => window.jogo?.current?.def?.id === 'chales' && !window.jogo.transitioning, null, { timeout: 60000 });
   await pagina.evaluate(() => {
     const j = window.jogo; j.renderer.setAnimationLoop(null); const desenha = j.renderer.render.bind(j.renderer); let agora = false, passo = 0.05; j.renderer.render = (a, c) => { if (agora) desenha(a, c); else a.updateMatrixWorld(); }; j.clock.getDelta = () => passo;
     window.retratar = () => { agora = true; passo = 0.0001; j.tick(); passo = 0.05; agora = false; }; window.falas = []; window.respostas = []; window.D = window.aristoryAeroporto.chales.pescaria;

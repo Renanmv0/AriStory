@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { toon } from '../../../core/materials';
 import type { VozDaFala } from '../../../core/types';
 import { PALETTE as P } from '../../../palette';
+import { geoBarquinho, papelDoMapa } from '../../../world/chales/barquinho';
 import { novaTextura } from '../../../world/texturasDeChao';
 import type { AreaDoBicho, PoseDoBicho } from '../Bicho';
 import { Funcionario, tom, type Medidas } from '../aeroporto/Funcionario';
@@ -10,13 +11,15 @@ import { Funcionario, tom, type Medidas } from '../aeroporto/Funcionario';
  * OS CASTORES DO RIO (o pedido do Renan: "alguns castores construindo barragem, mordendo lenhas em volta"). Uma
  * classe e uma ficha para cada um da família: o SEU TOCO, o pai, de capacete de obra e lápis na orelha, que rói as
  * árvores; a DONA TORA, a mãe, de lenço xadrez, que assenta o barro da barragem com o rabo; e o GRAVETINHO, o
- * filhote de folha na cabeça, que nada levando galho. Os nomes são PROVISÓRIOS (o Renan ainda vai dizer).
+ * filhote (e "recepcionista oficial" do condomínio), de BARQUINHO DE PAPEL na cabeça, dobrado do mapa do lugar, com uma
+ * folha de vela, as BOINHAS DE BRAÇO que a mãe obriga ("mas eu sou um CASTOR!") e um dentão que já nasceu e outro ainda no
+ * caminho. Os nomes são PROVISÓRIOS (o Renan ainda vai dizer).
  *
  * O que faz ler CASTOR, e nada parecido com rato (o Ari tem fobia): o corpo de pera fofo, a cara larga e redonda de
  * bochecha gorda, o nariz grande, os dois dentões juntos, a orelha miudinha e redonda no alto e, principalmente, o
  * RABO DE REMO: largo, chato, xadrez, deitado no chão.
  */
-export interface FichaDeCastor { nome: string; etiqueta: string; voz: VozDaFala; escala: number; adereco: 'capacete' | 'lenco' | 'folha'; pelo: number; semente: number; cilios?: number }
+export interface FichaDeCastor { nome: string; etiqueta: string; voz: VozDaFala; escala: number; adereco: 'capacete' | 'lenco' | 'barquinho'; pelo: number; semente: number; cilios?: number; /** filhote: a cabeça maior, as boinhas de braço e o dente nascendo */ filhote?: boolean }
 
 const MEDIDAS: Medidas = { quadril: 0.17, perna: 0.125, cranio: [0.205, 0.178, 0.185], cabeca: [0, 0.83, 0.04], ombro: [0.215, 0.6, 0.06], cima: 0.14, baixo: 0.15 };
 const CORPO: readonly [number, number, number] = [0.255, 0.29, 0.235], MEIO = 0.425;
@@ -33,7 +36,7 @@ function xadrezDoLenco(): THREE.CanvasTexture {
   return novaTextura('castor-lenco', 0.09, (c, s) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, s, s); c.fillStyle = 'rgba(216,88,76,0.55)'; c.fillRect(0, 0, s / 2, s); c.fillRect(0, 0, s, s / 2); }, 64);
 }
 
-export type TarefaDoCastor = 'esperar' | 'roer' | 'barro' | 'carregar' | 'acenar' | 'feliz' | 'nadar' | 'empurrar' | 'pensar';
+export type TarefaDoCastor = 'esperar' | 'roer' | 'barro' | 'carregar' | 'acenar' | 'feliz' | 'nadar' | 'empurrar' | 'pensar' | 'discursar' | 'apontar' | 'grande' | 'puxar-ar' | 'folego' | 'emburrado' | 'continencia';
 
 export class Castor extends Funcionario {
   readonly nome: string;
@@ -48,9 +51,15 @@ export class Castor extends Funcionario {
   readonly dentes = new THREE.Object3D();
   private readonly orelhas: THREE.Group[] = [];
   private nado = 0;
+  private vela: THREE.Object3D | null = null;
   /** a batida do rabo: vai a 1 na pancada (a cena ouve por `aoBater`) */
   private batida = 0;
   private cicloDoRabo = 0;
+  /** falando com a boca cheia de pressa: a cabeça e o chapéu acompanham (a cena liga) */
+  falando = false;
+  /** o barquinho na cabeça do filhote: a cena pode mandar um PULINHO nele (`pularOChapeu`) */
+  private readonly chapeu = new THREE.Group();
+  private pulo = 1; private ergue = 0; private readonly boca = new THREE.Group();
   aoBater: (() => void) | null = null;
   aoRoer: (() => void) | null = null;
   private mordida = 0;
@@ -92,17 +101,20 @@ export class Castor extends Funcionario {
       const o = new THREE.Group(); o.name = `orelha-${s}`; o.position.set(s * 0.142, 0.128, -0.02); o.rotation.z = -s * 0.5; h.add(o); this.orelhas.push(o);
       this.esfera(o, escuro, 0.05, 0.052, 0.028, 0, 0.022, 0, 14); this.esfera(o, tom(barriga, 0.92), 0.031, 0.033, 0.014, 0, 0.021, 0.02, 12);
       this.olho(s, 0.43, 0.16, 0.031, 0.041, { fora: 0.002, cilios: this.ficha.cilios ?? 0 }); this.bochecha(s, 0.86, -0.1, 0.034, 0.03);
-      const sob = this.malha(h, new THREE.CapsuleGeometry(0.008, 0.034, 3, 7).rotateZ(Math.PI / 2 + s * 0.2), escuro); this.pousar(sob, s * 0.42, 0.47, 0.003);
+      const sob = this.malha(h, new THREE.CapsuleGeometry(0.008, 0.034, 3, 7).rotateZ(Math.PI / 2 + s * (this.ficha.filhote ? -0.1 : 0.2)), escuro); this.pousar(sob, s * 0.42, this.ficha.filhote ? 0.52 : 0.47, 0.003);
     }
     this.esfera(h, P.castorFocinho, 0.055, 0.045, 0.05, 0, -0.104, 0.15, 14);
     this.esfera(h, P.castorNariz, 0.046, 0.034, 0.03, 0, -0.022, 0.215, 16); this.esfera(h, 0xffffff, 0.013, 0.008, 0.005, -0.014, -0.008, 0.24, 8);
     this.tubo(h, P.castorNariz, [[0, -0.05, 0.226], [0, -0.078, 0.226]], 0.005, 4, 5);
-    this.tubo(h, P.castorNariz, [[-0.062, -0.082, 0.206], [-0.03, -0.1, 0.216], [0, -0.084, 0.222], [0.03, -0.1, 0.216], [0.062, -0.082, 0.206]], 0.0055, 14, 5);
+    // (o filhote ri de orelha a orelha: os cantos bem mais altos, e a boquinha que abre quando ele fala)
+    const k = this.ficha.filhote; this.tubo(h, P.castorNariz, k ? [[-0.092, -0.046, 0.2145], [-0.068, -0.084, 0.221], [-0.034, -0.103, 0.2155], [0, -0.09, 0.2215], [0.034, -0.103, 0.2155], [0.068, -0.084, 0.221], [0.092, -0.046, 0.2145]] : [[-0.062, -0.082, 0.206], [-0.03, -0.1, 0.216], [0, -0.084, 0.222], [0.03, -0.1, 0.216], [0.062, -0.082, 0.206]], 0.0055, k ? 22 : 14, 5);
+    if (k) { const b = this.boca; b.name = 'boca'; b.position.set(0, -0.104, 0.185); h.add(b); this.esfera(b, P.castorBoca, 0.042, 0.042, 0.026, 0, -0.012, 0, 16); this.esfera(b, P.castorLingua, 0.026, 0.016, 0.02, 0.004, -0.036, 0.004, 10); b.scale.y = 0.4; }
     // os dois dentões, juntos, na cor de dente de castor
-    for (const s of [-1, 1]) { const d = this.malha(h, new THREE.BoxGeometry(0.03, 0.056, 0.014), tom(P.castorDente, 1.42), s * 0.0158, -0.122, 0.206); d.rotation.x = 0.08; }
+    for (const s of [-1, 1]) { const curto = this.ficha.filhote && s > 0, d = this.malha(h, new THREE.BoxGeometry(curto ? 0.024 : 0.03, curto ? 0.03 : 0.056, 0.014), tom(P.castorDente, 1.42), s * 0.0158, curto ? -0.111 : -0.122, k ? 0.2125 : 0.206); d.rotation.x = 0.08; }
     this.dentes.position.set(0, -0.14, 0.23); h.add(this.dentes);
     // ---- o adereço de cada um
-    if (this.ficha.adereco === 'capacete') this.capacete(h); else if (this.ficha.adereco === 'lenco') this.lenco(h); else this.folha(h);
+    if (this.ficha.adereco === 'capacete') this.capacete(h); else if (this.ficha.adereco === 'lenco') this.lenco(h); else this.barquinho(h);
+    if (this.ficha.filhote) { this.bracos.forEach((b, i) => this.boinha(b, i ? 1 : -1)); h.scale.setScalar(1.1); }
     // ---- os galhos que ele leva
     const g = this.galhoNaBoca; g.name = 'galho-na-boca'; g.visible = false; g.position.set(0, -0.115, 0.235); h.add(g); this.galho(g, 0.62, 0.021);
     const b = this.galhoNosBracos; b.name = 'galho-nos-bracos'; b.visible = false; b.position.set(0, 0.52, 0.33); c.add(b);
@@ -135,12 +147,28 @@ export class Castor extends Funcionario {
     this.esfera(h, tom(P.castorLenco, 0.9), 0.021, 0.021, 0.021, 0, 0.183, 0.056, 10);
     for (const [x, a] of [[-0.018, 0.5], [0.012, -0.15], [0.035, -0.6]] as const) { const t = this.malha(h, new THREE.ConeGeometry(0.018, 0.06, 6), this.ficha.pelo, x, 0.15, 0.13); t.rotation.set(1.15, 0, a); }
   }
-  private folha(h: THREE.Object3D): void {
-    // a folhona de bico na cabeça, com a nervura e o cabinho, e o topete
-    const f = new THREE.Shape(); f.moveTo(0, -0.1); f.bezierCurveTo(0.12, -0.08, 0.13, 0.07, 0, 0.15); f.bezierCurveTo(-0.13, 0.07, -0.12, -0.08, 0, -0.1);
-    const g = new THREE.ShapeGeometry(f, 9), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, -Math.abs(x) * 0.42 - y * y * 1.7); } g.computeVertexNormals();
-    const o = new THREE.Group(); o.name = 'folha'; o.position.set(0.0, 0.184, 0.01); o.rotation.set(-Math.PI / 2 + 0.1, 0, 0.5); h.add(o);
-    this.malha(o, g, toon(P.castorFolha, { doubleSide: true })); this.tubo(o, tom(P.castorFolha, 0.72), [[0, -0.16, -0.02], [0, -0.1, -0.012], [0, 0.0, 0.003], [0, 0.13, -0.026]], 0.0055, 12, 5);
+  /** o BARQUINHO DE PAPEL na cabeça, um tico torto, com uma folha de vela no bico */
+  private barquinho(h: THREE.Object3D): void {
+    const g = this.chapeu; g.name = 'barquinho'; h.add(g); this.porOChapeu(0, 0);
+    this.malha(g, geoBarquinho(0.5), papelDoMapa());
+    // a vela: a folha de bico, em pé num gravetinho, com a nervura
+    const v = new THREE.Group(); v.name = 'folha'; v.position.set(0.004, 0.225, 0); g.add(v);
+    this.tubo(v, P.gravetoMarrom, [[0, -0.03, 0], [0.004, 0.03, 0], [0, 0.075, 0]], 0.0062, 6, 5);
+    const f = new THREE.Shape(); f.moveTo(0, 0.045); f.bezierCurveTo(0.085, 0.055, 0.088, 0.14, 0.018, 0.2); f.bezierCurveTo(-0.062, 0.15, -0.075, 0.07, 0, 0.045);
+    const q = new THREE.ShapeGeometry(f, 9), p = q.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i) - 0.045; p.setZ(i, -Math.abs(x) * 0.4 + y * y * 1.4); } q.computeVertexNormals();
+    this.malha(v, q, toon(P.castorFolha, { doubleSide: true })); this.tubo(v, tom(P.castorFolha, 0.72), [[0, 0.045, 0.003], [0.004, 0.11, 0.009], [0.014, 0.185, 0.03]], 0.0045, 8, 5);
+  }
+  private porOChapeu(alto: number, torto: number): void { this.chapeu.position.set(0.004, 0.118 + alto, -0.012); this.chapeu.rotation.set(-0.12, 0.1, -0.1 + torto); }
+  /** o chapéu salta da cabeça e volta (o susto, a surpresa) */
+  pularOChapeu(): void { this.pulo = 0; }
+
+  /** a BOINHA DE BRAÇO: dois gomos gordos com a faixa branca no meio, as bolinhas e o pino de encher */
+  private boinha(b: THREE.Object3D, lado: -1 | 1): void {
+    const g = new THREE.Group(); g.position.set(0, -0.082, 0); b.add(g);
+    const gomo = (cor: number, y: number, r: number, t: number, alto: number): void => { const m = this.malha(g, new THREE.TorusGeometry(r, t, 9, 22).rotateX(Math.PI / 2), cor, 0, y, 0); m.scale.y = alto / t; };
+    gomo(P.boinhaCoral, 0.036, 0.071, 0.034, 0.032); gomo(P.boinhaCoral, -0.036, 0.069, 0.034, 0.032); gomo(P.boinhaBranca, 0, 0.076, 0.031, 0.022);
+    for (let i = 0; i < 7; i++) { const a = (i / 7) * Math.PI * 2 + 0.3; for (const y of [0.04, -0.04]) this.esfera(g, P.boinhaBranca, 0.011, 0.011, 0.011, Math.sin(a + (y > 0 ? 0 : 0.45)) * 0.102, y, Math.cos(a + (y > 0 ? 0 : 0.45)) * 0.102, 6); }
+    this.malha(g, new THREE.CylinderGeometry(0.0085, 0.011, 0.026, 7).rotateZ(-lado * Math.PI / 2), P.boinhaBico, lado * 0.112, 0.004, 0.03);
   }
 
   /** o rabo dá uma pancada no chão */
@@ -148,9 +176,10 @@ export class Castor extends Funcionario {
 
   protected trabalhar(_dt: number, t: number, { andando, carinho }: PoseDoBicho): void {
     this.soltarAsMaos();
-    this.galhoNosBracos.visible = this.tarefa === 'carregar';
+    this.galhoNosBracos.visible = this.tarefa === 'carregar'; this.ergue = 0;
+    if (this.ficha.filhote) { this.solto[0].z = -0.56; this.solto[1].z = 0.56; } // (a boinha não deixa o braço encostar)
     this.orelhas.forEach((o, i) => { const s = i ? 1 : -1, tique = Math.max(0, Math.sin(t * 0.9 + i * 2.1) - 0.93) * 9; o.rotation.z = -s * 0.5 + Math.sin(t * 22) * 0.16 * tique; });
-    if (this.conversando && this.tarefa !== 'feliz' && this.tarefa !== 'acenar') { const g = Math.sin(t * 2.4); this.levarMao(0, [-0.26, 0.5 + g * 0.05, 0.24]); this.olhar.x = -0.12; this.olhar.y = 0; return; }
+    if (this.conversando && this.tarefa !== 'feliz' && this.tarefa !== 'acenar') { const g = Math.sin(t * 2.4); this.levarMao(0, [-0.26, 0.5 + g * 0.05, 0.24]); this.olhar.x = -0.12 + (this.falando ? Math.sin(t * 15) * 0.06 : 0); this.olhar.y = 0; return; }
     if (this.tarefa === 'carregar') { this.levarMao(0, [-0.15, 0.47, 0.31]); this.levarMao(1, [0.15, 0.47, 0.31]); this.dobra = -0.06; this.olhar.x = -0.04; return; }
     if (andando) return;
     switch (this.tarefa) {
@@ -170,8 +199,17 @@ export class Castor extends Funcionario {
       case 'empurrar': this.levarMao(0, [-0.14, 0.6, 0.36]); this.levarMao(1, [0.14, 0.6, 0.36]); break;
       case 'pensar': this.levarMao(0, [-0.03, 0.66, 0.27]); this.levarMao(1, [0.13, 0.48, 0.22]); this.olhar.x = 0.08; this.olhar.z = 0.14; break;
       case 'nadar': break;
+      // ---- o recepcionista
+      case 'discursar': { const g = Math.sin(t * 7.2), q = Math.sin(t * 4.1); this.levarMao(0, [-0.36 - g * 0.03, 0.62 + g * 0.13, 0.2 + q * 0.06]); this.levarMao(1, [0.36 - g * 0.03, 0.62 - g * 0.13, 0.2 - q * 0.06]); this.olhar.y = q * 0.18; this.olhar.x = -0.1; this.olhar.z = g * 0.05; this.ergue = Math.abs(Math.sin(t * 7.2)) * 0.035; break; }
+      case 'apontar': this.levarMao(1, [0.48, 0.74, 0.2]); this.levarMao(0, [-0.27, 0.45, 0.1]); this.olhar.y = 0.5 + Math.sin(t * 5) * 0.1; this.olhar.x = -0.08; this.ergue = Math.abs(Math.sin(t * 6)) * 0.03; break;
+      case 'grande': this.pressaDoCorpo = 11; this.levarMao(0, [-0.42, 0.88, 0.08]); this.levarMao(1, [0.42, 0.88, 0.08]); this.dobra = -0.05; this.olhar.x = -0.32; this.ergue = 0.06 + Math.sin(t * 9) * 0.012; break;
+      case 'puxar-ar': this.pressaDoCorpo = 4; this.levarMao(0, [-0.42, 0.55, -0.02]); this.levarMao(1, [0.42, 0.55, -0.02]); this.dobra = -0.16; this.olhar.x = -0.3; this.ergue = 0.03; break;
+      case 'folego': { const f = Math.sin(t * 8.5); this.dobra = 0.4 + f * 0.05; this.levarMao(0, [-0.15, 0.24, 0.34]); this.levarMao(1, [0.15, 0.24, 0.34]); this.olhar.x = -0.2 + f * 0.05; break; }
+      case 'emburrado': this.levarMao(0, [-0.38, 0.46, 0.12]); this.levarMao(1, [0.38, 0.46, 0.12]); this.olhar.x = 0.3; this.olhar.y = Math.sin(t * 1.6) * 0.42; this.olhar.z = -0.1; break;
+      case 'continencia': this.pressaDoCorpo = 12; this.levarMao(0, [-0.24, 0.93, 0.2]); this.levarMao(1, [0.27, 0.36, 0.02]); this.olhar.x = -0.12; this.ergue = 0.02; break;
       default: { const c = t % 11; if (c > 7 && c < 8.8) { this.levarMao(0, [-0.13, 0.55, 0.22]); this.levarMao(1, [0.13, 0.55 + Math.sin(t * 12) * 0.03, 0.22]); this.olhar.x = 0.2; } else if (c > 3 && c < 4.6) this.olhar.y = 0.6; }
     }
+    if (this.falando) { this.olhar.x += Math.sin(t * 15) * 0.07; this.pressaDoOlhar = 14; }
     if (carinho > 0.2) { this.olhar.x = -0.18; this.olhar.z = Math.sin(t * 4) * 0.12; }
   }
 
@@ -191,10 +229,17 @@ export class Castor extends Funcionario {
       this.rabo.rotation.x = (1 - k) * this.rabo.rotation.x + k * (-0.3 + Math.sin(t * 5.2) * 0.2);
       if (this.tarefa === 'nadar') this.bracos.forEach((a, i) => { a.rotation.x += ((-0.5 + (i ? -1 : 1) * chute * 0.4) - a.rotation.x) * Math.min(1, dt * 8); });
     }
-    const f = this.cabeca.getObjectByName('folha'); if (f) f.rotation.z = 0.5 + Math.sin(t * 2.3) * 0.05 + (pose.andando ? Math.sin(pose.fase * 9) * 0.08 : 0);
+    if (this.ergue > 0) this.corpo.position.y += this.ergue;
+    if (this.ficha.filhote) { const quer = this.falando ? 0.75 + Math.sin(t * 19) * 0.45 : this.tarefa === 'grande' ? 1.25 : this.tarefa === 'folego' ? 0.95 : 0.4; this.boca.scale.y += (quer - this.boca.scale.y) * Math.min(1, dt * 20); }
+    if (this.ficha.adereco === 'barquinho') {
+      // a vela balança; o barquinho sacode um tico atrás da cabeça, e no susto salta e volta
+      if (!this.vela) this.vela = this.chapeu.getObjectByName('folha') ?? null; const passo = pose.andando ? Math.sin(pose.fase * 9 - 0.8) : 0;
+      if (this.vela) this.vela.rotation.z = Math.sin(t * 2.3) * 0.09 + passo * 0.16;
+      this.pulo = Math.min(1, this.pulo + dt / 0.62); const k = this.pulo; this.porOChapeu(Math.sin(k * Math.PI) * 0.2 + (this.falando ? Math.abs(Math.sin(t * 15 - 0.9)) * 0.008 : 0), passo * 0.07 + Math.sin(k * Math.PI * 2) * 0.3);
+    }
   }
 }
 
 export const FICHA_DO_TOCO: FichaDeCastor = { nome: 'Seu Toco', etiqueta: 'castor-toco', voz: { nome: 'Seu Toco', cor: P.falaToco }, escala: 1.12, adereco: 'capacete', pelo: P.castorPelo, semente: 411 };
 export const FICHA_DA_TORA: FichaDeCastor = { nome: 'Dona Tora', etiqueta: 'castor-tora', voz: { nome: 'Dona Tora', cor: P.falaTora }, escala: 1.04, adereco: 'lenco', pelo: 0xa86c40, semente: 822, cilios: 2 };
-export const FICHA_DO_GRAVETINHO: FichaDeCastor = { nome: 'Gravetinho', etiqueta: 'castor-gravetinho', voz: { nome: 'Gravetinho', cor: P.falaGravetinho }, escala: 0.72, adereco: 'folha', pelo: 0xb27a4c, semente: 133 };
+export const FICHA_DO_GRAVETINHO: FichaDeCastor = { nome: 'Gravetinho', etiqueta: 'castor-gravetinho', voz: { nome: 'Gravetinho', cor: P.falaGravetinho }, escala: 0.72, adereco: 'barquinho', pelo: 0xb27a4c, semente: 133, filhote: true };

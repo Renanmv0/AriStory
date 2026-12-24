@@ -15,3 +15,5 @@ export const podeEntrarNoNosso = (g: GameAPI): boolean => g.flag(TEM_A_CHAVE_DO_
 export const temPremioParaMostrar = (g: GameAPI): boolean => g.quantosChaveiros(CHAVE_DO_VIP) > 0 && !g.flag(VIP_LIBERADO);
 /** (quem já tinha entrado, no tempo em que a própria chave abria a porta, não fica do lado de fora) */
 export const temAcessoAoVip = (g: GameAPI): boolean => g.flag(VIP_LIBERADO) || g.flag('chales:vip-entrou');
+/** o Gravetinho já recebeu os dois na recepção (a cena de abertura, `chegada.ts`) */
+export const RECEBIDOS = 'chales:recebidos';

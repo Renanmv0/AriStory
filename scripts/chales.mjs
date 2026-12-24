@@ -14,12 +14,14 @@
  * - VIP: o Chalé VIP: a porta sem e com a chave, a primeira vez lá dentro, cada interação do salão, o peso e a saída;
  * - CASA e CASA2: a casa grande por dentro (a primeira visita ao Seu Aquino, cada canto, os parabéns do prêmio secreto);
  * - CORACAO: o chalé do coração (só com a chave do dono), a primeira vez, cada canto e a saída;
+ * - CHEGADA: a cena de abertura (o Gravetinho na recepção), fala por fala, com foto; recarregar sem repetir; o sininho
+ *   (só tocar, e a visita outra vez) e quem já conhecia o dono;
  * - PESO: os desenhos e os triângulos (o teto de cada vista).
  *
  * O relógio é do TESTE: a página não desenha sozinha, cada passo do jogo é de 0,05 s, e só a foto desenha — por isso
  * uma descida de um minuto roda em segundos.
  *
- * Uso: node scripts/chales.mjs /tmp/ch   (SO=fora|andar|boia|fazer|obra|vip|casa|casa2|coracao|peso; IDS=ofuro,foto; QUEM=renan; CEL=1; SEM_FOTOS=1)
+ * Uso: node scripts/chales.mjs /tmp/ch   (SO=fora|chegada|andar|boia|fazer|obra|vip|casa|casa2|coracao|peso; IDS=ofuro,foto; QUEM=renan; CEL=1; SEM_FOTOS=1)
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -31,7 +33,7 @@ const falhas = [], erros = [], ok = (c, m) => { console.log(`${c ? '✓' : '✗'
 const p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 960, height: 600 } }); p.setDefaultTimeout(60000);
 p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 400)); });
 
-const abrir = async (q = '/?aeroporto&chales', cena = 'chales') => {
+const abrir = async (q = '/?aeroporto&chales&semChegada', cena = 'chales') => {
   await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction((c) => window.jogo?.current?.def?.id === c && !window.jogo.transitioning, cena); await p.waitForTimeout(cena === 'chales' ? 500 : 50);
   await p.evaluate((quem) => {
     const j = window.jogo; if (quem === 'renan' && j.playerName() !== 'Renan') j.swapCharacters();
@@ -92,6 +94,20 @@ if (faz('andar')) {
   ok(ponte.alto > 0.9 && ponte.salto < 0.14, `a ponte sobe a ${ponte.alto.toFixed(2)} m sem degrau (o maior, ${(ponte.salto * 100).toFixed(0)} cm)`);
 }
 
+if (faz('chegada')) {
+  await abrir('/?aeroporto&chales&chegada'); ok(await p.evaluate(() => window.jogo.player.locked), 'a primeira vez: a cena toca sozinha, com a dupla presa');
+  await foto('abre-1'); await p.evaluate(() => window.andar(44)); await foto('abre-2'); const falas = [];
+  for (let n = 0; n < 80 && !(await memoria('chales-recepcao')); n++) { await p.evaluate(() => { window.fim = false; }); const r = await p.evaluate(() => window.rodar(500)); if (r.pede) { await p.evaluate(() => window.andar(12)); await foto(`abre-${r.pede}`); falas.push(await p.evaluate(() => window.falas.at(-1))); await p.evaluate(() => window.segue()); if (/Toca o/.test(falas.at(-1))) { await p.evaluate(() => window.andar(19)); await foto('abre-sino'); await p.evaluate(() => window.andar(64)); await foto('abre-barquinho'); } if (/correr/.test(falas.at(-1))) { await p.evaluate(() => window.andar(17)); await foto('abre-corre'); } } }
+  const tem = (t) => falas.some((f) => f.includes(t)); console.log(falas.map((f) => `    ${f}`).join('\n'));
+  ok(tem('SURPRESA') && tem('Seu Aquino') && tem('BOIA') && tem('proibido correr') && falas.length > 38, `a cena inteira: ${falas.length} falas, com o recado do Seu Aquino`);
+  await devolvido('a cena de abertura', await memoria('chales-recepcao')); await p.evaluate(() => window.andar(30)); await foto('abre-depois'); ok(await p.evaluate(() => window.aristoryAeroporto.chales.turma.gravetinho.tarefa) === 'nadar', 'o Gravetinho voltou a nadar');
+  await p.waitForTimeout(600); await p.goto(new URL('/?aeroporto', BASE).href); await p.evaluate(() => localStorage.length); await abrir('/?aeroporto&chales'); await p.evaluate(() => window.andar(10)); ok(!(await p.evaluate(() => window.jogo.player.locked)), 'recarregar: a cena não se repete');
+  await devolvido('o sininho', await viver('chales:sininho')); await devolvido('o sininho e a visita', await viver('chales:sininho', { quer: ['pra fazer'] }));
+  await p.evaluate(() => window.jogo.setFlag('chales:dono')); await p.waitForTimeout(500); await abrir('/?aeroporto&chales&chegada'); const ja = [];
+  for (let n = 0; n < 80 && !(await p.evaluate(() => window.jogo.flag('chales:recebidos'))); n++) { const r = await p.evaluate(() => window.rodar(500)); if (r.pede) { ja.push(await p.evaluate(() => window.falas.at(-1))); await p.evaluate(() => window.segue()); } }
+  ok(ja.some((f) => f.includes('hum')) && !ja.some((f) => f.includes('A chave do chalé')), 'quem já conhece o Seu Aquino não recebe o recado de novo');
+}
+
 if (faz('boia')) {
   await abrir(); await p.evaluate(() => { window.tocar('chales:boia', ['Bora']); });
   for (let i = 0; i < 6; i++) { const r = await p.evaluate(() => window.rodar(60)); if (r.pede) { await foto(`boia-${r.pede}`); await p.evaluate(() => window.segue()); } if (await p.evaluate(() => window.aristoryAeroporto.chales.boia.descendo)) break; }
@@ -132,7 +148,7 @@ if (faz('obra')) {
 
 if (faz('vip')) {
   // ---- a porta: sem a chave ela é só conversa; com a chave, leva para dentro, e a primeira vez toca sozinha
-  await abrir('/?aeroporto&chales'); ok(await viver('chales:vip-porta', { fotos: null }) && await p.evaluate(() => window.jogo.current.def.id) === 'chales', 'sem a chave, a porta do Chalé VIP não abre');
+  await abrir('/?aeroporto&chales&semChegada'); ok(await viver('chales:vip-porta', { fotos: null }) && await p.evaluate(() => window.jogo.current.def.id) === 'chales', 'sem a chave, a porta do Chalé VIP não abre');
   await p.evaluate(() => window.jogo.ganharChaveiro('chave-do-chale')); ok(await viver('chales:vip-porta', { fotos: null }) && await cenaAtual() === 'chales', 'com o chaveiro, mas sem mostrar para o dono, a porta ainda não abre');
   await p.evaluate(() => window.jogo.setFlag('chales:vip-liberado')); await p.evaluate(() => window.tocar('chales:vip-porta')); await passar('chale-vip');
   ok(await p.evaluate(() => window.jogo.current.def.id) === 'chale-vip', 'com o acesso liberado pelo dono, a porta leva para dentro');

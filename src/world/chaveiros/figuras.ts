@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { acesoPorVertice, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import type { FiguraDaPrimeiraLeva } from '../chaveirosData';
+import { geoBarquinho } from '../chales/barquinho';
 import { Forja, coracao, girarRodas, halos, lacinho, naCasca, rosto, type Monta, type P3 } from './forja';
 
 /** a primeira leva: a turma, a casquinha, o Bebito, o coração partido, o cogumelo e a chave do chalé */
@@ -142,14 +143,19 @@ export const PRIMEIRA_LEVA: Record<FiguraDaPrimeiraLeva, Monta> = {
     }
     rosto(f, C, R, { ax: 0.42, ay: 0.2, tam: 0.05, blush: null });
     f.bola(P.castorNariz, [0.062, 0.045, 0.042], [0, -0.035, 0.322], undefined, 12); f.bola(0xffffff, [0.017, 0.01, 0.008], [-0.018, -0.014, 0.358], undefined, 6);
-    f.bola(P.castorFolha, [0.13, 0.018, 0.06], [0.07, 0.315, 0.02], [0, -0.3, 0.32], 12); f.tubo(P.castorFolha, [[0, 0.285, 0.02], [-0.03, 0.33, 0.02]], 0.011, 3, 4);
+    if (!rara) {
+      // o barquinho de papel com o rio do mapa, a folha de vela e as boinhas de braço
+      f.peca(geoBarquinho(0.8, 20), P.papelDoMapa, [0, 0.19, 0]); f.tubo(P.mapaRio, [[-0.03, 0.5, 0.055], [0.02, 0.44, 0.088], [0.0, 0.38, 0.122], [0.07, 0.335, 0.135]], 0.017, 10, 5); f.chapa(P.chalePortaVermelha, coracao(0.036), 0.012, 0.004, [-0.2, 0.355, 0.19], [0, -0.5, 0]);
+      f.tubo(P.gravetoMarrom, [[0.01, 0.51, 0.02], [0.06, 0.55, 0.03]], 0.011, 3, 5); f.bola(P.castorFolha, [0.05, 0.1, 0.02], [0.135, 0.59, 0.035], [0, 0, -1.05], 12);
+      for (const s of [-1, 1]) for (const [k, cor, d] of [[0.036, P.boinhaCoral, 0.036], [0, P.boinhaBranca, 0.03], [-0.036, P.boinhaCoral, 0.036]] as const) f.peca(new THREE.TorusGeometry(0.078, d, 7, 18).rotateX(Math.PI / 2), cor, [s * 0.265 - s * k * 0.39, -0.455 + k * 1.35, 0.1], [0.25, 0, s * 0.4]);
+    }
     if (rara) {
       // o capacete da obra e o graveto nos braços
       f.torno(P.castorCapacete, [[0.33, 0], [0.335, 0.02], [0.27, 0.035], [0.262, 0.07], [0.235, 0.16], [0.15, 0.225], [0, 0.245]], 22, [0, 0.13, 0], [-0.1, 0, 0], [1, 1, 0.94]); f.peca(new THREE.TorusGeometry(0.235, 0.026, 6, 16, Math.PI), P.castorCapacete, [0, 0.15, -0.01], [-0.1, Math.PI / 2, 0]);
       f.peca(new THREE.CylinderGeometry(0.046, 0.05, 0.62, 9).rotateZ(Math.PI / 2 + 0.14), P.gravetoMarrom, [0, -0.44, 0.24]); for (const s of [-1, 1]) { f.peca(new THREE.ConeGeometry(0.048, 0.09, 9).rotateZ(-s * Math.PI / 2 + 0.14), P.roidoClaro, [s * 0.345, -0.44 + s * 0.049, 0.24]); f.bola(P.castorPelo, [0.066, 0.13, 0.066], [s * 0.22, -0.4, 0.17], [-0.5, 0, s * 0.5], 10); f.bola(P.castorPe, [0.05, 0.05, 0.05], [s * 0.17, -0.45 + s * 0.02, 0.29], undefined, 8); }
       return { topo: 0.36 };
     }
-    return { topo: 0.3 };
+    return { topo: 0.53 };
   },
 
   pibble: (f, rara) => {

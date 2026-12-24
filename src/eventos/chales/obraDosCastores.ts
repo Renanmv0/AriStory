@@ -152,16 +152,16 @@ export function obraDosCastores(w: WorldBuilder, o: { cam: CameraDePerto; t: Rel
     const olhar = Math.atan2((gente[0].x + olha.x) / 2 - perto.x, (gente[0].z + olha.z) / 2 - perto.z), g1 = G.rotation.y, d2 = Math.atan2(Math.sin(olhar - g1), Math.cos(olhar - g1)); await t.durante(0.5, (k) => { G.rotation.y = g1 + d2 * suave(k); G.position.y = NIVEL.alto + 0.13 * suave(k); });
     agua.rastro(0, 0, 0, 0, 0, 0);
     if (!g.flag('chales:conheceu-o-gravetinho')) {
-      await conversa(g, [[GRAVETINHO, 'Oi! Eu sei ficar DEZ MINUTOS embaixo d’água.'], [A, 'Mentira. Mostra!']]);
+      await conversa(g, [[GRAVETINHO, 'Agora eu tô de folga da recepção. Eu sei ficar DEZ MINUTOS embaixo d’água!'], [A, 'Mentira. Mostra!']]);
       agua.marola(G.position.x, G.position.z, 0.8); g.som('ploft'); const x = G.position.x, z = G.position.z;
       await t.durante(0.45, (k) => { G.position.y = NIVEL.alto + 0.13 - 0.88 * suave(k); }); for (let i = 0; i < 4; i++) { await t.esperar(0.7); agua.marola(x + (Math.random() - 0.5) * 0.3, z + (Math.random() - 0.5) * 0.3, 0.22); g.som('gluglu'); }
       g.som('tibum', 1); agua.marola(x, z, 0.9); await t.durante(0.35, (k) => { G.position.y = NIVEL.alto - 0.75 + 0.88 * suave(k); });
-      await conversa(g, [[GRAVETINHO, 'Deu?'], [R, 'Deu quatro segundos.'], [GRAVETINHO, 'Mas foi um quatro MUITO comprido.']]); g.setFlag('chales:conheceu-o-gravetinho');
+      await conversa(g, [[GRAVETINHO, 'Deu?'], [R, 'Deu quatro segundos.'], [GRAVETINHO, 'É a boinha, ela puxa. E foi um quatro MUITO comprido.']]); g.setFlag('chales:conheceu-o-gravetinho');
     } else await conversa(g, ([[[GRAVETINHO, 'O meu pai disse que o meu dente vai crescer até o chão.'], [A, 'Vai nada!'], [GRAVETINHO, 'Vai! Se eu não escovar com pau.']], [[GRAVETINHO, 'Vocês vão descer o rio de novo?'], [R, 'Se o Ari deixar.'], [GRAVETINHO, 'Eu empurro. Cobro um graveto.']], [[GRAVETINHO, 'Adivinha quantos gravetos cabem na minha boca.'], [A, 'Um?'], [GRAVETINHO, 'COMO VOCÊ SABIA?']]] as const)[vezDoFilhote++ % 3]);
     gravetinho.receberCarinho(); g.som('coracao'); await t.esperar(1.0);
     g.mirarJogador(null); turma.soltar(true); await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
   };
-  w.interact({ id: 'chales:gravetinho', x: (gente[0].x + gente[1].x) / 2, z: (gente[0].z + gente[1].z) / 2, radius: 1.8, label: 'Chamar o castorzinho', icon: '🍃', onInteract: chamar });
+  w.interact({ id: 'chales:gravetinho', x: (gente[0].x + gente[1].x) / 2, z: (gente[0].z + gente[1].z) / 2, radius: 1.8, label: 'Chamar o Gravetinho', icon: '⛵', onInteract: chamar });
 
   let primeiro = true;
   return {

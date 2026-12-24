@@ -3,7 +3,9 @@ import type { Obstaculo } from '../core/aguaDoRio';
 import { Vento } from '../core/shaders';
 import { CameraDePerto, relogio } from '../eventos/aeroporto/ajudantes';
 import { CENA_DO_AEROPORTO } from '../eventos/ViagemDosBebitos';
-import { castores } from '../eventos/chales/castores';
+import { RECEBIDOS } from '../eventos/chales/acesso';
+import { chegadaDosChales } from '../eventos/chales/chegada';
+import { castores, type TurmaDosCastores } from '../eventos/chales/castores';
 import { colisoresDosChales, pisoDosChales } from '../eventos/chales/colisores';
 import { depuracaoDaBoia, descerORio } from '../eventos/chales/descerORio';
 import { oQueFazerNosChales } from '../eventos/chales/oQueFazer';
@@ -22,6 +24,7 @@ import { Chalezinho, JEITOS } from '../world/chales/chalezinho';
 import { ChaleVip } from '../world/chales/chaleVip';
 import { floresta, livreNaMata } from '../world/chales/floresta';
 import { pesqueiro } from '../world/chales/pesqueiro';
+import { RECEPCAO, recepcaoDoGravetinho } from '../world/chales/recepcao';
 import { RodaDaSorte } from '../world/chales/rodaDaSorte';
 import type { MuralDeChaveiros } from '../world/chales/muralDeChaveiros';
 import { CASA, CHALES, LIMITES, LUGARES, PEDRAS_DE_PULAR, S, VIP, doRio, doVip } from '../world/chales/planta';
@@ -41,7 +44,7 @@ const AMBIENTE: SceneAmbient = {
 };
 
 /** o que o teste lê (`scripts/chales.mjs`): a conta do rio, o piso e a descida de boia */
-export const depuracaoDosChales = { doRio, piso: pisoDosChales, pisoDoVip: pisoDoSalao, gravetos: GRAVETOS, boia: depuracaoDaBoia, roda: depuracaoDaRoda, pescaria: depuracaoDaPescaria, mural: null as MuralDeChaveiros | null };
+export const depuracaoDosChales = { doRio, piso: pisoDosChales, pisoDoVip: pisoDoSalao, gravetos: GRAVETOS, boia: depuracaoDaBoia, roda: depuracaoDaRoda, pescaria: depuracaoDaPescaria, mural: null as MuralDeChaveiros | null, turma: null as TurmaDosCastores | null, recebidos: RECEBIDOS };
 
 export const chales: SceneDef = {
   id: 'chales',
@@ -70,16 +73,18 @@ export const chales: SceneDef = {
     // ---------------------------------------------------------------- a mata e os cantinhos
     const mata = floresta(vento), nuvens = new NuvensAoLonge(); w.root.add(mata.grupo, mata.longe, nuvens.group);
     w.add(w.place(porticoDeTroncos(), LUGARES.portico.x, 0, LUGARES.portico.z, LUGARES.portico.giro)); w.add(lampioesDaTrilha(LAMPIOES));
+    const recepcao = w.add(w.place(recepcaoDoGravetinho(), RECEPCAO.x, 0, RECEPCAO.z, RECEPCAO.giro));
     const ofuro = new Ofuro(); w.add(w.place(ofuro.group, LUGARES.ofuro.x, 0, LUGARES.ofuro.z, 0.7));
     const fogo = w.add(w.place(fogueiraDeChao(), LUGARES.fogueira.x, 0, LUGARES.fogueira.z, 0.78)); w.add(w.place(rodaDaFogueira(), LUGARES.fogueira.x, 0, LUGARES.fogueira.z));
     const rede = w.add(w.place(redeComSuporte(), LUGARES.rede.x, 0, LUGARES.rede.z, LUGARES.rede.giro));
     const roida = w.add(w.place(arvoreRoida(), LUGARES.roendo.x, 0, LUGARES.roendo.z)); w.add(w.place(pilhaDeGravetos(), LUGARES.roendo.x - 3.1, 0, LUGARES.roendo.z - 1.3, 0.5));
     colisoresDosChales(w, mata.troncos);
-    const turma = castores(w, rio.agua);
+    const turma = castores(w, rio.agua); depuracaoDosChales.turma = turma;
     // ---------------------------------------------------------------- o que se faz
     const t0 = relogio(w), cam = new CameraDePerto(g, t0), comuns = { cam, t: t0, turma, agua: rio.agua };
     const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
     chaleVipPorFora(w, { cam, t: t0 });
+    const chegada = chegadaDosChales(w, { ...comuns, boia, balcao: recepcao });
     // (o táxi e o aeroporto pequeno são a próxima etapa: por enquanto o pórtico leva de volta ao saguão)
     w.door({ x: LUGARES.portico.x - 2.4, z: LUGARES.portico.z, to: CENA_DO_AEROPORTO, entry: 'porta', label: 'Voltar para o aeroporto', icon: '✈️' });
     let primeiro = true, t = 0;
@@ -89,7 +94,7 @@ export const chales: SceneDef = {
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); animarFogueira(fogo, t); turma.update(dt);
-      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt); chegada.update(dt);
     });
   },
 };

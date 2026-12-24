@@ -27,7 +27,7 @@ const p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, d
 p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 300)); });
 const DE_TESTE = 'aristory.save.v1.aeroporto', DE_VERDADE = 'aristory.save.v1';
 
-const abrir = async (q = '/?aeroporto&chales', cena = 'chales') => {
+const abrir = async (q = '/?aeroporto&chales&semChegada', cena = 'chales') => {
   await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' });
   await p.waitForFunction((c) => window.jogo?.current?.def?.id === c && !window.jogo.transitioning, cena); await p.waitForTimeout(600);
   await p.addStyleTag({ content: '*{transition:none!important;animation-duration:0s!important}' });
@@ -62,7 +62,7 @@ if (faz('fora')) {
 }
 
 if (faz('save')) {
-  await p.goto(new URL('/?aeroporto&chales', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir();
+  await p.goto(new URL('/?aeroporto&chales&semChegada', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir();
   const r = await p.evaluate(() => { const j = window.jogo, s = j.save; return { nada: s.pendurarChaveiro('ari', 'pelusa'), novo: j.ganharChaveiro('pelusa'), rep: j.ganharChaveiro('pelusa'), falso: j.ganharChaveiro('ouro-de-tolo'), pendura: s.pendurarChaveiro('ari', 'pelusa'), outro: j.ganharChaveiro('cookie-raro') && s.pendurarChaveiro('renan', 'cookie-raro'), semTer: s.pendurarChaveiro('ari', 'capy') }; });
   ok(!r.nada && r.novo === 1 && r.rep === 2 && r.falso === 0 && r.pendura && r.outro && !r.semTer, 'ganhar conta os repetidos; só se pendura o que se tem');
   await abrir(); await p.evaluate(() => window.andar(3));
@@ -73,7 +73,7 @@ if (faz('save')) {
 }
 
 if (faz('painel')) {
-  await p.goto(new URL('/?aeroporto&chales', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir();
+  await p.goto(new URL('/?aeroporto&chales&semChegada', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir();
   await p.evaluate(async () => { const j = window.jogo; j.ui.toggleMochila(); await window.andar(2); }); await foto('mochila-vazia');
   ok((await p.textContent('.linha-do-chaveiro')).includes('ainda não têm'), 'sem nenhum, o mini slot diz isso'); await p.click('.linha-do-chaveiro'); ok(await p.evaluate(() => window.jogo.ui.chaveiros.aberto), 'e mesmo assim abre a coleção');
   await p.evaluate(() => { for (const id of ['pelusa', 'pelusa', 'walter-raro', 'josefina-dourado', 'cogumelo-raro', 'bebito', 'meio-coracao-raro']) window.jogo.ganharChaveiro(id); window.jogo.ui.chaveiros.fechar(); }); await p.click('.linha-do-chaveiro');
@@ -93,7 +93,7 @@ if (faz('painel')) {
 }
 
 if (faz('corpo') || faz('fotos')) {
-  await p.goto(new URL('/?aeroporto&chales&chaveiros', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir('/?aeroporto&chales&chaveiros');
+  await p.goto(new URL('/?aeroporto&chales&chaveiros&semChegada', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir('/?aeroporto&chales&chaveiros&semChegada');
   await p.evaluate(() => { const j = window.jogo; j.save.pendurarChaveiro('ari', 'pelusa'); j.save.pendurarChaveiro('renan', 'jean-luc-raro'); j.releasePlayer(-8.6, -0.4, 0.78); j.releaseCompanion(-9.8, 0.4, 0.78); return window.andar(60); });
 }
 /** a câmera de cena, de frente para quem joga, na altura da cintura */
@@ -133,7 +133,7 @@ if (faz('fotos')) {
 }
 
 if (faz('mural')) {
-  await p.goto(new URL('/?aeroporto&chales', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir();
+  await p.goto(new URL('/?aeroporto&chales&semChegada', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir();
   const TEM = ['pelusa', 'walter-raro', 'cookie-dourado', 'cinnamoroll', 'frisbee', 'six-seven', 'barraca-raro', 'aviao'];
   const pintar = () => p.evaluate(async () => { const m = window.aristoryAeroporto.chales.mural; for (let i = 0; i < 4000 && !m.pronto; i++) { m.update(0.05, false); await new Promise((r) => setTimeout(r, 1)); } return m.pronto; });
   await p.evaluate((ids) => { for (const id of ids) window.jogo.ganharChaveiro(id); return window.andar(30); }, TEM); ok(await pintar(), 'o mural pinta todos os retratos');
