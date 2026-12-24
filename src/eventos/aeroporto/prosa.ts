@@ -52,5 +52,5 @@ export function emRoda(flag: string, primeira: () => Promise<void>, outras: Read
   let vez = 0;
   return async (g) => { if (!g.flag(flag)) { await primeira(); g.setFlag(flag); return; } await outras[vez++ % outras.length](); };
 }
-export const TIAO = 'Tião', AGATHA = 'Agatha', FILO = 'Dona Filó', COALA = 'Coala', PREGUICA = 'Dona Preguiça', BENTO = 'Bento', BETO = 'Beto', RAMON = 'Ramón', AMALIA = 'Amália', THEMBA = 'Comandante Themba', CLOTILDE = 'Clotilde', PIBBLE = 'Pibble';
+export const TIAO = 'Tião', AGATHA = 'Agatha', FILO = 'Dona Filó', COALA = 'Coala', PREGUICA = 'Dona Preguiça', BENTO = 'Bento', BETO = 'Beto', RAMON = 'Ramón', AMALIA = 'Amália', THEMBA = 'Comandante Themba', CLOTILDE = 'Clotilde', PIBBLE = 'Pibble', CARAMELO = 'Caramelo';
 export { A, R, conversa, type Fala };

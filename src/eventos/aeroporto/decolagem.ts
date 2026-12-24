@@ -3,7 +3,7 @@ import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { Cockpit } from '../../world/aeroporto/cockpit';
 import type { ForaDoAviao } from '../../world/aeroporto/foraDoAviao';
-import { VOANDO } from '../ViagemDosBebitos';
+import { CENA_DO_AEROPORTINHO, CHEGARAM_NA_CIDADEZINHA, LA_NO_DESTINO, VOANDO } from '../ViagemDosBebitos';
 import { suave, type CameraDePerto, type Relogio } from './ajudantes';
 import { A, AMALIA, CLOTILDE, conversa, R, THEMBA } from './prosa';
 import { CabineEmServico } from './partidaDoVoo';
@@ -11,7 +11,7 @@ import { TOMADAS } from './tomadasDoVoo';
 import { JA_VOOU, type TurmaDoVoo } from './turmaDoVoo';
 
 /**
- * ================================ A DECOLAGEM (e o pouso, enquanto o destino é surpresa)
+ * ================================ A DECOLAGEM (e o pouso: na ida, no aeroportinho de lá; na volta, no aeroporto grande)
  *
  * Um relógio só, o do jogo: a Amália mostra as saídas, os dois de mão dada na fileira 12, os pilotos ligam o avião botão
  * por botão (`partidaDoVoo.ts`), o corredor recua, o comandante some embaixo do painel e a Clotilde lembra a promessa;
@@ -84,14 +84,20 @@ export async function decolar(g: GameAPI, p: Palco, desde: Pedaco = 'inicio'): P
     clotilde.tarefa = 'lista'; for (let i = 0; i < 3; i++) { g.som('rabisco'); await t.esperar(0.16); } cabine.item('VOAR')(); await conversa(g, [[CLOTILDE, 'Item um. Riscado.']]); await cam.ir(TOMADAS.pilotos, 1.0); await conversa(g, [[CLOTILDE, '…Agora senta direito, comandante. Cinto.']]); g.soltarCoracoes(2); await cam.ir(TOMADAS.dois, 1.2);
     await conversa(g, [[A, 'Renan. A gente está em cima das nuvens.'], [R, 'Faz tempo que eu estou.'], [A, 'Brega.'], [R, 'Muito.'], [A, 'Fala de novo.']]); g.unlock({ id: 'viagem-decolagem', title: 'Hoje nós voamos', place: 'Nas nuvens', note: 'Duas aves que não voam e dois bebitos de mãos dadas.', icon: '☁️' });
   } else { themba.olhosFechados = false; await t.esperar(0.8); }
-  g.setFlag(JA_VOOU); g.setFlag(VOANDO); await g.escurecerTela(true); g.setSitting(false); g.setCameraOmbro(null); g.goTo('dentro-do-aviao', 'poltrona'); await g.escurecerTela(false);
+  g.setFlag(JA_VOOU); g.setFlag(VOANDO); await g.escurecerTela(true); g.setSitting(false); g.setCameraOmbro(null); g.goTo('dentro-do-aviao', 'poltrona'); await g.wait(1.4); g.toast('Quando quiserem pousar, falem com os pilotos', '🛬');
 }
 
-/** VOLTAR: o pouso no mesmo aeroporto, por enquanto */
+/** POUSAR: indo, a cena passa para o aeroportinho (`eventos/aeroportinho/chegadaDoAviao.ts`); voltando, é no aeroporto grande */
 export async function pousar(g: GameAPI, p: Palco): Promise<void> {
   const { t, cam, fora, turma } = p, { themba, clotilde } = turma; g.lockPlayer(true); g.releasePlayer(8.2, -0.32, Math.PI / 2); g.releaseCompanion(8.12, 0.36, Math.PI / 2); g.lockPlayer(true); g.holdCompanion(12, 0.3); themba.conversando = clotilde.conversando = true; await cam.ir(TOMADAS.pilotos, 1.2); clotilde.tarefa = 'apontar';
-  await conversa(g, [[CLOTILDE, 'Voltar? O destino de vocês ainda está em branco na minha lista.'], [R, 'A gente ainda está escolhendo.'], [CLOTILDE, 'Pois eu deixo o lápis apontado.']]); themba.tarefa = 'discursar'; await conversa(g, [[THEMBA, 'Pousar, meus amigos, é o céu dizendo até logo.']]);
+  if (!g.flag(LA_NO_DESTINO)) {
+    if (!g.flag(CHEGARAM_NA_CIDADEZINHA)) {
+      await conversa(g, [[R, 'Pra onde a gente está indo, afinal?'], [CLOTILDE, 'Item um do plano de voo: “surpresa”. Item dois: “pista de terra”.']]); themba.tarefa = 'orgulho'; await conversa(g, [[THEMBA, 'Terra? Eu sou um avestruz, meus amigos. Terra é a minha especialidade.'], [A, 'E tem alguém esperando a gente lá embaixo?']]); clotilde.tarefa = 'lista'; await conversa(g, [[CLOTILDE, 'No rádio ninguém respondeu ainda. Cintos.']]);
+    } else await conversa(g, [[CLOTILDE, 'Aeroportinho à vista. Três cabritas na pista, como manda o manual.'], [THEMBA, 'Desta vez serão só dois quiques. Palavra de comandante.']]);
+    await g.escurecerTela(true); g.setCameraOmbro(null); g.goTo(CENA_DO_AEROPORTINHO, 'aviao'); return;
+  }
+  await conversa(g, [[CLOTILDE, 'Aeroporto grande à frente. Pista de asfalto. Que luxo.'], [R, 'Já estou com saudade da de terra.'], [THEMBA, 'Eu também, meu amigo. Eu também.']]); themba.tarefa = 'discursar'; await conversa(g, [[THEMBA, 'Pousar, meus amigos, é o céu dizendo até logo.']]);
   await g.escurecerTela(true); p.sentar(g); fora.ir('pista'); fora.velocidade = 40; fora.nariz = 0.09; fora.altura = 16; porFora(p, true); const olho = V(24, -0.6, 21); g.setCameraOmbro(olho, V(4, 1 + 16 * 0.92, 0), LENTE()); await g.escurecerTela(false); g.som('turbina');
   await t.durante(4.0, (k) => { fora.altura = 16 * Math.pow(1 - suave(k), 1.4); fora.nariz = 0.09 * (1 - suave(Math.max(0, (k - 0.75) / 0.25))); fora.velocidade = 40 - k * 8; g.setCameraOmbro(olho, V(4, 1 + fora.altura * 0.92, 0), LENTE()); }); g.som('freadaDoBebito'); await t.durante(1.2, (k) => { fora.velocidade = 32 - k * 16; });
-  g.setFlag(VOANDO, false); await g.escurecerTela(true); porFora(p, false); g.setSitting(false); g.setCameraOmbro(null); g.goTo('dentro-do-aviao', 'poltrona'); await g.escurecerTela(false); g.toast('De volta ao aeroporto. O destino continua surpresa!', '🌎');
+  g.setFlag(VOANDO, false); g.setFlag(LA_NO_DESTINO, false); await g.escurecerTela(true); porFora(p, false); g.setSitting(false); g.setCameraOmbro(null); g.goTo('dentro-do-aviao', 'poltrona'); g.toast('De volta ao aeroporto grande', '🛬');
 }

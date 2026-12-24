@@ -8,13 +8,13 @@ import { tom } from '../aeroporto/Funcionario';
 /**
  * OS BICHOS DE QUATRO PATAS da cidadezinha (pedido do Renan, 2026-12-24: "pode ter animais que andam em 4 patas"): uma
  * classe e uma ficha para cada um. A BURRINHA é a esteira de malas do aeroporto (anda em roda com as malas nos cestos); as
- * CABRITAS são o cortador de grama da pista, e saem correndo quando o avião chega. Ninguém aqui fala: zurra, bale e olha.
+ * CABRITAS são o cortador de grama da pista, e saem correndo quando o avião chega; o POTRINHO aposta corrida com o táxi. Ninguém aqui fala: zurra, bale e olha.
  *
  * O corpo é um elipsoide deitado; o pescoço é um pivô (abaixa para pastar) e a cabeça outro (desfaz o ângulo). Cada perna tem
  * o joelho, e o passo é em diagonal.
  */
 export interface FichaDeQuatroPatas {
-  tipo: 'burrinha' | 'cabrita'; etiqueta: string; semente: number;
+  tipo: 'burrinha' | 'cabrita' | 'potro'; etiqueta: string; semente: number;
   pelo: number; claro: number; escuro: number;
   /** o corpo (meias-medidas) e a altura do ombro */
   corpo: readonly [number, number, number]; perna: number; grossura: number;
@@ -49,7 +49,7 @@ export class QuatroPatas extends Bicho {
   private e(pai: THREE.Object3D, cor: number, sx: number, sy: number, sz: number, x = 0, y = 0, z = 0, n = 18): THREE.Mesh { const q = this.m(pai, new THREE.SphereGeometry(1, n, Math.max(6, Math.round(n * 0.7))), cor, x, y, z); q.scale.set(sx, sy, sz); return q; }
 
   private montar(): void {
-    const f = this.ficha, c = this.corpo, h = this.cabeca, burra = f.tipo === 'burrinha', [bx, by, bz] = f.corpo, alto = f.perna + by * 0.72; c.position.y = alto;
+    const f = this.ficha, c = this.corpo, h = this.cabeca, burra = f.tipo !== 'cabrita', [bx, by, bz] = f.corpo, potro = f.tipo === 'potro', alto = f.perna + by * 0.72; c.position.y = alto;
     // ---- o corpo com a cor nos vértices: a barriga clara (e as manchas)
     const g = new THREE.SphereGeometry(1, 30, 22), p = g.attributes.position as THREE.BufferAttribute, cor = new Float32Array(p.count * 3), a = new THREE.Color(f.pelo), b = new THREE.Color(f.claro), m = new THREE.Color(f.mancha ?? f.pelo), k = new THREE.Color();
     for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i); k.copy(a); if (f.mancha !== undefined) { const q = Math.sin(x * 3.1 + f.semente) + Math.sin(z * 4.2 + f.semente * 1.7) * 1.1 + Math.sin(y * 3.7 + 1) * 0.6; if (q > 0.55) k.copy(m); } if (y < -0.55 + Math.sin(z * 9) * 0.05) k.copy(b); cor.set([k.r, k.g, k.b], i * 3); p.setXYZ(i, x * bx * (1 - 0.1 * z * z * (z > 0 ? 1 : 0.4)), y * by + (z > 0.3 ? (z - 0.3) * 0.03 : 0) - (y < 0 ? 0.03 * (1 - z * z) : 0), z * bz); }
@@ -69,14 +69,14 @@ export class QuatroPatas extends Bicho {
       for (let i = 0; i < 3; i++) { const q = this.m(o, new THREE.CapsuleGeometry(r * 0.07, r * 0.4, 3, 5), 0x231c1c, s * r * (0.35 + i * 0.36), r * (1.2 - i * 0.22), r * 0.1); q.rotation.z = -s * (0.25 + i * 0.42); }
       const bl = this.e(h, 0xf5a3a6, cx * 0.2, cx * 0.13, cx * 0.05, s * cx * 0.86, -cy * 0.3, cz * 0.5, 10); bl.lookAt(bl.position.clone().multiplyScalar(3));
       const e = new THREE.Group(); e.name = `orelha${s}`; e.position.set(s * cx * 0.6, cy * 0.82, -cz * 0.12); h.add(e); this.orelhas.push(e);
-      const Lo = burra ? cy * 2.5 : cy * 1.05, lo = burra ? cx * 0.36 : cx * 0.32, aba = (q: number): THREE.BufferGeometry => { const y = new THREE.Shape(); y.moveTo(-lo * 0.55 * q, 0); y.bezierCurveTo(-lo * 1.35 * q, Lo * 0.42, -lo * 0.8 * q, Lo * 0.85 * (q === 1 ? 1 : 0.92), 0, Lo * (q === 1 ? 1 : 0.88)); y.bezierCurveTo(lo * 0.8 * q, Lo * 0.85 * (q === 1 ? 1 : 0.92), lo * 1.35 * q, Lo * 0.42, lo * 0.55 * q, 0); y.closePath(); const w = new THREE.ExtrudeGeometry(y, { depth: q === 1 ? 0.018 : 0.005, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 9 }), pp = w.attributes.position as THREE.BufferAttribute; for (let i = 0; i < pp.count; i++) pp.setZ(i, pp.getZ(i) + (pp.getX(i) / lo) ** 2 * lo * 0.4); w.computeVertexNormals(); return w; };
-      this.m(e, aba(1), f.pelo); this.m(e, aba(0.58), 0xf0b4a8, 0, Lo * 0.05, 0.022); if (burra) this.e(e, f.escuro, lo * 0.34, Lo * 0.09, 0.018, 0, Lo * 0.95, 0.008, 9);
+      const Lo = potro ? cy * 1.2 : burra ? cy * 2.5 : cy * 1.05, lo = burra ? cx * 0.36 : cx * 0.32, aba = (q: number): THREE.BufferGeometry => { const y = new THREE.Shape(); y.moveTo(-lo * 0.55 * q, 0); y.bezierCurveTo(-lo * 1.35 * q, Lo * 0.42, -lo * 0.8 * q, Lo * 0.85 * (q === 1 ? 1 : 0.92), 0, Lo * (q === 1 ? 1 : 0.88)); y.bezierCurveTo(lo * 0.8 * q, Lo * 0.85 * (q === 1 ? 1 : 0.92), lo * 1.35 * q, Lo * 0.42, lo * 0.55 * q, 0); y.closePath(); const w = new THREE.ExtrudeGeometry(y, { depth: q === 1 ? 0.018 : 0.005, bevelEnabled: true, bevelSize: 0.008, bevelThickness: 0.008, bevelSegments: 2, curveSegments: 9 }), pp = w.attributes.position as THREE.BufferAttribute; for (let i = 0; i < pp.count; i++) pp.setZ(i, pp.getZ(i) + (pp.getX(i) / lo) ** 2 * lo * 0.4); w.computeVertexNormals(); return w; };
+      this.m(e, aba(1), f.pelo); this.m(e, aba(0.58), 0xf0b4a8, 0, Lo * 0.05, 0.022); if (burra && !potro) this.e(e, f.escuro, lo * 0.34, Lo * 0.09, 0.018, 0, Lo * 0.95, 0.008, 9);
       if (!burra) { const q = new THREE.CatmullRomCurve3([new THREE.Vector3(s * cx * 0.3, cy * 0.8, 0), new THREE.Vector3(s * cx * 0.42, cy * 1.55, -cz * 0.12), new THREE.Vector3(s * cx * 0.55, cy * 1.9, -cz * 0.62)]); for (let i = 0; i < 12; i++) { const u = i / 12 + 0.02, pt = q.getPoint(u), r = cx * 0.2 * (1 - u * 0.76); this.e(h, i % 2 ? tom(P.cabritaChifre, 0.86) : P.cabritaChifre, r, r, r, pt.x, pt.y, pt.z, 10); } }
     }
     this.queixo.position.set(0, -cy * 0.34 - fy * 0.62, cz * 0.9); h.add(this.queixo); this.e(this.queixo, f.claro, fx * 0.72, fy * 0.3, fz * 0.72, 0, 0, 0, 14); const sorri = this.m(h, new THREE.TorusGeometry(fx * 0.5, 0.005, 5, 18, Math.PI * 0.9), f.escuro, 0, -cy * 0.34 - fy * 0.2, cz * 0.86 + fz * 0.8); sorri.rotation.set(0.35, 0, Math.PI * 1.05);
     if (burra) { // a franja, a crina em pé e o rabo de vassourinha
       for (let i = 0; i < 9; i++) this.e(n, f.escuro, 0.024, 0.05, 0.042, 0, L * (0.1 + i * 0.1), -by * 0.52 + i * 0.012, 9); for (let i = 0; i < 7; i++) { const q = this.e(h, f.escuro, 0.022, 0.058, 0.024, (i - 3) * 0.022, cy * 1.06 - Math.abs(i - 3) * 0.006, cz * 0.36, 8); q.rotation.set(0.75, 0, (i - 3) * 0.13); }
-      this.rabo.position.set(0, by * 0.35, -bz * 0.96); const cd = this.m(this.rabo, new THREE.CapsuleGeometry(0.02, 0.24, 4, 9), f.pelo, 0, -0.13, -0.03); cd.rotation.x = 0.2; this.e(this.rabo, f.escuro, 0.045, 0.1, 0.045, 0, -0.32, -0.065, 12); this.cangalha();
+      this.rabo.position.set(0, by * 0.35, -bz * 0.96); const cd = this.m(this.rabo, new THREE.CapsuleGeometry(0.02, 0.24, 4, 9), f.pelo, 0, -0.13, -0.03); cd.rotation.x = 0.2; this.e(this.rabo, f.escuro, 0.045, 0.1, 0.045, 0, -0.32, -0.065, 12); if (!potro) this.cangalha(); else { this.e(this.rabo, f.escuro, 0.06, 0.17, 0.055, 0, -0.27, -0.06, 14); for (let i = 0; i < 9; i++) this.e(n, f.escuro, 0.05 - Math.abs(i - 4) * 0.004, 0.075, 0.05, 0.028, L * (0.1 + i * 0.1), -by * 0.42 + i * 0.012, 10).rotation.z = 0.35; this.e(h, 0xffffff, cx * 0.2, cy * 0.42, 0.012, 0, 0.05, cz * 0.985, 12); }
     } else { // o cavanhaque, o rabinho em pé e o sininho no lenço
       const q = this.m(h, new THREE.ConeGeometry(fx * 0.34, fy * 1.7, 10).rotateX(Math.PI), f.claro, 0, -cy * 0.34 - fy * 1.65, cz * 0.8); q.rotation.x = 0.12; this.rabo.position.set(0, by * 0.5, -bz * 0.93); const w = this.e(this.rabo, f.pelo, 0.034, 0.075, 0.03, 0, 0.055, -0.015, 12); w.rotation.x = -0.35;
       const cl = this.m(n, new THREE.TorusGeometry(f.cranio[0] * 0.92, 0.014, 8, 24).rotateX(Math.PI / 2), P.fabricRed, 0, L * 0.42, 0); cl.rotation.x = 0.1; this.e(n, P.sininhoDaCabrita, 0.03, 0.034, 0.03, 0, L * 0.42 - 0.035, f.cranio[0] * 0.98, 12);
@@ -100,12 +100,12 @@ export class QuatroPatas extends Bicho {
   pular(): void { this.pulo = 0; }
 
   protected animar(dt: number, { andando, carinho }: PoseDoBicho): void {
-    this.t += dt; const t = this.t, f = this.ficha, burra = f.tipo === 'burrinha', q = Math.min(1, dt * 5);
+    this.t += dt; const t = this.t, f = this.ficha, burra = f.tipo !== 'cabrita', q = Math.min(1, dt * 5);
     // o passo anda pela DISTÂNCIA (o casco não escorrega)
-    const d = Math.hypot(this.group.position.x - this.antes.x, this.group.position.z - this.antes.z); this.antes.copy(this.group.position); if (d < 1) this.andou += (d / f.escala) / (f.perna * 1.75) * Math.PI; const v = Math.min(1, d / Math.max(dt, 1e-3) / 0.4);
+    const d = Math.hypot(this.group.position.x - this.antes.x, this.group.position.z - this.antes.z); this.antes.copy(this.group.position); const vel = d / Math.max(dt, 1e-3); if (d < 1) this.andou += (d / f.escala) / (f.perna * 1.75 * (1 + Math.max(0, vel - 1.5) * 0.27)) * Math.PI; const corre = d < 1 ? Math.min(1, Math.max(0, vel - 2.6) / 3) : 0, v = Math.min(1, d / Math.max(dt, 1e-3) / 0.4);
     this.pulo = Math.min(1, this.pulo + dt / 0.5); const pl = Math.sin(this.pulo * Math.PI);
-    for (const { coxa, canela, fase } of this.pernas) { const a = this.andou + fase, x = Math.sin(a) * 0.5 * v + pl * (coxa.position.z > 0 ? -0.6 : 0.7), k = Math.max(0, Math.cos(a)) * 0.8 * v + pl * 0.7; coxa.rotation.x += (x - (burra ? 0.06 : 0.17) * this.baixa - coxa.rotation.x) * Math.min(1, dt * 16); canela.rotation.x += (k - canela.rotation.x) * Math.min(1, dt * 16); }
-    const alto = f.perna + f.corpo[1] * 0.72; this.corpo.position.y = alto + Math.abs(Math.sin(this.andou)) * 0.018 * v + Math.sin(t * 1.9) * 0.003 + pl * 0.3; this.corpo.rotation.z = Math.sin(this.andou) * 0.025 * v; this.corpo.rotation.x = Math.sin(this.pulo * Math.PI * 2) * -0.25 + this.baixa * (burra ? 0.06 : 0.17);
+    for (const { coxa, canela, fase } of this.pernas) { const a = this.andou + fase + (coxa.position.z > 0 ? 0 : 0.9 * corre), x = Math.sin(a) * (0.5 + 0.32 * corre) * v + pl * (coxa.position.z > 0 ? -0.6 : 0.7), k = Math.max(0, Math.cos(a)) * 0.8 * v + pl * 0.7; coxa.rotation.x += (x - (burra ? 0.06 : 0.17) * this.baixa - coxa.rotation.x) * Math.min(1, dt * 16); canela.rotation.x += (k - canela.rotation.x) * Math.min(1, dt * 16); }
+    const alto = f.perna + f.corpo[1] * 0.72; this.corpo.position.y = alto + Math.abs(Math.sin(this.andou)) * (0.018 + 0.06 * corre) * v + Math.sin(t * 1.9) * 0.003 + pl * 0.3; this.corpo.rotation.z = Math.sin(this.andou) * 0.025 * v; this.corpo.rotation.x = Math.sin(this.pulo * Math.PI * 2) * -0.25 + this.baixa * (burra ? 0.06 : 0.17);
     // o pescoço: pastando a boca chega no capim; andando ele marca o passo
     const c = t % 11, pasta = this.tarefa === 'pastar' || (this.tarefa === 'solto' && !andando && !burra && c < 7); this.baixa += ((pasta && !andando ? 1 : 0) - this.baixa) * Math.min(1, dt * 2.6); const b = this.baixa, zurra = this.tarefa === 'zurrar', no = burra ? 0.52 : 0.4;
     const px = no + (burra ? 1.78 : 1.86) * b + Math.sin(this.andou * 2) * 0.045 * v - (zurra ? 0.35 : 0) - (this.tarefa === 'alerta' ? 0.22 : 0), hx = -no * 0.8 - 0.95 * b + (zurra ? -0.62 : 0) + Math.sin(t * 1.1) * 0.03 + (this.tarefa === 'dormir' ? 0.3 : 0);
@@ -120,3 +120,5 @@ export class QuatroPatas extends Bicho {
 export const FICHA_DA_BURRINHA: FichaDeQuatroPatas = { tipo: 'burrinha', etiqueta: 'burrinha', semente: 707, pelo: P.burrinhaPelo, claro: P.burrinhaClaro, escuro: P.burrinhaCrina, corpo: [0.27, 0.27, 0.46], perna: 0.46, grossura: 0.056, pescoco: 0.36, cranio: [0.165, 0.17, 0.2], focinho: [0.115, 0.1, 0.12], escala: 1.12, velocidade: 0.62 };
 const cabra = (etiqueta: string, semente: number, pelo: number, claro: number, mancha: number | undefined, escala: number): FichaDeQuatroPatas => ({ tipo: 'cabrita', etiqueta, semente, pelo, claro, escuro: P.cabritaPreta, corpo: [0.18, 0.185, 0.29], perna: 0.3, grossura: 0.037, pescoco: 0.25, cranio: [0.125, 0.125, 0.14], focinho: [0.082, 0.072, 0.085], escala, velocidade: 0.7, mancha });
 export const FICHAS_DAS_CABRITAS: readonly FichaDeQuatroPatas[] = [cabra('cabrita-nata', 311, P.cabritaBranca, 0xffffff, P.cabritaCaramelo, 1.05), cabra('cabrita-canela', 422, P.cabritaCaramelo, P.cabritaBranca, undefined, 0.98), cabra('cabrita-carvao', 533, P.cabritaBranca, 0xffffff, P.cabritaPreta, 0.72)];
+/** o POTRINHO do pasto da estrada: caramelo-claro, de crina creme e uma estrela na testa */
+export const FICHA_DO_POTRINHO: FichaDeQuatroPatas = { tipo: 'potro', etiqueta: 'potrinho', semente: 818, pelo: P.potroPelo, claro: P.potroClaro, escuro: P.potroCrina, corpo: [0.22, 0.24, 0.42], perna: 0.56, grossura: 0.052, pescoco: 0.42, cranio: [0.15, 0.16, 0.2], focinho: [0.105, 0.095, 0.12], escala: 1.2, velocidade: 0.9 };

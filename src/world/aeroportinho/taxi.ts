@@ -198,7 +198,7 @@ export class Taxi {
     vidro(T.cabine.frente - 0.02, 0.46, 1); vidro(-1.76, -1.62, -1);
     const pf = (a: number, b: number, k: number): void => { por(l, tubo([[-a, borda, b], [0, borda, b + k * 0.06], [a, borda, b]], 0.022, 16, 7), P.taxiCromo); }; pf(x(0.84), 0.84, 1); pf(x(-1.76), -1.76, -1);
     // o limpador, de um lado só
-    por(l, tubo([[0.3, borda + 0.02, 0.92], [0.36, borda + 0.2, 0.87], [0.34, borda + 0.42, 0.765]], 0.007, 10, 5), P.taxiPreto);
+    por(l, tubo([[0.62, borda + 0.015, 0.93], [0.36, borda + 0.045, 0.915], [0.02, borda + 0.04, 0.915]], 0.007, 10, 5), P.taxiPreto);
     // o teto: uma almofada abaulada com a calha, e o forro por dentro
     const g = new THREE.BoxGeometry(1.62, 0.16, 2.36, 20, 3, 28), p = g.attributes.position as THREE.BufferAttribute; for (let i = 0; i < p.count; i++) { const u = p.getX(i) / 0.81, w = p.getZ(i) / 1.18, n = Math.pow(Math.pow(Math.abs(u), 5) + Math.pow(Math.abs(w), 6), 1 / 5), m = Math.max(Math.abs(u), Math.abs(w)), r = n > 1e-4 ? m / n : 1, uu = u * r, ww = w * r, y = p.getY(i); p.setXYZ(i, uu * 0.81 * (y > 0 ? 0.965 : 1), y > -0.079 ? y + 0.075 * (1 - uu * uu) * (1 - ww * ww * 0.7) - 0.045 * (y > 0.05 ? m ** 8 : 0) : y + 0.05, ww * 1.18 * (y > 0 ? 0.985 : 1) - 0.0); } g.computeVertexNormals(); por(l, g, P.taxiCreme, 0, T.teto - 0.05, -0.59);
     const calha = Array.from({ length: 33 }, (_, i) => { const a = (i / 32) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a); return [Math.sign(c) * Math.abs(c) ** 0.36 * 0.815, T.teto - 0.09, -0.59 + Math.sign(s) * Math.abs(s) ** 0.32 * 1.185] as const; }); por(l, tubo(calha, 0.017, 96, 6), P.taxiCromo);

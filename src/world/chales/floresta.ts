@@ -9,6 +9,7 @@ import { fundirComoFundo } from '../fundir';
 import { sorteio } from '../texturasDeChao';
 import { PINTADA, geoPedra, pintada, v3 } from './kit';
 import { BARRANCO, CASA, CHALES, LIMITES, LUGARES, RODA_DA_SORTE, VIP, doRio, noVip } from './planta';
+import { noEstacionamento } from './estacionamentoDeTerra';
 import { PESQUEIRO } from './pesqueiro';
 import { LAMPIOES, TRILHA, naFrente } from './trilhas';
 
@@ -218,10 +219,14 @@ export function floresta(vento: Vento): FlorestaPronta {
     ...espalhar(106, 34, [-34, -66, 44, -47], 3.0, (x, z) => Math.abs(x - 3.2) > 1 || z < -52, [], [0.85, 1.2]),
     ...espalhar(103, 40, [-46, 42, 44, 56], 3.0, (x, z) => !naAgua(x, z, 4.5), [], [0.7, 1.05]),
   ];
+  // (o estacionamento de terra: o sorteio é o de sempre, e o que cai nele, ou entre ele e a câmera, não entra no mundo)
+  const fora = (folga: number, alto = 0) => (p: PostoNaMata): boolean => !noEstacionamento(p.x, p.z, folga, alto), altosDeVerdade = [...altos.filter(fora(1.7, 13)), ...espalhar(107, 74, [-80, -10, -46.5, 50], 2.9, (x, z) => !noEstacionamento(x, z, 2.4, 13), [], [0.8, 1.2])];
+  // (e o mato do lado de fora da cerca dele)
+  const naVolta = (a: number, b: number) => (x: number, z: number): boolean => x < LIMITES.x0 - 1.5 && !noEstacionamento(x, z, a) && noEstacionamento(x, z, b);
   const tonsDePinheiro = [0xffffff, 0xeef6ea, 0xe2f0ec, 0xfff6e2, 0xf2f8e6];
   const geoA = pinheiroAlto(1), geoB = pinheiroAlto(2.3, 9.8, 1.6, 9), pintado = PINTADA();
-  for (const parte of porPedaco(altos, 30)) for (const [g, f] of [[geoA, (p: PostoNaMata) => p.tipo < 0.56], [geoB, (p: PostoNaMata) => p.tipo >= 0.56]] as const) poe(lote(g, pintado, parte.filter(f), (p) => tonsDePinheiro[Math.floor(p.tipo * 97) % 5]));
-  for (const p of altos) if (dentro(p.x, p.z, 1)) troncos.push([p.x, p.z, 0.42 * p.e]);
+  for (const parte of porPedaco(altosDeVerdade, 30)) for (const [g, f] of [[geoA, (p: PostoNaMata) => p.tipo < 0.56], [geoB, (p: PostoNaMata) => p.tipo >= 0.56]] as const) poe(lote(g, pintado, parte.filter(f), (p) => tonsDePinheiro[Math.floor(p.tipo * 97) % 5]));
+  for (const p of altosDeVerdade) if (dentro(p.x, p.z, 1)) troncos.push([p.x, p.z, 0.42 * p.e]);
   // ---------------------------------------------- as bétulas e as árvores de folha: baixas, em lugar escolhido
   const aMao: ReadonlyArray<readonly [number, number, number, 'b' | 'r' | 'f']> = [
     [-13.8, 12.6, 1.0, 'b'], [-12.6, 14.0, 0.82, 'b'], [-29.2, 0.4, 1.15, 'b'], [-30.2, 13.4, 1.05, 'b'], [-20.6, -8.8, 0.95, 'b'], [27.6, 8.9, 1.05, 'b'], [29.0, 10.6, 0.85, 'b'], [14.6, -24.0, 0.9, 'b'], [30.8, -8.2, 1.0, 'b'], [27.0, 32.6, 1.0, 'b'], [28.8, 33.4, 0.86, 'b'], [-17.6, 31.0, 1.0, 'b'], [-4.0, 30.6, 0.95, 'b'], [19.6, 10.6, 0.8, 'b'],
@@ -229,20 +234,20 @@ export function floresta(vento: Vento): FlorestaPronta {
   ];
   const beirada = espalhar(104, 34, [-46, 33.5, 40, 42], 3.0, (x, z) => (z > 37 || x < -31.5) && !naAgua(x, z, 3.4), [], [0.8, 1.1]).concat(espalhar(105, 20, [34.5, -28, 40, 44], 3.0, (x, z) => !naAgua(x, z, 3.4), [], [0.8, 1.1]));
   const porTipo = { b: [] as PostoNaMata[], r: [] as PostoNaMata[], f: [] as PostoNaMata[] };
-  aMao.forEach(([x, z, e, t], i) => { porTipo[t].push({ x, z, e, giro: i * 1.7, tipo: (i * 0.37) % 1 }); troncos.push([x, z, 0.34 * e]); });
-  beirada.forEach((p) => porTipo[p.tipo < 0.5 ? 'b' : p.tipo < 0.82 ? 'r' : 'f'].push(p));
+  aMao.forEach(([x, z, e, t], i) => { if (noEstacionamento(x, z, 1.2, 8)) return; porTipo[t].push({ x, z, e, giro: i * 1.7, tipo: (i * 0.37) % 1 }); troncos.push([x, z, 0.34 * e]); });
+  beirada.filter(fora(1.4, 9)).forEach((p) => porTipo[p.tipo < 0.5 ? 'b' : p.tipo < 0.82 ? 'r' : 'f'].push(p));
   const daArvore = (t: 'redonda' | 'florida', s: number): THREE.BufferGeometry => { let g: THREE.BufferGeometry | null = null; arvore(t, 1, s).traverse((o) => { if (o instanceof THREE.Mesh && !g) g = o.geometry as THREE.BufferGeometry; }); return g!; };
   for (const [t, geo] of [['b', betula(1)], ['r', daArvore('redonda', 0.31)], ['f', daArvore('florida', 0.62)]] as const) for (const parte of porPedaco(porTipo[t], 34)) poe(lote(geo, pintado, parte));
   // ---------------------------------------------- os arbustos: na beira do mato e na divisa de cá
   const naDivisa = (x: number, z: number): boolean => { if (TRILHA(x, z) < 0.9) return false; const f = Math.max(LIMITES.x0 - x, x - LIMITES.x1, LIMITES.z0 - z, z - LIMITES.z1); return f > 0.4 && f < 4.6 && !naCachoeira(x, z, 1) && !naAgua(x, z, 2.3); };
   const arbustos = [...espalhar(201, 130, [-36, -34, 36, 38], 1.35, naDivisa, altos, [0.95, 1.7]), ...espalhar(202, 46, [LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1], 2.6, (x, z) => livreNaMata(x, z, 0.45) && (TRILHA(x, z) < 3.4 || longeDasCoisas(x, z) < 1.6), altos, [0.6, 0.95])];
   const verdes: ReadonlyArray<readonly [number, number, number]> = [[P.pinheiroAltoMeio, P.leafMid, P.leafLight], [P.leafDark, P.pinheiroAltoClaro, P.betulaFolha]];
-  verdes.forEach((v, i) => { const geo = arbusto(i + 1.4, v); for (const parte of porPedaco(arbustos.filter((p) => (p.tipo < 0.5 ? 0 : 1) === i), 30)) poe(lote(geo, pintado, parte)); });
-  for (const p of arbustos) if (dentro(p.x, p.z, 0.5) && p.e > 0.6) troncos.push([p.x, p.z, 0.5 * p.e]);
+  const moitas = [...arbustos.filter(fora(0.9, 3)), ...espalhar(207, 34, [-66, 8, -31, 38], 1.9, naVolta(1.7, 6), altosDeVerdade, [0.7, 1.35])]; verdes.forEach((v, i) => { const geo = arbusto(i + 1.4, v); for (const parte of porPedaco(moitas.filter((p) => (p.tipo < 0.5 ? 0 : 1) === i), 30)) poe(lote(geo, pintado, parte)); });
+  for (const p of moitas) if (dentro(p.x, p.z, 0.5) && p.e > 0.6) troncos.push([p.x, p.z, 0.5 * p.e]);
   // ---------------------------------------------- as samambaias, os cogumelos, o capim e as flores
   const samb = espalhar(301, 84, [-34, -30.5, 33, 35], 1.5, (x, z) => (dentro(x, z) ? livreNaMata(x, z, 0.25) : naDivisa(x, z)) && !naCachoeira(x, z), arbustos, [1.15, 1.9]);
   const geoSamb = [samambaia(1), samambaia(2)];
-  for (const parte of porPedaco(samb, 34)) geoSamb.forEach((geo, i) => poe(lote(geo, vento.material(0xffffff, { corPorVertice: true }), parte.filter((_p, n) => n % 2 === i), undefined, 0.01)));
+  for (const parte of porPedaco([...samb.filter(fora(0.45)), ...espalhar(307, 26, [-62, 8, -31, 36], 1.6, naVolta(1.3, 5), moitas, [1.1, 1.8])], 34)) geoSamb.forEach((geo, i) => poe(lote(geo, vento.material(0xffffff, { corPorVertice: true }), parte.filter((_p, n) => n % 2 === i), undefined, 0.01)));
   const rnd = sorteio(303), cogs: PostoNaMata[] = [], pes = espalhar(302, 26, [LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1], 3.2, (x, z) => livreNaMata(x, z, 0.2));
   for (const p of pes) for (let i = 0; i < 4 + p.tipo * 4; i++) { const a = rnd() * 6.28, d = 0.12 + rnd() * 0.34; cogs.push({ x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d, e: 0.75 + rnd() * 1.25, giro: rnd() * 6, tipo: p.tipo }); }
   // o anel de cogumelos no canto escondido da mata
@@ -252,24 +257,24 @@ export function floresta(vento: Vento): FlorestaPronta {
   const coresDeFlor = [P.florDaMataRosa, P.florDaMataLilas, P.florDaMataBranca, P.florDaMataAmarela, P.florDaMataAzul];
   const corDaMoita = (p: PostoNaMata): number => { const k = Math.floor((Math.sin(p.x * 0.33 + 4) + Math.cos(p.z * 0.29)) * 1.7 + 5); return coresDeFlor[(k + (p.tipo > 0.78 ? 2 : 0)) % 5]; };
   const geoFlor = [florDoMato(1), florDoMato(2)];
-  for (const parte of porPedaco(flores, 32)) geoFlor.forEach((g, i) => poe(lote(g, vento.material(0xffffff, { corPorVertice: true }), parte.filter((_p, n) => n % 2 === i), corDaMoita, 0, true)));
+  for (const parte of porPedaco([...flores.filter(fora(0.1)), ...espalhar(407, 170, [-66, 6, -31, 38], 0.5, (x, z) => naVolta(0.9, 6.5)(x, z) && Math.sin(x * 0.55) * Math.cos(z * 0.5) + Math.sin((x - z) * 0.3) * 0.5 > 0, [], [1.1, 1.8])], 32)) geoFlor.forEach((g, i) => poe(lote(g, vento.material(0xffffff, { corPorVertice: true }), parte.filter((_p, n) => n % 2 === i), corDaMoita, 0, true)));
   const tufos = espalhar(402, 2100, [LIMITES.x0 - 2, LIMITES.z0, LIMITES.x1 + 3, LIMITES.z1 + 4], 0.3, (x, z) => doRio(x, z).fora > BARRANCO - 0.7 && !naCachoeira(x, z) && TRILHA(x, z) > 0.5 && longeDasCoisas(x, z) > -0.1, [], [0.9, 1.9]);
   const verdesDoCapim = [P.leafMid, P.leafLight, P.gramaDaSerra, P.grassDark, P.betulaFolha], geoCapim = capim();
-  for (const parte of porPedaco(tufos, 32)) poe(lote(geoCapim, vento.material(0xffffff), parte, (p) => verdesDoCapim[Math.floor(p.tipo * 5) % 5], -0.02, true));
+  for (const parte of porPedaco([...tufos.filter(fora(0.1)), ...espalhar(408, 620, [-68, 4, -31, 40], 0.42, naVolta(0.45, 8.5), [], [0.9, 1.8])], 32)) poe(lote(geoCapim, vento.material(0xffffff), parte, (p) => verdesDoCapim[Math.floor(p.tipo * 5) % 5], -0.02, true));
   // ---------------------------------------------- as pedras, os troncos caídos e a folha seca
   const parado = new THREE.Group(), pedras: THREE.BufferGeometry[] = [];
   const nasPedras = [...espalhar(501, 44, [-33, -30, 33, 35], 3.0, (x, z) => (dentro(x, z) ? livreNaMata(x, z, 0.5) : naDivisa(x, z)), arbustos, [0.26, 0.62])];
-  nasPedras.forEach((p, i) => { pedras.push(geoPedra(p.e, i * 1.31, { achata: 0.68, musgo: 0.55 }).translate(p.x, p.e * 0.3, p.z)); if (i % 2) pedras.push(geoPedra(p.e * 0.5, i * 2.7, { achata: 0.7, musgo: 0.45 }).translate(p.x + p.e * 1.15, p.e * 0.14, p.z + p.e * 0.4)); if (dentro(p.x, p.z) && p.e > 0.34) troncos.push([p.x, p.z, p.e * 0.95]); });
+  nasPedras.forEach((p, i) => { if (noEstacionamento(p.x, p.z, 0.8)) return; pedras.push(geoPedra(p.e, i * 1.31, { achata: 0.68, musgo: 0.55 }).translate(p.x, p.e * 0.3, p.z)); if (i % 2) pedras.push(geoPedra(p.e * 0.5, i * 2.7, { achata: 0.7, musgo: 0.45 }).translate(p.x + p.e * 1.15, p.e * 0.14, p.z + p.e * 0.4)); if (dentro(p.x, p.z) && p.e > 0.34) troncos.push([p.x, p.z, p.e * 0.95]); });
   parado.add(new THREE.Mesh(mergeGeometries(pedras), pintado));
   for (const [x, z, giro, comp, r] of TRONCOS_CAIDOS) { const t = troncoCaido(comp, r); t.position.set(x, 0, z); t.rotation.y = giro; parado.add(t); }
   parado.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });
   poe(fundirComoFundo(parado));
   poe(folhasSecas(260, (s) => { const x = LIMITES.x0 + s() * 60, z = LIMITES.z0 + s() * 60; return livreNaMata(x, z, -0.3) ? [x, z] : null; }, 9));
   // ---------------------------------------------- a sombra mole da mata: o chão escurece embaixo das árvores, num lote
-  const manchas = [...altos.filter((p) => dentro(p.x, p.z, 9)).map((p) => ({ ...p, e: p.e * 7.4 })), ...[...porTipo.b, ...porTipo.r, ...porTipo.f].filter((p) => dentro(p.x, p.z, 7)).map((p) => ({ ...p, e: p.e * 5.2 })), ...arbustos.map((p) => ({ ...p, e: p.e * 2.6 })), ...CHALES.map((c) => ({ x: c.x, z: c.z, e: 11, giro: 0, tipo: 0 })), { x: VIP.x, z: VIP.z, e: 14, giro: 0, tipo: 0 }, { x: VIP.x + 4.6, z: VIP.z - 1.6, e: 12, giro: 0, tipo: 0 }, { x: CASA.x - 6.8, z: CASA.z, e: 15, giro: 0, tipo: 0 }, { x: CASA.x + 6.8, z: CASA.z, e: 15, giro: 0, tipo: 0 }];
+  const manchas = [...altosDeVerdade.filter((p) => dentro(p.x, p.z, 9)).map((p) => ({ ...p, e: p.e * 7.4 })), ...[...porTipo.b, ...porTipo.r, ...porTipo.f].filter((p) => dentro(p.x, p.z, 7)).map((p) => ({ ...p, e: p.e * 5.2 })), ...moitas.map((p) => ({ ...p, e: p.e * 2.6 })), ...CHALES.map((c) => ({ x: c.x, z: c.z, e: 11, giro: 0, tipo: 0 })), { x: VIP.x, z: VIP.z, e: 14, giro: 0, tipo: 0 }, { x: VIP.x + 4.6, z: VIP.z - 1.6, e: 12, giro: 0, tipo: 0 }, { x: CASA.x - 6.8, z: CASA.z, e: 15, giro: 0, tipo: 0 }, { x: CASA.x + 6.8, z: CASA.z, e: 15, giro: 0, tipo: 0 }];
   const sombra = lote(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), tintaDeLuz(P.sombraDaMata, 0.5), manchas, undefined, 0.006, true);
   if (sombra) { sombra.receiveShadow = false; sombra.renderOrder = 2; poe(sombra); }
-  const agulhas = lote(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), nevoa(P.agulhasSecas, 0.42), altos.filter((p) => dentro(p.x, p.z, 9)).map((p) => ({ ...p, e: p.e * 5.4 })), undefined, 0.004, true);
+  const agulhas = lote(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), nevoa(P.agulhasSecas, 0.42), altosDeVerdade.filter((p) => dentro(p.x, p.z, 9)).map((p) => ({ ...p, e: p.e * 5.4 })), undefined, 0.004, true);
   if (agulhas) { agulhas.receiveShadow = false; agulhas.renderOrder = 1; poe(agulhas); }
   // ---------------------------------------------- longe: a mata que some e as montanhas (só nas câmeras de cena)
   const anel: PostoNaMata[] = [], r2 = sorteio(606);

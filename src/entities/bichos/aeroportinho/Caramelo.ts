@@ -28,7 +28,7 @@ const MEIO = 0.53;
 
 export class Caramelo extends Funcionario {
   static readonly voz: VozDaFala = { nome: 'Caramelo', cor: P.falaCaramelo };
-  tarefa: 'esperar' | 'acenar' | 'sinalizar' | 'carimbar' | 'orgulho' | 'apontar' | 'manivela' | 'servir' | 'dirigir' | 'continencia' | 'cochichar' | 'susto' | 'procurar' | 'radio' = 'esperar';
+  tarefa: 'esperar' | 'acenar' | 'sinalizar' | 'carimbar' | 'orgulho' | 'apontar' | 'manivela' | 'servir' | 'dirigir' | 'continencia' | 'cochichar' | 'susto' | 'procurar' | 'radio' | 'empurrar' = 'esperar';
   /** falando agora: a boca abre e fecha, a cabeça marca (a cena liga em cada fala dele) */
   falando = false;
   readonly chapeus = {} as Record<ChapeuDoCaramelo, THREE.Group>;
@@ -139,6 +139,7 @@ export class Caramelo extends Funcionario {
     if (sinal) { const a = Math.sin(t * 5.2), b = (a + 1) / 2; this.pressaDoCorpo = 12; this.levarMao(0, [-0.42 + b * 0.36, 0.86 + b * 0.24, 0.2]); this.levarMao(1, [0.42 - b * 0.36, 0.86 + b * 0.24, 0.2]); this.olhar.x = -0.24; if (!andando) this.dobra = -0.05; return; }
     if (q === 'manivela') { this.giroDaManivela += dt * 6.4; const m = this.manivela, a = this.giroDaManivela; this.pressaDoCorpo = 20; this.levarMao(0, [m.x, m.y + Math.cos(a) * m.r, m.z + Math.sin(a) * m.r]); this.levarMao(1, [0.24, 0.5, 0.18]); this.dobra = 0.1 + Math.sin(a) * 0.05; this.olhar.x = 0.16; this.olhar.y = 0.4 * Math.sin(t * 0.8); return; }
     if (q === 'dirigir') { this.olhar.x = -0.04; this.olhar.y = Math.sin(t * 0.8) * 0.1; if (this.falando) this.olhar.y = 0.42; this.falar(t); return; }
+    if (q === 'empurrar') { this.levarMao(0, [-0.13, 0.66, 0.36]); this.levarMao(1, [0.13, 0.66, 0.36]); this.dobra = 0.24; this.olhar.x = -0.2; return; }
     if (andando) { this.dobra = 0.1; this.olhar.x = -0.06; return; }
     switch (q) {
       case 'acenar': this.levarMao(0, [-0.37 + Math.sin(t * 9) * 0.07, 0.98, 0.14]); this.olhar.z = 0.1; break;

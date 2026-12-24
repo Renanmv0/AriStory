@@ -144,7 +144,7 @@ export function ladrilhoHidraulico(lado = 1.2): THREE.CanvasTexture {
   return novaTextura('ladrilho-hidraulico', lado, (c, s) => {
     const n = 2, u = s / n; for (let i = 0; i < n; i++) for (let k = 0; k < n; k++) {
       c.save(); c.translate(i * u, k * u); c.fillStyle = hex(P.estacaoPisoClaro); c.fillRect(0, 0, u, u);
-      c.fillStyle = hex(P.estacaoPiso); for (const [x, y] of [[0, 0], [u, 0], [0, u], [u, u]] as const) { c.beginPath(); c.arc(x, y, u * 0.34, 0, 7); c.fill(); } c.fillStyle = hex(P.estacaoPisoClaro); for (const [x, y] of [[0, 0], [u, 0], [0, u], [u, u]] as const) { c.beginPath(); c.arc(x, y, u * 0.2, 0, 7); c.fill(); }
+      c.fillStyle = hex(P.estacaoPiso); c.globalAlpha = 0.78; for (const [x, y] of [[0, 0], [u, 0], [0, u], [u, u]] as const) { c.beginPath(); c.arc(x, y, u * 0.34, 0, 7); c.fill(); } c.globalAlpha = 1; c.fillStyle = hex(P.estacaoPisoClaro); for (const [x, y] of [[0, 0], [u, 0], [0, u], [u, u]] as const) { c.beginPath(); c.arc(x, y, u * 0.2, 0, 7); c.fill(); }
       c.fillStyle = hex(P.estacaoFaixa); c.translate(u / 2, u / 2); for (let q = 0; q < 4; q++) { c.rotate(Math.PI / 2); c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(u * 0.17, -u * 0.17, 0, -u * 0.36); c.quadraticCurveTo(-u * 0.17, -u * 0.17, 0, 0); c.fill(); } c.fillStyle = hex(P.taxiAmarelo); c.beginPath(); c.arc(0, 0, u * 0.075, 0, 7); c.fill();
       c.restore(); c.strokeStyle = 'rgba(120,80,60,0.35)'; c.lineWidth = 2; c.strokeRect(i * u, k * u, u, u);
     }

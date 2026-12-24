@@ -81,7 +81,7 @@ export const aeroportinho: SceneDef = {
     w.blockBox(2.0, 12.4, 1.8, 1.4); w.blockBox(X + 0.6, -5.6, 14, 1.2);
     w.add(sombrasDeContato([{ x: 0, y: 0.02, z: F + 0.25, largura: ESTACAO.largura + 0.8, fundura: 1.5, giro: 0 }, { x: L.torre.x, y: 0.02, z: L.torre.z, largura: 4.4, fundura: 4.4, giro: 0 }, { x: L.taxi.x, y: 0.02, z: L.taxi.z, largura: 5.2, fundura: 2.6, giro: 0 }], 0.4));
     // ---------------------------------------------------------------- o que acontece
-    const campo = montarOCampo(w, { t, cam, estacao, torre }); depuracaoDoAeroportinho.campo = campo;
+    const campo = montarOCampo(w, { t, cam, torre }); depuracaoDoAeroportinho.campo = campo;
     w.door({ x: L.portaDaPista.x, z: F + 0.55, radius: 1.0, to: CENA_DA_SALINHA, entry: 'da-pista', label: 'Entrar', icon: '🚪' }); w.door({ x: L.portaDaRua.x, z: F + 0.55, radius: 1.0, to: CENA_DA_SALINHA, entry: 'da-rua', label: 'Entrar', icon: '🚪' });
     w.onUpdate((dt) => { const deCena = g.emCameraDeCena(); for (const o of longe) o.visible = deCena; nuvens.group.visible = deCena; if (deCena) nuvens.update(dt, PARADO.x, 0); vento.tique(dt); estacao.update(dt); torre.update(dt); campo.update(dt); });
   },

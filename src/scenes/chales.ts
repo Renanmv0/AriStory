@@ -2,7 +2,8 @@ import type { SceneAmbient, SceneDef } from '../core/types';
 import type { Obstaculo } from '../core/aguaDoRio';
 import { Vento } from '../core/shaders';
 import { CameraDePerto, relogio } from '../eventos/aeroporto/ajudantes';
-import { CENA_DO_AEROPORTO } from '../eventos/ViagemDosBebitos';
+import { taxiNoEstacionamento } from '../eventos/chales/noEstacionamento';
+import { DESCIDA, estacionamentoDeTerra, LAMPIOES_DO_LOTE, LOTE, noEstacionamento } from '../world/chales/estacionamentoDeTerra';
 import { RECEBIDOS } from '../eventos/chales/acesso';
 import { chegadaDosChales } from '../eventos/chales/chegada';
 import { castores, type TurmaDosCastores } from '../eventos/chales/castores';
@@ -29,7 +30,7 @@ import { RodaDaSorte } from '../world/chales/rodaDaSorte';
 import type { MuralDeChaveiros } from '../world/chales/muralDeChaveiros';
 import { CASA, CHALES, LIMITES, LUGARES, PEDRAS_DE_PULAR, S, VIP, doRio, doVip } from '../world/chales/planta';
 import { barranco, gramadoDasMargens, rioDosChales } from '../world/chales/terreno';
-import { LAMPIOES, pintarAsTrilhas } from '../world/chales/trilhas';
+import { LAMPIOES, pintarAsTrilhas, pintarCom, terraBatida } from '../world/chales/trilhas';
 import { PILASTRAS_DA_PONTE, boiaDeDois, caisDaBoia, pedrasDePular, ponteDosChales } from '../world/chales/travessias';
 import { fundirComoFundo } from '../world/fundir';
 import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../world/moveisDeUsar';
@@ -53,13 +54,13 @@ export const chales: SceneDef = {
   ambient: AMBIENTE,
   spawn: { x: LUGARES.portico.x + 1.4, z: LUGARES.portico.z, facing: Math.PI / 2 },
   // (quem sai do Chalé VIP pisa no deque, de costas para a porta)
-  entries: { 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
+  entries: { 'do-taxi': { x: DESCIDA.x, z: DESCIDA.z, facing: Math.PI / 2 }, 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
   build(w) {
     const g = w.game, vento = new Vento();
-    w.setBounds(LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
+    w.setBounds(LOTE.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
     // ---------------------------------------------------------------- o chão e a água
     w.root.add(gramadoDasMargens(), barranco());
-    pintarAsTrilhas(w, vento, (x, z) => livreNaMata(x, z, -0.4));
+    pintarAsTrilhas(w, vento, (x, z) => livreNaMata(x, z, -0.4) && !noEstacionamento(x, z, 0.2)); estacionamentoDeTerra(w, vento, pintarCom, terraBatida());
     const furos: Obstaculo[] = [...PEDRAS_DE_PULAR.map(([s, l, r]) => ({ s, l, r, esteira: 0.42 })), ...PILASTRAS_DA_PONTE.map((l) => ({ s: S.ponte, l, r: 0.62, esteira: 0.7 })), ...OBSTACULOS_DA_BARRAGEM];
     const rio = rioDosChales(furos); w.root.add(rio.malha);
     const queda = new Cachoeira(rio.agua.uniforms.uTempo); w.add(fundirComoFundo(w.place(queda.group, 3.2, 0, -33.2)));
@@ -72,7 +73,7 @@ export const chales: SceneDef = {
     const boia = boiaDeDois(); w.add(boia);
     // ---------------------------------------------------------------- a mata e os cantinhos
     const mata = floresta(vento), nuvens = new NuvensAoLonge(); w.root.add(mata.grupo, mata.longe, nuvens.group);
-    w.add(w.place(porticoDeTroncos(), LUGARES.portico.x, 0, LUGARES.portico.z, LUGARES.portico.giro)); w.add(lampioesDaTrilha(LAMPIOES));
+    w.add(w.place(porticoDeTroncos(), LUGARES.portico.x, 0, LUGARES.portico.z, LUGARES.portico.giro)); w.add(lampioesDaTrilha([...LAMPIOES, ...LAMPIOES_DO_LOTE]));
     const recepcao = w.add(w.place(recepcaoDoGravetinho(), RECEPCAO.x, 0, RECEPCAO.z, RECEPCAO.giro));
     const ofuro = new Ofuro(); w.add(w.place(ofuro.group, LUGARES.ofuro.x, 0, LUGARES.ofuro.z, 0.7));
     const fogo = w.add(w.place(fogueiraDeChao(), LUGARES.fogueira.x, 0, LUGARES.fogueira.z, 0.78)); w.add(w.place(rodaDaFogueira(), LUGARES.fogueira.x, 0, LUGARES.fogueira.z));
@@ -85,8 +86,8 @@ export const chales: SceneDef = {
     const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
     chaleVipPorFora(w, { cam, t: t0 });
     const chegada = chegadaDosChales(w, { ...comuns, boia, balcao: recepcao });
-    // (o táxi e o aeroporto pequeno são a próxima etapa: por enquanto o pórtico leva de volta ao saguão)
-    w.door({ x: LUGARES.portico.x - 2.4, z: LUGARES.portico.z, to: CENA_DO_AEROPORTO, entry: 'porta', label: 'Voltar para o aeroporto', icon: '✈️' });
+    // o táxi espera do lado de fora do pórtico, no estacionamento de terra
+    const taxi = taxiNoEstacionamento(w, { cam, t: t0 });
     let primeiro = true, t = 0;
     w.onUpdate((dt) => {
       if (primeiro) { primeiro = false; g.relevo(pisoDosChales); }
@@ -94,7 +95,7 @@ export const chales: SceneDef = {
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); animarFogueira(fogo, t); turma.update(dt);
-      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt); chegada.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt);
     });
   },
 };

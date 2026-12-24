@@ -3,7 +3,7 @@ import { CHAVEIROS } from '../../world/chaveirosData';
 import { FASES_DO_PRESENTE, FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NO_PARQUE } from '../BebitoMobile';
 import { pedirViagem } from '../bebitoMobile/rota';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, CONHECEU_O_DONO, RECEBIDOS, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO } from '../chales/acesso';
-import { CENA_DO_AEROPORTO, CENA_DOS_CHALES, TESTE_DO_AEROPORTO } from '../ViagemDosBebitos';
+import { CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
 
 /**
  * OS ATALHOS DO TESTE DO AEROPORTO (só no `?aeroporto`, que tem um save à parte):
@@ -16,6 +16,9 @@ import { CENA_DO_AEROPORTO, CENA_DOS_CHALES, TESTE_DO_AEROPORTO } from '../Viage
  *   ?aeroporto&chales&vip         o Chalé VIP por dentro
  *   ?aeroporto&chales&casa        a casa grande por dentro, com o dono do condomínio
  *   ?aeroporto&chales&coracao     o chalé do coração por dentro (já com a chave)
+ *   ?aeroporto&cidadezinha        o avião pousando no aeroportinho de lá (a cena inteira); `&ja` já chegaram
+ *   ?aeroporto&salinha            o aeroportinho por dentro
+ *   ?aeroporto&taxi               a corrida de táxi até os chalés; `&volta`, de volta para o aeroportinho
  *   …&chaveiros                   junto de qualquer um: um de cada chaveiro na coleção (enquanto não há de onde tirar)
  *
  * Devolve a cena em que a página abre. O save de teste ganha o carro se ainda não o tem: a quest do presente é outra história.
@@ -34,7 +37,14 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     pedirViagem({ sentido: 'casa-aeroporto', motorista: g.playerId(), semente: Number(params.get('semente')) || 1 + Math.floor(Math.random() * 900) });
     return 'viagem-de-carro';
   }
+  if (params.has('cidadezinha') || params.has('salinha') || params.has('taxi')) {
+    const ja = params.has('ja') || !params.has('cidadezinha'); g.setFlag(CHEGARAM_NA_CIDADEZINHA, ja); g.setFlag(VOANDO, !ja); g.setFlag(LA_NO_DESTINO, ja); g.setFlag(MALAS_DESPACHADAS, !params.has('taxi')); if (!ja) g.setFlag(CARIMBADOS, false);
+    if (params.has('taxi')) { g.setFlag(JA_FORAM_DE_TAXI, params.has('ja')); g.setFlag(TAXI_DE_VOLTA, params.has('volta')); return CENA_DO_TAXI; }
+    return params.has('salinha') ? CENA_DA_SALINHA : CENA_DO_AEROPORTINHO;
+  }
   if (params.has('chales')) {
+    // (quem abre direto no destino já voou até lá: o táxi de volta leva a um aeroportinho com avião)
+    g.setFlag(VOANDO, false); g.setFlag(LA_NO_DESTINO); g.setFlag(CHEGARAM_NA_CIDADEZINHA); g.setFlag(CARIMBADOS); g.setFlag(MALAS_DESPACHADAS, false);
     if (params.has('chegada') || params.has('semChegada')) g.setFlag(RECEBIDOS, params.has('semChegada'));
     if (params.has('vip')) { g.setFlag(VIP_LIBERADO); return CENA_DO_VIP; }
     if (params.has('coracao')) { g.setFlag(CONHECEU_O_DONO); g.setFlag(TEM_A_CHAVE_DO_CORACAO); return CENA_DO_NOSSO_CHALE; }

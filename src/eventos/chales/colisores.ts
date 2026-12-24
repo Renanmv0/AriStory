@@ -1,4 +1,5 @@
 import type { WorldBuilder } from '../../world/WorldBuilder';
+import { colisoresDoEstacionamento } from '../../world/chales/estacionamentoDeTerra';
 import { RODA } from '../../world/chales/cantinhos';
 import { TRONCOS_CAIDOS } from '../../world/chales/floresta';
 import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, VIP, doRio, doVip, naAgua, noRio, pisoEm } from '../../world/chales/planta';
@@ -74,6 +75,7 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   for (const [x, z, r] of troncos) w.blockCircle(x, z, r);
   for (const [x, z, giro, comp, r] of TRONCOS_CAIDOS) w.blockBox(x, z, comp / 2, r, -giro);
   for (const [x, z] of LAMPIOES) w.blockCircle(x, z, 0.16);
+  colisoresDoEstacionamento(w, (x0, z0, x1, z1, meia) => muro(w, x0, z0, x1, z1, meia));
   // ---- os cantinhos
   const P = LUGARES.portico; for (const s of [-1, 1]) w.blockCircle(P.x, P.z + s * 2.35, 0.55);
   const Re = naRecepcao(0, 0, -0.2); w.blockBox(Re.x, Re.z, RECEPCAO.meia + 0.08, 0.55, -RECEPCAO.giro); // (o balcão e o caixote de trás)

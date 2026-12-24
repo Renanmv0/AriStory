@@ -345,6 +345,15 @@ export const CLIMAS: Record<string, Clima> = {
     sinos: true,
     valsa: true,
   },
+  /** o AEROPORTINHO da cidade de lá e a estradinha do táxi: um xotezinho preguiçoso em sol, de varanda */
+  aeroportinho: {
+    bpm: 84,
+    tonica: 43, // sol
+    giro: [maj6(0), maj6(0), maj7(5), dom7(7), maj6(0), m7(9), m7(2), dom7(7)],
+    melodia: 0.62,
+    chocalho: true,
+    escala: PENTA,
+  },
   // os chalés do rio: rede, varanda e água correndo — devagar, a marimba rala, um arpejo de caixinha no lugar do comping
   chales: {
     bpm: 74,

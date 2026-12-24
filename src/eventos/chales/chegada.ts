@@ -174,14 +174,14 @@ export function chegadaDosChales(w: WorldBuilder, { cam, t, turma, agua, boia, b
   });
   prompt.enabled = false;
 
-  let primeiro = true;
+  let primeiro = true, esperando = false;
   return {
     update(dt) {
       if (primeiro) {
-        // (só quem chega pelo pórtico é recebido: quem sai de um chalé, não)
-        primeiro = false; const g = w.game, p = g.playerPosition(), chegando = Math.hypot(p.x - LUGARES.portico.x, p.z - LUGARES.portico.z) < 2.5;
-        if (!g.flag(RECEBIDOS) && chegando) void abertura(g).then(() => { prompt.enabled = true; }); else prompt.enabled = true;
+        primeiro = false; if (w.game.flag(RECEBIDOS)) prompt.enabled = true; else esperando = true;
       }
+      // a abertura começa no passo em que quem joga cruza o pórtico, vindo do estacionamento (pedido do Renan, 2026-12-24)
+      if (esperando) { const g = w.game, p = g.playerPosition(), dx = p.x - LUGARES.portico.x; prompt.enabled = dx > 2.5; if (dx > -0.1 && dx < 2.5 && Math.abs(p.z - LUGARES.portico.z) < 2.4 && !g.emDialogo()) { esperando = false; void abertura(g).then(() => { prompt.enabled = true; }); } }
       folhas.update(dt);
       if (sino && balanca > 0) { balanca = Math.max(0, balanca - dt / 1.1); const q = balanca * balanca; sino.rotation.set(Math.sin(balanca * 46) * 0.16 * q, 0, Math.sin(balanca * 39) * 0.2 * q); }
     },

@@ -4239,7 +4239,9 @@ export const PALETTE = {
   pistaDeTerra: 0xcfa878, pistaDeTerraClara: 0xe2c294, pistaCapim: 0x93bd5e, pistaCapimClaro: 0xa9cc72, pneuBranco: 0xfaf6ea, pneuDentro: 0x4a4744, birutaListra: 0xf07a3a, birutaClara: 0xfff7e8,
   morroPerto: 0x86b368, morroMeio: 0x9cc48c, morroLonge: 0xb5d3b6, casinhaRosa: 0xf4b3a6, casinhaAzul: 0x9cc9dc, casinhaAmarela: 0xf8d98a, casinhaVerde: 0xb4d6a4, igrejinha: 0xfffaf0,
   burrinhaPelo: 0x9c8f8a, burrinhaClaro: 0xf3e9dd, burrinhaCrina: 0x5d5250, burrinhaCasco: 0x453b38, cestoDePalha: 0xd9ab63, cestoEscuro: 0xb07f3f, mantaDaBurrinha: 0xe0604a, mantaClara: 0xffe2a6, mantaAzulDaBurrinha: 0x4f93a8,
+  potroPelo: 0xb9713f, potroClaro: 0xf1dcbd, potroCrina: 0xf6e7c8, laranjaDaEstrada: 0xf49b32,
   cabritaBranca: 0xfff8ec, cabritaCaramelo: 0xd9995c, cabritaPreta: 0x59504e, cabritaChifre: 0xcdb58e, sininhoDaCabrita: 0xf0c04a,
+  fogaoVermelhao: 0xb8493a,
   taxiCreme: 0xffedc4, taxiAmarelo: 0xf7bd3c, taxiMadeira: 0xa56b3a, taxiMadeiraClara: 0xd6a066, taxiCouro: 0xa8503c, taxiCromo: 0xe3e6e6, taxiPneu: 0x3a3836, taxiPreto: 0x3b3a40, taxiBarro: 0xb98d5c, taxiLuz: 0xffe9a4, taxiVidro: 0xcbe8ec,
 } as const;
 

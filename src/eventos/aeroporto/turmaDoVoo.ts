@@ -150,7 +150,7 @@ export function montarTurmaDoVoo(w: WorldBuilder, t: Relogio, cam: CameraDePerto
   w.interact({
     id: 'aviao:pilotos', x: 8.05, z: 0, radius: 0.85, label: 'Falar com os pilotos', icon: '👩‍✈️', highlight: themba.group, priority: 1,
     onInteract: async (g) => {
-      if (noAr()) { const i = await g.ask('O Comandante Themba e a Clotilde estão pilotando.', ['Prosear', 'Pedir pra voltar (o destino ainda é surpresa)', 'Deixar eles pilotarem']); if (i === 2) return; if (i === 1) { await pousar.fazer(g); return; } await juntos(g, () => voando(g)); return; }
+      if (noAr()) { const i = await g.ask('O Comandante Themba e a Clotilde estão pilotando.', ['Prosear', 'Pedir pra pousar', 'Deixar eles pilotarem']); if (i === 2) return; if (i === 1) { await pousar.fazer(g); return; } await juntos(g, () => voando(g)); return; }
       if (!g.flag(CONHECEU_OS_PILOTOS)) { await juntos(g, () => apresentar(g)); return; }
       const i = g.flag(SOUBE_DA_PROMESSA) ? await g.ask('A cabine cheira a café e milho.', ['Prosear', 'Ver a foto de novo', 'Deixar eles trabalharem']) : 1; if (i === 2) return;
       await juntos(g, async () => { if (i === 0) await noChao(g); else if (g.flag(SOUBE_DA_PROMESSA)) { await naFoto(); await conversa(g, [[A, 'Olha o tamanhinho dela.'], [R, 'Olha o olho dele. É o mesmo.']]); await nosQuatro(); } else await promessa(g); });

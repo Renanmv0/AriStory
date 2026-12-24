@@ -11,6 +11,10 @@ import { chiado, sopro, dado, nota, tom, passagem } from './nucleo';
  */
 export type SomNome =
   | 'eco'
+  | 'zurro'
+  | 'motorPipoco'
+  | 'manivela'
+  | 'cascos'
   | 'rioCorrendo'
   | 'cachoeira'
   | 'roer'
@@ -244,6 +248,27 @@ function sininho(ctx: AudioContext, destino: AudioNode, midi: number, quando: nu
 }
 
 export const EFEITOS: Record<SomNome, Receita> = {
+  // o táxi velho engasgando: três pipocos graves, cada um mais perto do outro, e o suspiro do escapamento
+  motorPipoco: ({ ctx, destino, t }) => {
+    [0, 0.17, 0.29].forEach((d, i) => { tom(ctx, destino, { freq: 128 - i * 10, glide: 52, quando: t + d, dur: 0.17, vol: 0.13, tipo: 'triangle' }); chiado(ctx, destino, { quando: t + d, dur: 0.13, vol: 0.12, freq: 720, glide: 260 }); });
+    chiado(ctx, destino, { quando: t + 0.42, dur: 0.4, vol: 0.06, freq: 900, glide: 340 });
+  },
+  // a manivela do táxi: uma volta (o rangido subindo) e a catraca
+  manivela: ({ ctx, destino, t, n }) => {
+    tom(ctx, destino, { freq: 208 + (n % 3) * 16, glide: 286 + (n % 3) * 18, quando: t, dur: 0.3, vol: 0.05, tipo: 'sawtooth' });
+    for (let i = 0; i < 5; i++) chiado(ctx, destino, { quando: t + i * 0.07, dur: 0.035, vol: 0.08, freq: 1900 + (i % 2) * 500 });
+  },
+  // o potrinho galopando do lado do táxi: três batidas e um respiro, quatro vezes
+  cascos: ({ ctx, destino, t }) => {
+    for (let k = 0; k < 4; k++) [0, 0.1, 0.21].forEach((d, i) => { const q = t + k * 0.42 + d; tom(ctx, destino, { freq: 250 - i * 34, glide: 120, quando: q, dur: 0.08, vol: 0.085, tipo: 'triangle' }); chiado(ctx, destino, { quando: q, dur: 0.05, vol: 0.06, freq: 620, glide: 300 }); });
+  },
+  // a Esteira, a burrinha do aeroportinho: "iii-ó" duas vezes (puxa o ar fino, solta grosso e rouco), a segunda mais fraca
+  zurro: ({ ctx, destino, t }) => {
+    [[0, 1], [0.72, 0.8]].forEach(([d, k]) => {
+      tom(ctx, destino, { freq: 420, glide: 690, quando: t + d, dur: 0.34, vol: 0.05 * k, tipo: 'sawtooth' }); chiado(ctx, destino, { quando: t + d, dur: 0.3, vol: 0.05 * k, freq: 1500, glide: 2300 });
+      tom(ctx, destino, { freq: 250, glide: 168, quando: t + d + 0.3, dur: 0.52, vol: 0.085 * k, tipo: 'sawtooth' }); tom(ctx, destino, { freq: 126, glide: 86, quando: t + d + 0.3, dur: 0.5, vol: 0.075 * k, tipo: 'triangle' }); chiado(ctx, destino, { quando: t + d + 0.3, dur: 0.42, vol: 0.07 * k, freq: 640, glide: 380 });
+    });
+  },
   /**
    * OS CHALÉS DO RIO (`docs/CHALES.md`). `rioCorrendo` e `cachoeira` são o FUNDO: um sopro comprido que entra e sai
    * devagar (sem o ataque seco do `chiado`), tocado em fila pela cena, um por cima do outro — a água não tem emenda. O
