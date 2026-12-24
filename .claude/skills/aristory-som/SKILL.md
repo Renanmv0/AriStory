@@ -251,6 +251,11 @@ baque de 170→80 Hz); `varrer` é o "fsh" da escova, um chiado agudo de 0,1 s q
 no `.wav`: `pedraDeslizando` 0,045 (é fundo, como o passo), `varrer` 0,05 e `pedraBatendo` 0,13 (o impacto, abaixo
 do `tibum`).
 
+**Os chalés do rio** (`eventos/chales/`): `rioCorrendo` e `cachoeira` são FUNDO que cresce com a distância — a cena toca a cada
+1,15 s e o `n` (1 longe, 6 na beira) é a força, com o `sopro()` (`nucleo.ts`: ruído que entra e sai devagar, para uma volta
+emendar na outra sem pulsar); `roer` (os dentes na madeira), `raboNoBarro` (o "tuum" molhado) e `eco` (o "ê-ôô" embaixo da
+casa, quatro vezes, cada uma mais fraca). Clima `chales`: 74 bpm, arpejo de caixinha.
+
 **As balas na cesta** (`balas`, a caça de doces ou travessuras,
 `eventos/halloween/caca.ts`): seis toquinhos secos de triângulo, cada um
 descendo de tom (o plástico oco da cestinha), mais fracos e mais juntos, e

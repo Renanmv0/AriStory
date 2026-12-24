@@ -489,6 +489,20 @@ pintarCom(w.patch(0, 0, 1, 1, P.asphalt, 0, 0.012, asfalto()), mancha(caminho, C
 - Calçada em volta de prédio é `retanguloRedondo(meiaX, meiaZ, raio)`, no
   lugar do retângulo do `patch`.
 
+## Um RIO: a correnteza em shader e o mundo inteiro pela mesma conta
+
+Os chalés do rio (`scenes/chales.ts`, `docs/CHALES.md`) são o molde de água que CORRE (o lago é o de água parada):
+
+- **o rio é uma curva só** (`world/chales/planta.ts`): `noRio(s)`, `naAgua(s, l)` e `doRio(x, z)` (`s` desce o rio, `l` é o
+  lado). A malha, o shader, o barranco, o piso, os colisores, as pedras, a boia e o castor que nada perguntam a ela;
+- **o chão desce até a água e se pisa no barranco**: o `g.relevo` devolve a altura do terreno, da ponte e das pedras; quem
+  segura é uma corrente de caixas DENTRO da água, aberta só na ponte, nas pedras e no cais (o teste varre tudo e reprova
+  ponto pisável na água);
+- **a correnteza** (`core/aguaDoRio.ts`) anda em `s` e desvia dos obstáculos que a cena declara (`rioDosChales(furos)`), com
+  a esteira de espuma atrás de cada um;
+- **passeio num rio** (`eventos/chales/descerORio.ts`): uma curva no mundo, a tomada escolhida pelo `s`, a câmera que
+  acompanha virando PARADA perto de ponte e parede, e as falas em `GritoNoAr` (a caixa de fala pararia a água).
+
 ## O gelo da praça do Mano: pista pintada, fundura e os riscos da dupla
 
 O rinque (`scenes/villaLobos.ts`, texturas em `world/texturasDeGelo.ts`,

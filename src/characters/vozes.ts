@@ -1,3 +1,4 @@
+import { FICHA_DA_TORA, FICHA_DO_GRAVETINHO, FICHA_DO_TOCO } from '../entities/bichos/chales/Castor';
 import type { VozDaFala } from '../core/types';
 import { ARI, RENAN } from './cast';
 import { Mano } from '../entities/bichos/Mano';
@@ -68,6 +69,9 @@ export const VOZES: ReadonlyArray<VozDaFala> = [
   Themba.voz,
   Clotilde.voz,
   Pibble.voz,
+  FICHA_DO_TOCO.voz,
+  FICHA_DA_TORA.voz,
+  FICHA_DO_GRAVETINHO.voz,
   { nome: 'Telefonista', cor: P.falaTelefonista },
   { nome: '???', cor: P.falaDesconhecida },
   { nome: `${RENAN.name}, naquele dia`, cor: RENAN.corDaFala },

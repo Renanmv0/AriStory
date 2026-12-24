@@ -1,0 +1,68 @@
+import type { WorldBuilder } from '../../world/WorldBuilder';
+import { RODA } from '../../world/chales/cantinhos';
+import { TRONCOS_CAIDOS } from '../../world/chales/floresta';
+import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, S, doRio, naAgua, noRio, pisoEm } from '../../world/chales/planta';
+import { LAMPIOES } from '../../world/chales/trilhas';
+import { CAIS } from '../../world/chales/travessias';
+
+/**
+ * ONDE SE ANDA nos chalés. O rio é uma CORRENTE de caixas pelas duas beiras (o pé chega na água, e não entra), aberta
+ * só na ponte, nas pedras de pular e no cais — cada um com o seu guarda-corpo. O resto é o de sempre: a casa grande
+ * são as duas pernas, o chalé é uma caixa com a varandinha, a árvore é um círculo.
+ */
+
+/** o quadro da ponte: quanto ao longo (`a`) e quanto de lado (`b`) */
+const naPonte = (x: number, z: number): { a: number; b: number } => { const dx = x - EIXO_DA_PONTE.x, dz = z - EIXO_DA_PONTE.z; return { a: dx * EIXO_DA_PONTE.ux + dz * EIXO_DA_PONTE.uz, b: -dx * EIXO_DA_PONTE.uz + dz * EIXO_DA_PONTE.ux }; };
+const noCais = (x: number, z: number): { a: number; b: number } => { const dx = x - CAIS.x, dz = z - CAIS.z; return { a: dx * CAIS.ux + dz * CAIS.uz, b: -dx * CAIS.uz + dz * CAIS.ux }; };
+
+/** a altura em que se pisa: a da planta e o cais */
+export function pisoDosChales(x: number, z: number): number {
+  const c = noCais(x, z);
+  if (Math.abs(c.b) < CAIS.largura / 2 + 0.05 && c.a > CAIS.dentro - 0.1 && c.a < CAIS.fora + 0.15) return 0.035;
+  return pisoEm(x, z);
+}
+
+/** a caixa comprida de (x0, z0) a (x1, z1) */
+function muro(w: WorldBuilder, x0: number, z0: number, x1: number, z1: number, meia = 0.12): void { w.blockBox((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2, meia, Math.atan2(z1 - z0, x1 - x0)); }
+const daPonte = (a: number, b: number): [number, number] => [EIXO_DA_PONTE.x + EIXO_DA_PONTE.ux * a - EIXO_DA_PONTE.uz * b, EIXO_DA_PONTE.z + EIXO_DA_PONTE.uz * a + EIXO_DA_PONTE.ux * b];
+const doCais = (a: number, b: number): [number, number] => [CAIS.x + CAIS.ux * a - CAIS.uz * b, CAIS.z + CAIS.uz * a + CAIS.ux * b];
+
+export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<readonly [number, number, number]>): void {
+  // ---- a beira do rio, dos dois lados
+  const L = PONTE.largura / 2, passo = 0.9;
+  for (const lado of [1, -1] as const) for (let s = S.cachoeira - 2; noRio(s).z < 35; s += passo) {
+    const p = noRio(s), l = lado * (p.meia - 0.95), x = p.x + p.nx * l, z = p.z + p.nz * l, beira = naAgua(s, lado * (p.meia - 0.2)), q = naPonte(beira.x, beira.z), c = noCais(beira.x, beira.z);
+    if (Math.abs(q.b) < L + 0.35 && Math.abs(q.a) < PONTE.meia + 1) continue; // a boca da ponte
+    if (Math.abs(s - S.pedras) < 1.05) continue; // a das pedras
+    if (Math.abs(c.b) < CAIS.largura / 2 + 0.3 && c.a > 0) continue; // e a do cais
+    w.blockBox(x, z, passo * 0.62 + 0.1, 0.62, Math.atan2(p.tz, p.tx));
+  }
+  // ---- a ponte: os dois guarda-corpos de ponta a ponta
+  for (const b of [-1, 1]) { muro(w, ...daPonte(-PONTE.meia - 0.1, b * (L + 0.02)), ...daPonte(PONTE.meia + 0.1, b * (L + 0.02)), 0.1); }
+  // ---- as pedras de pular: uma cerquinha invisível de cada lado do zigue-zague
+  const pedras = PEDRAS_DE_PULAR.map(([s, l]) => ({ s, l }));
+  for (const d of [-1, 1]) for (let i = 0; i < pedras.length - 1; i++) { const a = naAgua(pedras[i].s + d * 0.98, pedras[i].l), b = naAgua(pedras[i + 1].s + d * 0.98, pedras[i + 1].l); muro(w, a.x, a.z, b.x, b.z, 0.16); }
+  // ---- o cais: os lados por cima d'água e a ponta
+  const M = CAIS.largura / 2, beira = noRio(CAIS.s).meia + 0.4;
+  for (const b of [-1, 1]) muro(w, ...doCais(CAIS.dentro, b * M), ...doCais(beira + 0.7, b * M), 0.1);
+  muro(w, ...doCais(CAIS.dentro - 0.02, -M), ...doCais(CAIS.dentro - 0.02, M), 0.1);
+  muro(w, ...doCais(CAIS.fora - 1.7, -M - 0.5), ...doCais(CAIS.fora + 1.0, -M - 0.5), 0.3); // o cavalete das boias
+  // ---- a barragem atravessada, e a casa grande: uma perna em cada margem
+  const e = EIXO_DA_BARRAGEM; muro(w, e.x - e.ux * (e.meia + 1.7), e.z - e.uz * (e.meia + 1.7), e.x + e.ux * (e.meia + 1.7), e.z + e.uz * (e.meia + 1.7), 1.3);
+  for (const s of [-1, 1]) w.blockBox(CASA.x + s * (CASA.dentro + CASA.fora) / 2, CASA.z, (CASA.fora - CASA.dentro) / 2 + 0.05, CASA.fundo + 0.05);
+  w.blockBox(CASA.x + CASA.fora + 0.35, CASA.z + 0.05, 0.35, 0.95); // a lenha encostada
+  // atrás da perna da esquerda ninguém passa (a casa taparia os dois)
+  muro(w, CASA.x - CASA.fora, CASA.z - CASA.fundo, -15.4, -27.8, 0.5);
+  // ---- os chalezinhos, os troncos e o que mais fura o chão
+  for (const c of CHALES) w.blockBox(c.x + Math.sin(c.giro) * 0.2, c.z + Math.cos(c.giro) * 0.2, 2.72, 3.3, -c.giro);
+  for (const [x, z, r] of troncos) w.blockCircle(x, z, r);
+  for (const [x, z, giro, comp, r] of TRONCOS_CAIDOS) w.blockBox(x, z, comp / 2, r, -giro);
+  for (const [x, z] of LAMPIOES) w.blockCircle(x, z, 0.16);
+  // ---- os cantinhos
+  const P = LUGARES.portico; for (const s of [-1, 1]) w.blockCircle(P.x, P.z + s * 2.35, 0.55);
+  const F = LUGARES.fogueira; w.blockCircle(F.x, F.z, 0.62); for (const [x, z, giro, comp] of RODA) w.blockBox(F.x + x, F.z + z, comp / 2, 0.24, -giro); w.blockCircle(F.x + 1.75, F.z + 1.55, 0.28);
+  w.blockCircle(LUGARES.ofuro.x, LUGARES.ofuro.z, 1.3);
+  w.blockBox(LUGARES.rede.x, LUGARES.rede.z, 1.75, 0.55, -LUGARES.rede.giro);
+  const Q = LUGARES.roendo; w.blockCircle(Q.x, Q.z, 0.42); w.blockCircle(Q.x + 1.9, Q.z - 1.35, 0.36); w.blockCircle(Q.x - 1.7, Q.z + 1.75, 0.32); muro(w, Q.x + 2.3, Q.z, Q.x + 3.5, Q.z + 1.9, 0.2);
+}
+void BARRANCO; void doRio;

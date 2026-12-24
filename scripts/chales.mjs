@@ -1,0 +1,126 @@
+/**
+ * OS CHALÉS DO RIO, o destino da viagem dos bebitos (`docs/CHALES.md`), só no `?aeroporto`.
+ *
+ * - FORA: sem o `?aeroporto` a cena não existe, e o save de verdade não muda;
+ * - ANDAR: a varredura de onde a dupla anda a partir do pórtico: ninguém pisa na água fora da ponte, das pedras de pular
+ *   e do cais; as duas margens, a ponte e as pedras se atravessam; e todo ponto de interação tem lugar alcançável em que
+ *   o prompt é o DELE;
+ * - BOIA: a descida do rio inteira, com uma foto por tomada: os momentos na ordem, o pulo por cima das pedras (medido), a
+ *   boia sempre na água e longe das pilastras, os dois de banho e deitados embaixo da ponte, a memória e tudo devolvido;
+ * - FAZER: cada interação pela mão do teste, com foto de cada fala: no fim a dupla solta, a câmera de volta, fora dos
+ *   colisores e da água, as memórias;
+ * - OBRA: a missão dos cinco gravetos: antes do pedido eles não existem, cada um pego no lugar, recarregar no meio, a
+ *   barragem pronta, as rabadas, o coração em cima dela e o de novo;
+ * - PESO: os desenhos e os triângulos (o teto de cada vista).
+ *
+ * O relógio é do TESTE: a página não desenha sozinha, cada passo do jogo é de 0,05 s, e só a foto desenha — por isso
+ * uma descida de um minuto roda em segundos.
+ *
+ * Uso: node scripts/chales.mjs /tmp/ch   (SO=fora|andar|boia|fazer|obra|peso; IDS=ofuro,foto; QUEM=renan; CEL=1; SEM_FOTOS=1)
+ */
+import { mkdir } from 'node:fs/promises';
+import { chromium } from 'playwright';
+
+const OUT = process.argv[2] ?? '/tmp/ch', BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173', CEL = process.env.CEL === '1', SO = process.env.SO?.split(','), IDS = process.env.IDS?.split(',');
+await mkdir(OUT, { recursive: true });
+const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] });
+const falhas = [], erros = [], ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) falhas.push(m); }, faz = (s) => !SO || SO.includes(s);
+const p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 960, height: 600 } }); p.setDefaultTimeout(60000);
+p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 400)); });
+
+const abrir = async (q = '/?aeroporto&chales') => {
+  await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.jogo?.current?.def?.id === 'chales' && !window.jogo.transitioning); await p.waitForTimeout(500);
+  await p.evaluate((quem) => {
+    const j = window.jogo; if (quem === 'renan' && j.playerName() !== 'Renan') j.swapCharacters();
+    // ---- o relógio na mão: ninguém desenha fora da foto
+    j.renderer.setAnimationLoop(null); const desenha = j.renderer.render.bind(j.renderer); let agora = false, passo = 0.05; j.renderer.render = (a, c) => { if (agora) desenha(a, c); }; j.clock.getDelta = () => passo;
+    window.andar = async (n) => { for (let i = 0; i < n; i++) { j.tick(); await 0; await 0; await 0; } };
+    window.retratar = () => { agora = true; passo = 0.0001; j.tick(); passo = 0.05; agora = false; };
+    // ---- a fala e a pergunta esperam o teste
+    window.falas = []; window.quer = []; window.pede = null; const parar = (nome) => new Promise((r) => { window.pede = { nome, segue: r }; });
+    j.say = async (l, q) => { window.falas.push(`${q}: ${l.join(' ')}`); await parar(`fala-${String(window.falas.length).padStart(2, '0')}`); };
+    j.ask = async (q, op) => { window.falas.push(`? ${q}`); const i = window.quer.findIndex((x) => op.some((o) => o.includes(x))); const e = i >= 0 ? op.findIndex((o) => o.includes(window.quer[i])) : op.length - 1; if (i >= 0) window.quer.splice(i, 1); return e; };
+    j.wait = (s) => { let falta = Math.ceil(s / 0.05); return new Promise((r) => { const u = window.esperas ??= []; u.push(() => { if (--falta <= 0) { r(); return true; } return false; }); }); };
+    j.ui.fade = async () => {};
+    window.rodar = async (n) => { for (let i = 0; i < n && !window.pede && !window.fim; i++) { await window.andar(1); window.esperas = (window.esperas ?? []).filter((f) => !f()); if (i % 40 === 0) await new Promise((r) => setTimeout(r, 0)); } return { pede: window.pede?.nome ?? null, fim: !!window.fim }; };
+    window.segue = () => { const q = window.pede; window.pede = null; q?.segue(); };
+    window.acha = (id) => j.current.world.interactables.find((i) => i.id === id);
+    window.tocar = (id, quer = []) => { const i = window.acha(id); window.fim = false; window.falas = []; window.quer = quer; j.releasePlayer(i.x, i.z, 0.7); j.releaseCompanion(i.x + 0.9, i.z + 0.5, 0.7); Promise.resolve(i.trigger(j)).then(() => { window.fim = true; }); };
+    window.livre = (x, z, r = 0.42) => { const w = j.current.world, b = w.bounds; if (x < b.minX || x > b.maxX || z < b.minZ || z > b.maxZ) return false; for (const c of w.colliders) { if (c.kind === 'circle') { if (Math.hypot(x - c.x, z - c.z) < r + c.r - 0.01) return false; } else { const co = Math.cos(-c.rot), s = Math.sin(-c.rot), rx = x - c.x, rz = z - c.z, lx = rx * co - rz * s, lz = rx * s + rz * co, dx = Math.max(0, Math.abs(lx) - (c.hw ?? c.hx)), dz = Math.max(0, Math.abs(lz) - (c.hd ?? c.hz)); if (Math.hypot(dx, dz) < r - 0.01) return false; } } return true; };
+    window.varrer = (x0, z0) => { const P = 0.2, k = (a, b) => a * 10007 + b, ir = [[0, 0]], ja = new Map([[0, [x0, z0]]]); while (ir.length) { const [a, b] = ir.pop(); for (const [da, db] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) { const q = k(a + da, b + db); if (ja.has(q)) continue; const x = x0 + (a + da) * P, z = z0 + (b + db) * P; if (!window.livre(x, z)) continue; ja.set(q, [x, z]); ir.push([a + da, b + db]); } } return [...ja.values()]; };
+    window.quem = (x, z) => { let m = null, md = 1e9, mp = -1e9; for (const it of j.current.world.interactables) { if (!it.available) continue; const d = it.distanceTo(x, z); if (d > it.radius || it.priority < mp || (it.priority === mp && d >= md)) continue; m = it; md = d; mp = it.priority; } return m; };
+  }, process.env.QUEM);
+};
+const foto = async (n) => { if (process.env.SEM_FOTOS) return; await p.evaluate(() => { document.querySelectorAll('.cartao').forEach((e) => e.remove()); window.retratar(); }); await p.screenshot({ path: `${OUT}/${n}${CEL ? '-cel' : ''}.png` }); };
+/** uma interação do começo ao fim: `fotos` diz quais falas fotografar */
+// (com a fala na tela o jogo continua andando: um segundinho antes da foto, para quem está se virando terminar)
+const viver = async (id, { quer = [], fotos = /./, teto = 60 } = {}) => {
+  const curto = id.replace(/.*:/, ''); await p.evaluate(async (i) => { const j = window.jogo, q = window.acha(i); j.releasePlayer(q.x, q.z, 0.7); j.releaseCompanion(q.x + 0.9, q.z + 0.5, 0.7); await window.andar(45); }, id); await p.evaluate(([i, q]) => window.tocar(i, q), [id, quer]);
+  for (let n = 0; n < teto; n++) { const r = await p.evaluate(() => window.rodar(700)); if (r.fim) return true; if (r.pede) { await p.evaluate(() => window.andar(18)); if (fotos?.test(r.pede)) await foto(`${curto}-${r.pede}`); await p.evaluate(() => window.segue()); } }
+  return false;
+};
+const estado = () => p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(), d = window.aristoryAeroporto.chales; return { preso: j.player.locked, camera: j.emCameraDeCena(), livres: window.livre(a.x, a.z, 0.3) && window.livre(b.x, b.z, 0.3), piso: Math.abs(j.player.position.y - d.piso(a.x, a.z)) < 0.05, falas: window.falas, traje: j.traje ?? 'normal', onde: [+a.x.toFixed(1), +a.z.toFixed(1)] }; });
+const devolvido = async (id, fim) => { await p.evaluate(() => window.andar(8)); const e = await estado(); ok(fim && !e.preso && !e.camera && e.livres && e.piso && e.traje === 'normal', `${id}: ${e.falas.filter((f) => f[0] !== '?').length} falas, tudo devolvido${fim ? '' : ' — NÃO ACABOU'}${e.preso ? ' — presos' : ''}${e.camera ? ' — a câmera ficou' : ''}${e.livres ? '' : ` — dentro de um colisor em ${e.onde}`}${e.piso ? '' : ' — fora do piso'}${e.traje === 'normal' ? '' : ' — ainda de banho'}`); return e; };
+const memoria = (id) => p.evaluate((i) => window.jogo.save.memories.some((m) => m.id === i), id);
+
+if (faz('fora')) {
+  await p.goto(new URL('/?cena=chales', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000);
+  ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'chales', 'sem o ?aeroporto os chalés não existem'); erros.length = 0;
+  await abrir(); await p.evaluate(() => { window.jogo.setFlag('chales:teste'); }); await p.waitForTimeout(500);
+  ok(!(await p.evaluate(() => localStorage.getItem('aristory.save.v1') ?? '')).includes('chales:'), 'o save de verdade não ganha nada dos chalés');
+}
+
+if (faz('andar')) {
+  await abrir();
+  const r = await p.evaluate(() => {
+    const j = window.jogo, d = window.aristoryAeroporto.chales; j.setFlag('chales:obra-pedida'); return window.andar(3).then(() => {
+      const a = j.playerPosition(), pts = window.varrer(a.x, a.z); let naAgua = 0, pior = null, esq = 0, dir = 0;
+      for (const [x, z] of pts) { const q = d.doRio(x, z); if (q.fora < -0.55 && d.piso(x, z) < -0.2) { naAgua++; pior ??= [x.toFixed(1), z.toFixed(1), q.fora.toFixed(2)]; } if (q.fora > 1) { if (q.l > 0) dir++; else esq++; } }
+      const achou = new Set(); for (const [x, z] of pts) { const q = window.quem(x, z); if (q?.id) achou.add(q.id); }
+      const todos = j.current.world.interactables.filter((i) => i.id && i.available).map((i) => i.id);
+      return { n: pts.length, naAgua, pior, esq, dir, todos: todos.length, faltam: todos.filter((i) => !achou.has(i)), baixo: Math.min(...pts.map(([x, z]) => d.piso(x, z))) };
+    });
+  });
+  ok(r.n > 9000 && r.esq > 2500 && r.dir > 2500, `${r.n} pontos pisáveis, nas duas margens (${r.esq} de cá, ${r.dir} de lá)`);
+  ok(r.naAgua === 0, `ninguém pisa na água fora da ponte, das pedras e do cais${r.naAgua ? ` — ${r.naAgua} pontos, como ${r.pior}` : ''}`);
+  ok(r.faltam.length === 0, `os ${r.todos} prompts são alcançáveis${r.faltam.length ? ` — FALTAM: ${r.faltam.join(', ')}` : ''}`);
+  // a travessia de verdade: o piso da ponte e o das pedras, sem degrau brusco
+  const ponte = await p.evaluate(() => { const d = window.aristoryAeroporto.chales, i = window.acha('chales:ponte'); let salto = 0, alto = 0, antes = null; for (let a = -9; a <= 9; a += 0.05) { const y = d.piso(i.x + a * 0.99, i.z + a * 0.141); if (antes !== null) salto = Math.max(salto, Math.abs(y - antes)); antes = y; alto = Math.max(alto, y); } return { salto, alto }; });
+  ok(ponte.alto > 0.9 && ponte.salto < 0.14, `a ponte sobe a ${ponte.alto.toFixed(2)} m sem degrau (o maior, ${(ponte.salto * 100).toFixed(0)} cm)`);
+}
+
+if (faz('boia')) {
+  await abrir(); await p.evaluate(() => { window.tocar('chales:boia', ['Bora']); });
+  for (let i = 0; i < 6; i++) { const r = await p.evaluate(() => window.rodar(60)); if (r.pede) { await foto(`boia-${r.pede}`); await p.evaluate(() => window.segue()); } if (await p.evaluate(() => window.aristoryAeroporto.chales.boia.descendo)) break; }
+  const MARCAS = [24, 27, 31, 34, 37, 42, 46.6, 47.4, 49, 51.5, 56, 62, 67, 69.8, 70.9]; let maximo = -9, minimo = 9, perto = 9, deBanho = true;
+  for (const s of MARCAS) { const r = await p.evaluate(async (at) => { const b = window.aristoryAeroporto.chales.boia; let mx = -9, mn = 9; for (let n = 0; n < 3000 && b.descendo && b.s < at; n++) { await window.andar(1); mx = Math.max(mx, b.y); mn = Math.min(mn, b.y); } return { mx, mn, traje: window.jogo.traje }; }, s); maximo = Math.max(maximo, r.mx); minimo = Math.min(minimo, r.mn); deBanho &&= r.traje === 'banho'; await foto(`boia-${String(s).padStart(4, '0')}`); }
+  for (let n = 0; n < 30; n++) { const r = await p.evaluate(() => window.rodar(700)); if (r.fim) break; if (r.pede) { await foto(`boia-${r.pede}`); await p.evaluate(() => window.segue()); } }
+  const marcos = await p.evaluate(() => window.aristoryAeroporto.chales.boia.marcos); void perto;
+  ok(marcos.join() === 'largada,avista,eco,eco2,eco3,pedra,pulo,abaixa,ponte,remanso,empurra,carona', `os momentos na ordem: ${marcos.join(', ')}`);
+  ok(maximo > 0.45 && minimo > -0.5 && deBanho, `a boia pula ${(maximo + 0.38).toFixed(2)} m por cima das pedras, não afunda (${minimo.toFixed(2)}) e os dois estão de banho`);
+  await devolvido('a descida de boia', await p.evaluate(() => !!window.fim)); ok(await memoria('chales-boia'), 'a memória "Rio abaixo"');
+}
+
+const TODAS = { 'chales:foto': { quer: [] }, 'chales:ponte': {}, 'chales:ofuro': { quer: ['Entrar', 'Ficar'] }, 'chales:cogumelos': {}, 'chales:toco': {}, 'chales:gravetinho': {}, 'chales:rede': { quer: ['Ficar'] }, 'chales:fogueira': { quer: ['Sentar'] }, 'chales:tronco-dos-chales': {}, 'chales:tronco-da-fogueira': {}, 'chales:tronco-do-remanso': {}, 'chales:nosso-chale': {}, 'chales:casa-grande': {} };
+if (faz('fazer')) {
+  await abrir();
+  for (const [id, o] of Object.entries(TODAS)) { if (IDS && !IDS.some((i) => id.includes(i))) continue; await devolvido(id, await viver(id, o)); await devolvido(`${id} (outra vez)`, await viver(id, { ...o, fotos: null })); }
+  if (!IDS) for (const m of ['chales-foto', 'chales-ofuro']) ok(await memoria(m), `a memória ${m}`);
+}
+
+if (faz('obra')) {
+  await abrir(); const gravetos = () => p.evaluate(() => window.jogo.current.world.interactables.filter((i) => /graveto-\d/.test(i.id ?? '') && i.available).length);
+  await p.evaluate(() => window.andar(3)); ok(await gravetos() === 0, 'antes do pedido não há graveto na mata');
+  await devolvido('a Dona Tora pede', await viver('chales:tora', { quer: ['Deixa com a gente'] })); ok(await gravetos() === 5, 'os cinco gravetos aparecem');
+  for (let i = 0; i < 5; i++) { if (i === 3) { await p.waitForTimeout(600); await abrir(); await p.evaluate(() => window.andar(3)); ok(await gravetos() === 2, 'recarregar no meio: faltam dois'); } const onde = await p.evaluate((k) => { const q = window.acha(`chales:graveto-${k}`); window.jogo.releasePlayer(q.x + 0.5, q.z + 0.5, -2.3); window.jogo.releaseCompanion(q.x + 1.3, q.z, -2.3); return [q.x, q.z]; }, i); await p.evaluate(() => window.andar(30)); await foto(`graveto-${i}-${onde.join('_')}`); await viver(`chales:graveto-${i}`, { fotos: i === 4 ? /./ : null }); await p.evaluate(() => window.andar(20)); }
+  await foto('graveto-maco'); await devolvido('a barragem pronta', await viver('chales:tora')); ok(await memoria('chales-barragem'), 'a memória "Padrinhos da barragem"');
+  await p.evaluate(() => { const j = window.jogo; j.releasePlayer(10.4, 17.8, 0); return window.andar(60); }); await foto('obra-depois'); await devolvido('a Dona Tora outra vez', await viver('chales:tora', { fotos: null })); ok(await gravetos() === 0, 'nenhum graveto sobrando');
+}
+
+if (faz('peso')) {
+  await abrir(); const TETO = { chegada: 420, casa: 420, remanso: 420, fogueira: 420 };
+  for (const [nome, x, z] of [['chegada', -24, 21], ['casa', -8.8, -1.6], ['remanso', 9.6, 18.4], ['fogueira', 13.6, 9.2]]) { await p.evaluate(async ([a, b]) => { const j = window.jogo; j.releasePlayer(a, b, 0.7); j.releaseCompanion(a - 1, b + 0.6, 0.7); await window.andar(60); }, [x, z]); await foto(`peso-${nome}`); const r = await p.evaluate(() => { window.retratar(); const i = window.jogo.renderer.info.render; return [i.calls, i.triangles]; }); ok(r[0] < TETO[nome], `${nome}: ${r[0]} desenhos, ${(r[1] / 1000).toFixed(0)} mil triângulos`); }
+}
+
+ok(erros.length === 0, `nenhum erro no console${erros.length ? `: ${[...new Set(erros)].slice(0, 3).join(' | ')}` : ''}`);
+await browser.close(); console.log(falhas.length ? `\n${falhas.length} FALHA(S)` : '\nTudo certo.'); process.exit(falhas.length ? 1 : 0);

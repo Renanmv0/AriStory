@@ -2299,6 +2299,9 @@ export const PALETTE = {
   falaPelusa: 0xc9b8a6, // o bege-acinzentado do pelo
   falaPietro: 0x1f63c6, // o azul do pavão
   // a turma do aeroporto (`entities/bichos/aeroporto/`, docs/VIAGEM-DOS-BEBITOS.md)
+  falaToco: 0xd98f1e, // o capacete de obra
+  falaTora: 0xc9544a, // o lenço xadrez
+  falaGravetinho: 0x5f9e3a, // a folha na cabeça
   falaTiao: 0xa9682f, // o couro do chapéu de vaqueiro
   falaAgatha: 0x6d7a4f, // o tweed da capa de detetive
   falaFilo: 0xb5524a, // o xadrez do avental
@@ -4040,6 +4043,110 @@ export const PALETTE = {
   malaDoRenan: 0x3b434d,
   malaDoRenanQuina: 0x5ecb8f,
   malaRoda: 0x24282d,
+
+  // ================================================== OS CHALÉS DO RIO (`docs/CHALES.md`)
+  // a água do rio da serra: verde-água na beira, esmeralda no fundo
+  rioRaso: 0x9fe3cf,
+  rioMeio: 0x55bfb6,
+  rioFundo: 0x2f96a3,
+  rioMaisFundo: 0x226f86,
+  rioCrista: 0xd6f7ec,
+  rioEspuma: 0xffffff,
+  rioCeu: 0xd2effa,
+  rioMata: 0x3f7d63,
+  // a margem: a grama vira terra, a terra vira areia de rio e o leito é de seixo
+  margemTerra: 0x9c7a52,
+  margemAreia: 0xd9c194,
+  margemMolhada: 0xa88c62,
+  leitoFundo: 0x6d8f86,
+  gramaDaSerra: 0x7cb84a,
+  chaoDaMata: 0x86a552,
+  agulhasSecas: 0xb8895a,
+  chaleTrilhaDeTerra: 0xdcbd90,
+  trilhaBeira: 0xb9965f,
+  // a madeira dos chalés
+  chaleTora: 0xb87b48,
+  chaleToraEscura: 0x8a5733,
+  chaleTabua: 0xc98d57,
+  chaleTabuaClara: 0xe0b380,
+  chaleViga: 0x6f4529,
+  chaleTelha: 0x7d5a44,
+  chaleTelhaClara: 0x96705a,
+  chaleTelhaEscura: 0x644636,
+  chaleTelhaVerde: 0x5f7f5c,
+  chaleTelhaVinho: 0x8d4a45,
+  chaleTelhaAzul: 0x567289,
+  chalePedra: 0xa7a296,
+  chalePedraClara: 0xc3beb1,
+  chalePedraEscura: 0x858074,
+  chaleRejunto: 0xd9d3c4,
+  chaleReboco: 0xf3e6cd,
+  chaleCaixilho: 0xfff6e4,
+  chaleVidroAceso: 0xffd58a,
+  chaleVidro: 0x9fd0da,
+  chalePortaVermelha: 0xc9584a,
+  chalePortaVerde: 0x4f8a63,
+  chalePortaAzul: 0x4f86a8,
+  chalePortaAmarela: 0xe9b44c,
+  chalePortaLilas: 0x9a7bb8,
+  chaleFerro: 0x4a4540,
+  chaleLatao: 0xe0b458,
+  chaleTerraDeVaso: 0x6b4a34,
+  chaleFumaca: 0xf4f2ee,
+  // a floresta
+  pinheiroAltoFundo: 0x2c6148,
+  pinheiroAltoMeio: 0x3f8259,
+  pinheiroAltoClaro: 0x6fb06a,
+  pinheiroAltoAzulado: 0x4c8f86,
+  casaca: 0x7a5238,
+  casacaClara: 0x9b6d49,
+  betulaBranca: 0xf1ece0,
+  betulaRisco: 0x5b5148,
+  betulaFolha: 0xb9cf5c,
+  betulaFolhaClara: 0xd9e07a,
+  musgoClaro: 0x9dbd55,
+  cogumeloVermelho: 0xe2564a,
+  cogumeloCaramelo: 0xc98a4e,
+  chaleCogumeloPe: 0xfaf1df,
+  florDaMataRosa: 0xf59ac0,
+  florDaMataLilas: 0xb59af0,
+  florDaMataBranca: 0xfffaf0,
+  florDaMataAmarela: 0xffd45e,
+  florDaMataAzul: 0x7fb4f5,
+  // a madeira que o castor roeu, e o barro da barragem
+  roidoClaro: 0xf0cf95,
+  roidoMiolo: 0xe2b574,
+  barroDaBarragem: 0x7c5f45,
+  gravetoCinza: 0xa28d74,
+  gravetoMarrom: 0x86613f,
+  // os castores
+  castorPelo: 0x9a6238,
+  castorPeloEscuro: 0x77482a,
+  castorBarriga: 0xd9a871,
+  castorFocinho: 0xe8c495,
+  castorNariz: 0x3a2822,
+  castorDente: 0xffb35c,
+  castorRabo: 0x5b4a44,
+  castorRaboRisco: 0x43352f,
+  castorPe: 0xc07a45,
+  castorBochecha: 0xb0763f,
+  castorCapacete: 0xffc53d,
+  castorLenco: 0xd8584c,
+  castorLencoClaro: 0xfff1dc,
+  castorFolha: 0x7fbf4f,
+  // a boia de dois lugares e o cais
+  boiaAmarela: 0xffd15c,
+  boiaBranca: 0xfffaf0,
+  boiaCoral: 0xff8a73,
+  // o ofurô
+  ofuroAgua: 0x8fdcd6,
+  vaporClaro: 0xffffff,
+  // as montanhas ao longe
+  serraPerto: 0x7fb1a0,
+  serraMeio: 0x9cc7c4,
+  serraLonge: 0xbcdce0,
+  serraNeve: 0xf4fbfd,
+  sombraDaMata: 0x6f8a5e,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

@@ -1,5 +1,5 @@
 import { tocarGravado } from './gravados';
-import { chiado, dado, nota, tom, passagem } from './nucleo';
+import { chiado, sopro, dado, nota, tom, passagem } from './nucleo';
 
 /**
  * Um som para cada ação. Todos desenhados na hora, todos curtos e doces —
@@ -10,6 +10,11 @@ import { chiado, dado, nota, tom, passagem } from './nucleo';
  * cima da música.
  */
 export type SomNome =
+  | 'eco'
+  | 'rioCorrendo'
+  | 'cachoeira'
+  | 'roer'
+  | 'raboNoBarro'
   | 'passo'
   | 'pianoDoAeroporto'
   | 'avisoDoAeroporto'
@@ -208,6 +213,41 @@ export interface Contexto {
 type Receita = (c: Contexto) => void;
 
 export const EFEITOS: Record<SomNome, Receita> = {
+  /**
+   * OS CHALÉS DO RIO (`docs/CHALES.md`). `rioCorrendo` e `cachoeira` são o FUNDO: um sopro comprido que entra e sai
+   * devagar (sem o ataque seco do `chiado`), tocado em fila pela cena, um por cima do outro — a água não tem emenda. O
+   * `n` é o quão perto se está (1 longe, 6 na beira). O rio tem um borbulho agudo por cima; a cachoeira é só o grave.
+   * `roer` são quatro mordidinhas secas de castor na madeira; `raboNoBarro`, a pancada do rabo de remo no barro molhado.
+   */
+  /** o "ECOOO" debaixo da casa grande: um "ê-ôô" que volta três vezes, cada vez mais longe e mais abafado */
+  eco: ({ ctx, destino, t }) => {
+    for (const [i, vol] of [0.07, 0.036, 0.018, 0.009].entries()) {
+      const q = t + i * 0.46, f = 1 - i * 0.012;
+      tom(ctx, destino, { freq: nota(69) * f, glide: nota(72) * f, quando: q, dur: 0.13, vol: vol * 0.8, ataque: 0.02, tipo: 'triangle' });
+      tom(ctx, destino, { freq: nota(76) * f, glide: nota(72) * f, quando: q + 0.12, dur: 0.42, vol, ataque: 0.04, tipo: 'triangle' });
+      tom(ctx, destino, { freq: nota(64) * f, glide: nota(60) * f, quando: q + 0.12, dur: 0.38, vol: vol * 0.4, ataque: 0.05, tipo: 'sine' });
+    }
+  },
+  rioCorrendo: ({ ctx, destino, t, n }) => {
+    const k = Math.min(6, Math.max(1, n)) / 6;
+    sopro(ctx, destino, { quando: t, dur: 2.6, vol: 0.066 * k, freq: 620 + Math.random() * 160, q: 0.5 });
+    sopro(ctx, destino, { quando: t + 0.3, dur: 2.0, vol: 0.0198 * k, freq: 2300 + Math.random() * 700, q: 0.9 });
+    for (let i = 0; i < 3; i++) { const f = 520 + Math.random() * 520; tom(ctx, destino, { freq: f, glide: f * (1.25 + Math.random() * 0.3), quando: t + 0.2 + Math.random() * 1.7, dur: 0.07 + Math.random() * 0.05, vol: 0.0264 * k * k, ataque: 0.012, tipo: 'sine' }); }
+  },
+  cachoeira: ({ ctx, destino, t, n }) => {
+    const k = Math.min(6, Math.max(1, n)) / 6;
+    sopro(ctx, destino, { quando: t, dur: 2.6, vol: 0.11 * k, freq: 420, q: 0.35, tipo: 'lowpass' });
+    sopro(ctx, destino, { quando: t + 0.1, dur: 2.4, vol: 0.0352 * k, freq: 1500 + Math.random() * 300, q: 0.4 });
+  },
+  roer: ({ ctx, destino, t, n }) => {
+    for (let i = 0; i < 4; i++) { const q = t + i * 0.082 + Math.random() * 0.01; chiado(ctx, destino, { quando: q, dur: 0.035, vol: 0.075, freq: 2300 + ((n + i) % 3) * 420, q: 2.4 }); tom(ctx, destino, { freq: 330 + ((n + i) % 2) * 60, glide: 240, quando: q, dur: 0.028, vol: 0.035, ataque: 0.002, tipo: 'triangle' }); }
+  },
+  raboNoBarro: ({ ctx, destino, t, n }) => {
+    tom(ctx, destino, { freq: n % 2 ? 150 : 168, glide: 62, quando: t, dur: 0.16, vol: 0.13, ataque: 0.003, tipo: 'sine' });
+    chiado(ctx, destino, { quando: t, dur: 0.12, vol: 0.09, freq: 900, glide: 380, q: 0.8 });
+    chiado(ctx, destino, { quando: t + 0.03, dur: 0.18, vol: 0.022, freq: 2600, glide: 1100, q: 1 });
+  },
+
   // ---------------------------------------------------------------- andar
   // passo é o som que mais toca no jogo inteiro: tem que ser quase um sopro,
   // e alternar entre dois timbres, senão vira metrônomo

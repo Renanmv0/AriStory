@@ -2,8 +2,8 @@
  * ✈️ A VIAGEM DOS BEBITOS — A CHAVE
  *
  * A viagem de avião do casal (`docs/VIAGEM-DOS-BEBITOS.md`): o aeroporto, o
- * check-in, as malas, o embarque pelo corredor que acopla no avião. O destino
- * ainda não foi escolhido.
+ * check-in, as malas, o embarque pelo corredor que acopla no avião, e o destino:
+ * os chalés do rio (`docs/CHALES.md`), que o avião ainda não alcança.
  *
  * ESTADO: DESLIGADO, em construção. O Renan pediu (2026-12-22): "Faça tudo em um
  * ambiente de teste, não no jogo oficial".
@@ -27,6 +27,8 @@ export function viagemNestaPagina(): boolean {
 
 /** a cena em que o `?aeroporto` abre */
 export const CENA_DO_AEROPORTO = 'aeroporto';
+/** o destino: o condomínio de chalés no rio (`docs/CHALES.md`) */
+export const CENA_DOS_CHALES = 'chales';
 
 /** os passos da viagem (flags do save) */
 export const CHECKIN_FEITO = 'viagem:checkin';

@@ -1,7 +1,7 @@
 import type { GameAPI } from '../../core/types';
 import { FASES_DO_PRESENTE, FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NO_PARQUE } from '../BebitoMobile';
 import { pedirViagem } from '../bebitoMobile/rota';
-import { CENA_DO_AEROPORTO, TESTE_DO_AEROPORTO } from '../ViagemDosBebitos';
+import { CENA_DO_AEROPORTO, CENA_DOS_CHALES, TESTE_DO_AEROPORTO } from '../ViagemDosBebitos';
 
 /**
  * OS ATALHOS DO TESTE DO AEROPORTO (só no `?aeroporto`, que tem um save à parte):
@@ -9,6 +9,7 @@ import { CENA_DO_AEROPORTO, TESTE_DO_AEROPORTO } from '../ViagemDosBebitos';
  *   ?aeroporto                    o saguão, com o Bebito estacionado lá fora
  *   ?aeroporto&estrada            a viagem de carro, de casa até o aeroporto (dirige quem o jogador controla)
  *   ?aeroporto&estacionamento     o estacionamento, com o carro na vaga do coração
+ *   ?aeroporto&chales             o destino: os chalés do rio (`docs/CHALES.md`)
  *
  * Devolve a cena em que a página abre. O save de teste ganha o carro se ainda não o tem: a quest do presente é outra história.
  */
@@ -25,6 +26,7 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     pedirViagem({ sentido: 'casa-aeroporto', motorista: g.playerId(), semente: Number(params.get('semente')) || 1 + Math.floor(Math.random() * 900) });
     return 'viagem-de-carro';
   }
+  if (params.has('chales')) return CENA_DOS_CHALES;
   if (params.has('estacionamento')) { carroNoAeroporto(true); return 'estacionamento-do-aeroporto'; }
   // (na primeira vez, o carro já está lá fora; depois ele fica onde a dupla o deixou)
   if (!g.flag('viagem:carro-posto')) { g.setFlag('viagem:carro-posto'); carroNoAeroporto(true); }

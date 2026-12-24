@@ -1,0 +1,82 @@
+import type { SceneAmbient, SceneDef } from '../core/types';
+import type { Obstaculo } from '../core/aguaDoRio';
+import { Vento } from '../core/shaders';
+import { CameraDePerto, relogio } from '../eventos/aeroporto/ajudantes';
+import { CENA_DO_AEROPORTO } from '../eventos/ViagemDosBebitos';
+import { castores } from '../eventos/chales/castores';
+import { colisoresDosChales, pisoDosChales } from '../eventos/chales/colisores';
+import { depuracaoDaBoia, descerORio } from '../eventos/chales/descerORio';
+import { oQueFazerNosChales } from '../eventos/chales/oQueFazer';
+import { GRAVETOS, obraDosCastores } from '../eventos/chales/obraDosCastores';
+import { NuvensAoLonge } from '../world/aeroporto/nuvensAoLonge';
+import { Barragem, OBSTACULOS_DA_BARRAGEM, pilhaDeGravetos } from '../world/chales/barragem';
+import { Cachoeira } from '../world/chales/cachoeira';
+import { Ofuro, arvoreRoida, lampioesDaTrilha, porticoDeTroncos, rodaDaFogueira } from '../world/chales/cantinhos';
+import { CasaGrande, RodaDagua } from '../world/chales/casaGrande';
+import { Chalezinho, JEITOS } from '../world/chales/chalezinho';
+import { floresta, livreNaMata } from '../world/chales/floresta';
+import { CASA, CHALES, LIMITES, LUGARES, PEDRAS_DE_PULAR, S, doRio } from '../world/chales/planta';
+import { barranco, gramadoDasMargens, rioDosChales } from '../world/chales/terreno';
+import { LAMPIOES, pintarAsTrilhas } from '../world/chales/trilhas';
+import { PILASTRAS_DA_PONTE, boiaDeDois, caisDaBoia, pedrasDePular, ponteDosChales } from '../world/chales/travessias';
+import { fundirComoFundo } from '../world/fundir';
+import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../world/moveisDeUsar';
+
+/**
+ * OS CHALÉS DO RIO, o destino da viagem dos bebitos (`docs/CHALES.md`; o nome é provisório): um condomínio de chalés na
+ * floresta, com o rio passando no meio, a casa grande por cima dele e a família de castores na barragem. A planta é uma
+ * conta só (`world/chales/planta.ts`), as peças moram em `world/chales/` e o que se faz lá em `eventos/chales/`.
+ */
+const AMBIENTE: SceneAmbient = {
+  sky: 0xcdeaf2, fog: 0xd3ecee, fogNear: 95, fogFar: 260, sunColor: 0xfff0d0, sunIntensity: 1.95, ambientColor: 0xdcf0ea, ambientIntensity: 1.1,
+};
+
+/** o que o teste lê (`scripts/chales.mjs`): a conta do rio, o piso e a descida de boia */
+export const depuracaoDosChales = { doRio, piso: pisoDosChales, gravetos: GRAVETOS, boia: depuracaoDaBoia };
+
+export const chales: SceneDef = {
+  id: 'chales',
+  name: 'Os chalés do rio',
+  subtitle: 'aqui o relógio é o rio',
+  ambient: AMBIENTE,
+  spawn: { x: LUGARES.portico.x + 1.4, z: LUGARES.portico.z, facing: Math.PI / 2 },
+  build(w) {
+    const g = w.game, vento = new Vento();
+    w.setBounds(LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
+    // ---------------------------------------------------------------- o chão e a água
+    w.root.add(gramadoDasMargens(), barranco());
+    pintarAsTrilhas(w, vento, (x, z) => livreNaMata(x, z, -0.4));
+    const furos: Obstaculo[] = [...PEDRAS_DE_PULAR.map(([s, l, r]) => ({ s, l, r, esteira: 0.42 })), ...PILASTRAS_DA_PONTE.map((l) => ({ s: S.ponte, l, r: 0.62, esteira: 0.7 })), ...OBSTACULOS_DA_BARRAGEM];
+    const rio = rioDosChales(furos); w.root.add(rio.malha);
+    const queda = new Cachoeira(rio.agua.uniforms.uTempo); w.add(fundirComoFundo(w.place(queda.group, 3.2, 0, -33.2)));
+    const dique = new Barragem(rio.agua.uniforms.uTempo); w.add(dique.group);
+    // ---------------------------------------------------------------- as casas e as travessias
+    const casa = new CasaGrande(), roda = new RodaDagua(); w.add(w.place(casa.group, CASA.x, 0, CASA.z), w.place(roda.group, 2.7, 0, -7.6));
+    const casinhas = CHALES.map((c) => { const k = new Chalezinho(JEITOS[c.nome]); w.add(w.place(k.group, c.x, 0, c.z, c.giro)); return k; });
+    w.add(ponteDosChales()); w.add(pedrasDePular()); w.add(caisDaBoia());
+    const boia = boiaDeDois(); w.add(boia);
+    // ---------------------------------------------------------------- a mata e os cantinhos
+    const mata = floresta(vento), nuvens = new NuvensAoLonge(); w.root.add(mata.grupo, mata.longe, nuvens.group);
+    w.add(w.place(porticoDeTroncos(), LUGARES.portico.x, 0, LUGARES.portico.z, LUGARES.portico.giro)); w.add(lampioesDaTrilha(LAMPIOES));
+    const ofuro = new Ofuro(); w.add(w.place(ofuro.group, LUGARES.ofuro.x, 0, LUGARES.ofuro.z, 0.7));
+    const fogo = w.add(w.place(fogueiraDeChao(), LUGARES.fogueira.x, 0, LUGARES.fogueira.z, 0.78)); w.add(w.place(rodaDaFogueira(), LUGARES.fogueira.x, 0, LUGARES.fogueira.z));
+    const rede = w.add(w.place(redeComSuporte(), LUGARES.rede.x, 0, LUGARES.rede.z, LUGARES.rede.giro));
+    const roida = w.add(w.place(arvoreRoida(), LUGARES.roendo.x, 0, LUGARES.roendo.z)); w.add(w.place(pilhaDeGravetos(), LUGARES.roendo.x - 3.1, 0, LUGARES.roendo.z - 1.3, 0.5));
+    colisoresDosChales(w, mata.troncos);
+    const turma = castores(w, rio.agua);
+    // ---------------------------------------------------------------- o que se faz
+    const t0 = relogio(w), cam = new CameraDePerto(g, t0), comuns = { cam, t: t0, turma, agua: rio.agua };
+    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group });
+    // (o táxi e o aeroporto pequeno são a próxima etapa: por enquanto o pórtico leva de volta ao saguão)
+    w.door({ x: LUGARES.portico.x - 2.4, z: LUGARES.portico.z, to: CENA_DO_AEROPORTO, entry: 'porta', label: 'Voltar para o aeroporto', icon: '✈️' });
+    let primeiro = true, t = 0;
+    w.onUpdate((dt) => {
+      if (primeiro) { primeiro = false; g.relevo(pisoDosChales); }
+      t += dt;
+      mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
+      rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); roda.update(dt); for (const c of casinhas) c.update(dt);
+      ofuro.update(dt); animarFogueira(fogo, t); turma.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt);
+    });
+  },
+};

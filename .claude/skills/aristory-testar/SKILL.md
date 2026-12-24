@@ -162,6 +162,12 @@ ruído. Qualquer outro erro de console é erro de verdade.
   `timeout` largo ao `waitForFunction` entre uma fala e outra: uma corrida de
   3 s do relógio do jogo vira minutos ali.
 
+- **O relógio na mão do teste** (`scripts/chales.mjs`): `renderer.setAnimationLoop(null)`, `clock.getDelta` devolvendo 0,05 e
+  o `renderer.render` só desenhando na foto. O jogo anda centenas de quadros por segundo no Chromium sem placa, e uma cena
+  de um minuto roda em segundos — é o jeito para cutscene e passeio novos. `say`, `ask`, `wait` e o fade são trocados por
+  versões que esperam o teste; e com a fala "na tela" ande um segundo antes da foto (`andar(18)`), senão quem está se virando
+  aparece de costas.
+
 ## Checklist antes de fechar
 
 - [ ] `npm run typecheck` limpo

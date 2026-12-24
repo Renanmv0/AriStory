@@ -127,6 +127,15 @@ export function chiado(ctx: AudioContext, destino: AudioNode, c: Chiado): void {
   fonte.stop(c.quando + c.dur + 0.05);
 }
 
+/** O SOPRO: ruído filtrado que ENTRA E SAI devagar (meio a meio), para fundo em fila: o rio, a cachoeira, o vento. */
+export function sopro(ctx: AudioContext, destino: AudioNode, c: Chiado): void {
+  const fonte = ctx.createBufferSource(); fonte.buffer = bufferDeRuido(ctx); fonte.loop = true;
+  const filtro = ctx.createBiquadFilter(); filtro.type = c.tipo ?? 'bandpass'; filtro.frequency.setValueAtTime(c.freq ?? 800, c.quando); filtro.Q.setValueAtTime(c.q ?? 0.6, c.quando);
+  const ganho = ctx.createGain(), pico = c.vol ?? 0.03;
+  ganho.gain.value = 0.0001; ganho.gain.setValueAtTime(0.0001, c.quando); ganho.gain.linearRampToValueAtTime(pico, c.quando + c.dur * 0.5); ganho.gain.linearRampToValueAtTime(0.0001, c.quando + c.dur);
+  fonte.connect(filtro); filtro.connect(ganho); ganho.connect(destino); fonte.start(c.quando, Math.random()); fonte.stop(c.quando + c.dur + 0.05);
+}
+
 /** Frequência de uma nota MIDI (69 = lá 440). */
 export function nota(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);

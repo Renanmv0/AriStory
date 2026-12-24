@@ -833,6 +833,14 @@ na lista fala no rosa de sempre. A letra da etiqueta escurece sozinha nas
 cores claras (`Ui.pintarVoz`). É SÓ a fala: o resto da interface não muda de
 cor, para não virar circo.
 
+## A família de castores (o destino da viagem)
+
+`entities/bichos/chales/Castor.ts` é uma classe e três fichas no molde dos funcionários do aeroporto (`Funcionario`: a IK das
+patas, `conversando`, `olhar`). A cena só troca a `tarefa` (`roer`, `barro`, `nadar`, `empurrar`, `acenar`, `feliz`…) e ouve
+`aoRoer`/`aoBater`; `bater()` é a rabada. **Castor não pode lembrar rato** (o Ari tem fobia): cara larga de bochecha gorda, os
+dois dentões, a orelha miúda e o rabo de remo xadrez sempre à vista. Nadando, o corpo deita e só a cabeça, as costas e o rabo
+ficam de fora; para conversar na beira, suba 13 cm, senão a água tapa a boca.
+
 ## A pose
 
 Tudo por seno, como o resto do jogo. A base entrega `andando`, `sentado`,

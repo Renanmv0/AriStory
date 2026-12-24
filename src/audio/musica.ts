@@ -345,6 +345,16 @@ export const CLIMAS: Record<string, Clima> = {
     sinos: true,
     valsa: true,
   },
+  // os chalés do rio: rede, varanda e água correndo — devagar, a marimba rala, um arpejo de caixinha no lugar do comping
+  chales: {
+    bpm: 74,
+    tonica: 38, // ré
+    giro: [maj7(0), maj6(5), m7(9), maj7(5), m7(2), dom7(7), maj7(0), maj6(0)],
+    melodia: 0.42,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+  },
   'danca-lenta': {
     bpm: 66,
     tonica: 43, // sol
