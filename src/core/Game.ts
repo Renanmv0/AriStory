@@ -1416,6 +1416,7 @@ export class Game implements GameAPI {
   }
 
   ganharFichas(n: number): number { return this.save.ganharFichas(n); }
+  ganharMoedinhas(n: number): number { return this.save.ganharMoedinhas(n); }
   pegarFichaDoDia(): boolean { return this.save.pegarFichaDoDia(); }
 
   girarARoda(): OQueSaiu | null {

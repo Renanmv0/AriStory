@@ -347,3 +347,50 @@ export function aguaQueCai(tempo: { value: number }, cores: { agua: number; cris
   mat.customProgramCacheKey = () => 'agua-que-cai';
   return mat;
 }
+
+// ================================================================== o que mora DENTRO da água
+
+/**
+ * O MERGULHO: a superfície do rio é opaca (ela pinta o próprio leito), então um peixe de verdade embaixo dela não se
+ * veria. Este remendo põe a peça MAIS PERTO na profundidade (e só nela: o desenho não sai do lugar), o que a faz aparecer
+ * através da água, e a tinge com a água que tem por cima: quanto mais fundo, mais da cor do rio, com o veio de luz
+ * correndo por cima. Fora d'água (o pulo, a cestinha subindo) ela é uma peça comum.
+ *
+ * Com `nada`, o corpo ondula: `aNado` (a fase e a força, por cópia) dobra a peça de lado, mais no rabo que na cabeça. A
+ * peça que nada é desenhada com meio comprimento 1 e o nariz no `+Z`.
+ */
+export function mergulhar(base: THREE.Material, o: { nivel: number; agua: number; luz: number; tempo: { value: number }; nada?: boolean; /** quanto a água tinge o que está no fundo (0 a 1) */ tinge?: number }): THREE.Material {
+  const mat = base.clone(), u = { uNivel: { value: o.nivel }, uAguaPorCima: { value: new THREE.Color(o.agua) }, uLuzPorCima: { value: new THREE.Color(o.luz) }, uTempo: o.tempo, uRuidoDoRio: { value: ruidoDoRio() }, uTinge: { value: o.tinge ?? 0.52 } };
+  mat.onBeforeCompile = (shader) => {
+    Object.assign(shader.uniforms, u);
+    shader.vertexShader = shader.vertexShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vMergulho;
+        ${o.nada ? 'attribute vec2 aNado;' : ''}`)
+      .replace('#include <begin_vertex>', `#include <begin_vertex>
+        ${o.nada ? `{ float rabo = clamp((0.55 - position.z) / 1.7, 0.0, 1.0); transformed.x += sin(aNado.x + position.z * 2.3) * aNado.y * (0.16 + rabo * rabo) ; }` : ''}`)
+      .replace('#include <project_vertex>', `#include <project_vertex>
+        {
+          vec4 noMundo = vec4(transformed, 1.0);
+          #ifdef USE_INSTANCING
+            noMundo = instanceMatrix * noMundo;
+          #endif
+          vMergulho = (modelMatrix * noMundo).xyz;
+          vec4 maisPerto = projectionMatrix * vec4(mvPosition.xy, mvPosition.z + 0.8, 1.0);
+          gl_Position.z = maisPerto.z / maisPerto.w * gl_Position.w;
+        }`);
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <common>', `#include <common>
+        varying vec3 vMergulho;
+        uniform float uNivel; uniform float uTempo; uniform float uTinge; uniform vec3 uAguaPorCima; uniform vec3 uLuzPorCima; uniform sampler2D uRuidoDoRio;`)
+      .replace('#include <opaque_fragment>', `
+        {
+          float fundo = clamp((uNivel - vMergulho.y) / 0.5, 0.0, 1.0);
+          float veio = texture2D(uRuidoDoRio, vMergulho.xz * 0.34 + vec2(uTempo * 0.021, -uTempo * 0.034)).b;
+          outgoingLight = mix(outgoingLight, uAguaPorCima, fundo * uTinge) + uLuzPorCima * smoothstep(0.62, 0.95, 1.0 - veio) * 0.1 * step(0.001, fundo);
+        }
+        #include <opaque_fragment>`);
+  };
+  mat.customProgramCacheKey = () => `mergulho${o.nada ? '-nada' : ''}`;
+  return mat;
+}

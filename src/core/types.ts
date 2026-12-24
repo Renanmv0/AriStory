@@ -803,6 +803,8 @@ export interface GameAPI {
   roda(): { fichas: number; moedinhas: number; giros: number; doDia: boolean };
   /** mais fichas para a roda (o prêmio dos minigames dos chalés); devolve quantas há agora */
   ganharFichas(n: number): number;
+  /** moedinhas achadas (a pescaria): valem na troca, como as dos repetidos */
+  ganharMoedinhas(n: number): number;
   /** a ficha da casa, uma por dia: `true` se a de hoje ainda não tinha sido pega */
   pegarFichaDoDia(): boolean;
   /** gasta uma ficha e já guarda o que saiu; `null` sem ficha. A animação é da cena, depois */

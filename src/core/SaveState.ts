@@ -848,6 +848,14 @@ export class SaveState {
     return this.data.roda ?? rodaNova();
   }
 
+  /** moedinhas que o rio devolveu (a pescaria); valem na troca como as dos repetidos */
+  ganharMoedinhas(n: number): number {
+    const r = (this.data.roda ??= rodaNova());
+    r.moedinhas = Math.max(0, Math.min(9999, r.moedinhas + Math.floor(n)));
+    this.persist();
+    return r.moedinhas;
+  }
+
   ganharFichas(n: number): number {
     const r = (this.data.roda ??= rodaNova());
     r.fichas = Math.max(0, Math.min(999, r.fichas + Math.floor(n)));

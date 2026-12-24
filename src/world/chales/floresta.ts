@@ -9,6 +9,7 @@ import { fundirComoFundo } from '../fundir';
 import { sorteio } from '../texturasDeChao';
 import { PINTADA, geoPedra, pintada, v3 } from './kit';
 import { BARRANCO, CASA, CHALES, LIMITES, LUGARES, RODA_DA_SORTE, doRio } from './planta';
+import { PESQUEIRO } from './pesqueiro';
 import { LAMPIOES, TRILHA, naFrente } from './trilhas';
 
 /**
@@ -152,6 +153,7 @@ function longeDasCoisas(x: number, z: number): number {
   d = Math.min(d, Math.max(Math.abs(x - CASA.x) - CASA.fora - 0.7, Math.abs(z - CASA.z) - CASA.fundo - 0.9));
   for (const [q, r] of [[LUGARES.fogueira, 3.4], [LUGARES.ofuro, 2.2], [LUGARES.rede, 2.3], [LUGARES.portico, 3.6], [LUGARES.prainha, 2.4], [LUGARES.roendo, 2.6], [LUGARES.mirante, 1.6], [LUGARES.mural, 2.9], [ANEL, 3.9]] as const) d = Math.min(d, Math.hypot(x - q.x, z - q.z) - r);
   for (const [lx, lz] of LAMPIOES) d = Math.min(d, Math.hypot(x - lx, z - lz) - 0.4);
+  const Q = PESQUEIRO, dx = x - Q.x, dz = z - Q.z, a = dx * Q.ux + dz * Q.uz, b = dz * Q.ux - dx * Q.uz; d = Math.min(d, Math.max(a - Q.fora - 0.5, Math.abs(b) - Q.largura / 2 - 1.0));
   const D = RODA_DA_SORTE.deque; d = Math.min(d, Math.max(Math.abs(x - (D.x0 + D.x1) / 2) - (D.x1 - D.x0) / 2 - 0.5, Math.abs(z - (D.z0 + D.z1) / 2) - (D.z1 - D.z0) / 2 - 0.5));
   return d;
 }

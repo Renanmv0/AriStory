@@ -32,6 +32,15 @@ export type SomNome =
   | 'sorteDourada'
   | 'sorteSecreta'
   | 'moedinhas'
+  | 'peixinhoCurioso'
+  | 'peixinhoTroca'
+  | 'peixinhoMastiga'
+  | 'peixinhoBeijo'
+  | 'peixinhoSusto'
+  | 'cestinhaDesce'
+  | 'cestinhaSobe'
+  | 'tralhaNoBalde'
+  | 'fichaNoBalde'
   | 'passo'
   | 'pianoDoAeroporto'
   | 'avisoDoAeroporto'
@@ -334,6 +343,16 @@ export const EFEITOS: Record<SomNome, Receita> = {
     for (const g of [-3, 4]) tom(ctx, destino, { freq: nota(DO + g), quando: t, dur: 3.4, vol: 0.036, ataque: 0.5, tipo: 'triangle' });
   },
   moedinhas: ({ ctx, destino, t }) => { for (let i = 0; i < 5; i++) { const f = nota(DO + 19 + PENTA[[2, 0, 3, 1, 4][i]]); tom(ctx, destino, { freq: f, quando: t + i * 0.075, dur: 0.26, vol: 0.05, ataque: 0.002 }); tom(ctx, destino, { freq: f * 2.42, quando: t + i * 0.075, dur: 0.1, vol: 0.022 }); } },
+  // ---- a PESCARIA SEM ANZOL (`eventos/chales/pescaria.ts`): tudo redondo e molhado, nada que lembre fisgada
+  peixinhoCurioso: ({ ctx, destino, t, n }) => { for (let i = 0; i < 3; i++) tom(ctx, destino, { freq: 330 + (n % 3) * 40 + i * 70, glide: 520 + (n % 3) * 50 + i * 90, quando: t + i * 0.085, dur: 0.075, vol: 0.055, ataque: 0.012 }); },
+  peixinhoTroca: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 250, glide: 420, quando: t, dur: 0.11, vol: 0.09, ataque: 0.01 }); for (const [i, g] of [[0, 2], [1, 4]] as const) tom(ctx, destino, { freq: nota(DO + 12 + PENTA[g]), quando: t + 0.09 + i * 0.08, dur: 0.22, vol: 0.05, ataque: 0.004, tipo: 'triangle' }); },
+  peixinhoMastiga: ({ ctx, destino, t, n }) => { chiado(ctx, destino, { quando: t, dur: 0.055, vol: 0.1, freq: 1500 + (n % 2) * 400, glide: 700, q: 1.1 }); tom(ctx, destino, { freq: 210 + (n % 2) * 36, glide: 140, quando: t, dur: 0.07, vol: 0.07, ataque: 0.004 }); },
+  peixinhoBeijo: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 0.09, vol: 0.05, freq: 2100, glide: 3600, q: 3 }); tom(ctx, destino, { freq: 620, glide: 1500, quando: t + 0.07, dur: 0.06, vol: 0.1, ataque: 0.003 }); tom(ctx, destino, { freq: nota(DO + 24), quando: t + 0.13, dur: 0.24, vol: 0.035, ataque: 0.004, tipo: 'triangle' }); },
+  peixinhoSusto: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 520, glide: 190, quando: t, dur: 0.13, vol: 0.1, ataque: 0.005 }); chiado(ctx, destino, { quando: t, dur: 0.24, vol: 0.07, freq: 700, glide: 2100, q: 0.8 }); for (let i = 0; i < 4; i++) tom(ctx, destino, { freq: 380 + i * 95, glide: 620 + i * 110, quando: t + 0.1 + i * 0.05, dur: 0.05, vol: 0.04, ataque: 0.008 }); },
+  cestinhaDesce: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 340, glide: 135, quando: t, dur: 0.13, vol: 0.12, ataque: 0.006 }); chiado(ctx, destino, { quando: t, dur: 0.18, vol: 0.055, freq: 1100, glide: 2300, q: 0.8 }); tom(ctx, destino, { freq: 420, glide: 640, quando: t + 0.17, dur: 0.06, vol: 0.05, ataque: 0.01 }); },
+  cestinhaSobe: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 0.3, vol: 0.075, freq: 800, glide: 2700, q: 0.7 }); for (let i = 0; i < 7; i++) tom(ctx, destino, { freq: 760 + ((i * 5) % 7) * 120, glide: 1150 + ((i * 3) % 5) * 130, quando: t + 0.2 + i * 0.085, dur: 0.045, vol: 0.036, ataque: 0.003 }); },
+  tralhaNoBalde: ({ ctx, destino, t, n }) => { const f = 410 + (n % 3) * 55; for (const [k, v] of [[1, 0.1], [2.76, 0.05], [5.4, 0.022]] as const) tom(ctx, destino, { freq: f * k, quando: t, dur: 0.34 / Math.sqrt(k), vol: v, ataque: 0.002 }); tom(ctx, destino, { freq: 180, glide: 90, quando: t, dur: 0.12, vol: 0.1, ataque: 0.003 }); for (let i = 0; i < 2; i++) tom(ctx, destino, { freq: f * 1.12, quando: t + 0.17 + i * 0.11, dur: 0.12, vol: 0.05 - i * 0.02, ataque: 0.002 }); },
+  fichaNoBalde: ({ ctx, destino, t }) => { for (let i = 0; i < 3; i++) tom(ctx, destino, { freq: 560 + i * 60, glide: 470 + i * 50, quando: t + i * 0.09, dur: 0.06, vol: 0.1 - i * 0.025, ataque: 0.002, tipo: 'triangle' }); for (const [i, g] of [[0, 0], [1, 2], [2, 4]] as const) tom(ctx, destino, { freq: nota(DO + 12 + PENTA[g]), quando: t + 0.05 + i * 0.07, dur: 0.3, vol: 0.05, ataque: 0.003, tipo: 'triangle' }); },
   raboNoBarro: ({ ctx, destino, t, n }) => {
     tom(ctx, destino, { freq: n % 2 ? 150 : 168, glide: 62, quando: t, dur: 0.16, vol: 0.13, ataque: 0.003, tipo: 'sine' });
     chiado(ctx, destino, { quando: t, dur: 0.12, vol: 0.09, freq: 900, glide: 380, q: 0.8 });

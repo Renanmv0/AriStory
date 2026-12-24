@@ -734,3 +734,35 @@ export function flashDaFoto(color: number): THREE.MeshBasicMaterial {
   });
   return materialDoFlash;
 }
+
+/**
+ * O CORAÇÃO DA CONFIANÇA (a pescaria dos chalés): um quadradinho por cópia que olha sempre para a câmera e se desenha
+ * sozinho. `aCheio` diz o quê: de 0 a 1 é o coração enchendo de baixo para cima; −1 é o "!" do susto. O tamanho é a
+ * escala da cópia (zero esconde). Um desenho só para todos.
+ */
+export function coracaoQueEnche(cores: { cheio: number; vazio: number; borda: number }): THREE.ShaderMaterial {
+  const cor = (c: number): { value: THREE.Color } => ({ value: new THREE.Color(c) });
+  return new THREE.ShaderMaterial({
+    uniforms: { uCheio: cor(cores.cheio), uVazio: cor(cores.vazio), uBorda: cor(cores.borda), uTempo: { value: 0 } }, transparent: true, depthTest: false, depthWrite: false,
+    vertexShader: `
+      attribute float aCheio; varying float vCheio; varying vec2 vP;
+      void main() {
+        vCheio = aCheio; vP = position.xy;
+        vec4 c = modelViewMatrix * instanceMatrix * vec4(0.0, 0.0, 0.0, 1.0); float tam = length(instanceMatrix[0].xyz);
+        c.xy += position.xy * tam; gl_Position = projectionMatrix * c;
+      }`,
+    fragmentShader: `
+      uniform vec3 uCheio; uniform vec3 uVazio; uniform vec3 uBorda; uniform float uTempo; varying float vCheio; varying vec2 vP;
+      float d2(vec2 v) { return dot(v, v); }
+      float coracao(vec2 p) { p.x = abs(p.x); if (p.y + p.x > 1.0) return sqrt(d2(p - vec2(0.25, 0.75))) - 0.35355; return sqrt(min(d2(p - vec2(0.0, 1.0)), d2(p - 0.5 * max(p.x + p.y, 0.0)))) * sign(p.x - p.y); }
+      float barra(vec2 p, vec2 a, vec2 b, float r0, float r1) { vec2 q = p - a, e = b - a; float h = clamp(dot(q, e) / dot(e, e), 0.0, 1.0); return length(q - e * h) - mix(r0, r1, h); }
+      void main() {
+        vec2 p = vP * 1.42; float d; vec3 dentro;
+        if (vCheio < -0.5) { d = min(barra(p, vec2(0.0, -0.05), vec2(0.0, 0.52), 0.07, 0.13), length(p - vec2(0.0, -0.42)) - 0.11); dentro = uCheio; }
+        else { vec2 q = p + vec2(0.0, 0.5); d = coracao(q); float nivel = mix(0.0, 1.12, clamp(vCheio, 0.0, 1.0)) + sin(p.x * 7.0 + uTempo * 5.0) * 0.025; dentro = mix(uVazio, uCheio, smoothstep(0.02, -0.02, q.y - nivel)); dentro = mix(dentro, vec3(1.0), smoothstep(0.02, -0.02, length((q - vec2(-0.26, 0.8)) * vec2(1.0, 1.4)) - 0.075) * 0.75); }
+        float px = fwidth(d), fora = 1.0 - smoothstep(0.1 - px, 0.1 + px, d); if (fora < 0.01) discard;
+        gl_FragColor = vec4(mix(dentro, uBorda, smoothstep(-px, px, d)), fora);
+        #include <colorspace_fragment>
+      }`,
+  });
+}

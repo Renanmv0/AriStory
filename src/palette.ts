@@ -4194,6 +4194,18 @@ export const PALETTE = {
   castorEntalhado: 0xc08a55, castorEntalhadoClaro: 0xe2bb86, castorEntalhadoEscuro: 0x7c4f2e,
   raioComum: 0xcfe8f7, raioRaro: 0xffd3dc, raioDourado: 0xffe6a0, raioSecreto: 0xffc9b0,
   moedinhaDoRio: 0xcc8250, moedinhaDoRioClara: 0xf0b98a,
+  // ---- a PESCARIA SEM ANZOL (`world/chales/peixes.ts`, `varaDeCestinha.ts`)
+  peixeBolota: 0xf3bb62, peixeBolotaCapa: 0x9a6237, peixeBolotaBarriga: 0xffe6bb,
+  peixeLambari: 0xe3f4f5, peixeLambariDorso: 0x8fc7d6, peixeLambariCauda: 0xf26b4c,
+  peixeCarpa: 0xfff3e4, peixeCarpaMancha: 0xf27a3d,
+  peixeListrado: 0xffd65c, peixeListra: 0x6d4a9c, peixeListradoCauda: 0xf59ac0,
+  peixeBigode: 0xa79be0, peixeBigodeClaro: 0xe6e0ff, peixeBigodeFio: 0xf6f1ff,
+  peixeOlho: 0x2b2340, peixeBlush: 0xf58fa0, peixeBoca: 0xe07a86,
+  miolinho: 0xf7dca8, miolinhoCasca: 0xcf9350,
+  panoXadrezMeio: 0xf6b0a4, vimeClaro: 0xe6bb78, vimeEscuro: 0xb98146,
+  bambu: 0xd9c06a, bambuNo: 0xa98c3f, linhaDePesca: 0xfdfaf0, boinhaVermelha: 0xe85a4f,
+  tralhaBota: 0x4f8f6a, tralhaBotaSola: 0x33493d, tralhaPatinho: 0xffd23f, tralhaBico: 0xf58a3a, tralhaLata: 0xc9d3db, tralhaXicara: 0xf3a7b8, tralhaLente: 0x7ec4e8, tralhaGuarda: 0xf0566e,
+  confianca: 0xf2607d, confiancaVazia: 0x5c3550, confiancaBorda: 0xfff6ea,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

@@ -3,6 +3,7 @@ import { RODA } from '../../world/chales/cantinhos';
 import { TRONCOS_CAIDOS } from '../../world/chales/floresta';
 import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, doRio, naAgua, noRio, pisoEm } from '../../world/chales/planta';
 import { LAMPIOES } from '../../world/chales/trilhas';
+import { PESQUEIRO, TOPO_DO_PESQUEIRO, noPesqueiro } from '../../world/chales/pesqueiro';
 import { CAIS } from '../../world/chales/travessias';
 
 /**
@@ -15,10 +16,15 @@ import { CAIS } from '../../world/chales/travessias';
 const naPonte = (x: number, z: number): { a: number; b: number } => { const dx = x - EIXO_DA_PONTE.x, dz = z - EIXO_DA_PONTE.z; return { a: dx * EIXO_DA_PONTE.ux + dz * EIXO_DA_PONTE.uz, b: -dx * EIXO_DA_PONTE.uz + dz * EIXO_DA_PONTE.ux }; };
 const noCais = (x: number, z: number): { a: number; b: number } => { const dx = x - CAIS.x, dz = z - CAIS.z; return { a: dx * CAIS.ux + dz * CAIS.uz, b: -dx * CAIS.uz + dz * CAIS.ux }; };
 
-/** a altura em que se pisa: a da planta e o cais */
+/** o quadro do pesqueiro (`a` da água para a terra) */
+const noTablado = (x: number, z: number): { a: number; b: number } => { const Q = PESQUEIRO, dx = x - Q.x, dz = z - Q.z; return { a: dx * Q.ux + dz * Q.uz, b: -dx * Q.uz + dz * Q.ux }; };
+
+/** a altura em que se pisa: a da planta, o cais e o pesqueiro */
 export function pisoDosChales(x: number, z: number): number {
   const c = noCais(x, z);
   if (Math.abs(c.b) < CAIS.largura / 2 + 0.05 && c.a > CAIS.dentro - 0.1 && c.a < CAIS.fora + 0.15) return 0.035;
+  const q = noTablado(x, z), Q = PESQUEIRO;
+  if (Math.abs(q.b) < Q.largura / 2 + 0.05 && q.a > Q.dentro - 0.1 && q.a < Q.fora + 0.12) return TOPO_DO_PESQUEIRO;
   return pisoEm(x, z);
 }
 
@@ -34,7 +40,8 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
     const p = noRio(s), l = lado * (p.meia - 0.95), x = p.x + p.nx * l, z = p.z + p.nz * l, beira = naAgua(s, lado * (p.meia - 0.2)), q = naPonte(beira.x, beira.z), c = noCais(beira.x, beira.z);
     if (Math.abs(q.b) < L + 0.35 && Math.abs(q.a) < PONTE.meia + 1) continue; // a boca da ponte
     if (Math.abs(s - S.pedras) < 1.05) continue; // a das pedras
-    if (Math.abs(c.b) < CAIS.largura / 2 + 0.3 && c.a > 0) continue; // e a do cais
+    if (Math.abs(c.b) < CAIS.largura / 2 + 0.3 && c.a > 0) continue; // a do cais
+    const f = noTablado(beira.x, beira.z); if (Math.abs(f.b) < PESQUEIRO.largura / 2 + 0.25 && f.a > 0) continue; // e a do pesqueiro
     w.blockBox(x, z, passo * 0.62 + 0.1, 0.62, Math.atan2(p.tz, p.tx));
   }
   // ---- a ponte: os dois guarda-corpos de ponta a ponta
@@ -47,6 +54,9 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   for (const b of [-1, 1]) muro(w, ...doCais(CAIS.dentro, b * M), ...doCais(beira + 0.7, b * M), 0.1);
   muro(w, ...doCais(CAIS.dentro - 0.02, -M), ...doCais(CAIS.dentro - 0.02, M), 0.1);
   muro(w, ...doCais(CAIS.fora - 1.7, -M - 0.5), ...doCais(CAIS.fora + 1.0, -M - 0.5), 0.3); // o cavalete das boias
+  // ---- o pesqueiro: os lados, a ponta (as almofadas), e o cavalete das varas na terra
+  const Tb = PESQUEIRO, fm = Tb.largura / 2, terra = Tb.fora - Tb.dentro; for (const b of [-1, 1]) muro(w, ...noPesqueiro(0, b * fm), ...noPesqueiro(2.75, b * fm), 0.1);
+  muro(w, ...noPesqueiro(0.42, -fm), ...noPesqueiro(0.42, fm), 0.3); muro(w, ...noPesqueiro(terra - 1.2, fm + 0.28), ...noPesqueiro(terra + 0.3, fm + 0.28), 0.14); w.blockCircle(...noPesqueiro(terra - 0.35, -(fm + 0.12)), 0.12);
   // ---- a barragem atravessada, e a casa grande: uma perna em cada margem
   const e = EIXO_DA_BARRAGEM; muro(w, e.x - e.ux * (e.meia + 1.7), e.z - e.uz * (e.meia + 1.7), e.x + e.ux * (e.meia + 1.7), e.z + e.uz * (e.meia + 1.7), 1.3);
   for (const s of [-1, 1]) w.blockBox(CASA.x + s * (CASA.dentro + CASA.fora) / 2, CASA.z, (CASA.fora - CASA.dentro) / 2 + 0.05, CASA.fundo + 0.05);
