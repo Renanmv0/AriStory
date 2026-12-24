@@ -475,12 +475,14 @@ export const casa: SceneDef = {
     w.interact({
       id: 'casa:banheiro',
       x: xBanheiro, z: z0 + 1.2, radius: 1.3,
-      label: 'Bater na porta do banheiro', icon: '🚪',
+      label: 'Porta do banheiro', icon: '🚪',
       highlight: portaBanheiro,
       onInteract: () =>
         conversa([
-          [R, 'Tem alguém aí?'],
-          [A, 'É o Guillermo. Ele vem tanto aqui que já tem horário no banheiro.'],
+          // a conversa é do Renan (2026-12-24)
+          [R, 'Você lavou o banheiro ontem?'],
+          [A, 'Ih, esqueci, amor.'],
+          [R, 'Oh, Deus…'],
         ]),
     });
 
