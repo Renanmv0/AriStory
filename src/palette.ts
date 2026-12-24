@@ -4095,6 +4095,17 @@ export const PALETTE = {
   chaleLatao: 0xe0b458,
   chaleTerraDeVaso: 0x6b4a34,
   chaleFumaca: 0xf4f2ee,
+  // o Chalé VIP: ardósia, cedro, aço escuro, linho e a água acesa
+  vipTelha: 0x4d5a66,
+  vipCedro: 0xd99a5e,
+  vipCedroClaro: 0xe8b47c,
+  vipAco: 0x3b3d44,
+  vipLinho: 0xf6ecdc,
+  vipManta: 0xb5654f,
+  vipAgua: 0x7edbe0,
+  vipAguaFunda: 0x3fb0bd,
+  vipFogo: 0xff9a3c,
+  vipFogoClaro: 0xffdc7a,
   // a floresta
   pinheiroAltoFundo: 0x2c6148,
   pinheiroAltoMeio: 0x3f8259,

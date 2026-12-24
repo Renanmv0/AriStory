@@ -2193,3 +2193,13 @@ verdade (`.claude/skills/aristory-testar`). Peça que ninguém usa não entra no
 - a tomada de perto vem de CIMA dos ombros (2,75 m de altura, a dupla a 2,35 do painel): as cabeças ficam na beira de baixo do
   quadro e não tapam nada; no celular em pé a câmera vai e volta de uma ponta à outra.
 
+## Chalé premium, por fora e por dentro (`world/chales/chaleVip.ts`, `world/chales/chaleVipPorDentro.ts`)
+
+- **"Premium" é vidro alto, aço escuro fino e LUZ EM FIO**: caixilho de aço preto, cedro claro, pedra, latão só no detalhe, e uma ripa
+  fininha acesa (`toon` com `glow`) embaixo de viga, tampo, prateleira e tablado. Nenhuma lâmpada à vista.
+- **Janelão com vista é um canvas próprio** (`paisagem`): o `ShapeGeometry` do vão com o UV refeito na caixa dele, e o material com um
+  tico de luz própria (`emissiveMap`), senão a parede na sombra apaga a paisagem. Três janelas vizinhas são três pedaços da mesma tela.
+- **Sofá em arco** são gomos iguais virados para o centro (`rotation.y = a + π`), do lado da parede: quem senta olha para a câmera.
+- **Redoma de vidro some no claro**: opacidade 0,2 mais dois risquinhos brancos de reflexo (tubo fino) é o que diz que há vidro.
+- **Tubo de chaminé suspensa** para no meio do alto (4,5 m): comprido até a cumeeira, ele riscava a cozinha na isométrica.
+- **Tablado que se pisa** é `g.relevo` com a beira em rampa de 30 cm (`pisoDoSalao`).

@@ -8,7 +8,7 @@ import { arvore } from '../arvores';
 import { fundirComoFundo } from '../fundir';
 import { sorteio } from '../texturasDeChao';
 import { PINTADA, geoPedra, pintada, v3 } from './kit';
-import { BARRANCO, CASA, CHALES, LIMITES, LUGARES, RODA_DA_SORTE, doRio } from './planta';
+import { BARRANCO, CASA, CHALES, LIMITES, LUGARES, RODA_DA_SORTE, VIP, doRio, noVip } from './planta';
 import { PESQUEIRO } from './pesqueiro';
 import { LAMPIOES, TRILHA, naFrente } from './trilhas';
 
@@ -154,6 +154,7 @@ function longeDasCoisas(x: number, z: number): number {
   for (const [q, r] of [[LUGARES.fogueira, 3.4], [LUGARES.ofuro, 2.2], [LUGARES.rede, 2.3], [LUGARES.portico, 3.6], [LUGARES.prainha, 2.4], [LUGARES.roendo, 2.6], [LUGARES.mirante, 1.6], [LUGARES.mural, 2.9], [ANEL, 3.9]] as const) d = Math.min(d, Math.hypot(x - q.x, z - q.z) - r);
   for (const [lx, lz] of LAMPIOES) d = Math.min(d, Math.hypot(x - lx, z - lz) - 0.4);
   const Q = PESQUEIRO, dx = x - Q.x, dz = z - Q.z, a = dx * Q.ux + dz * Q.uz, b = dz * Q.ux - dx * Q.uz; d = Math.min(d, Math.max(a - Q.fora - 0.5, Math.abs(b) - Q.largura / 2 - 1.0));
+  if (x > 11 && z < -8) { const [a, b] = noVip(x, z); d = Math.min(d, Math.max(Math.abs(a - 1.6) - 6.3, Math.abs(b - 1.6) - 6.4)); }
   const D = RODA_DA_SORTE.deque; d = Math.min(d, Math.max(Math.abs(x - (D.x0 + D.x1) / 2) - (D.x1 - D.x0) / 2 - 0.5, Math.abs(z - (D.z0 + D.z1) / 2) - (D.z1 - D.z0) / 2 - 0.5));
   return d;
 }
@@ -201,7 +202,7 @@ export interface FlorestaPronta { /** o que vai para o mundo */ grupo: THREE.Gro
 
 /** os TRONCOS CAÍDOS, à mão: [x, z, giro, comprimento, raio] */
 export const TRONCOS_CAIDOS: ReadonlyArray<readonly [number, number, number, number, number]> = [
-  [-19.4, 22.6, 0.4, 3.0, 0.27], [-24.4, 0.6, -0.5, 2.4, 0.22], [-19.8, -13.4, 0.9, 3.4, 0.3], [18.6, 6.2, -0.35, 2.6, 0.24], [24.6, 8.4, 0.55, 2.8, 0.25], [10.4, 13.4, 1.0, 2.2, 0.2], [21.2, -20.6, 0.2, 3.2, 0.28], [-13.2, 28.6, -0.25, 2.6, 0.24], [21.8, 25.6, 0.8, 2.6, 0.23],
+  [-19.4, 22.6, 0.4, 3.0, 0.27], [-24.4, 0.6, -0.5, 2.4, 0.22], [-19.8, -13.4, 0.9, 3.4, 0.3], [18.6, 6.2, -0.35, 2.6, 0.24], [24.6, 8.4, 0.55, 2.8, 0.25], [10.4, 13.4, 1.0, 2.2, 0.2], [14.9, -20.6, 0.8, 2.6, 0.26], [-13.2, 28.6, -0.25, 2.6, 0.24], [21.8, 25.6, 0.8, 2.6, 0.23],
 ];
 
 export function floresta(vento: Vento): FlorestaPronta {
@@ -210,7 +211,7 @@ export function floresta(vento: Vento): FlorestaPronta {
   const poe = (m: THREE.Object3D | null): void => { if (m) grupo.add(m); };
   const naAgua = (x: number, z: number, f: number): boolean => doRio(x, z).fora < f;
   // ---------------------------------------------- os pinheiros altos: o paredão do fundo, os cantos e a divisa de cá
-  const fundo = (x: number, z: number): boolean => TRILHA(x, z) > 2.2 && (x < -31.4 || z < -30.2 || (x < -15 && z < -20.5 && x + z < -39.5) || (x > 15.5 && z < -20.5 && z < -14.5 - (30 - x) * 0.35)) && !naCachoeira(x, z, 1.5) && !naAgua(x, z, 3.4) && (!dentro(x, z) || livreNaMata(x, z, 0.8));
+  const fundo = (x: number, z: number): boolean => TRILHA(x, z) > 2.2 && (x < -31.4 || z < -30.2 || (x < -15 && z < -20.5 && x + z < -39.5) || (x > 15.5 && z < -24.5)) && !naCachoeira(x, z, 1.5) && !naAgua(x, z, 3.4) && (!dentro(x, z) || livreNaMata(x, z, 0.8));
   const altos = [
     ...espalhar(101, 92, [-47, -47, 46, 40], 2.7, (x, z) => fundo(x, z) && z < 36, [], [0.78, 1.2]),
     ...espalhar(102, 46, [38, -30, 56, 52], 3.0, (x, z) => (x > 40.5 || z > 43) && !naAgua(x, z, 4.5), [], [0.7, 1.05]),
@@ -223,8 +224,8 @@ export function floresta(vento: Vento): FlorestaPronta {
   for (const p of altos) if (dentro(p.x, p.z, 1)) troncos.push([p.x, p.z, 0.42 * p.e]);
   // ---------------------------------------------- as bétulas e as árvores de folha: baixas, em lugar escolhido
   const aMao: ReadonlyArray<readonly [number, number, number, 'b' | 'r' | 'f']> = [
-    [-13.8, 12.6, 1.0, 'b'], [-12.6, 14.0, 0.82, 'b'], [-29.2, 0.4, 1.15, 'b'], [-30.2, 13.4, 1.05, 'b'], [-20.6, -8.8, 0.95, 'b'], [27.6, 8.9, 1.05, 'b'], [29.0, 10.6, 0.85, 'b'], [21.4, -6.6, 0.8, 'b'], [28.6, -10.6, 1.15, 'b'], [27.0, 32.6, 1.0, 'b'], [28.8, 33.4, 0.86, 'b'], [-17.6, 31.0, 1.0, 'b'], [-4.0, 30.6, 0.95, 'b'], [19.6, 10.6, 0.8, 'b'],
-    [-31.8, 27.6, 1.15, 'r'], [-24.4, 30.6, 0.95, 'f'], [-12.0, -14.4, 1.0, 'r'], [-15.8, -13.2, 0.85, 'f'], [29.4, 3.4, 0.9, 'f'], [14.6, -17.4, 0.8, 'r'], [29.0, 24.4, 1.0, 'r'], [28.4, 29.6, 0.95, 'f'], [-30.4, -4.4, 1.0, 'r'], [-11.2, -20.6, 1.1, 'r'], [-14.6, -24.4, 1.15, 'f'],
+    [-13.8, 12.6, 1.0, 'b'], [-12.6, 14.0, 0.82, 'b'], [-29.2, 0.4, 1.15, 'b'], [-30.2, 13.4, 1.05, 'b'], [-20.6, -8.8, 0.95, 'b'], [27.6, 8.9, 1.05, 'b'], [29.0, 10.6, 0.85, 'b'], [14.6, -24.0, 0.9, 'b'], [30.8, -8.2, 1.0, 'b'], [27.0, 32.6, 1.0, 'b'], [28.8, 33.4, 0.86, 'b'], [-17.6, 31.0, 1.0, 'b'], [-4.0, 30.6, 0.95, 'b'], [19.6, 10.6, 0.8, 'b'],
+    [-31.8, 27.6, 1.15, 'r'], [-24.4, 30.6, 0.95, 'f'], [-12.0, -14.4, 1.0, 'r'], [-15.8, -13.2, 0.85, 'f'], [30.7, -5.4, 0.9, 'f'], [14.6, -17.4, 0.8, 'r'], [29.0, 24.4, 1.0, 'r'], [28.4, 29.6, 0.95, 'f'], [-30.4, -4.4, 1.0, 'r'], [-11.2, -20.6, 1.1, 'r'], [-14.6, -24.4, 1.15, 'f'],
   ];
   const beirada = espalhar(104, 34, [-46, 33.5, 40, 42], 3.0, (x, z) => (z > 37 || x < -31.5) && !naAgua(x, z, 3.4), [], [0.8, 1.1]).concat(espalhar(105, 20, [34.5, -28, 40, 44], 3.0, (x, z) => !naAgua(x, z, 3.4), [], [0.8, 1.1]));
   const porTipo = { b: [] as PostoNaMata[], r: [] as PostoNaMata[], f: [] as PostoNaMata[] };
@@ -265,7 +266,7 @@ export function floresta(vento: Vento): FlorestaPronta {
   poe(fundirComoFundo(parado));
   poe(folhasSecas(260, (s) => { const x = LIMITES.x0 + s() * 60, z = LIMITES.z0 + s() * 60; return livreNaMata(x, z, -0.3) ? [x, z] : null; }, 9));
   // ---------------------------------------------- a sombra mole da mata: o chão escurece embaixo das árvores, num lote
-  const manchas = [...altos.filter((p) => dentro(p.x, p.z, 9)).map((p) => ({ ...p, e: p.e * 7.4 })), ...[...porTipo.b, ...porTipo.r, ...porTipo.f].filter((p) => dentro(p.x, p.z, 7)).map((p) => ({ ...p, e: p.e * 5.2 })), ...arbustos.map((p) => ({ ...p, e: p.e * 2.6 })), ...CHALES.map((c) => ({ x: c.x, z: c.z, e: 11, giro: 0, tipo: 0 })), { x: CASA.x - 6.8, z: CASA.z, e: 15, giro: 0, tipo: 0 }, { x: CASA.x + 6.8, z: CASA.z, e: 15, giro: 0, tipo: 0 }];
+  const manchas = [...altos.filter((p) => dentro(p.x, p.z, 9)).map((p) => ({ ...p, e: p.e * 7.4 })), ...[...porTipo.b, ...porTipo.r, ...porTipo.f].filter((p) => dentro(p.x, p.z, 7)).map((p) => ({ ...p, e: p.e * 5.2 })), ...arbustos.map((p) => ({ ...p, e: p.e * 2.6 })), ...CHALES.map((c) => ({ x: c.x, z: c.z, e: 11, giro: 0, tipo: 0 })), { x: VIP.x, z: VIP.z, e: 14, giro: 0, tipo: 0 }, { x: VIP.x + 4.6, z: VIP.z - 1.6, e: 12, giro: 0, tipo: 0 }, { x: CASA.x - 6.8, z: CASA.z, e: 15, giro: 0, tipo: 0 }, { x: CASA.x + 6.8, z: CASA.z, e: 15, giro: 0, tipo: 0 }];
   const sombra = lote(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), tintaDeLuz(P.sombraDaMata, 0.5), manchas, undefined, 0.006, true);
   if (sombra) { sombra.receiveShadow = false; sombra.renderOrder = 2; poe(sombra); }
   const agulhas = lote(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), nevoa(P.agulhasSecas, 0.42), altos.filter((p) => dentro(p.x, p.z, 9)).map((p) => ({ ...p, e: p.e * 5.4 })), undefined, 0.004, true);

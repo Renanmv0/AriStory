@@ -11,12 +11,13 @@
  *   colisores e da água, as memórias;
  * - OBRA: a missão dos cinco gravetos: antes do pedido eles não existem, cada um pego no lugar, recarregar no meio, a
  *   barragem pronta, as rabadas, o coração em cima dela e o de novo;
+ * - VIP: o Chalé VIP: a porta sem e com a chave, a primeira vez lá dentro, cada interação do salão, o peso e a saída;
  * - PESO: os desenhos e os triângulos (o teto de cada vista).
  *
  * O relógio é do TESTE: a página não desenha sozinha, cada passo do jogo é de 0,05 s, e só a foto desenha — por isso
  * uma descida de um minuto roda em segundos.
  *
- * Uso: node scripts/chales.mjs /tmp/ch   (SO=fora|andar|boia|fazer|obra|peso; IDS=ofuro,foto; QUEM=renan; CEL=1; SEM_FOTOS=1)
+ * Uso: node scripts/chales.mjs /tmp/ch   (SO=fora|andar|boia|fazer|obra|vip|peso; IDS=ofuro,foto; QUEM=renan; CEL=1; SEM_FOTOS=1)
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -28,8 +29,8 @@ const falhas = [], erros = [], ok = (c, m) => { console.log(`${c ? '✓' : '✗'
 const p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 960, height: 600 } }); p.setDefaultTimeout(60000);
 p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 400)); });
 
-const abrir = async (q = '/?aeroporto&chales') => {
-  await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.jogo?.current?.def?.id === 'chales' && !window.jogo.transitioning); await p.waitForTimeout(500);
+const abrir = async (q = '/?aeroporto&chales', cena = 'chales') => {
+  await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction((c) => window.jogo?.current?.def?.id === c && !window.jogo.transitioning, cena); await p.waitForTimeout(cena === 'chales' ? 500 : 50);
   await p.evaluate((quem) => {
     const j = window.jogo; if (quem === 'renan' && j.playerName() !== 'Renan') j.swapCharacters();
     // ---- o relógio na mão: ninguém desenha fora da foto
@@ -59,7 +60,7 @@ const viver = async (id, { quer = [], fotos = /./, teto = 60 } = {}) => {
   for (let n = 0; n < teto; n++) { const r = await p.evaluate(() => window.rodar(700)); if (r.fim) return true; if (r.pede) { await p.evaluate(() => window.andar(18)); if (fotos?.test(r.pede)) await foto(`${curto}-${r.pede}`); await p.evaluate(() => window.segue()); } }
   return false;
 };
-const estado = () => p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(), d = window.aristoryAeroporto.chales; return { preso: j.player.locked, camera: j.emCameraDeCena(), livres: window.livre(a.x, a.z, 0.3) && window.livre(b.x, b.z, 0.3), piso: Math.abs(j.player.position.y - d.piso(a.x, a.z)) < 0.05, falas: window.falas, traje: j.traje ?? 'normal', onde: [+a.x.toFixed(1), +a.z.toFixed(1)] }; });
+const estado = () => p.evaluate(() => { const j = window.jogo, a = j.playerPosition(), b = j.companionPosition(), c = window.aristoryAeroporto.chales, d = { piso: j.current.def.id === 'chale-vip' ? c.pisoDoVip : c.piso }; return { preso: j.player.locked, camera: j.emCameraDeCena(), livres: window.livre(a.x, a.z, 0.3) && window.livre(b.x, b.z, 0.3), piso: Math.abs(j.player.position.y - d.piso(a.x, a.z)) < 0.05, falas: window.falas, traje: j.traje ?? 'normal', onde: [+a.x.toFixed(1), +a.z.toFixed(1)] }; });
 const devolvido = async (id, fim) => { await p.evaluate(() => window.andar(8)); const e = await estado(); ok(fim && !e.preso && !e.camera && e.livres && e.piso && e.traje === 'normal', `${id}: ${e.falas.filter((f) => f[0] !== '?').length} falas, tudo devolvido${fim ? '' : ' — NÃO ACABOU'}${e.preso ? ' — presos' : ''}${e.camera ? ' — a câmera ficou' : ''}${e.livres ? '' : ` — dentro de um colisor em ${e.onde}`}${e.piso ? '' : ' — fora do piso'}${e.traje === 'normal' ? '' : ' — ainda de banho'}`); return e; };
 const memoria = (id) => p.evaluate((i) => window.jogo.save.memories.some((m) => m.id === i), id);
 
@@ -101,7 +102,7 @@ if (faz('boia')) {
   await devolvido('a descida de boia', await p.evaluate(() => !!window.fim)); ok(await memoria('chales-boia'), 'a memória "Rio abaixo"');
 }
 
-const TODAS = { 'chales:foto': { quer: [] }, 'chales:ponte': {}, 'chales:ofuro': { quer: ['Entrar', 'Ficar'] }, 'chales:cogumelos': {}, 'chales:toco': {}, 'chales:gravetinho': {}, 'chales:rede': { quer: ['Ficar'] }, 'chales:fogueira': { quer: ['Sentar'] }, 'chales:tronco-dos-chales': {}, 'chales:tronco-da-fogueira': {}, 'chales:tronco-do-remanso': {}, 'chales:nosso-chale': {}, 'chales:casa-grande': {} };
+const TODAS = { 'chales:vip-porta': {}, 'chales:vip-sofa': { quer: ['Ficar'] }, 'chales:vip-banheira': {}, 'chales:foto': { quer: [] }, 'chales:ponte': {}, 'chales:ofuro': { quer: ['Entrar', 'Ficar'] }, 'chales:cogumelos': {}, 'chales:toco': {}, 'chales:gravetinho': {}, 'chales:rede': { quer: ['Ficar'] }, 'chales:fogueira': { quer: ['Sentar'] }, 'chales:tronco-dos-chales': {}, 'chales:tronco-da-fogueira': {}, 'chales:tronco-do-remanso': {}, 'chales:nosso-chale': {}, 'chales:casa-grande': {} };
 if (faz('fazer')) {
   await abrir();
   for (const [id, o] of Object.entries(TODAS)) { if (IDS && !IDS.some((i) => id.includes(i))) continue; await devolvido(id, await viver(id, o)); await devolvido(`${id} (outra vez)`, await viver(id, { ...o, fotos: null })); }
@@ -115,6 +116,24 @@ if (faz('obra')) {
   for (let i = 0; i < 5; i++) { if (i === 3) { await p.waitForTimeout(600); await abrir(); await p.evaluate(() => window.andar(3)); ok(await gravetos() === 2, 'recarregar no meio: faltam dois'); } const onde = await p.evaluate((k) => { const q = window.acha(`chales:graveto-${k}`); window.jogo.releasePlayer(q.x + 0.5, q.z + 0.5, -2.3); window.jogo.releaseCompanion(q.x + 1.3, q.z, -2.3); return [q.x, q.z]; }, i); await p.evaluate(() => window.andar(30)); await foto(`graveto-${i}-${onde.join('_')}`); await viver(`chales:graveto-${i}`, { fotos: i === 4 ? /./ : null }); await p.evaluate(() => window.andar(20)); }
   await foto('graveto-maco'); await devolvido('a barragem pronta', await viver('chales:tora')); ok(await memoria('chales-barragem'), 'a memória "Padrinhos da barragem"');
   await p.evaluate(() => { const j = window.jogo; j.releasePlayer(10.4, 17.8, 0); return window.andar(60); }); await foto('obra-depois'); await devolvido('a Dona Tora outra vez', await viver('chales:tora', { fotos: null })); ok(await gravetos() === 0, 'nenhum graveto sobrando');
+}
+
+if (faz('vip')) {
+  // ---- a porta: sem a chave ela é só conversa; com a chave, leva para dentro, e a primeira vez toca sozinha
+  await abrir('/?aeroporto&chales'); ok(await viver('chales:vip-porta', { fotos: null }) && await p.evaluate(() => window.jogo.current.def.id) === 'chales', 'sem a chave, a porta do Chalé VIP não abre');
+  await p.evaluate(() => { const j = window.jogo; j.ganharChaveiro('chave-do-chale'); window.tocar('chales:vip-porta'); });
+  for (let n = 0; n < 40 && await p.evaluate(() => window.jogo.current.def.id) === 'chales'; n++) { const r = await p.evaluate(() => window.rodar(60)); if (r.pede) await p.evaluate(() => window.segue()); await p.waitForTimeout(60); }
+  ok(await p.evaluate(() => window.jogo.current.def.id) === 'chale-vip', 'com a chave do chaveiro, a porta leva para dentro');
+  for (let n = 0; n < 40 && !(await memoria('chales-vip')); n++) { await p.evaluate(() => { window.fim = false; }); const r = await p.evaluate(() => window.rodar(700)); if (r.pede) { await p.evaluate(() => window.andar(18)); await foto(`vip-chegada-${n}`); await p.evaluate(() => window.segue()); } }
+  await devolvido('a primeira vez no Chalé VIP', await memoria('chales-vip')); await p.waitForTimeout(700);
+  // ---- dentro: tudo alcançável, cada interação, e a saída
+  await abrir('/?aeroporto&chales&vip', 'chale-vip'); const r = await p.evaluate(async () => { const j = window.jogo; await window.andar(5); const a = j.playerPosition(), pts = window.varrer(a.x, a.z), achou = new Set(); for (const [x, z] of pts) { const q = window.quem(x, z); if (q?.id) achou.add(q.id); } const todos = j.current.world.interactables.filter((i) => i.id && i.available).map((i) => i.id); return { n: pts.length, todos: todos.length, faltam: todos.filter((i) => !achou.has(i)), preso: j.player.locked, i: j.renderer.info.render.calls }; });
+  ok(r.n > 900 && !r.faltam.length && !r.preso, `${r.n} pontos pisáveis lá dentro, e os ${r.todos} prompts alcançáveis${r.faltam.length ? ` — FALTAM: ${r.faltam.join(', ')}` : ''}, sem repetir a chegada`);
+  const DENTRO = { 'vip:sofa': { quer: ['Ficar'] }, 'vip:cama': { quer: ['Beijinho', 'Conchinha', 'Cochilar', 'Levantar'] }, 'vip:redomas': {}, 'vip:vitrola': { quer: ['Dançar'] }, 'vip:cozinha': {}, 'vip:banho': {} };
+  for (const [id, o] of Object.entries(DENTRO)) { if (IDS && !IDS.some((i) => id.includes(i))) continue; await devolvido(id, await viver(id, o)); if (id !== 'vip:vitrola') await devolvido(`${id} (outra vez)`, await viver(id, { quer: id === 'vip:cama' ? ['Levantar'] : [], fotos: null })); }
+  const peso = await p.evaluate(async () => { const j = window.jogo; j.releasePlayer(0.6, 2.2, 0.7); j.releaseCompanion(1.4, 2.8, 0.7); await window.andar(60); window.retratar(); return j.renderer.info.render; }); ok(peso.calls < 330, `o salão: ${peso.calls} desenhos, ${Math.round(peso.triangles / 1000)} mil triângulos`); await foto('vip-salao');
+  await p.evaluate(() => { window.acha('door:chales:vip').trigger(window.jogo); }); for (let n = 0; n < 40 && await p.evaluate(() => window.jogo.current.def.id) !== 'chales'; n++) { await p.evaluate(() => window.andar(10)); await p.waitForTimeout(80); }
+  await p.evaluate(() => window.andar(10)); const e = await estado(); ok(await p.evaluate(() => window.jogo.current.def.id) === 'chales' && e.livres && e.piso, 'a saída leva ao deque, com os dois em cima dele'); await foto('vip-saida'); await devolvido('chales:vip-banheira (com a chave)', await viver('chales:vip-banheira', { quer: ['Entrar', 'Ficar'] })); ok(await memoria('chales-vip-banheira'), 'a memória "O sabor é rosa"');
 }
 
 if (faz('peso')) {

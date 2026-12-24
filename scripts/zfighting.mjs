@@ -62,6 +62,16 @@ const PECAS = [
   // a roda da sorte e o tablado da pescaria, também nos chalés (SEM_FUNDIR=1)
   ['roda-da-sorte', 'chales', [], 'aeroporto'],
   ['pesqueiro', 'chales', [], 'aeroporto'],
+  // o Chalé VIP, por fora e por dentro (SEM_FUNDIR=1)
+  ['chale-vip', 'chales', [], 'aeroporto'],
+  ['casca-do-salao', 'chale-vip', [], 'aeroporto'],
+  ['cozinha-do-vip', 'chale-vip', [], 'aeroporto'],
+  ['cama-do-vip', 'chale-vip', [], 'aeroporto'],
+  ['sala-do-fogo', 'chale-vip', [], 'aeroporto'],
+  ['redomas', 'chale-vip', [], 'aeroporto'],
+  ['vitrola', 'chale-vip', [], 'aeroporto'],
+  ['canto-de-ler', 'chale-vip', [], 'aeroporto'],
+  ['banho-do-vip', 'chale-vip', [], 'aeroporto'],
   // o provador de Natal na beira do portão (NATAL.md §5.14)
   ['provador-de-natal', 'villa-lobos&ate=dia', [], 'natal'],
   // o tablado das coelhinhas na praça da roda (`world/natal/tabladoDasCoelhas.ts`, só no dia 25)

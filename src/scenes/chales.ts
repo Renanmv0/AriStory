@@ -8,6 +8,8 @@ import { colisoresDosChales, pisoDosChales } from '../eventos/chales/colisores';
 import { depuracaoDaBoia, descerORio } from '../eventos/chales/descerORio';
 import { oQueFazerNosChales } from '../eventos/chales/oQueFazer';
 import { depuracaoDaRoda, rodaDaSorteNosChales } from '../eventos/chales/girarARoda';
+import { chaleVipPorFora } from '../eventos/chales/chaleVip';
+import { pisoDoSalao } from '../eventos/chales/dentroDoVip';
 import { muralDosChaveiros } from '../eventos/chales/mural';
 import { GRAVETOS, obraDosCastores } from '../eventos/chales/obraDosCastores';
 import { depuracaoDaPescaria, pescariaSemAnzol } from '../eventos/chales/pescaria';
@@ -17,11 +19,12 @@ import { Cachoeira } from '../world/chales/cachoeira';
 import { Ofuro, arvoreRoida, lampioesDaTrilha, porticoDeTroncos, rodaDaFogueira } from '../world/chales/cantinhos';
 import { CasaGrande } from '../world/chales/casaGrande';
 import { Chalezinho, JEITOS } from '../world/chales/chalezinho';
+import { ChaleVip } from '../world/chales/chaleVip';
 import { floresta, livreNaMata } from '../world/chales/floresta';
 import { pesqueiro } from '../world/chales/pesqueiro';
 import { RodaDaSorte } from '../world/chales/rodaDaSorte';
 import type { MuralDeChaveiros } from '../world/chales/muralDeChaveiros';
-import { CASA, CHALES, LIMITES, LUGARES, PEDRAS_DE_PULAR, S, doRio } from '../world/chales/planta';
+import { CASA, CHALES, LIMITES, LUGARES, PEDRAS_DE_PULAR, S, VIP, doRio, doVip } from '../world/chales/planta';
 import { barranco, gramadoDasMargens, rioDosChales } from '../world/chales/terreno';
 import { LAMPIOES, pintarAsTrilhas } from '../world/chales/trilhas';
 import { PILASTRAS_DA_PONTE, boiaDeDois, caisDaBoia, pedrasDePular, ponteDosChales } from '../world/chales/travessias';
@@ -38,7 +41,7 @@ const AMBIENTE: SceneAmbient = {
 };
 
 /** o que o teste lê (`scripts/chales.mjs`): a conta do rio, o piso e a descida de boia */
-export const depuracaoDosChales = { doRio, piso: pisoDosChales, gravetos: GRAVETOS, boia: depuracaoDaBoia, roda: depuracaoDaRoda, pescaria: depuracaoDaPescaria, mural: null as MuralDeChaveiros | null };
+export const depuracaoDosChales = { doRio, piso: pisoDosChales, pisoDoVip: pisoDoSalao, gravetos: GRAVETOS, boia: depuracaoDaBoia, roda: depuracaoDaRoda, pescaria: depuracaoDaPescaria, mural: null as MuralDeChaveiros | null };
 
 export const chales: SceneDef = {
   id: 'chales',
@@ -46,6 +49,8 @@ export const chales: SceneDef = {
   subtitle: 'aqui o relógio é o rio',
   ambient: AMBIENTE,
   spawn: { x: LUGARES.portico.x + 1.4, z: LUGARES.portico.z, facing: Math.PI / 2 },
+  // (quem sai do Chalé VIP pisa no deque, de costas para a porta)
+  entries: { vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
   build(w) {
     const g = w.game, vento = new Vento();
     w.setBounds(LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
@@ -59,6 +64,7 @@ export const chales: SceneDef = {
     // ---------------------------------------------------------------- as casas e as travessias
     const casa = new CasaGrande(), roda = new RodaDaSorte(); w.add(w.place(casa.group, CASA.x, 0, CASA.z), roda.group);
     const casinhas = CHALES.map((c) => { const k = new Chalezinho(JEITOS[c.nome]); w.add(w.place(k.group, c.x, 0, c.z, c.giro)); return k; });
+    const vip = new ChaleVip(vento); w.add(w.place(vip.group, VIP.x, 0, VIP.z, VIP.giro));
     w.add(ponteDosChales()); w.add(pedrasDePular()); w.add(caisDaBoia()); w.add(pesqueiro());
     const boia = boiaDeDois(); w.add(boia);
     // ---------------------------------------------------------------- a mata e os cantinhos
@@ -73,6 +79,7 @@ export const chales: SceneDef = {
     // ---------------------------------------------------------------- o que se faz
     const t0 = relogio(w), cam = new CameraDePerto(g, t0), comuns = { cam, t: t0, turma, agua: rio.agua };
     const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
+    chaleVipPorFora(w, { cam, t: t0 });
     // (o táxi e o aeroporto pequeno são a próxima etapa: por enquanto o pórtico leva de volta ao saguão)
     w.door({ x: LUGARES.portico.x - 2.4, z: LUGARES.portico.z, to: CENA_DO_AEROPORTO, entry: 'porta', label: 'Voltar para o aeroporto', icon: '✈️' });
     let primeiro = true, t = 0;
@@ -80,7 +87,7 @@ export const chales: SceneDef = {
       if (primeiro) { primeiro = false; g.relevo(pisoDosChales); }
       t += dt;
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
-      rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); for (const c of casinhas) c.update(dt);
+      rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); animarFogueira(fogo, t); turma.update(dt);
       descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt);
     });

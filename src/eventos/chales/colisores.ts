@@ -1,7 +1,7 @@
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { RODA } from '../../world/chales/cantinhos';
 import { TRONCOS_CAIDOS } from '../../world/chales/floresta';
-import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, doRio, naAgua, noRio, pisoEm } from '../../world/chales/planta';
+import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, VIP, doRio, doVip, naAgua, noRio, pisoEm } from '../../world/chales/planta';
 import { LAMPIOES } from '../../world/chales/trilhas';
 import { PESQUEIRO, TOPO_DO_PESQUEIRO, noPesqueiro } from '../../world/chales/pesqueiro';
 import { CAIS } from '../../world/chales/travessias';
@@ -65,6 +65,11 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   muro(w, CASA.x - CASA.fora, CASA.z - CASA.fundo, -15.4, -27.8, 0.5);
   // ---- os chalezinhos, os troncos e o que mais fura o chão
   for (const c of CHALES) w.blockBox(c.x + Math.sin(c.giro) * 0.2, c.z + Math.cos(c.giro) * 0.2, 2.72, 3.3, -c.giro);
+  // ---- o Chalé VIP: o "A" até a ponta do beiral, a ala, a beira do deque (só a escadinha sobe), o sofá, o fogo e a banheira
+  const V = VIP, caixaDoVip = (x0: number, z0: number, x1: number, z1: number): void => { const [x, z] = doVip((x0 + x1) / 2, (z0 + z1) / 2); w.blockBox(x, z, (x1 - x0) / 2, (z1 - z0) / 2, -V.giro); }, beiraDoVip = (x0: number, z0: number, x1: number, z1: number): void => muro(w, ...doVip(x0, z0), ...doVip(x1, z1), 0.1);
+  caixaDoVip(-V.meia, V.fundo, V.meia, V.frente + 0.1); caixaDoVip(V.ala.x0, V.ala.z0, V.ala.x1, V.ala.z1 + 0.1); for (const s of [-1, 1]) caixaDoVip(s > 0 ? 2.75 : -V.meia, V.frente, s > 0 ? V.meia : -2.75, V.beiral + 0.1);
+  const [da, db] = V.deques, E = V.escada; beiraDoVip(da[0], da[1], da[0], da[3]); beiraDoVip(da[0], da[3], E.x - E.meia, da[3]); beiraDoVip(E.x + E.meia, da[3], da[2], da[3]); beiraDoVip(da[2], da[3], da[2], db[3]); beiraDoVip(da[2], db[3], db[2], db[3]); beiraDoVip(db[2], db[3], db[2], db[1]); for (const s of [-1, 1]) beiraDoVip(E.x + s * E.meia, da[3], E.x + s * E.meia, da[3] + E.fundo);
+  caixaDoVip(V.sofa.x - 1.2, V.sofa.z - 0.5, V.sofa.x + 1.2, V.sofa.z + 0.4); caixaDoVip(V.fogo.x - 0.86, V.fogo.z - 0.4, V.fogo.x + 0.86, V.fogo.z + 0.4); caixaDoVip(V.banheira.x - V.banheira.meia - 0.6, V.banheira.z - V.banheira.meia, V.banheira.x + V.banheira.meia, V.banheira.z + V.banheira.meia); caixaDoVip(2.1, 5.95, 3.0, 6.4);
   for (const [x, z, r] of troncos) w.blockCircle(x, z, r);
   for (const [x, z, giro, comp, r] of TRONCOS_CAIDOS) w.blockBox(x, z, comp / 2, r, -giro);
   for (const [x, z] of LAMPIOES) w.blockCircle(x, z, 0.16);

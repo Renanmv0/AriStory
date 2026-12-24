@@ -4,7 +4,7 @@ import type { WorldBuilder } from '../WorldBuilder';
 import type { Vento } from '../../core/shaders';
 import { BeiraDoCaminho, beiraTorta, capsula, disco, mancha, uniaoSuave, type Caixa, type Distancia } from '../caminhos';
 import { novaTextura, sorteio } from '../texturasDeChao';
-import { BARRANCO, CASA, CHALES, EIXO_DA_PONTE, LUGARES, PONTE, doRio, type LugarDoChale } from './planta';
+import { BARRANCO, CASA, CHALES, EIXO_DA_PONTE, LUGARES, PONTE, VIP, doRio, doVip, type LugarDoChale } from './planta';
 import { PESQUEIRO } from './pesqueiro';
 import { CAIS } from './travessias';
 
@@ -40,8 +40,10 @@ const ladoDeDentro = uniaoSuave(1.5,
 const ladoDeLa = uniaoSuave(1.5,
   ...caminho(0.86, R, no.dir, no.sobe, no.alto, [11.2, -23.4], [CAIS.x + CAIS.ux * (CAIS.fora + 0.4), CAIS.z + CAIS.uz * (CAIS.fora + 0.4)]),
   ...caminho(0.62, [10.2, -4.6], [7.6, -7.4], PORTA_DIR),
-  ...caminho(0.62, [11.8, -10.4], [16.2, -8.0], naFrente(cogumelo, 4.2)),
-  ...caminho(0.68, no.dir, [15.6, 1.4], [22.6, 1.9], naFrente(flor, 4.2)),
+  ...caminho(0.62, [11.6, -8.5], [15.0, -6.6], naFrente(cogumelo, 4.2)),
+  // (a subida do Chalé VIP: passa na frente do cogumelo e abre num largo ao pé da escadinha dele)
+  ...caminho(0.72, naFrente(cogumelo, 4.2), [20.9, -10.2], [23.4, -12.2], doVip(VIP.escada.x, 8.2)), disco(...doVip(VIP.escada.x, 8.3), 1.7),
+  ...caminho(0.68, no.dir, [15.6, 1.8], [22.6, 3.6], naFrente(flor, 4.2)),
   disco(LUGARES.fogueira.x, LUGARES.fogueira.z, 3.1), ...caminho(0.7, no.dir, [LUGARES.fogueira.x, LUGARES.fogueira.z]),
   ...caminho(0.68, [LUGARES.fogueira.x, LUGARES.fogueira.z], [15.4, 13.4], [19.4, 19.6], naFrente(castor, 4.3)),
   ...caminho(0.58, [15.4, 13.4], [13.6, 18.2], [LUGARES.roendo.x - 1.4, LUGARES.roendo.z - 1.6]),
@@ -77,6 +79,6 @@ export function pintarAsTrilhas(w: WorldBuilder, vento: Vento, livre: (x: number
 /** os lampiões: o ponto da trilha que ele ilumina e o pé do poste */
 const POSTES: ReadonlyArray<readonly [number, number, number, number]> = [
   [-24.2, 23.0, -23.2, 24.6], [-17.6, 12.4, -16.3, 13.4], [-15.6, 6.6, -17.0, 6.9], [-10.9, -2.9, -9.5, -3.5], [-21.6, -1.4, -20.1, -1.0], [-18.4, 18.0, -18.9, 19.4],
-  [10.4, -4.2, 11.8, -3.6], [12.0, -14.6, 13.3, -14.9], [11.6, -21.6, 13.0, -21.2], [16.4, 1.45, 16.6, -0.05], [15.2, 12.4, 16.6, 12.0], [14.0, 17.4, 15.4, 17.7], [21.0, 1.8, 20.6, 3.3],
+  [10.4, -4.2, 11.8, -3.6], [12.0, -14.6, 13.3, -14.9], [11.6, -21.6, 13.0, -21.2], [16.4, 1.9, 16.6, 0.35], [15.2, 12.4, 16.6, 12.0], [14.0, 17.4, 15.4, 17.7], [21.0, 3.2, 20.6, 4.75], [20.3, -9.7, 21.2, -8.5],
 ];
 export const LAMPIOES: ReadonlyArray<readonly [number, number, number]> = POSTES.map(([px, pz, x, z]) => [x, z, Math.atan2(-(pz - z), px - x)] as const);

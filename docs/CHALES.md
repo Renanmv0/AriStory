@@ -19,9 +19,10 @@ O destino da viagem dos bebitos.
 > personagens. Ainda quero adicionar coisas ao aeroporto […] Claro que no destino a gente vai chegar em um aeroporto menor,
 > onde nós pegaríamos um táxi para esse chalé. Ainda não decidi o nome do condomínio de chalés, ou do resort no caso.
 
-**Estado: a etapa 1, o LUGAR, e o gacha (os chaveiros, a roda d'água, as moedinhas e a pescaria).** ESCONDIDO, no mesmo ambiente de teste do aeroporto:
+**Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas e a pescaria); e o CHALÉ VIP, por fora e por dentro.** ESCONDIDO, no mesmo ambiente de teste do aeroporto:
 
 - `https://renanmv0.github.io/AriStory/?aeroporto&chales` abre direto lá, no save à parte (`aristory.save.v1.aeroporto`);
+- `…/?aeroporto&chales&vip` abre dentro do Chalé VIP; `…/?aeroporto&chales&chaveiros` dá um de cada chaveiro (a chave junto);
 - a chave é a da viagem (`VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
 - por enquanto se sai pelo pórtico, de volta ao saguão do aeroporto.
 
@@ -32,7 +33,7 @@ O destino da viagem dos bebitos.
 3. no aeroporto grande, o lugar de ver os destinos (o globo e o painel de palhetas já existem no saguão), e o avião que
    passa a ir de verdade para lá (hoje ele dá uma volta e pousa no mesmo lugar);
 4. a questzinha no clube ou no Villa-Lobos: alguém conta que tem um aeroporto perto;
-5. por dentro: o chalé dos dois e a casa grande (as duas portas hoje respondem que estão trancadas);
+5. por dentro: ✅ o Chalé VIP; faltam a casa grande (é lá que vai morar o DONO do condomínio) e o chalé dos dois;
 6. mais personagens (o dono do bilhete "Volto já. Fui ver o rio." é a porta aberta para um) e o MISTÉRIO.
 
 **Perguntas ao Renan:** o nome do resort; os nomes e as falas dos castores; o que fica, o que sai e o que falta no lugar; e
@@ -58,6 +59,11 @@ que tipo de mistério ele imagina.
 
 > Inclusive ao pegar chaveiros repetidos, ganhamos uma outra moedinha que podemos trocar por chaveiros que ainda nao temos, mas
 > tem que ser bastante moedinhas para trocar por um novo, ainda mais nos raros
+
+> Vamos fazer com que o gacha seja somente de chaveiros, porem o premio secreto do gacha (que é pra ser o mais raro) sera um
+> chaveiro com uma chave mesmo, dai poderiamos falar com o dono do condominio dentro do predio central e ele nos dara o parabens
+> e diz que é o premio secreto, acesso ao Chale VIP! Mas por agora foque em construir o chale maior! Nao precisa ser grande como
+> o predio central, mas um chale mais espaçoso e mais premium
 
 E a descida de boia fica como está: "Por enquanto vamos deixar so a animação mesmo".
 
@@ -96,7 +102,10 @@ Por partes, nesta ordem:
 2. ✅ **a roda d'água** é a máquina (a ficha entra, a roda pesca uma bolota, a bolota abre num chaveiro), com as
    **moedinhas** dos repetidos, e ✅ **a pescaria sem anzol**, o primeiro minigame que dá fichas. "Irao ter mais minigames
    depois": **quais, ele diz**;
-3. **o chalé especial**, maior e mais bonito, que a cápsula secreta abre (a chave) e que se enfeita com os prêmios;
+3. ✅ **o Chalé VIP** (o lugar): maior e mais premium, por fora e por dentro. **Falta a história que ele decidiu**: levar a chave ao
+   DONO DO CONDOMÍNIO, dentro do prédio central, que dá os parabéns e libera o acesso. **Quem é o dono, ele ainda não disse.** Até lá
+   a própria chave abre a porta (`temAcesso`, em `eventos/chales/chaleVip.ts`, é o único lugar a mudar). E falta enfeitar o chalé
+   com os prêmios escolhidos à mão: hoje as três redomas mostram sozinhas os chaveiros mais raros da coleção;
 4. **o hóspede misterioso** do último chalé (a luz que acende sozinha, os castores que mudam de assunto). Quem é: **ele ainda
    não disse** (sugeri alguém tímido e fofo, que se esconde da voz do orelhão).
 
@@ -165,6 +174,18 @@ Por partes, nesta ordem:
 - **Provisório**: todas as falas, os nomes dos peixes e a memória "Pescaria sem anzol".
 - **Minigame novo de fichas**: `g.ganharFichas(n)` na hora em que se ganha, e `mostrarBolsa(g.roda())` para a conta aparecer.
 
+### O Chalé VIP (parte 3, o lugar feito)
+
+- **por fora** (`src/world/chales/chaleVip.ts`, medidas em `VIP` na `planta.ts`), no alto do lado de lá, perto da cachoeira: a
+  empena de vidro até o chão, a ala de pedra com jardim no telhado, o deque com fio de luz, o sofá da mesa de fogo, a banheira de
+  hidromassagem e a chave de latão pendurada na fachada. Sem a chave: a porta e a banheira são só conversa, e o sofá é de todos;
+- **por dentro** (a cena `chale-vip`, `src/scenes/chaleVip.ts`; peças em `src/world/chales/chaleVipPorDentro.ts`, medidas em
+  `SALAO`): um salão de 14 por 10,8 m com o janelão da cachoeira, a cozinha com ilha, a cama de dossel no tablado, o sofá em arco em
+  volta do fogo suspenso, a vitrola, a poltrona de leitura, a banheira solta e as três redomas dos prêmios;
+- **o que se faz** (`src/eventos/chales/dentroDoVip.ts`): a chegada da primeira vez (com câmera), o sofá, a cama (beijinho,
+  conchinha, cochilar), as redomas, a vitrola que toca a dança dos dois, a cozinha e a banheira. Memórias: "O Chalé VIP", "A cama
+  de roupa", "Para dois", "Fogueira com botão" e "O sabor é rosa". Falas e textos PROVISÓRIOS.
+
 ## O mapa do código
 
 - `src/world/chales/planta.ts` — **o rio é UMA conta**: por onde ele passa, a largura, a margem, o nível (com o degrau da
@@ -186,7 +207,7 @@ Por partes, nesta ordem:
 
 `scripts/chales.mjs` (~1 min por parte): FORA, ANDAR (a varredura de onde se pisa: ninguém na água fora da ponte, das pedras
 e do cais, e todo prompt alcançável), BOIA (tomada por tomada), FAZER (cada interação, com foto de cada fala), OBRA (a missão
-inteira, recarregando no meio) e PESO. **O relógio é do teste**: a página não desenha sozinha, cada passo do jogo é de 0,05 s
+inteira, recarregando no meio), VIP (a porta sem e com a chave, a primeira vez lá dentro, cada canto do salão, o peso e a saída) e PESO. **O relógio é do teste**: a página não desenha sozinha, cada passo do jogo é de 0,05 s
 e só a foto desenha — por isso a descida de um minuto roda em segundos.
 
 `node scripts/chaveiros.mjs /tmp/chv` testa os chaveiros (`SO=fora|save|painel|corpo|fotos|mural`, `IDS=` no corpo, `CEL=1`);
@@ -215,6 +236,8 @@ pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/
 - **O pulo precisa de impulso**: saindo já na velocidade cheia, era um tranco de 24 cm num quadro. Ele afunda um tico, acelera
   dentro d'água, voa solto e freia lá embaixo.
 - **Tranco se mede pela MUDANÇA do passo** de um quadro para o outro, e não pelo tamanho dele: subir depressa não é tranco.
-- **O peso** (vista de longe): 306 a 390 desenhos e 382 a 560 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
+- **No salão do VIP, quem conversa fica AO LADO da peça, nunca entre ela e a câmera**: na primeira versão os dois tapavam as redomas, a
+  vitrola e a ilha, e a coifa do fogo tapava o Ari no sofá. No celular em pé, três dessas tomadas têm câmera própria (`emPe`).
+- **O peso** (vista de longe): 309 a 393 desenhos (o salão do VIP, 253) e 382 a 560 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
   veio viram uma malha só com a cor nos vértices (`juntarCores`, `world/fundir.ts`): um quarto dos desenhos a menos, a mesma
   imagem pixel a pixel.
