@@ -4147,6 +4147,25 @@ export const PALETTE = {
   serraLonge: 0xbcdce0,
   serraNeve: 0xf4fbfd,
   sombraDaMata: 0x6f8a5e,
+
+  // ---- os CHAVEIROS da cintura (`world/chaveiros.ts`): o metal da argola por raridade e o ouro das douradas
+  chaveiroAco: 0xcfd6dd,
+  chaveiroRose: 0xe8a79a,
+  chaveiroOuroFundo: 0x7a4a14,
+  chaveiroOuro: 0xe0a02e,
+  chaveiroOuroClaro: 0xffe9a3,
+  chaveiroOlho: 0x2b2430,
+  chaveiroBlush: 0xf6a5a5,
+  chaveiroVidro: 0x4a6f92,
+  chaveiroCoracao: 0xe2495f,
+  chaveiroCoracaoVivo: 0xffd9cf,
+  chaveiroPistache: 0xb5d68b,
+  chaveiroPatinho: 0xffd24a,
+  chaveiroEspuma: 0xffffff,
+  chaveiroLouca: 0xf4f7fa,
+  cogumeloDaNoite: 0x4fd6c9,
+  cogumeloDaNoiteClaro: 0xd8fff4,
+  cogumeloDaNoitePe: 0xdff3ee,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

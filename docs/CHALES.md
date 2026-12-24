@@ -38,6 +38,18 @@ O destino da viagem dos bebitos.
 **Perguntas ao Renan:** o nome do resort; os nomes e as falas dos castores; o que fica, o que sai e o que falta no lugar; e
 que tipo de mistério ele imagina.
 
+**O que ele pediu depois (2026-12-24)**, palavra por palavra — o detalhe em "O gacha, os chaveiros e o chalé especial":
+
+> Queria implementar algum sistema de gacha pra ele querer voltar e jogar novamente, então algum minigame ou atividade que de
+> algum tipo de recurso que ele usa pra rodar um gacha […] E o misterio hospede do ultimo chale
+
+> Acho que a secreta pode ser uma entrada para o chalé especial, um chale maior e mais bonito que quero que voce faça. que
+> podemos enfeitar com os premios, mas tambem quero podemos gamhae chaveiros que andem na nossa cintura que podemos colocar em
+> um novo mini slot de chaveiros que quero que adicione no inventario. Ele fica pendurado na nossa cintura, dai teriam
+> variações e raridades que ele teria que colecionar.
+
+E a descida de boia fica como está: "Por enquanto vamos deixar so a animação mesmo".
+
 **Provisório, à espera dele:** o nome da cena ("Os chalés do rio"), os nomes dos castores (Seu Toco, Dona Tora, Gravetinho),
 TODAS as falas e os textos das memórias. Não há placa com nome em lugar nenhum do resort, de propósito.
 
@@ -64,6 +76,37 @@ floresta. Seis chalezinhos (o do coração é o dos dois), a fogueira, o ofurô,
 
 Memórias: "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da barragem".
 
+## O gacha, os chaveiros e o chalé especial
+
+Por partes, nesta ordem:
+
+1. ✅ **os chaveiros** (o mini slot, a coleção, os 37 modelos e o balanço na cintura) — só no `?aeroporto`;
+2. **a roda d'água** da casa grande é a máquina: uma ficha de madeira entra, a roda gira e pesca uma cápsula do rio. Uma ficha
+   de graça por dia, a rara garantida de tempos em tempos, e repetidas trocadas por uma que falta. O que dá as fichas: a minha
+   sugestão é PESCARIA no cais (calma, sem tempo certo); a outra é segurar a barragem. **Ele ainda não escolheu**;
+3. **o chalé especial**, maior e mais bonito, que a cápsula secreta abre (a chave) e que se enfeita com os prêmios;
+4. **o hóspede misterioso** do último chalé (a luz que acende sozinha, os castores que mudam de assunto). Quem é: **ele ainda
+   não disse** (sugeri alguém tímido e fofo, que se esconde da voz do orelhão).
+
+### Os chaveiros (parte 1, feita)
+
+- **O que são**: doze figuras em três raridades (comum, rara com um detalhe a mais, dourada inteira de ouro com faíscas) e a
+  secreta, a **chave do chalé**: 37. As fichas em `src/world/chaveirosData.ts` (sem three), os modelos em
+  `src/world/chaveiros.ts`. A comum tem o metal de aço, a rara o rosé, a dourada o ouro. O "meio coração" são duas metades: o
+  Ari leva a do "R", o Renan a do "A". Nomes provisórios.
+- **Onde ficam**: um MINI SLOT só dele no alto da mochila — não é uma sétima vaga de roupa (`SLOTS_ROUPA` é lida pelas lojas,
+  pelo ateliê e pelos armários). Tocar nele abre a coleção (`src/ui/painelDeChaveiros.ts`): o boneco de perto na cintura e as
+  figuras, uma por linha; a que falta é uma sombra "???".
+- **No save**: `chaveiros?: { tem, usa }` (`core/SaveState.ts`). A coleção é do CASAL, com a conta de repetidos (`tem`), e cada
+  um pendura o seu (`usa`). O campo só nasce com o primeiro chaveiro: o save do jogo oficial não muda.
+- **No corpo**: `src/characters/ChaveiroNaCintura.ts`, um pêndulo de duas partes empurrado pela mudança de velocidade do gancho
+  no mundo (vale andando, na boia, no carro, sem a cena saber). Ele se acomoda na roupa medida (`medirPorBaixo`) e na coxa, some
+  no traje de banho e deita em cima da perna de quem senta.
+- **Para dar um**: `g.ganharChaveiro(id)` devolve quantos deste há agora (1 é novo); `g.quantosChaveiros(id)`.
+- **Ver agora**: `?aeroporto&chales&chaveiros` põe um de cada na coleção do save de teste (ainda não há de onde tirar).
+- **Chaveiro novo**: uma ficha em `chaveirosData.ts` (as três raridades com o mesmo `figura`) e uma função no `chaveiros.ts`; o
+  painel, o retrato e o corpo saem sozinhos.
+
 ## O mapa do código
 
 - `src/world/chales/planta.ts` — **o rio é UMA conta**: por onde ele passa, a largura, a margem, o nível (com o degrau da
@@ -87,6 +130,8 @@ Memórias: "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da ba
 e do cais, e todo prompt alcançável), BOIA (tomada por tomada), FAZER (cada interação, com foto de cada fala), OBRA (a missão
 inteira, recarregando no meio) e PESO. **O relógio é do teste**: a página não desenha sozinha, cada passo do jogo é de 0,05 s
 e só a foto desenha — por isso a descida de um minuto roda em segundos.
+
+`node scripts/chaveiros.mjs /tmp/chv` testa os chaveiros (`SO=fora|save|painel|corpo|fotos`, `CEL=1`).
 
 ## O que já custou foto
 

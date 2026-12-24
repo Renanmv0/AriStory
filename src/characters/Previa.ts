@@ -45,6 +45,9 @@ export class Previa {
    */
   private traje: 'normal' | 'banho' = 'normal';
 
+  /** de perto, na altura do cós: o painel dos chaveiros */
+  private naCintura = false;
+
   constructor(canvas: HTMLCanvasElement) {
     // `alpha` para o painel aparecer por tras do boneco; sem antialias o
     // contorno das capsulas fica serrilhado num quadro parado, que e
@@ -101,6 +104,20 @@ export class Previa {
     // o boneco vestia o chapeu na vaga e aparecia de cabeca vazia
     this.rig?.setCampeao(loadout.cabeca === ITENS.chapeuPingPong.id);
   }
+
+  /** o chaveiro que ele leva na cintura (`null` tira) */
+  pendurar(id: string | null): void {
+    this.rig?.setChaveiro(id);
+  }
+
+  /** Aproxima a câmera da cintura (a coleção de chaveiros); vale para o próximo corpo também. */
+  focarNaCintura(): void {
+    this.naCintura = true;
+    this.giro = this.alvo = 0.5;
+  }
+
+  /** (para o teste) */
+  get corpo(): CharacterRig | null { return this.rig; }
 
   /** Troca o traje do boneco (ver `traje`); vale tambem para o proximo corpo. */
   vestirTraje(traje: 'normal' | 'banho'): void {
@@ -166,6 +183,12 @@ export class Previa {
     const largura = alto * 0.58;
     const pelaLargura = largura / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect);
     this.camera.position.z = Math.max(alto * 2.28, pelaLargura);
+    if (this.naCintura) {
+      // do peito ao joelho, um pouco de cima
+      const perto = Math.max(alto * 1.02, (alto * 0.36) / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect));
+      this.camera.position.set(0, alto * -0.2 + perto * 0.2, perto);
+      this.camera.lookAt(0, alto * -0.215, 0);
+    }
     this.camera.updateProjectionMatrix();
     this.renderer.render(this.cena, this.camera);
   }

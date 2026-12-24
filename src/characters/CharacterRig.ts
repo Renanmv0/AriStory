@@ -4,6 +4,7 @@ import { BUILD_WIDTH, type CharacterSpec } from './spec';
 import { patins as patinsMesh } from '../world/props';
 import { patinsDeGelo as patinsDeGeloMesh, SOLA_DO_PATINS_DE_GELO } from '../world/patinsDeGelo';
 import { fundir } from '../world/fundir';
+import { ChaveiroNaCintura } from './ChaveiroNaCintura';
 import {
   SLOTS_ROUPA,
   type HoldPose,
@@ -321,6 +322,8 @@ export class CharacterRig {
    * de uma peça já vestida também refaz a vaga, e nada mais.
    */
   private tintaNaVaga: Partial<Record<SlotRoupa, string>> = {};
+  /** o chaveiro pendurado na cintura (`ChaveiroNaCintura.ts`); `null` sem nenhum */
+  private chaveiro: ChaveiroNaCintura | null = null;
   /** a geometria extra de cada slot que tem uma (só cabeça e pés) */
   private readonly extras = new Map<SlotRoupa, THREE.Object3D[]>();
   private readonly medidas: MedidasCorpo;
@@ -1422,6 +1425,7 @@ export class CharacterRig {
       this.porExtras('acessorio', mochila);
     }
     this.aplicarVisual();
+    if (mudou) this.assentarChaveiro();
   }
 
   // --- guarda-roupa ---------------------------------------------------------
@@ -1578,7 +1582,7 @@ export class CharacterRig {
    * Sem isso o `Game`, que chama isto todo quadro, recriaria geometria a 60 fps.
    */
   vestirRoupa(novo: Loadout, tintas: Readonly<Record<string, TintaDaPeca>> = {}): void {
-    let troncoMudou = false;
+    let troncoMudou = false, mudou = false;
     for (const slot of SLOTS_ROUPA) {
       const id = novo[slot] ?? null;
       const atual = this.roupa[slot];
@@ -1590,6 +1594,7 @@ export class CharacterRig {
       const porCima = slot === 'acessorio' && troncoMudou && !!atual?.extra && atual.presoEm !== 'cabeca';
       if ((atual?.id ?? null) === id && (this.tintaNaVaga[slot] ?? '') === chave && !porCima) continue;
       if (slot === 'tronco') troncoMudou = true;
+      mudou = true;
       this.tirarExtras(slot);
       this.tintaNaVaga[slot] = chave;
       const base = id ? fichaDoItem(id) : null;
@@ -1598,6 +1603,7 @@ export class CharacterRig {
       if (peca?.extra) this.porExtras(slot, peca);
     }
     this.aplicarVisual();
+    if (mudou) this.assentarChaveiro(); // o pano da cintura é outro
   }
 
   /** O que este corpo esta vestindo agora. */
@@ -1785,6 +1791,31 @@ export class CharacterRig {
       }
       return maior;
     };
+  }
+
+  /**
+   * Pendura um chaveiro na cintura (`null` tira). Ele não é uma das seis vagas de roupa: mora num mini slot só dele e
+   * convive com qualquer coisa. Some no traje de banho.
+   */
+  setChaveiro(id: string | null): void {
+    if ((this.chaveiro?.id ?? null) === id) return;
+    this.chaveiro?.grupo.removeFromParent();
+    this.chaveiro = id ? new ChaveiroNaCintura(id, this.spec.id) : null;
+    if (this.chaveiro) { this.body.add(this.chaveiro.grupo); this.assentarChaveiro(); }
+  }
+
+  /** (para o teste) o chaveiro que está no corpo */
+  get chaveiroNaCintura(): ChaveiroNaCintura | null { return this.chaveiro; }
+
+  /** mede a roupa de agora e prende o chaveiro por cima dela (o vestido rodado, o moletom, o avental) */
+  private assentarChaveiro(): void {
+    if (!this.chaveiro) return;
+    const banho = this.traje === 'banho';
+    this.chaveiro.grupo.visible = !banho;
+    if (banho) return;
+    const porCima = (slot: SlotRoupa): THREE.Object3D[] => (this.extras.get(slot) ?? []).filter((o) => o.parent === this.body);
+    const acessorio = this.roupa.acessorio?.nasCostas ? [] : porCima('acessorio');
+    this.chaveiro.assentar(this.medidas, this.medirPorBaixo([...this.roupaDaFichaNoTronco(), ...porCima('pernas'), ...acessorio]));
   }
 
   private tirarExtras(slot: SlotRoupa): void {
@@ -2426,6 +2457,12 @@ export class CharacterRig {
    * @param speed velocidade horizontal atual em unidades/s (0 = parado)
    */
   update(dt: number, speed: number): void {
+    this.posar(dt, speed);
+    this.chaveiro?.update(dt); // depois da pose: ele se acomoda na coxa de agora
+  }
+
+  /** a pose do quadro; cada jeito de estar (nadando, sentado, dançando…) sai por um caminho */
+  private posar(dt: number, speed: number): void {
     if (this.mordendo > 0) this.mordendo = Math.max(0, this.mordendo - dt);
     // giro suave para o angulo alvo, pelo caminho mais curto
     let delta = this.targetFacing - this.group.rotation.y;

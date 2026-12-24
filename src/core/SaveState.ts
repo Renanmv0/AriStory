@@ -26,6 +26,7 @@ import { TESTE_DO_AEROPORTO } from '../eventos/ViagemDosBebitos';
 import { EDICAO_DO_HALLOWEEN, HALLOWEEN_NO_JOGO } from '../eventos/Halloween';
 import type { ParteDaTinta, TintaDaPeca } from '../world/tintas';
 import { copiarFicha, normalizarFicha, type FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
+import { chaveiroPorId, normalizarChaveiros, type ChaveirosNoSave } from '../world/chaveirosData';
 
 /**
  * Vagas da mochila (o que se carrega na mao).
@@ -210,6 +211,11 @@ interface SaveData {
    * fábrica, e é o que a edição futura vai mexer.
    */
   bebitoMobile: FichaDoBebitoMobile;
+  /**
+   * OS CHAVEIROS (`world/chaveirosData.ts`): quantos de cada a dupla tem, e qual cada um leva na cintura. Só existe no
+   * save depois do primeiro: enquanto a viagem está desligada, o save do jogo continua igual ao de antes.
+   */
+  chaveiros?: ChaveirosNoSave;
   /** uma mochila POR PESSOA, chaveada pelo id da ficha ('ari', 'renan') */
   inventarios: Record<string, SaveInventario>;
 }
@@ -628,6 +634,8 @@ export class SaveState {
         bebitoMobile: normalizarFicha(parsed.bebitoMobile),
         inventarios: normalizarTodos(parsed.inventarios, antigos),
       };
+      const chaveiros = normalizarChaveiros(parsed.chaveiros);
+      if (chaveiros) dados.chaveiros = chaveiros;
       return dados;
     }
   }
@@ -796,6 +804,36 @@ export class SaveState {
     if (this.data.premios.includes(id)) return;
     this.data.premios.push(id);
     this.persist();
+  }
+
+  // ------------------------------------------------------- os chaveiros
+
+  /** quantos a dupla tem de cada um */
+  get chaveiros(): Readonly<Record<string, number>> {
+    return this.data.chaveiros?.tem ?? {};
+  }
+
+  /** o que esta pessoa leva na cintura */
+  chaveiroDe(quem: string): string | null {
+    return this.data.chaveiros?.usa[quem] ?? null;
+  }
+
+  /** Mais um na coleção do casal. Devolve quantos deste há agora (0: não existe chaveiro com esse id). */
+  ganharChaveiro(id: string): number {
+    if (!chaveiroPorId(id)) return 0;
+    const c = (this.data.chaveiros ??= { tem: {}, usa: {} });
+    c.tem[id] = Math.min(999, (c.tem[id] ?? 0) + 1);
+    this.persist();
+    return c.tem[id];
+  }
+
+  /** Pendura (ou tira, com `null`): só o que a dupla tem. */
+  pendurarChaveiro(quem: string, id: string | null): boolean {
+    const c = this.data.chaveiros;
+    if (!c || (id !== null && !c.tem[id])) return false;
+    if (id === null) delete c.usa[quem]; else c.usa[quem] = id;
+    this.persist();
+    return true;
   }
 
   // ------------------------------------------------ os enfeites da estufa

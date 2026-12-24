@@ -25,6 +25,9 @@ export function viagemNestaPagina(): boolean {
   return VIAGEM_NO_JOGO || TESTE_DO_AEROPORTO;
 }
 
+/** os chaveiros da cintura (o mini slot da mochila e a coleção) saem da roda d'água dos chalés: a mesma chave da viagem */
+export const chaveirosNestaPagina = viagemNestaPagina;
+
 /** a cena em que o `?aeroporto` abre */
 export const CENA_DO_AEROPORTO = 'aeroporto';
 /** o destino: o condomínio de chalés no rio (`docs/CHALES.md`) */

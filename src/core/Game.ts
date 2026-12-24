@@ -16,6 +16,7 @@ import type { SomNome } from '../audio/efeitos';
 import { CharacterRig } from '../characters/CharacterRig';
 import type { PoseLivre } from '../characters/poseLivre';
 import { Previa } from '../characters/Previa';
+import { chaveirosNestaPagina } from '../eventos/ViagemDosBebitos';
 import { VOZES } from '../characters/vozes';
 import {
   FLAG_DO_ATELIE, PRECO_DO_ATELIE, chaveDaTinta, corAtual, podeTingir, temDetalhe, type ParteDaTinta,
@@ -106,6 +107,8 @@ export class Game implements GameAPI {
    * simples e nao pode quebrar o painel do quarto.
    */
   private readonly previaDaLoja: Previa;
+  /** o boneco da coleção de chaveiros, de perto na cintura; nasce na primeira vez que o painel abre */
+  private previaDaCintura: Previa | null = null;
   private readonly player: Player;
   private readonly parceiro: Companion;
   private readonly clock = new THREE.Clock();
@@ -209,6 +212,11 @@ export class Game implements GameAPI {
     this.ui.onMoverItem = (de, para) => this.moveItem(de, para);
     this.ui.onDescartar = (de) => this.descartarDaVaga(de);
     this.ui.onAbrirMochila = () => this.pintarMochila();
+    this.ui.onAbrirChaveiros = () => this.abrirChaveiros();
+    this.ui.chaveiros.aoEscolher = (id) => this.pendurarChaveiro(id);
+    this.ui.chaveiros.aoTrocarPessoa = () => this.input.tapSwap();
+    this.ui.chaveiros.aoGirar = (d) => this.previaDaCintura?.girar(d);
+    this.ui.chaveiros.aoFechar = () => { this.pintarMochila(); this.ui.telaMudou(); };
     this.ui.onAbrirArmario = () => this.pintarArmario();
     this.ui.onGirarBoneco = (d) => this.previa.girar(d);
     // o nome do outro, no alto do guarda-roupa: o T de quem joga no celular
@@ -615,6 +623,7 @@ export class Game implements GameAPI {
       this.ui.apostilaOpen ||
       this.ui.bebitoOpen ||
       this.ui.cadernoOpen ||
+      this.ui.chaveiros.aberto ||
       this.transitioning;
     this.input.blocked = busy || this.player.locked;
     this.ui.mostrarProximoPasso(!busy && !this.player.locked && !this.cameraDeCena());
@@ -628,13 +637,15 @@ export class Game implements GameAPI {
       !this.ui.dialogueOpen &&
       !livroAberto
     ) {
-      if (this.ui.armarioOpen) this.ui.fecharArmario();
+      if (this.ui.chaveiros.aberto) this.ui.chaveiros.fechar();
+      else if (this.ui.armarioOpen) this.ui.fecharArmario();
       else if (this.ui.mochilaOpen) this.ui.closeMochila();
       else this.abrirMochila();
     }
     // Esc fecha o guarda-roupa: ele trava o movimento, então precisa de uma
     // saída de teclado além do botão
     if (this.ui.armarioOpen && this.input.justPressed('Escape')) this.ui.fecharArmario();
+    if (this.ui.chaveiros.aberto && this.input.justPressed('Escape')) this.ui.chaveiros.fechar();
     // o caderno de figurinos da Estella: o C abre e fecha, o Escape fecha
     this.ui.mostrarCaderno(this.flag(CADERNO_DE_FIGURINOS));
     if (this.ui.cadernoOpen && (this.input.justPressed('KeyC') || this.input.justPressed('Escape'))) this.ui.fecharCaderno();
@@ -842,6 +853,10 @@ export class Game implements GameAPI {
     if (this.ui.lojaOpen) {
       this.previaDaLoja.update(dt);
       this.previaDaLoja.desenhar();
+    }
+    if (this.ui.chaveiros.aberto && this.previaDaCintura) {
+      this.previaDaCintura.update(dt);
+      this.previaDaCintura.desenhar();
     }
 
     this.input.endFrame();
@@ -1367,6 +1382,38 @@ export class Game implements GameAPI {
       this.player.name,
       this.save.carteira,
     );
+    this.ui.mostrarMiniSlot(chaveirosNestaPagina() ? { usa: this.save.chaveiroDe(quem), temos: Object.keys(this.save.chaveiros).length } : null);
+  }
+
+  // ------------------------------------------------------- os chaveiros da cintura
+
+  ganharChaveiro(id: string): number {
+    const n = this.save.ganharChaveiro(id);
+    this.repintarMochila();
+    return n;
+  }
+
+  quantosChaveiros(id: string): number {
+    return this.save.chaveiros[id] ?? 0;
+  }
+
+  /** a coleção, com o boneco de quem joga de perto (abrir de novo repinta) */
+  private abrirChaveiros(): void {
+    const quem = this.playerId();
+    if (!this.previaDaCintura) { this.previaDaCintura = new Previa(this.ui.chaveiros.canvas); this.previaDaCintura.focarNaCintura(); }
+    this.previaDaCintura.mostrar(this.player.rig.spec);
+    this.previaDaCintura.vestir(this.save.loadout(quem), this.save.tintasDe(quem));
+    this.previaDaCintura.pendurar(this.save.chaveiroDe(quem));
+    this.ui.abrirChaveiros({
+      atual: this.player.name, outro: this.companionName(), tem: this.save.chaveiros,
+      usa: this.save.chaveiroDe(quem), usaOOutro: this.save.chaveiroDe(this.companionId()),
+    });
+  }
+
+  private pendurarChaveiro(id: string | null): void {
+    if (!this.save.pendurarChaveiro(this.playerId(), id)) return;
+    this.audio.play(id ? 'moeda' : 'escolha');
+    this.abrirChaveiros();
   }
 
   private abrirMochila(): void {
@@ -1394,6 +1441,8 @@ export class Game implements GameAPI {
     for (const quem of [this.player, this.parceiro]) {
       const id = quem.rig.spec.id;
       const vagas = this.save.vestiveis(id);
+
+      quem.rig.setChaveiro(chaveirosNestaPagina() ? this.save.chaveiroDe(id) : null);
 
       const chapeu = vagas.some((i) => i?.id === ITENS.chapeuPingPong.id);
       if (quem.rig.campeao !== chapeu) quem.rig.setCampeao(chapeu);
@@ -1751,6 +1800,7 @@ export class Game implements GameAPI {
     ];
     this.ui.renderArmario(vestindo, guardados, this.player.name);
     this.previa.vestir(this.save.loadout(quem), this.save.tintasDe(quem));
+    this.previa.pendurar(chaveirosNestaPagina() ? this.save.chaveiroDe(quem) : null);
   }
 
   /**
@@ -1832,6 +1882,7 @@ export class Game implements GameAPI {
       })),
     });
     this.previa.vestir(this.save.loadout(quem), this.save.tintasDe(quem));
+    this.previa.pendurar(chaveirosNestaPagina() ? this.save.chaveiroDe(quem) : null);
   }
 
   /**
@@ -2673,6 +2724,7 @@ export class Game implements GameAPI {
     // as telas abertas mostram o inventário de quem é controlado, então elas
     // trocam de dono junto — inclusive o boneco do guarda-roupa
     if (this.ui.mochilaOpen) this.pintarMochila();
+    if (this.ui.chaveiros.aberto) this.abrirChaveiros();
     if (this.ui.armarioOpen) {
       this.previa.mostrar(this.player.rig.spec);
       this.pintarArmario();

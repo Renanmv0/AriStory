@@ -7,6 +7,8 @@ import { Arsenal } from './arsenal';
 import { EscalaDoWalter, type ConteudoDaEscala } from './escalaDoWalter';
 import { LojaDaJosefina } from './lojaDaJosefina';
 import { CadernoDeFigurinos, type ConteudoDoCaderno } from './cadernoDeFigurinos';
+import { PainelDeChaveiros, retratoDoChaveiro, type ConteudoDosChaveiros } from './painelDeChaveiros';
+import { chaveiroPorId } from '../world/chaveirosData';
 import { PainelDoQuintal, type ConteudoDoBau, type ConteudoDoComputador, type SaidaDoBau, type SaidaDoComputador } from './painelDoQuintal';
 import { Apostila, type PedidoDaApostila } from './apostila';
 import { BebitoBook, type PedidoDoBebitoBook, type ResultadoDoBebitoBook } from './bebitoBook';
@@ -208,6 +210,10 @@ export class Ui {
   private readonly lojaDaJosefina: LojaDaJosefina;
   private readonly painelDoQuintal: PainelDoQuintal;
   private readonly caderno: CadernoDeFigurinos;
+  /** a coleção de chaveiros, que abre pelo mini slot da mochila */
+  readonly chaveiros: PainelDeChaveiros;
+  /** tocaram no mini slot da mochila */
+  onAbrirChaveiros: (() => void) | null = null;
   /** a tecla C, o 📒 e o menu pedem o caderno de figurinos (o jogo monta o conteúdo) */
   onAbrirCaderno: (() => void) | null = null;
   /** a apostila da aula do Gatito: o livro de folhear (`apostila.ts`) */
@@ -390,6 +396,7 @@ export class Ui {
         <h2>Mochila <span class="dono"></span></h2>
         <p class="sub">arraste para trocar de vaga · <b>T</b> vê a do outro</p>
         <div class="carteira"><span class="moeda">💰</span><b class="saldo">R$ 0</b><small>a carteira é dos dois</small></div>
+        <button class="linha-do-chaveiro" hidden><span class="mini-slot"></span><span><b></b><small></small></span></button>
         <h3>Na mão <small>toque para escolher o que fica na mão</small></h3>
         <div class="slots maos"></div>
         <h3>Vestindo <small>roupa só se troca no guarda-roupa — aqui só dá pra descartar</small></h3>
@@ -496,6 +503,7 @@ export class Ui {
       <div class="loja-da-josefina"></div>
       <div class="painel-do-quintal"></div>
       <div class="caderno-de-figurinos"></div>
+      <div class="painel-de-chaveiros"></div>
       <div class="apostila"></div>
       <div class="bebito-book"></div>
       <div class="posicionador" role="toolbar"></div>
@@ -606,6 +614,9 @@ export class Ui {
     this.lojaDaJosefina.som = (nome) => this.som?.(nome);
     this.painelDoQuintal = new PainelDoQuintal(ui.querySelector('.painel-do-quintal')!);
     this.painelDoQuintal.som = (nome) => this.som?.(nome);
+    this.chaveiros = new PainelDeChaveiros(ui.querySelector('.painel-de-chaveiros')!);
+    this.chaveiros.som = (nome) => this.som?.(nome);
+    ui.querySelector('.linha-do-chaveiro')!.addEventListener('click', () => this.onAbrirChaveiros?.());
     this.caderno = new CadernoDeFigurinos(ui.querySelector('.caderno-de-figurinos')!);
     this.caderno.som = (nome) => this.som?.(nome);
     this.apostila = new Apostila(ui.querySelector('.apostila')!);
@@ -967,7 +978,7 @@ export class Ui {
       this.memoriasOpen || this.cardapioOpen || this.xadrezOpen ||
       this.lojaOpen || this.quadroOpen || this.cartasOpen || this.livroOpen || this.fimOpen ||
       this.lojaJosefinaOpen || this.apostilaOpen || this.bebitoOpen || this.quintalOpen || this.mesaPortaria.aberta ||
-      this.cadernoOpen,
+      this.cadernoOpen || this.chaveiros.aberto,
     );
   }
 
@@ -2660,6 +2671,26 @@ export class Ui {
     // acessorio nao tem "principal": vestido e vestido
     desenhar(this.slotsVestivel, vestiveis, -1, true);
   }
+
+  /** O mini slot do chaveiro, no alto da mochila (no celular, à vista sem rolar); `null` esconde (o jogo sem a viagem). */
+  mostrarMiniSlot(dados: { usa: string | null; temos: number } | null): void {
+    const linha = this.mochila.querySelector<HTMLElement>('.linha-do-chaveiro')!;
+    linha.hidden = dados === null;
+    if (!dados) return;
+    const ficha = chaveiroPorId(dados.usa);
+    linha.classList.toggle('cheio', ficha !== null);
+    linha.querySelector('.mini-slot')!.innerHTML = ficha ? `<img alt="" src="${retratoDoChaveiro(ficha.id)}">` : '';
+    linha.querySelector('b')!.textContent = ficha ? ficha.nome : 'Chaveiro';
+    linha.querySelector('small')!.textContent = ficha ? 'na cintura · toque para trocar' : dados.temos ? 'toque para pendurar um na cintura' : 'vocês ainda não têm nenhum';
+  }
+
+  /** Abre (ou repinta) a coleção de chaveiros por cima da mochila. */
+  abrirChaveiros(c: ConteudoDosChaveiros): void {
+    this.chaveiros.abrir(c);
+    this.marcarTelaAberta();
+  }
+
+  telaMudou(): void { this.marcarTelaAberta(); }
 
   // ------------------------------------------------------------ guarda-roupa
 

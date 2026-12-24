@@ -1,0 +1,73 @@
+/* a coleção de chaveiros (`painelDeChaveiros.ts`) e o mini slot dela na mochila */
+.painel-de-chaveiros {
+  position: absolute; inset: 0; display: grid; place-items: center;
+  background: rgba(53, 48, 74, 0.28); backdrop-filter: blur(7px); -webkit-backdrop-filter: blur(7px);
+  opacity: 0; pointer-events: none; transition: opacity 0.22s ease;
+}
+.painel-de-chaveiros.show { opacity: 1; pointer-events: auto; }
+.painel-de-chaveiros .sheet {
+  display: flex; flex-direction: column; width: min(940px, calc(100% - 28px)); height: min(700px, calc(100% - 28px));
+  padding: 18px 20px; border-radius: 22px; background: #fffaf2; box-shadow: var(--shadow); overflow: hidden;
+}
+.painel-de-chaveiros header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.painel-de-chaveiros h2 { margin: 0; font-size: 24px; }
+.painel-de-chaveiros .conta { color: var(--ink-soft); font-weight: 800; font-variant-numeric: tabular-nums; }
+.painel-de-chaveiros button { font: inherit; color: inherit; cursor: pointer; }
+.painel-de-chaveiros .quem { display: flex; margin-left: auto; border-bottom: 2px solid rgba(106, 99, 130, 0.18); }
+.painel-de-chaveiros .quem button { padding: 6px 14px; border: 0; border-bottom: 3px solid transparent; margin-bottom: -2px; background: none; color: var(--ink-soft); font-weight: 800; }
+.painel-de-chaveiros .quem .ativo { color: var(--ink); border-color: var(--accent-deep); cursor: default; }
+.painel-de-chaveiros .close { padding: 8px 14px; border: 0; border-radius: 12px; background: rgba(106, 99, 130, 0.13); font-weight: 800; }
+
+.painel-de-chaveiros .corpo-ch { flex: 1; min-height: 0; display: grid; grid-template-columns: minmax(230px, 0.8fr) minmax(0, 1.4fr); gap: 18px; }
+.painel-de-chaveiros .palco-ch { display: flex; flex-direction: column; min-height: 0; }
+/* a moldura tem o tamanho, o canvas só a preenche (no Safari o canvas que se mede sozinho cresce sem parar) */
+.painel-de-chaveiros .moldura-ch { position: relative; flex: 1; min-height: 0; overflow: hidden; border-radius: 16px; background: linear-gradient(180deg, #e8f1ea, #cfe0d2); touch-action: none; cursor: grab; }
+.painel-de-chaveiros .moldura-ch canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.painel-de-chaveiros .na-cintura { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 44px; padding-top: 8px; }
+.painel-de-chaveiros .na-cintura button { padding: 7px 12px; border: 0; border-radius: 10px; background: rgba(106, 99, 130, 0.13); font-weight: 800; white-space: nowrap; }
+.painel-de-chaveiros .na-cintura button[hidden] { display: none; }
+
+.painel-de-chaveiros .colecao { overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 6px 2px; }
+.painel-de-chaveiros .figura { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.painel-de-chaveiros .figura.unica { grid-template-columns: 1fr; margin-bottom: 0; }
+.painel-de-chaveiros .ch {
+  --metal: #b9c2cb;
+  position: relative; display: flex; flex-direction: column; align-items: center; padding: 8px 6px 9px; border: 0; border-radius: 14px;
+  background: #fff; box-shadow: inset 0 0 0 2px rgba(106, 99, 130, 0.13), inset 0 -4px 0 var(--metal); text-align: center;
+}
+.painel-de-chaveiros .ch.rara { --metal: #e0978a; }
+.painel-de-chaveiros .ch.dourada { --metal: #e6ab36; }
+.painel-de-chaveiros .ch.secreta { --metal: #a8324a; }
+.painel-de-chaveiros .ch img { width: 100%; max-width: 104px; aspect-ratio: 1; object-fit: contain; }
+.painel-de-chaveiros .ch img:not([src]) { visibility: hidden; }
+.painel-de-chaveiros .ch b { font-size: 13px; line-height: 1.2; }
+.painel-de-chaveiros .ch small { font-size: 12px; font-weight: 700; color: var(--ink-soft); }
+.painel-de-chaveiros .ch .vezes { position: absolute; top: 8px; right: 10px; font-style: normal; font-size: 13px; font-weight: 800; color: var(--ink-soft); }
+.painel-de-chaveiros .ch.usando { box-shadow: inset 0 0 0 3px var(--accent-deep); background: #fff3f1; }
+.painel-de-chaveiros .ch.usando small { color: var(--accent-deep); }
+.painel-de-chaveiros .ch.falta { background: rgba(106, 99, 130, 0.07); box-shadow: inset 0 -4px 0 var(--metal); cursor: default; }
+.painel-de-chaveiros .ch.falta img { filter: brightness(0); opacity: 0.16; }
+.painel-de-chaveiros .ch.falta b { color: var(--ink-soft); }
+@media (hover: hover) { .painel-de-chaveiros .ch:not(.falta):not(.usando):hover { background: #fff7ec; } }
+
+@media (max-width: 720px) and (orientation: portrait), (max-width: 520px) {
+  .painel-de-chaveiros .sheet { width: 100%; height: 100%; border-radius: 0; padding: calc(12px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
+  .painel-de-chaveiros header { gap: 8px; margin-bottom: 10px; }
+  .painel-de-chaveiros h2 { font-size: 20px; }
+  .painel-de-chaveiros .quem button { padding: 6px 8px; }
+  .painel-de-chaveiros .corpo-ch { grid-template-columns: 1fr; grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px; }
+  .painel-de-chaveiros .figura { gap: 8px; margin-bottom: 8px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .painel-de-chaveiros .sheet { padding: 10px 14px; }
+  .painel-de-chaveiros header { margin-bottom: 8px; }
+}
+
+/* o mini slot, no alto da mochila */
+.mochila .linha-do-chaveiro { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 18px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
+.mochila .linha-do-chaveiro[hidden] { display: none; }
+.mochila .mini-slot { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; border: 2px dashed rgba(106, 99, 130, 0.35); background: rgba(255, 242, 224, 0.5); }
+.mochila .cheio .mini-slot { border-style: solid; border-color: rgba(226, 85, 124, 0.35); background: var(--paper); }
+.mochila .mini-slot img { width: 52px; height: 52px; object-fit: contain; }
+.mochila .linha-do-chaveiro b { display: block; font-size: 14px; }
+.mochila .linha-do-chaveiro small { color: var(--ink-soft); font-size: 12px; font-weight: 700; }

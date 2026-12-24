@@ -1010,6 +1010,20 @@ O prêmio das coelhinhas (a ESTRELA DA PONTA, fantasia, pinheiro verde e nevado)
 
 Teste: `FANTASIA=estrela|estrelaNevada node scripts/fantasias.mjs`.
 
+## O chaveiro da cintura NÃO é roupa (o mini slot)
+
+Pedido do Renan (2026-12-24, `docs/CHALES.md`): chaveiros de colecionar pendurados na cintura. Eles não são `ItemDef` nem uma
+sétima vaga: têm ficha própria (`world/chaveirosData.ts`), mini slot próprio na mochila e campo próprio no save. O que isso pede
+de quem faz ROUPA:
+
+- o rig mede o pano da cintura (`medirPorBaixo`) toda vez que uma vaga muda (`assentarChaveiro`, no fim do `vestirRoupa`): saia
+  rodada nova já empurra o chaveiro para fora sozinha. O lado dele é a frente ESQUERDA de quem veste (`ANGULO`); do outro mora a
+  correntinha de estrela do Ari. Bolso ou laço grande bem nesse ponto fica atrás dele;
+- ele roda DEPOIS da pose (`update` chama `posar` e depois o chaveiro): rodando antes, ele via a coxa de um quadro atrás e a
+  figura entrava 6 cm na perna andando.
+
+Teste: `scripts/chaveiros.mjs`.
+
 ## Regressão
 
 `sobreTronco`, `porExtras` e `aplicarVisual` (`CharacterRig.ts`) são

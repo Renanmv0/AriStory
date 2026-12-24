@@ -787,6 +787,13 @@ export interface GameAPI {
    * nunca da vida. Devolve `false` se ela já era de vocês.
    */
   ganharPeca(peca: ItemDef): boolean;
+  /**
+   * UM CHAVEIRO para a coleção do casal (`world/chaveirosData.ts`). Devolve quantos deste vocês têm agora: 1 é novo,
+   * mais que isso é repetido.
+   */
+  ganharChaveiro(id: string): number;
+  /** quantos deste chaveiro vocês têm */
+  quantosChaveiros(id: string): number;
   /** já pagaram por esta peça (ou ela já está com quem joga)? */
   jaTemPeca(id: string): boolean;
   /**
