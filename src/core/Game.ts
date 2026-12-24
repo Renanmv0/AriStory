@@ -216,7 +216,7 @@ export class Game implements GameAPI {
     this.ui.chaveiros.aoEscolher = (id) => this.pendurarChaveiro(id);
     this.ui.chaveiros.aoTrocarPessoa = () => this.input.tapSwap();
     this.ui.chaveiros.aoGirar = (d) => this.previaDaCintura?.girar(d);
-    this.ui.chaveiros.aoFechar = () => { this.pintarMochila(); this.ui.telaMudou(); };
+    this.ui.chaveiros.aoFechar = () => { this.pintarMochila(); this.ui.telaMudou(); const f = this.fecharamOsChaveiros; this.fecharamOsChaveiros = null; f?.(); };
     this.ui.onAbrirArmario = () => this.pintarArmario();
     this.ui.onGirarBoneco = (d) => this.previa.girar(d);
     // o nome do outro, no alto do guarda-roupa: o T de quem joga no celular
@@ -828,7 +828,7 @@ export class Game implements GameAPI {
       this.ui.dialogueOpen || this.ui.journalOpen || this.ui.mochilaOpen || this.ui.armarioOpen ||
       this.ui.memoriasOpen || this.ui.cardapioOpen || this.ui.quadroOpen || this.ui.lojaOpen ||
       this.ui.cartasOpen || this.ui.livroOpen || this.ui.fimOpen || this.ui.lojaJosefinaOpen ||
-      this.ui.apostilaOpen || this.ui.xadrezOpen || this.ui.bebitoOpen || this.ui.quintalOpen;
+      this.ui.apostilaOpen || this.ui.xadrezOpen || this.ui.bebitoOpen || this.ui.quintalOpen || this.ui.chaveiros.aberto;
     this.apontador.atualizar(camera, this.player.locked ? world.clicaveis.filter(c => c.def.duranteTrava) : world.clicaveis, ocupado);
 
     if (this.pos?.ativo) {
@@ -1395,6 +1395,11 @@ export class Game implements GameAPI {
 
   quantosChaveiros(id: string): number {
     return this.save.chaveiros[id] ?? 0;
+  }
+
+  private fecharamOsChaveiros: (() => void) | null = null;
+  abrirColecaoDeChaveiros(): Promise<void> {
+    return new Promise((pronto) => { this.fecharamOsChaveiros = pronto; this.abrirChaveiros(); });
   }
 
   /** a coleção, com o boneco de quem joga de perto (abrir de novo repinta) */

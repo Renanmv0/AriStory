@@ -143,6 +143,8 @@ export const LUGARES = {
   /** a árvore que o castor rói */
   roendo: { x: 16.2, z: 25.4 },
   mirante: { x: 11.6, z: 17.4 },
+  /** o mural dos chaveiros, na chegada: de costas para a mata, de frente para a trilha e para a câmera */
+  mural: { x: -24.5, z: 15.5, giro: 0.74 },
 } as const;
 
 /** até onde se anda */

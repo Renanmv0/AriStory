@@ -2172,3 +2172,20 @@ para o próximo lugar elegante:
 
 Use a peça em pelo menos uma cena e rode o smoke test para ver como ela fica de
 verdade (`.claude/skills/aristory-testar`). Peça que ninguém usa não entra no kit.
+
+## Um mural de muitas figurinhas 3D (o dos chaveiros, `world/chales/muralDeChaveiros.ts`)
+
+79 chaveiros de 6 mil triângulos num painel só pesariam meio milhão. O molde para "coleção exposta":
+
+- **o retrato do estúdio vira figurinha**: `retratoDe` fotografa cada peça uma vez (o mesmo do painel), e um canvas de 2048 ×
+  1024 junta todas num ATLAS; cada uma é um quadradinho com o UV do pedaço dela. O que falta é a mesma foto tingida
+  (`source-in`) com "???" por cima, e fotografada SEM halo nem faísca, que sujam o contorno;
+- **duas malhas para tudo**: a dos pendurados (os quatro cantos de cada quadradinho são refeitos no `update`, girando em volta
+  do pino: balançam e respondem ao cutucão) e a das sombras. Trocar uma de lado é encolher o quadrado a zero na outra;
+- **revelar aos poucos**: um retrato a cada 45 ms e a textura subindo de oito em oito (cada subida refaz os mipmaps). A tela é uma
+  para o jogo inteiro: na volta à cena está pronta;
+- o alto de um painel com telhado mora na SOMBRA do beiral: beiral curto, madeira clara, e a placa com um tico de luz própria
+  (`emissiveMap`);
+- a tomada de perto vem de CIMA dos ombros (2,75 m de altura, a dupla a 2,35 do painel): as cabeças ficam na beira de baixo do
+  quadro e não tapam nada; no celular em pé a câmera vai e volta de uma ponta à outra.
+

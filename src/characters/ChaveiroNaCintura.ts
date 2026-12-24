@@ -34,7 +34,7 @@ export class ChaveiroNaCintura {
   private readonly forcas: number[] = [];
   private coxa: THREE.Object3D | null = null;
   // as medidas do corpo de quem veste
-  private raio = 0; private corrente = 0; private comprido = 0; private meia = 0; private raioDaCoxa = 0; private deRoupa = 0;
+  private raio = 0; private corrente = 0; private comprido = 0; private meia = 0; private ponta = 0; private raioDaCoxa = 0; private deRoupa = 0;
   /** sentado (0 a 1): a coxa vira um banquinho e a figura deita em cima dela */
   private deitado = 0; private giro = ANGULO;
   // o pêndulo: `a` para fora do corpo, `b` para o lado; o `2` é a figura, que vem atrás
@@ -63,8 +63,8 @@ export class ChaveiroNaCintura {
   assentar(m: MedidasCorpo, porBaixo: (angulo: number, y: number) => number): void {
     const escala = TAMANHO_DO_CHAVEIRO * m.h, corpo = m.h * 0.105 * m.w, y = m.legH + m.torsoH * 0.16;
     this.raioDaCoxa = m.h * 0.042 * m.w; this.coxa = m.pernas?.[0] ?? null;
-    const peca = this.grupo.children[0].userData as { costas: number; comprido: number };
-    this.meia = escala * Math.max(0.12, peca.costas); this.corrente = escala * COMPRIMENTO_DA_CORRENTE; this.comprido = escala * peca.comprido;
+    const peca = this.grupo.children[0].userData as { costas: number; comprido: number; ponta: number };
+    this.meia = escala * Math.max(0.12, peca.costas); this.ponta = escala * peca.ponta; this.corrente = escala * COMPRIMENTO_DA_CORRENTE; this.comprido = escala * peca.comprido;
     this.raio = Math.max(corpo * 0.97, porBaixo(ANGULO, y)) + m.h * 0.004;
     this.deRoupa = 0;
     for (let d = escala * 0.3; d < escala * (COMPRIMENTO_DA_CORRENTE + peca.comprido); d += 0.02) {
@@ -79,7 +79,8 @@ export class ChaveiroNaCintura {
   }
 
   /**
-   * Está livre da coxa abrindo `k` para fora? Três bolinhas ao longo da figura contra a cápsula da perna, no quadro do
+   * Está livre da coxa abrindo `k` para fora? Quatro bolinhas ao longo da figura (a última, na
+   * ponta de baixo) contra a cápsula da perna, no quadro do
    * corpo: a passada, o balanço de lado e a perna de quem está sentado saem todos da mesma conta.
    */
   private livreDaCoxa(k: number, eixoY: number, eixoZ: number): boolean {
@@ -87,12 +88,12 @@ export class ChaveiroNaCintura {
     const sb = Math.sin(this.b), cb = Math.cos(this.b), sb2 = Math.sin(this.b2), cb2 = Math.cos(this.b2);
     // sentado, a figura assenta reta: ela não passa da horizontal
     const f = k - this.deitado * Math.max(0, k - Math.PI / 2);
-    for (let i = 0; i < 3; i++) {
-      const c = this.corrente, t = this.comprido * (0.25 + i * 0.27);
+    for (let i = 0; i < 4; i++) {
+      const c = this.corrente, t = this.comprido * (i < 3 ? 0.25 + i * 0.27 : 0.93);
       const lx = c * sb + t * sb2, ly = -c * cb * Math.cos(k) - t * cb2 * Math.cos(f), lz = c * cb * Math.sin(k) + t * cb2 * Math.sin(f);
       const x = g.x + lx * cg + lz * sg - coxa.position.x, y = g.y + ly - coxa.position.y, z = g.z - lx * sg + lz * cg - coxa.position.z;
       const ao = Math.max(0, y * eixoY + z * eixoZ), dy = y - eixoY * ao, dz = z - eixoZ * ao;
-      const r = this.raioDaCoxa + this.meia * (i === 1 ? 1 : 0.8);
+      const r = this.raioDaCoxa + (i === 3 ? this.ponta : this.meia * (i === 1 ? 1 : 0.8));
       if (x * x + dy * dy + dz * dz < r * r) return false;
     }
     return true;

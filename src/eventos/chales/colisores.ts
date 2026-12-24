@@ -61,6 +61,7 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   // ---- os cantinhos
   const P = LUGARES.portico; for (const s of [-1, 1]) w.blockCircle(P.x, P.z + s * 2.35, 0.55);
   const F = LUGARES.fogueira; w.blockCircle(F.x, F.z, 0.62); for (const [x, z, giro, comp] of RODA) w.blockBox(F.x + x, F.z + z, comp / 2, 0.24, -giro); w.blockCircle(F.x + 1.75, F.z + 1.55, 0.28);
+  const Mu = LUGARES.mural; w.blockBox(Mu.x, Mu.z, 2.55, 0.42, -Mu.giro);
   w.blockCircle(LUGARES.ofuro.x, LUGARES.ofuro.z, 1.3);
   w.blockBox(LUGARES.rede.x, LUGARES.rede.z, 1.75, 0.55, -LUGARES.rede.giro);
   const Q = LUGARES.roendo; w.blockCircle(Q.x, Q.z, 0.42); w.blockCircle(Q.x + 1.9, Q.z - 1.35, 0.36); w.blockCircle(Q.x - 1.7, Q.z + 1.75, 0.32); muro(w, Q.x + 2.3, Q.z, Q.x + 3.5, Q.z + 1.9, 0.2);

@@ -7,6 +7,7 @@ import { castores } from '../eventos/chales/castores';
 import { colisoresDosChales, pisoDosChales } from '../eventos/chales/colisores';
 import { depuracaoDaBoia, descerORio } from '../eventos/chales/descerORio';
 import { oQueFazerNosChales } from '../eventos/chales/oQueFazer';
+import { muralDosChaveiros } from '../eventos/chales/mural';
 import { GRAVETOS, obraDosCastores } from '../eventos/chales/obraDosCastores';
 import { NuvensAoLonge } from '../world/aeroporto/nuvensAoLonge';
 import { Barragem, OBSTACULOS_DA_BARRAGEM, pilhaDeGravetos } from '../world/chales/barragem';
@@ -15,6 +16,7 @@ import { Ofuro, arvoreRoida, lampioesDaTrilha, porticoDeTroncos, rodaDaFogueira 
 import { CasaGrande, RodaDagua } from '../world/chales/casaGrande';
 import { Chalezinho, JEITOS } from '../world/chales/chalezinho';
 import { floresta, livreNaMata } from '../world/chales/floresta';
+import type { MuralDeChaveiros } from '../world/chales/muralDeChaveiros';
 import { CASA, CHALES, LIMITES, LUGARES, PEDRAS_DE_PULAR, S, doRio } from '../world/chales/planta';
 import { barranco, gramadoDasMargens, rioDosChales } from '../world/chales/terreno';
 import { LAMPIOES, pintarAsTrilhas } from '../world/chales/trilhas';
@@ -32,7 +34,7 @@ const AMBIENTE: SceneAmbient = {
 };
 
 /** o que o teste lê (`scripts/chales.mjs`): a conta do rio, o piso e a descida de boia */
-export const depuracaoDosChales = { doRio, piso: pisoDosChales, gravetos: GRAVETOS, boia: depuracaoDaBoia };
+export const depuracaoDosChales = { doRio, piso: pisoDosChales, gravetos: GRAVETOS, boia: depuracaoDaBoia, mural: null as MuralDeChaveiros | null };
 
 export const chales: SceneDef = {
   id: 'chales',
@@ -66,7 +68,7 @@ export const chales: SceneDef = {
     const turma = castores(w, rio.agua);
     // ---------------------------------------------------------------- o que se faz
     const t0 = relogio(w), cam = new CameraDePerto(g, t0), comuns = { cam, t: t0, turma, agua: rio.agua };
-    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group });
+    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group }), mural = muralDosChaveiros(w, { cam, t: t0 }); depuracaoDosChales.mural = mural?.mural ?? null;
     // (o táxi e o aeroporto pequeno são a próxima etapa: por enquanto o pórtico leva de volta ao saguão)
     w.door({ x: LUGARES.portico.x - 2.4, z: LUGARES.portico.z, to: CENA_DO_AEROPORTO, entry: 'porta', label: 'Voltar para o aeroporto', icon: '✈️' });
     let primeiro = true, t = 0;
@@ -76,7 +78,7 @@ export const chales: SceneDef = {
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); roda.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); animarFogueira(fogo, t); turma.update(dt);
-      descida.update(dt); obra.update(dt); fazer.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt);
     });
   },
 };

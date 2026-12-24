@@ -28,6 +28,7 @@ const no = { meioEsq: [-17.6, 12.4], praca: [-14.8, 4.2], dir: [8.6, 1.6], sobe:
 const ladoDeDentro = uniaoSuave(1.5,
   disco(P0.x + 1.6, P0.z, 2.6), ...caminho(1.3, [P0.x - 20, P0.z + 1.4], [P0.x - 8, P0.z + 0.4], [P0.x, P0.z]),
   ...caminho(0.86, [P0.x, P0.z], [-21.6, 17.4], no.meioEsq, no.praca, L),
+  ...caminho(1.15, [-23.0, 18.0], [LUGARES.mural.x + Math.sin(LUGARES.mural.giro) * 1.9, LUGARES.mural.z + Math.cos(LUGARES.mural.giro) * 1.9]),
   ...caminho(0.62, no.meioEsq, [-21.4, 11.8], naFrente(folha, 4.3)),
   ...caminho(0.62, no.praca, [-13.0, 0.6], naFrente(bebitos, 4.2)),
   ...caminho(0.62, [-13.4, 1.6], [-10.6, -3.4], [-8.4, -7.2], PORTA_ESQ),

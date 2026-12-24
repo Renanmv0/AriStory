@@ -48,6 +48,10 @@ que tipo de mistério ele imagina.
 > um novo mini slot de chaveiros que quero que adicione no inventario. Ele fica pendurado na nossa cintura, dai teriam
 > variações e raridades que ele teria que colecionar.
 
+> Depois, preciso que em algum lugar do condomínio chalés tenha um lugar para vermos qual chaveiros já temos e as silhuetas
+> com ??? dos que ainda não desbloqueamos, inclusive queria mais chaveiros, gostei bastante dos de personagens, mas queria
+> outros de outras coisas, como um do cinnamorol, um de frisbee e vários outros que façam referências a outras coisas do jogo
+
 E a descida de boia fica como está: "Por enquanto vamos deixar so a animação mesmo".
 
 **Provisório, à espera dele:** o nome da cena ("Os chalés do rio"), os nomes dos castores (Seu Toco, Dona Tora, Gravetinho),
@@ -72,15 +76,16 @@ floresta. Seis chalezinhos (o do coração é o dos dois), a fogueira, o ofurô,
 | a prainha | chamar o **Gravetinho**, que fica "dez minutos" embaixo d'água |
 | o ofurô | de roupa de banho, "sopa de bebito" |
 | a mata | a rede, a fogueira, três troncos de sentar, e a **roda de cogumelos** que acende um por um — a semente do mistério: ninguém explica |
+| a chegada | o **mural dos chaveiros** (abaixo) |
 | as portas | o chalé do coração e a casa grande, trancados |
 
-Memórias: "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da barragem".
+Memórias: "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da barragem", "O mural dos chaveiros".
 
 ## O gacha, os chaveiros e o chalé especial
 
 Por partes, nesta ordem:
 
-1. ✅ **os chaveiros** (o mini slot, a coleção, os 37 modelos e o balanço na cintura) — só no `?aeroporto`;
+1. ✅ **os chaveiros** (o mini slot, a coleção, os 79 modelos, o balanço na cintura e o mural da chegada) — só no `?aeroporto`;
 2. **a roda d'água** da casa grande é a máquina: uma ficha de madeira entra, a roda gira e pesca uma cápsula do rio. Uma ficha
    de graça por dia, a rara garantida de tempos em tempos, e repetidas trocadas por uma que falta. O que dá as fichas: a minha
    sugestão é PESCARIA no cais (calma, sem tempo certo); a outra é segurar a barragem. **Ele ainda não escolheu**;
@@ -90,9 +95,12 @@ Por partes, nesta ordem:
 
 ### Os chaveiros (parte 1, feita)
 
-- **O que são**: doze figuras em três raridades (comum, rara com um detalhe a mais, dourada inteira de ouro com faíscas) e a
-  secreta, a **chave do chalé**: 37. As fichas em `src/world/chaveirosData.ts` (sem three), os modelos em
-  `src/world/chaveiros.ts`. A comum tem o metal de aço, a rara o rosé, a dourada o ouro. O "meio coração" são duas metades: o
+- **O que são**: 26 figuras em três raridades (comum, rara com um detalhe a mais, dourada inteira de ouro com faíscas) e a
+  secreta, a **chave do chalé**: 79. A turma (com o Cinnamoroll) e as coisas do jogo: a casquinha, o Bebito Mobile, as duas
+  metades do coração, o cogumelo, o frisbee, a roda gigante (que gira andando), o patim (o raro é o de gelo), o peão e o cavalo
+  da Estella, a barraca da clareira, o pote de vaga-lumes, o radinho, a abóbora, a arepita, o brigadeiro (o raro é o beijinho),
+  o avião da WMB, o orelhão e o six seven. As fichas em `src/world/chaveirosData.ts` (sem three), os modelos em
+  `src/world/chaveiros/` (`figuras.ts` e `coisas.ts`, com a `forja.ts` de ferramenta). A comum tem o metal de aço, a rara o rosé, a dourada o ouro. O "meio coração" são duas metades: o
   Ari leva a do "R", o Renan a do "A". Nomes provisórios.
 - **Onde ficam**: um MINI SLOT só dele no alto da mochila — não é uma sétima vaga de roupa (`SLOTS_ROUPA` é lida pelas lojas,
   pelo ateliê e pelos armários). Tocar nele abre a coleção (`src/ui/painelDeChaveiros.ts`): o boneco de perto na cintura e as
@@ -103,9 +111,16 @@ Por partes, nesta ordem:
   no mundo (vale andando, na boia, no carro, sem a cena saber). Ele se acomoda na roupa medida (`medirPorBaixo`) e na coxa, some
   no traje de banho e deita em cima da perna de quem senta.
 - **Para dar um**: `g.ganharChaveiro(id)` devolve quantos deste há agora (1 é novo); `g.quantosChaveiros(id)`.
+- **O mural** (`src/world/chales/muralDeChaveiros.ts`, a conversa em `src/eventos/chales/mural.ts`): um painel de tábuas com
+  telhadinho na chegada, de frente para a trilha. Cada figura é uma coluna, da comum à dourada (a medalhinha da esquerda); os que
+  os dois têm ficam pendurados no pino, balançando, os que faltam são sombra com "???", a chave tem um nicho aceso só dela, e a
+  placa diz quantos são. "Ver os chaveiros" leva a câmera até ele (no celular em pé ela passeia de ponta a ponta) e dali se
+  escolhe um para a cintura. No computador o mouse diz o nome e o clique balança. São os mesmos retratos do painel, num atlas só:
+  79 chaveiros em dois desenhos.
 - **Ver agora**: `?aeroporto&chales&chaveiros` põe um de cada na coleção do save de teste (ainda não há de onde tirar).
-- **Chaveiro novo**: uma ficha em `chaveirosData.ts` (as três raridades com o mesmo `figura`) e uma função no `chaveiros.ts`; o
-  painel, o retrato e o corpo saem sozinhos.
+- **Chaveiro novo**: uma linha em `chaveirosData.ts` e uma função em `chaveiros/coisas.ts`; o painel, o retrato, o mural (até 26
+  figuras em duas faixas; a 27ª abre a terceira) e o corpo saem sozinhos. Menos de 10 mil triângulos e 5 desenhos; figura funda
+  demais não assenta no colo de quem senta: `chato` achata (a barraca).
 
 ## O mapa do código
 
@@ -118,9 +133,9 @@ Por partes, nesta ordem:
 - `src/world/chales/`: `terreno` (o gramado, o barranco em que se pisa, a malha do rio), `cachoeira`, `casaGrande`,
   `chalezinho` (uma ficha por chalé, `JEITOS`), `travessias` (a ponte, as pedras, o cais, a boia), `trilhas`, `floresta`
   (tudo em lote por pedaço do mapa), `barragem`, `cantinhos` (o pórtico, os lampiões, o ofurô, a roda da fogueira, a árvore
-  roída), `construcao` e `kit` (as peças de madeira e pedra que as outras usam);
+  roída), `muralDeChaveiros`, `construcao` e `kit` (as peças de madeira e pedra que as outras usam);
 - `src/entities/bichos/chales/Castor.ts` — uma classe e uma ficha por castor, no molde dos funcionários do aeroporto;
-- `src/eventos/chales/`: `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`;
+- `src/eventos/chales/`: `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `mural`;
 - `src/scenes/chales.ts` só monta. Os sons são `rioCorrendo`, `cachoeira`, `roer`, `raboNoBarro` e `eco`; a música, o clima
   `chales`.
 
@@ -131,7 +146,7 @@ e do cais, e todo prompt alcançável), BOIA (tomada por tomada), FAZER (cada in
 inteira, recarregando no meio) e PESO. **O relógio é do teste**: a página não desenha sozinha, cada passo do jogo é de 0,05 s
 e só a foto desenha — por isso a descida de um minuto roda em segundos.
 
-`node scripts/chaveiros.mjs /tmp/chv` testa os chaveiros (`SO=fora|save|painel|corpo|fotos`, `CEL=1`).
+`node scripts/chaveiros.mjs /tmp/chv` testa os chaveiros (`SO=fora|save|painel|corpo|fotos|mural`, `IDS=` no corpo, `CEL=1`).
 
 ## O que já custou foto
 

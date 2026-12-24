@@ -794,6 +794,8 @@ export interface GameAPI {
   ganharChaveiro(id: string): number;
   /** quantos deste chaveiro vocês têm */
   quantosChaveiros(id: string): number;
+  /** abre a coleção de chaveiros (a do mini slot da mochila) e resolve quando ela fecha */
+  abrirColecaoDeChaveiros(): Promise<void>;
   /** já pagaram por esta peça (ou ela já está com quem joga)? */
   jaTemPeca(id: string): boolean;
   /**

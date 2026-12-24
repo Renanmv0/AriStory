@@ -69,6 +69,8 @@ export class CameraDePerto {
     await this.t.durante(s, (k, dt) => { if (vez !== this.vez) return; u += dt; const q = Math.sin(k * Math.PI) * forca, y = (Math.sin(u * 17) + Math.sin(u * 27.3)) * 0.028 * q; de.copy(a.de); de.y += y; para.copy(a.para); para.y -= y * 0.6; para.x += Math.sin(u * 21) * 0.018 * q; this.g.setCameraOmbro(de, para, a.fov, Math.sin(u * 13) * 0.02 * q); junto?.(q * Math.sin(u * 19)); });
     if (vez === this.vez) this.g.setCameraOmbro(a.de, a.para, a.fov);
   }
+  /** a câmera que a cena leva quadro a quadro (o passeio pelo mural); o `voltar` sai de onde ela parou */
+  seguir(de: THREE.Vector3, para: THREE.Vector3, fov = 50): void { this.vista.de.copy(de); this.vista.para.copy(para); this.vista.fov = fov; this.g.setCameraOmbro(this.vista.de, this.vista.para, fov); }
   async voltar(s = 1.0): Promise<void> { if (!this.agora) return; await this.ir({ ...this.isometrica() }, s); this.agora = null; this.g.setCameraOmbro(null); }
 }
 

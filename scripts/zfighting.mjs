@@ -57,6 +57,8 @@ const PECAS = [
   ['passarela-do-rio', 'villa-lobos'],
   ['apoio-da-largada', 'villa-lobos&ate=dia', [], 'natal'],
   ['placar-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
+  // o mural dos chaveiros na chegada dos chalés (`world/chales/muralDeChaveiros.ts`; SEM_FUNDIR=1)
+  ['mural-de-chaveiros', 'chales', [], 'aeroporto'],
   // o provador de Natal na beira do portão (NATAL.md §5.14)
   ['provador-de-natal', 'villa-lobos&ate=dia', [], 'natal'],
   // o tablado das coelhinhas na praça da roda (`world/natal/tabladoDasCoelhas.ts`, só no dia 25)

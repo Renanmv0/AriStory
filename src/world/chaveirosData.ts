@@ -9,9 +9,14 @@
  * Os nomes são provisórios: quem decide é o Renan.
  */
 export type RaridadeDoChaveiro = 'comum' | 'rara' | 'dourada' | 'secreta';
-export type FiguraDoChaveiro =
+export type FiguraDaPrimeiraLeva =
   | 'pelusa' | 'walter' | 'cookie' | 'jean-luc' | 'josefina' | 'capy' | 'gravetinho' | 'pibble'
   | 'casquinha' | 'bebito' | 'meio-coracao' | 'cogumelo' | 'chave-do-chale';
+/** a segunda leva, pedida por ele: "um do cinnamorol, um de frisbee e vários outros que façam referências a outras coisas do jogo" */
+export type CoisaDoJogo =
+  | 'cinnamoroll' | 'frisbee' | 'roda-gigante' | 'patim' | 'xadrez' | 'barraca' | 'vaga-lumes' | 'radinho' | 'abobora'
+  | 'arepita' | 'brigadeiro' | 'aviao' | 'orelhao' | 'six-seven';
+export type FiguraDoChaveiro = FiguraDaPrimeiraLeva | CoisaDoJogo;
 
 export interface FichaDeChaveiro {
   readonly id: string;
@@ -20,8 +25,8 @@ export interface FichaDeChaveiro {
   readonly raridade: RaridadeDoChaveiro;
 }
 
-/** figura, nome da comum, nome da rara, nome da dourada */
-const FIGURAS: ReadonlyArray<readonly [FiguraDoChaveiro, string, string, string]> = [
+type Linha = readonly [figura: FiguraDoChaveiro, comum: string, rara: string, dourada: string];
+const PERSONAGENS: readonly Linha[] = [
   ['pelusa', 'Pelusa', 'Pelusa de gravatinha', 'Pelusa de ouro'],
   ['walter', 'Walter', 'Walter cozinheiro', 'Walter de ouro'],
   ['cookie', 'Cookie', 'Cookie com o bilhete', 'Cookie de ouro'],
@@ -30,11 +35,28 @@ const FIGURAS: ReadonlyArray<readonly [FiguraDoChaveiro, string, string, string]
   ['capy', 'Capy', 'Capy na boia', 'Capy de ouro'],
   ['gravetinho', 'Gravetinho', 'Gravetinho no serviço', 'Gravetinho de ouro'],
   ['pibble', 'Pibble', 'Pibble no banho', 'Pibble de ouro'],
+  ['cinnamoroll', 'Cinnamoroll', 'Cinnamoroll na nuvem', 'Cinnamoroll de ouro'],
+];
+const COISAS_NOSSAS: readonly Linha[] = [
   ['casquinha', 'Casquinha', 'Casquinha de três bolas', 'Casquinha de ouro'],
   ['bebito', 'Bebito Mobile', 'Bebito Mobile com laço', 'Bebito Mobile de ouro'],
   ['meio-coracao', 'Metade do coração', 'Metade com a inicial', 'Metade de ouro'],
   ['cogumelo', 'Cogumelo', 'Cogumelo que acende', 'Cogumelo de ouro'],
+  ['frisbee', 'Frisbee', 'Frisbee de asas', 'Frisbee de ouro'],
+  ['roda-gigante', 'Roda gigante', 'Roda gigante acesa', 'Roda gigante de ouro'],
+  ['patim', 'Patim', 'Patim de gelo', 'Patim de ouro'],
+  ['xadrez', 'Peão', 'Cavalo da Estella', 'Cavalo de ouro'],
+  ['barraca', 'Barraca', 'Barraca de noite', 'Barraca de ouro'],
+  ['vaga-lumes', 'Pote de vaga-lumes', 'Pote com coração', 'Pote de ouro'],
+  ['radinho', 'Radinho', 'Radinho tocando', 'Radinho de ouro'],
+  ['abobora', 'Abóbora', 'Abóbora de chapéu', 'Abóbora de ouro'],
+  ['arepita', 'Arepita', 'Arepita com bandeirinha', 'Arepita de ouro'],
+  ['brigadeiro', 'Brigadeiro', 'Beijinho', 'Brigadeiro de ouro'],
+  ['aviao', 'Avião da WMB', 'Avião nas nuvens', 'Avião de ouro'],
+  ['orelhao', 'Orelhão', 'Orelhão tocando', 'Orelhão de ouro'],
+  ['six-seven', 'Six seven', 'Six seven do Gatito', 'Six seven de ouro'],
 ];
+const FIGURAS: readonly Linha[] = [...PERSONAGENS, ...COISAS_NOSSAS];
 
 export const CHAVEIROS: readonly FichaDeChaveiro[] = [
   ...FIGURAS.flatMap(([figura, comum, rara, dourada]): FichaDeChaveiro[] => [
@@ -52,10 +74,13 @@ export function chaveiroPorId(id: string | null | undefined): FichaDeChaveiro | 
   return (id && POR_ID.get(id)) || null;
 }
 
-/** as figuras na ordem do painel, cada uma com as suas fichas */
-export const COLECAO: ReadonlyArray<{ figura: FiguraDoChaveiro; fichas: readonly FichaDeChaveiro[] }> = [
-  ...FIGURAS.map(([figura]) => ({ figura, fichas: CHAVEIROS.filter((c) => c.figura === figura) })),
-  { figura: 'chave-do-chale', fichas: CHAVEIROS.filter((c) => c.figura === 'chave-do-chale') },
+export interface FiguraDaColecao { figura: FiguraDoChaveiro; fichas: readonly FichaDeChaveiro[] }
+const daColecao = (figura: FiguraDoChaveiro): FiguraDaColecao => ({ figura, fichas: CHAVEIROS.filter((c) => c.figura === figura) });
+/** as figuras na ordem do painel e do mural, por assunto; a secreta fecha a conta */
+export const COLECAO: ReadonlyArray<{ titulo: string; figuras: readonly FiguraDaColecao[] }> = [
+  { titulo: 'A turma', figuras: PERSONAGENS.map(([f]) => daColecao(f)) },
+  { titulo: 'As nossas coisas', figuras: COISAS_NOSSAS.map(([f]) => daColecao(f)) },
+  { titulo: 'O segredo', figuras: [daColecao('chave-do-chale')] },
 ];
 
 export const NOME_DA_RARIDADE: Record<RaridadeDoChaveiro, string> = {

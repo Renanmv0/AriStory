@@ -150,7 +150,7 @@ function longeDasCoisas(x: number, z: number): number {
   for (const c of CHALES) d = Math.min(d, Math.hypot(x - c.x - Math.sin(c.giro) * 0.8, z - c.z - Math.cos(c.giro) * 0.8) - 4.1);
   for (const [px, pz] of N_PORTA) d = Math.min(d, Math.hypot(x - px, z - pz) - 1.7);
   d = Math.min(d, Math.max(Math.abs(x - CASA.x) - CASA.fora - 0.7, Math.abs(z - CASA.z) - CASA.fundo - 0.9));
-  for (const [q, r] of [[LUGARES.fogueira, 3.4], [LUGARES.ofuro, 2.2], [LUGARES.rede, 2.3], [LUGARES.portico, 3.6], [LUGARES.prainha, 2.4], [LUGARES.roendo, 2.6], [LUGARES.mirante, 1.6], [ANEL, 3.9]] as const) d = Math.min(d, Math.hypot(x - q.x, z - q.z) - r);
+  for (const [q, r] of [[LUGARES.fogueira, 3.4], [LUGARES.ofuro, 2.2], [LUGARES.rede, 2.3], [LUGARES.portico, 3.6], [LUGARES.prainha, 2.4], [LUGARES.roendo, 2.6], [LUGARES.mirante, 1.6], [LUGARES.mural, 2.9], [ANEL, 3.9]] as const) d = Math.min(d, Math.hypot(x - q.x, z - q.z) - r);
   for (const [lx, lz] of LAMPIOES) d = Math.min(d, Math.hypot(x - lx, z - lz) - 0.4);
   return d;
 }

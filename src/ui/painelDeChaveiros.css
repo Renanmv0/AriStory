@@ -28,6 +28,8 @@
 .painel-de-chaveiros .na-cintura button[hidden] { display: none; }
 
 .painel-de-chaveiros .colecao { overflow-y: auto; overscroll-behavior: contain; padding: 2px 6px 6px 2px; }
+.painel-de-chaveiros .colecao h3 { margin: 14px 2px 8px; font-size: 14px; color: var(--ink-soft); }
+.painel-de-chaveiros .colecao h3:first-child { margin-top: 0; }
 .painel-de-chaveiros .figura { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
 .painel-de-chaveiros .figura.unica { grid-template-columns: 1fr; margin-bottom: 0; }
 .painel-de-chaveiros .ch {

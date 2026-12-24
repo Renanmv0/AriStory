@@ -4070,6 +4070,8 @@ export const PALETTE = {
   chaleTabua: 0xc98d57,
   chaleTabuaClara: 0xe0b380,
   chaleViga: 0x6f4529,
+  chaleMuralClaro: 0xe9c393,
+  chaleSombraQueimada: 0x4a2c1a,
   chaleTelha: 0x7d5a44,
   chaleTelhaClara: 0x96705a,
   chaleTelhaEscura: 0x644636,
@@ -4166,6 +4168,21 @@ export const PALETTE = {
   cogumeloDaNoite: 0x4fd6c9,
   cogumeloDaNoiteClaro: 0xd8fff4,
   cogumeloDaNoitePe: 0xdff3ee,
+  // (a segunda leva: o Cinnamoroll e as coisas do jogo)
+  poteVidroDoChaveiro: 0xcfeef2,
+  poteVidroDaNoite: 0x24406e,
+  chaveiroFrisbeeSulco: 0xe8623f,
+  chaveiroCinna: 0xfbfdff,
+  chaveiroCinnaOlho: 0x3d8fd1,
+  chaveiroNuvem: 0xf6fbff,
+  chaveiroNuvemFundo: 0xb9d9f0,
+  chaveiroPena: 0xfffaf0,
+  chaveiroNota: 0xf27a9b,
+  chaveiroFitilho: 0x7b4fa3,       // o chapéu de bruxa da abóbora
+  chaveiroPapel: 0xe86a8d,         // a forminha do brigadeiro
+  chaveiroCocoRalado: 0xfff6e6,
+  chaveiroPatim: 0xf49ab6,
+  chaveiroPatimClaro: 0xffd3df,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;

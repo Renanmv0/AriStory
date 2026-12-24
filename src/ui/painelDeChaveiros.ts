@@ -1,7 +1,6 @@
 import './painelDeChaveiros.css';
 import type { SomNome } from '../audio/efeitos';
-import { retratoDe } from '../world/retrato';
-import { chaveiro } from '../world/chaveiros';
+import { retratoDoChaveiro, sombraDoChaveiro } from '../world/chaveiros';
 import { CHAVEIROS, COLECAO, NOME_DA_RARIDADE, chaveiroPorId } from '../world/chaveirosData';
 
 /**
@@ -19,9 +18,6 @@ export interface ConteudoDosChaveiros {
 }
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
-
-/** o retrato 3D de um chaveiro, tirado uma vez */
-export const retratoDoChaveiro = (id: string): string => retratoDe(`chaveiro:${id}`, () => chaveiro(id), 0.32);
 
 export class PainelDeChaveiros {
   aoEscolher: ((id: string | null) => void) | null = null;
@@ -46,8 +42,8 @@ export class PainelDeChaveiros {
             <div class="moldura-ch"><canvas></canvas></div>
             <div class="na-cintura"><b></b><button data-acao="tirar">Tirar da cintura</button></div>
           </div>
-          <div class="colecao">${COLECAO.map((c) => `<div class="figura${c.fichas.length === 1 ? ' unica' : ''}">${c.fichas.map((f) => `
-            <button class="ch ${f.raridade}" data-id="${f.id}"><img alt="" draggable="false"><b></b><small></small><i class="vezes"></i></button>`).join('')}</div>`).join('')}</div>
+          <div class="colecao">${COLECAO.map((bloco) => `<h3>${bloco.titulo}</h3>${bloco.figuras.map((c) => `<div class="figura${c.fichas.length === 1 ? ' unica' : ''}">${c.fichas.map((f) => `
+            <button class="ch ${f.raridade}" data-id="${f.id}"><img alt="" draggable="false"><b></b><small></small><i class="vezes"></i></button>`).join('')}</div>`).join('')}`).join('')}</div>
         </div>
       </div>`;
     raiz.addEventListener('click', (e) => {
@@ -76,7 +72,7 @@ export class PainelDeChaveiros {
     this.som?.('menu');
     this.raiz.classList.add('show');
     this.raiz.querySelector('.colecao')!.scrollTop = 0;
-    this.fila = [...this.raiz.querySelectorAll<HTMLImageElement>('.ch img')].filter((i) => !i.src);
+    this.fila = [...this.raiz.querySelectorAll<HTMLImageElement>('.ch img')].filter((i) => i.dataset.como !== this.como(i));
     this.fotografar();
   }
 
@@ -106,6 +102,9 @@ export class PainelDeChaveiros {
     }
   }
 
+  /** o que os dois têm sai colorido; o que falta, só o contorno */
+  private como(img: HTMLImageElement): 'tem' | 'sombra' { return this.conteudo?.tem[img.closest<HTMLElement>('.ch')!.dataset.id!] ? 'tem' : 'sombra'; }
+
   /** um retrato por quadro, para o painel abrir na hora também no celular */
   private fotografar(): void {
     if (this.fotografando) return;
@@ -113,7 +112,7 @@ export class PainelDeChaveiros {
     const passo = (): void => {
       const img = this.aberto ? this.fila.shift() : undefined;
       if (!img) { this.fotografando = false; return; }
-      img.src = retratoDoChaveiro(img.closest<HTMLElement>('.ch')!.dataset.id!);
+      const como = this.como(img), id = img.closest<HTMLElement>('.ch')!.dataset.id!; img.dataset.como = como; img.src = como === 'tem' ? retratoDoChaveiro(id) : sombraDoChaveiro(id);
       requestAnimationFrame(passo);
     };
     requestAnimationFrame(passo);
