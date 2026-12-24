@@ -52,7 +52,7 @@ const ladoDeLa = uniaoSuave(1.5,
 export const TRILHA: Distancia = (x, z) => Math.min(ladoDeDentro(x, z), ladoDeLa(x, z));
 
 /** a TERRA BATIDA: pedrinha, agulha seca de pinheiro e a marca de muito passo (quase branca: o material colore) */
-function terraBatida(lado = 2.4): THREE.CanvasTexture {
+export function terraBatida(lado = 2.4): THREE.CanvasTexture {
   return novaTextura('chales-terra-batida', lado, (c, s) => {
     const rnd = sorteio(6611);
     c.fillStyle = '#f6f1ea'; c.fillRect(0, 0, s, s);
@@ -65,7 +65,7 @@ function terraBatida(lado = 2.4): THREE.CanvasTexture {
 }
 
 /** troca o quadradinho do `w.patch` pela mancha (o UV em metros) */
-function pintarCom(decal: THREE.Mesh, geo: THREE.BufferGeometry): void { decal.geometry.dispose(); decal.geometry = geo; }
+export function pintarCom(decal: THREE.Mesh, geo: THREE.BufferGeometry): void { decal.geometry.dispose(); decal.geometry = geo; }
 
 /** pinta as trilhas no chão da cena e planta a beira delas; `livre` é onde pode nascer tufo */
 export function pintarAsTrilhas(w: WorldBuilder, vento: Vento, livre: (x: number, z: number) => boolean): void {

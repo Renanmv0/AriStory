@@ -26,6 +26,7 @@ import { Clotilde } from '../entities/bichos/aeroporto/Clotilde';
 import { Pibble } from '../entities/bichos/aeroporto/Pibble';
 import { Aquino } from '../entities/bichos/chales/Aquino';
 import { Nemesio } from '../world/chales/peixeSecretario';
+import { Caramelo } from '../entities/bichos/aeroportinho/Caramelo';
 import { Tiao } from '../entities/bichos/aeroporto/Tiao';
 import { PALETTE as P } from '../palette';
 import { FICHA_DA_LUNA, FICHA_DA_SOL, FICHA_DA_ESTRELLA } from '../entities/bichos/CoelhaDaTorcida';
@@ -73,6 +74,7 @@ export const VOZES: ReadonlyArray<VozDaFala> = [
   Pibble.voz,
   Aquino.voz,
   Nemesio.voz,
+  Caramelo.voz,
   FICHA_DO_TOCO.voz,
   FICHA_DA_TORA.voz,
   FICHA_DO_GRAVETINHO.voz,

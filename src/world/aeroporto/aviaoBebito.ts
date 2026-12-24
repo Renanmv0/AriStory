@@ -168,6 +168,8 @@ export function aviaoBebito(portaAberta = true, vivo = false): THREE.Group {
   por(g, new THREE.SphereGeometry(0.09, 8, 6), toon(0xff5a4f, { glow: 0.9 }), 0, E + R + 0.05, -11);
   for (const [z, h] of [[-7.5, 0.34], [-14.5, 0.26]] as const) por(g, caixa(0.05, h, 0.34, 0.02, 1), P.aeroAco, 0, E + R + h / 2 - 0.04, z);
   if (portaAberta) {
+    // (no `vivo` a porta aberta é um grupo com nome: a cena a mostra quando ela abre, `scenes/aeroportinho.ts`)
+    const ab: THREE.Object3D = vivo ? new THREE.Group() : g; if (vivo) { ab.name = 'porta-aberta'; g.add(ab); }
     const po = AVIAO.porta, x = Math.sqrt(R * R - 0.1) + 0.02;
     // o que se vê pela porta: a cabine acesa (a cortina, a cozinha de bordo, a primeira janelinha), a moldura e a porta encostada
     const dentro = texturaDePlaca('aero-dentro-do-aviao', 384, 704, (c, w, h) => {
@@ -176,10 +178,10 @@ export function aviaoBebito(portaAberta = true, vivo = false): THREE.Group {
       c.fillStyle = hex(P.aeroMarca); c.beginPath(); c.moveTo(w * 0.52, h * 0.1); c.lineTo(w, h * 0.1); c.lineTo(w, h * 0.88); c.lineTo(w * 0.7, h * 0.88); c.quadraticCurveTo(w * 0.78, h * 0.5, w * 0.52, h * 0.1); c.fill(); c.strokeStyle = 'rgba(0,30,40,0.35)'; c.lineWidth = 7; for (let i = 0; i < 4; i++) { c.beginPath(); c.moveTo(w * (0.66 + i * 0.1), h * 0.1); c.quadraticCurveTo(w * (0.84 + i * 0.05), h * 0.5, w * (0.78 + i * 0.07), h * 0.88); c.stroke(); }
       c.fillStyle = '#4b606b'; c.fillRect(0, h * 0.87, w, h * 0.13); c.fillStyle = hex(P.aeroCoral); c.fillRect(0, h * 0.87, w, 8); pictograma(c, 'coracao', w * 0.42, h * 0.38, 46, hex(P.aeroCoral), '#fff3dc');
     });
-    const vao = por(g, new THREE.PlaneGeometry(po.largura, po.alto), toon(0xffffff, { mapa: dentro, glow: 0.12 }), R + 0.03, po.soleira + po.alto / 2 - 0.1, po.z); vao.rotation.y = Math.PI / 2;
-    por(g, caixa(0.14, 0.08, po.largura + 0.16, 0.03, 1), P.aeroAluminio, x, po.soleira + po.alto - 0.08, po.z);
-    por(g, caixa(0.12, po.alto + 0.14, 0.08, 0.03, 1), P.aeroAluminio, x - 0.02, po.soleira + po.alto / 2 - 0.1, po.z - po.largura / 2); por(g, caixa(0.12, po.alto + 0.14, 0.08, 0.03, 1), P.aeroAluminio, x - 0.02, po.soleira + po.alto / 2 - 0.1, po.z + po.largura / 2);
-    const f = por(g, caixa(0.12, po.alto, po.largura, 0.05, 2), P.aeroAco, x + 0.12, po.soleira + po.alto / 2 - 0.1, po.z + po.largura + 0.1); f.rotation.y = 0.08;
+    const vao = por(ab, new THREE.PlaneGeometry(po.largura, po.alto), toon(0xffffff, { mapa: dentro, glow: 0.12 }), R + 0.03, po.soleira + po.alto / 2 - 0.1, po.z); vao.rotation.y = Math.PI / 2;
+    por(ab, caixa(0.14, 0.08, po.largura + 0.16, 0.03, 1), P.aeroAluminio, x, po.soleira + po.alto - 0.08, po.z);
+    por(ab, caixa(0.12, po.alto + 0.14, 0.08, 0.03, 1), P.aeroAluminio, x - 0.02, po.soleira + po.alto / 2 - 0.1, po.z - po.largura / 2); por(ab, caixa(0.12, po.alto + 0.14, 0.08, 0.03, 1), P.aeroAluminio, x - 0.02, po.soleira + po.alto / 2 - 0.1, po.z + po.largura / 2);
+    const f = por(ab, caixa(0.12, po.alto, po.largura, 0.05, 2), P.aeroAco, x + 0.12, po.soleira + po.alto / 2 - 0.1, po.z + po.largura + 0.1); f.rotation.y = 0.08;
   }
   return pronta(g, 'aviao-da-wmb');
 }

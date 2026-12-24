@@ -7,6 +7,7 @@ import { Pibble } from '../../entities/bichos/aeroporto/Pibble';
 import { Ramon } from '../../entities/bichos/aeroporto/Ramon';
 import { Themba } from '../../entities/bichos/aeroporto/Themba';
 import { Tiao } from '../../entities/bichos/aeroporto/Tiao';
+import { Caramelo } from '../../entities/bichos/aeroportinho/Caramelo';
 import { Aquino } from '../../entities/bichos/chales/Aquino';
 import { VisitanteDaPortaria } from '../../entities/bichos/VisitanteDaPortaria';
 import { FICHAS } from '../../minigames/portaria/personagens';
@@ -21,6 +22,7 @@ export const ELENCO: Readonly<Record<string, (area: AreaDoBicho) => Bicho>> = {
   themba: (a) => new Themba(a),
   clotilde: (a) => new Clotilde(a),
   pibble: (a) => new Pibble(a),
+  caramelo: (a) => new Caramelo(a),
   aquino: (a) => new Aquino(a),
   bento: (a) => new VisitanteDaPortaria(a, 'bento', FICHAS.bento.retrato, false, 'turista'),
   beto: (a) => new VisitanteDaPortaria(a, 'beto', FICHAS.beto.retrato, false, 'turista'),

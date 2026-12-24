@@ -3,7 +3,7 @@
  *
  * A viagem de avião do casal (`docs/VIAGEM-DOS-BEBITOS.md`): o aeroporto, o
  * check-in, as malas, o embarque pelo corredor que acopla no avião, e o destino:
- * os chalés do rio (`docs/CHALES.md`), que o avião ainda não alcança.
+ * o aeroportinho da cidade de lá, o táxi até os chalés do rio (`docs/CHALES.md`), e a volta.
  *
  * ESTADO: DESLIGADO, em construção. O Renan pediu (2026-12-22): "Faça tudo em um
  * ambiente de teste, não no jogo oficial".
@@ -32,6 +32,10 @@ export const chaveirosNestaPagina = viagemNestaPagina;
 export const CENA_DO_AEROPORTO = 'aeroporto';
 /** o destino: o condomínio de chalés no rio (`docs/CHALES.md`) */
 export const CENA_DOS_CHALES = 'chales';
+/** o aeroportinho da cidade de lá, por fora e por dentro, e a estradinha do táxi */
+export const CENA_DO_AEROPORTINHO = 'aeroportinho';
+export const CENA_DA_SALINHA = 'aeroportinho-por-dentro';
+export const CENA_DO_TAXI = 'estradinha-do-taxi';
 
 /** os passos da viagem (flags do save) */
 export const CHECKIN_FEITO = 'viagem:checkin';
@@ -42,3 +46,13 @@ export const NA_PORTA_DO_AVIAO = 'viagem:na-porta-do-aviao';
 export const EMBARCADOS = 'viagem:embarcados';
 /** o avião está no ar: a cena de dentro abre voando */
 export const VOANDO = 'viagem:voando';
+/** os dois estão na cidade de lá (o avião pousou no aeroportinho): voando com ela ligada, é a VOLTA */
+export const LA_NO_DESTINO = 'viagem:la';
+/** já viram a chegada inteira no aeroportinho (as outras são curtas) */
+export const CHEGARAM_NA_CIDADEZINHA = 'viagem:cidadezinha';
+/** o Caramelo carimbou os dois */
+export const CARIMBADOS = 'viagem:carimbados';
+/** já fizeram a corrida de táxi inteira */
+export const JA_FORAM_DE_TAXI = 'viagem:ja-foram-de-taxi';
+/** o rumo do táxi: ligada, ele está voltando dos chalés para o aeroportinho */
+export const TAXI_DE_VOLTA = 'viagem:taxi-de-volta';

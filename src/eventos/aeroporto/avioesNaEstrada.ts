@@ -30,7 +30,7 @@ const PASSO = 0.05;
 const GRAU = Math.PI / 180;
 const suave = (t: number): number => { const k = Math.max(0, Math.min(1, t)); return k * k * (3 - 2 * k); };
 
-interface Pose { x: number; y: number; z: number; giro: number; nariz: number; tomba: number; v: number }
+export interface Pose { x: number; y: number; z: number; giro: number; nariz: number; tomba: number; v: number }
 
 /** a tabela de um voo: sete números a cada `PASSO` segundos, a partir de `t0` */
 class Trajeto {
@@ -135,7 +135,7 @@ export function geoDaSombraDoAviao(): THREE.BufferGeometry {
 }
 
 /** um avião em cena: o modelo, as pás, o trem, as luzes e a sombra pintada (a de verdade só existe perto do carro) */
-class AviaoNaEstrada {
+export class AviaoNaEstrada {
   readonly group = new THREE.Group();
   readonly pose: Pose = { x: 0, y: 0, z: 0, giro: 0, nariz: 0, tomba: 0, v: 0 };
   readonly sombra: THREE.Mesh;
