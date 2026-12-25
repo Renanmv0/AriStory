@@ -19,7 +19,7 @@
  *   (o susto) e nunca passa por cima de um bicho;
  * - MANCHE: as teclas de verdade — virar muda de faixa, frear para, acelerar
  *   passa da velocidade de passeio, e a buzina toca e apressa os patos;
- * - VOLTA: do parque, o "Voltar pra casa" do portão vira lembrete, o carro
+ * - VOLTA: do parque, o ponto do ônibus de casa vira lembrete, o carro
  *   leva de volta, e ele reaparece na garagem;
  * - PERTO: fotos de perto dos bichos atravessando e das peças da pista.
  *
@@ -398,7 +398,7 @@ if (roda('volta')) {
     };
   });
   confere(parque.carro, 'o carro está no estacionamento');
-  confere(parque.rotulos.includes('parque:de-carro|Voltar pra casa') && !parque.rotulos.some((r) => r.startsWith('door:frente-da-casa')), 'o "Voltar pra casa" do portão virou lembrete: quem veio de carro volta de carro');
+  confere(parque.rotulos.includes('parque:de-carro|Pegar o ônibus pra casa') && !parque.rotulos.some((r) => r.startsWith('ponto:portao')), 'o ponto do ônibus de casa virou lembrete: quem veio de carro volta de carro');
   await page.evaluate(() => window.jogo.setZoom(12));
   await page.waitForTimeout(800);
   await page.screenshot({ path: `${OUT}-volta-1-no-parque.png` });

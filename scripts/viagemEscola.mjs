@@ -288,7 +288,7 @@ try {
         livre: !g.player.locked && !g.player.riding,
         escola: g.flag('bebito:carro-na-escola'), parque: g.flag('bebito:carro-no-parque'), clube: g.flag('bebito:carro-no-clube'),
         viajar: ints.find((i) => i.id === 'escola:bebito-mobile')?.enabled,
-        onibus: ints.find((i) => i.id === 'door:villa-lobos:clube')?.enabled,
+        onibus: ints.find((i) => i.id === 'ponto:escola')?.enabled,
         lembrete: ints.find((i) => i.id === 'escola:buscar-carro')?.enabled,
         memorias: (JSON.parse(localStorage.getItem('aristory.save.v1.bebito') ?? '{}').memories ?? []).map((m) => m.id).filter((id) => id === 'de-bebito-a-escola' || id === 'torcida-na-faixa'),
       };

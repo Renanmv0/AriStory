@@ -1008,6 +1008,19 @@ letreiro (`trocarDestino`). O molde de VEÍCULO:
   velho, e 469 mil → 502 mil triângulos (~34 mil o ônibus); as cenas do
   parque e do clube têm 33 malhas a menos (66 soltas do velho, 33 do novo).
 
+## O ponto de ônibus (`world/pontoDeOnibus.ts`)
+
+O abrigo dos cinco pontos (`docs/ONIBUS.md`), no lugar do `busStop()` do kit, que saiu. O molde de peça de rua COM LETRA:
+
+- **Letra que se lê desta câmera mora na TESTEIRA** (a face da frente e a de trás), e não debaixo do telhado: a câmera de
+  34° nunca vê o que está dentro de um abrigo. O destino vem escrito nela, com a bolinha da cor da linha.
+- **Todo o impresso de um ponto num ATLAS só** (testeira, painel, pictograma): um material, um desenho. Sem `glow`: com
+  ele o verde-garrafa do fundo virava cinza e o mapa desbotava.
+- **O painel fica a 4,2 m do meio e encostado no fundo**: mais perto a testeira o tapa, e no meio da calçada ele fecha a
+  passagem (na frente da casa não se chegava ao ponto). Calçada de 2,5 m: conte 0,42 de cada lado do corpo.
+- **`userData.neveAcima`** diz a partir de que altura neva na peça no Natal (aqui 2,2: o telhado, e não o banco).
+- A placa de seta (`setaDoOnibus`) tem um braço por destino, cada um na cor da linha, escrito dos dois lados.
+
 ## O Bebito Mobile (`world/bebitoMobile/`)
 
 O carro do casal (`docs/BEBITO-MOBILE.md`). É o molde de **veículo OCO** (com

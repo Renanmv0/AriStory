@@ -91,8 +91,8 @@ if (roda('escondido')) {
   }));
   confere(depois.flags.length === 0 && depois.cena === 'quarto', 'com a lição 10 concluída, a cama continua a de sempre (nenhuma flag do carro no save)');
   await abrir(page, 'semBebito&cena=villa-lobos');
-  const volta = await page.evaluate(() => window.jogo.current.world.interactables.find((i) => i.label === 'Voltar pra casa')?.id ?? '');
-  confere(volta === 'door:casa:da-rua', `o parque volta direto para a casa (${volta})`);
+  const volta = await page.evaluate(() => window.jogo.current.world.interactables.find((i) => i.id === 'ponto:portao')?.label ?? '');
+  confere(volta === 'Pegar o ônibus pra casa', `o ponto do portão do parque leva para casa (${volta})`);
   await page.context().close();
 }
 
@@ -119,7 +119,7 @@ if (roda('jardim')) {
     };
   });
   confere(!j.carro, 'antes do presente a garagem está vazia');
-  confere(j.rotulos.includes('Entrar em casa') && j.rotulos.includes('Ir pro parque'), `as duas passagens existem (${j.rotulos.join(', ')})`);
+  confere(j.rotulos.includes('Entrar em casa') && j.rotulos.includes('Pegar o ônibus pro parque'), `as duas passagens existem (${j.rotulos.join(', ')})`);
   await page.evaluate(() => window.jogo.setZoom(15));
   await page.waitForTimeout(900);
   await page.screenshot({ path: `${OUT}-jardim.png` });
@@ -155,8 +155,8 @@ if (roda('jardim')) {
   confere(fim.z > 3.6 && Math.abs(fim.x - antes.x) < 0.5, `da porta ao portão, andando reto, sem esbarrar (z ${antes.z.toFixed(1)} → ${fim.z.toFixed(1)}, x ${antes.x.toFixed(2)} → ${fim.x.toFixed(2)})`);
   // chegando do parque
   await abrir(page, 'bebito&cena=villa-lobos');
-  const volta = await page.evaluate(() => window.jogo.current.world.interactables.find((i) => i.label === 'Voltar pra casa')?.id ?? '');
-  confere(volta === 'door:frente-da-casa:da-rua', `o parque volta pela calçada da frente da casa (${volta})`);
+  const volta = await page.evaluate(() => window.jogo.current.world.interactables.find((i) => i.id === 'ponto:portao')?.label ?? '');
+  confere(volta === 'Pegar o ônibus pra casa', `o ponto do portão do parque leva para casa (${volta})`);
   await page.context().close();
 }
 

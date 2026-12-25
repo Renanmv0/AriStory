@@ -1256,6 +1256,17 @@ export const PALETTE = {
   abrigoVidro: 0xcfe6ef,
   abrigoBanco: 0xb5793a,
   abrigoCartaz: 0xf6d3d8,
+  // os PONTOS DE ÔNIBUS (`world/pontoDeOnibus.ts`): a cor de cada linha (casa ↔ Villa Lobos, Villa Lobos ↔ clube,
+  // clube ↔ escola), o vinco do telhado, o piso tátil da beira da calçada e o papel do painel das linhas
+  linhaVerde: 0x35a86f,
+  linhaAzul: 0x3f7fd6,
+  linhaAmarela: 0xf0ae2e,
+  linhaApagada: 0xc3c6c4,
+  abrigoVinco: 0x24805f,
+  pisoTatil: 0xe8bf3a,
+  papelDasLinhas: 0xfbf6e9,
+  tintaDasLinhas: 0x2c3a40,
+  alfineteDasLinhas: 0xe2574c,
 
   // o Mania de Churrasco, o restaurante por dentro. Churrascaria de verdade é
   // tijolo, inox e madeira escura: o tijolo atrás da grelha, o inox das

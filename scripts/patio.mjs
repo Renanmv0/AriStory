@@ -85,7 +85,7 @@ try {
   ok(r.travasDaRua.length === 0, `do portão, pela faixa de pedestres, até o meio do estacionamento, o caminho está livre${r.travasDaRua.length ? ' ' + JSON.stringify(r.travasDaRua) : ''}`);
   ok(r.gramado.length === 0, `o gramado na frente das alas é andável até a beira dos canteiros${r.gramado.length ? ' ' + JSON.stringify(r.gramado) : ''}`);
   ok(!r.nascePreso && !r.entradaPresa, 'o nascimento e a entrada de quem sai do saguão caem fora dos colisores');
-  ok(r.portas.includes('Pegar o ônibus') && r.descida, 'o ponto do ônibus está na rua da portaria, e quem desce cai fora dos colisores');
+  ok(r.portas.includes('Pegar o ônibus pro clube') && r.descida, 'o ponto do ônibus está na rua da portaria, e quem desce cai fora dos colisores');
   ok(r.portas.includes('Entrar na escola'), `a porta da escola está lá (${r.portas.filter((l) => !/banco/i.test(l)).join(', ')})`);
   ok(r.portas.filter((l) => /banco/i.test(l)).length >= 10, `os bancos dão para sentar (${r.portas.filter((l) => /banco/i.test(l)).length})`);
 
@@ -207,16 +207,13 @@ try {
   const saiu = await page.waitForFunction(() => window.jogo.idDaCena === 'escola-patio' && !window.jogo.transitioning, null, { timeout: 60000 }).then(() => true, () => false);
   const ondeSaiu = await page.evaluate(() => [+window.jogo.player.position.x.toFixed(1), +window.jogo.player.position.z.toFixed(1)]);
   ok(saiu && Math.abs(ondeSaiu[0]) < 0.5 && ondeSaiu[1] > -11.5 && ondeSaiu[1] < -8.5, `a porta da rua do saguão sai no pátio, na frente do portal (${ondeSaiu})`);
-  // o ônibus: "Pegar o ônibus" no ponto pergunta para onde, e leva ao clube
+  // o ônibus do ponto anda uma parada: leva ao clube, sem perguntar (`world/linhasDeOnibus.ts`)
   await page.evaluate(() => {
     const j = window.jogo;
-    j.current.world.interactables.find((i) => i.label === 'Pegar o ônibus').trigger(j);
+    j.current.world.interactables.find((i) => i.id === 'ponto:escola').trigger(j);
   });
-  for (let i = 0; i < 40 && !(await page.locator('.escolhas.show button').count()); i++) await page.waitForTimeout(250);
-  const opcoes = await page.locator('.escolhas.show button').allTextContents();
-  await page.locator('.escolhas.show button').filter({ hasText: 'Clube' }).first().click().catch(() => {});
   const noClube = await page.waitForFunction(() => window.jogo.idDaCena === 'clube' && !window.jogo.transitioning, null, { timeout: 60000 }).then(() => true, () => false);
-  ok(opcoes.includes('Parque') && opcoes.includes('Clube') && noClube, `o ônibus do ponto vai ao parque ou ao clube (${opcoes.join(' / ')})`);
+  ok(noClube, 'o ônibus do ponto vai ao clube');
   ok(erros.length === 0, `sem erros de console${erros.length ? ' ' + erros.join(' | ') : ''}`);
 } finally {
   await b.close();

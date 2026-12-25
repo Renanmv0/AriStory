@@ -24,14 +24,13 @@ concreto, os gramados com os canteiros, os bancos bordô e três mastros.
 | **3** | o estacionamento da escola (com a vaga do coração e a chegada animada) | ✅ o estacionamento do outro lado da rua, e a chegada animada até a vaga do coração (2026-11-14) |
 | **4** | as rotas de carro de qualquer lugar até a escola | ✅ **no jogo** desde 2026-11-14: `docs/VIAGEM-ESCOLA.md` |
 
-**O pátio está no caminho do jogo desde 2026-11-14**: o ônibus do parque e o
-do clube (`villaLobos.ts`, `clube.ts`) deixam a dupla na rua da portaria
-(`goTo('escola-patio', 'do-onibus')`). O ponto fica à esquerda do portão: o
+**O pátio está no caminho do jogo desde 2026-11-14**: o ônibus do clube deixa a
+dupla na rua da portaria (`goTo('escola-patio', 'do-onibus')`; as linhas estão em
+`docs/ONIBUS.md`). O ponto fica à esquerda do portão: o
 ônibus parado na faixa da calçada da escola, com o nariz no `−X` e as portas
 para a calçada, e o abrigo. A dupla desce na frente do NARIZ, porque a câmera
 vem do lado da rua e quem desce atrás do ônibus some atrás dele. O "Pegar o
-ônibus" do ponto (o mesmo id `door:villa-lobos:clube` do clube) leva ao parque
-ou ao clube. A porta da frente leva ao saguão (`da-rua`, onde a Luna faz o
+ônibus pro clube" do ponto (`ponto:escola`) leva ao clube. A porta da frente leva ao saguão (`da-rua`, onde a Luna faz o
 tour na primeira vez), e a porta da rua do saguão, "Sair para o pátio", devolve
 a dupla na frente do portal (`do-saguao`).
 

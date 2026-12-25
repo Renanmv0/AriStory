@@ -13,7 +13,7 @@ import { PALETTE as P } from '../palette';
 import type { GameAPI, SceneDef } from '../core/types';
 import { flat, toon } from '../core/materials';
 import {
-  bin, bleachers, busStop, bush, cadeiraDeSalvaVidas, canteiro, canteiroComPalmeira,
+  bin, bleachers, bush, cadeiraDeSalvaVidas, canteiro, canteiroComPalmeira,
   canteiroDeHorta, estufa, planta, regador, terraRemexida, vasoDePlanta,
   cloud, divingBoard,
   floatRing, floodlight, flowers, kiosk, lamp, mesinhaDeDeque, parasol, pergolado, poolLadder,
@@ -29,6 +29,7 @@ import {
 } from '../world/restauranteDoClube';
 import { fundir } from '../world/fundir';
 import { OnibusDaCidade } from '../world/onibusDaCidade';
+import { montarOPonto, pegarOOnibus } from '../eventos/pontosDeOnibus';
 import {
   DESCIDA_NO_CLUBE, FAIXA_DO_CLUBE, montarBebitoNoClube, montarEstacionamentoDoClube, naAreaDoEstacionamentoDoClube,
 } from '../eventos/bebitoMobile/noClube';
@@ -196,7 +197,8 @@ export const clube: SceneDef = {
   spawn: { x: EMBARQUE.x, z: EMBARQUE.z, facing: Math.PI / 2 },
   figurinos: true,
   entries: {
-    portaria: { x: EMBARQUE.x, z: EMBARQUE.z, facing: Math.PI / 2 },
+    // (um passo para fora: quem acompanha desce do lado, e não encostado na lataria)
+    portaria: { x: EMBARQUE.x + 0.4, z: EMBARQUE.z, facing: Math.PI / 2 },
     // quem volta de um dia de trabalho na guarita nova sai na frente do balcão, olhando para ela
     'da-guarita': { x: -19.35, z: 5.1, facing: Math.PI },
     beira: { x: 0, z: 3.5, facing: Math.PI },
@@ -1275,9 +1277,7 @@ export const clube: SceneDef = {
     // é exatamente a face do colisor do abrigo. Em `z = 12,8` ele continua
     // encostado no ônibus (que vai de 4,5 a 13,5) e libera o caminho.
     const ABRIGO = PARADA.z + 3.8;
-    soOAltoNoNatal.push({ peca: w.add(w.place(busStop(), RUA.calcada, 0, ABRIGO, -Math.PI / 2)), acima: 2.2 });
-    w.blockBox(RUA.calcada + 0.7, ABRIGO, 0.4, 2.4);
-    w.blockCircle(RUA.calcada - 0.5, ABRIGO - 2.65, 0.25); // o totem da parada
+    montarOPonto(w, 'clube', { x: RUA.calcada, z: ABRIGO, giro: -Math.PI / 2 });
 
     /*
      * AS PLACAS DE POSTE SAÍRAM. A "Sucos" ficava em `(-15,5 / 10,2)`, no meio
@@ -1809,29 +1809,19 @@ export const clube: SceneDef = {
     // `rotation.y = PI/2` deita o ônibus ao longo do Z e leva a porta dele (que
     // nasce no `+Z` local) para o `+X` do mundo — virada para dentro do clube,
     // que é de onde a dupla chega.
-    const onibus = w.add(fundir(w.place(new OnibusDaCidade({ destino: 'Parque' }).group, PARADA.x, 0, PARADA.z, Math.PI / 2)));
+    const onibusDoPonto = new OnibusDaCidade({ destino: 'Parque' });
+    const onibus = w.add(fundir(w.place(onibusDoPonto.group, PARADA.x, 0, PARADA.z, Math.PI / 2)));
     w.blockBox(PARADA.x, PARADA.z, 1.4, 4.5);
-
-    // depois da Luna o ônibus também para na Escola do Gatito (ver o do parque)
-    const pegarOOnibus = w.interact({
-      id: 'door:villa-lobos:clube',
-      x: EMBARQUE.x, z: EMBARQUE.z, radius: 2.4,
-      label: 'Pegar o ônibus pro parque', icon: '🚌',
-      highlight: onibus,
-      onInteract: async (api) => {
-        if (!api.flag('escola-aberta')) {
-          api.goTo('villa-lobos', 'clube');
-          return;
-        }
-        const destino = await api.ask('Pra onde a gente vai?', ['Parque', 'Escola do Gatito', 'Ficar no clube']);
-        if (destino === 0) api.goTo('villa-lobos', 'clube');
-        else if (destino === 1) api.goTo('escola-patio', 'do-onibus'); // o ônibus para na rua da portaria
-      },
+    // no clube passam DUAS linhas depois da Luna: a do parque e a da escola (`world/linhasDeOnibus.ts`). O letreiro
+    // do ônibus parado mostra uma e a outra, como o de verdade, e embarcar pergunta para onde
+    let relogioDoLetreiro = 0, mostraEscola = false;
+    w.onUpdate((dt) => {
+      if (!g.flag('escola-aberta') || (relogioDoLetreiro += dt) < 3.2) return;
+      relogioDoLetreiro = 0; mostraEscola = !mostraEscola;
+      onibusDoPonto.trocarDestino(mostraEscola ? 'Escola' : 'Parque');
     });
-    w.onUpdate(() => {
-      pegarOOnibus.label = g.flag('escola-aberta') ? 'Pegar o ônibus' : 'Pegar o ônibus pro parque';
-    });
-    montarBebitoNoClube(w, entradaDoEstacionamento, pegarOOnibus);
+    const embarcar = pegarOOnibus(w, 'clube', { id: 'door:villa-lobos:clube', x: EMBARQUE.x, z: EMBARQUE.z, highlight: onibus });
+    montarBebitoNoClube(w, entradaDoEstacionamento, embarcar);
 
     // -------------------------------------------------------------- respingos
     interface Respingo {

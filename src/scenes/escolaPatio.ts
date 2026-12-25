@@ -2,8 +2,9 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import type { SceneDef } from '../core/types';
 import { PALETTE as P } from '../palette';
-import { busStop, cloud, lamp, meioFio, sebe, tree } from '../world/props';
+import { cloud, lamp, meioFio, sebe, tree } from '../world/props';
 import { OnibusDaCidade } from '../world/onibusDaCidade';
+import { montarOPonto, pegarOOnibus } from '../eventos/pontosDeOnibus';
 import { ConversivelDaTiaLiz, CONVERSIVEL } from '../world/conversivelDaTiaLiz';
 import { LimusineDaValentina, LIMUSINE } from '../world/limusineDaValentina';
 import { DESFILOU } from '../eventos/bebitoMobile/desfileDaValentina';
@@ -390,23 +391,12 @@ export const escolaPatio: SceneDef = {
     }
 
     // ---------------------------------------------------------- o ponto do ônibus
-    const onibus = w.add(fundir(w.place(new OnibusDaCidade({ destino: 'Parque' }).group, ONIBUS.x, 0, ONIBUS.z, Math.PI)));
+    const onibus = w.add(fundir(w.place(new OnibusDaCidade({ destino: 'Clube' }).group, ONIBUS.x, 0, ONIBUS.z, Math.PI)));
     w.blockBox(ONIBUS.x, ONIBUS.z, 4.5, 1.35);
     // o abrigo, com a boca para a rua, do lado de lá de onde a dupla desce
-    w.add(fundir(w.place(busStop(), DESCIDA.x - 3.6, 0, CALCADA.z0 + 1.3)));
-    w.blockBox(DESCIDA.x - 3.6, CALCADA.z0 + 0.65, 2.35, 0.3);
-    // o mesmo "Pegar o ônibus" do parque e do clube: daqui ele volta para um dos dois
-    const pegarOOnibus = w.interact({
-      id: 'door:villa-lobos:clube',
-      x: DESCIDA.x + 0.6, z: DESCIDA.z + 0.4, radius: 2.4,
-      label: 'Pegar o ônibus', icon: '🚌',
-      highlight: onibus,
-      onInteract: async (api) => {
-        const destino = await api.ask('Pra onde a gente vai?', ['Parque', 'Clube', 'Ficar na escola']);
-        if (destino === 0) api.goTo('villa-lobos', 'clube');
-        else if (destino === 1) api.goTo('clube', 'portaria');
-      },
-    });
+    montarOPonto(w, 'escola', { x: DESCIDA.x - 3.6, z: CALCADA.z0 + 1.4, giro: 0 });
+    // a linha da escola vai até o clube, e de lá sai a do parque (`world/linhasDeOnibus.ts`)
+    const onibusDaEscola = pegarOOnibus(w, 'escola', { id: 'ponto:escola', x: DESCIDA.x + 0.6, z: DESCIDA.z + 0.4, highlight: onibus });
 
     let entradaDoLote: ComandoDaCancela | null = null;
     // ---------------------------------------------------------- o estacionamento
@@ -579,7 +569,7 @@ export const escolaPatio: SceneDef = {
     }
     for (const f of fundosDoLote) w.add(fundirComoFundo(f));
     // o Bebito Mobile, se ele estiver aqui (e a chegada animada, se a viagem acabou de chegar)
-    if (entradaDoLote) montarBebitoNaEscola(w, entradaDoLote, pegarOOnibus);
+    if (entradaDoLote) montarBebitoNaEscola(w, entradaDoLote, onibusDaEscola);
 
     // o céu: nuvens bem altas, acima da câmera (a lição da frente da casa)
     for (let i = 0; i < 6; i++) {

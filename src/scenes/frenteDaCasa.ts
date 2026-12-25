@@ -28,6 +28,8 @@ import { Decorador, type Cofre, type RegrasDoLugar, type Superficie } from '../w
 import { VENTO_DO_QUINTAL } from '../world/decoracoesDoQuintal';
 import { caixaDeEncomenda, painelDeFerramentas } from '../world/quintal';
 import { regadorDeJardim } from '../world/regador';
+import { PONTO_DE_ONIBUS } from '../world/pontoDeOnibus';
+import { montarOPonto, pegarOOnibus } from '../eventos/pontosDeOnibus';
 import { Pelusa } from '../entities/bichos/Pelusa';
 import type { Interactable } from '../world/Interactable';
 import {
@@ -76,6 +78,8 @@ const PORTAO = { x: CASA.x, largura: 1.3 };
 const CALCADA = { z0: 3.2, z1: 5.7 };
 const RUA = { z0: 5.7, z1: 13.7, faixa: 7.9, comprimento: 90 };
 const PASSAGEM = { z0: 0.3, z1: 1.7 };
+/** o ponto de ônibus, na calçada, depois do poste: do lado do vizinho, para não ficar entre a câmera e o jardim */
+const PONTO = { x: 13.75, z: 4.35, giro: 0 };
 /** o portão de correr: o meio dele fechado, e a linha do trilho (por dentro do muro da frente) */
 const CORRER = { x: -5.7, z: JARDIM.z1 - 0.24 };
 /** o pilar da boca da garagem (do lado do jardim) */
@@ -103,6 +107,8 @@ export const frenteDaCasa: SceneDef = {
   entries: {
     'da-casa': { x: CASA.x, z: CASA.z + 1.5, facing: 0 },
     'da-rua': { x: PORTAO.x + 3.2, z: (CALCADA.z0 + CALCADA.z1) / 2, facing: -Math.PI / 2 },
+    // descendo do ônibus: entre o ponto e o portão, de frente para casa
+    'do-onibus': { x: PONTO.x - 5.3, z: (CALCADA.z0 + CALCADA.z1) / 2, facing: -Math.PI / 2 },
     // chegando de carro: na boca da garagem, na frente do carro estacionado
     'do-carro': { x: VAGA.x + 0.4, z: VAGA.z + BEBITO_MOBILE.comprimento / 2 + 0.95, facing: 0 },
   },
@@ -378,7 +384,7 @@ export const frenteDaCasa: SceneDef = {
     // quintal é peça do decorador: monta depois, e pode mudar de lugar — por isso a olhada de vez em quando)
     if (nevado) {
       const cobrir = nevarEmCima(w);
-      const DA_RUA = new Set(['arvore', 'poste', 'vizinhas-do-lado', 'vizinhas-de-la', 'quintal-arvore-florida']);
+      const DA_RUA = new Set(['arvore', 'poste', 'ponto-de-onibus', 'vizinhas-do-lado', 'vizinhas-de-la', 'quintal-arvore-florida']);
       let espera = 0;
       w.onUpdate((dt) => {
         if ((espera -= dt) > 0) return;
@@ -708,11 +714,9 @@ export const frenteDaCasa: SceneDef = {
       to: 'casa', entry: 'da-rua',
       label: 'Entrar em casa', icon: '🏠',
     });
-    w.door({
-      x: PORTAO.x + 6.6, z: (CALCADA.z0 + CALCADA.z1) / 2, radius: 1.8,
-      to: 'villa-lobos', entry: 'portao',
-      label: 'Ir pro parque', icon: '🌳',
-    });
+    // o PONTO DE ÔNIBUS, na calçada: o de casa vai até o Villa Lobos (`eventos/pontosDeOnibus.ts`)
+    const abrigo = montarOPonto(w, 'casa', PONTO);
+    pegarOOnibus(w, 'casa', { id: 'ponto:casa', x: PONTO.x + PONTO_DE_ONIBUS.espera.x, z: PONTO.z + 0.25, radius: 2.3, highlight: abrigo });
 
     // ------------------------------------------------------- o Bebito Mobile
     /*

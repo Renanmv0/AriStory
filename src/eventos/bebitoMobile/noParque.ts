@@ -18,6 +18,7 @@ import { FASES_DO_PRESENTE, localDoBebito, bebitoMobileNestaPagina } from '../Be
 import { escolherDestinoDeCarro } from './partida';
 import { animarChegadaNoParque, consumirChegadaNoParque, type ComandoDaCancela } from './chegadaNoParque';
 import { ritmoDoPresente } from './presente';
+import { RUA_DO_PORTAO } from '../../world/ruaDoPortao';
 import { LambretaDaEstella, ESCALA_DA_LAMBRETA } from '../../world/lambretaDaEstella';
 import { KombiDoMano, KOMBI } from '../../world/kombiDoMano';
 import { CarrinhoDoCookie, CARRINHO } from '../../world/carrinhoDoCookie';
@@ -119,10 +120,11 @@ export function montarEstacionamento(w: WorldBuilder): ComandoDaCancela | undefi
   const faixa = (x0: number, x1: number, z0: number, z1: number): THREE.BufferGeometry =>
     // (a geometria vai no quadro do decalque, que é deitado: o `y` dele é o `−z` do mundo)
     new THREE.PlaneGeometry(x1 - x0, z1 - z0).translate((x0 + x1) / 2, -(z0 + z1) / 2, 0);
-  const COMPRIMENTO_DA_RUA = 80;
-  w.patch((CALCADA_DE_LA.x0 + CALCADA_DE_LA.x1) / 2, 0, CALCADA_DE_LA.x1 - CALCADA_DE_LA.x0, COMPRIMENTO_DA_RUA, P.concrete, 0, 0.014, calcadaDePedrinha());
+  // (a rua acaba, para o `+Z`, na esquina com a do portão)
+  const COMPRIMENTO_DA_RUA = 80, ESQUINA = RUA_DO_PORTAO.rua.z0;
+  w.patch((CALCADA_DE_LA.x0 + CALCADA_DE_LA.x1) / 2, (ESQUINA - COMPRIMENTO_DA_RUA / 2) / 2, CALCADA_DE_LA.x1 - CALCADA_DE_LA.x0, ESQUINA + COMPRIMENTO_DA_RUA / 2, P.concrete, 0, 0.014, calcadaDePedrinha());
   // A entrada tem o meio-fio rebaixado: a animação não sobe num degrau.
-  for (const [z0, z1] of [[-COMPRIMENTO_DA_RUA / 2, ENTRADA.z0], [ENTRADA.z1, COMPRIMENTO_DA_RUA / 2]]) {
+  for (const [z0, z1] of [[-COMPRIMENTO_DA_RUA / 2, ENTRADA.z0], [ENTRADA.z1, ESQUINA]]) {
     w.add(w.place(meioFio(z1 - z0), CALCADA_DE_LA.x0, 0, (z0 + z1) / 2));
   }
   w.patch((LOTE.x0 + LOTE.x1) / 2, (LOTE.z0 + LOTE.z1) / 2, LOTE.x1 - LOTE.x0, LOTE.z1 - LOTE.z0, P.asphalt, 0, 0.016, asfalto());
@@ -330,14 +332,14 @@ export function montarBebitoNoParque(w: WorldBuilder, cena: { voltarPraCasa: Int
       aoEstacionar: () => { voltar.enabled = true; },
     });
   }
-  // o portão de sempre vira lembrete: o carro ficou no estacionamento
+  // o ponto do ônibus de casa vira lembrete: o carro ficou no estacionamento
   cena.voltarPraCasa.enabled = false;
   w.interact({
     id: 'parque:de-carro',
     x: cena.voltarPraCasa.x, z: cena.voltarPraCasa.z, radius: 2.2,
-    label: 'Voltar pra casa', icon: '🏠',
+    label: 'Pegar o ônibus pra casa', icon: '🚌',
     onInteract: async () => {
-      await g.say(['A pé? A gente veio de Bebito Mobile.'], R);
+      await g.say(['De ônibus? A gente veio de Bebito Mobile.'], R);
       await g.say(['Ele ficou no estacionamento, do outro lado da rua do ônibus. Vamos buscar.'], A);
     },
   });

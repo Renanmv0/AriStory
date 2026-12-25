@@ -357,8 +357,9 @@ do arraiá (personagem de marca).
 ### A frente da casa (`frente-da-casa`)
 
 Com a chave ligada, a porta da rua da casa ("Sair pro jardim") sai AQUI, e é
-a calçada que leva ao parque ("Ir pro parque"); o "Voltar pra casa" do
-parque chega pela calçada.
+na calçada fica o ponto de ônibus que leva ao parque (desde 2026-12-25,
+`docs/ONIBUS.md`; antes andava-se pela calçada, sem nada que dissesse para
+onde). O ônibus do portão do parque deixa a dupla ali.
 
 **A segunda versão (2026-11-11, depois da primeira foto).** O Renan pediu:
 a casa **maior, mais comprida para trás** ("parece minúscula, olhando de
@@ -531,8 +532,8 @@ qualquer ideia que julgue que será boa para essa mecânica."
   ônibus (pedido do Renan, 2026-11-12), na vaga dele — rosa, com o coração
   pintado no chão e a plaquinha "BEBITO MOBILE" —, de nariz para a rua, e a
   dupla desce na passagem de pedestres ao lado. Para chegar ao parque: a
-  faixa de pedestres atrás do ônibus e o vão da cerca. O "Voltar pra casa"
-  do portão vira lembrete ("A pé? A gente veio de Bebito Mobile.") e quem
+  faixa de pedestres atrás do ônibus e o vão da cerca. O ponto do
+  ônibus de casa vira lembrete ("De ônibus? A gente veio de Bebito Mobile.") e quem
   leva de volta é o carro ("Voltar pra casa de carro"). Em casa, o carro
   volta para a garagem. Enquanto ele está no parque, a garagem fica vazia —
   e com ele em casa, a vaga do coração fica vazia no estacionamento.
