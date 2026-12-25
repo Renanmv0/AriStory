@@ -1,0 +1,108 @@
+/* o mapa do Bebito Mobile: a folha de estradas do porta-luvas (`mapaDoBebito.ts`; o papel é canvas, em `pintorDoMapa.ts`) */
+body.no-mapa #ui { visibility: hidden; }
+.mapa-do-bebito {
+  position: fixed; inset: 0; z-index: 60; background: rgba(43, 38, 60, 0.46); backdrop-filter: blur(5px); -webkit-backdrop-filter: blur(5px);
+  color: var(--ink); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; animation: mb-chega 0.2s ease both; overflow: hidden;
+}
+@keyframes mb-chega { from { opacity: 0; } }
+.mapa-do-bebito.saindo { opacity: 0; transition: opacity 0.22s ease; pointer-events: none; }
+.mapa-do-bebito.saindo .mb-folha { transform: translateY(26px) scale(0.975); transition: transform 0.24s ease-in; }
+.mapa-do-bebito button { font: inherit; color: inherit; cursor: pointer; -webkit-tap-highlight-color: transparent; }
+.mapa-do-bebito button:disabled { cursor: default; }
+.mapa-do-bebito button:focus-visible { outline: 3px solid #35304a; outline-offset: 3px; border-radius: 12px; }
+
+.mb-mesa { position: absolute; inset: max(10px, env(safe-area-inset-top)) max(10px, env(safe-area-inset-right)) max(10px, env(safe-area-inset-bottom)) max(10px, env(safe-area-inset-left)); display: grid; place-items: center; }
+.mb-folha { position: relative; filter: drop-shadow(0 14px 22px rgba(24, 18, 34, 0.38)) drop-shadow(0 2px 3px rgba(24, 18, 34, 0.3)); }
+.mb-tela, .mb-riscos { position: absolute; inset: 0; width: 100%; height: 100%; }
+.mb-folha.abrindo .mb-tela { visibility: hidden; }
+
+/* desdobrando: cada parte presa na anterior, como sanfona */
+.mb-sanfona { position: absolute; inset: 0; perspective: 1900px; perspective-origin: 50% 40%; }
+.mb-dobra { position: absolute; top: 0; height: 100%; transform-origin: 0 50%; transform-style: preserve-3d; will-change: transform; }
+.mb-dobra > canvas, .mb-dobra > i { position: absolute; left: 0; top: 0; height: 100%; }
+.mb-dobra > i { width: 100%; background: #3f2f18; }
+
+/* os lugares */
+.mb-lugar { position: absolute; width: var(--figura); padding: 0; border: 0; background: none; transform: translate(-50%, -50%); opacity: 0; }
+.mb-lugar.colado { opacity: 1; animation: mb-cola 0.24s ease-out; }
+@keyframes mb-cola { from { opacity: 0; transform: translate(-50%, -58%) scale(1.09); } }
+.mb-lugar canvas { display: block; width: 100%; height: auto; max-height: calc(var(--figura) * 0.94); object-fit: contain; transform: rotate(var(--torto)); transition: transform 0.18s ease; }
+.mb-lugar b { display: table; position: relative; margin: calc(var(--figura) * -0.055) auto 0; padding: 2px 9px 3px; background: #fffdf6; border-radius: 3px; box-shadow: 0 1px 2px rgba(70, 48, 30, 0.35); font-size: clamp(13px, calc(var(--figura) * 0.068), 18px); font-weight: 800; line-height: 1.25; white-space: nowrap; }
+@media (hover: hover) { .mb-lugar:not(:disabled):hover canvas { transform: rotate(0deg) translateY(-4px) scale(1.025); } }
+.mb-lugar.escolhido b { background: #ff7a9c; color: #40182a; }
+.mb-lugar.longe { filter: saturate(0.28) contrast(0.62) brightness(1.24) sepia(0.12); }
+.mb-lugar.aqui { z-index: 0; }
+/* o lugar que ainda não conhecem: o vulto impresso no papel, como espaço vazio de álbum */
+.mb-lugar u { position: absolute; left: 0; right: 0; top: 51%; transform: translateY(-50%); text-decoration: none; text-align: center; font-size: calc(var(--figura) * 0.235); font-weight: 800; line-height: 1; letter-spacing: 0.06em; color: #fffaf0; text-shadow: 0 2px 0 rgba(112, 84, 44, 0.55); pointer-events: none; }
+.mb-lugar.vulto.longe { filter: none; }
+.mb-lugar.vulto b { visibility: hidden; }
+.mb-lugar.vulto.escolhido u { color: #ffd3de; }
+.mb-lugar canvas.nova { position: absolute; left: 0; top: 0; z-index: 1; }
+/* os recados à mão: a letra do Ari e a do Renan, as mesmas do Bebito book */
+.mb-lugar em { position: absolute; font-style: normal; font-size: clamp(17px, calc(var(--figura) * 0.092), 25px); line-height: 1; white-space: nowrap; color: #a8385e; pointer-events: none; }
+.mb-lugar em.ari { font-family: 'Caveat', cursive; font-weight: 700; }
+.mb-lugar em.renan { font-family: 'Kalam', cursive; font-size: clamp(14px, calc(var(--figura) * 0.074), 20px); color: #3c5fa0; }
+.mb-lugar[data-lugar='parque'] em { right: 70%; top: 8%; transform: rotate(-7deg); }
+.mb-lugar[data-lugar='clube'] em { left: 76%; top: 86%; transform: rotate(-5deg); }
+.mb-lugar[data-lugar='escola'] em { left: 34%; top: -13%; transform: rotate(-4deg); }
+.mb-lugar[data-lugar='aeroporto'] em { left: 44%; top: -9%; transform: rotate(5deg); }
+
+[data-jeito='em-pe'] .mb-lugar[data-lugar='parque'] em { right: auto; left: 30%; top: -11%; transform: rotate(-4deg); }
+[data-jeito='em-pe'] .mb-lugar[data-lugar='clube'] em { left: 0; top: -9%; transform: rotate(-5deg); }
+
+/* o que se risca no papel */
+.mb-riscos { pointer-events: none; overflow: visible; }
+.mb-riscos path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.mb-riscos .marca { stroke: #ff6f96; opacity: 0.62; mix-blend-mode: multiply; }
+.mb-riscos .volta { stroke: #d93a6a; }
+.mb-carro { position: absolute; left: 0; top: 0; width: calc(var(--figura) * 0.4); pointer-events: none; opacity: 0; }
+.aberto .mb-carro { opacity: 1; transition: opacity 0.2s ease; }
+.mb-carro canvas { display: block; width: 100%; height: auto; }
+
+/* a legenda: quem dirige e a placa da estrada */
+.mb-legenda { position: absolute; left: var(--mapa-x); width: var(--mapa-w); top: var(--mapa-base); bottom: 0; display: flex; align-items: center; justify-content: space-between; gap: 18px; padding: 8px 4px 6px; box-sizing: border-box; }
+.mb-legenda, .mb-fechar { opacity: 0; }
+.com-folha .mb-legenda, .com-folha .mb-fechar { opacity: 1; transition: opacity 0.2s ease; }
+.mb-quem { display: flex; align-items: center; gap: 14px; }
+.mb-quem > span { font-family: 'Caveat', cursive; font-weight: 700; font-size: 27px; line-height: 1; white-space: nowrap; }
+.mb-quem > div { display: flex; gap: 6px; }
+.mb-quem button { position: relative; display: flex; align-items: center; gap: 9px; padding: 4px 12px 4px 4px; border: 0; background: none; border-radius: 40px; }
+.mb-quem i { display: block; width: 62px; height: 62px; border-radius: 50%; overflow: hidden; background: #e6d7b4; border: 4px solid #fffdf8; box-shadow: 0 2px 5px rgba(70, 48, 30, 0.4); filter: saturate(0.72) brightness(0.98); opacity: 0.8; box-sizing: border-box; transition: opacity 0.16s ease, filter 0.16s ease; }
+.mb-quem img { display: block; width: 100%; height: 100%; }
+.mb-quem b { font-size: 16px; font-weight: 800; color: #7a6f62; }
+.mb-quem [aria-checked='true'] i { opacity: 1; filter: none; border-color: #ff9db5; }
+.mb-quem [aria-checked='true'] b { color: var(--ink); }
+.mb-volante { position: absolute; left: 41px; top: 38px; width: 33px; height: 33px; transform: rotate(-120deg) scale(0); opacity: 0; transition: transform 0.24s ease-out, opacity 0.12s ease; }
+.mb-volante circle:first-child { fill: rgba(255, 250, 242, 0.92); }
+.mb-quem [aria-checked='true'] .mb-volante { transform: none; opacity: 1; }
+
+.mapa-do-bebito .mb-placa { position: relative; display: flex; align-items: center; justify-content: center; gap: 14px; min-width: 292px; min-height: 66px; padding: 10px 22px; border: 0; border-radius: 11px; background: #1c7a55; color: #fffdf6; font-size: 22px; font-weight: 800; line-height: 1.12; text-align: center; box-shadow: inset 0 0 0 3px #1c7a55, inset 0 0 0 5.5px #fffdf6, 0 3px 0 #115039, 0 6px 9px rgba(50, 36, 18, 0.35); transition: transform 0.12s ease, background 0.2s ease; }
+.mb-placa svg { flex: 0 0 auto; width: 31px; height: 24px; }
+.mapa-do-bebito .mb-placa:disabled { background: #5d8474; box-shadow: inset 0 0 0 3px #5d8474, inset 0 0 0 5.5px #f4efe0, 0 3px 0 #3f5f52, 0 6px 9px rgba(50, 36, 18, 0.25); }
+.mb-placa:disabled svg, .mb-placa:disabled kbd { display: none; }
+.mb-placa:not(:disabled):active { transform: translateY(2px); }
+@media (hover: hover) { .mapa-do-bebito .mb-placa:not(:disabled):hover { background: #218a61; } }
+.mb-placa kbd { display: grid; place-items: center; min-width: 26px; height: 26px; border-radius: 6px; background: #fffdf6; color: #1c7a55; font: inherit; font-size: 15px; }
+body.touch-device .mb-placa kbd { display: none; }
+
+.mb-fechar { position: absolute; z-index: 3; right: -4px; top: -4px; display: grid; place-items: center; width: 46px; height: 46px; padding: 0; border: 0; border-radius: 50%; background: #fffdf6; box-shadow: 0 2px 6px rgba(50, 36, 18, 0.42); }
+.mb-fechar svg { width: 21px; height: 21px; }
+
+.mapa-do-bebito.partindo .mb-legenda, .mapa-do-bebito.partindo .mb-fechar { pointer-events: none; }
+
+/* celular em pé: a legenda em duas linhas */
+[data-jeito='em-pe'] .mb-legenda { flex-direction: column; justify-content: center; align-items: stretch; gap: 7px; padding: 9px 2px 9px; }
+[data-jeito='em-pe'] .mb-quem { justify-content: space-between; gap: 6px; width: 100%; max-width: 440px; margin: 0 auto; }
+[data-jeito='em-pe'] .mb-quem > span { font-size: 24px; }
+[data-jeito='em-pe'] .mb-quem i { width: 50px; height: 50px; border-width: 3px; }
+[data-jeito='em-pe'] .mb-quem button { padding: 2px 8px 2px 2px; gap: 8px; }
+[data-jeito='em-pe'] .mb-volante { left: 32px; top: 27px; width: 28px; height: 28px; }
+[data-jeito='em-pe'].mapa-do-bebito .mb-placa { min-width: 0; min-height: 52px; padding: 6px 16px; font-size: 20px; }
+/* celular deitado: a legenda do lado */
+[data-jeito='baixa'] .mb-legenda { left: calc(var(--mapa-x) + var(--mapa-w)); width: auto; right: 13px; top: 46px; bottom: 13px; flex-direction: column; justify-content: center; align-items: stretch; gap: 16px; padding: 0 0 0 18px; }
+[data-jeito='baixa'] .mb-quem { flex-direction: column; gap: 8px; }
+[data-jeito='baixa'] .mb-quem button { flex-direction: column; gap: 3px; padding: 2px 6px; border-radius: 18px; }
+[data-jeito='baixa'] .mb-quem i { width: 58px; height: 58px; }
+[data-jeito='baixa'].mapa-do-bebito .mb-placa { min-width: 0; min-height: 74px; padding: 8px 14px; font-size: 19px; }
+
+@media (prefers-reduced-motion: reduce) { .mapa-do-bebito, .mapa-do-bebito * { animation: none !important; transition: none !important; } }

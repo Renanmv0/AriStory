@@ -35,6 +35,7 @@ import {
   type Rota,
 } from '../eventos/bebitoMobile/rota';
 import { FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NO_PARQUE, carroPorDentroNestaPagina } from '../eventos/BebitoMobile';
+import { FORAM_AO_AEROPORTO } from '../eventos/ViagemDosBebitos';
 import { agendarChegadaNaEscola } from '../eventos/bebitoMobile/naEscola';
 import { agendarChegadaNoAeroporto } from '../eventos/bebitoMobile/noAeroporto';
 import { CameraDeDentro } from '../eventos/bebitoMobile/cameraDeDentro';
@@ -1586,6 +1587,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
     g.setFlag(FLAG_DO_CARRO_NO_CLUBE, destino === 'clube');
     g.setFlag(FLAG_DO_CARRO_NA_ESCOLA, destino === 'escola');
     if (rotaDoAeroporto(rota.sentido)) g.setFlag(FLAG_DO_CARRO_NO_AEROPORTO, paraAeroporto);
+    if (paraAeroporto) g.setFlag(FORAM_AO_AEROPORTO);
     g.setFlag('bebito:viagem-em-andamento', false);
     if (paraClube) {
       agendarChegadaNoClube(pedido.motorista);

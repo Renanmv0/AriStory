@@ -52,6 +52,8 @@ export const NA_PORTA_DO_AVIAO = 'viagem:na-porta-do-aviao';
 export const EMBARCADOS = 'viagem:embarcados';
 /** o avião está no ar: a cena de dentro abre voando */
 export const VOANDO = 'viagem:voando';
+/** já foram de carro até o aeroporto: a figurinha dele entra no mapa do Bebito (`eventos/bebitoMobile/partida.ts`) */
+export const FORAM_AO_AEROPORTO = 'viagem:foram-ao-aeroporto';
 /** os dois estão na cidade de lá (o avião pousou no aeroportinho): voando com ela ligada, é a VOLTA */
 export const LA_NO_DESTINO = 'viagem:la';
 /** já viram a chegada inteira no aeroportinho (as outras são curtas) */

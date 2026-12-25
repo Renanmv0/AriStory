@@ -434,7 +434,7 @@ try {
     console.log('   chegou na escola.');
   }
 
-  if (p) assert.equal(await p.evaluate(() => localStorage.getItem('aristory.save.v1')), null, 'o save de verdade fica intacto');
+  if (p && !p.isClosed()) assert.equal(await p.evaluate(() => localStorage.getItem('aristory.save.v1')), null, 'o save de verdade fica intacto');
   assert.deepEqual(erros, []);
   console.log('Viagem da escola: tudo passou, sem erro de página.');
 } catch (e) {

@@ -75,6 +75,9 @@ const robo = () => p.evaluate(() => {
   const j = window.jogo; window.robo = { quer: [], falas: [], opcoes: [] }; clearInterval(window.roboT);
   window.roboT = setInterval(() => {
     if (window.robo.quieto) return;
+    // o mapa de destinos (`ui/mapaDoBebito.ts`): risca o lugar, dá o volante a quem dirige e parte
+    const mapa = document.querySelector('.mapa-do-bebito.pronto:not(.partindo):not(.saindo)');
+    if (mapa) { for (const q of window.robo.quer.splice(0)) (mapa.querySelector(`[data-lugar=${{ Aeroporto: 'aeroporto', 'Casa do Ari': 'casa' }[q]}]`) ?? [...mapa.querySelectorAll('[data-quem]')].find((b) => b.textContent.trim() === q))?.click(); mapa.querySelector('.mb-placa').click(); return; }
     const d = document.querySelector('.dialogue.show'); if (!d) return;
     const bs = [...d.querySelectorAll('.escolhas.show button')];
     if (bs.length) { if (j.ui.typing != null) { d.click(); return; } window.robo.opcoes.push(bs.map((x) => x.textContent.trim())); const i = window.robo.quer.findIndex((q) => bs.some((x) => x.textContent.trim() === q)); const bt = i >= 0 ? bs.find((x) => x.textContent.trim() === window.robo.quer[i]) : bs.at(-1); if (i >= 0) window.robo.quer.splice(i, 1); bt.click(); return; }
@@ -159,7 +162,7 @@ if (faz('fora')) {
 // ------------------------------------------------------------------ a ida, da garagem até a vaga do coração
 if (faz('ida')) {
   await abrir('/?aeroporto&semCarroPorDentro&cena=frente-da-casa');
-  await p.evaluate(() => { const j = window.jogo; for (const f of ['bebito:surpresa', 'bebito:renan-saiu', 'bebito:ganhou']) j.setFlag(f); for (const f of ['parque', 'clube', 'aeroporto']) j.setFlag(`bebito:carro-no-${f}`, false); j.setFlag('bebito:carro-na-escola', false); if (j.playerId() !== 'ari') j.swapCharacters(); j.goTo('casa'); });
+  await p.evaluate(() => { const j = window.jogo; for (const f of ['bebito:surpresa', 'bebito:renan-saiu', 'bebito:ganhou', 'viagem:capy-convidou']) j.setFlag(f); for (const f of ['parque', 'clube', 'aeroporto']) j.setFlag(`bebito:carro-no-${f}`, false); j.setFlag('bebito:carro-na-escola', false); if (j.playerId() !== 'ari') j.swapCharacters(); j.goTo('casa'); });
   await naCena('casa'); await p.evaluate(() => window.jogo.goTo('frente-da-casa')); await naCena('frente-da-casa');
   const nome = QUEM === 'ari' ? 'Ari' : 'Renan';
   await tocar('frente:sair-de-carro', ['Aeroporto', nome]);

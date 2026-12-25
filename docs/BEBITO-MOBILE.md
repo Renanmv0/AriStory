@@ -17,6 +17,33 @@ A do aeroporto (só de casa, e só no ambiente de teste `?aeroporto`) veio em
 2026-12-23, com a avenida premium, os aviões e o estacionamento:
 `docs/VIAGEM-DOS-BEBITOS.md`.
 
+## O mapa de destinos (2026-12-25)
+
+Pedido do Renan: *"como o bebito mobile esta tendo varios destinos, e se quando fossemos ao bebito mobile, abrisse um menu
+bonito, uma interface de destinos para irmos"*. **Feito, e só nas páginas de teste** até ele aprovar: no `?aeroporto` (o atalho
+`?aeroporto&mapa` abre na garagem, do lado do carro) e no `?bebito&mapa`. No jogo oficial a pergunta continua a lista de botões.
+Para ligar em tudo: `MAPA_NO_JOGO = true` em `src/eventos/BebitoMobile.ts` (e trocar, nos testes que respondem "Pra onde vamos de
+Bebito?" e "Quem dirige dessa vez?", a lista pelo mapa — ou abrir com `&semMapa`).
+
+- **O que é**: o mapa de estradas de papel do porta-luvas. A folha se desdobra em sanfona, as figurinhas dos lugares são coladas
+  uma a uma (os modelos de verdade, fotografados: a casa, a roda gigante, a piscina, a escola, o terminal com o avião), e o
+  Bebito — o da ficha, com a pintura dele — fica parado onde a dupla está. Tocar num lugar risca o papel: o marca-texto pinta o
+  caminho e a caneta circula o lugar. Quem dirige fica com o volante, na mesma tela; a placa verde de estrada é o "vamos", e o
+  carrinho anda até lá antes de o mapa fechar.
+- **O lugar que a dupla ainda não conhece** (pedido dele, no mesmo dia: *"ficariam somente com a silhueta 3 pontos de
+  interrogação"*): só o vulto e "???", como espaço vazio de álbum. Sem estar aberto, a estrada dele é uma trilha pontilhada; o
+  convite do Capy abre a estrada do aeroporto, mas ele continua em vulto até a primeira ida (`FORAM_AO_AEROPORTO`). Na primeira
+  vez que o mapa abre depois disso, a figurinha é colada por cima. Lugar novo que ele inventar já nasce assim.
+- **Teclado**: as setas (ou WASD) andam de lugar em lugar, o E parte, o T passa o volante, o Esc guarda. **Dedo**: um toque
+  escolhe, outro no mesmo lugar (ou na placa) parte.
+- **Onde mora**: a tela em `src/ui/mapaDoBebito.ts/.css`; o papel, as estradas e as contas do caminho em `src/ui/pintorDoMapa.ts`
+  (duas plantas: deitada e em pé); as figurinhas em `src/world/bebitoMobile/miniaturasDoMapa.ts` (por cima do `miniaturaDe` de
+  `world/retrato.ts`); quem chama é `peloMapa`, em `src/eventos/bebitoMobile/partida.ts`. Destino novo é uma linha em `NO_MAPA`,
+  um ponto em cada planta e um montinho em `LUGARES`.
+- **Provisório, meu**: as duas falas da primeira vez ("Olha o que tava no porta-luvas!") e os recados à mão ("roda gigante!!",
+  "levar a boia", "lição de casa!", "férias!!"), na letra de cada um.
+- **O teste**: `scripts/mapaDoBebito.mjs`.
+
 ## COMECE AQUI
 
 **O que é.** Em vez do ônibus, a viagem entre os lugares passa a ser de carro

@@ -106,3 +106,16 @@ export function carroPorDentroNestaPagina(): boolean {
   if (params.has('carroPorDentro')) return true;
   return CARRO_POR_DENTRO_NO_JOGO;
 }
+
+/**
+ * O MAPA DE DESTINOS (`ui/mapaDoBebito.ts`, pedido do Renan, 2026-12-25): o menu do carro como um mapa de estradas de papel. Até
+ * ele aprovar, só nas páginas de teste: no `?aeroporto` sempre (`&semMapa` devolve a lista de botões) e no `?bebito&mapa`. Com a
+ * chave em `true`, vale no jogo inteiro.
+ */
+export const MAPA_NO_JOGO = false;
+export function mapaDoBebitoNestaPagina(): boolean {
+  if (typeof location === 'undefined') return MAPA_NO_JOGO;
+  const params = new URLSearchParams(location.search);
+  if (params.has('semMapa')) return false;
+  return MAPA_NO_JOGO || params.has('aeroporto') || (params.has('bebito') && params.has('mapa'));
+}
