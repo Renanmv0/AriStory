@@ -1,5 +1,5 @@
 /* a Cachoeira Acima (`placarDaCachoeira.ts`): os metros no alto, a boia, as escamas e as fichas, e o resultado */
-body.subindo .touch, body.subindo .hints, body.subindo .prompt { display: none !important; }
+body.subindo .touch, body.subindo .hints, body.subindo .prompt, body.subindo .scene-card { display: none !important; }
 .placar-da-cachoeira { position: fixed; inset: calc(12px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) auto calc(14px + env(safe-area-inset-left)); z-index: 40; display: flex; align-items: flex-start; justify-content: space-between; pointer-events: none; color: #fff; }
 .placar-da-cachoeira .lado { flex: 1 1 0; display: flex; align-items: center; gap: 8px; min-width: 0; padding-top: 4px; }
 .placar-da-cachoeira .direito { justify-content: flex-end; padding-right: 58px; }

@@ -26,9 +26,14 @@ const D = POCO.dupla, Q = POCO.pedra, dx = Math.sin(Q.giro), dz = Math.cos(Q.gir
 const OLHAR = Math.atan2(POCO.x - 1.2 - D.x, POCO.z - 1 - D.z);
 const T = {
   // por cima do ombro: o morrinho inteiro, da espuma do pé à nuvem do alto
-  queda: { de: no(5.6, 2.7, 5.4), para: no(0.6, 0.95, -2.2), fov: 48, fovEmPe: 62 },
-  pedra: { de: v3(Q.x + dx * 3.4 + dz * 0.75, 1.75, Q.z + dz * 3.4 - dx * 0.75), para: v3(Q.x + dz * 0.12, 0.98, Q.z - dx * 0.12), fov: 40, fovEmPe: 46 },
+  queda: { de: no(5.6, 2.7, 5.4), para: no(1.4, 0.95, -2.2), fov: 48 },
+  quedaEmPe: { de: no(7.6, 3.0, 7.6), para: no(3.3, 0.7, -1.6), fov: 62, fixa: true },
+  pedra: { de: v3(Q.x + dx * 3.4 + dz * 0.75, 1.75, Q.z + dz * 3.4 - dx * 0.75), para: v3(Q.x + dz * 0.12, 0.98, Q.z - dx * 0.12), fov: 40 },
+  // (no celular em pé os dois ficam de costas, um de cada lado, com a pedra no meio)
+  pedraEmPe: { de: v3(Q.x + 0.932 * 6.0, 2.1, Q.z + 0.362 * 6.0), para: v3(Q.x, 1.0, Q.z), fov: 56, fixa: true },
 } satisfies Record<string, Tomada>;
+
+const emPe = (): boolean => innerWidth / innerHeight < 0.8;
 
 const DA_PEDRA: ReadonlyArray<readonly Fala[]> = [
   [[A, 'Tem uma carpa gravada. Ela tá subindo a cachoeira.'], [R, 'É uma lenda chinesa bem antiga: a carpa que consegue subir até o fim vira dragão.'], [A, 'Qualquer carpa?'], [R, 'Qualquer uma que não desista.'], [A, 'Então bora. Eu quero ver esse dragão.']],
@@ -39,13 +44,14 @@ const DA_PEDRA: ReadonlyArray<readonly Fala[]> = [
 export function noPeDaCachoeira(w: WorldBuilder, { cam, t, vento }: { cam: CameraDePerto; t: Relogio; vento: Vento }): { update(dt: number): void; poco: PocoDaSubida } {
   const poco = new PocoDaSubida(vento), g0 = w.game; w.root.add(poco.group); let leu = 0, voltou = false, tempo = 0;
   const acertarAPlaca = (): void => poco.recorde(g0.stat('cachoeira.recorde')); acertarAPlaca();
-  const posicionar = (g: GameAPI): void => { g.releasePlayer(D.x, D.z, OLHAR); g.releaseCompanion(D.x - 1.0, D.z - 0.35, OLHAR); g.lockPlayer(true); };
+  /** (o outro fica DO LADO na tela, nunca atrás de quem joga: cada tomada diz onde) */
+  const posicionar = (g: GameAPI, x: number, z: number, giro: number, dele: readonly [number, number, number]): void => { g.releasePlayer(x, z, giro); g.releaseCompanion(...dele); g.holdCompanion(dele[0] + Math.sin(dele[2]) * 3, dele[1] + Math.cos(dele[2]) * 3); g.lockPlayer(true); };
 
   const subir = w.interact({
     id: 'chales:subir-a-cachoeira', x: D.x + 0.2, z: D.z + 0.1, radius: 1.7, label: 'Subir a cachoeira', icon: '🐟',
     onInteract: async (g) => {
       if (!g.flag(JA_SUBIU)) {
-        g.lockPlayer(true); const chega = cam.ir(T.queda, 1.3); posicionar(g); await chega;
+        g.lockPlayer(true); const chega = cam.ir(emPe() ? T.quedaEmPe : T.queda, 1.3); posicionar(g, D.x - 0.1, D.z, OLHAR, [D.x + 0.45, D.z + 0.85, OLHAR]); await chega;
         await conversa(g, [[A, 'Olha a carpinha! Ela pula e volta.'], [R, 'Ela tá tentando subir.'], [A, 'Tão pequenininha essa cachoeira. Eu subo em dois minutos.'], [R, 'Tem uma nuvem lá em cima. E um portão.'], [A, 'Dois minutos e meio.'], [R, 'Quem chegar por último lava a louça.'], [A, 'A gente vai JUNTO, bebito.'], [R, 'Então a gente lava junto.']]);
       }
       g.lockPlayer(true); g.som('ondaDaSubida'); g.goTo(CENA_DA_CACHOEIRA);
@@ -54,8 +60,8 @@ export function noPeDaCachoeira(w: WorldBuilder, { cam, t, vento }: { cam: Camer
   w.interact({
     id: 'chales:pedra-da-carpa', x: Q.x + dx * 1.25, z: Q.z + dz * 1.25, radius: 1.15, label: 'Olhar a pedra', icon: '🪨', highlight: poco.pedra, priority: 1,
     onInteract: async (g) => {
-      g.lockPlayer(true); const vai = cam.ir(T.pedra, 1.1), lado = (k: number, f: number): [number, number] => [Q.x + dx * f + dz * k, Q.z + dz * f - dx * k]; const [ax, az] = lado(-1.35, 1.0), [bx, bz] = lado(2.15, 1.25);
-      g.releasePlayer(ax, az, Math.atan2(Q.x - ax, Q.z - az)); g.releaseCompanion(bx, bz, Math.atan2(Q.x - bx, Q.z - bz)); g.lockPlayer(true); await vai;
+      g.lockPlayer(true); const estreita = emPe(), vai = cam.ir(estreita ? T.pedraEmPe : T.pedra, 1.1), lado = (k: number, f: number): [number, number] => [Q.x + dx * f + dz * k, Q.z + dz * f - dx * k]; const [ax, az] = estreita ? [Q.x + 1.4, Q.z + 1.62] : lado(-1.35, 1.0), [bx, bz] = estreita ? [Q.x + 2.13, Q.z - 0.25] : lado(2.15, 1.25);
+      g.releasePlayer(ax, az, Math.atan2(Q.x - ax, Q.z - az)); g.releaseCompanion(bx, bz, Math.atan2(Q.x - bx, Q.z - bz)); g.holdCompanion(Q.x, Q.z); g.lockPlayer(true); await vai;
       const n = g.flag('chales:pedra-da-carpa') ? 1 + (leu++ % (DA_PEDRA.length - 1)) : 0; await conversa(g, DA_PEDRA[n]); g.setFlag('chales:pedra-da-carpa'); await cam.voltar(0.9); g.freeCompanion(); g.lockPlayer(false);
     },
   });
@@ -76,7 +82,7 @@ export function noPeDaCachoeira(w: WorldBuilder, { cam, t, vento }: { cam: Camer
       depois: () => g.setFlag(FALOU_DA_PISTA),
     });
     if (!assuntos.length) return;
-    posicionar(g); await cam.ir({ ...T.queda, de: no(4.4, 1.7, 1.9), para: v3(D.x - 0.45, 0.95, D.z - 0.15), fov: 46, fovEmPe: 56 }, 1.1); g.releasePlayer(D.x, D.z, 0.95); g.releaseCompanion(D.x - 1.0, D.z - 0.35, 1.35); g.lockPlayer(true); await t.esperar(0.2);
+    posicionar(g, D.x, D.z, 1.6, [D.x + 0.3, D.z - 1.05, 0.95]); await cam.ir({ de: no(4.4, 1.6, 1.9), para: v3(D.x + 0.1, 0.95, D.z - 0.42), fov: 42, fovEmPe: 50 }, 1.1); await t.esperar(0.2);
     for (const a of assuntos) { await conversa(g, a.falas); a.depois(); }
     await cam.voltar(1.0); g.freeCompanion(); g.lockPlayer(false);
   }

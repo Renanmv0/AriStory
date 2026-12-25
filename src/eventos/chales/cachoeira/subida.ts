@@ -57,6 +57,7 @@ export class Subida {
   private xis = 0;
   private aperto = 1;
   private tomba = 0;
+  private readonly vai = { aperto: 1, tomba: 0 };
   private lado = 0;
   private treme = 0;
   private t = 0;
@@ -109,7 +110,7 @@ export class Subida {
     const D = depuracaoDaSubida, semente = D.semente || 1 + Math.floor(Math.random() * 1e6), recorde = this.g.stat(RECORDE), j = this.j = D.jogo = new Cachoeira(semente, recorde); this.piloto = D.piloto ? new Piloto(j, JEITOS[D.piloto], semente) : null;
     if (D.comeca) this.pular(D.comeca);
     this.corpos.descida = this.corpos.montaria = null; this.corpos.oi = 1; this.queda = null; this.despedida = null; this.pousoDoVoo = null; this.carpa.grupo.visible = this.dragao.grupo.visible = false; this.missaoAvisada = this.jaFeita; this.missaoSaiu = false; this.sapoVivo = 0; this.lingua.visible = false; this.disseram = 0;
-    this.alto = j.eu.em.r + this.adiante(); this.xis = 0; this.aperto = 1; this.tomba = this.lado = this.treme = 0; this.mudar('subindo'); D.partidas++; this.g.bump(SUBIDAS); this.bandeira.em(recorde > 4 ? recorde : null);
+    this.alto = j.eu.em.r + this.adiante(); this.xis = 0; this.aperto = this.vai.aperto = 1; this.tomba = this.vai.tomba = this.lado = this.treme = 0; this.mudar('subindo'); D.partidas++; this.g.bump(SUBIDAS); this.bandeira.em(recorde > 4 ? recorde : null);
     this.placar?.aMissao(this.jaFeita ? null : this.missao.texto); this.placar?.dizer(this.comoSeJoga()); this.palco.zonas.pintar(this.g, this.alto, true); this.pintarAgua(); this.quadro(0); this.corpos.quadro(j, this.palco, 0.5);
   }
   /** (teste) põe a dupla numa laje lá em cima */
@@ -233,7 +234,7 @@ export class Subida {
       // os dois no lombo: sobem num pulinho, e descem num pulinho no lugar de cada um
       const sobe = suave(v.t / 0.4), desce = suave((v.t - v.dura + 0.42) / 0.42), giro = Math.atan2(rumo.x, rumo.z);
       for (let i = 0; i < 2; i++) {
-        const m = this.montados[i], banco = this.b; if (dr && virou > 0.02) { D.no((1.25 + i * 0.85) * Math.max(0.25, virou), banco); banco.y += 0.36; } if (!dr || virou < 1) { this.c.set(0, 0.5, 0.42 - i * 0.78).applyQuaternion(C.quaternion).add(C.position); banco.lerpVectors(this.c, dr ? banco : this.c, dr ? virou : 0); }
+        const m = this.montados[i], banco = this.b; if (dr && virou > 0.02) { D.no((1.25 + i * 0.85) * Math.max(0.25, virou), banco); banco.y += 0.36; } if (!dr || virou < 1) { this.c.set(0, 0.5, 0.42 - i * 0.78).applyQuaternion(C.quaternion).add(C.position); if (dr && virou > 0.02) banco.lerpVectors(this.c, banco, virou); else banco.copy(this.c); }
         const de = this.pousoDoVoo?.deles[i] ?? banco, para = noDegrau(v.para.r, j.x(i ? v.parceiro : v.para), 0, this.c); m.p.copy(de).lerp(banco, sobe); m.p.y += Math.sin(sobe * Math.PI) * 0.5; if (desce > 0) { m.p.lerp(para, desce); m.p.y += Math.sin(desce * Math.PI) * 0.6; } m.q = desce > 0.6 ? Math.PI : giro; m.tomba = -this.lado * 0.5;
       }
       this.corpos.montaria = k < 1 ? this.montados : null; if (dt && Math.random() < dt * 60) this.palco.confete.emitir({ x: p.x + (Math.random() - 0.5), y: p.y, z: p.z + 0.6, vy: 0.4, gravidade: 0.6, vida: 0.9, tamanho: 0.03 + Math.random() * 0.04, cor: Math.random() < 0.6 ? P.subidaEscama : P.subidaEscamaClara });
@@ -275,9 +276,9 @@ export class Subida {
   private olhar(dt: number): void {
     const j = this.j, emPe = innerWidth / innerHeight < 0.8, fov = emPe ? 46 : 38, q = this.fase === 'subindo' ? j.lugar(j.eu, this.l) : null, onde = this.queda ? this.descendo[0].p : null;
     const alvo = (onde ? onde.y / DEGRAU.alto : q!?.r ?? j.eu.em.r) + this.adiante(), k = 1 - Math.exp(-dt * (this.queda ? 11 : j.voo ? 9 : alvo > this.alto ? 5.5 : 3.2)); this.alto += (alvo - this.alto) * k; const x = onde ? onde.x : q?.x ?? this.corpos.onde[0].x; this.xis += (limite(x, -3, 3) * (emPe ? 0.12 : 0.34) - this.xis) * (1 - Math.exp(-dt * 4));
-    const dr = j.voo?.tipo === 'dragao', caiu = j.eu.estado === 'agua' || j.parado; this.aperto += ((dr ? 1.22 : j.voo ? 1.08 : caiu ? 0.84 : 1) - this.aperto) * (1 - Math.exp(-dt * 3)); this.tomba += ((dr ? 1 : 0) - this.tomba) * (1 - Math.exp(-dt * 1.8)); this.treme = Math.max(0, this.treme - dt * 1.6);
-    const meio = Math.tan(THREE.MathUtils.degToRad(fov / 2)), longe = (emPe ? Math.min(32, 5.5 / (meio * Math.max(0.4, innerWidth / innerHeight))) : 22) * this.aperto, sobe = lerp(0.68, 0.42, this.tomba), vira = (emPe ? 0.05 : 0.1) + Math.sin(this.t * 0.5) * 0.3 * this.tomba, tr = this.treme * this.treme * 0.16;
-    noDegrau(this.alto, this.xis, 0.55, this.mira); this.foco.position.copy(this.mira); this.olho.set(Math.sin(vira) * Math.cos(sobe), Math.sin(sobe), Math.cos(vira) * Math.cos(sobe)).multiplyScalar(longe).add(this.mira); if (tr) { this.olho.x += Math.sin(this.t * 61) * tr; this.olho.y += Math.sin(this.t * 47) * tr; }
+    const dr = j.voo?.tipo === 'dragao', caiu = j.eu.estado === 'agua' || j.parado; const v = this.vai, e = (k: number): number => 1 - Math.exp(-dt * k); /* (dois filtros em fila: a lente começa e para devagar) */ v.aperto += ((dr ? 1.22 : j.voo ? 1.08 : caiu ? 0.84 : 1) - v.aperto) * e(5); this.aperto += (v.aperto - this.aperto) * e(5); v.tomba += ((dr ? 1 : 0) - v.tomba) * e(3); this.tomba += (v.tomba - this.tomba) * e(3); this.treme = Math.max(0, this.treme - dt * 1.6);
+    const meio = Math.tan(THREE.MathUtils.degToRad(fov / 2)), longe = (emPe ? Math.min(32, 5.5 / (meio * Math.max(0.4, innerWidth / innerHeight))) : 22) * this.aperto, sobe = lerp(0.68, 0.42, this.tomba), vira = (emPe ? 0.05 : 0.1) + Math.sin(this.t * 0.5) * 0.3 * this.tomba, tr = this.treme * this.treme * 0.1;
+    noDegrau(this.alto, this.xis, 0.55, this.mira); this.foco.position.copy(this.mira); this.olho.set(Math.sin(vira) * Math.cos(sobe), Math.sin(sobe), Math.cos(vira) * Math.cos(sobe)).multiplyScalar(longe).add(this.mira); if (tr) { this.olho.x += Math.sin(this.t * 43) * tr; this.olho.y += Math.sin(this.t * 34) * tr; }
     this.g.setCameraOmbro(this.olho, this.mira, fov); this.g.nevoaAte(longe + 9, longe + 34);
   }
 }

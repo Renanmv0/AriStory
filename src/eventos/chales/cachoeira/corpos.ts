@@ -73,7 +73,8 @@ export class Corpos {
     if (!i && j.parado) { const k = suave(j.par.t / 0.3), fim = suave((j.par.t - 0.42) / 0.16); giro = lerpGiro(0, 1.15, fim); x -= 0.27 * fim; a.frente = 0.5 * k * (1 - fim) + 0.06 * fim; a.bracoE = a.bracoD = (0.9 * k) * (1 - fim) + 1.35 * fim; a.abreE = a.abreD = 0.1; a.cabeca = 0.3 * k * (1 - fim); a.olhos = fim; }
     if (i && s.estado === 'puxa' && j.par.t > 0.5) { a.bracoE = a.bracoD = 1.35; a.abreE = a.abreD = 0.1; a.olhos = 1; a.frente = 0.06; }
     this.chegar(q, dt, rapido, a); const dg = Math.atan2(Math.sin(giro - q.giro), Math.cos(giro - q.giro)); q.giro += dg * (1 - Math.exp(-dt * 24));
-    const macio = this.montaria || this.descida ? 1 : 1 - Math.exp(-dt * 60); q.x += (x - q.x) * macio; q.y += (y - q.y) * macio; q.z += (z - q.z) * macio;
+    // (escorregar da beira e agarrar no degrau são quase dois metros: o corpo desce até lá, não aparece lá)
+    const macio = this.montaria || this.descida ? 1 : 1 - Math.exp(-dt * (s.estado === 'pendurado' ? 9 : s.estado === 'boia' ? 15 : 60)); q.x += (x - q.x) * macio; q.y += (y - q.y) * macio; q.z += (z - q.z) * macio;
     if (Math.abs(x - q.x) + Math.abs(y - q.y) + Math.abs(z - q.z) > 3.5) { q.x = x; q.y = y; q.z = z; }
     q.ancora.position.set(q.x, Math.min(chao, q.y), q.z); this.g.moverNaCena(q.quem, 0, q.y - q.ancora.position.y, 0, q.giro); this.onde[i].set(q.x, q.y, q.z);
   }

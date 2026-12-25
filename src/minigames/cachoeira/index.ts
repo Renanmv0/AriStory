@@ -291,8 +291,8 @@ export class Cachoeira {
   // ------------------------------------------------------------------ quem vem atrás
 
   private saltar(p: Pessoa, em: Apoio): void {
-    const x = p.estado === 'pulo' ? this.lugar(p).x : this.x(p.em), r = p.estado === 'pulo' ? this.lugar(p).r : p.em.r, d = Math.max(1, Math.abs(em.r - r));
-    p.olha = em.r > r ? 'cima' : em.r < r ? 'baixo' : this.x(em) > x ? 'direita' : 'esquerda'; p.de = { r, x }; p.em = em; p.k = 0; p.dura = Math.min(0.62, 0.17 + (d - 1) * 0.07); p.alto = PULO.alto + (d - 1) * 0.4; p.estado = 'pulo'; p.t = 0;
+    const x = p.estado === 'pulo' ? this.lugar(p).x : this.x(p.em), r = p.estado === 'pulo' ? this.lugar(p).r : p.em.r, /* (o tamanho do salto, em fileiras: o de lado conta também) */ d = Math.max(1, Math.hypot(em.r - r, (this.x(em) - x) / 1.6));
+    p.olha = em.r > r ? 'cima' : em.r < r ? 'baixo' : this.x(em) > x ? 'direita' : 'esquerda'; p.de = { r, x }; p.em = em; p.k = 0; p.dura = Math.min(1.1, 0.17 + (d - 1) * 0.11); p.alto = PULO.alto + (d - 1) * 0.24; p.estado = 'pulo'; p.t = 0;
     this.avisos.push({ tipo: 'pulo', quem: 'par', em, embalo: 0 });
   }
   /** aquele lugar ainda serve quando ele chegar lá? */
