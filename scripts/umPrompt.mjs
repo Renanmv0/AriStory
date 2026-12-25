@@ -53,7 +53,7 @@ const ok = (cond, msg) => { console.log(`  ${cond ? 'ok  ' : 'FALHA'} ${msg}`); 
 async function abrir(q) {
   const p = await browser.newPage({ viewport: { width: 1000, height: 700 } });
   p.on('pageerror', (e) => erros.push(String(e)));
-  await p.goto(`${BASE}/?${q}`, { waitUntil: 'load' });
+  await p.goto(`${BASE}/?semNatal&${q}`, { waitUntil: 'load' });
   await p.waitForFunction(() => window.jogo?.current?.world, null, { timeout: 120000 });
   await p.waitForTimeout(1500);
   return p;

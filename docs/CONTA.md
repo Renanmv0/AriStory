@@ -127,7 +127,7 @@ trocar de plano.
   como o backup restaurado): o jogo nunca troca o save com a cena rodando.
 - **Menos progresso** (nunca sobe sozinho): menos memórias, ou o do aparelho
   vazio e o da conta não, ou mais de 2 flags a menos.
-- **Nunca nas páginas de teste** (`?halloween`, `?bebito`, `?portaria`): o
+- **Nunca nas páginas de teste** (`?halloween`, `?bebito`, `?portaria`, `?natal`, `?aeroporto`): o
   `NUVEM_DESTA_PAGINA` do `SaveState` só liga no save de verdade, e o
   `?contaFalsa` usa o save à parte `aristory.save.v1.conta` com o banco falso.
 - **Aparelho de outra conta**: a marca deixa o DONO (`…nuvem.dono`, a

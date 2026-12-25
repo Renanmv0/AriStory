@@ -63,7 +63,7 @@ async function novaPagina(mobile = false) {
   p.on('pageerror', e => erros.push(e.message)); return p;
 }
 async function abrir(p, query = '') {
-  await p.goto(`${BASE}/?bebito&carroPorDentro&semHalloween&${query}`);
+  await p.goto(`${BASE}/?bebito&semMapa&carroPorDentro&semHalloween&${query}`);
   await espera(p, () => !!window.jogo?.current && !window.jogo.transitioning); await desenho(p, false);
 }
 async function emCasa(p, seed) {

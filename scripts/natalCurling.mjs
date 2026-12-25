@@ -115,7 +115,7 @@ const irAoPrompt = async (qual, id) => {
 
 // ============================================================ SEM
 if (parte('sem')) {
-  for (const q of ['?cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos']) {
+  for (const q of ['?semNatal&cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos']) {
     await abrir(q);
     const e = await jogo(() => {
       const w = window.jogo.current.world;

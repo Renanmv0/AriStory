@@ -42,7 +42,7 @@ const cenas = [
 ];
 
 for (const [cena, entrada, espera] of cenas) {
-  const url = `${BASE}/?cena=${cena}${entrada ? `&entrada=${entrada}` : ''}`;
+  const url = `${BASE}/?semNatal&cena=${cena}${entrada ? `&entrada=${entrada}` : ''}`;
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(espera);
   await page.screenshot({ path: `${OUT}-${cena}${entrada ? '-' + entrada : ''}.png` });

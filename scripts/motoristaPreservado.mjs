@@ -24,7 +24,7 @@ try{
   const mobile=controle==='renan';
   const ctx=await browser.newContext({viewport:mobile?{width:390,height:844}:{width:1200,height:800},isMobile:mobile,hasTouch:mobile});
   const p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));
-  await p.goto(`${BASE}/?bebito&carroPorDentro&cena=casa`);await espera(p,()=>!!window.jogo?.current);await desenhar(p,false);
+  await p.goto(`${BASE}/?bebito&semMapa&carroPorDentro&cena=casa`);await espera(p,()=>!!window.jogo?.current);await desenhar(p,false);
   await p.evaluate(({controle,motorista})=>{const g=window.jogo,b=window.aristoryBebitoMobile;for(const f of ['bebito:surpresa','bebito:renan-saiu','bebito:ganhou'])g.setFlag(f);if(g.playerId()!==controle)g.swapCharacters();g.renderer.setPixelRatio(0.6);b.ritmoDoPresente.vezes=5;b.pedirViagem({sentido:'ida',motorista,semente:3});g.goTo('viagem-de-carro');},{controle,motorista});
   await espera(p,()=>window.jogo.idDaCena==='viagem-de-carro'&&window.aristoryBebitoMobile.viagem.estado.fase==='dirigindo');
   console.log(`${controle} controlado, ${motorista} dirigindo: início`);

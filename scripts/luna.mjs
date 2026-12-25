@@ -204,9 +204,9 @@ const cenaAgora = async () => {
 };
 
 // ---------------------------------------------------- antes do quadro encher
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=villa-lobos&em=-21.2,-24.8&olhar=3.9`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-21.2,-24.8&olhar=3.9`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 const antes = await estado();
 conferir(antes.luna === false && antes.piquenique === false, 'antes do quadro: sem Luna e sem piquenique', JSON.stringify(antes));
@@ -420,7 +420,7 @@ conferir(parqueDepois.luna === false && parqueDepois.piquenique === false, 'de v
 conferir(parqueDepois.soltosVisiveis === parqueDepois.soltos && parqueDepois.colisoresNela === 0, 'as florzinhas voltam e não sobra colisor', `${parqueDepois.soltosVisiveis}/${parqueDepois.soltos}`);
 
 // ------------------------------------------ a escola de novo: sem tour
-await page.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(4000);
 const tourDeNovo = await page.locator('.dialogue.show').count();
 // no saguão ela nem é montada depois do tour: não achar é o certo
@@ -434,7 +434,7 @@ const noSaguao = await page.evaluate(() => {
 conferir(tourDeNovo === 0 && !noSaguao, 'voltando à escola, o tour não se repete e ela não está no saguão');
 
 // ------------------------------------------------------ o ginásio: o treino
-await page.goto(`${BASE}/?cena=escola-ginasio`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=escola-ginasio`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 const treino = [];
 for (let i = 0; i < 10; i++) {
@@ -485,7 +485,7 @@ conferir(voltou.treinando && !(await page.evaluate(() => window.jogo.player.lock
 
 // ------------------------------------ e sem a Luna, o ônibus é o de sempre
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=villa-lobos&em=37.6,13.2&olhar=1.6`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=37.6,13.2&olhar=1.6`, { waitUntil: 'networkidle' });
 // (pelo prompt na tela, e não por tempo: com a máquina cheia o E caía antes dele)
 await page.waitForSelector('.prompt.show .label', { timeout: 60000 });
 await page.waitForTimeout(300);

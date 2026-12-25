@@ -63,7 +63,7 @@ async function foto(opcoes) {
 
 // ------------------------------------------------------------------ escondida
 if (!SO || SO === 'escondida') {
-  await page.goto(`${BASE}/?semPortaria&cena=portaria`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&semPortaria&cena=portaria`, { waitUntil: 'networkidle' });
   await espera(4500);
   const cena = await page.evaluate(() => window.jogo?.current?.def?.id ?? null);
   const naGuarita = await page.evaluate(() => !!window.portaria?.ex);

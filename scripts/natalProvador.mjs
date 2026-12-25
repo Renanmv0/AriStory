@@ -33,7 +33,7 @@ const j = (f, a) => p.evaluate(f, a);
 const foto = (n) => p.screenshot({ path: `${OUT}-${n}.png` });
 
 const abrir = async (q) => {
-  await p.goto(`${BASE}/?${q}`, { waitUntil: 'load' });
+  await p.goto(`${BASE}/?semNatal&${q}`, { waitUntil: 'load' });
   await p.waitForFunction(() => window.jogo?.current?.world, null, { timeout: 120000 });
   await espera(2500);
 };

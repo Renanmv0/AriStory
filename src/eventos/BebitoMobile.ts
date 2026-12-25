@@ -75,7 +75,7 @@ export const FASES_DO_PRESENTE = {
 export const FLAG_DO_CARRO_NO_PARQUE = 'bebito:carro-no-parque';
 export const FLAG_DO_CARRO_NO_CLUBE = 'bebito:carro-no-clube';
 export const FLAG_DO_CARRO_NA_ESCOLA = 'bebito:carro-na-escola';
-/** só na viagem dos bebitos (`eventos/ViagemDosBebitos.ts`, hoje no `?aeroporto`) */
+/** só na viagem dos bebitos (`eventos/ViagemDosBebitos.ts`) */
 export const FLAG_DO_CARRO_NO_AEROPORTO = 'bebito:carro-no-aeroporto';
 
 /** Mantém os saves antigos: sem as flags, o carro continua na garagem. */
@@ -108,11 +108,10 @@ export function carroPorDentroNestaPagina(): boolean {
 }
 
 /**
- * O MAPA DE DESTINOS (`ui/mapaDoBebito.ts`, pedido do Renan, 2026-12-25): o menu do carro como um mapa de estradas de papel. Até
- * ele aprovar, só nas páginas de teste: no `?aeroporto` sempre (`&semMapa` devolve a lista de botões) e no `?bebito&mapa`. Com a
- * chave em `true`, vale no jogo inteiro.
+ * O MAPA DE DESTINOS (`ui/mapaDoBebito.ts`, pedido do Renan, 2026-12-25): o menu do carro como um mapa de estradas de papel.
+ * LIGADO no jogo inteiro no mesmo dia, a pedido dele. `?semMapa` devolve a lista de botões de antes (nos testes que a leem).
  */
-export const MAPA_NO_JOGO = false;
+export const MAPA_NO_JOGO = true;
 export function mapaDoBebitoNestaPagina(): boolean {
   if (typeof location === 'undefined') return MAPA_NO_JOGO;
   const params = new URLSearchParams(location.search);

@@ -140,7 +140,7 @@ const jogarComCaixa = async (numero, dinheiro) => {
 };
 
 // ============================================================ 1. save novo
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2000);
 await comSave({ flags: { 'turno-aceito': true, 'osso-entregue': true } }, true);
 await page.mouse.click(500, 440);
@@ -259,7 +259,7 @@ await page.keyboard.press('Escape');
 // ============================================================ 6. no celular
 const cel = await browser.newPage({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true, deviceScaleFactor: 2 });
 cel.on('pageerror', (e) => erros.push('PAGEERROR (celular): ' + e.message));
-await cel.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await cel.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await cel.evaluate(([k]) => {
   localStorage.setItem(k, JSON.stringify({
     flags: { 'turno-aceito': true, 'osso-entregue': true, 'primeiro-turno': true },

@@ -88,13 +88,13 @@ const retrato = () => page.evaluate(() => {
 const pontoNoSave = () => page.evaluate((k) => JSON.parse(localStorage.getItem(k) ?? '{}').retomadas?.jardim ?? null, KEY);
 
 // ============================================= 1. uma rodada cheia de cartas
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.evaluate((k) => localStorage.removeItem(k), KEY);
 await page.evaluate(() => {
   window.jogo.setFlag('adubo-entregue');
   window.jogo.setFlag('jardim.convite');
 });
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await esperar(() => !!window.jogo?.current?.world?.root?.userData?.rodada);
 await page.evaluate(async () => {
   const d = window.jogo.current.world.root.userData;

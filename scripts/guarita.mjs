@@ -42,7 +42,7 @@ const page = await browser.newPage({ viewport: { width: 1150, height: 860 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=clube`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=clube`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });
@@ -57,7 +57,7 @@ const ehANova = () => page.evaluate(() => {
 // num save do zero, antes do Mania: a guarita de antes
 const novaNoComeco = await ehANova();
 // o resto é medido na guarita nova, mostrada antes da hora (o save continua o mesmo)
-await page.goto(`${BASE}/?cena=clube&guaritaNova`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=clube&guaritaNova`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3400);
 
 /** onde a girafa e a cabeça dela estão, em mundo */
@@ -194,7 +194,7 @@ const depoisDoZero = await salvo(TESTE);
 
 // ------------------------------------------- 5. a última noite do Mania traz a nova
 // (no save de verdade, sem nada na URL: antes, a de antes; com a sexta noite jogada, a nova)
-await page.goto(`${BASE}/?cena=clube`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=clube`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 const novaAntesDoMania = await ehANova();
 await page.evaluate(() => window.jogo.bump('turno:6:vezes'));

@@ -58,7 +58,7 @@ page.on('console', (m) => {
 const problemas = [];
 
 const abrir = async (cena, extra = '') => {
-  await page.goto(`${BASE}/?cena=${cena}${extra}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=${cena}${extra}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(3200);
 };
 const cenaAtual = () => page.evaluate(() => window.jogo.current.def.id);

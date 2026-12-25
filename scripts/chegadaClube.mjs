@@ -13,7 +13,7 @@ async function foto(p,nome){
  await desenho(p,false);await p.evaluate(v=>{window.aristoryBebitoMobile.ritmoDoPresente.vezes=v;},ritmo);
 }
 async function preparar(p,motorista,controle,parque=false){
- await p.goto(`${BASE}/?bebito&semHalloween&cena=casa`);await espera(p,()=>!!window.jogo?.current&&!window.jogo.transitioning);await desenho(p,false);
+ await p.goto(`${BASE}/?bebito&semMapa&semHalloween&cena=casa`);await espera(p,()=>!!window.jogo?.current&&!window.jogo.transitioning);await desenho(p,false);
  await p.evaluate(({motorista,controle,parque})=>{const g=window.jogo,b=window.aristoryBebitoMobile;for(const f of ['bebito:surpresa','bebito:renan-saiu','bebito:ganhou'])g.setFlag(f);if(g.playerId()!==controle)g.swapCharacters();b.pedirViagem({sentido:parque?'ida':'parque-clube',motorista,semente:7});g.goTo('viagem-de-carro');},{motorista,controle,parque});
  await espera(p,()=>window.jogo.idDaCena==='viagem-de-carro'&&!window.jogo.transitioning);
  await p.evaluate(()=>{const v=window.aristoryBebitoMobile.viagem;v.estado.fase='chegando';v.estado.s=v.rota.chegada-.05;v.estado.v=0;});
@@ -57,7 +57,7 @@ try{
    await foto(p,nome);await p.getByRole('button',{name:'Pular animação de estacionar'}).click();
    const fim=await p.evaluate(()=>{const g=window.jogo,c=g.scene.getObjectByName('bebito-mobile');return{fase:c.userData.chegada.fase,pos:c.position.toArray(),livre:!g.player.locked&&!g.player.riding&&!g.parceiro.riding,camera:g.camOmbro===null,porta:c.userData.chegada&&c.getObjectByName('porta-do-motorista')?.rotation.y,botao:!!document.querySelector('.pular-estacionamento'),interagir:g.current.world.interactables.find(i=>i.id==='clube:bebito-mobile')?.enabled};});
    assert.equal(fim.fase,'concluida');assert.ok(fim.livre&&fim.camera);assert.equal(fim.botao,false);assert.deepEqual(fim.pos,parque?[51.9,0,5.5]:[-58.2,0,3]);if(!parque)assert.ok(fim.interagir);
-   await p.goto(`${BASE}/?bebito&semHalloween`);await espera(p,()=>!!window.jogo?.current&&!window.jogo.transitioning);assert.equal(await p.locator('.pular-estacionamento').count(),0);assert.equal(await p.evaluate(()=>localStorage.getItem('aristory.save.v1')),null);
+   await p.goto(`${BASE}/?bebito&semMapa&semHalloween`);await espera(p,()=>!!window.jogo?.current&&!window.jogo.transitioning);assert.equal(await p.locator('.pular-estacionamento').count(),0);assert.equal(await p.evaluate(()=>localStorage.getItem('aristory.save.v1')),null);
    console.log(nome,'posição, controle, câmera e recarga passaram');await ctx.close();
   }
  }else{
@@ -81,7 +81,7 @@ try{
   assert.deepEqual(fim.trechos,[0,1,2,3,4]);assert.equal(fim.atravessouFechada,false);assert.deepEqual(fim.colisoes,[]);
   if(fotos)await foto(p,nome+'-na-vaga');console.log(nome,motorista,'todas as fases, caminho, cancela e controle passaram');
   // Depois da animação, recarregar conserva o carro e não reproduz a cena.
-  await p.goto(`${BASE}/?bebito&semHalloween`);await espera(p,()=>window.jogo?.idDaCena==='clube'&&!window.jogo.transitioning);await desenho(p,false);
+  await p.goto(`${BASE}/?bebito&semMapa&semHalloween`);await espera(p,()=>window.jogo?.idDaCena==='clube'&&!window.jogo.transitioning);await desenho(p,false);
   assert.equal(await p.evaluate(()=>window.jogo.scene.getObjectByName('bebito-mobile')?.userData.chegada),undefined);
   assert.equal(await p.evaluate(()=>localStorage.getItem('aristory.save.v1')),null);await ctx.close();
  }

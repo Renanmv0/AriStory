@@ -33,7 +33,7 @@ async function andar(p,eixo,ate){
 }
 try{
  const ctx=await browser.newContext({viewport:{width:1200,height:900}}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));
- await p.goto(`${BASE}/?bebito&semHalloween&cena=clube`);await espera(p,()=>!!window.jogo?.current?.world.root.userData.estacionamentoDoClube);
+ await p.goto(`${BASE}/?bebito&semMapa&semHalloween&cena=clube`);await espera(p,()=>!!window.jogo?.current?.world.root.userData.estacionamentoDoClube);
  await desenho(p,false);
  assert.deepEqual(await p.evaluate(()=>window.jogo.current.world.root.userData.estacionamentoDoClube.carros),[]);
  for(const personagem of ['noel','josefina']){
@@ -70,7 +70,7 @@ try{
  console.log('Cancela, barreira física, ônibus e save isolado passaram.');
  const storageState=await ctx.storageState();await ctx.close();
  const cel=await browser.newContext({viewport:{width:390,height:844},isMobile:true,hasTouch:true,storageState}),m=await cel.newPage();m.on('pageerror',e=>erros.push(e.message));
- await m.goto(`${BASE}/?bebito&semHalloween&cena=clube&entrada=do-estacionamento`);await espera(m,()=>!!window.jogo?.current?.world.root.userData.estacionamentoDoClube);
+ await m.goto(`${BASE}/?bebito&semMapa&semHalloween&cena=clube&entrada=do-estacionamento`);await espera(m,()=>!!window.jogo?.current?.world.root.userData.estacionamentoDoClube);
  await desenho(m,false);
  assert.ok(await m.evaluate(()=>window.jogo.player.position.x)<-55);
  await foto(m,'celular-vaga',-56.5,4.5,16);

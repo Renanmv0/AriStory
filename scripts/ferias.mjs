@@ -83,7 +83,7 @@ const SO_CONVIDOU = { 'viagem:capy-convidou': true, 'viagem:capy-embarcou': fals
 const contar = () => p.evaluate(() => { const r = { capy: 0, traje: '', pecas: [] }; window.jogo.current.world.root.traverse((o) => { if (o.userData?.peca === 'capy') { r.traje = o.position.y.toFixed(2); o.traverseVisible((m) => { if (m.isMesh) r.capy++; }); } if (/^(mala-do-capy|pato-substituto|tina-do-capy|boia-de-unicornio)$/.test(o.userData?.peca ?? '') && o.visible) r.pecas.push(o.userData.peca); }); return r; });
 
 if (faz('fora')) {
-  await p.goto(new URL('/?cena=clube', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.jogo?.current?.def?.id === 'clube' && !window.jogo.transitioning); await p.waitForTimeout(400);
+  await p.goto(new URL('/?semNatal&semViagem&cena=clube', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.jogo?.current?.def?.id === 'clube' && !window.jogo.transitioning); await p.waitForTimeout(400);
   const c = await contar(); ok(c.capy === MALHAS_DO_CAPY && c.traje === '1.75' && !c.pecas.length, `sem o ?aeroporto o Capy é o de sempre, na cadeira (${c.capy} malhas à vista) e sem as coisas das férias${c.pecas.length ? ` — ${c.pecas}` : ''}`);
   await abrir(); await p.waitForTimeout(500); ok(!(await p.evaluate(() => localStorage.getItem('aristory.save.v1') ?? '')).includes('viagem:'), 'o save de verdade não ganha nada da questzinha');
 }

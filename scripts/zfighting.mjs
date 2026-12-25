@@ -502,12 +502,12 @@ const relatorio = [];
 for (const [etiqueta, cena, flags, evento = 'halloween'] of PECAS) {
   if (flags) {
     // peça de evento: a cena com o `?halloween` (ou o `?natal`) e o save de teste já na fase pedida
-    await page.goto(`${BASE}/?cena=${cena}&${evento}${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/?semNatal&cena=${cena}&${evento}${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
     await page.evaluate((f) => { for (const x of f) window.jogo.setFlag(x); }, flags);
     await page.reload({ waitUntil: 'networkidle' });
   } else {
-    await page.goto(`${BASE}/?cena=${cena}${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/?semNatal&cena=${cena}${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
   }
   await page.waitForTimeout(3200);
   const r = await caçar(etiqueta);

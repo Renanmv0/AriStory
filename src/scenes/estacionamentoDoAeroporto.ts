@@ -37,7 +37,7 @@ import { montarBebitoNoAeroporto } from '../eventos/bebitoMobile/noAeroporto';
  * Do lado de fora do terminal da viagem dos bebitos (pedido do Renan, 2026-12-23: "faça o
  * estacionamento do aeroporto, tem que ser algo chique com uma vibe premium pois aeroporto é
  * coisa chique"). É onde o Bebito para quando a viagem de carro chega, e por onde se entra no
- * saguão (`scenes/aeroporto.ts`). Só existe com a viagem na página (hoje, no `?aeroporto`).
+ * saguão (`scenes/aeroporto.ts`). A chave é a da viagem (`eventos/ViagemDosBebitos.ts`).
  *
  * A PLANTA está desenhada em `PLANTA_PREMIUM` (`world/aeroporto/estacionamentoPremium.ts`).
  *

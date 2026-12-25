@@ -38,7 +38,7 @@ const poses = [
   ['mesas', 'em=16.6,23.8&olhar=3.14&zoom=7'],
 ];
 for (const [nome, query] of poses) {
-  await page.goto(`${BASE}/?cena=villa-lobos&${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=villa-lobos&${query}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2600);
   await page.screenshot({ path: `${OUT}-${nome}.png` });
   // uma volta de câmera: o lado de trás das peças só aparece girando
@@ -108,7 +108,7 @@ const oMano = () => page.evaluate(() => {
   return { x: m.position.x, z: m.position.z, giro: m.rotation.y, bandeja: !!bandeja?.visible };
 });
 
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2400);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });

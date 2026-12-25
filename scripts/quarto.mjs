@@ -28,7 +28,7 @@ const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
 // começa na SALA, perto da porta nova: o teste tem que atravessar de verdade
-await page.goto(`${BASE}/?cena=casa&em=-4.9,-1.2&olhar=-1.57`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa&em=-4.9,-1.2&olhar=-1.57`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 

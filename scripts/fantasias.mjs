@@ -65,7 +65,7 @@ const j = (fn, arg) => page.evaluate(fn, arg);
 const espera = (ms) => page.waitForTimeout(ms);
 
 const abrir = async (query) => {
-  await page.goto(`${BASE}/?${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&${query}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 60000 });
   await espera(900);
 };

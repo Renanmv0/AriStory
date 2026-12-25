@@ -57,7 +57,7 @@ async function aparelho(nome, viewport = { width: 900, height: 720 }, extra = {}
 const espera = (page, ms) => page.waitForTimeout(ms);
 // ritmo alto: o teste chama a nuvem na mão (o relógio sozinho é conferido à parte)
 const abrir = async (page, q = 'contaFalsa&ritmo=600') => {
-  await page.goto(`${BASE}/?cena=casa&${q}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=casa&${q}`, { waitUntil: 'networkidle' });
   await espera(page, 2500);
 };
 // (com prazo: numa recarga pesada o evaluate pode demorar, e o laço tenta de novo)

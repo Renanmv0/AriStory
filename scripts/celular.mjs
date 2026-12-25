@@ -59,7 +59,7 @@ const tapado = (seletor) =>
   }, seletor);
 
 // perto do sofá (do lado: na frente dele, desde que a porta da rua foi para o meio, a dupla é empurrada para ela): aparece prompt, e o E abre a pergunta com botões
-await page.goto(`${BASE}/?cena=casa&em=1.4,0.8&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa&em=1.4,0.8&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2800);
 await page.screenshot({ path: `${OUT}-prompt.png` });
 const noPrompt = await tapado('.prompt');
@@ -190,7 +190,7 @@ await page.screenshot({ path: `${OUT}-mochila.png` });
  * continuar lançando. O estado do disco sai do `userData.fase` que a cena
  * publica na malha dele.
  */
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3400);
 
 const faseDoDisco = () =>

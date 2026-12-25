@@ -20,7 +20,7 @@ export async function escolherDestinoDeCarro(g: GameAPI, origem: DestinoDeCarro)
     aeroporto: [{ nome: 'Casa do Ari', sentido: 'aeroporto-casa' }],
   };
   // (a escola entra no menu do carro quando entra no do ônibus: depois do convite da Luna)
-  // (e o aeroporto entra com o convite do Capy, só com a viagem dos bebitos na página: hoje, no `?aeroporto`)
+  // (e o aeroporto entra com o convite do Capy: `eventos/aeroporto/feriasDoCapy/fase.ts`)
   const destinos = opcoes[origem].filter(d => destinoDaRota(d.sentido) === 'escola' ? g.flag('escola-aberta') : destinoDaRota(d.sentido) !== 'aeroporto' || oAeroportoEstaAberto(g));
   if (mapaDoBebitoNestaPagina()) return peloMapa(g, origem, destinos.map(d => d.sentido));
   const escolha = await g.ask('Pra onde vamos de Bebito?', [...destinos.map(d => d.nome), 'Agora não']);

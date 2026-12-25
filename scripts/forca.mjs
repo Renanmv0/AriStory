@@ -32,7 +32,7 @@ page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
 // canto oeste da quadra, olhando para o leste: é o rumo mais longo que existe,
 // então há espaço para os três lançamentos serem diferentes
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=8,-4.5&olhar=1.5708`, {
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=8,-4.5&olhar=1.5708`, {
   waitUntil: 'networkidle',
 });
 await page.waitForTimeout(3600);

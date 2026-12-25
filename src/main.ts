@@ -1,5 +1,5 @@
 import { CAMPAINHA } from './eventos/natal/encomenda';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL, adiantarNatal, casaMontada, pedidoFeito } from './eventos/Natal';
+import { NATAL_NESTA_PAGINA, TESTE_DE_NATAL, adiantarNatal, casaMontada, pedidoFeito } from './eventos/Natal';
 import { TESTE_DO_AEROPORTO } from './eventos/ViagemDosBebitos';
 import { abrirNoAeroporto } from './eventos/aeroporto/atalhos';
 import { agendarChegadaNoAeroporto } from './eventos/bebitoMobile/noAeroporto';
@@ -93,16 +93,15 @@ const LICOES_EM_ORDEM = [
   if (ate) adiantarNatal(game, ate);
 }
 
-// o caminho do Natal até a ceia, no topo do diário (só com o Natal no jogo ou no `?natal`)
-if (NATAL_NO_JOGO || TESTE_DE_NATAL) game.definirLembreteDoDiario(() => proximoPassoDoNatal(game));
-// e as férias do Capy (a questzinha que leva ao aeroporto, só no `?aeroporto`)
-else if (TESTE_DO_AEROPORTO) game.definirLembreteDoDiario(() => proximoPassoDoCapy(game, game.cenaNoAr));
+// o próximo passo, no topo do diário: o caminho do Natal e, acabado ele, as férias do Capy (a questzinha que leva ao
+// aeroporto). Um de cada vez: o Capy só arruma a mala depois do Natal (`feriasDoCapy/fase.ts`)
+game.definirLembreteDoDiario(() => proximoPassoDoNatal(game) ?? proximoPassoDoCapy(game, game.cenaNoAr));
 
 // ?cena=villa-lobos&entrada=roda abre direto num ponto do cenario, util pra testar
 const params = new URLSearchParams(location.search);
 // o Natal começa no quarto (o pedido do Papita no computador), segue na sala (a caixa de enfeites) e volta ao quarto
 // até a campainha tocar
-const natal = TESTE_DE_NATAL || NATAL_NO_JOGO;
+const natal = NATAL_NESTA_PAGINA;
 // ?aeroporto (e &estrada, &estacionamento): os atalhos do teste da viagem dos bebitos (`eventos/aeroporto/atalhos.ts`)
 const noAeroporto = abrirNoAeroporto(game, params);
 const pedida = params.get('cena') ?? (natal && !pedidoFeito(game) ? 'quarto' : natal && !casaMontada(game) ? 'casa'

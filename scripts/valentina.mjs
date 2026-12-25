@@ -57,9 +57,9 @@ const abrir = async (cena, { licoes = [], flags = [], em = '' } = {}) => {
     if (m.type() === 'error' && !ruido.some((r) => m.text().includes(r))) erros.push(m.text());
   });
   const pronto = () => p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
-  await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
   await pronto();
   await p.evaluate(([flags, licoes]) => {
     const j = window.jogo;
@@ -69,7 +69,7 @@ const abrir = async (cena, { licoes = [], flags = [], em = '' } = {}) => {
       j.save.concluirLicao(id, 3);
     }
   }, [[...FLAGS, ...flags], licoes]);
-  await p.goto(`${BASE}/?cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
   await pronto();
   await p.mouse.click(550, 300);
   await p.waitForTimeout(1000);
@@ -406,7 +406,7 @@ if (parte('aula')) {
   }
   // conhecida e com a aula chamada: na Sala 1 ela está sentada atrás do Renan
   await p.evaluate(() => { window.jogo.setFlag('valentina-conhecida'); window.jogo.setFlag('aula-chamada'); });
-  await p.goto(`${BASE}/?cena=escola-sala-1`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola-sala-1`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.waitForTimeout(1500);
   const sala = await p.evaluate((achar) => {
@@ -428,7 +428,7 @@ if (parte('aula')) {
     await p.waitForTimeout(1500);
     await p.screenshot({ path: `${OUT}-sala-1.png` });
   }
-  await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.waitForTimeout(800);
   conferir(!(await ela(p)), 'com a aula chamada, o saguão fica sem ela (está na Sala 1)');

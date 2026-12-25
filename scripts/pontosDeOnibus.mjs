@@ -44,8 +44,8 @@ const pagina = async () => {
 const naCena = (cena) => p.waitForFunction((c) => window.jogo?.idDaCena === c && window.jogo.current?.world && !window.jogo.transitioning, cena).then(() => true, () => false);
 /** `desenha`: o jogo de verdade; sem ele, só a primeira tela é desenhada e o relógio fica parado */
 const abrir = async (q, cena, flags = []) => {
-  await p.goto(new URL(`/?${q}`, BASE).href, { waitUntil: 'domcontentloaded' }); await naCena(cena);
-  if (flags.length) { await p.evaluate((f) => f.forEach((x) => window.jogo.setFlag(x)), flags); await p.goto(new URL(`/?${q}`, BASE).href, { waitUntil: 'domcontentloaded' }); await naCena(cena); }
+  await p.goto(new URL(`/?semNatal&${q}`, BASE).href, { waitUntil: 'domcontentloaded' }); await naCena(cena);
+  if (flags.length) { await p.evaluate((f) => f.forEach((x) => window.jogo.setFlag(x)), flags); await p.goto(new URL(`/?semNatal&${q}`, BASE).href, { waitUntil: 'domcontentloaded' }); await naCena(cena); }
 };
 const ajudantes = () => p.evaluate(() => {
   const j = window.jogo, w = () => j.current.world;

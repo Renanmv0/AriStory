@@ -26,7 +26,7 @@ async function novaViagem(jogador) {
   const ctx = await browser.newContext(process.env.CEL ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true } : { viewport: { width: 1200, height: 800 } });
   const page = await ctx.newPage();
   page.on('pageerror', e => { if (erros.length < 20) erros.push(e.message); });
-  await page.goto(`${BASE}/?bebito&carroPorDentro&cena=casa`);
+  await page.goto(`${BASE}/?bebito&semMapa&carroPorDentro&cena=casa`);
   await espera(page, () => !!window.jogo?.current);
   await page.evaluate(jogador => {
     const g = window.jogo, b = window.aristoryBebitoMobile;
@@ -165,7 +165,7 @@ try {
       verifica(fim.porta === 0 && fim.livre && fim.poses && fim.camera && fim.flag && fim.viagens === 1 && fim.oficial === null, 'dupla livre, câmera restaurada e progresso gravado somente no save de teste');
       console.log('peso chegada:', JSON.stringify(fim.peso));
       await page.screenshot({ path: `${OUT}-${jogador}-chegada-concluida.png` });
-      await page.goto(`${BASE}/?bebito&carroPorDentro`); await espera(page, () => window.jogo?.idDaCena === 'villa-lobos');
+      await page.goto(`${BASE}/?bebito&semMapa&carroPorDentro`); await espera(page, () => window.jogo?.idDaCena === 'villa-lobos');
       verifica(await page.evaluate(() => !!window.jogo.scene.getObjectByName('bebito-mobile') && !window.jogo.scene.getObjectByName('bebito-mobile').userData.chegada && window.jogo.stat('bebito:viagens-feitas') === 1), 'recarregar mantém o carro estacionado sem repetir a chegada nem creditar outra viagem');
     }
     await page.context().close();

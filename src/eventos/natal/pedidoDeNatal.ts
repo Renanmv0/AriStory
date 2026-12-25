@@ -3,7 +3,7 @@ import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import type { TelaDoComputador } from '../../world/laboratorio/telaDoComputador';
 import { ARI, RENAN } from '../../characters/cast';
-import { NATAL_NO_JOGO, PEDIDO_DE_NATAL, TESTE_DE_NATAL, pedidoFeito } from '../Natal';
+import { NATAL_NESTA_PAGINA, PEDIDO_DE_NATAL, pedidoFeito } from '../Natal';
 
 const MEMORIA = 'natal-2026-pedido-do-papita';
 
@@ -27,7 +27,7 @@ const MEMORIA = 'natal-2026-pedido-do-papita';
  * (`fimDoNatal.ts`), que fecha a promessa no fim do Natal.
  */
 export function pedidoDeNatalNoQuarto(w: WorldBuilder, quarto: { tela: TelaDoComputador; cadeira: { x: number; z: number } }): void {
-  if (!NATAL_NO_JOGO && !TESTE_DE_NATAL) return;
+  if (!NATAL_NESTA_PAGINA) return;
   const g0 = w.game;
   if (pedidoFeito(g0)) return;
   const { tela, cadeira } = quarto;

@@ -2,10 +2,12 @@
 
 > **COMECE AQUI.**
 >
-> - **Onde se vê:** só no TESTE, `https://renanmv0.github.io/AriStory/?natal` (pedido do Renan,
->   2026-12-01). A chave é `NATAL_NO_JOGO = false` em `src/eventos/Natal.ts`; o `?natal`
->   (`TESTE_DE_NATAL`) usa um save à parte que nasce do zero (`aristory.save.v1.natal-2026`), sem a conta
->   na nuvem. Sem o `?natal`, o jogo é o de antes (conferido cena por cena).
+> - **Onde se vê:** NO JOGO, no link de sempre, desde 2026-12-25 (o Renan: "pode ligar o evento de natal"). A chave é
+>   `NATAL_NO_JOGO = true` em `src/eventos/Natal.ts`. Quem abre o jogo começa no quarto do Ari com a notificação do Papita,
+>   no save de verdade, e o Natal acaba na história (`FIM_DO_NATAL`), save por save. O `?natal` continua sendo o TESTE
+>   (`TESTE_DE_NATAL`): um save à parte que nasce do zero (`aristory.save.v1.natal-2026`), sem a conta na nuvem. O
+>   `?semNatal` mostra o jogo sem ele (`src/eventos/pagina.ts`). O link de sempre jogado inteiro por um robô:
+>   `OFICIAL=1 node scripts/natalCompleto.mjs`, e o começo e o depois, `scripts/tudoLigado.mjs`.
 > - **Atalho de teste:** `?natal&ate=ceia` pula a história até a ceia pronta para começar (as flags do
 >   convite, da toalha, do globo e dos dez presentes), só no save de teste do Natal; `?natal&ate=presentes`
 >   também faz o brinde (a noite dos presentes à espera). `?provador=x,z` põe a turma do caderno em fila.
@@ -25,7 +27,7 @@
 > - **Quem fez:** quase tudo pelo ChatGPT (`src/eventos/natal/`, a ceia em `src/scenes/ceiaDeNatal.ts`,
 >   os testes `scripts/natal*.mjs`); daqui: os pratos da Tia Liz e o arroz e as rabanadas da ceia, e a
 >   parte 2 abaixo.
-> - **Decisões do Renan:** o Natal fica no teste até ele escolher a data; imagem pode entrar no jogo (a
+> - **Decisões do Renan:** o Natal ficou no teste até ele escolher a data (2026-12-25); imagem pode entrar no jogo (a
 >   foto da turma no álbum da Gina); "Faça do jeito que achar melhor. Só tenha certeza que tudo está bem
 >   polido, com animações boas, bonitas e detalhadas" (2026-12-01).
 > - **O fim (2026-12-09):** feito o dia 25, a última noite em casa — a foto dos dois no sofá e o cartão com a
@@ -47,7 +49,7 @@
 >   no convite da Gina, o SACO da turma da escola enchido pelos dois depois do floco do Pelusa
 >   (`eventos/natal/sacoDaEscola.ts`), a surpresa do Renan sendo o cartão do fim (e não a roupa), "o primeiro de muitos"
 >   guardado só para o cartão, e os dois comentando o primeiro presentinho do parque. Ver §1.8.
-> - **O que falta e depende dele:** ligar no jogo (§6).
+> - **O que falta e depende dele:** só as perguntas do §6 (ligar no jogo: FEITO, 2026-12-25).
 > - **A ideia do quarto (anotada em 2026-12-05):** a cutscene no quarto do Ari antes da caixa de enfeites. FEITA no
 >   mesmo dia (§1.0).
 
@@ -1807,7 +1809,8 @@ O Renan pediu uma revisão do Natal inteiro perto da data, e aprovou os conserto
 
 - **A cena antes da caixa de enfeites** (anotada em 2026-12-05): FEITA no mesmo dia, ver §1.0.
 
-- **Ligar no jogo:** quando o Renan pedir para subir para o oficial (resposta dele, 2026-12-02).
+- **Ligar no jogo:** FEITO em 2026-12-25, a pedido dele. Depois do Natal vêm as férias do Capy (`docs/VIAGEM-DOS-BEBITOS.md`):
+  enquanto ele dura, o Capy não viaja, porque a piscina, a ceia e o dia 25 precisam dele.
 - **O caderno fora do Natal**: hoje só a ceia dá o caderno de figurinos (ver §3); se o Renan quiser a mecânica
   no jogo antes do Natal estrear, a Estella pode dar o caderno na boutique.
 - **Até quando o parque fica enfeitado** depois do dia 25: RESPONDIDO (2026-12-09) — até os dois dormirem na

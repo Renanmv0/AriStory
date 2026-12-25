@@ -71,7 +71,7 @@ try {
   if (parte('modelo')) {
     const page = await (await browser.newContext({ viewport: { width: 1100, height: 760 } })).newPage();
     page.on('pageerror', (e) => erros.push(e.message));
-    await page.goto(`${BASE}/?semHalloween&cena=escola-patio&rocco=0,6,0.785&comFlynn`);
+    await page.goto(`${BASE}/?semNatal&semHalloween&cena=escola-patio&rocco=0,6,0.785&comFlynn`);
     await page.waitForFunction(() => window.jogo?.current && !window.jogo.transitioning && window.rocco, null, { timeout: 120000 });
     await page.evaluate(() => window.jogo.debugPlace(-14, -6, 0));
     await page.waitForTimeout(1500);
@@ -260,10 +260,10 @@ try {
     });
     /** um save limpo (no preview), com o que cada caso pede */
     const abrir = async (rotulo, { modulo2, rocco }) => {
-      await page.goto(`${BASE}/?semHalloween&cena=escola`);
+      await page.goto(`${BASE}/?semNatal&semHalloween&cena=escola`);
       await pronto();
       await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-      await page.goto(`${BASE}/?semHalloween&cena=escola`);
+      await page.goto(`${BASE}/?semNatal&semHalloween&cena=escola`);
       await pronto();
       await page.evaluate(([flags, m1, modulo2, rocco]) => {
         const j = window.jogo;
@@ -275,7 +275,7 @@ try {
         }
         if (rocco) j.unlock({ id: 'rocco-na-estrada', title: 'O rival', place: 'Na estrada', icon: '🐺', note: 'teste' });
       }, [BASICO, M1, modulo2, rocco]);
-      await page.goto(`${BASE}/?semHalloween&cena=escola-ginasio&em=0,5`);
+      await page.goto(`${BASE}/?semNatal&semHalloween&cena=escola-ginasio&em=0,5`);
       await pronto();
       await page.waitForTimeout(800);
       const r = await jogo();

@@ -49,13 +49,13 @@ const abrir = async (q = '/?aeroporto&chales&semChegada', cena = 'chales') => {
 const foto = async (n) => { await p.evaluate(() => { document.querySelectorAll('.cartao').forEach((e) => e.remove()); window.retratar(); }); await p.screenshot({ path: `${OUT}/${n}${CEL ? '-cel' : ''}.png` }); };
 
 if (faz('fora')) {
-  await p.goto(new URL('/?cena=quarto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.jogo?.current);
+  await p.goto(new URL('/?semNatal&semViagem&cena=quarto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.jogo?.current);
   // um save de verdade que (um dia) já tenha chaveiros não mostra nada enquanto a viagem está desligada
   await p.evaluate((k) => { const s = JSON.parse(localStorage.getItem(k) ?? window.jogo.save.emTexto()); s.chaveiros = { tem: { pelusa: 1 }, usa: { ari: 'pelusa', renan: 'pelusa' } }; window.jogo.save.substituirPor(JSON.stringify(s), false); }, DE_VERDADE);
-  await abrir('/?cena=quarto', 'quarto'); await p.evaluate(() => window.andar(5));
+  await abrir('/?semNatal&semViagem&cena=quarto', 'quarto'); await p.evaluate(() => window.andar(5));
   const r = await p.evaluate(() => { window.jogo.ui.toggleMochila(); return { corpo: ['ari', 'renan'].map((q) => window.rigDe(q).chaveiroNaCintura), slot: document.querySelector('.linha-do-chaveiro').hidden, vagas: document.querySelectorAll('.mochila .vestiveis .slot').length }; });
   ok(r.corpo.every((c) => c === null) && r.slot && r.vagas === 6, `sem o ?aeroporto: nenhum chaveiro no corpo, sem mini slot, as ${r.vagas} vagas de sempre`);
-  await p.evaluate((k) => { localStorage.clear(); }, DE_VERDADE); await abrir('/?cena=quarto', 'quarto');
+  await p.evaluate((k) => { localStorage.clear(); }, DE_VERDADE); await abrir('/?semNatal&semViagem&cena=quarto', 'quarto');
   const limpo = await p.evaluate(() => { window.jogo.save.setFlag('teste'); return window.jogo.save.emTexto(); }); ok(!limpo.includes('chaveiros'), 'o save do jogo oficial continua no formato de antes');
   await abrir(); const antes = await p.evaluate((k) => localStorage.getItem(k), DE_VERDADE);
   const depois = await p.evaluate((k) => { window.jogo.ganharChaveiro('walter'); window.jogo.save.pendurarChaveiro('ari', 'walter'); return localStorage.getItem(k); }, DE_VERDADE); ok(antes === depois, 'o que se ganha no teste não toca no save de verdade');

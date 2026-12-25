@@ -16,7 +16,8 @@ import type { SomNome } from '../audio/efeitos';
 import { CharacterRig } from '../characters/CharacterRig';
 import type { PoseLivre } from '../characters/poseLivre';
 import { Previa } from '../characters/Previa';
-import { chaveirosNestaPagina } from '../eventos/ViagemDosBebitos';
+import { TESTE_DO_AEROPORTO, chaveirosNestaPagina } from '../eventos/ViagemDosBebitos';
+import { RECEBIDOS } from '../eventos/chales/acesso';
 import { hoje, type OQueSaiu } from '../minigames/rodaDagua';
 import { VOZES } from '../characters/vozes';
 import {
@@ -1390,7 +1391,10 @@ export class Game implements GameAPI {
       this.player.name,
       this.save.carteira,
     );
-    this.ui.mostrarMiniSlot(chaveirosNestaPagina() ? { usa: this.save.chaveiroDe(quem), temos: Object.keys(this.save.chaveiros).length } : null);
+    // (o mini slot só aparece quando os chaveiros já fazem sentido: depois que o Gravetinho recebe os dois nos chalés, onde eles
+    // moram, ou com o primeiro na coleção. Antes disso seriam 79 sombras de uma coisa de que ninguém falou)
+    const conhecem = this.save.flag(RECEBIDOS) || Object.keys(this.save.chaveiros).length > 0 || TESTE_DO_AEROPORTO;
+    this.ui.mostrarMiniSlot(chaveirosNestaPagina() && conhecem ? { usa: this.save.chaveiroDe(quem), temos: Object.keys(this.save.chaveiros).length } : null);
   }
 
   // ------------------------------------------------------- os chaveiros da cintura

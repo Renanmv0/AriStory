@@ -36,7 +36,7 @@ const ok = (cond, msg) => {
 const RINQUE = [13.8, 20.4];
 const SECO = [-20, 1];
 
-await page.goto(`${BASE}/?cena=villa-lobos&em=${RINQUE.join(',')}&olhar=0.785`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=${RINQUE.join(',')}&olhar=0.785`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 
@@ -152,7 +152,7 @@ await fotoDePerto('lojinha-ari', 'player');
 await fotoDePerto('lojinha-renan', 'parceiro');
 
 // ----------------------------------------------------- 2. fora do gelo, as rodinhas de volta
-await page.goto(`${BASE}/?cena=villa-lobos&em=${SECO.join(',')}&olhar=0.785`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=${SECO.join(',')}&olhar=0.785`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 const noSeco = await medir();
 console.log('no seco:', JSON.stringify(noSeco));
@@ -169,7 +169,7 @@ await page.screenshot({ path: `${OUT}-seco.png` });
 await fotoDePerto('rodinha-ari', 'player');
 
 // ----------------------------------------------------- 3. os patins do Mano, no gelo
-await page.goto(`${BASE}/?cena=villa-lobos&em=${RINQUE.join(',')}&olhar=0.785`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=${RINQUE.join(',')}&olhar=0.785`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 await calcar('patins-mano');
 await page.waitForTimeout(1500);

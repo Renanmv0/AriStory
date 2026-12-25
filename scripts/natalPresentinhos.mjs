@@ -97,7 +97,7 @@ const abrirCaixa = async (n, fotos = null) => {
 // ============================================================ sem
 if (roda('sem')) {
   console.log('— sem o Natal, e antes da primeira neve');
-  await abrir('?cena=villa-lobos');
+  await abrir('?semNatal&cena=villa-lobos');
   ok((await caixas()).length === 0 && (await pontos()).length === 0, 'sem o ?natal, nenhum presentinho no parque');
   await zerar(SAVE_NATAL);
   await abrir('?natal&cena=villa-lobos');

@@ -27,9 +27,9 @@ const erros = [];
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR_|ERR_CERT/.test(m.text())) erros.push(m.text()); });
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=estufa&em=0,3`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=0,3`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.decorador, null, { timeout: 30000 });
 await page.waitForTimeout(1000);
 

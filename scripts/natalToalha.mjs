@@ -51,7 +51,7 @@ try {
   }
   const loja='?natal&cena=lojinha', acao='Bordar a toalha da ceia';
   const flagMotivo='natal:2026:floco-na-toalha', flagPronta='natal:2026:toalha-da-ceia';
-  await abrir('?cena=lojinha'); await p.evaluate(()=>window.jogo.setFlag('controle-oficial'));
+  await abrir('?semNatal&cena=lojinha'); await p.evaluate(()=>window.jogo.setFlag('controle-oficial'));
   const save=await p.evaluate(()=>localStorage.getItem('aristory.save.v1'));
   await abrir(loja);
   assert.equal(await p.evaluate(acao=>window.jogo.current.world.interactables.some(i=>i.label===acao),acao),false);

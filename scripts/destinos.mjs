@@ -79,7 +79,7 @@ const DESTINO_VISTO = 'viagem:destino-visto', ler = () => p.evaluate(() => windo
 const medirCamera = () => p.evaluate(() => { const j = window.jogo, u = window.tranco = { maior: 0, passos: 0 }; let a = null; const ant = window.andar; window.andar = async (n) => { for (let i = 0; i < n; i++) { await ant(1); const c = j.camOmbro, on = j.emCameraDeCena(); if (on && c) { const q = c.position.clone(); if (a) { const d = q.distanceTo(a); u.passos++; if (d > u.maior && !window.corte) u.maior = d; } a = q; } else a = null; } }; });
 
 if (faz('fora')) {
-  await p.goto(new URL('/?cena=sala-dos-destinos', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(5000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'sala-dos-destinos', 'sem o ?aeroporto a sala não existe'); erros.length = 0;
+  await p.goto(new URL('/?semNatal&semViagem&cena=sala-dos-destinos', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(5000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'sala-dos-destinos', 'sem o ?aeroporto a sala não existe'); erros.length = 0;
 }
 
 if (faz('saguao')) {

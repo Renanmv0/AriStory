@@ -26,7 +26,7 @@ const b = await chromium.launch({
 let falhas = 0;
 const ok = (cond, msg) => { console.log(`${cond ? '  ok ' : 'FALHA'} ${msg}`); if (!cond) falhas++; };
 const abrir = async (page, extra = '') => {
-  await page.goto(`${BASE}/?semHalloween&cena=escola-patio${extra}`);
+  await page.goto(`${BASE}/?semNatal&semHalloween&cena=escola-patio${extra}`);
   await page.waitForFunction(() => window.jogo?.idDaCena === 'escola-patio' && !window.jogo.transitioning, null, { timeout: 120000 });
   await page.waitForTimeout(1200);
 };

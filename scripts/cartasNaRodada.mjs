@@ -37,7 +37,7 @@ page.on('pageerror', (e) => erros.push(String(e)));
 // o certificado das fontes de fora falha no Chromium sem rede: não é do jogo
 page.on('console', (m) => { if (m.type() === 'error' && !/ERR_CERT|net::ERR_/.test(m.text())) erros.push(m.text()); });
 
-await page.goto(`${BASE}/?cena=estufa&em=0,-2&zoom=16`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=0,-2&zoom=16`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.rodada, null, { timeout: 30000 });
 await page.mouse.click(640, 400);
 

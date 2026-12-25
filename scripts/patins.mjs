@@ -25,7 +25,7 @@ const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
 // na pista, que é onde a mecânica vive
-await page.goto(`${BASE}/?cena=villa-lobos&em=-20,1&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-20,1&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3200);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 

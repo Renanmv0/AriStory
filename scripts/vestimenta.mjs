@@ -34,7 +34,7 @@ const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
 // o quarto do Ari é onde o armário mora
-await page.goto(`${BASE}/?cena=quarto`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });

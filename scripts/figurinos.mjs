@@ -121,16 +121,16 @@ const contar = () => p.evaluate(() => { let n = 0; window.jogo.current.world.roo
 
 if (!SO || SO === 'sem') {
   // num save comum (sem ?natal, sem o caderno), com a flag de um look de cada um guardada: nenhuma cena de passeio muda
-  await abrirCena('?cena=casa');
+  await abrirCena('?semNatal&cena=casa');
   const cenas = await p.evaluate(() => Object.values(window.jogo.scenes).filter((d) => d.figurinos).map((d) => d.id));
   const etiquetas = ['noel', 'estella', 'mano', 'cookie', 'jean-luc', 'girafa', 'capy', 'josefina', 'garcom-canino', 'gatito', 'tia-liz', 'luna', 'sol', 'estrella', 'flynn', 'rocco', 'pietro', 'pelusa'];
   const mudou = [];
   for (const cena of cenas) {
     await p.evaluate((ets) => ets.forEach((e) => window.jogo.setFlag(`figurino:${e}:natal`, false)), etiquetas);
-    await abrirCena(`?cena=${cena}`);
+    await abrirCena(`?semNatal&cena=${cena}`);
     const antes = await contar();
     await p.evaluate((ets) => ets.forEach((e) => window.jogo.setFlag(`figurino:${e}:natal`)), etiquetas);
-    await abrirCena(`?cena=${cena}`);
+    await abrirCena(`?semNatal&cena=${cena}`);
     const depois = await contar();
     if (depois !== antes) mudou.push(`${cena}: ${antes} → ${depois}`);
   }

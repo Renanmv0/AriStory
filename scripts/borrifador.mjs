@@ -40,7 +40,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR_|ERR_CERT/.test(m.text())) erros.push(m.text()); });
 const estufa = async (extra = '') => {
-  await page.goto(`${BASE}/?cena=estufa&em=-13,2.4${extra}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa&em=-13,2.4${extra}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.rodada, null, { timeout: 30000 });
   await page.waitForTimeout(400);
 };
@@ -78,9 +78,9 @@ const pecaNaMao = () => page.evaluate(() => {
 });
 
 // ============================================= 1. destrancar e escolher
-await page.goto(`${BASE}/?cena=quarto`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=quarto`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
 await page.evaluate(() => {
   for (const a of ['regador', 'mangueira', 'pistola']) window.jogo.bump(`jardim.ondas.${a}`, 15);

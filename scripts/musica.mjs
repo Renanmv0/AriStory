@@ -51,7 +51,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 700, height: 480 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
-await page.goto(BASE, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 
 const climas = await page.evaluate(() => Object.keys(window.aristoryAudio.CLIMAS));

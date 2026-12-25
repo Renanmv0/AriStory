@@ -3,11 +3,11 @@
  * `src/eventos/bebitoMobile/presente.ts`) — e a frente da casa do Ari.
  *
  * Tudo isso só existe com a chave do carro (`eventos/BebitoMobile.ts`); o
- * teste liga pelo endereço, com `?bebito`, num save à parte.
+ * teste liga pelo endereço, com `?bebito&semMapa`, num save à parte.
  *
- * - ESCONDIDO: sem `?bebito`, a porta da casa sai direto no parque e a cama
+ * - ESCONDIDO: sem `?bebito&semMapa`, a porta da casa sai direto no parque e a cama
  *   do quarto é a de sempre, mesmo com a lição 10 concluída;
- * - O JARDIM: com `?bebito` e sem a quest, a porta sai no jardim, a garagem
+ * - O JARDIM: com `?bebito&semMapa` e sem a quest, a porta sai no jardim, a garagem
  *   está vazia, e as duas entradas nascem fora de colisor (fotos);
  * - A QUEST: com a lição 10 concluída, deitar na cama vira dormir; o Renan
  *   pergunta da surpresa; na sala ele diz que já volta e sai; o Ari vai
@@ -51,7 +51,7 @@ const pagina = async () => {
   return page;
 };
 const abrir = async (page, query) => {
-  await page.goto(`${BASE}/?${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&semMapa&${query}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   await page.waitForTimeout(1500);
 };

@@ -57,7 +57,7 @@ const page = await ctx.newPage();
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error') erros.push('CONSOLE: ' + m.text()); });
 const abrir = async (query) => {
-  await page.goto(`${BASE}/?${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&${query}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   await page.waitForTimeout(1500);
 };

@@ -1,8 +1,16 @@
 import type { GameAPI } from '../core/types';
+import { PAGINA_DE_TESTE, noEndereco } from './pagina';
 
-// A data de lançamento será escolhida pelo Renan. O calendário do aparelho não ativa o especial.
-export const NATAL_NO_JOGO = false;
-export const TESTE_DE_NATAL = typeof location !== 'undefined' && new URLSearchParams(location.search).has('natal');
+/**
+ * O Natal está no jogo? LIGADO em 2026-12-25, a pedido do Renan ("pode ligar o evento de natal"): quem abre o link de sempre
+ * começa no quarto do Ari, com a notificação do Papita. O calendário do aparelho não liga nem desliga nada: ele acaba na
+ * história (`FIM_DO_NATAL`), save por save. Para tirar do jogo, `false`: nada se apaga.
+ */
+export const NATAL_NO_JOGO = true;
+/** a página de teste (`?natal`): um save à parte que nasce do zero */
+export const TESTE_DE_NATAL = noEndereco('natal');
+/** o Natal existe nesta página? O `?semNatal` mostra o jogo sem ele, e nas outras páginas de teste ele não entra */
+export const NATAL_NESTA_PAGINA = TESTE_DE_NATAL || (NATAL_NO_JOGO && !PAGINA_DE_TESTE && !noEndereco('semNatal'));
 
 /**
  * O FIM DO NATAL (`docs/NATAL.md` §5.7, a resposta do Renan, 2026-12-09: "depois que dormimos no dia 25, o parque
@@ -23,7 +31,7 @@ export const FOTO_DOS_DOIS = 'natal:2026:foto-dos-dois';
 export const FOTO_NA_ARVORE = 'natal:2026:foto-na-arvore';
 /** o especial está valendo AGORA: ligado (no jogo ou no `?natal`) e ainda não acabou */
 export function natalAtivo(g: Pick<GameAPI, 'flag'>): boolean {
-  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && !g.flag(FIM_DO_NATAL);
+  return NATAL_NESTA_PAGINA && !g.flag(FIM_DO_NATAL);
 }
 
 export const ARVORE_ACESA = 'natal:2026:luzes-acesas';

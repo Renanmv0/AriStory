@@ -51,6 +51,7 @@ Outros parâmetros de depuração:
 | `?olhar=3.14` | ângulo que eles encaram |
 | `?carro=38.4,-9` | estaciona o Bebito Mobile nesse ponto da cena (o carro só chega ao jogo pela quest); `&semTeto` tira o teto e `&farois` acende as luzes |
 | `?bebito` | liga o Bebito Mobile (a frente da casa, a quest do presente) num SAVE À PARTE — a chave dele está desligada no jogo (`eventos/BebitoMobile.ts`). `?semBebito` força desligado. A quest pede a lição 10: `jogo.save.concluirLicao('partiu-praia', 3)` no console e recarregar |
+| `?semNatal`, `?semViagem`, `?semMapa` | o jogo de sempre sem o Natal, sem a viagem dos bebitos ou com a lista de botões no lugar do mapa do carro. **Teste do jogo de sempre abre com `?semNatal`**: com o Natal ligado, o link sem nada começa no quarto, no meio do evento. As páginas de teste (`?bebito`, `?halloween`…) já nascem sem os dois (`src/eventos/pagina.ts`) |
 | `?carroPorDentro` | liga o carro por dentro (a porta que gira, a câmera de dentro, descansar, a visão do passageiro) — use junto de `?bebito` (o save de teste); a chave própria é `CARRO_POR_DENTRO_NO_JOGO`. `?semCarroPorDentro` força desligado. O teste é `scripts/carroPorDentro.mjs` |
 | `?viagem=ida,renan,7` | com `&cena=viagem-de-carro`: abre a estrada do Bebito Mobile direto, com o sentido (`ida`/`volta`), quem dirige e a semente da rota. No console, `aristoryBebitoMobile.viagem` tem o estado, a rota, o piloto automático (`piloto = 'bom'`) e a pressa (`vezes`) |
 
@@ -86,6 +87,10 @@ ruído. Qualquer outro erro de console é erro de verdade.
 - **Teste que olha uma janela fixa de tempo oscila.** O balanço dos braços
   deitados (`cama.mjs`) tem ciclo de ~11 s de jogo, e 1,4 s de espera às vezes
   caía no topo da onda; agora espera o braço sair do lugar, com teto.
+
+- **Ligar um evento no jogo muda o link que os testes abrem.** Quando o Natal estreou, todo teste que abria `/?cena=…` passaria a cair
+  no meio dele. Os `scripts/` ganharam o `?semNatal`, e o link como a dupla abre tem teste próprio (`scripts/tudoLigado.mjs`: o que
+  cada endereço liga e em que save, o antes e o depois do evento, toda cena sem erro).
 
 - **O Chromium daqui não é o Safari do iPhone.** Gesto do sistema (toque
   longo, lupa, arrastar imagem) só existe lá, e cancela o toque do jogo com

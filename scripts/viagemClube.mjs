@@ -66,16 +66,16 @@ async function percorrer(p,sentido,motorista,prefixo){
 }
 try{
  const ctx=await browser.newContext({viewport:{width:1200,height:850}}),p=await ctx.newPage();p.on('pageerror',e=>erros.push(e.message));
- await p.goto(`${BASE}/?bebito&semHalloween&cena=casa`);await espera(p,()=>!!window.jogo?.current);await desenho(p,false);
+ await p.goto(`${BASE}/?bebito&semMapa&semHalloween&cena=casa`);await espera(p,()=>!!window.jogo?.current);await desenho(p,false);
  await p.evaluate(()=>{const g=window.jogo;for(const f of ['bebito:surpresa','bebito:renan-saiu','bebito:ganhou','bebito:carro-no-parque'])g.setFlag(f);if(g.playerId()!=='renan')g.swapCharacters();g.goTo('villa-lobos','do-carro');});
  await espera(p,()=>window.jogo.current.world.interactables.some(i=>i.id==='parque:bebito-mobile'));
  await p.evaluate(()=>{void window.jogo.current.world.interactables.find(i=>i.id==='parque:bebito-mobile').trigger(window.jogo);});
  await escolher(p,'Clube');await escolher(p,'Ari');await ate(p,()=>window.jogo.idDaCena==='viagem-de-carro');
  // Recarregar a estrada conserva a escolha e não cria carro em outro lugar.
- await p.goto(`${BASE}/?bebito&semHalloween`);await espera(p,()=>window.jogo?.idDaCena==='viagem-de-carro'&&window.aristoryBebitoMobile?.viagem.rota);
+ await p.goto(`${BASE}/?bebito&semMapa&semHalloween`);await espera(p,()=>window.jogo?.idDaCena==='viagem-de-carro'&&window.aristoryBebitoMobile?.viagem.rota);
  assert.equal(await p.evaluate(()=>window.aristoryBebitoMobile.viagem.rota.sentido),'parque-clube');
  await percorrer(p,'parque-clube','ari','computador');
- await p.goto(`${BASE}/?bebito&semHalloween`);await espera(p,()=>window.jogo?.idDaCena==='clube');await desenho(p,false);
+ await p.goto(`${BASE}/?bebito&semMapa&semHalloween`);await espera(p,()=>window.jogo?.idDaCena==='clube');await desenho(p,false);
  assert.equal(await p.evaluate(()=>window.jogo.scene.getObjectByName('bebito-mobile')?.userData.chegada),undefined);
  await p.evaluate(()=>{void window.jogo.current.world.interactables.find(i=>i.id==='clube:bebito-mobile').trigger(window.jogo);});
  await p.evaluate(()=>{const g=window.jogo;g.bump('bebito:viagens',3-g.stat('bebito:viagens'));});await escolher(p,'Parque Villa Lobos');await escolher(p,'Renan');await ate(p,()=>window.jogo.idDaCena==='viagem-de-carro');
@@ -95,7 +95,7 @@ try{
  assert.equal(await p.evaluate(()=>localStorage.getItem('aristory.save.v1')),null);await ctx.close();
  // Celular: Noel vindo por trás, faixa automática contra o manche e conversa parada.
  const cel=await browser.newContext({viewport:{width:390,height:844},hasTouch:true,isMobile:true}),m=await cel.newPage();m.on('pageerror',e=>erros.push(e.message));
- await m.goto(`${BASE}/?bebito&semHalloween&cena=viagem-de-carro&viagem=parque-clube,renan,1`);await espera(m,()=>window.jogo?.current.world.root.userData.novidadesDaViagem?.noel);await desenho(m,false);
+ await m.goto(`${BASE}/?bebito&semMapa&semHalloween&cena=viagem-de-carro&viagem=parque-clube,renan,1`);await espera(m,()=>window.jogo?.current.world.root.userData.novidadesDaViagem?.noel);await desenho(m,false);
  await m.evaluate(()=>{const v=window.aristoryBebitoMobile.viagem,n=window.jogo.current.world.root.userData.novidadesDaViagem.noel;v.estado.s=n.s-61;v.estado.l=-1.75;v.estado.v=14;v.vezes=2;});
  await m.keyboard.down('ArrowLeft');await espera(m,()=>window.jogo.current.world.root.userData.novidadesDaViagem.noel.estado.fase==='falando');await m.keyboard.up('ArrowLeft');
  await espera(m,()=>document.querySelector('.dialogue.show')?.textContent.includes('GELO'));await pose(m,'renan');await foto(m,'celular-noel-conversa');

@@ -905,6 +905,10 @@ do jogo o que já existiu; aqui ela segura o que ainda não estreou):
   (`BEBITO_MOBILE_NO_JOGO = false`), a função que a cena consulta
   (`bebitoMobileNestaPagina()`: a chave, ou `?bebito` no endereço, e
   `?semBebito` para forçar desligado) e as FASES da quest (as flags do save).
+- **O que cada endereço liga mora em `eventos/pagina.ts`**: `noEndereco('semNatal')` e `PAGINA_DE_TESTE` (o endereço é o teste de
+  outra coisa, num save à parte). A conta de uma chave nova é `TESTE_DELA || (NO_JOGO && !PAGINA_DE_TESTE && !noEndereco('sem…'))`:
+  assim uma página de teste nunca recebe o evento da outra. E duas coisas grandes ligadas ao mesmo tempo pedem uma ORDEM, dita num
+  lugar só: o Capy só sai de férias com o Natal acabado (`podeViajar`), e o lembrete do diário é um de cada vez (`main.ts`).
 - **`?bebito` usa um SAVE À PARTE** (`SaveState`: `aristory.save.v1.bebito`,
   que nasce como cópia do de verdade): dá para jogar a quest inteira sem
   gastar a surpresa nem sujar o save do jogo. O teste confere que o save de

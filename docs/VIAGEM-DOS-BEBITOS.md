@@ -7,7 +7,10 @@ o check-in, despacham as malas e entram no avião pelo corredor que acopla nele.
 resort de chalés na floresta, com o rio passando por baixo da casa principal e uma família de castores — o plano e o lugar,
 já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no aeroportinho da cidade de lá, e de lá se vai de táxi (`docs/AEROPORTINHO.md`).
 
-**Estado.** ESCONDIDO, em ambiente de teste (pedido dele: "faça tudo em um ambiente de teste, não no jogo oficial"):
+**Estado.** NO JOGO desde 2026-12-25 (o Renan: "pode colocar tudo no jogo oficial, o mapa… aeroportos, o villa koi, as quests"). Chega-se pela
+história: com o carro ganho e **o Natal acabado**, o Capy arruma a mala no clube e convida os dois; o convite abre o aeroporto no mapa do
+carro, na garagem de casa. (Enquanto o Natal dura ele não viaja: a piscina, a ceia e o dia 25 precisam dele — `podeViajar`, em
+`eventos/aeroporto/feriasDoCapy/fase.ts`.) Para testar sem tocar no save do jogo, o ambiente de sempre continua:
 
 - `https://renanmv0.github.io/AriStory/?aeroporto` abre direto no saguão, num save À PARTE
   (`aristory.save.v1.aeroporto`, que nasce como cópia do de verdade e nunca escreve nele);
@@ -16,7 +19,7 @@ já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no 
 - **`?aeroporto&convite`** começa a história do começo: a questzinha do Capy, no clube (ver "As férias do Capy", no fim);
 - **`?aeroporto&mapa`** começa na garagem de casa, com o mapa de destinos do carro e o aeroporto ainda em "???" (`docs/BEBITO-MOBILE.md`, "O mapa de destinos");
 - **`?aeroporto&destinos`** abre a sala dos destinos (a primeira vez), e **`?aeroporto&destinos&visto`**, com o destino já visto;
-- a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as cinco cenas nem
+- a chave é `VIAGEM_NO_JOGO = true` em `src/eventos/ViagemDosBebitos.ts`; sem ela (ou com o `?semViagem`) as cenas nem
   são registradas, a rota não entra no menu do carro, e nenhuma porta do jogo leva a elas;
 - **o elenco inteiro já está lá** (2026-12-22): a turma do saguão e da sala, o Ramón no alto-falante, a Amália na porta do
   avião e, na cabine, o Comandante Themba e a Clotilde (ver o elenco);
@@ -359,6 +362,8 @@ está — nunca em dois lugares (nem na estrada, de moto):
   aeroporto (o save de teste do Renan) continua com ele aberto. Dizer "A gente vai pensar" também abre.
 - **O próximo passo** mora no topo do diário e no cartãozinho do canto (`proximoPassoDoCapy`, o mesmo do Natal), e muda com o
   lugar: o carro, o totem, as malas, o embarque, os pilotos, o táxi, a água quente.
+  Com o Bebito parado no Villa Lobos, no clube ou na escola, o passo diz onde ele ficou e manda buscá-lo: a estrada do aeroporto só sai
+  de casa, e as malas estão lá.
 - **O substituto**: o pato de borracha de viseira e apito, na cadeira de salva-vidas (`patoSubstituto`; o som é `patoDeBorracha`).
 - **O folheto** (`g.lerCarta(folhetoMolhado())`) molhou: o nome e o endereço borraram. É o jeito de o lugar continuar sem nome até
   o Renan escolher um.

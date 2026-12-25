@@ -38,9 +38,9 @@ const em = (cena) => cena === 'estacionamento-do-aeroporto' ? '/?aeroporto&estac
 const foto = async (n) => { await p.evaluate(() => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)))); await p.screenshot({ path: `${OUT}/${n}${CEL ? '-cel' : ''}.png` }); };
 
 if (faz('fora')) {
-  await abrir('/'); const antes = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
-await p.goto(new URL('/?cena=aeroporto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'aeroporto', 'sem o ?aeroporto a cena não existe'); erros.length = 0;
-  await p.goto(new URL('/?cena=estacionamento-do-aeroporto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'estacionamento-do-aeroporto', 'nem o estacionamento'); erros.length = 0;
+  await abrir('/?semNatal&semViagem'); const antes = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
+await p.goto(new URL('/?semNatal&semViagem&cena=aeroporto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'aeroporto', 'sem o ?aeroporto a cena não existe'); erros.length = 0;
+  await p.goto(new URL('/?semNatal&semViagem&cena=estacionamento-do-aeroporto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'estacionamento-do-aeroporto', 'nem o estacionamento'); erros.length = 0;
   await abrir('/?aeroporto'); ok(await p.evaluate(() => window.jogo.current.def.id) === 'aeroporto', 'com ele o jogo abre no saguão');
   await p.evaluate(() => { window.jogo.setFlag('viagem:teste'); window.jogo.save.persist?.(); }); await p.waitForTimeout(400);
   ok(!(await p.evaluate(() => localStorage.getItem('aristory.save.v1') ?? '')).includes('viagem:teste'), 'o save de verdade não ganha nada da viagem'); void antes;

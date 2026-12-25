@@ -71,7 +71,7 @@ const devolvido = async (id, fim) => { await p.evaluate(() => window.andar(8)); 
 const memoria = (id) => p.evaluate((i) => window.jogo.save.memories.some((m) => m.id === i), id);
 
 if (faz('fora')) {
-  await p.goto(new URL('/?cena=chales', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000);
+  await p.goto(new URL('/?semNatal&semViagem&cena=chales', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000);
   ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'chales', 'sem o ?aeroporto os chalés não existem'); erros.length = 0;
   await abrir(); await p.evaluate(() => { window.jogo.setFlag('chales:teste'); }); await p.waitForTimeout(500);
   ok(!(await p.evaluate(() => localStorage.getItem('aristory.save.v1') ?? '')).includes('chales:'), 'o save de verdade não ganha nada dos chalés');

@@ -11,7 +11,7 @@
 
 > gostaria de lembrar que pode ter animais que andam em 4 patas, não precisam ser todos, mas alguns ainda é legal
 
-**Estado: FEITO, no ambiente de teste** (`?aeroporto`; a chave é a da viagem, `VIAGEM_NO_JOGO = false`). Os atalhos
+**Estado: NO JOGO desde 2026-12-25** (a chave é a da viagem, `VIAGEM_NO_JOGO = true`). Os atalhos de teste
 (`eventos/aeroporto/atalhos.ts`):
 
 - `?aeroporto&cidadezinha` toca o pouso inteiro; `&ja` abre com ele já visto;

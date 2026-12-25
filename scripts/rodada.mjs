@@ -45,9 +45,9 @@ const ok = (cond, msg) => {
   if (!cond) problemas.push(msg);
 };
 
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=estufa&em=0,-2&zoom=14&rodada=1`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=0,-2&zoom=14&rodada=1`, { waitUntil: 'networkidle' });
 for (let i = 0; i < 40; i++) {
   if (await page.evaluate(() => window.jogo?.current?.world?.root?.userData?.rodada?.estado().rodando)) break;
   await page.waitForTimeout(250);

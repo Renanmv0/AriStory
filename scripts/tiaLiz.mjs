@@ -63,14 +63,14 @@ const abrir = async (cena, { flags = [], em = '' } = {}) => {
     if (m.type() === 'error' && !ruido.some((r) => m.text().includes(r))) erros.push(m.text());
   });
   const pronto = () => p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
-  await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
   await pronto();
   await p.evaluate((flags) => {
     for (const f of flags) window.jogo.setFlag(f);
   }, [...FLAGS, ...flags]);
-  await p.goto(`${BASE}/?cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
   await pronto();
   await p.mouse.click(550, 300);
   await p.waitForTimeout(1000);
