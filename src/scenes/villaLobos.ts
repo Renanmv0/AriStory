@@ -21,20 +21,22 @@ import { Cookie } from '../entities/bichos/Cookie';
 import { lojaDeRoupas } from '../world/lojaDeRoupas';
 import { fundir, fundirComoFundo } from '../world/fundir';
 import { OnibusDaCidade } from '../world/onibusDaCidade';
-import { bebitoMobileNestaPagina } from '../eventos/BebitoMobile';
+import { PONTO_DE_ONIBUS } from '../world/pontoDeOnibus';
+import { PONTO_DO_PORTAO, RUA_DO_PORTAO, montarARuaDoPortao } from '../world/ruaDoPortao';
+import { montarOPonto, pegarOOnibus } from '../eventos/pontosDeOnibus';
 import { DESCIDA_NO_PARQUE, montarBebitoNoParque, montarEstacionamento } from '../eventos/bebitoMobile/noParque';
 import { mesaDeSorveteria, sorveteriaDoMano, SORVETERIA_DO_MANO } from '../world/sorveteriaDoMano';
 import { bonecoDeNeve, bordaDeGelo, cristalDeGelo, posteDeGelo } from '../world/pracaDeGelo';
 import { Frisbee } from '../entities/Frisbee';
 import { MESA_PING, PARCEIRO, PingPong, type Adversario } from '../entities/PingPong';
 import {
-  aroDeFrisbee, bin, bleachers, building, busStop, bush,
+  aroDeFrisbee, bin, bleachers, building, bush,
   cestaDeBiscoitos, cestaDePiquenique, flamula, mesinhaDeXadrez,
   canteiro, capim, cloud, cone, discBag, discGolfBasket,
   fence, floodlight, flowers, iceCream, lamp, marcaDeMira, meioFio,
   comidinhasDePiquenique, mesaPingPong, picnicTable, portaRetrato,
   raquete, toalhaDePiquenique,
-  rock, sacoDeGraos, scoreboard, sebe, signBoard, tree, waterFountain, windsock,
+  rock, sacoDeGraos, scoreboard, sebe, tree, waterFountain, windsock,
   bolinhaPingPong, bordaDeTablado, caixote, cestoDeBolinhas, placarDePingPong,
   quadroDeInscricoes, suporteDeRaquetes,
   vasoDePlanta,
@@ -113,6 +115,8 @@ export const villaLobos: SceneDef = {
   figurinos: true,
   entries: {
     portao: { x: 0, z: 26, facing: Math.PI },
+    // descendo do ônibus de casa, na calçada do portão, de frente para o parque
+    'do-onibus': { x: 2.0, z: 33.8, facing: Math.PI },
     'da-ceia': {x:-8.6,z:20.3,facing:Math.PI},
     roda: { x: 0, z: -17, facing: 0 },
     // logo depois do vão, já de frente para o parque: descer do ônibus é ter o
@@ -217,7 +221,7 @@ export const villaLobos: SceneDef = {
     /** comprimento da rua do ponto de ônibus: o cenário todo, e mais um pouco */
     const RUA_COMP = 80;
     // a oeste, o parque vai até o rio (`world/beiraDoRio.ts`): quem para a dupla na beira são os colisores da margem
-    w.setBounds(BEIRA_DE_LA + 0.4, -34, 44, 32);
+    w.setBounds(BEIRA_DE_LA + 0.4, -34, 44, RUA_DO_PORTAO.limite);
 
     // Ordem de empilhamento do chão. Cada decalque também recebe um
     // polygonOffset próprio do WorldBuilder, então a altura aqui é só folga.
@@ -263,7 +267,7 @@ export const villaLobos: SceneDef = {
     const naCalcadaDaLoja = (x: number, z: number): boolean =>
       Math.abs(x - LOJA.x - 0.4) < 5.3 && Math.abs(z - LOJA.z - 0.2) < 3.5;
     const beiraLivre = (x: number, z: number): boolean =>
-      Math.hypot(x, z + 16.5) > 9.1 && !naCalcadaDaLoja(x, z) && x < 31.6;
+      Math.hypot(x, z + 16.5) > 9.1 && !naCalcadaDaLoja(x, z) && x < 31.6 && z < RUA_DO_PORTAO.calcada.z0 - 0.4;
     {
       // o capim e as pedrinhas da beira
       const ventoDaBeira = new Vento({ forca: 0.09, altura: 0.22, direcao: [0.86, 0.5] });
@@ -4825,7 +4829,7 @@ export const villaLobos: SceneDef = {
         luna.torcer(2.2);
         api.som('sacudida');
         await diz('¡Qué fino! Então vocês TÊM que conhecer a escola. Sério, sério.');
-        await diz('O ônibus do ponto, lá na saída do parque, para na Escola do Gatito. Eu aviso lá que vocês são meus panas.');
+        await diz('O ônibus da Escola do Gatito sai do ponto do clube. Eu aviso lá que vocês são meus panas.');
         await diz('Panas?', R);
         await diz('Amigos! Panas. Pronto: agora vocês já aprenderam uma palavra comigo.');
         await diz('E se virem um gato de meia cara caramelo passeando pelo corredor... é ele! Vale?');
@@ -4850,7 +4854,7 @@ export const villaLobos: SceneDef = {
         falarComASol.label = 'Falar com a Sol';
         falarComAEstrella.label = 'Falar com a Estrella';
         api.som('memoria');
-        api.toast('Nova parada no ônibus: Escola do Gatito', '🚌');
+        api.toast('Nova linha no ponto do clube: Escola do Gatito', '🚌');
         api.unlock({
           id: 'luna-piquenique',
           title: 'A torcedora dos Gatitos',
@@ -4863,7 +4867,7 @@ export const villaLobos: SceneDef = {
         });
       } else {
         // o convite já foi feito: ela está de saída, o treino é na escola
-        await diz('Vão lá! O ônibus tá ali no ponto, ó. Eu vou logo depois: hoje tem treino no ginásio.');
+        await diz('Vão lá! É o ônibus do clube e, de lá, o da escola. Eu vou logo depois: hoje tem treino no ginásio.');
       }
     };
 
@@ -4914,7 +4918,7 @@ export const villaLobos: SceneDef = {
 
       const P0 = PASSARELA.z0, P1 = PASSARELA.z1;
       w.add(fundir(w.place(passarelaDoRio(), PASSARELA.x, 0, (P0 + P1) / 2)));
-      w.add(seixosDoRio(170, -36, 34, (_x, z) => z < P0 - 0.4 || z > P1 + 0.4));
+      w.add(seixosDoRio(170, -36, 34, (_x, z) => z < P0 - 0.4 || (z > P1 + 0.4 && z < RUA_DO_PORTAO.calcada.z0 - 0.2)));
       for (const [z, tam, semente] of PEDRAS_DO_RIO) {
         w.add(w.place(rock(tam, semente, P.seixoMeio), beiraDoRio(z) + 0.2, 0, z, semente * 6));
       }
@@ -4930,7 +4934,7 @@ export const villaLobos: SceneDef = {
       w.banco(-56.2, -5.0, -Math.PI / 2);
 
       // ---- quem para a dupla na beira: a margem (fora da passarela; no gelo do dia 25, só fora das cordas)
-      for (let z = -12; z <= 32.5; z += 0.5) {
+      for (let z = -12; z <= RUA_DO_PORTAO.limite + 0.5; z += 0.5) {
         if (z > P0 - 0.3 && z < P1 + 0.3) continue;
         if (congelado && z > GELO_DO_RIO.norte && z < GELO_DO_RIO.sul) continue;
         w.blockCircle(beiraDoRio(z) + 0.05, z, 0.4);
@@ -5007,11 +5011,18 @@ export const villaLobos: SceneDef = {
     }
 
     // ------------------------------------------------------------- portao
-    const portao = w.add(w.place(signBoard(P.wood, P.metalWhite), 2.6, 0, 27.5, Math.PI));
     w.add(w.place(fence(16, 1.4), -10, 0, 28));
     w.add(w.place(fence(16, 1.4), 10, 0, 28));
     w.blockBox(-10, 28, 8, 0.2);
     w.blockBox(10, 28, 8, 0.2);
+
+    /*
+     * A RUA DO PORTÃO (`world/ruaDoPortao.ts`): o caminho acabava num largo solto no gramado, e dali se "voltava pra
+     * casa" sem rua, sem ponto e sem placa (o Renan reparou). Agora o portão dá na calçada, com o ponto do ônibus de
+     * casa; ela faz esquina com a rua do clube, e as setas de um ponto apontam para o outro.
+     */
+    montarARuaDoPortao(w);
+    const portaoDoOnibus = montarOPonto(w, 'portao', PONTO_DO_PORTAO);
 
     // ---------------------------------------- ponto de ônibus para o clube
     // a cerca do parque tem um vão aqui; do outro lado é a rua, com o ônibus
@@ -5041,17 +5052,19 @@ export const villaLobos: SceneDef = {
     // A rua atravessa o cenário INTEIRO (80 de comprimento, contra os 44 de
     // área jogável): rua que começa e acaba dentro da tela vira pátio. Ela
     // some no horizonte nas duas pontas, como rua de verdade.
-    w.patch(35, 0, 2.8, RUA_COMP, P.concrete, 0, 0.014, calcadaDePedrinha()); // calçada
-    w.patch(40.8, 0, 8.8, RUA_COMP, P.asphalt, 0, 0.018, asfalto()); // a rua
+    // (para o `+Z` ela acaba na esquina com a rua do portão)
+    const ESQUINA = RUA_DO_PORTAO.rua.z0, COMP = RUA_COMP / 2 + ESQUINA, MEIO = (ESQUINA - RUA_COMP / 2) / 2;
+    w.patch(35, MEIO, 2.8, COMP, P.concrete, 0, 0.014, calcadaDePedrinha()); // calçada
+    w.patch(40.8, MEIO, 8.8, COMP + 0.1, P.asphalt, 0, 0.018, asfalto()); // a rua
 
     // o tracejado do meio da rua. Sem ele o asfalto texturizado continua lendo
     // como pátio: é a faixa que diz "isto é uma rua, o ônibus passa por aqui".
     // Um traço de 2 m a cada 5 m, de ponta a ponta.
-    for (let z = -RUA_COMP / 2 + 2; z <= RUA_COMP / 2 - 2; z += 5) {
+    for (let z = -RUA_COMP / 2 + 2; z <= ESQUINA - 2; z += 5) {
       w.patch(40.8, z, 0.22, 2, P.metalWhite, 0, 0.022);
     }
     // a guia: o degrau entre a calçada e o asfalto
-    w.add(w.place(meioFio(RUA_COMP), 36.4, 0, 0));
+    w.add(w.place(meioFio(COMP), 36.4, 0, MEIO));
 
     // A SOLEIRA do vão, como a do portão do clube: a pedrinha da calçada entra
     // pelo vão e encosta no asfalto do caminho, então a passagem lê como
@@ -5080,12 +5093,7 @@ export const villaLobos: SceneDef = {
     // Ele subiu a rua até `z = 19`: em 13 ficava atravessado no corredor, e
     // descer do ônibus era esbarrar na cobertura. Aqui ele encosta no trecho
     // norte da cerca, continua na calçada e o caminho passa limpo na frente.
-    const parada = w.add(w.place(busStop(), 35, 0, 19, Math.PI / 2));
-    w.blockBox(34.3, 19, 0.4, 2.4);
-    w.blockCircle(35.5, 21.65, 0.25); // o totem da parada
-
-    // A PLACA "CLUBE!" SAIU: o ônibus parado já diz para onde vai, e depois
-    // da Luna ele vai também para a escola — a placa tinha ficado errada.
+    const parada = montarOPonto(w, 'rua', { x: 35, z: 19, giro: Math.PI / 2 });
 
     // os canteiros que emolduram o vão, um de cada lado e fora do corredor
     for (const z of [8.4, 17.6]) {
@@ -5093,38 +5101,10 @@ export const villaLobos: SceneDef = {
       w.blockCircle(32.2, z, 0.9);
     }
 
-    /*
-     * O ÔNIBUS TEM DUAS LINHAS depois da Luna: o clube de sempre e a Escola do
-     * Gatito. Antes dela ele é a porta direta de antes (mesmo id, mesmo
-     * rótulo); depois, ele pergunta para onde — e "ficar" é uma resposta, para
-     * quem abriu sem querer.
-     */
-    const pegarOOnibus = w.interact({
-      id: 'door:clube:portaria',
-      x: 37.6, z: 13, radius: 2.6,
-      label: 'Pegar o ônibus pro clube', icon: '🚌',
-      highlight: onibus,
-      onInteract: async (api) => {
-        if (!api.flag('escola-aberta')) {
-          api.goTo('clube', 'portaria');
-          return;
-        }
-        const destino = await api.ask('Pra onde a gente vai?', ['Clube', 'Escola do Gatito', 'Ficar no parque']);
-        if (destino === 0) api.goTo('clube', 'portaria');
-        else if (destino === 1) api.goTo('escola-patio', 'do-onibus'); // o ônibus para na rua da portaria
-      },
-    });
-    w.onUpdate(() => {
-      pegarOOnibus.label = g.flag('escola-aberta') ? 'Pegar o ônibus' : 'Pegar o ônibus pro clube';
-    });
-
-    // (com o Bebito Mobile no jogo, quem volta do parque chega pela calçada da frente da casa)
-    const voltarPraCasa = w.door({
-      x: 0, z: 27,
-      to: bebitoMobileNestaPagina() ? 'frente-da-casa' : 'casa', entry: 'da-rua',
-      label: 'Voltar pra casa', icon: '🏠',
-      highlight: portao,
-      radius: 2.2,
+    // o ônibus parado é o do clube (a linha azul); o de casa passa no ponto do portão
+    pegarOOnibus(w, 'rua', { id: 'door:clube:portaria', x: 37.6, z: 13, radius: 2.6, highlight: onibus });
+    const voltarPraCasa = pegarOOnibus(w, 'portao', {
+      id: 'ponto:portao', x: PONTO_DO_PORTAO.x + PONTO_DE_ONIBUS.espera.x, z: PONTO_DO_PORTAO.z + 0.2, radius: 2.3, highlight: portaoDoOnibus,
     });
     // o estacionamento do outro lado da rua do ônibus, e o carro nele quando eles vieram de carro
     // (`eventos/bebitoMobile/noParque.ts`; só com a chave do Bebito Mobile)
@@ -5935,8 +5915,8 @@ export const villaLobos: SceneDef = {
       onInteract: (api) =>
         api.flag('escola-aberta')
           ? conversa([
-            [A, 'Agora ele passa na escola também?'],
-            [R, 'Passa. É a linha dos Gatitos, a Luna disse. Com exclamação e tudo.'],
+            [A, 'Esse aqui passa na escola?'],
+            [R, 'Esse vai até o clube. O da escola sai de lá, é a linha dos Gatitos.'],
           ])
           : conversa([
             [A, 'Esse é o que passa no clube?'],

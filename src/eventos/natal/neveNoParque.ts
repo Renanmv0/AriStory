@@ -200,9 +200,11 @@ export function nevarEmCima(w: WorldBuilder): (pecas: Iterable<THREE.Object3D>) 
     for (const peca of pecas) {
       if (cobertas.has(peca)) continue;
       cobertas.add(peca);
+      const acima = (peca.userData.neveAcima as number | undefined) ?? -Infinity, caixa = new THREE.Box3();
       peca.traverse((x) => {
         const m = x as THREE.Mesh;
         if (!m.isMesh || Array.isArray(m.material) || (m.renderOrder > 0 && !m.material.depthWrite)) return;
+        if (acima > -Infinity && caixa.setFromObject(m).max.y < acima) return;
         const c = emCima.cobrir(m.material);
         if (!c) return;
         m.material = c;
@@ -272,7 +274,8 @@ export function montarNeve(w: WorldBuilder, o: OpcoesDaNeveNaCena = {}): NeveDoP
     if (limpas.nomes.has(peca.userData.peca) || limpas.nomes.has(peca.name) || peca.name === 'nuvem') continue;
     if (peca.userData.neve) continue; // o chão que já virou neve
     const soAlto = soOAlto.pecas.has(peca) || soOAlto.nomes.has(peca.userData.peca) || soOAlto.nomes.has(peca.name);
-    const topo = !soAlto ? -Infinity : alturas.get(peca) ?? new THREE.Box3().setFromObject(peca).max.y - 0.7;
+    // (a peça com telhado diz sozinha a partir de que altura neva nela: o ponto de ônibus)
+    const topo = (peca.userData.neveAcima as number | undefined) ?? (!soAlto ? -Infinity : alturas.get(peca) ?? new THREE.Box3().setFromObject(peca).max.y - 0.7);
     const caixa = new THREE.Box3();
     peca.traverse((x) => {
       const m = x as THREE.Mesh;

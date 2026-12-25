@@ -275,6 +275,7 @@ const PECAS = [
   ['mesinha-de-deque', 'clube'],
   ['onibus-da-cidade', 'clube'],
   ['ponto-de-onibus', 'clube'],
+  ['seta-do-onibus', 'villa-lobos'],
   ['meio-fio', 'clube'],
   ['churrasqueira', 'mania-de-churrasco'],
   ['bancada-inox', 'mania-de-churrasco'],

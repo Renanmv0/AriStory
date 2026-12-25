@@ -122,7 +122,7 @@ export function montarBebitoNaEscola(w: WorldBuilder, entrada: ComandoDaCancela,
   onibus.enabled = false;
   w.interact({
     id: 'escola:buscar-carro', x: onibus.x, z: onibus.z, radius: 2.4,
-    label: 'Pegar o ônibus', icon: '🚌',
+    label: 'Pegar o ônibus pro clube', icon: '🚌',
     onInteract: async () => { await g.say(['A gente veio de Bebito. Ele está na nossa vaga, no estacionamento do outro lado da rua.'], g.companionName()); },
   });
 }

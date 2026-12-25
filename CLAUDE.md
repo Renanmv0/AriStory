@@ -339,6 +339,11 @@ ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/
 implementado; o estilo ele aprova na primeira tela pronta.
 Junto dela, também para DEPOIS do Natal e só no papel: o CALENDÁRIO DE PAREDE (os eventos, reviver os que já passaram e as
 datas dos dois), em `docs/CALENDARIO-DE-EVENTOS.md`, com as perguntas ao Renan.
+`ONIBUS.md` são os PONTOS DE ÔNIBUS e as linhas (pedido do Renan, 2026-12-25, no jogo oficial): cada ônibus anda UMA
+parada (casa ↔ Villa Lobos ↔ clube ↔ escola), e quem vai direto a qualquer lugar é o Bebito Mobile. Os cinco pontos têm
+o destino na testeira e o painel das linhas (`world/pontoDeOnibus.ts`, `world/linhasDeOnibus.ts`,
+`eventos/pontosDeOnibus.ts`), e o Villa Lobos ganhou a rua do portão com a esquina e as placas de seta até o ponto do
+clube (`world/ruaDoPortao.ts`).
 `ESTACIONAMENTO.md` continua guardando o plano do futuro fiscal e das recompensas.
 Só a chegada animada foi autorizada nesta etapa. O piloto automático também
 conta para a nota e para os futuros desbloqueios por boa direção (decisão do Renan).
@@ -604,6 +609,7 @@ node scripts/mania.mjs   /tmp/mn    # a porta dos fundos e o Mania de Churrasco:
 node scripts/garcom.mjs  /tmp/gc    # o cao garcom passeando pelo salao, e a porta de servico sem movel na frente
 node scripts/mesas.mjs   /tmp/ms    # sentar em qualquer mesa do Mania, pedir, e o Walter buscar na cozinha
 node scripts/onibus.mjs  /tmp/ob    # o onibus e o ponto de perto, nas duas ruas (parque e clube)
+node scripts/pontosDeOnibus.mjs /tmp/on # os cinco pontos de ônibus e as linhas (docs/ONIBUS.md): a conta das linhas (sem navegador), quem desce cai livre e chega andando ao ônibus e ao painel, do portão do parque ao ônibus do clube só pela calçada, o abrigo dentro dos colisores, a ida e a volta inteiras pela tela, a folha das linhas (a escola "???" antes da Luna) com a memória uma vez só, o lembrete com o carro no estacionamento, o ?semBebito e as fotos. SO=linhas|andar|viagem|painel|carro|fotos; CEL=1
 node scripts/osso.mjs    /tmp/os    # o osso: cavar no jardim, dar ao Walter e ele convidar pro turno
 node scripts/turno.mjs   /tmp/tn    # o turno do Mania: levar a mesa, anotar, servir, receber e a louca (TURNO=2 joga outro turno da escala)
 node scripts/escala.mjs  /tmp/el    # a escala do Walter: o menu dos turnos, a trava das 3 estrelas, os petiscos, o premio de cada turno uma vez so, o save antigo e o celular
