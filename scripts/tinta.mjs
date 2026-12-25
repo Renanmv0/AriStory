@@ -44,7 +44,7 @@ const ok = (cond, msg) => {
 const j = (fn, arg) => page.evaluate(fn, arg);
 
 const limpo = async (cena = 'quarto') => {
-  await page.goto(`${BASE}/?cena=${cena}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=${cena}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
   await j(() => localStorage.removeItem('aristory.save.v1'));
   await page.reload({ waitUntil: 'networkidle' });
@@ -366,7 +366,7 @@ ok(depoisDoF5.flag && depoisDoF5.tinta?.cor === 0x7fd3c3 && depoisDoF5.noCorpo, 
 
 // ================================================ 8. o balcão no mezanino
 console.log('\n8. o balcão de tingimento no mezanino');
-await page.goto(`${BASE}/?cena=lojinha`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=lojinha`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 // sobe de verdade pela escada (o mezanino só existe depois da viagem)
 await j(() => window.jogo.debugPlace(2.0, -3.4, Math.PI));
@@ -430,7 +430,7 @@ await page.screenshot({ path: `${OUT}-7-balcao-girado.png` });
 console.log('\n9. no celular em pé');
 const cel = await (await browser.newContext(devices['iPhone 13'])).newPage();
 cel.on('pageerror', (e) => erros.push('CEL PAGEERROR: ' + e.message));
-await cel.goto(`${BASE}/?cena=quarto`, { waitUntil: 'networkidle' });
+await cel.goto(`${BASE}/?semNatal&cena=quarto`, { waitUntil: 'networkidle' });
 await cel.waitForTimeout(2500);
 await cel.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await cel.reload({ waitUntil: 'networkidle' });

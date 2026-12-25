@@ -15,7 +15,7 @@ import { maniaDeChurrasco } from './maniaDeChurrasco';
 import { portaria } from './portaria';
 import { quarto } from './quarto';
 import { ceiaDeNatal } from './ceiaDeNatal';
-import { NATAL_NO_JOGO, TESTE_DE_NATAL } from '../eventos/Natal';
+import { NATAL_NESTA_PAGINA } from '../eventos/Natal';
 import { viagemNestaPagina } from '../eventos/ViagemDosBebitos';
 import { aeroporto } from './aeroporto';
 import { estacionamentoDoAeroporto } from './estacionamentoDoAeroporto';
@@ -43,8 +43,8 @@ export const SCENES: Record<string, SceneDef> = {
   [casa.id]: casa,
   [quarto.id]: quarto,
   [villaLobos.id]: villaLobos,
-  ...((NATAL_NO_JOGO || TESTE_DE_NATAL) ? {[ceiaDeNatal.id]:ceiaDeNatal} : {}),
-  // o aeroporto da viagem dos bebitos, em construção: só no `?aeroporto` (eventos/ViagemDosBebitos.ts)
+  ...(NATAL_NESTA_PAGINA ? {[ceiaDeNatal.id]:ceiaDeNatal} : {}),
+  // a viagem dos bebitos: o aeroporto, a cidade de lá e os chalés (a chave em eventos/ViagemDosBebitos.ts)
   ...(viagemNestaPagina() ? { [cachoeiraAcima.id]: cachoeiraAcima, [aeroporto.id]: aeroporto, [estacionamentoDoAeroporto.id]: estacionamentoDoAeroporto, [salaDosDestinos.id]: salaDosDestinos, [salaDeEmbarque.id]: salaDeEmbarque, [corredorDoAviao.id]: corredorDoAviao, [dentroDoAviao.id]: dentroDoAviao, [aeroportinho.id]: aeroportinho, [aeroportinhoPorDentro.id]: aeroportinhoPorDentro, [estradinhaDoTaxi.id]: estradinhaDoTaxi, [chales.id]: chales, [chaleVip.id]: chaleVip, [casaGrande.id]: casaGrande, [nossoChale.id]: nossoChale } : {}),
   // a frente da casa do Ari (o jardim e a garagem do Bebito Mobile). Só se chega com a
   // chave do carro ligada (`eventos/BebitoMobile.ts`): sem ela, a porta da casa sai no parque

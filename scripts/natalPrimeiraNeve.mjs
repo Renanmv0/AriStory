@@ -26,7 +26,7 @@ try {
     await p.waitForFunction(rotulo=>!window.jogo.transitioning && window.jogo.hot?.label===rotulo,rotulo);
     await p.locator('.action-btn').tap();
   }
-  const normal=new URL('?cena=casa',base),natal=new URL('?natal&cena=casa',base),quintal=new URL('?natal&cena=frente-da-casa',base);
+  const normal=new URL('?semNatal&cena=casa',base),natal=new URL('?natal&cena=casa',base),quintal=new URL('?natal&cena=frente-da-casa',base);
   await p.goto(normal.href);await pronta();
   await p.evaluate(()=>window.jogo.setFlag('controle-do-save'));
   const save=await p.evaluate(()=>localStorage.getItem('aristory.save.v1'));

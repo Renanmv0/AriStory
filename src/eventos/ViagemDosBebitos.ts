@@ -1,3 +1,5 @@
+import { PAGINA_DE_TESTE, noEndereco } from './pagina';
+
 /*
  * ✈️ A VIAGEM DOS BEBITOS — A CHAVE
  *
@@ -5,24 +7,26 @@
  * check-in, as malas, o embarque pelo corredor que acopla no avião, e o destino:
  * o aeroportinho da cidade de lá, o táxi até os chalés do rio (`docs/CHALES.md`), e a volta.
  *
- * ESTADO: DESLIGADO, em construção. O Renan pediu (2026-12-22): "Faça tudo em um
- * ambiente de teste, não no jogo oficial".
+ * ESTADO: LIGADO em 2026-12-25, a pedido do Renan ("pode colocar tudo no jogo
+ * oficial, o mapa… aeroportos, o villa koi, as quests"); até ali morou só no
+ * `?aeroporto`. Chega-se pela questzinha das férias do Capy
+ * (`eventos/aeroporto/feriasDoCapy/`): com o carro ganho e o Natal acabado, ele
+ * arruma a mala no clube e convida os dois, e o aeroporto entra no mapa do carro.
  *
- * PARA VER: `?aeroporto` no endereço. Abre direto no saguão, NUM SAVE À PARTE
- * (`aristory.save.v1.aeroporto`, que nasce como cópia do de verdade). Sem ele as
- * cenas do aeroporto nem são registradas, e nenhuma porta do jogo leva a elas.
- *
- * PARA LIGAR NO JOGO, quando o Renan mandar: `VIAGEM_NO_JOGO = true` (e aí falta
- * decidir por onde se chega: o menu do Bebito Mobile).
+ * `?aeroporto` continua sendo a página de teste: abre direto no saguão, NUM SAVE
+ * À PARTE (`aristory.save.v1.aeroporto`, que nasce como cópia do de verdade), com
+ * os atalhos de `eventos/aeroporto/atalhos.ts`. `?semViagem` mostra o jogo sem
+ * nada disto: as cenas nem são registradas, e nenhuma porta leva a elas.
  */
-export const VIAGEM_NO_JOGO = false;
+export const VIAGEM_NO_JOGO = true;
 
 /** a página de teste do aeroporto (`?aeroporto`) */
-export const TESTE_DO_AEROPORTO = typeof location !== 'undefined' && new URLSearchParams(location.search).has('aeroporto');
+export const TESTE_DO_AEROPORTO = noEndereco('aeroporto');
 
-/** o aeroporto existe nesta página? */
+const NESTA_PAGINA = TESTE_DO_AEROPORTO || (VIAGEM_NO_JOGO && !PAGINA_DE_TESTE && !noEndereco('semViagem'));
+/** o aeroporto existe nesta página? (nas outras páginas de teste, não: cada uma mostra só o que ela testa) */
 export function viagemNestaPagina(): boolean {
-  return VIAGEM_NO_JOGO || TESTE_DO_AEROPORTO;
+  return NESTA_PAGINA;
 }
 
 /** os chaveiros da cintura (o mini slot da mochila e a coleção) saem da roda d'água dos chalés: a mesma chave da viagem */

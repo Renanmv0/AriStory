@@ -38,11 +38,11 @@ const problemas = [];
 const abrir = async () => {
   const page = await browser.newPage({ viewport: { width: 1000, height: 760 } });
   page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
-  await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2000);
   await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
   // a dupla no meio do terreiro, longe da porta: a camera tem que achar os dois
-  await page.goto(`${BASE}/?cena=estufa&em=2,-1`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa&em=2,-1`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(3200);
   await page.mouse.click(500, 380);
   await page.waitForTimeout(300);

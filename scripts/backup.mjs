@@ -36,7 +36,7 @@ const page = await contexto.newPage();
 page.on('pageerror', (e) => erros.push(e.message));
 const espera = (ms) => page.waitForTimeout(ms);
 const abrir = async () => {
-  await page.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
   await espera(3000);
 };
 const abrirBackup = async () => {
@@ -113,7 +113,7 @@ ok(copia === saveApagado, 'o save de antes da troca ficou guardado na cópia');
 
 // ------------------------------------------------------------ no celular
 const cel = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true });
-await cel.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+await cel.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
 await cel.waitForTimeout(3000);
 // (no celular de um save do zero o jogo abre numa fala; o menu se abre pelo próprio botão, por código)
 await cel.evaluate(() => document.querySelector('.menu-btn').click());

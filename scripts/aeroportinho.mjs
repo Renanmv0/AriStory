@@ -75,7 +75,7 @@ const flag = (f) => p.evaluate((x) => window.jogo.flag(x), f), solto = async () 
 const caminhar = (x, z) => p.evaluate(async ([a, b]) => { const j = window.jogo; for (let n = 0; n < 900; n++) { const q = j.player.position, dx = a - q.x, dz = b - q.z, d = Math.hypot(dx, dz); if (d < 0.25 || j.player.locked) return d; const w = 3.4 * 0.05; const nx = q.x + dx / d * w, nz = q.z + dz / d * w; if (!window.livre(nx, nz)) return -d; q.x = nx; q.z = nz; await window.andar(1); } return 99; }, [x, z]);
 
 if (faz('fora')) {
-  await p.goto(new URL('/?cena=aeroportinho', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'aeroportinho', 'sem o ?aeroporto o aeroportinho não existe'); erros.length = 0;
+  await p.goto(new URL('/?semNatal&semViagem&cena=aeroportinho', BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(6000); ok(await p.evaluate(() => window.jogo?.current?.def?.id) !== 'aeroportinho', 'sem o ?aeroporto o aeroportinho não existe'); erros.length = 0;
   await abrir(); await p.waitForTimeout(500); ok(!(await p.evaluate(() => localStorage.getItem('aristory.save.v1') ?? '')).includes('viagem:'), 'o save de verdade não ganha nada da viagem');
 }
 

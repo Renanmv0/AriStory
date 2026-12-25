@@ -19,7 +19,7 @@ async function abrir(query, viagem) {
   const p = await b.newPage(CEL ? { viewport: { width: 390, height: 780 }, hasTouch: true, isMobile: true } : { viewport: { width: 640, height: 400 } });
   p.on('pageerror', (e) => erros.push(String(e).slice(0, 200)));
   await p.route((u) => u.hostname !== '127.0.0.1', (r) => r.abort());
-  await p.goto(`${BASE}/?${query}&cena=viagem-de-carro&viagem=${viagem}`);
+  await p.goto(`${BASE}/?semNatal&${query}&cena=viagem-de-carro&viagem=${viagem}`);
   await p.waitForFunction(() => window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 60000 });
   await p.waitForTimeout(1500);
   return p;

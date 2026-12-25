@@ -86,18 +86,18 @@ const escolher = (texto) => p.evaluate((t) => {
 }, texto);
 
 if (parte('sem')) {
-  for (const q of ['?cena=lojinha', '?natal&ate=caixa&cena=lojinha']) {
+  for (const q of ['?semNatal&cena=lojinha', '?natal&ate=caixa&cena=lojinha']) {
     await abrir(q);
     ok(!(await tem('natal-na-boutique')), `${q}: a loja sem enfeite de Natal`);
   }
-  for (const q of ['?cena=villa-lobos', '?natal&ate=caixa&cena=villa-lobos']) {
+  for (const q of ['?semNatal&cena=villa-lobos', '?natal&ate=caixa&cena=villa-lobos']) {
     await abrir(q);
     ok(!(await tem('natal-na-fachada-da-boutique')), `${q}: a fachada sem enfeite de Natal`);
   }
 }
 
 if (parte('loja')) {
-  await abrir('?cena=lojinha');
+  await abrir('?semNatal&cena=lojinha');
   await foto('loja-antes');
   const antes = await peso();
   await abrir('?natal&ate=ceia&cena=lojinha');

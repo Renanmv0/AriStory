@@ -151,12 +151,12 @@ const conta = (r) => `${r.visto.toFixed(1)} s na tela, até ${(r.maior * 100).to
 
 // ------------------------------------------------------------------ fora do ambiente de teste
 if (faz('fora')) {
-  await abrir('/?bebito&semCarroPorDentro&semHalloween&cena=frente-da-casa');
+  await abrir('/?bebito&semMapa&semCarroPorDentro&semHalloween&cena=frente-da-casa');
   await p.evaluate(() => { for (const f of ['bebito:surpresa', 'bebito:renan-saiu', 'bebito:ganhou', 'escola-aberta']) window.jogo.setFlag(f); window.jogo.goTo('casa'); });
   await naCena('casa'); await p.evaluate(() => window.jogo.goTo('frente-da-casa')); await naCena('frente-da-casa');
   await tocar('frente:sair-de-carro', ['Agora não']); await ate(() => window.fim);
   const o = await p.evaluate(() => window.robo.opcoes[0]);
-  ok(o?.includes('Escola do Gatito') && !o.includes('Aeroporto'), `FORA do ?aeroporto o menu do carro é o de sempre: ${o?.join(' / ')}`);
+  ok(o?.includes('Escola do Gatito') && !o.includes('Aeroporto'), `sem a viagem na página, o menu do carro não fala de aeroporto: ${o?.join(' / ')}`);
 }
 
 // ------------------------------------------------------------------ a ida, da garagem até a vaga do coração

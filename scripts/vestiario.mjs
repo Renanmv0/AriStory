@@ -43,7 +43,7 @@ page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR_|ERR_CERT/.test(m.text())) erros.push(m.text()); });
 
 const abrirCena = async (cena = 'clube', em = '15,-14') => {
-  await page.goto(`${BASE}/?cena=${cena}&em=${em}&olhar=3.14`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=${cena}&em=${em}&olhar=3.14`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   await page.waitForTimeout(1500);
 };

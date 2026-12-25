@@ -37,10 +37,10 @@ const ok = (cond, msg) => {
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 page.on('pageerror', (e) => { erros.push('PAGEERROR: ' + e.message); console.log('       PAGEERROR', e.message); });
 page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR_|ERR_CERT/.test(m.text())) erros.push(m.text()); });
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=estufa&em=-10,8`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=-10,8`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.rodada, null, { timeout: 30000 });
 await page.waitForTimeout(1500);
 
@@ -243,7 +243,7 @@ await page.getByLabel('fechar o livro').click();
 await page.waitForTimeout(400);
 
 // ======================================= 5. voltar na estufa: os enfeites ficam
-await page.goto(`${BASE}/?cena=estufa&em=-12.4,7.6`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=-12.4,7.6`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.enfeites, null, { timeout: 30000 });
 await page.waitForTimeout(1800);
 const e5 = await enfeites();

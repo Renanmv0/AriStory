@@ -45,7 +45,7 @@ const page = await browser.newPage({ viewport: { width: 1200, height: 900 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });

@@ -24,7 +24,7 @@ async function preparar(save,{cel=false}={}){
  return{p,context};
 }
 async function carregar(p,reload=false){
- if(reload)await p.reload({waitUntil:'networkidle'});else await p.goto(BASE+'/?semente=7&depressa',{waitUntil:'networkidle'});
+ if(reload)await p.reload({waitUntil:'networkidle'});else await p.goto(BASE+'/?semNatal&semente=7&depressa',{waitUntil:'networkidle'});
  await p.waitForFunction(()=>!!window.jogo?.current,undefined,{timeout:120000});
  await p.evaluate(()=>{const r=window.jogo.renderer;window.renderOriginal=r.render.bind(r);r.render=(s,c)=>{s.updateMatrixWorld();c.updateMatrixWorld();};});
  await p.waitForFunction(()=>!window.jogo.transitioning);

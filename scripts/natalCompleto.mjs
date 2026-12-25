@@ -8,7 +8,8 @@
  * fim do passo a dupla tem que estar solta. O desenho fica desligado e o relógio acelerado: a volta toda leva ~8 min.
  *
  * Uso: node scripts/natalCompleto.mjs /tmp/ncp   (SEMENTE=save.json começa em cima de um save avançado; DE=<passo>
- *      continua do save que o passo gravou na pasta; VEZES=3 a pressa; RECARREGAR=1 reabre a página a cada 3 passos)
+ *      continua do save que o passo gravou na pasta; VEZES=3 a pressa; RECARREGAR=1 reabre a página a cada 3 passos;
+ *      OFICIAL=1 joga no link de sempre, sem o `?natal`, no save do jogo)
  */
 import { chromium } from 'playwright';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -17,7 +18,8 @@ const OUT = process.argv[2] ?? '/tmp/ncp';
 const BASE = new URL(process.env.SMOKE_URL ?? 'http://127.0.0.1:4173');
 if (!['localhost', '127.0.0.1'].includes(BASE.hostname)) throw new Error('Só no preview local.');
 const VEZES = Number(process.env.VEZES ?? 3);
-const SAVE = 'aristory.save.v1.natal-2026';
+const OFICIAL = !!process.env.OFICIAL;
+const SAVE = OFICIAL ? 'aristory.save.v1' : 'aristory.save.v1.natal-2026';
 mkdirSync(OUT, { recursive: true });
 
 /** [a flag (ou `=` e a memória ou flag inteira), a cena, os ids do ponto (`#` é o rótulo), a porta que leva à cena] */
@@ -85,7 +87,7 @@ await p.addInitScript(([save, texto, vezes]) => {
 
 const semDesenho = () => p.evaluate(() => { window.jogo.renderer.render = (s, c) => { s.updateMatrixWorld(); c.updateMatrixWorld(); }; });
 const abrir = async () => {
-  await p.goto(new URL('?natal', BASE).href);
+  await p.goto(new URL(OFICIAL ? '/' : '?natal', BASE).href);
   await p.waitForFunction(() => window.jogo?.current && !window.jogo.transitioning);
   await semDesenho();
 };

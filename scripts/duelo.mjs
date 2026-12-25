@@ -43,7 +43,7 @@ const page = await browser.newPage({ viewport: { width: LARG, height: ALT } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=villa-lobos&em=-14.5,26.4&zoom=11`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-14.5,26.4&zoom=11`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });

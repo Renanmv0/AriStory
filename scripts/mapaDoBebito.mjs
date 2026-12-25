@@ -1,7 +1,7 @@
 /**
  * O MAPA DE DESTINOS DO BEBITO MOBILE (`ui/mapaDoBebito.ts`), no preview e nos saves de teste:
  *
- *   FORA    no `?bebito` (o jogo de sempre) o carro continua com a lista de botões, e nada do mapa entra no save
+ *   FORA    com o `?semMapa` o carro pergunta com a lista de botões de antes, e nada do mapa entra no save
  *   MAPA    na garagem, com o `?aeroporto`: a conversa da primeira vez, a folha abrindo, o aeroporto (com o convite, sem a ida)
  *           só em vulto e "???", cada tecla (as setas chegam em todo lugar, o T passa o volante, o Esc guarda e devolve o jogo, o E parte), a dupla
  *           parada enquanto o mapa está aberto, o carrinho andando na estrada sem salto, e a viagem certa com quem foi escolhido
@@ -42,9 +42,9 @@ const pronto = () => p.waitForSelector('.mapa-do-bebito.pronto'), ler = () => p.
 const foto = (n) => p.screenshot({ path: `${OUT}/${n}${CEL ? '-cel' : ''}.png` }), aperta = (s) => CEL ? p.tap(`.mapa-do-bebito ${s}`) : p.click(`.mapa-do-bebito ${s}`), garagem = (extra = '') => `/?aeroporto&semCarroPorDentro&cena=frente-da-casa${extra}`;
 
 if (faz('fora')) {
-  await abrir('/?bebito&semCarroPorDentro&semHalloween&cena=frente-da-casa', 'frente-da-casa', { 'escola-aberta': true }); await irAoCarro('frente:sair-de-carro');
+  await abrir('/?bebito&semMapa&semCarroPorDentro&semHalloween&cena=frente-da-casa', 'frente-da-casa', { 'escola-aberta': true }); await irAoCarro('frente:sair-de-carro');
   const r = await p.evaluate(() => ({ mapa: !!document.querySelector('.mapa-do-bebito'), botoes: [...document.querySelectorAll('.escolhas.show button')].map((b) => b.textContent), save: Object.entries(localStorage).join() }));
-  ok(!r.mapa && r.botoes.join() === 'Parque Villa Lobos,Clube,Escola do Gatito,Agora não' && !/do-mapa|o-mapa/.test(r.save), `FORA do teste, a lista de sempre: ${r.botoes.join(' / ')}`);
+  ok(!r.mapa && r.botoes.join() === 'Parque Villa Lobos,Clube,Escola do Gatito,Agora não' && !/do-mapa|o-mapa/.test(r.save), `com o ?semMapa, a lista de antes: ${r.botoes.join(' / ')}`);
 }
 
 if (faz('mapa')) {

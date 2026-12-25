@@ -287,7 +287,7 @@ if (parte('trava')) {
   await quadros(4);
   const depoisDoShow = await prompt();
   ok(depoisDoShow?.ligado, 'depois do show: o "Dançar no gelo" no meio do lago');
-  for (const q of ['?cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos']) {
+  for (const q of ['?semNatal&cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos']) {
     await abrir(q);
     const tem = await p.evaluate(() => !!window.jogo.current.world.root.userData.dancaNoGelo || window.jogo.current.world.interactables.some((i) => i.id === 'natal:dia:danca-no-gelo'));
     ok(!tem, `${q}: nada da dança`);

@@ -70,7 +70,7 @@ const estado = () => p.evaluate(() => {
 /* ================================================================== SEM: a água de sempre */
 if (parte('sem')) {
   for (const [q, quando] of [
-    ['?cena=villa-lobos', 'sem o ?natal'],
+    ['?semNatal&cena=villa-lobos', 'sem o ?natal'],
     ['?natal&ate=ceia&cena=villa-lobos', 'antes do dia 25 (já nevando)'],
     ['?natal&ate=fim&cena=villa-lobos', 'depois do Natal'],
   ]) {

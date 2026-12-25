@@ -114,7 +114,7 @@ const espera = (ms) => page.waitForTimeout(ms);
 
 /** abre uma cena com o save zerado */
 const limpo = async (query) => {
-  await page.goto(`${BASE}/?${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&${query}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   // os DOIS saves: o de verdade e o de teste do `?halloween`
   await j(() => { localStorage.removeItem('aristory.save.v1'); localStorage.removeItem('aristory.save.v1.halloween'); });
@@ -534,7 +534,7 @@ if (roda('filme')) {
   await page.keyboard.press('Escape');
 
   // O SAVE DE TESTE: o link de sempre não vê nada do que foi feito aqui
-  await page.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   await espera(1200);
   // (a marca da edição e o aviso do sofá são do save de verdade, não do teste)

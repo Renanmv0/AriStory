@@ -21,14 +21,15 @@ O destino da viagem dos bebitos.
 
 **Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas, a pescaria e a CACHOEIRA
 ACIMA); o CHALÉ VIP, a CASA GRANDE com o dono do
-condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesmo ambiente de teste do aeroporto:
+condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** NO JOGO desde 2026-12-25, junto com a viagem
+(`docs/VIAGEM-DOS-BEBITOS.md`). Os atalhos do ambiente de teste continuam:
 
 - `https://renanmv0.github.io/AriStory/?aeroporto&chales` abre direto lá, no save à parte (`aristory.save.v1.aeroporto`);
 - `…/?aeroporto&chales&casa` abre dentro da casa grande (a primeira visita ao dono); `…&coracao`, no chalé dos dois, já com a chave;
 - `…/?aeroporto&chales&chegada` toca a **cena de abertura** outra vez (sem isso ela só toca uma vez por save); `&semChegada` pula;
 - `…/?aeroporto&chales&vip` abre dentro do Chalé VIP; `…/?aeroporto&chales&chaveiros` dá um de cada chaveiro (a chave junto);
 - `…/?aeroporto&cachoeira` abre direto na subida da Cachoeira Acima; `…/?aeroporto&chales&semChegada&em=-0.7,34.2`, no pé dela;
-- a chave é a da viagem (`VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
+- a chave é a da viagem (`VIAGEM_NO_JOGO = true` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
 - chega-se de táxi, vindo do aeroportinho da cidade de lá (`docs/AEROPORTINHO.md`): o táxi para no estacionamento de terra, e a cena de
   abertura começa quando os dois cruzam o pórtico (pedido dele, 2026-12-24). Volta-se pelo mesmo táxi.
 

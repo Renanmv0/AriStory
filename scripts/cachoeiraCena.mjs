@@ -35,7 +35,7 @@ const foto = async (p, nome) => { if (!FOTOS) return; await p.evaluate(() => { d
 const semear = (p, s) => p.evaluate((n) => { window.S.semente = n; }, s);
 
 if (roda('fora')) {
-  const p = await nova(); await p.goto(`${URL_}/?cena=cachoeira-acima`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(5000);
+  const p = await nova(); await p.goto(`${URL_}/?semNatal&semViagem&cena=cachoeira-acima`, { waitUntil: 'domcontentloaded' }); await p.waitForTimeout(5000);
   const r = await p.evaluate(() => ({ cena: window.jogo?.current?.def?.id ?? 'nenhuma', save: localStorage.getItem('aristory.save.v1') ?? '' })); ok(r.cena !== 'cachoeira-acima' && !/cachoeira/.test(r.save), `sem o ?aeroporto a cena não existe e o save de verdade não fala dela`); erros.length = 0; await p.context().close();
 }
 

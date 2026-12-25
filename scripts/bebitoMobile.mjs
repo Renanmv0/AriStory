@@ -50,7 +50,7 @@ const confere = (ok, texto) => {
 /** `SEM_FUNDIR=1` monta o carro sem juntar as malhas (`?semFundir`): é o "antes" da conta do peso */
 const SEM_FUNDIR = process.env.SEM_FUNDIR ? '&semFundir' : '';
 const abrir = async (extra = SEM_FUNDIR) => {
-  await page.goto(`${BASE}/?cena=villa-lobos&carro=${VAGA.x},${VAGA.z}&em=${VAGA.x + 5},${VAGA.z + 9}${extra}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=villa-lobos&carro=${VAGA.x},${VAGA.z}&em=${VAGA.x + 5},${VAGA.z + 9}${extra}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.bebitoMobile, null, { timeout: 30000 });
   await page.waitForTimeout(1800);
 };

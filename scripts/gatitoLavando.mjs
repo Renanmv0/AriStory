@@ -32,12 +32,12 @@ const abrir = async (extra, conhecido) => {
   p.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
   p.on('console', (m) => { if (m.type() === 'error' && !ruido.some((r) => m.text().includes(r))) erros.push(m.text()); });
   const pronto = () => p.waitForFunction(() => !!window.jogo?.current?.world?.root.userData.onibusEscolarNaEscola && !window.jogo.transitioning, null, { timeout: 120000 });
-  await p.goto(`${BASE}/?cena=escola-patio&semHalloween`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola-patio&semHalloween`, { waitUntil: 'networkidle' });
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await p.goto(`${BASE}/?cena=escola-patio&semHalloween`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola-patio&semHalloween`, { waitUntil: 'networkidle' });
   await pronto();
   await p.evaluate((sim) => { for (const f of ['escola-aberta', 'luna-na-escola', 'escola-visitada', ...(sim ? ['gatito-conhecido'] : [])]) window.jogo.setFlag(f); }, conhecido);
-  await p.goto(`${BASE}/?cena=escola-patio&semHalloween&em=8.6,52.4${extra}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola-patio&semHalloween&em=8.6,52.4${extra}`, { waitUntil: 'networkidle' });
   await pronto();
   await p.mouse.click(550, 300);
   await p.waitForTimeout(2500);

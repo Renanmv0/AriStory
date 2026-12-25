@@ -9,7 +9,7 @@ import { FogosNaRua } from '../../world/natal/fogos';
 import { anoitecerEmCasa } from '../halloween/casaDeNoite';
 import { LUZ_DA_NOITE_DE_NATAL, LUZ_NO_SOFA, luzDeNatalNaSala } from './luzDeNatalDeNoite';
 import { lenteEmPe } from './lenteEmPe';
-import { DIA_DE_NATAL, NATAL_NO_JOGO, TESTE_DE_NATAL } from '../Natal';
+import { DIA_DE_NATAL, NATAL_NESTA_PAGINA } from '../Natal';
 
 /*
  * A NOITE DE NATAL DOS DOIS (`docs/NATAL.md`, §4): depois da ceia, a dupla
@@ -30,7 +30,7 @@ export const MEIA_NOITE = 'natal:2026:meia-noite';
 
 /** a música da sala na noite de Natal (de volta da ceia até amanhecer o dia 25; `audio/musica.ts`) */
 export function musicaDaNoiteEmCasa(g: Pick<GameAPI, 'flag'>): string | undefined {
-  return (NATAL_NO_JOGO || TESTE_DE_NATAL) && g.flag(NOITE_EM_CASA) && !g.flag(DIA_DE_NATAL) ? 'noite-de-natal' : undefined;
+  return NATAL_NESTA_PAGINA && g.flag(NOITE_EM_CASA) && !g.flag(DIA_DE_NATAL) ? 'noite-de-natal' : undefined;
 }
 
 export interface PecasDaSala {
@@ -73,7 +73,7 @@ function angulos(segundos: number): { hora: number; minuto: number; segundo: num
 
 export function montarMeiaNoiteNaSala(w: WorldBuilder, pecas: PecasDaSala): NatalNaSalaDeNoite {
   const g0 = w.game;
-  if (!(NATAL_NO_JOGO || TESTE_DE_NATAL) || !g0.flag(NOITE_EM_CASA)) return NADA;
+  if (!NATAL_NESTA_PAGINA || !g0.flag(NOITE_EM_CASA)) return NADA;
   if (g0.flag(MEIA_NOITE)) {
     // a página recarregou entre a dança e o amanhecer (a meia-noite marcada, o dia 25 não): sem isto o dia de
     // Natal nunca chegava. Eles cochilaram no sofá, e a casa abre já de manhã, no dia 25

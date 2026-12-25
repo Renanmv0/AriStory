@@ -19,7 +19,7 @@ const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
 // ------------------------------------------------------------------- sofá
-await page.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 // anda para o sofá até o prompt dele aparecer: um tempo fixo de relógio
 // dava 4 ou 5 quadros no navegador do teste, e a distância variava com o
@@ -49,7 +49,7 @@ const maosNoSofa = await page.evaluate(
 
 // --------------------------------------------------------------- frisbee
 // o disco só existe dentro da quadra, então o teste começa lá dentro
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=18,-4.5&olhar=0.785`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=18,-4.5&olhar=0.785`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3200);
 const discoNaMao = (await page.locator('.prompt.show .label').textContent().catch(() => null)) ?? '';
 
@@ -91,7 +91,7 @@ const trocas = await page.evaluate(() => {
 });
 
 // ------------------------------------------------------------- sorveteria
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=13.8,19&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=13.8,19&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2800);
 /**
  * A COMPRA VIROU CENA quando o Mano chegou: ele fala, dança 2,5 s e só então
@@ -117,7 +117,7 @@ await page.waitForTimeout(1200);
 await page.screenshot({ path: `${OUT}-sorvete.png` });
 
 // ------------------------------------------------------------------- lago
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=-13,11&olhar=4.5`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=-13,11&olhar=4.5`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2800);
 await page.keyboard.press('KeyE');
 const falantes = [];

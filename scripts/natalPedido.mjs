@@ -89,7 +89,7 @@ const FALAS = [
 const cena = async (comoRenan) => {
   const sufixo = comoRenan ? '-renan' : '';
   // o save de verdade não pode ganhar nada
-  await abrir('/');
+  await abrir('/?semNatal');
   await p.evaluate(() => window.jogo.setFlag('sentinela-pedido'));
   const normal = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
   await p.evaluate((k) => localStorage.removeItem(k), SAVE);
@@ -177,7 +177,7 @@ const cena = async (comoRenan) => {
   await abrir('?natal&cena=quarto');
   await p.waitForTimeout(2000);
   ok(await p.evaluate(() => !window.jogo.current.world.root.userData.pedidoDeNatal && !document.querySelector('.dialogue.show')), '  e o quarto, depois, sem a cena');
-  await abrir('/');
+  await abrir('/?semNatal');
   ok(await p.evaluate(() => localStorage.getItem('aristory.save.v1')) === normal, '  o save de verdade intacto');
 };
 
@@ -185,7 +185,7 @@ if (!SO || SO === 'cena') await cena(false);
 if (!SO || SO === 'renan') await cena(true);
 if (!SO || SO === 'fora') {
   // sem o ?natal: o quarto de sempre, sem cena
-  await abrir('?cena=quarto');
+  await abrir('?semNatal&cena=quarto');
   await p.waitForTimeout(2200);
   ok(await p.evaluate(() => !window.jogo.current.world.root.userData.pedidoDeNatal && !window.jogo.camOmbro && !document.querySelector('.dialogue.show')),
     'sem o ?natal: o quarto de sempre, sem a cena');

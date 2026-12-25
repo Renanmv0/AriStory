@@ -17,7 +17,7 @@ import { namoradeira } from '../world/moveisDaBoutique';
  *
  * A salinha azul-noite ao lado do painel de partidas (pedido do Renan, 2026-12-25): a planta e as peças estão em
  * `world/aeroporto/salaDosDestinos.ts`, a ilhinha em `world/aeroporto/maqueteDoResort.ts` e o que se faz aqui em
- * `eventos/aeroporto/destinos.ts`. Só existe no `?aeroporto`.
+ * `eventos/aeroporto/destinos.ts`. A chave é a da viagem.
  */
 export const LUZ_DA_SALA: SceneAmbient = { ...LUZ, fogNear: 60, fogFar: 140, sunDir: [6, 13, 9] };
 export const depuracaoDosDestinos: { maquete?: MaqueteDoResort; parede?: ParedeDeAviao; rota?: PainelDaRota; ritmo: typeof ritmoDoAeroporto } = { ritmo: ritmoDoAeroporto };

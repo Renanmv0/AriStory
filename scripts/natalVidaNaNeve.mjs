@@ -282,7 +282,7 @@ if (parte('clube')) {
 
 // ------------------------------------------------------------------ sem neve
 if (parte('sem')) {
-  await abrir('?cena=villa-lobos', false);
+  await abrir('?semNatal&cena=villa-lobos', false);
   const tem = await p.evaluate(() => !!window.jogo.current.world.root.userData.vidaNaNeve || window.jogo.current.world.root.children.some((c) => c.name === 'pegadas'));
   ok(!tem, 'sem o ?natal o parque não tem pegada, bafo nem neve de galho');
 }

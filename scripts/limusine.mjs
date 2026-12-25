@@ -42,7 +42,7 @@ try {
   const abrir = async (atalho, extra, espera = 6000, tela = { width: 1100, height: 760 }) => {
     const page = await (await browser.newContext({ viewport: tela })).newPage();
     page.on('pageerror', (e) => erros.push(e.message));
-    await page.goto(`${BASE}/?cena=villa-lobos&semHalloween&${atalho}=${PONTO.x},${PONTO.z},0${extra}&em=${PONTO.x + 8},${PONTO.z + 9}`);
+    await page.goto(`${BASE}/?semNatal&cena=villa-lobos&semHalloween&${atalho}=${PONTO.x},${PONTO.z},0${extra}&em=${PONTO.x + 8},${PONTO.z + 9}`);
     await page.waitForFunction((a) => window[a] && window.jogo?.current && !window.jogo.transitioning, atalho, { timeout: 120000 });
     await page.waitForTimeout(espera);
     const foto = async (de, para, nome) => {

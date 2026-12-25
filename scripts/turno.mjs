@@ -136,7 +136,7 @@ const estado = () => page.evaluate(() => ({
 }));
 
 // ===================================================== o turno já destravado
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.evaluate((turnoPedido) => {
   const s = JSON.parse(localStorage.getItem('aristory.save.v1') ?? '{}');

@@ -176,7 +176,7 @@ const fecharODia = async (dinheiro) => {
 
 
 // ======================================================= 1. a escala abre o 5 e o 6
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);
 const QUATRO = { 'turno:1:estrelas': 3, 'turno:2:estrelas': 3, 'turno:3:estrelas': 3, 'turno:4:estrelas': 3 };
 await comSave(QUATRO);

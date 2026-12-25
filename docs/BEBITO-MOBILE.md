@@ -13,17 +13,16 @@ Noel, as hortas/quadras da alameda, a rega e a onda verde. O carro conserva
 sua localização entre garagem, parque e clube. A rota da escola (de casa, do
 parque e do clube) veio em 2026-11-14, com a zona escolar, a turma da escola na
 estrada e a chegada animada no estacionamento dela: `docs/VIAGEM-ESCOLA.md`.
-A do aeroporto (só de casa, e só no ambiente de teste `?aeroporto`) veio em
+A do aeroporto (só de casa; no jogo desde 2026-12-25, com o convite do Capy) veio em
 2026-12-23, com a avenida premium, os aviões e o estacionamento:
 `docs/VIAGEM-DOS-BEBITOS.md`.
 
 ## O mapa de destinos (2026-12-25)
 
 Pedido do Renan: *"como o bebito mobile esta tendo varios destinos, e se quando fossemos ao bebito mobile, abrisse um menu
-bonito, uma interface de destinos para irmos"*. **Feito, e só nas páginas de teste** até ele aprovar: no `?aeroporto` (o atalho
-`?aeroporto&mapa` abre na garagem, do lado do carro) e no `?bebito&mapa`. No jogo oficial a pergunta continua a lista de botões.
-Para ligar em tudo: `MAPA_NO_JOGO = true` em `src/eventos/BebitoMobile.ts` (e trocar, nos testes que respondem "Pra onde vamos de
-Bebito?" e "Quem dirige dessa vez?", a lista pelo mapa — ou abrir com `&semMapa`).
+bonito, uma interface de destinos para irmos"*. **Feito, e NO JOGO no mesmo dia**, a pedido dele
+(`MAPA_NO_JOGO = true` em `src/eventos/BebitoMobile.ts`). O atalho `?aeroporto&mapa` abre na garagem, do lado do carro, no save de teste.
+`?semMapa` devolve a lista de botões de antes: é com ele que abrem os testes que respondem "Pra onde vamos de Bebito?".
 
 - **O que é**: o mapa de estradas de papel do porta-luvas. A folha se desdobra em sanfona, as figurinhas dos lugares são coladas
   uma a uma (os modelos de verdade, fotografados: a casa, a roda gigante, a piscina, a escola, o terminal com o avião), e o

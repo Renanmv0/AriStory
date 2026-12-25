@@ -51,13 +51,13 @@ const PECAS = ['uniforme-de-torcida', 'meiao-de-torcida', 'laco-de-torcida', 'po
 const abrir = async (cena, preparar, arg, viewport = { width: 1000, height: 800 }, escala = 1) => {
   const p = await browser.newPage({ viewport, deviceScaleFactor: escala });
   ouvir(p);
-  await p.goto(`${BASE}/?cena=${cena}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=${cena}`, { waitUntil: 'networkidle' });
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.evaluate(preparar, arg);
   // a cena se monta pelo save: entra nela de novo, já com ele
-  await p.goto(`${BASE}/?cena=${cena}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=${cena}`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.mouse.click(viewport.width / 2, viewport.height / 3);
   return p;
@@ -222,7 +222,7 @@ if (parte('danca')) {
   ok(premio.clima !== 'festa-da-torcida', `a música volta à do ginásio (${premio.clima})`);
   await p.screenshot({ path: `${OUT}-depois.png` });
   // entrar de novo: sem festa
-  await p.goto(`${BASE}/?cena=escola-ginasio`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola-ginasio`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.waitForTimeout(3500);
   const deNovo = await irmas(p);
@@ -346,7 +346,7 @@ const dePerto = async (p, quem, altura, nome, w = 300, h = 250) => {
 if (parte('roupa')) {
   console.log('\n3. a roupa de cheerleader');
   const p = await abrir('villa-lobos', () => {}, null, { width: 1000, height: 800 }, 2);
-  await p.goto(`${BASE}/?cena=villa-lobos&em=-4.2,15.6&olhar=3.14`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-4.2,15.6&olhar=3.14`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.waitForTimeout(800);
   await vestir(p, PECAS, [...PECAS, 'tenis-dos-gatitos']);
@@ -392,7 +392,7 @@ if (parte('roupa')) {
 
   // de perto, no ginásio (piso aberto, sem zona de câmera)
   const g = await abrir('escola-ginasio', () => {}, null, { width: 1000, height: 800 }, 2);
-  await g.goto(`${BASE}/?cena=escola-ginasio&em=5,6`, { waitUntil: 'networkidle' });
+  await g.goto(`${BASE}/?semNatal&cena=escola-ginasio&em=5,6`, { waitUntil: 'networkidle' });
   await g.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await g.waitForTimeout(800);
   await vestir(g, PECAS, [...PECAS, 'tenis-dos-gatitos']);

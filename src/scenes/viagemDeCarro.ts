@@ -301,7 +301,7 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   const doCenario: THREE.Object3D[] = [];
   /** onde a lanterna de cada poste pinta a neve, de noite (juntado no fundo, o poste perde o nome) */
   const postesAcesos: Array<readonly [number, number, number]> = [];
-  // a rota do aeroporto (só no `?aeroporto`): a via expressa, a avenida do terminal e os aviões
+  // a rota do aeroporto: a via expressa, a avenida do terminal e os aviões
   const aeroporto = rotaDoAeroporto(rota.sentido) ? new AeroportoNaEstrada(w, rota, vento, naPista, naBeira, rumoEm, ALTO_DA_CALCADA, pedido.motorista === ARI.id ? RENAN : ARI) : null;
   for (let s0 = -TRECHO; s0 < L + 60; s0 += TRECHO) {
     const s1 = s0 + TRECHO;

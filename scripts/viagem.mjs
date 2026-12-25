@@ -1,7 +1,7 @@
 /**
  * A VIAGEM DE CARRO — a etapa C do Bebito Mobile (`docs/BEBITO-MOBILE.md`,
  * `src/scenes/viagemDeCarro.ts`, `src/eventos/bebitoMobile/rota.ts`). Tudo só
- * existe com a chave do carro; o teste liga pelo endereço, com `?bebito`.
+ * existe com a chave do carro; o teste liga pelo endereço, com `?bebito&semMapa`.
  *
  * - ROTA: trezentas rotas sorteadas (ida e volta) obedecem as regras — oito
  *   eventos, as duas travessias (patos e tigres-d'água) nunca seguidas, o
@@ -66,7 +66,7 @@ const pagina = async () => {
   return page;
 };
 const abrir = async (page, query) => {
-  await page.goto(`${BASE}/?${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&semMapa&${query}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   await page.waitForTimeout(1200);
 };

@@ -176,7 +176,7 @@ const fecharODia = async (dinheiro) => {
 };
 
 // ======================================================= 1. a escala abre o 3 e o 4
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);
 await comSave({ 'turno:1:estrelas': 3, 'turno:2:estrelas': 3, 'turno:3:estrelas': 3, 'turno:4:estrelas': 3 });
 await abrirAEscala();

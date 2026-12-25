@@ -162,7 +162,7 @@ await abrir('?natal&cena=villa-lobos');
 ok((await clima()) === 'natal-na-neve', `o Villa-Lobos nevado toca a música de Natal (${await clima()})`);
 await abrir('?natal&cena=clube');
 ok((await clima()) === 'natal-na-neve', `e o clube nevado também (${await clima()})`);
-await abrir('?cena=villa-lobos');
+await abrir('?semNatal&cena=villa-lobos');
 ok((await clima()) === 'villa-lobos', `sem o ?natal, o parque de sempre (${await clima()})`);
 
 ok(erros.length === 0, `nenhum erro de página${erros.length ? ': ' + erros.join(' | ') : ''}`);

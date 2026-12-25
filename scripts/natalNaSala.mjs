@@ -6,7 +6,7 @@ const p=await b.newPage({viewport:{width:430,height:790},hasTouch:true});
 const erros=[];p.on('pageerror',e=>erros.push(e.message));
 const base = new URL(process.env.SMOKE_URL || 'http://127.0.0.1:4173');
 if (!['localhost', '127.0.0.1'].includes(base.hostname)) throw Error('Use o preview local.');
-const url = new URL('?cena=casa', base).href;
+const url = new URL('?semNatal&cena=casa', base).href;
 await p.goto(url);
 const pronta=async()=>{
 await p.waitForFunction(()=>window.jogo?.current?.world && !window.jogo.transitioning);

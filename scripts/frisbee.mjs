@@ -32,7 +32,7 @@ const page = await browser.newPage({ viewport: { width: 860, height: 560 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=18,-4.5&olhar=0.785`, {
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=18,-4.5&olhar=0.785`, {
   waitUntil: 'networkidle',
 });
 await page.waitForTimeout(3200);

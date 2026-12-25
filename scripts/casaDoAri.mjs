@@ -72,7 +72,7 @@ const clicar = async (alvo) => {
 };
 
 // ================================================================ o quarto
-await page.goto(`${BASE}/?cena=quarto`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 await foto('01-quarto');
 
@@ -114,7 +114,7 @@ const claridade = await mundo(`
 conferir('a claridade da janela está no chão e não faz sombra', claridade.existe && !claridade.sombra, JSON.stringify(claridade));
 
 // de perto: a cama e o abajur
-await page.goto(`${BASE}/?cena=quarto&em=-0.6,-1.2&zoom=2.2&olhar=3`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto&em=-0.6,-1.2&zoom=2.2&olhar=3`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 await foto('02-cama');
 
@@ -128,7 +128,7 @@ await clicar(await cupulaNaTela(0));
 conferir('clicar de novo acende', (await luzesAcesas()) === antes);
 
 // ================================================================== a casa
-await page.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 await foto('04-casa');
 
@@ -144,7 +144,7 @@ const capacho = await mundo(`
 `);
 conferir('na sala, o tapete tem franja e o capacho não', capacho.length === 2 && capacho.includes(0) && capacho.includes(1), JSON.stringify(capacho));
 
-await page.goto(`${BASE}/?cena=casa&em=-1.5,1.5&zoom=6`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa&em=-1.5,1.5&zoom=6`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 await foto('05-sala');
 const antesSala = await luzesAcesas();

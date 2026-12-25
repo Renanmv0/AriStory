@@ -92,7 +92,7 @@ const estado = () => p.evaluate(() => {
 });
 
 if (parte('sem')) {
-  for (const q of ['?cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos']) {
+  for (const q of ['?semNatal&cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos']) {
     await abrir(q);
     const e = await estado();
     ok(!e.tem && !e.tablado && !e.prompt, `${q}: nada do tablado nem do show (gancho ${e.tem}, tablado ${e.tablado}, prompt ${e.prompt})`);

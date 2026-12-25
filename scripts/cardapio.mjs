@@ -33,7 +33,7 @@ const page = await browser.newPage({ viewport: { width: 1000, height: 780 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=clube&em=-16.5,-4.9&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=clube&em=-16.5,-4.9&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 
 const onde = () =>

@@ -83,7 +83,7 @@ const ESCADAS = [1.5, 16];
 const alcanca = (pts, x, z, raio = 0.5) => pts.some(([a, b]) => Math.hypot(a - x, b - z) <= raio);
 
 if (SO.includes('agua')) {
-  for (const q of ['?cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos', '?natal&ate=fim&cena=villa-lobos']) {
+  for (const q of ['?semNatal&cena=villa-lobos', '?natal&ate=ceia&cena=villa-lobos', '?natal&ate=fim&cena=villa-lobos']) {
     await abrir(q);
     const pts = await varrer();
     const naAgua = pts.filter(([x, z]) => x < beira(z) - 0.3 && !noDeck(x, z));
@@ -117,7 +117,7 @@ if (SO.includes('gelo')) {
 
 if (SO.includes('fotos')) {
   const sufixo = CEL ? '-cel' : '';
-  for (const [nome, q] of [['agua', '?cena=villa-lobos&em=-52,2&zoom=20'], ['natal', '?natal&ate=dia&cena=villa-lobos&em=-52,2&zoom=20']]) {
+  for (const [nome, q] of [['agua', '?semNatal&cena=villa-lobos&em=-52,2&zoom=20'], ['natal', '?natal&ate=dia&cena=villa-lobos&em=-52,2&zoom=20']]) {
     await abrir(q);
     await p.screenshot({ path: `${OUT}/${nome}-iso${sufixo}.png` });
     for (const [giro, tecla] of [['q', 'KeyQ'], ['r', 'KeyR']]) {
@@ -129,7 +129,7 @@ if (SO.includes('fotos')) {
     }
   }
   // o canto de trás da boutique, onde a sebe fecha o ponto cego
-  await abrir('?cena=villa-lobos&em=-50,-9&zoom=20');
+  await abrir('?semNatal&cena=villa-lobos&em=-50,-9&zoom=20');
   await p.screenshot({ path: `${OUT}/sebe${sufixo}.png` });
 }
 

@@ -693,7 +693,7 @@ export const clube: SceneDef = {
         await api.say([w.pick([...FALAS_DO_CAPY, ...ferias.falasDaVolta])], S);
       },
     });
-    // as férias dele (a questzinha do aeroporto, só no `?aeroporto`): arrumando a mala, longe daqui, ou de volta
+    // as férias dele (a questzinha do aeroporto): arrumando a mala, longe daqui, ou de volta
     const ferias = asFeriasNoClube(w, { capy, cadeira: GUARDA, altura: 1.75, falar: falarComOGuarda });
 
     w.onUpdate((dt) => {

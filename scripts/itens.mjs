@@ -22,7 +22,7 @@ const page = await browser.newPage({ viewport: { width: 900, height: 620 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=villa-lobos&em=13.8,19.9&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=13.8,19.9&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 
@@ -161,7 +161,7 @@ await page.evaluate(() => {
     j.addItem({ id: `entulho-${i}`, nome: `Entulho ${i}`, icone: '📦', tipo: 'mao' }, 'ari');
   }
 });
-await page.goto(`${BASE}/?cena=villa-lobos&em=18,-4.5&olhar=0.785`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=18,-4.5&olhar=0.785`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3200);
 const comMochilaCheia = await page.evaluate(() => window.jogo.hasItem('frisbee'));
 
@@ -174,7 +174,7 @@ await page.evaluate(() => {
   for (const i of j.handItems(quem)) if (i) j.removeItem(i.id, quem);
   j.setActiveHandSlot(0, quem);
 });
-await page.goto(`${BASE}/?cena=villa-lobos&em=18,-4.5&olhar=0.785`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=18,-4.5&olhar=0.785`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3200);
 const comVaga = await page.evaluate(() => ({
   tem: window.jogo.hasItem('frisbee'),

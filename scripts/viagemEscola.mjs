@@ -152,7 +152,7 @@ async function abrir() {
   ctx = await browser.newContext({ viewport: { width: 1100, height: 760 } });
   p = await ctx.newPage();
   p.on('pageerror', (e) => erros.push(e.message));
-  await p.goto(`${BASE}/?bebito&carroPorDentro&semHalloween&cena=casa`);
+  await p.goto(`${BASE}/?bebito&semMapa&carroPorDentro&semHalloween&cena=casa`);
   await espera(p, () => window.jogo?.current && !window.jogo.transitioning);
   await desenho(p, false);
 }
@@ -312,7 +312,7 @@ try {
 
   // ---------------------------------------------------------------- recarregar no pátio
   if (parte('recarga') && foiAEscola) {
-    await p.goto(`${BASE}/?bebito&carroPorDentro&semHalloween`);
+    await p.goto(`${BASE}/?bebito&semMapa&carroPorDentro&semHalloween`);
     await espera(p, () => window.jogo?.idDaCena === 'escola-patio' && !window.jogo.transitioning);
     await desenho(p, false);
     const r = await p.evaluate(() => {
@@ -357,7 +357,7 @@ try {
       if (ctx) await ctx.close();
       await abrir();
       await p.evaluate((flags) => { for (const f of ['bebito:surpresa', 'bebito:renan-saiu', 'bebito:ganhou', ...flags]) window.jogo.setFlag(f); }, flags);
-      await p.goto(`${BASE}/?bebito&carroPorDentro&semHalloween&cena=viagem-de-carro&viagem=parque-escola,ari,${semente}`);
+      await p.goto(`${BASE}/?bebito&semMapa&carroPorDentro&semHalloween&cena=viagem-de-carro&viagem=parque-escola,ari,${semente}`);
       await espera(p, () => window.jogo?.idDaCena === 'viagem-de-carro' && !window.jogo.transitioning && window.aristoryBebitoMobile.viagem.estado);
       await desenho(p, false);
       await p.evaluate(() => {

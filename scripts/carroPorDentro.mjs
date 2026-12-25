@@ -1,6 +1,6 @@
 /**
  * O CARRO POR DENTRO (`docs/BEBITO-MOBILE-DENTRO.md`, etapa D parte 1). Tudo atrás
- * da chave própria (`?carroPorDentro`, junto de `?bebito`: o save de teste).
+ * da chave própria (`?carroPorDentro`, junto de `?bebito&semMapa`: o save de teste).
  *
  * - ESCONDIDO: com `?semCarroPorDentro` a porta da garagem continua "Sair de carro"
  *   (a chave do carro por dentro está ligada no jogo);
@@ -55,7 +55,7 @@ const pagina = async () => {
   return page;
 };
 const abrir = async (page, query) => {
-  await page.goto(`${BASE}/?${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&semMapa&${query}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   if (process.env.RAPIDO) await page.evaluate(() => window.jogo.renderer.setPixelRatio(0.5));
   await page.waitForTimeout(1200);

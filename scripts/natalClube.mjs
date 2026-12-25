@@ -52,7 +52,7 @@ const estado = () => p.evaluate(() => {
 });
 
 // ------------------------------------------------------------ sem o Natal (o save de verdade só é LIDO)
-await abrir('?cena=clube');
+await abrir('?semNatal&cena=clube');
 let e = await estado();
 ok(!e.natal && !e.neve && !e.flocos && !e.arvore, 'sem o ?natal, o clube de sempre: nada de neve nem enfeite');
 ok(e.trajes.every((t) => t === 'banho'), `e a dupla de roupa de banho (${e.trajes})`);

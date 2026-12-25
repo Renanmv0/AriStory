@@ -43,7 +43,7 @@ try {
   if (parte('modelo')) {
     const page = await (await browser.newContext({ viewport: { width: 1100, height: 760 } })).newPage();
     page.on('pageerror', (e) => erros.push(e.message));
-    await page.goto(`${BASE}/?cena=villa-lobos&semHalloween&lambreta=${PONTO.x},${PONTO.z},0&em=${PONTO.x + 6},${PONTO.z + 8}`);
+    await page.goto(`${BASE}/?semNatal&cena=villa-lobos&semHalloween&lambreta=${PONTO.x},${PONTO.z},0&em=${PONTO.x + 6},${PONTO.z + 8}`);
     await page.waitForFunction(() => window.lambreta && window.jogo?.current && !window.jogo.transitioning, null, { timeout: 120000 });
     await page.waitForTimeout(1500);
 

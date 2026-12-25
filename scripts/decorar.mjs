@@ -35,10 +35,10 @@ const ok = (cond, msg) => {
 const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 page.on('pageerror', (e) => { erros.push('PAGEERROR: ' + e.message); console.log('       PAGEERROR', e.message); });
 page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR_|ERR_CERT/.test(m.text())) erros.push(m.text()); });
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1200);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=estufa&em=11,9`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=11,9`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.decorador, null, { timeout: 30000 });
 await page.waitForTimeout(1200);
 // reais para as roupas, girassóis para os enfeites, e o recorde ZERADO: só
@@ -284,7 +284,7 @@ await page.waitForTimeout(700);
 ok(/lojinha/i.test(await page.evaluate(() => document.querySelector('.prompt')?.textContent ?? '')), 'depois do modo, a lojinha volta a responder');
 
 // ============================================ 5. voltar na estufa: continua lá
-await page.goto(`${BASE}/?cena=estufa&em=10.4,-0.4`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=10.4,-0.4`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.decorador, null, { timeout: 30000 });
 await page.waitForTimeout(1200);
 const postasDepois = await deco(() => window.jogo.current.world.root.userData.decorador.postas('anao-de-jardim'));
@@ -419,14 +419,14 @@ const colisoresDeEnfeite = () => deco(() => {
 });
 const foraDaRodada = await colisoresDeEnfeite();
 ok(foraDaRodada >= 5, `fora da rodada, cada enfeite tem colisor para a dupla (${foraDaRodada})`);
-await page.goto(`${BASE}/?cena=estufa&rodada=1`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&rodada=1`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.decorador, null, { timeout: 30000 });
 await page.waitForTimeout(2500);
 const naRodada = await deco(() => window.jogo.current.world.root.userData.decorador.intangivel);
 ok(naRodada, 'na rodada, o decorador fica intangível');
 ok(await colisoresDeEnfeite() === 0, 'e nenhum enfeite segura a dupla (gota em cima do flamingo dá para pegar)');
 await page.screenshot({ path: `${OUT}-rodada.png` });
-await page.goto(`${BASE}/?cena=estufa&em=4,4`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=4,4`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.decorador, null, { timeout: 30000 });
 await page.waitForTimeout(1200);
 ok(!(await deco(() => window.jogo.current.world.root.userData.decorador.intangivel)), 'e fora dela o corpo volta');

@@ -48,7 +48,7 @@ import type { WorldBuilder } from '../world/WorldBuilder';
  * terminal, inspirado em Guarulhos. SEM PERSONAGENS por enquanto (pedido do Renan): os
  * balcões do check-in continuam vazios (o totem faz sozinho), e a turma mora em `eventos/aeroporto/turmaDoSaguao.ts`.
  *
- * Só existe com o `?aeroporto` no endereço (`eventos/ViagemDosBebitos.ts`).
+ * A chave é a da viagem (`eventos/ViagemDosBebitos.ts`).
  *
  * A PLANTA (44 × 30; a câmera vê `−Z` subindo à direita e `−X` à esquerda):
  *

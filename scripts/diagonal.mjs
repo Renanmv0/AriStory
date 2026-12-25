@@ -30,7 +30,7 @@ const conferir = (nome, ok, detalhe = '') => {
   if (!ok) falhas++;
 };
 
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao`);
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao`);
 await page.waitForFunction(() => window.jogo?.current && !window.jogo.transitioning, null, { timeout: 120000 });
 await page.waitForTimeout(1500);
 await page.mouse.click(550, 350);
