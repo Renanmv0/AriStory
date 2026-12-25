@@ -115,7 +115,8 @@ if (viagem) {
   const sentido: Sentido = SENTIDOS.find(s => s === viagem[0]) ?? 'ida';
   pedirViagem({ sentido, motorista: viagem[1] === 'renan' ? 'renan' : 'ari', semente: Number(viagem[2]) || 1 });
 }
-const entrada = params.get('entrada') ?? undefined;
+// (o `?aeroporto&mapa` começa do lado do carro, na garagem)
+const entrada = params.get('entrada') ?? (noAeroporto === 'frente-da-casa' && !params.has('cena') ? 'do-carro' : undefined);
 // sem cena pedida o jogo continua de onde parou; sem progresso, começa na casa
 const comecou = game.start(pedida, entrada);
 // a conta na nuvem (docs/CONTA.md): só aparece com a configuração do Firebase,

@@ -14,6 +14,7 @@ já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no 
 - **`?aeroporto&estrada`** começa na estrada, de casa até o aeroporto, e **`?aeroporto&estacionamento`** no estacionamento, com o
   Bebito na vaga do coração (`eventos/aeroporto/atalhos.ts`);
 - **`?aeroporto&convite`** começa a história do começo: a questzinha do Capy, no clube (ver "As férias do Capy", no fim);
+- **`?aeroporto&mapa`** começa na garagem de casa, com o mapa de destinos do carro e o aeroporto ainda em "???" (`docs/BEBITO-MOBILE.md`, "O mapa de destinos");
 - **`?aeroporto&destinos`** abre a sala dos destinos (a primeira vez), e **`?aeroporto&destinos&visto`**, com o destino já visto;
 - a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as cinco cenas nem
   são registradas, a rota não entra no menu do carro, e nenhuma porta do jogo leva a elas;
