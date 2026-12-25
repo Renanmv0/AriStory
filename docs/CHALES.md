@@ -159,19 +159,38 @@ Por partes, nesta ordem:
    ("Paga em dia."); e o livro de visitas ("Vim por uma noite. Já faz tempo."). **A marca que eu sugeri, à espera dele:** uma luzinha acesa que
    ninguém acendeu, com uma xícara ainda quente do lado (ele acabou de sair).
 
-### Os próximos minigames de ficha (ideias minhas, à espera da escolha do Renan, 2026-12-25)
+### Os próximos minigames de ficha (à espera da escolha do Renan, 2026-12-25)
 
-O pedido: "Me ajude a pensar em mais minigames para colocar no resort que façam sentido com o ambiente." As regras dele que valem para todos:
-nada de apertar na hora certa, nada que pareça machucar bicho, nada que lembre rato, e a descida de boia continua só animação. A régua de
-recompensa é a da pescaria: ~3 fichas por rodada de um minuto, e ninguém sai sem nenhuma.
+**A primeira leva foi recusada** (fotógrafo da mata, barquinho de papel, quiz do Nemésio, esconde-esconde, torre de pedras, tapa-goteira, coral dos
+sapos): calma demais. Palavra por palavra:
 
-- **Fotógrafo da mata**: chegar de mansinho nos bichos (parar quando olham), fotografar e completar o álbum; numa foto ou outra, a marca do hóspede no fundo;
-- **Barquinho de papel** (o Gravetinho): o barco desce o rio sozinho e quem joga o empurra com as marolas das pedrinhas, colhendo flores;
-- **História de pescador?** (o Nemésio): duas curiosidades de peixe, uma é verdade; ele sempre explica qual;
-- **Esconde-esconde com o Gravetinho**: um esconderijo novo a cada vez, com pistas ruins (a boinha para fora, a risadinha);
-- **Torre de pedras**: os dois empilhando seixos, um de cada vez, parando quando quiserem;
-- **Tapa-goteira** (o Seu Toco): a barragem vaza, e cada furo pede a tora do tamanho certo;
-- **Coral dos sapos**: repetir a cantoria, que cresce; no fim, uma voz responde lá da mata.
+> Não gostei muito das ideias. Eu até gostei delas, mas gostaria de uma coisa que ele achasse mais divertido. Pense como um design de jogos. Crie
+> alguém que pesquise na internet sobre minigames de outros jogos que fizeram mais sucesso, minigames que aparecem em eventos de jogos, coisas que
+> podemos nos basear para criar mais minigames aqui.
+
+**O que a pesquisa mostrou** (pelos resumos da busca: a rede daqui não abre as páginas): os minigames queridos têm um gesto só, entendido na hora; o
+"mais um ou paro?"; a queda que é a piada; recomeço imediato com recorde; sorte com controle; e um motivo para voltar amanhã.
+
+**As regras dele que valem para todos:** nada de apertar na hora certa, nada que pareça machucar bicho, nada que lembre rato, a descida de boia continua
+só animação. Paga ~3 fichas por partida (a régua da pescaria), com bônus por recorde, e ninguém sai sem nenhuma.
+
+**As cinco propostas** (nomes provisórios), na ordem em que eu faria:
+
+1. **Cachoeira Acima** ([Crossy Road](https://en.wikipedia.org/wiki/Crossy_Road), feito em cima do "só mais uma"): pular de tronco em tronco cachoeira acima, um
+   toque por pulo; o tronco afunda depois de pisado, a espuma sobe atrás, e as fichas ficam nos troncos piores. Caiu, desce tudo de volta e recomeça na hora.
+   A bandeirinha do recorde fica na pedra. O par vem atrás e às vezes fica pendurado: voltar para buscar ou seguir? A ligação com o nome é uma LENDA
+   DE VERDADE, chinesa, que o Japão adotou: a carpa que sobe a cachoeira vira dragão ([Longmen](https://en.wikipedia.org/wiki/Longmen_(mythology))).
+2. **Tronco Maluco** (o [esporte dos lenhadores](https://en.wikipedia.org/wiki/Logrolling_(sport)) e os minigames de derrubar do Mario Party): dois num tronco
+   boiando, correndo para o outro cair. Rivais em fila, cada um com um truque; no fim o Seu Aquino pisa e o tronco afunda.
+3. **Só Mais Um Tesouro** ([Deep Sea Adventure](https://thethoughtfulgamer.com/2018/11/28/deep-sea-adventure-review/)): mergulhar com um ar só para os dois; cada achado
+   pesa e gasta mais ar. Cuidado: a crítica do original é ficar igual toda vez, então cada mergulho tem um acontecimento sorteado.
+4. **Gangorra do Castor** ([Monkey Target](https://www.nintendolife.com/news/2021/10/bonito-days-is-basically-monkey-balls-monkey-target-but-transformed-into-a-full-game)):
+   o Seu Toco pula numa ponta, quem joga voa e plana de guarda-chuva até as boias; quanto menor a boia, mais vale.
+5. **A Palestra do Seu Aquino** (o [cinema do Yakuza: Like a Dragon](https://gamefreaks365.com/best-mini-games-in-yakuza-like-a-dragon/)): trezentos slides de
+   peixe e os dois lutando contra o sono. Lá o original é de apertar na hora: aqui teria que ser de arrastar. É a mais engraçada e a que gasta mais rápido.
+
+Descartadas na pesquisa: entregas e corridas (já há a de carrinho), quicar bolinha (repete a roda da sorte), cozinha a dois (é o Mania), pega-pega e cartas
+(dependem de gente ou são longos demais).
 
 ### Os chaveiros (parte 1, feita)
 
