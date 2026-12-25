@@ -10,6 +10,7 @@ import { sorteio } from '../texturasDeChao';
 import { PINTADA, geoPedra, pintada, v3 } from './kit';
 import { BARRANCO, CASA, CHALES, LIMITES, LUGARES, RODA_DA_SORTE, VIP, doRio, noVip } from './planta';
 import { noEstacionamento } from './estacionamentoDeTerra';
+import { noPocoDaSubida } from './pocoDaSubidaPlanta';
 import { PESQUEIRO } from './pesqueiro';
 import { LAMPIOES, TRILHA, naFrente } from './trilhas';
 
@@ -178,7 +179,7 @@ function espalhar(semente: number, quantos: number, [x0, z0, x1, z1]: readonly [
     lista.push({ x, z, e, giro, tipo });
   }
   // (o que cairia em cima das carpas de pano e da fonte é sorteado, e só não nasce: o resto da mata não anda)
-  return lista.filter((q) => Math.hypot(q.x - LUGARES.carpas.x, q.z - LUGARES.carpas.z) > 0.75 && Math.hypot(q.x - LUGARES.fonte.x, q.z - LUGARES.fonte.z) > 1.75);
+  return lista.filter((q) => Math.hypot(q.x - LUGARES.carpas.x, q.z - LUGARES.carpas.z) > 0.75 && Math.hypot(q.x - LUGARES.fonte.x, q.z - LUGARES.fonte.z) > 1.75 && !noPocoDaSubida(q.x, q.z, 0.15));
 }
 
 // ================================================================== a floresta montada
@@ -221,7 +222,7 @@ export function floresta(vento: Vento): FlorestaPronta {
     ...espalhar(103, 40, [-46, 42, 44, 56], 3.0, (x, z) => !naAgua(x, z, 4.5), [], [0.7, 1.05]),
   ];
   // (o estacionamento de terra: o sorteio é o de sempre, e o que cai nele, ou entre ele e a câmera, não entra no mundo)
-  const fora = (folga: number, alto = 0) => (p: PostoNaMata): boolean => !noEstacionamento(p.x, p.z, folga, alto), altosDeVerdade = [...altos.filter(fora(1.7, 13)), ...espalhar(107, 74, [-80, -10, -46.5, 50], 2.9, (x, z) => !noEstacionamento(x, z, 2.4, 13), [], [0.8, 1.2])];
+  const fora = (folga: number, alto = 0) => (p: PostoNaMata): boolean => !noEstacionamento(p.x, p.z, folga, alto) && !noPocoDaSubida(p.x, p.z, folga, alto), altosDeVerdade = [...altos.filter(fora(1.7, 13)), ...espalhar(107, 74, [-80, -10, -46.5, 50], 2.9, (x, z) => !noEstacionamento(x, z, 2.4, 13), [], [0.8, 1.2])];
   // (e o mato do lado de fora da cerca dele)
   const naVolta = (a: number, b: number) => (x: number, z: number): boolean => x < LIMITES.x0 - 1.5 && !noEstacionamento(x, z, a) && noEstacionamento(x, z, b);
   const tonsDePinheiro = [0xffffff, 0xeef6ea, 0xe2f0ec, 0xfff6e2, 0xf2f8e6];
@@ -235,7 +236,7 @@ export function floresta(vento: Vento): FlorestaPronta {
   ];
   const beirada = espalhar(104, 34, [-46, 33.5, 40, 42], 3.0, (x, z) => (z > 37 || x < -31.5) && !naAgua(x, z, 3.4), [], [0.8, 1.1]).concat(espalhar(105, 20, [34.5, -28, 40, 44], 3.0, (x, z) => !naAgua(x, z, 3.4), [], [0.8, 1.1]));
   const porTipo = { b: [] as PostoNaMata[], r: [] as PostoNaMata[], f: [] as PostoNaMata[] };
-  aMao.forEach(([x, z, e, t], i) => { if (noEstacionamento(x, z, 1.2, 8)) return; porTipo[t].push({ x, z, e, giro: i * 1.7, tipo: (i * 0.37) % 1 }); troncos.push([x, z, 0.34 * e]); });
+  aMao.forEach(([x, z, e, t], i) => { if (noEstacionamento(x, z, 1.2, 8) || noPocoDaSubida(x, z, 1.2, 8)) return; porTipo[t].push({ x, z, e, giro: i * 1.7, tipo: (i * 0.37) % 1 }); troncos.push([x, z, 0.34 * e]); });
   beirada.filter(fora(1.4, 9)).forEach((p) => porTipo[p.tipo < 0.5 ? 'b' : p.tipo < 0.82 ? 'r' : 'f'].push(p));
   const daArvore = (t: 'redonda' | 'florida', s: number): THREE.BufferGeometry => { let g: THREE.BufferGeometry | null = null; arvore(t, 1, s).traverse((o) => { if (o instanceof THREE.Mesh && !g) g = o.geometry as THREE.BufferGeometry; }); return g!; };
   for (const [t, geo] of [['b', betula(1)], ['r', daArvore('redonda', 0.31)], ['f', daArvore('florida', 0.62)]] as const) for (const parte of porPedaco(porTipo[t], 34)) poe(lote(geo, pintado, parte));
@@ -265,7 +266,7 @@ export function floresta(vento: Vento): FlorestaPronta {
   // ---------------------------------------------- as pedras, os troncos caídos e a folha seca
   const parado = new THREE.Group(), pedras: THREE.BufferGeometry[] = [];
   const nasPedras = [...espalhar(501, 44, [-33, -30, 33, 35], 3.0, (x, z) => (dentro(x, z) ? livreNaMata(x, z, 0.5) : naDivisa(x, z)), arbustos, [0.26, 0.62])];
-  nasPedras.forEach((p, i) => { if (noEstacionamento(p.x, p.z, 0.8)) return; pedras.push(geoPedra(p.e, i * 1.31, { achata: 0.68, musgo: 0.55 }).translate(p.x, p.e * 0.3, p.z)); if (i % 2) pedras.push(geoPedra(p.e * 0.5, i * 2.7, { achata: 0.7, musgo: 0.45 }).translate(p.x + p.e * 1.15, p.e * 0.14, p.z + p.e * 0.4)); if (dentro(p.x, p.z) && p.e > 0.34) troncos.push([p.x, p.z, p.e * 0.95]); });
+  nasPedras.forEach((p, i) => { if (noEstacionamento(p.x, p.z, 0.8) || noPocoDaSubida(p.x, p.z, 0.8)) return; pedras.push(geoPedra(p.e, i * 1.31, { achata: 0.68, musgo: 0.55 }).translate(p.x, p.e * 0.3, p.z)); if (i % 2) pedras.push(geoPedra(p.e * 0.5, i * 2.7, { achata: 0.7, musgo: 0.45 }).translate(p.x + p.e * 1.15, p.e * 0.14, p.z + p.e * 0.4)); if (dentro(p.x, p.z) && p.e > 0.34) troncos.push([p.x, p.z, p.e * 0.95]); });
   parado.add(new THREE.Mesh(mergeGeometries(pedras), pintado));
   for (const [x, z, giro, comp, r] of TRONCOS_CAIDOS) { const t = troncoCaido(comp, r); t.position.set(x, 0, z); t.rotation.y = giro; parado.add(t); }
   parado.traverse((o) => { if (o instanceof THREE.Mesh) { o.castShadow = true; o.receiveShadow = true; } });

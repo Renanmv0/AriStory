@@ -38,6 +38,8 @@ import { fundirComoFundo } from '../world/fundir';
 import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../world/moveisDeUsar';
 import { NOME_DO_RESORT } from '../world/chales/nome';
 import { osPeixesDoAquino } from '../eventos/chales/osPeixes';
+import { DE_VOLTA, noPeDaCachoeira } from '../eventos/chales/cachoeira/noPe';
+import { POCO } from '../world/chales/pocoDaSubidaPlanta';
 
 /**
  * OS CHALÉS DO RIO, o destino da viagem dos bebitos (`docs/CHALES.md`; o nome é provisório): um condomínio de chalés na
@@ -58,10 +60,10 @@ export const chales: SceneDef = {
   ambient: AMBIENTE,
   spawn: { x: LUGARES.portico.x + 1.4, z: LUGARES.portico.z, facing: Math.PI / 2 },
   // (quem sai do Chalé VIP pisa no deque, de costas para a porta)
-  entries: { 'do-taxi': { x: DESCIDA.x, z: DESCIDA.z, facing: Math.PI / 2 }, 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
+  entries: { 'da-cachoeira': DE_VOLTA, 'do-taxi': { x: DESCIDA.x, z: DESCIDA.z, facing: Math.PI / 2 }, 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
   build(w) {
     const g = w.game, vento = new Vento();
-    w.setBounds(LOTE.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
+    w.setBounds(LOTE.x0, LIMITES.z0, LIMITES.x1, POCO.z1);
     // ---------------------------------------------------------------- o chão e a água
     w.root.add(gramadoDasMargens(), barranco());
     pintarAsTrilhas(w, vento, (x, z) => livreNaMata(x, z, -0.4) && !noEstacionamento(x, z, 0.2)); estacionamentoDeTerra(w, vento, pintarCom, terraBatida());
@@ -96,6 +98,8 @@ export const chales: SceneDef = {
     // o táxi espera do lado de fora do pórtico, no estacionamento de terra
     osPeixesDoAquino(w, { cam, t: t0, fonte, carpas });
     const taxi = taxiNoEstacionamento(w, { cam, t: t0 });
+    // o pé da Cachoeira Acima, no rio de baixo
+    const cachoeira = noPeDaCachoeira(w, { cam, t: t0, vento });
     let primeiro = true, t = 0;
     w.onUpdate((dt) => {
       if (primeiro) { primeiro = false; g.relevo(pisoDosChales); }
@@ -103,7 +107,7 @@ export const chales: SceneDef = {
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); carpas.update(dt); fonte.update(dt); capy.update(dt); animarFogueira(fogo, t); turma.update(dt);
-      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt);
     });
   },
 };

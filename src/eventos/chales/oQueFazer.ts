@@ -131,7 +131,7 @@ export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: 
   return {
     update(dt) {
       const g: GameAPI = w.game, p = g.playerPosition();
-      if ((som -= dt) <= 0) { som = 1.15; const r = doRio(p.x, p.z).fora, q = Math.hypot(p.x - 3.2, p.z + 33); const n = Math.round(6 - Math.max(0, r) * 0.42), c = Math.round(7 - q * 0.24); if (n >= 1) g.som('rioCorrendo', n); if (c >= 1) g.som('cachoeira', Math.min(6, c)); }
+      if ((som -= dt) <= 0) { som = 1.15; const r = doRio(p.x, p.z).fora, q = Math.min(Math.hypot(p.x - 3.2, p.z + 33), 9 + Math.hypot(p.x - 1.5, p.z - 38) * 1.5); const n = Math.round(6 - Math.max(0, r) * 0.42), c = Math.round(7 - q * 0.24); if (n >= 1) g.som('rioCorrendo', n); if (c >= 1) g.som('cachoeira', Math.min(6, c)); }
       const agora = Math.abs(p.x - CASA.x) < 14 && p.z < CASA.z + 13.5 && p.z > CASA.z - 8; if (agora !== perto && !g.emCameraDeCena()) { perto = agora; g.setZoom(perto ? 17.5 : 14); }
     },
   };

@@ -6,6 +6,7 @@ import { BeiraDoCaminho, beiraTorta, capsula, disco, mancha, uniaoSuave, type Ca
 import { novaTextura, sorteio } from '../texturasDeChao';
 import { BARRANCO, CASA, CHALES, EIXO_DA_PONTE, LUGARES, PONTE, VIP, doRio, doVip, type LugarDoChale } from './planta';
 import { PESQUEIRO } from './pesqueiro';
+import { TRILHA_DO_POCO } from './pocoDaSubidaPlanta';
 import { CAIS } from './travessias';
 
 /**
@@ -13,7 +14,7 @@ import { CAIS } from './travessias';
  * fogueira, o cais da boia e o lugar dos castores. A beira é torta, a terra tem pedrinha e agulha de pinheiro, e
  * nenhuma encosta no barranco do rio (quem chega à água chega pela grama).
  */
-export const CAIXA_DAS_TRILHAS: Caixa = { x0: -48, z0: -30, x1: 32, z1: 34 };
+export const CAIXA_DAS_TRILHAS: Caixa = { x0: -48, z0: -30, x1: 32, z1: 36 };
 
 /** o ponto na frente da escadinha de um chalé */
 export const naFrente = (c: LugarDoChale, d = 4.5, lado = -0.83): readonly [number, number] => [c.x + Math.sin(c.giro) * d + Math.cos(c.giro) * lado, c.z + Math.cos(c.giro) * d - Math.sin(c.giro) * lado];
@@ -70,7 +71,8 @@ export function pintarCom(decal: THREE.Mesh, geo: THREE.BufferGeometry): void { 
 /** pinta as trilhas no chão da cena e planta a beira delas; `livre` é onde pode nascer tufo */
 export function pintarAsTrilhas(w: WorldBuilder, vento: Vento, livre: (x: number, z: number) => boolean): void {
   const foraDagua = (d: Distancia): Distancia => (x, z) => { const q = d(x, z); return q > 0.6 ? q : Math.max(q, BARRANCO + 0.12 - doRio(x, z).fora); };
-  const beira = foraDagua(beiraTorta((x, z) => TRILHA(x, z) - 0.22, 5120, 0.24, 0.1)), terra = foraDagua(beiraTorta(TRILHA, 5121, 0.2, 0.07));
+  // (a que vai para o pé da subida é pintada junto, e fica fora da `TRILHA`: a mata sorteada não anda)
+  const todas: Distancia = (x, z) => Math.min(TRILHA(x, z), TRILHA_DO_POCO(x, z)), beira = foraDagua(beiraTorta((x, z) => todas(x, z) - 0.22, 5120, 0.24, 0.1)), terra = foraDagua(beiraTorta(todas, 5121, 0.2, 0.07));
   pintarCom(w.patch(0, 0, 1, 1, P.trilhaBeira, 0, 0.01, terraBatida()), mancha(beira, CAIXA_DAS_TRILHAS));
   pintarCom(w.patch(0, 0, 1, 1, P.chaleTrilhaDeTerra, 0, 0.012, terraBatida()), mancha(terra, CAIXA_DAS_TRILHAS));
   w.root.add(new BeiraDoCaminho(beira, CAIXA_DAS_TRILHAS, vento, (x, z) => livre(x, z) && doRio(x, z).fora > BARRANCO + 0.2).grupo);

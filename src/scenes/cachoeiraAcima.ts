@@ -1,4 +1,5 @@
 import type { SceneAmbient, SceneDef } from '../core/types';
+import { voltaDaSubida } from '../eventos/chales/cachoeira/noPe';
 import { Subida } from '../eventos/chales/cachoeira/subida';
 import { CENA_DA_CACHOEIRA, CENA_DOS_CHALES } from '../eventos/ViagemDosBebitos';
 
@@ -19,7 +20,7 @@ export const cachoeiraAcima: SceneDef = {
     // (no primeiro quadro, e não aqui: o motor põe a dupla no ponto de chegada DEPOIS do build)
     w.onUpdate(() => {
       if (comecou) return; comecou = true;
-      void subida.jogar(!g.stat('cachoeira.subidas')).then(() => g.goTo(CENA_DOS_CHALES, 'da-cachoeira'));
+      void subida.jogar(!g.stat('cachoeira.subidas')).then((metros) => { voltaDaSubida.metros = metros; g.goTo(CENA_DOS_CHALES, 'da-cachoeira'); });
     });
   },
 };

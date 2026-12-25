@@ -2,10 +2,11 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { colisoresDoEstacionamento } from '../../world/chales/estacionamentoDeTerra';
 import { RODA } from '../../world/chales/cantinhos';
 import { TRONCOS_CAIDOS } from '../../world/chales/floresta';
-import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, VIP, doRio, doVip, naAgua, noRio, pisoEm } from '../../world/chales/planta';
+import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LIMITES, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, VIP, doRio, doVip, naAgua, noRio, pisoEm } from '../../world/chales/planta';
 import { RECEPCAO, naRecepcao } from '../../world/chales/recepcao';
 import { LAMPIOES } from '../../world/chales/trilhas';
 import { PESQUEIRO, TOPO_DO_PESQUEIRO, noPesqueiro } from '../../world/chales/pesqueiro';
+import { POCO, doPocoDaSubida } from '../../world/chales/pocoDaSubidaPlanta';
 import { CAIS } from '../../world/chales/travessias';
 
 /**
@@ -38,7 +39,7 @@ const doCais = (a: number, b: number): [number, number] => [CAIS.x + CAIS.ux * a
 export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<readonly [number, number, number]>): void {
   // ---- a beira do rio, dos dois lados
   const L = PONTE.largura / 2, passo = 0.9;
-  for (const lado of [1, -1] as const) for (let s = S.cachoeira - 2; noRio(s).z < 35; s += passo) {
+  for (const lado of [1, -1] as const) for (let s = S.cachoeira - 2; noRio(s).z < 38; s += passo) {
     const p = noRio(s), l = lado * (p.meia - 0.95), x = p.x + p.nx * l, z = p.z + p.nz * l, beira = naAgua(s, lado * (p.meia - 0.2)), q = naPonte(beira.x, beira.z), c = noCais(beira.x, beira.z);
     if (Math.abs(q.b) < L + 0.35 && Math.abs(q.a) < PONTE.meia + 1) continue; // a boca da ponte
     if (Math.abs(s - S.pedras) < 1.05) continue; // a das pedras
@@ -76,6 +77,9 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   for (const [x, z, giro, comp, r] of TRONCOS_CAIDOS) w.blockBox(x, z, comp / 2, r, -giro);
   for (const [x, z] of LAMPIOES) w.blockCircle(x, z, 0.16);
   colisoresDoEstacionamento(w, (x0, z0, x1, z1, meia) => muro(w, x0, z0, x1, z1, meia));
+  // ---- o pé da Cachoeira Acima: o limite de sempre vira parede, aberta só no largo dele; o morrinho, a pedra e a tabuinha
+  const Z = LIMITES.z1 + 0.54, B = POCO; muro(w, LIMITES.x0 - 1, Z, B.x0, Z); muro(w, B.x0, Z, B.x0, B.z1 + 0.6); muro(w, 8.4, Z, LIMITES.x1 + 1, Z);
+  const [mx, mz] = doPocoDaSubida(-0.3, -4.2); w.blockBox(mx, mz, 4.05, 5.1, -B.giro); { const c = Math.cos(B.pedra.giro), s = Math.sin(B.pedra.giro); w.blockBox(B.pedra.x, B.pedra.z, 0.95, 0.42, -B.pedra.giro); w.blockCircle(B.pedra.x + c * 1.42 + s * 0.42, B.pedra.z - s * 1.42 + c * 0.42, 0.45); }
   // ---- os cantinhos
   const P = LUGARES.portico; for (const s of [-1, 1]) w.blockCircle(P.x, P.z + s * 2.35, 0.55);
   const Re = naRecepcao(0, 0, -0.2); w.blockBox(Re.x, Re.z, RECEPCAO.meia + 0.08, 0.55, -RECEPCAO.giro); // (o balcão e o caixote de trás)

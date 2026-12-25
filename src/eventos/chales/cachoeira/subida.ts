@@ -206,7 +206,7 @@ export class Subida {
       case 'parFoi': g.som('apitoDeQueda'); pal.respingo(a.r, a.x, 14, 0.9); this.gritar('VAI SEM MIM!', a.r + 1, a.x, 1.5, 2.1, true); break;
       case 'parVoltou': g.som('peixePula'); this.gritar('VOLTEI!', a.r, a.x, 1.2, 2, true); break;
       case 'carpa': case 'dragao': {
-        const dr = a.tipo === 'dragao'; g.som(dr ? 'dragaoAcorda' : 'carpaDourada'); this.pousoDoVoo = { deles: [this.corpos.onde[0].clone(), this.corpos.onde[1].clone()] }; pal.festa(noDegrau(a.de, 0, 0.6, this.a), dr ? 70 : 36, [P.subidaEscama, P.subidaEscamaClara, 0xffffff]); pal.respingo(a.de, 0, 30, 1.5); this.despedida = null;
+        const dr = a.tipo === 'dragao'; if (dr && !this.g.flag('chales:dragao')) this.g.setFlag('chales:dragao'); g.som(dr ? 'dragaoAcorda' : 'carpaDourada'); this.pousoDoVoo = { deles: [this.corpos.onde[0].clone(), this.corpos.onde[1].clone()] }; pal.festa(noDegrau(a.de, 0, 0.6, this.a), dr ? 70 : 36, [P.subidaEscama, P.subidaEscamaClara, 0xffffff]); pal.respingo(a.de, 0, 30, 1.5); this.despedida = null;
         this.gritar(dr ? 'UM DRAGÃO!!!' : 'SEGURA!', a.de + 1.5, 0, 1.6, 2.6, true); if (dr) this.treme = 1; break;
       }
       case 'pousouDoVoo': g.som('ploft'); this.pousoDoVoo = null; break;
