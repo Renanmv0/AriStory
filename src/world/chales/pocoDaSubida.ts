@@ -12,7 +12,7 @@ import { arbusto, pinheiroAlto, samambaia } from './floresta';
 import { PINTADA, geoPedra, pintada, tabua, tora, v3 } from './kit';
 import { peixeParado } from './peixes';
 import { NIVEL } from './planta';
-import { POCO } from './pocoDaSubidaPlanta';
+import { POCO, doPocoDaSubida } from './pocoDaSubidaPlanta';
 
 /**
  * O PÉ DA SUBIDA: de onde a dupla sai para a Cachoeira Acima (`docs/CHALES.md`). Fica no rio de baixo, na margem de cá,
@@ -24,6 +24,8 @@ import { POCO } from './pocoDaSubidaPlanta';
  * O quadro da peça: a água sai para o `+Z`, a dupla chega pelo `+X`.
  */
 const K = 0.58, FILEIRAS = 6;
+/** em cima da água do degrau `r` (0 é o de baixo; pode ser quebrado, entre um e outro), `x` metros de lado */
+export const noDegrauDoPoco = (r: number, x: number, alvo = v3(0, 0, 0)): THREE.Vector3 => { const [a, b] = doPocoDaSubida(x, -r * 1.34 * K); return alvo.set(a, NIVEL.baixo + (1.19 + r * 0.9 - 0.26) * K, b); };
 
 /** a carpa subindo e o dragão, gravados na pedra (a lenda em três voltas de água) */
 function gravura(): THREE.CanvasTexture {

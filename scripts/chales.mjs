@@ -16,12 +16,14 @@
  * - CORACAO: o chalé do coração (só com a chave do dono), a primeira vez, cada canto e a saída;
  * - CHEGADA: a cena de abertura (o Gravetinho na recepção), fala por fala, com foto; recarregar sem repetir; o sininho
  *   (só tocar, e a visita outra vez) e quem já conhecia o dono;
+ * - VISITA: só a visita-relâmpago, pelo sininho: uma foto por parada, e a cachoeira quadro a quadro (o Gravetinho subindo os
+ *   degraus aos pulos: nenhum estalo, no alto virado para a tela, e passar a fala no meio não o arrasta para a parada seguinte);
  * - PESO: os desenhos e os triângulos (o teto de cada vista).
  *
  * O relógio é do TESTE: a página não desenha sozinha, cada passo do jogo é de 0,05 s, e só a foto desenha — por isso
  * uma descida de um minuto roda em segundos.
  *
- * Uso: node scripts/chales.mjs /tmp/ch   (SO=fora|chegada|andar|boia|fazer|obra|vip|casa|casa2|coracao|peso; IDS=ofuro,foto; QUEM=renan; CEL=1; SEM_FOTOS=1)
+ * Uso: node scripts/chales.mjs /tmp/ch   (SO=fora|chegada|visita|andar|boia|fazer|obra|vip|casa|casa2|coracao|peso; IDS=ofuro,foto; QUEM=renan; CEL=1; SEM_FOTOS=1)
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -99,13 +101,33 @@ if (faz('chegada')) {
   await foto('abre-1'); await p.evaluate(() => window.andar(44)); await foto('abre-2'); const falas = [];
   for (let n = 0; n < 80 && !(await memoria('chales-recepcao')); n++) { await p.evaluate(() => { window.fim = false; }); const r = await p.evaluate(() => window.rodar(500)); if (r.pede) { await p.evaluate(() => window.andar(12)); await foto(`abre-${r.pede}`); falas.push(await p.evaluate(() => window.falas.at(-1))); await p.evaluate(() => window.segue()); if (/Toca o/.test(falas.at(-1))) { await p.evaluate(() => window.andar(19)); await foto('abre-sino'); await p.evaluate(() => window.andar(64)); await foto('abre-barquinho'); } if (/correr/.test(falas.at(-1))) { await p.evaluate(() => window.andar(17)); await foto('abre-corre'); } } }
   const tem = (t) => falas.some((f) => f.includes(t)); console.log(falas.map((f) => `    ${f}`).join('\n'));
-  ok(tem('SURPRESA') && tem('Seu Aquino') && tem('BOIA') && tem('proibido correr') && falas.length > 38, `a cena inteira: ${falas.length} falas, com o recado do Seu Aquino`);
+  ok(tem('SURPRESA') && tem('Seu Aquino') && tem('BOIA') && tem('PULANDO') && tem('proibido correr') && falas.length > 38, `a cena inteira: ${falas.length} falas, com o recado do Seu Aquino`);
   await devolvido('a cena de abertura', await memoria('chales-recepcao')); await p.evaluate(() => window.andar(30)); await foto('abre-depois'); ok(await p.evaluate(() => window.aristoryAeroporto.chales.turma.gravetinho.tarefa) === 'nadar', 'o Gravetinho voltou a nadar');
   await p.waitForTimeout(600); await p.goto(new URL('/?aeroporto', BASE).href); await p.evaluate(() => localStorage.length); await abrir('/?aeroporto&chales'); await p.evaluate(() => window.andar(10)); ok(!(await p.evaluate(() => window.jogo.player.locked)), 'recarregar: a cena não se repete');
   await devolvido('o sininho', await viver('chales:sininho')); await devolvido('o sininho e a visita', await viver('chales:sininho', { quer: ['pra fazer'] }));
   await p.evaluate(() => window.jogo.setFlag('chales:dono')); await p.waitForTimeout(500); await abrir('/?aeroporto&chales&chegada'); const ja = [];
   for (let n = 0; n < 80 && !(await p.evaluate(() => window.jogo.flag('chales:recebidos'))); n++) { const r = await p.evaluate(() => window.rodar(500)); if (r.pede) { ja.push(await p.evaluate(() => window.falas.at(-1))); await p.evaluate(() => window.segue()); } }
   ok(ja.some((f) => f.includes('hum')) && !ja.some((f) => f.includes('A chave do chalé')), 'quem já conhece o Seu Aquino não recebe o recado de novo');
+}
+
+if (faz('visita')) {
+  await abrir(); const onde = () => p.evaluate(() => { const q = window.aristoryAeroporto.chales.turma.gravetinho.group; return [q.position.x, q.position.y, q.position.z, q.rotation.y]; });
+  const visitar = async (nome, pressa) => {
+    const paradas = [], alem = []; let maior = 0, subiu = null; await p.evaluate(async () => { const j = window.jogo, q = window.acha('chales:sininho'); j.releasePlayer(q.x, q.z, 0.7); j.releaseCompanion(q.x + 0.9, q.z + 0.5, 0.7); await window.andar(30); window.tocar('chales:sininho', ['pra fazer']); });
+    for (let n = 0; n < 40; n++) {
+      const r = await p.evaluate(() => window.rodar(700)); if (r.fim) break; if (!r.pede) continue; const f = await p.evaluate(() => window.falas.at(-1)); if (/^Gravetinho: (Tem |E tem)/.test(f)) paradas.push(f.slice(12));
+      if (/PULANDO/.test(f)) {
+        const de = await onde(); let antes = de; for (let i = 0; i < (pressa ? 9 : 34); i++) { await p.evaluate(() => window.andar(1)); const q = await onde(); maior = Math.max(maior, Math.hypot(q[0] - antes[0], q[1] - antes[1], q[2] - antes[2])); antes = q; if (!pressa && [2, 9, 14, 18, 22, 32].includes(i)) await foto(`${nome}-cachoeira-${String(i).padStart(2, '0')}`); }
+        subiu = antes[1] - de[1]; await p.evaluate(() => window.segue()); continue;
+      }
+      if (pressa && subiu !== null && !alem.length) { const a = await onde(); await p.evaluate(() => window.andar(12)); const b = await onde(); alem.push(Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2])); } else await p.evaluate(() => window.andar(14));
+      if (!pressa && paradas.length) await foto(`${nome}-${r.pede}`); await p.evaluate(() => window.segue());
+    }
+    return { paradas, maior, subiu, alem: alem[0] };
+  };
+  const v = await visitar('visita', false); console.log(v.paradas.map((f) => `    ${f}`).join('\n')); ok(v.paradas.length === 7 && /PULANDO/.test(v.paradas[5]) && /barragem/.test(v.paradas[6]), `sete paradas, a cachoeira antes da barragem`);
+  ok(v.subiu > 1.4 && v.maior < 0.3, `ele sobe ${v.subiu?.toFixed(2)} m de água aos pulos, sem estalo (o maior passo: ${v.maior.toFixed(2)} m)`); await devolvido('a visita', true);
+  const a = await visitar('pressa', true); ok(a.paradas.length === 7 && a.alem < 0.05, `passando a fala no meio do pulo, ele fica quieto na barragem (andou ${a.alem?.toFixed(3)} m)`); await devolvido('a visita com pressa', true);
 }
 
 if (faz('boia')) {
