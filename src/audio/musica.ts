@@ -364,6 +364,19 @@ export const CLIMAS: Record<string, Clima> = {
     escala: PENTA,
     arpejo: true,
   },
+  /** a CACHOEIRA ACIMA: corrida de brincadeira — a rede dos chalés de pé, no dobro do passo, com pizzicato e palmas */
+  'cachoeira-acima': {
+    bpm: 132,
+    tonica: 38, // ré, a dos chalés
+    giro: [maj6(0), maj6(0), maj7(5), dom7(7), m7(9), maj7(5), m7(2), dom7(7)],
+    melodia: 0.74,
+    chocalho: true,
+    escala: PENTA,
+    reto: true,
+    ostinato: true,
+    bumbo: true,
+    palmas: true,
+  },
   /** a SALA DOS DESTINOS do aeroporto: planetário de bolso — o arpejo de caixinha devagar, em mi, a marimba quase calada */
   'sala-dos-destinos': {
     bpm: 70,

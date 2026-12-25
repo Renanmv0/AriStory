@@ -27,7 +27,7 @@ import { LAMPIOES, TRILHA, naFrente } from './trilhas';
 type Tinta = (p: THREE.Vector3, face: number, c: THREE.Color) => void;
 const C = (h: number): THREE.Color => new THREE.Color(h);
 /** sem índice nem UV, com a cor de cada vértice */
-function tingir(g0: THREE.BufferGeometry, t: Tinta): THREE.BufferGeometry {
+export function tingir(g0: THREE.BufferGeometry, t: Tinta): THREE.BufferGeometry {
   const g = g0.index ? g0.toNonIndexed() : g0, p = g.attributes.position, a = new Float32Array(p.count * 3), q = v3(0, 0, 0), c = new THREE.Color();
   if (g.attributes.uv) g.deleteAttribute('uv');
   if (!g.attributes.normal) g.computeVertexNormals();
@@ -40,7 +40,7 @@ const daLista = (pos: number[]): THREE.BufferGeometry => { const g = new THREE.B
 // ================================================================== as espécies (só a geometria)
 
 /** o PINHEIRO ALTO: ~9 m, o tronco à mostra embaixo e as saias em estrela caindo, a ponta clara e a barriga escura */
-function pinheiroAlto(semente: number, alto = 9, raio = 1.9, saias = 8): THREE.BufferGeometry {
+export function pinheiroAlto(semente: number, alto = 9, raio = 1.9, saias = 8): THREE.BufferGeometry {
   const rnd = sorteio(Math.floor(semente * 811) + 7), partes: THREE.BufferGeometry[] = [];
   const casca = C(P.casaca), cascaEscura = C(P.chaleToraEscura), fundo = C(P.pinheiroAltoFundo), meio = C(P.pinheiroAltoMeio), claro = C(P.pinheiroAltoClaro);
   partes.push(tingir(new THREE.CylinderGeometry(0.05, 0.24, alto * 0.94, 7, 3, true).translate(0, alto * 0.47, 0), (_p, f, c) => c.copy(casca).lerp(cascaEscura, (f % 3) * 0.3)));
@@ -85,7 +85,7 @@ export function copa(tufos: ReadonlyArray<readonly [number, number, number, numb
 }
 
 /** a BÉTULA: dois troncos brancos e finos com os riscos, a copa clara e arejada (~5 m) */
-function betula(semente: number): THREE.BufferGeometry {
+export function betula(semente: number): THREE.BufferGeometry {
   const rnd = sorteio(Math.floor(semente * 431) + 3), partes: THREE.BufferGeometry[] = [], branca = C(P.betulaBranca), risco = C(P.betulaRisco);
   const tronco = (x1: number, z1: number, h: number, r: number): void => {
     const curva = new THREE.CatmullRomCurve3([v3(x1 * 0.12, -0.05, z1 * 0.12), v3(x1 * 0.35, h * 0.35, z1 * 0.3), v3(x1 * 0.75, h * 0.7, z1 * 0.8), v3(x1, h, z1)]);
@@ -99,10 +99,10 @@ function betula(semente: number): THREE.BufferGeometry {
   return mergeGeometries(partes);
 }
 /** o ARBUSTO da mata (~90 cm) */
-const arbusto = (semente: number, cores: readonly [number, number, number]): THREE.BufferGeometry => mergeGeometries(copa([[0.42, 0, 0.42, 0], [0.34, 0.42, 0.3, 0.12], [0.32, -0.38, 0.3, 0.16], [0.3, 0.06, 0.28, 0.42], [0.3, -0.05, 0.3, -0.36]], 120, 0.16, cores, semente));
+export const arbusto = (semente: number, cores: readonly [number, number, number]): THREE.BufferGeometry => mergeGeometries(copa([[0.42, 0, 0.42, 0], [0.34, 0.42, 0.3, 0.12], [0.32, -0.38, 0.3, 0.16], [0.3, 0.06, 0.28, 0.42], [0.3, -0.05, 0.3, -0.36]], 120, 0.16, cores, semente));
 
 /** a FLOR DO MATO: quatro hastes com a flor de cinco pétalas (a cor da cópia tinge a flor; a haste fica verde-oliva) */
-function florDoMato(semente: number): THREE.BufferGeometry {
+export function florDoMato(semente: number): THREE.BufferGeometry {
   const rnd = sorteio(semente * 97 + 1), partes: THREE.BufferGeometry[] = [], verde = C(P.leafMid), miolo = C(0xffe9a8), branca = C(0xffffff);
   for (let k = 0; k < 4; k++) {
     const x = (rnd() - 0.5) * 0.34, z = (rnd() - 0.5) * 0.34, h = 0.22 + rnd() * 0.2, r = 0.055 + rnd() * 0.022, giro = rnd() * 6, tomba = 0.35 + rnd() * 0.4;
@@ -116,7 +116,7 @@ function florDoMato(semente: number): THREE.BufferGeometry {
 }
 /** o tufo de CAPIM: seis folhas em leque, dobradas no meio */
 /** a SAMAMBAIA da serra: oito folhas em arco, cada uma um pente de folíolos que encurta até a ponta e clareia nela */
-function samambaia(semente: number): THREE.BufferGeometry {
+export function samambaia(semente: number): THREE.BufferGeometry {
   const rnd = sorteio(semente * 53 + 9), partes: THREE.BufferGeometry[] = [], escura = C(P.samambaia), clara = C(P.betulaFolhaClara), FOLHAS = 8, PARES = 9;
   for (let k = 0; k < FOLHAS; k++) {
     const a = (k / FOLHAS) * 6.283 + rnd() * 0.5, L = 0.5 + rnd() * 0.2, alto = 0.3 + rnd() * 0.14, sx = Math.sin(a), cz = Math.cos(a), pos: number[] = [], quanto: number[] = [];
@@ -130,13 +130,13 @@ function samambaia(semente: number): THREE.BufferGeometry {
   }
   return mergeGeometries(partes);
 }
-function capim(): THREE.BufferGeometry {
+export function capim(): THREE.BufferGeometry {
   const rnd = sorteio(77), pos: number[] = [];
   for (let k = 0; k < 6; k++) { const a = k * 1.05 + rnd() * 0.5, d = 0.2 + rnd() * 0.5, h = 0.2 + rnd() * 0.17, w = 0.024, x = Math.sin(a), z = Math.cos(a), t: [number, number, number] = [x * h * d * 1.4, h, z * h * d * 1.4], m: [number, number, number] = [x * 0.012, 0, z * 0.012]; pos.push(-z * w, 0, x * w, ...m, ...t, ...m, z * w, 0, -x * w, ...t); }
   return daLista(pos);
 }
 /** o COGUMELO: o chapéu, o pé e as pintas (o vermelho) ou a borda clara (o caramelo) */
-function cogumelo(vermelho: boolean): THREE.BufferGeometry {
+export function cogumelo(vermelho: boolean): THREE.BufferGeometry {
   const cor = vermelho ? P.cogumeloVermelho : P.cogumeloCaramelo, partes = [
     pintada(new THREE.CylinderGeometry(0.022, 0.034, 0.12, 6, 1, true).translate(0, 0.06, 0), P.chaleCogumeloPe), pintada(new THREE.SphereGeometry(0.085, 10, 4, 0, Math.PI * 2, 0, Math.PI * 0.46).scale(1, vermelho ? 0.92 : 0.66, 1).translate(0, 0.108, 0), cor), pintada(new THREE.CircleGeometry(0.083, 10).rotateX(Math.PI / 2).translate(0, 0.117, 0), P.chaleCogumeloPe)];
   if (vermelho) for (let i = 0; i < 7; i++) { const a = i * 2.4, f = i === 0 ? 0 : 0.35 + (i % 3) * 0.32, n = v3(Math.sin(f) * Math.cos(a), Math.cos(f), Math.sin(f) * Math.sin(a)); partes.push(pintada(new THREE.CircleGeometry(0.014 + (i % 2) * 0.005, 6).applyQuaternion(new THREE.Quaternion().setFromUnitVectors(v3(0, 0, 1), n)).translate(n.x * 0.0875, 0.108 + n.y * 0.082, n.z * 0.0875), P.betulaBranca)); }

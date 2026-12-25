@@ -10,6 +10,8 @@ import { chiado, sopro, dado, nota, tom, passagem } from './nucleo';
  * cima da música.
  */
 export type SomNome =
+  // a CACHOEIRA ACIMA: o pulo que sobe com o embalo, em que se pisou, o que se pega e quem leva a dupla
+  | 'puloDaSubida' | 'pisoDaSubida' | 'aguaDaSubida' | 'cabecada' | 'linguaDoSapo' | 'sapoNoOmbro' | 'fichaDaSubida' | 'escamaDourada' | 'troncoRacha' | 'boing' | 'escorregou' | 'carpaDourada' | 'dragaoAcorda' | 'embalo' | 'ondaDaSubida'
   | 'sopro'
   | 'cortininha'
   | 'eco'
@@ -298,6 +300,52 @@ export const EFEITOS: Record<SomNome, Receita> = {
     sopro(ctx, destino, { quando: t, dur: 2.6, vol: 0.11 * k, freq: 420, q: 0.35, tipo: 'lowpass' });
     sopro(ctx, destino, { quando: t + 0.1, dur: 2.4, vol: 0.0352 * k, freq: 1500 + Math.random() * 300, q: 0.4 });
   },
+  /**
+   * A CACHOEIRA ACIMA (`docs/CHALES.md`). O pulo é o som que mais toca: curtinho, e a nota sobe um grau da pentatônica a
+   * cada pulo emendado (o embalo se ouve). O do outro (`n` 40) é o mesmo, longe.
+   */
+  puloDaSubida: ({ ctx, destino, t, n }) => {
+    const dele = n >= 40, g = dele ? 0 : Math.max(0, Math.min(12, n) - 1), base = 67 + PENTA[g % 5] + 12 * Math.floor(g / 5), v = dele ? 0.024 : 0.062;
+    tom(ctx, destino, { freq: nota(base - 5), glide: nota(base + 2), quando: t, dur: 0.1, vol: v, tipo: 'triangle', ataque: 0.004 });
+    tom(ctx, destino, { freq: nota(base + 12), quando: t + 0.012, dur: 0.07, vol: v * 0.34 });
+  },
+  // em que o pé caiu: 0 pedra, 1 tronco, 2 ninfeia, 3 casco, 4 capivara (e 10 a mais é o outro, mais baixo)
+  pisoDaSubida: ({ ctx, destino, t, n }) => {
+    const v = n >= 10 ? 0.38 : 1, qual = n % 10;
+    if (qual === 0) { chiado(ctx, destino, { quando: t, dur: 0.05, vol: 0.075 * v, freq: 1500, glide: 700 }); tom(ctx, destino, { freq: 190, glide: 120, quando: t, dur: 0.05, vol: 0.05 * v }); return; }
+    if (qual === 2) { tom(ctx, destino, { freq: 300, glide: 560, quando: t, dur: 0.075, vol: 0.085 * v }); chiado(ctx, destino, { quando: t, dur: 0.1, vol: 0.05 * v, freq: 2600, glide: 1200 }); return; }
+    if (qual === 4) { tom(ctx, destino, { freq: 150, glide: 98, quando: t, dur: 0.09, vol: 0.12 * v, tipo: 'triangle' }); tom(ctx, destino, { freq: 520, glide: 700, quando: t + 0.06, dur: 0.07, vol: 0.026 * v, tipo: 'square' }); return; }
+    const f = qual === 3 ? 640 : 330; tom(ctx, destino, { freq: f, glide: f * 0.72, quando: t, dur: 0.065, vol: 0.11 * v, tipo: 'triangle', ataque: 0.003 }); chiado(ctx, destino, { quando: t, dur: 0.09, vol: 0.045 * v, freq: 1900, glide: 800 });
+  },
+  // o fundo, em fila: a cachoeira longe (0) até a espuma nos calcanhares (10)
+  aguaDaSubida: ({ ctx, destino, t, n }) => {
+    const k = Math.max(0, Math.min(10, n)) / 10; sopro(ctx, destino, { quando: t, dur: 3.0, vol: 0.05 + 0.085 * k, freq: 420 - 170 * k, q: 0.4, tipo: 'lowpass' }); sopro(ctx, destino, { quando: t + 0.2, dur: 2.7, vol: 0.016 + 0.024 * k, freq: 1700 - 500 * k, q: 0.5 });
+  },
+  cabecada: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 420, glide: 170, quando: t, dur: 0.08, vol: 0.13, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(88), glide: nota(86), quando: t + 0.05, dur: 0.16, vol: 0.026 }); },
+  linguaDoSapo: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 260, glide: 1050, quando: t, dur: 0.075, vol: 0.06, tipo: 'triangle' }); tom(ctx, destino, { freq: 900, glide: 300, quando: t + 0.09, dur: 0.07, vol: 0.06, tipo: 'triangle' }); },
+  // "croac": dois roncos curtinhos que tremem, o segundo mais alto
+  sapoNoOmbro: ({ ctx, destino, t }) => { for (const [d, f] of [[0, 150], [0.15, 190]] as const) for (let i = 0; i < 4; i++) tom(ctx, destino, { freq: f + i * 9, glide: f * 0.86, quando: t + d + i * 0.024, dur: 0.045, vol: 0.075, tipo: 'sawtooth' }); },
+  fichaDaSubida: ({ ctx, destino, t }) => { [72, 76, 79, 84].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.055, 0.34, 0.075)); tom(ctx, destino, { freq: 420, glide: 320, quando: t, dur: 0.05, vol: 0.08, tipo: 'triangle' }); },
+  // cada escama é a nota seguinte: a quinta completa o acorde que chama a carpa
+  escamaDourada: ({ ctx, destino, t, n }) => { const m = [72, 74, 76, 79, 84][Math.max(0, Math.min(4, n - 1))]; sininho(ctx, destino, m, t, 0.3, 0.075); sininho(ctx, destino, m + 12, t + 0.05, 0.18, 0.03); },
+  // 1 é o estalo de quem pisou no tronco podre; 2 é ele quebrando
+  troncoRacha: ({ ctx, destino, t, n }) => {
+    const forte = n === 2; for (let i = 0; i < (forte ? 6 : 3); i++) { const q = t + i * (forte ? 0.028 : 0.05) + Math.random() * 0.012; chiado(ctx, destino, { quando: q, dur: 0.045, vol: forte ? 0.15 : 0.09, freq: 1300 + Math.random() * 1500, q: 1.8 }); tom(ctx, destino, { freq: 280 - i * 22, glide: 120, quando: q, dur: 0.06, vol: forte ? 0.1 : 0.05, tipo: 'triangle' }); }
+    if (forte) chiado(ctx, destino, { quando: t + 0.13, dur: 0.25, vol: 0.1, freq: 900, glide: 320 });
+  },
+  boing: ({ ctx, destino, t, n }) => { const v = n ? 0.4 : 1; for (let i = 0; i < 5; i++) tom(ctx, destino, { freq: 150 + i * 52, glide: 260 + i * 95, quando: t + i * 0.055, dur: 0.09, vol: (0.12 - i * 0.016) * v, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(76), glide: nota(91), quando: t + 0.02, dur: 0.34, vol: 0.04 * v }); },
+  // "uiiiii": o escorregador de água (a carona da lontra e a descida do fim)
+  escorregou: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 880, glide: 380, quando: t, dur: 0.62, vol: 0.055, tipo: 'triangle', ataque: 0.03 }); tom(ctx, destino, { freq: 890, glide: 384, quando: t + 0.05, dur: 0.6, vol: 0.028, ataque: 0.03, detune: 14 }); chiado(ctx, destino, { quando: t, dur: 0.85, vol: 0.09, freq: 2400, glide: 700, sustenta: 0.5 }); },
+  carpaDourada: ({ ctx, destino, t }) => { [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.052, 0.5, 0.06)); chiado(ctx, destino, { quando: t, dur: 0.7, vol: 0.09, freq: 700, glide: 2600, sustenta: 0.4 }); tom(ctx, destino, { freq: 130, glide: 196, quando: t, dur: 0.5, vol: 0.09, tipo: 'triangle' }); },
+  // o dragão acordando: um rugido grave e bem-humorado (duas serras abafadas), o gongo e a escala subindo
+  dragaoAcorda: ({ ctx, destino, t }) => {
+    const abafa = ctx.createBiquadFilter(); abafa.type = 'lowpass'; abafa.frequency.setValueAtTime(420, t); abafa.frequency.linearRampToValueAtTime(1250, t + 0.45); abafa.frequency.linearRampToValueAtTime(380, t + 1.3); abafa.connect(destino);
+    for (const d of [0, 9]) { tom(ctx, abafa, { freq: 82, glide: 150, quando: t + 0.02, dur: 0.5, vol: 0.13, tipo: 'sawtooth', ataque: 0.09, detune: d }); tom(ctx, abafa, { freq: 150, glide: 96, quando: t + 0.42, dur: 0.95, vol: 0.12, tipo: 'sawtooth', ataque: 0.05, detune: d }); }
+    tom(ctx, destino, { freq: nota(41), quando: t, dur: 2.2, vol: 0.12 }); tom(ctx, destino, { freq: nota(41) * 2.76, quando: t, dur: 1.4, vol: 0.035 }); [65, 69, 72, 77, 81, 84, 89].forEach((m, i) => sininho(ctx, destino, m, t + 0.5 + i * 0.075, 0.7, 0.05));
+  },
+  embalo: ({ ctx, destino, t }) => { [79, 84, 88, 91].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.045, 0.26, 0.055)); },
+  // a onda que limpa a tela entre uma subida e a outra
+  ondaDaSubida: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 0.8, vol: 0.15, freq: 500, glide: 2900, q: 0.7, sustenta: 0.45 }); chiado(ctx, destino, { quando: t + 0.3, dur: 0.6, vol: 0.07, freq: 3200, glide: 900, q: 0.6 }); },
   roer: ({ ctx, destino, t, n }) => {
     for (let i = 0; i < 4; i++) { const q = t + i * 0.082 + Math.random() * 0.01; chiado(ctx, destino, { quando: q, dur: 0.035, vol: 0.075, freq: 2300 + ((n + i) % 3) * 420, q: 2.4 }); tom(ctx, destino, { freq: 330 + ((n + i) % 2) * 60, glide: 240, quando: q, dur: 0.028, vol: 0.035, ataque: 0.002, tipo: 'triangle' }); }
   },

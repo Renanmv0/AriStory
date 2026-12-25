@@ -34,6 +34,42 @@ export class Input {
    */
   private toqueDoManche: number | null = null;
 
+  /**
+   * OS GESTOS (a Cachoeira Acima): um toque curto é "para cima", arrastar é a direção, e as setas e o WASD são a mesma
+   * coisa no teclado. Só existem enquanto a cena pede (`ligarGestos`): aí o dedo não vira joystick. Arrastar vale na
+   * hora em que passa de `ARRASTO` pixels, sem esperar o dedo subir, e o mesmo dedo pode arrastar de novo sem soltar.
+   */
+  private gestos: DirecaoDoGesto[] | null = null;
+  private gestoId: number | null = null;
+  private gestoDe = { x: 0, y: 0 };
+  private gestoValeu = false;
+  /** a tecla de direção que está sendo segurada, e desde quando (segurar repete) */
+  private segurada: { code: string; desde: number } | null = null;
+
+  ligarGestos(sim: boolean): void {
+    this.gestos = sim ? [] : null;
+    this.gestoId = null;
+    this.segurada = null;
+    this.stickId = null;
+    this.toqueDoManche = null;
+    this.stickX = 0;
+    this.stickY = 0;
+  }
+
+  /** o próximo gesto da fila; sem fila, a tecla segurada vale de novo */
+  gesto(): DirecaoDoGesto | null {
+    if (!this.gestos) return null;
+    const q = this.gestos.shift();
+    if (q) return q;
+    if (this.segurada && this.down.has(this.segurada.code) && performance.now() - this.segurada.desde > 230) return DIRECAO_DA_TECLA[this.segurada.code] ?? null;
+    return null;
+  }
+
+  private porGesto(d: DirecaoDoGesto): void {
+    // dois na fila bastam: mais que isso é o dedo correndo na frente do olho
+    if (this.gestos && this.gestos.length < 2) this.gestos.push(d);
+  }
+
   constructor(private readonly surface: HTMLElement) {
     window.addEventListener('keydown', this.onKeyDown);
     window.addEventListener('keyup', this.onKeyUp);
@@ -144,7 +180,14 @@ export class Input {
     if (campo && e.code !== 'Escape') return;
     const code = e.code;
     if (MOVEMENT_KEYS.has(code) || ACTION_KEYS.has(code)) e.preventDefault();
-    if (!this.down.has(code)) this.pressed.add(code);
+    if (!this.down.has(code)) {
+      this.pressed.add(code);
+      const d = DIRECAO_DA_TECLA[code];
+      if (this.gestos && d) {
+        this.porGesto(d);
+        this.segurada = { code, desde: performance.now() };
+      }
+    }
     this.down.add(code);
     // seta nova no mesmo eixo de uma que está na folga: a da folga perde
     const eixo = EIXO_DA_TECLA[code];
@@ -209,6 +252,13 @@ export class Input {
       this.surface.setPointerCapture(e.pointerId);
       return;
     }
+    if (this.gestos) {
+      this.gestoId = e.pointerId;
+      this.gestoDe = { x: e.clientX, y: e.clientY };
+      this.gestoValeu = false;
+      this.surface.setPointerCapture(e.pointerId);
+      return;
+    }
     if (e.pointerType === 'mouse') return;
     this.stickId = e.pointerId;
     this.stickOrigin = { x: e.clientX, y: e.clientY };
@@ -224,6 +274,14 @@ export class Input {
     this.ponteiro.y = 1 - ((e.clientY - r.top) / r.height) * 2;
     if (e.pointerType === 'mouse' || e.pointerId === this.apontadorId) this.apontar('move', e);
 
+    if (this.gestos && e.pointerId === this.gestoId) {
+      const dx = e.clientX - this.gestoDe.x, dy = e.clientY - this.gestoDe.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < (this.gestoValeu ? ARRASTO * 2.4 : ARRASTO)) return;
+      this.porGesto(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'direita' : 'esquerda') : dy > 0 ? 'baixo' : 'cima');
+      this.gestoValeu = true;
+      this.gestoDe = { x: e.clientX, y: e.clientY };
+      return;
+    }
     if (e.pointerId !== this.stickId) return;
     this.mancheEm(e.clientX, e.clientY);
   };
@@ -232,6 +290,11 @@ export class Input {
     if (e.pointerType === 'mouse' || e.pointerId === this.apontadorId) {
       this.apontar('sobe', e);
       if (e.pointerId === this.apontadorId) this.apontadorId = null;
+    }
+    if (e.pointerId === this.gestoId) {
+      if (!this.gestoValeu && e.type !== 'pointercancel') this.porGesto('cima');
+      this.gestoId = null;
+      return;
     }
     if (e.pointerId !== this.stickId) return;
     // cancelado pelo navegador com o dedo ainda na tela: quem segue o manche
@@ -338,6 +401,15 @@ export class Input {
     window.removeEventListener('blur', this.onBlur);
   }
 }
+
+/** uma direção da tela: o toque é para cima, o arrasto e a seta dizem qual */
+export type DirecaoDoGesto = 'cima' | 'baixo' | 'esquerda' | 'direita';
+/** quantos pixels o dedo anda para o toque virar arrasto */
+const ARRASTO = 22;
+const DIRECAO_DA_TECLA: Record<string, DirecaoDoGesto | undefined> = {
+  ArrowUp: 'cima', KeyW: 'cima', Space: 'cima', ArrowDown: 'baixo', KeyS: 'baixo',
+  ArrowLeft: 'esquerda', KeyA: 'esquerda', ArrowRight: 'direita', KeyD: 'direita',
+};
 
 /** quanto a seta solta ainda vale, com a do outro eixo apertada (s) */
 const FOLGA_DA_DIAGONAL = 0.15;

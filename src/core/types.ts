@@ -1227,6 +1227,13 @@ export interface GameAPI {
    */
   olharLivre(): { x: number; y: number };
   /**
+   * OS GESTOS (a Cachoeira Acima): ligados, um toque na tela é `'cima'`, arrastar é a direção, e as setas e o WASD dizem
+   * a mesma coisa; o dedo deixa de ser joystick. Chegam com o jogador travado. A troca de cena desliga.
+   */
+  gestosNaCena(ligar: boolean): void;
+  /** o próximo gesto (cada um sai uma vez; tecla segurada repete), ou `null` */
+  gesto(): 'cima' | 'baixo' | 'esquerda' | 'direita' | null;
+  /**
    * A tecla de AÇÃO crua (E, espaço ou o botão do celular), que chega mesmo
    * com o jogador travado: é a BUZINA do carro, na viagem. Cala com uma fala
    * na tela (ali o E avança a fala).

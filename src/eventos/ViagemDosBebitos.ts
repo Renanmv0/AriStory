@@ -36,6 +36,8 @@ export const DESTINO_VISTO = 'viagem:destino-visto';
 export const CENA_DOS_DESTINOS = 'sala-dos-destinos';
 /** o destino: o condomínio de chalés no rio (`docs/CHALES.md`) */
 export const CENA_DOS_CHALES = 'chales';
+/** a Cachoeira Acima: o minigame da subida, no rio abaixo da barragem */
+export const CENA_DA_CACHOEIRA = 'cachoeira-acima';
 /** o aeroportinho da cidade de lá, por fora e por dentro, e a estradinha do táxi */
 export const CENA_DO_AEROPORTINHO = 'aeroportinho';
 export const CENA_DA_SALINHA = 'aeroportinho-por-dentro';

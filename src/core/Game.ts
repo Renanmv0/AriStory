@@ -419,6 +419,7 @@ export class Game implements GameAPI {
     // o relevo (o trapiche do lago) é da cena: a próxima começa no chão
     this.relevoDaCena = null;
     this.correntezaDaCena = null;
+    this.input.ligarGestos(false);
     // o céu de base trocado por um evento (o inverno do dia de Natal) também é da cena
     this.ceuDeBase = null;
 
@@ -2691,6 +2692,14 @@ export class Game implements GameAPI {
    * na tela — é justamente enquanto os dois conversam que dá vontade de virar
    * a cabeça para ver o parque.
    */
+  gestosNaCena(ligar: boolean): void {
+    this.input.ligarGestos(ligar);
+  }
+
+  gesto(): 'cima' | 'baixo' | 'esquerda' | 'direita' | null {
+    return this.input.gesto();
+  }
+
   olharLivre(): { x: number; y: number } {
     return this.input.moveCru();
   }

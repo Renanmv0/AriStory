@@ -4271,6 +4271,26 @@ export const PALETTE = {
   cabritaBranca: 0xfff8ec, cabritaCaramelo: 0xd9995c, cabritaPreta: 0x59504e, cabritaChifre: 0xcdb58e, sininhoDaCabrita: 0xf0c04a,
   fogaoVermelhao: 0xb8493a,
   taxiCreme: 0xffedc4, taxiAmarelo: 0xf7bd3c, taxiMadeira: 0xa56b3a, taxiMadeiraClara: 0xd6a066, taxiCouro: 0xa8503c, taxiCromo: 0xe3e6e6, taxiPneu: 0x3a3836, taxiPreto: 0x3b3a40, taxiBarro: 0xb98d5c, taxiLuz: 0xffe9a4, taxiVidro: 0xcbe8ec,
+
+  /*
+   * CACHOEIRA ACIMA (o minigame da subida, `docs/CHALES.md`): a laje morna (o descanso tem que se ler de longe contra a
+   * água turquesa), o bambuzal da tarde, os bordos, as cerejeiras da aurora, a lanterna da noite, o ouro das escamas e os
+   * bichinhos do caminho
+   */
+  subidaLaje: 0xd3c5a4, subidaLajeClara: 0xe9dcbd, subidaLajeEscura: 0x9c8f78,
+  subidaEspumaSombra: 0xbfe3ee, /** o branco da espuma: um tico frio, porque o sol da subida é quente */ subidaBranco: 0xecf8ff,
+  subidaBambu: 0x7fae4c, subidaBambuClaro: 0xc6dc7e, subidaBambuFolha: 0x5f9a47,
+  subidaBordoFundo: 0xb8452f, subidaBordo: 0xe0693a, subidaBordoClaro: 0xf7a24e,
+  subidaCerejeiraFundo: 0xe08fae, subidaCerejeira: 0xf6b8cc, subidaCerejeiraClara: 0xffe0e9,
+  subidaLanterna: 0xb9b7c4, subidaLuz: 0xffd98a,
+  subidaEscama: 0xffc83d, subidaEscamaClara: 0xffeba0, subidaEscamaFunda: 0xe39a1f, subidaCarpa: 0xffd657, subidaCarpaRisco: 0xf0a32c,
+  subidaTronco: 0xa8713f, subidaTroncoClaro: 0xc99158, subidaTroncoCorte: 0xf0d2a0, subidaPodre: 0x8f8a72, subidaPodreClaro: 0xb5af8f,
+  subidaNinfeia: 0x5fb85a, subidaNinfeiaClara: 0x9bdc77, subidaNinfeiaFlor: 0xffb3cf,
+  subidaCasco: 0x5d8a4a, subidaCascoClaro: 0x9cc063, subidaCascoJunta: 0x3f5f38, subidaTartaruga: 0x86b85d,
+  subidaCapivara: 0xa9744a, subidaCapivaraClara: 0xc99566, subidaCapivaraEscura: 0x6f4a30,
+  subidaLontra: 0x8a6047, subidaLontraClara: 0xe9cfae, subidaLontraEscura: 0x4f362a,
+  subidaSapo: 0x63bf55, subidaSapoClaro: 0xd8f0a0, subidaLingua: 0xff7f96,
+  subidaDragao: 0x2fa6a0, subidaDragaoClaro: 0x9be3cf, subidaDragaoCrina: 0xff8a4c,
 } as const;
 
 export type PaletteKey = keyof typeof PALETTE;
