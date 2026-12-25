@@ -290,7 +290,8 @@ Descartadas na pesquisa: entregas e corridas (já há a de carrinho), quicar bol
 - **O código**: as regras em `src/minigames/cachoeira/` (`fileiras`: o caminho por semente; `index`: a subida; `piloto`: os robôs), sem three. A cena em
   `src/scenes/cachoeiraAcima.ts`; quem a toca, em `src/eventos/chales/cachoeira/` (`subida` manda, `corpos` põe a dupla, `palco` monta e recicla as fileiras,
   `zonas` as cores, `cameos`, `noPe` a entrada); as peças em `src/world/chales/cachoeiraAcima/`; o placar em `src/ui/placarDaCachoeira.ts`.
-- **O motor ganhou** o gesto de cena (`gestosNaCena` no `SceneDef` e `g.gesto()`): o toque e o arrasto viram direção, sem joystick, e a tecla segurada não repete.
+- **O motor ganhou** o gesto de cena (`gestosNaCena` no `SceneDef` e `g.gesto()`): o toque e o arrasto viram direção, sem joystick, e a tecla
+  segurada continua pulando.
 - **Provisório**: todas as falas, os gritos em balão, as missões, a marca da pista e as memórias "De baixo parecia pequena" e "A carpa que virou dragão".
 
 ### O Chalé VIP (parte 3, o lugar feito)

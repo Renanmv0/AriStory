@@ -47,6 +47,7 @@ export class Input {
   private segurada: { code: string; desde: number } | null = null;
 
   ligarGestos(sim: boolean): void {
+    if (!sim && !this.gestos) return; // (toda troca de cena passa por aqui: sem gesto ligado, o joystick fica como está)
     this.gestos = sim ? [] : null;
     this.gestoId = null;
     this.segurada = null;
