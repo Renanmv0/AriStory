@@ -128,7 +128,9 @@ salva-vidas e VICE-DONO!" ("O dono ainda não sabe").
   do condomínio (`world/chales/barquinho.ts`), com uma folha de vela; **nos braços**, as boinhas que a mãe obriga ("Mas você é um
   castor." "FALA ISSO PRA ELA!"); **na boca**, um dentão e outro ainda nascendo. O chaveiro dele é igual;
 - **a visita-relâmpago**: numa respirada só (fala acelerada), um corte por frase e os três em cada lugar — a boia, a roda d'água, a
-  pescaria, o ofurô, o pai na árvore e a barragem "que eu fiz SOZINHO", com a Dona Tora ouvindo. Os cogumelos e o último chalé
+  pescaria, o ofurô, o pai na árvore, a **Cachoeira Acima** (pedido do Renan, 2026-12-25: ele sobe os degraus de água aos pulos
+  enquanto fala, e no último vira para a tela de braços para cima) e a barragem "que eu fiz SOZINHO", com a Dona Tora ouvindo.
+  Quem já viu a abertura vê de novo pelo sininho ("O que tem pra fazer aqui?"). `SO=visita` do `scripts/chales.mjs` testa só ela. Os cogumelos e o último chalé
   ficam de fora, de propósito: são segredo;
 - **o recado**: a chave do chalé está com o **Seu Aquino**, na casa grande; "Ele é… GRANDE". Que ele é um urso, ninguém conta. Quem já
   conhecia o dono (o save de antes) ouve outra fala;

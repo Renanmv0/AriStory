@@ -7,6 +7,8 @@ import { PALETTE as P } from '../../palette';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { alturaDoDique } from '../../world/chales/barragem';
 import { noPesqueiro } from '../../world/chales/pesqueiro';
+import { noDegrauDoPoco } from '../../world/chales/pocoDaSubida';
+import { POCO, doPocoDaSubida } from '../../world/chales/pocoDaSubidaPlanta';
 import { CASA, EIXO_DA_PONTE, LUGARES, NIVEL, RODA_DA_SORTE, S, arcoDaPonte, naAgua, noRio } from '../../world/chales/planta';
 import { RECEPCAO, naRecepcao } from '../../world/chales/recepcao';
 import { CAIS } from '../../world/chales/travessias';
@@ -108,7 +110,18 @@ export function chegadaDosChales(w: WorldBuilder, { cam, t, turma, agua, boia, b
     // 5. o pai e a árvore
     const T0 = LUGARES.roendo; por(g, [T0.x - 2.95, T0.z - 0.3], [T0.x - 2.1, T0.z - 0.85], [T0.x, T0.z]); porEle(T0.x + 0.5, 0, T0.z + 0.66, 0.35, 'apontar'); corte({ de: V(T0.x + 2.2, 1.0, T0.z + 3.4), para: V(T0.x - 0.4, 0.95, T0.z + 0.1), fov: 50, fovEmPe: 64, fixa: true });
     await diz(g, [G_, 'Tem o meu PAI derrubando uma árvore! Faz tempo!'], true);
-    // 6. a barragem (e a mãe em cima dela)
+    // 6. a Cachoeira Acima: ele sobe os degraus aos pulos, de dentro d'água, e no último vira para a dupla ainda no ar
+    const doPoco = (x: number, y: number, z: number): THREE.Vector3 => { const [a, b] = doPocoDaSubida(x, z); return V(a, y, b); }, PULOS = 3, noDele = (r: number): THREE.Vector3 => noDegrauDoPoco(1 + r, 2.3 - r * 0.1), praCima = POCO.giro + Math.PI, praTela = POCO.giro + 0.25;
+    por(g, [POCO.dupla.x, POCO.dupla.z], [POCO.dupla.x - 0.1, POCO.dupla.z + 1.0], de(noDele(1.6))); const p0 = noDele(0); porEle(p0.x, p0.y - 0.05, p0.z, praCima, 'grande'); corte(innerWidth / innerHeight < 0.8 ? { de: doPoco(3.1, 2.5, 5.6), para: doPoco(3.62, 0.85, -2.6), fov: 60, fixa: true } : { de: doPoco(3.95, 1.95, 2.7), para: doPoco(3.45, 0.9, -2.5), fov: 48, fixa: true });
+    let subindo = true, foi = -1; const espirra = (q: THREE.Vector3): void => { for (let i = 0; i < 9; i++) { const a = Math.random() * 6.283, v = 0.4 + Math.random() * 0.7; folhas.emitir({ x: q.x, y: q.y + 0.06, z: q.z, vx: Math.cos(a) * v, vy: 1.3 + Math.random() * 1.1, vz: Math.sin(a) * v, vida: 0.75, tamanho: 0.03 + Math.random() * 0.02, cor: P.rioEspuma, gravidade: 5.5, arrasto: 0.4 }); } };
+    // (quem passa a fala no meio corta o pulo junto: a próxima parada já o põe noutro lugar)
+    void t.durante(1.55, (k) => {
+      if (!subindo) return; const s = Math.min(PULOS, Math.max(0, k * 1.3 - 0.16) / 0.36), i = Math.min(PULOS - 1, Math.floor(s)), q = suave(Math.min(1, (s - i) / 0.82)), a = noDele(i), b = noDele(i + 1);
+      if (s > 0 && i !== foi) { foi = i; g.som('puloDaSubida'); if (i !== 1) G.pularOChapeu(); espirra(a); }
+      G.group.position.lerpVectors(a, b, q); G.group.position.y += Math.sin(q * Math.PI) * 0.34 - 0.05; G.group.rotation.y = i === PULOS - 1 ? lerp(praCima, praTela, q) : praCima; if (s >= PULOS - 0.18 && foi !== PULOS) { foi = PULOS; espirra(b); g.som('gota'); }
+    });
+    await diz(g, [G_, 'Tem uma cachoeira que a gente sobe PULANDO!'], true); subindo = false;
+    // 7. a barragem (e a mãe em cima dela)
     const noDique = (lado: number, d: number): THREE.Vector3 => { const q = naAgua(S.barragem - 1.1 * (1 - Math.min(1, lado / 8.5) ** 2) + d, lado); return V(q.x, alturaDoDique(lado), q.z); }, E = DIQUE_DA_TORA, naBeira = (ds: number, fora: number): Ponto => { const s = S.barragem + ds, q = naAgua(s, noRio(s).meia + fora); return [q.x, q.z]; };
     const aqui = noDique(E.l + 0.95, -0.3), olho = naAgua(S.barragem + E.d - 3.7, E.l - 2.3), meio = naAgua(S.barragem + E.d - 0.4, E.l + 0.85), paraOLho = Math.atan2(olho.x - aqui.x, olho.z - aqui.z);
     por(g, naBeira(E.d - 1.3, 0.35), naBeira(E.d - 0.5, 0.75), [aqui.x, aqui.z]); porEle(aqui.x, aqui.y, aqui.z, paraOLho + 0.15, 'grande'); corte({ de: V(olho.x, 1.05, olho.z), para: V(meio.x, 0.86, meio.z), fov: 42, fovEmPe: 78, fixa: true });
