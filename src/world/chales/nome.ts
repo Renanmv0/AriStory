@@ -10,54 +10,27 @@ import { hex, serifa, texturaDePlaca } from '../moveisDaBoutique';
  * =============================================== O NOME DO RESORT, NUM LUGAR SÓ
  *
  * O Renan (2026-12-25): "Vamos colocar o nome do resort algo relacionado com peixe […] um nome fofo, mas que soe bonito,
- * que soe como um lugar chique". Quem escolhe é ele: enquanto isso vale o `PROVISORIO`, e trocar é trocar UMA linha aqui
- * (o pórtico, a sala dos destinos, o painel de partidas, os cartões, as memórias e as falas leem tudo deste arquivo).
- *
- * `?aeroporto&nome=petit-poisson` mostra o jogo com outro nome da lista, para comparar nas placas de verdade.
+ * que soe como um lugar chique". Ele escolheu VILLA KOI (com dois L) no mesmo dia. O pórtico, a sala dos destinos, o painel de
+ * partidas, os cartões, as memórias e as falas leem tudo deste arquivo: nunca escreva o nome à mão, use `NOME_DO_RESORT`.
  */
 type Fala = readonly [string, string];
 const A = ARI.name, R = RENAN.name;
 
-export interface NomeDoResort {
-  /** o nome inteiro, e as três letras do cartão de embarque */ nome: string; codigo: string; /** "a Villa Koi", "o Petit Poisson" */ artigo: 'a' | 'o';
+interface NomeDoResort {
+  /** o nome inteiro, e as três letras do cartão de embarque */ nome: string; codigo: string;
   /** o painel de palhetas: até 14 letras, sem acento */ painel: string;
-  /** os dois lendo o nome pela primeira vez (falas PROVISÓRIAS) */ lendo: readonly Fala[];
+  /** os dois lendo o nome pela primeira vez (falas PROVISÓRIAS, como as de baixo) */ lendo: readonly Fala[];
   /** o Seu Aquino contando por que se chama assim */ dono: readonly string[];
   /** a do Nemésio, VERDADEIRA */ curiosidade: string;
   /** e como a conversa acaba (`dono` é o Seu Aquino) */ fecho: readonly Fala[];
 }
 
-export const NOMES = {
-  'villa-koi': {
-    nome: 'Villa Koi', codigo: 'KOI', artigo: 'a', painel: 'VILLA KOI',
-    lendo: [[R, 'Villa… Koi.'], [A, 'Koi é carpa. Aquele peixão colorido de laguinho.'], [R, 'A gente vai dormir num lugar com nome de peixe.'], [A, 'De peixe CHIQUE.']],
-    dono: ['Koi é carpa, em japonês. Fui eu que batizei.', 'São três letras. Eu levei dois anos.'],
-    curiosidade: 'Em japonês, "koi" é carpa. Escrito de outro jeito, a mesma palavra é amor.', fecho: [[A, 'Então é Villa AMOR.'], ['dono', 'É Villa CARPA. …Mas pode ser os dois.']],
-  },
-  'petit-poisson': {
-    nome: 'Petit Poisson', codigo: 'PTP', artigo: 'o', painel: 'PETIT POISSON',
-    lendo: [[R, 'Petit… Poison?'], [A, 'PoiSSon! É peixinho, em francês. Poison é veneno.'], [R, 'Um S faz muita diferença.'], [A, 'Faz a diferença entre férias e hospital.']],
-    dono: ['Petit Poisson. Peixinho, em francês.', 'Eu queria Grand Poisson. O Nemésio achou que era sobre mim.'],
-    curiosidade: 'Na França, a pegadinha do primeiro de abril se chama "peixe de abril": as crianças colam um peixe de papel nas costas dos outros.', fecho: [[R, 'E já colaram no senhor?'], ['dono', 'Todo ano. Eu finjo que não percebi.']],
-  },
-  'vila-peixe-lua': {
-    nome: 'Vila Peixe-Lua', codigo: 'LUA', artigo: 'a', painel: 'VILA PEIXE-LUA',
-    lendo: [[R, 'Vila Peixe-Lua.'], [A, 'Existe peixe-lua?'], [R, 'Existe. É redondo e tem cara de quem acabou de acordar.'], [A, 'Então é você.']],
-    dono: ['Vila Peixe-Lua. O mais elegante dos redondos.', 'Eu me identifiquei.'],
-    curiosidade: 'O peixe-lua é um dos peixes com osso mais pesados do mundo. E toma sol deitado de lado, boiando.', fecho: [[A, 'De lado? Boiando? No sol?'], ['dono', 'É o meu plano de aposentadoria.']],
-  },
-  'vila-lambari': {
-    nome: 'Vila Lambari', codigo: 'LMB', artigo: 'a', painel: 'VILA LAMBARI',
-    lendo: [[R, 'Vila Lambari.'], [A, 'Lambari é aquele peixinho prateado, miudinho.'], [R, 'Nome de peixe pequeno pra um lugar desse tamanho?'], [A, 'É pra ele não ficar metido.']],
-    dono: ['Vila Lambari. Porque aqui dentro ninguém é grande demais.', 'Eu bati a cabeça na porta quando inaugurei, mas o princípio é esse.'],
-    curiosidade: 'Lambari não é um peixe só: são mais de cem espécies diferentes com o mesmo apelido.', fecho: [[R, 'Todos se chamam lambari?'], ['dono', 'Igual Silva.']],
-  },
-} as const satisfies Record<string, NomeDoResort>;
-
-/** o nome que vale enquanto o Renan não escolhe */
-const PROVISORIO: keyof typeof NOMES = 'villa-koi';
-const pedido = typeof location === 'undefined' ? null : new URLSearchParams(location.search).get('nome');
-export const RESORT: NomeDoResort = NOMES[pedido && pedido in NOMES ? pedido as keyof typeof NOMES : PROVISORIO];
+export const RESORT: NomeDoResort = {
+  nome: 'Villa Koi', codigo: 'KOI', painel: 'VILLA KOI',
+  lendo: [[R, 'Villa… Koi.'], [A, 'Koi é carpa. Aquele peixão colorido de laguinho.'], [R, 'A gente vai dormir num lugar com nome de peixe.'], [A, 'De peixe CHIQUE.']],
+  dono: ['Koi é carpa, em japonês. Fui eu que batizei.', 'São três letras. Eu levei dois anos.'],
+  curiosidade: 'Em japonês, "koi" é carpa. Escrito de outro jeito, a mesma palavra é amor.', fecho: [[A, 'Então é Villa AMOR.'], ['dono', 'É Villa CARPA. …Mas pode ser os dois.']],
+};
 export const NOME_DO_RESORT = RESORT.nome;
 
 /** sabem o nome do lugar: viram na sala, ou já chegaram lá uma vez */

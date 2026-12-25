@@ -14,7 +14,6 @@ import { CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPOR
  *   ?aeroporto&estrada            a viagem de carro, de casa até o aeroporto (dirige quem o jogador controla)
  *   ?aeroporto&estacionamento     o estacionamento, com o carro na vaga do coração
  *   ?aeroporto&destinos           a sala dos destinos, com a ilhinha ainda embrulhada em nuvem; `&visto`, já aberta
- *   …&nome=petit-poisson         junto de qualquer um: o resort com outro nome da lista (`world/chales/nome.ts`)
  *   ?aeroporto&chales             o destino: os chalés do rio (`docs/CHALES.md`)
  *   ?aeroporto&chales&chegada     a cena de abertura outra vez (o Gravetinho na recepção); `&semChegada` pula
  *   ?aeroporto&chales&vip         o Chalé VIP por dentro

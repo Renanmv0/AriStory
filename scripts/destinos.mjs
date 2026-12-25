@@ -11,7 +11,7 @@
  *
  * O relógio é do TESTE (como no `ferias.mjs`): cada passo do jogo é de 0,05 s, e só a foto desenha.
  *
- * Uso: node scripts/destinos.mjs /tmp/de   (SO=fora|saguao|primeira|outras|coisas|peso|coplanar; QUEM=renan; CEL=1; SEM_FOTOS=1; NOME=petit-poisson)
+ * Uso: node scripts/destinos.mjs /tmp/de   (SO=fora|saguao|primeira|outras|coisas|peso|coplanar; QUEM=renan; CEL=1; SEM_FOTOS=1)
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -19,12 +19,12 @@ import { chromium } from 'playwright';
 const OUT = process.argv[2] ?? '/tmp/de', BASE = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173', CEL = process.env.CEL === '1', SO = process.env.SO?.split(','), IDS = process.env.IDS?.split(',');
 await mkdir(OUT, { recursive: true });
 const browser = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] });
-const NOME = process.env.NOME ? `&nome=${process.env.NOME}` : '', falhas = [], erros = [], ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) falhas.push(m); }, faz = (s) => !SO || SO.includes(s);
+const falhas = [], erros = [], ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) falhas.push(m); }, faz = (s) => !SO || SO.includes(s);
 const p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true } : { viewport: { width: 960, height: 600 } }); p.setDefaultTimeout(60000);
 p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 400)); });
 
 const abrir = async (q = '/?aeroporto&destinos', cena = 'sala-dos-destinos') => {
-  await p.evaluate(() => { try { sessionStorage.clear(); } catch { /* a página em branco */ } }); await p.goto(new URL(q + NOME, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction((c) => window.jogo?.current?.def?.id === c && !window.jogo.transitioning, cena); await p.waitForTimeout(cena === 'chales' ? 500 : 50);
+  await p.evaluate(() => { try { sessionStorage.clear(); } catch { /* a página em branco */ } }); await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction((c) => window.jogo?.current?.def?.id === c && !window.jogo.transitioning, cena); await p.waitForTimeout(cena === 'chales' ? 500 : 50);
   await p.evaluate((quem) => {
     const j = window.jogo; if (quem === 'renan' && j.playerName() !== 'Renan') j.swapCharacters();
     // ---- o relógio na mão: ninguém desenha fora da foto

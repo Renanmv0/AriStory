@@ -211,7 +211,7 @@ export const aeroporto: SceneDef = {
         g.som('carimbo'); g.setFlag(CHECKIN_FEITO);
         const sabem = sabemODestino(g); await g.lerCarta(cartaoDeEmbarque(lugar === 0, sabem));
         await conversa(g, sabem ? [[A, `"Para: ${RESORT.codigo}".`], [R, 'Parece nome de grupo de k-pop.'], [A, 'Parece férias.']] : [[A, 'O destino está escrito "a surpresa".'], [R, 'É que a gente ainda não escolheu.'], [A, 'Melhor ainda.']]);
-        g.unlock({ id: 'viagem-checkin', title: 'Check-in', place: 'Aeroporto', note: sabem ? `Dois cartões de embarque para ${RESORT.artigo} ${NOME_DO_RESORT}. Um do lado do outro.` : 'Dois cartões de embarque e nenhum destino escrito.', icon: '🎫' });
+        g.unlock({ id: 'viagem-checkin', title: 'Check-in', place: 'Aeroporto', note: sabem ? `Dois cartões de embarque para a ${NOME_DO_RESORT}. Um do lado do outro.` : 'Dois cartões de embarque e nenhum destino escrito.', icon: '🎫' });
         await cam.voltar(); g.lockPlayer(false);
         g.toast('Agora é despachar as malas', '🧳');
       },

@@ -41,7 +41,7 @@ condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesm
 5. ✅ por dentro: o Chalé VIP, a casa grande (com o DONO do condomínio) e o chalé dos dois;
 6. mais personagens (o dono do bilhete "Volto já. Fui ver o rio." é a porta aberta para um) e o MISTÉRIO.
 
-**Perguntas ao Renan:** qual dos quatro NOMES o resort leva (hoje vale "Villa Koi", provisório; trocar é uma linha em `world/chales/nome.ts`); os nomes e as falas dos castores, do urso e do peixe; o que fica, o que sai e o que falta no lugar; e
+**Perguntas ao Renan:** os nomes e as falas dos castores, do urso e do peixe; o que fica, o que sai e o que falta no lugar; e
 que tipo de mistério ele imagina.
 
 **O que ele pediu depois (2026-12-24)**, palavra por palavra — o detalhe em "O gacha, os chaveiros e o chalé especial":
@@ -85,7 +85,9 @@ que tipo de mistério ele imagina.
 
 E a descida de boia fica como está: "Por enquanto vamos deixar so a animação mesmo".
 
-**Provisório, à espera dele:** o nome do resort ("Villa Koi"), os nomes dos castores (Seu Toco, Dona Tora, Gravetinho), do
+**O nome do resort é VILLA KOI**, com dois L (escolha do Renan, 2026-12-25; `world/chales/nome.ts`).
+
+**Provisório, à espera dele:** os nomes dos castores (Seu Toco, Dona Tora, Gravetinho), do
 urso (Seu Aquino) e do peixe (Nemésio), TODAS as falas e os textos das memórias. O nome só aparece escrito na prancha do pórtico e no cartão da cena.
 
 ## O lugar

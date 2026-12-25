@@ -15,7 +15,6 @@ já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no 
   Bebito na vaga do coração (`eventos/aeroporto/atalhos.ts`);
 - **`?aeroporto&convite`** começa a história do começo: a questzinha do Capy, no clube (ver "As férias do Capy", no fim);
 - **`?aeroporto&destinos`** abre a sala dos destinos (a primeira vez), e **`?aeroporto&destinos&visto`**, com o destino já visto;
-  **`&nome=petit-poisson`** (ou `vila-peixe-lua`, `vila-lambari`) troca o nome do resort em tudo, para comparar;
 - a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as cinco cenas nem
   são registradas, a rota não entra no menu do carro, e nenhuma porta do jogo leva a elas;
 - **o elenco inteiro já está lá** (2026-12-22): a turma do saguão e da sala, o Ramón no alto-falante, a Amália na porta do
@@ -31,7 +30,7 @@ Saudade…), os adesivos das malas e os textos das memórias são meus. Se ele d
 Belly", do meme do pibble) e o CEO é um **pibble filhote**. O rosto e as cores são os do desenho que ele
 mandou, e as frases são "Wash my belly" e "Clean my belly".
 
-**O que falta decidir (perguntas ao Renan):** o NOME do resort, entre as opções de "A sala dos destinos", no fim; e quais adesivos das malas trocar pelos de verdade.
+**O que falta decidir (perguntas ao Renan):** quais adesivos das malas trocar pelos de verdade.
 
 ## O elenco do aeroporto
 
@@ -399,17 +398,11 @@ faz em `eventos/aeroporto/destinos.ts`):
 - memória: "O mundinho embaixo da nuvem". Depois dela o painel de partidas, o totem, o cartão de embarque e o portão mostram o NOME, no lugar de "???",
   e o próximo passo do diário deixa de sugerir a sala (ela é opcional: não trava o embarque).
 
-**O nome** mora num arquivo só, `world/chales/nome.ts` (`PROVISORIO` diz qual vale; `placaDoNome` pinta o letreiro): a placa do pórtico, o
-cartão da cena, as memórias, o painel, o folheto e a explicação do Seu Aquino leem dali. As quatro opções, à espera dele:
+**O nome é VILLA KOI**, com dois L (escolha do Renan, 2026-12-25). Koi é a carpa de jardim, e em japonês a mesma palavra dita é "amor".
+Mora num arquivo só, `world/chales/nome.ts` (`placaDoNome` pinta o letreiro): a placa do pórtico, o cartão da cena, as memórias, o painel, o
+folheto e a explicação do Seu Aquino leem dali.
 
-| nome | por quê |
-|---|---|
-| **Villa Koi** (a que está valendo, provisória) | koi é a carpa de jardim; em japonês, a mesma palavra dita é "amor" |
-| Petit Poisson | "peixinho" em francês |
-| Vila Peixe-Lua | o peixe-lua, que toma sol deitado de lado |
-| Vila Lambari | o peixinho de rio daqui |
-
-**Testar:** `node scripts/destinos.mjs /tmp/de` (`SO=fora|saguao|primeira|outras|coisas|peso|coplanar`, `QUEM=renan`, `CEL=1`, `SEM_FOTOS=1`, `NOME=`).
+**Testar:** `node scripts/destinos.mjs /tmp/de` (`SO=fora|saguao|primeira|outras|coisas|peso|coplanar`, `QUEM=renan`, `CEL=1`, `SEM_FOTOS=1`).
 
 **O que já custou foto:** o vão de um portal que TOCA a borda da forma não é `hole` (a triangulação falha e a parede sai maciça): é o
 contorno em ferradura. Janela aberta numa parede pintada precisa do furo NA PAREDE, e a vista mora para lá dela. E, na cena de assoprar, as
