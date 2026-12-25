@@ -34,13 +34,14 @@ condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesm
 
 1. ✅ o condomínio de chalés: o rio, a casa grande, a mata, os castores e o que se faz lá fora;
 2. ✅ a chegada: o aeroporto pequeno, o táxi e o estacionamento de terra (`docs/AEROPORTINHO.md`), com o avião indo de verdade para lá;
-3. no aeroporto grande, o lugar de ver os destinos (o globo e o painel de palhetas já existem no saguão);
+3. ✅ no aeroporto grande, o lugar de ver os destinos (2026-12-25): a sala dos destinos, com o resort numa ilha flutuante
+   (`docs/VIAGEM-DOS-BEBITOS.md`, "A sala dos destinos e o nome do resort");
 4. ~~a questzinha no clube ou no Villa-Lobos: alguém conta que tem um aeroporto perto~~ — FEITA (2026-12-25): o Capy de férias
    (`docs/VIAGEM-DOS-BEBITOS.md`, "As férias do Capy"), que termina aqui, com ele de molho numa tina ao lado do ofurô;
 5. ✅ por dentro: o Chalé VIP, a casa grande (com o DONO do condomínio) e o chalé dos dois;
 6. mais personagens (o dono do bilhete "Volto já. Fui ver o rio." é a porta aberta para um) e o MISTÉRIO.
 
-**Perguntas ao Renan:** o nome do resort; os nomes e as falas dos castores, do urso e do peixe; o que fica, o que sai e o que falta no lugar; e
+**Perguntas ao Renan:** qual dos quatro NOMES o resort leva (hoje vale "Villa Koi", provisório; trocar é uma linha em `world/chales/nome.ts`); os nomes e as falas dos castores, do urso e do peixe; o que fica, o que sai e o que falta no lugar; e
 que tipo de mistério ele imagina.
 
 **O que ele pediu depois (2026-12-24)**, palavra por palavra — o detalhe em "O gacha, os chaveiros e o chalé especial":
@@ -84,8 +85,8 @@ que tipo de mistério ele imagina.
 
 E a descida de boia fica como está: "Por enquanto vamos deixar so a animação mesmo".
 
-**Provisório, à espera dele:** o nome da cena ("Os chalés do rio"), os nomes dos castores (Seu Toco, Dona Tora, Gravetinho), do
-urso (Seu Aquino) e do peixe (Nemésio), TODAS as falas e os textos das memórias. Não há placa com nome em lugar nenhum do resort, de propósito.
+**Provisório, à espera dele:** o nome do resort ("Villa Koi"), os nomes dos castores (Seu Toco, Dona Tora, Gravetinho), do
+urso (Seu Aquino) e do peixe (Nemésio), TODAS as falas e os textos das memórias. O nome só aparece escrito na prancha do pórtico e no cartão da cena.
 
 ## O lugar
 
@@ -109,7 +110,7 @@ floresta. Seis chalezinhos (o do coração é o dos dois), a fogueira, o ofurô,
 | a chegada | a **recepção do Gravetinho** (abaixo) e o **mural dos chaveiros** |
 | as portas | a **casa grande** (aberta: é lá que se fala com o dono), o **chalé do coração** (só com a chave que ele dá) e o Chalé VIP |
 
-Memórias: "O recepcionista oficial", "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da barragem", "O mural dos chaveiros".
+Memórias: "O recepcionista oficial", "Rio abaixo", "Nós três no rio", "Sopa de bebito", "Padrinhos da barragem", "O mural dos chaveiros", "A carpa que cospe".
 
 ## A cena de abertura: o recepcionista oficial
 
@@ -253,6 +254,19 @@ cozinha de boneca, a mesinha com a cesta de boas-vindas (biscoito em forma de es
 consegue) e o livro de visitas, onde o hóspede do último chalé também assinou, sem nome. O que se faz está em
 `eventos/chales/dentroDoNossoChale.ts`: a primeira vez, a cama (beijinho, conchinha, cochilar), o sofá, a cesta, a cozinha e o livro.
 
+## Os peixes do Seu Aquino (2026-12-25)
+
+Pedido do Renan: "nos lugares não precisa encher de peixe, mas colocar alguns detalhes em alguns lugares, pois o seu Aquino, chefe do
+resort, adora peixes". São seis, um por canto (`world/chales/peixesDoAquino.ts`, as conversas em `eventos/chales/osPeixes.ts`):
+
+- a **prancha do pórtico**, com o nome do resort e os dois peixinhos se beijando;
+- as **carpas de pano** (o koinobori) na beira do rio, perto da ponte: três, nadando no vento ("A preta é você. A laranja sou eu.");
+- a **fonte da carpa**, entre a casa grande e a fogueira: fazer carinho nela faz ela cuspir em quem fez; memória "A carpa que cospe";
+- o **cata-vento** da casa grande, que era de castor e virou carpa;
+- a **almofada de peixe** no sofazinho do chalé do coração, e a **torneira de latão** da banheira do Chalé VIP.
+
+E o Seu Aquino explica de onde vem o nome (é a primeira das conversas sobre o condomínio), com uma curiosidade VERDADEIRA do Nemésio.
+
 ## O mapa do código
 
 - `src/world/chales/planta.ts` — **o rio é UMA conta**: por onde ele passa, a largura, a margem, o nível (com o degrau da
@@ -262,11 +276,11 @@ consegue) e o livro de visitas, onde o hóspede do último chalé também assino
   beira e das pedras, o fundo de seixos que aparece no raso, `marola(x, z, força)` e `rastro(vaga, …)` (0 é o Gravetinho, 1 é
   a boia); e a água que cai (a cachoeira, as bicas da barragem);
 - `src/world/chales/`: `terreno` (o gramado, o barranco em que se pisa, a malha do rio), `cachoeira`, `casaGrande`,
-  `chalezinho` (uma ficha por chalé, `JEITOS`), `travessias` (a ponte, as pedras, o cais, a boia), `trilhas`, `floresta`
+  `nome` (o nome do resort e o letreiro), `peixesDoAquino`, `chalezinho` (uma ficha por chalé, `JEITOS`), `travessias` (a ponte, as pedras, o cais, a boia), `trilhas`, `floresta`
   (tudo em lote por pedaço do mapa), `barragem`, `cantinhos` (o pórtico, os lampiões, o ofurô, a roda da fogueira, a árvore
   roída), `muralDeChaveiros`, `recepcao`, `barquinho`, `construcao` e `kit` (as peças de madeira e pedra que as outras usam);
 - `src/entities/bichos/chales/Castor.ts` — uma classe e uma ficha por castor, no molde dos funcionários do aeroporto;
-- `src/eventos/chales/`: `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `chegada`, `mural`, `girarARoda`, `pescaria`;
+- `src/eventos/chales/`: `osPeixes`, `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `chegada`, `mural`, `girarARoda`, `pescaria`;
 - `src/scenes/chales.ts` só monta. Os sons são `rioCorrendo`, `cachoeira`, `roer`, `raboNoBarro` e `eco`; a música, o clima
   `chales`.
 
@@ -322,3 +336,6 @@ pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/
 - **O peso** (vista de longe): 315 a 419 desenhos (o salão do VIP, 253; a casa grande por dentro, 294; o chalé do coração, 209) e 424 a 633 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
   veio viram uma malha só com a cor nos vértices (`juntarCores`, `world/fundir.ts`): um quarto dos desenhos a menos, a mesma
   imagem pixel a pixel.
+- **Peixe em pé se lê de PERFIL**: a carpa da fonte, de costas para a câmera, era um fuso cinza. O giro põe o perfil para a câmera de sempre, e
+  os bigodinhos é que separam carpa de tubarão. Lampião na frente da fonte pediu a tomada pelo outro lado.
+- **O que voa alto (as carpas de pano) pede a dupla EMBAIXO**, virada para a câmera: do lado do mastro, no celular em pé, ela saía do quadro.

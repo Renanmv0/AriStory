@@ -26,6 +26,7 @@ import { Chalezinho, JEITOS } from '../world/chales/chalezinho';
 import { ChaleVip } from '../world/chales/chaleVip';
 import { floresta, livreNaMata } from '../world/chales/floresta';
 import { pesqueiro } from '../world/chales/pesqueiro';
+import { FonteDaCarpa, Koinobori } from '../world/chales/peixesDoAquino';
 import { RECEPCAO, recepcaoDoGravetinho } from '../world/chales/recepcao';
 import { RodaDaSorte } from '../world/chales/rodaDaSorte';
 import type { MuralDeChaveiros } from '../world/chales/muralDeChaveiros';
@@ -35,6 +36,8 @@ import { LAMPIOES, pintarAsTrilhas, pintarCom, terraBatida } from '../world/chal
 import { PILASTRAS_DA_PONTE, boiaDeDois, caisDaBoia, pedrasDePular, ponteDosChales } from '../world/chales/travessias';
 import { fundirComoFundo } from '../world/fundir';
 import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../world/moveisDeUsar';
+import { NOME_DO_RESORT } from '../world/chales/nome';
+import { osPeixesDoAquino } from '../eventos/chales/osPeixes';
 
 /**
  * OS CHALÉS DO RIO, o destino da viagem dos bebitos (`docs/CHALES.md`; o nome é provisório): um condomínio de chalés na
@@ -50,8 +53,8 @@ export const depuracaoDosChales = { doRio, piso: pisoDosChales, pisoDoVip: pisoD
 
 export const chales: SceneDef = {
   id: 'chales',
-  name: 'Os chalés do rio',
-  subtitle: 'aqui o relógio é o rio',
+  name: NOME_DO_RESORT,
+  subtitle: 'chalés do rio · aqui o relógio é a água',
   ambient: AMBIENTE,
   spawn: { x: LUGARES.portico.x + 1.4, z: LUGARES.portico.z, facing: Math.PI / 2 },
   // (quem sai do Chalé VIP pisa no deque, de costas para a porta)
@@ -76,6 +79,9 @@ export const chales: SceneDef = {
     const mata = floresta(vento), nuvens = new NuvensAoLonge(); w.root.add(mata.grupo, mata.longe, nuvens.group);
     w.add(w.place(porticoDeTroncos(), LUGARES.portico.x, 0, LUGARES.portico.z, LUGARES.portico.giro)); w.add(lampioesDaTrilha([...LAMPIOES, ...LAMPIOES_DO_LOTE]));
     const recepcao = w.add(w.place(recepcaoDoGravetinho(), RECEPCAO.x, 0, RECEPCAO.z, RECEPCAO.giro));
+    // os peixes do Seu Aquino: as carpas de pano nadando no vento e a fonte
+    const carpas = new Koinobori(), fonte = new FonteDaCarpa(); w.add(w.place(carpas.group, LUGARES.carpas.x, 0, LUGARES.carpas.z, LUGARES.carpas.giro)); w.add(w.place(fonte.group, LUGARES.fonte.x, 0, LUGARES.fonte.z, LUGARES.fonte.giro));
+    w.blockCircle(LUGARES.carpas.x, LUGARES.carpas.z, 0.26); w.blockCircle(LUGARES.fonte.x, LUGARES.fonte.z, FonteDaCarpa.RAIO + 0.08);
     const ofuro = new Ofuro(); w.add(w.place(ofuro.group, LUGARES.ofuro.x, 0, LUGARES.ofuro.z, 0.7));
     const fogo = w.add(w.place(fogueiraDeChao(), LUGARES.fogueira.x, 0, LUGARES.fogueira.z, 0.78)); w.add(w.place(rodaDaFogueira(), LUGARES.fogueira.x, 0, LUGARES.fogueira.z));
     const rede = w.add(w.place(redeComSuporte(), LUGARES.rede.x, 0, LUGARES.rede.z, LUGARES.rede.giro));
@@ -88,6 +94,7 @@ export const chales: SceneDef = {
     chaleVipPorFora(w, { cam, t: t0 });
     const chegada = chegadaDosChales(w, { ...comuns, boia, balcao: recepcao });
     // o táxi espera do lado de fora do pórtico, no estacionamento de terra
+    osPeixesDoAquino(w, { cam, t: t0, fonte, carpas });
     const taxi = taxiNoEstacionamento(w, { cam, t: t0 });
     let primeiro = true, t = 0;
     w.onUpdate((dt) => {
@@ -95,7 +102,7 @@ export const chales: SceneDef = {
       t += dt;
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
-      ofuro.update(dt); capy.update(dt); animarFogueira(fogo, t); turma.update(dt);
+      ofuro.update(dt); carpas.update(dt); fonte.update(dt); capy.update(dt); animarFogueira(fogo, t); turma.update(dt);
       descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt);
     });
   },

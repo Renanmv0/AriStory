@@ -2223,3 +2223,14 @@ O Renan não gosta de janela pintada: atrás do vidro mora um cômodo modelado, 
   foi escrito volta do save ao montar.
 - **Papel colado numa malha é FILHO dela, e tudo bem**: a junção passa os filhos para o dono (`salvarFilhos`, `world/fundir.ts`).
   Antes ela os perdia sem avisar.
+
+## Peixe (`world/chales/peixesDoAquino.ts`)
+
+- **O corpo é um tubo de lado achatado** (`corpoDePeixe(centro, perfil)`): a curva no plano `XY`, a boca no começo, e o perfil dá a largura e a
+  altura em cada ponto. O `v` do UV vai da barriga ao lombo e os dois lados se espelham, então UMA pele em canvas (`peleDeCarpa`: escama, olho,
+  guelra, barriga clara) veste os dois. A emenda da volta tem a normal costurada, senão sobra um risco de luz.
+- **O mesmo tubo VIVO é a carpa de pano** (`Koinobori`): a curva é a onda do vento e a malha é refeita no quadro sem criar nada (três tubos de
+  208 vértices numa malha só, cada um com a sua faixa da pele). Aberto na boca e de dois lados; o rabo chato em leque sai do próprio perfil.
+- **Barbilhão separa carpa de tubarão**, e o peixe em pé se vira de PERFIL para a câmera de sempre.
+- **O que voa junto é UMA malha**: aro e cordinha soltos eram um desenho cada (mais a sombra). Eles entram na malha das carpas, com o UV
+  apontando para uma tirinha de latão e de creme no pé da mesma pele.

@@ -4,7 +4,7 @@ import { FASES_DO_PRESENTE, FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO,
 import { CAPY_CONVIDOU, CAPY_DE_MOLHO, CAPY_EMBARCOU, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA } from './feriasDoCapy/fase';
 import { pedirViagem } from '../bebitoMobile/rota';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, CONHECEU_O_DONO, RECEBIDOS, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO } from '../chales/acesso';
-import { CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
+import { CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CENA_DOS_DESTINOS, DESTINO_VISTO, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
 
 /**
  * OS ATALHOS DO TESTE DO AEROPORTO (só no `?aeroporto`, que tem um save à parte):
@@ -13,6 +13,8 @@ import { CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPOR
  *   ?aeroporto&convite            o clube, com o Capy arrumando a mala: a questzinha desde o começo (outra vez)
  *   ?aeroporto&estrada            a viagem de carro, de casa até o aeroporto (dirige quem o jogador controla)
  *   ?aeroporto&estacionamento     o estacionamento, com o carro na vaga do coração
+ *   ?aeroporto&destinos           a sala dos destinos, com a ilhinha ainda embrulhada em nuvem; `&visto`, já aberta
+ *   …&nome=petit-poisson         junto de qualquer um: o resort com outro nome da lista (`world/chales/nome.ts`)
  *   ?aeroporto&chales             o destino: os chalés do rio (`docs/CHALES.md`)
  *   ?aeroporto&chales&chegada     a cena de abertura outra vez (o Gravetinho na recepção); `&semChegada` pula
  *   ?aeroporto&chales&vip         o Chalé VIP por dentro
@@ -39,7 +41,7 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     if (sessionStorage.getItem('aristory.convite')) return undefined;
     sessionStorage.setItem('aristory.convite', '1');
     // (a questzinha do zero: ninguém convidou, ninguém viajou, e o Bebito na garagem de casa)
-    for (const f of [CAPY_CONVIDOU, CAPY_EMBARCOU, CAPY_DE_MOLHO, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA, CHECKIN_FEITO, MALAS_DESPACHADAS, EMBARCADOS, VOANDO, LA_NO_DESTINO, CHEGARAM_NA_CIDADEZINHA, 'viagem:carro-posto']) g.setFlag(f, false);
+    for (const f of [CAPY_CONVIDOU, CAPY_EMBARCOU, CAPY_DE_MOLHO, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA, CHECKIN_FEITO, MALAS_DESPACHADAS, EMBARCADOS, VOANDO, LA_NO_DESTINO, CHEGARAM_NA_CIDADEZINHA, DESTINO_VISTO, 'viagem:carro-posto']) g.setFlag(f, false);
     carroNoAeroporto(false); return 'clube';
   }
   if (params.has('estrada')) {
@@ -60,6 +62,7 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     if (params.has('coracao')) { g.setFlag(CONHECEU_O_DONO); g.setFlag(TEM_A_CHAVE_DO_CORACAO); return CENA_DO_NOSSO_CHALE; }
     return params.has('casa') ? CENA_DA_CASA_GRANDE : CENA_DOS_CHALES;
   }
+  if (params.has('destinos')) { g.setFlag(DESTINO_VISTO, params.has('visto')); return CENA_DOS_DESTINOS; }
   if (params.has('estacionamento')) { carroNoAeroporto(true); return 'estacionamento-do-aeroporto'; }
   // (na primeira vez, o carro já está lá fora; depois ele fica onde a dupla o deixou)
   if (!g.flag('viagem:carro-posto')) { g.setFlag('viagem:carro-posto'); carroNoAeroporto(true); }

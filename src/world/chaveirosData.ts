@@ -32,7 +32,7 @@ const PERSONAGENS: readonly Linha[] = [
   ['cookie', 'Cookie', 'Cookie com o bilhete', 'Cookie de ouro'],
   ['jean-luc', 'Jean-Luc', 'Jean-Luc campeão', 'Jean-Luc de ouro'],
   ['josefina', 'Josefina', 'Josefina com o regador', 'Josefina de ouro'],
-  ['capy', 'Capy', 'Capy na boia', 'Capy de ouro'],
+  ['capy', 'Capy', 'Capy de unicórnio', 'Capy de ouro'],
   ['gravetinho', 'Gravetinho', 'Gravetinho no serviço', 'Gravetinho de ouro'],
   ['pibble', 'Pibble', 'Pibble no banho', 'Pibble de ouro'],
   ['cinnamoroll', 'Cinnamoroll', 'Cinnamoroll na nuvem', 'Cinnamoroll de ouro'],

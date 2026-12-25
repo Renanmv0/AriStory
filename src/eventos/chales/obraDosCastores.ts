@@ -12,6 +12,7 @@ import { Particulas } from '../../world/particulas';
 import { A, R, conversa, suave, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
 import { prosaDePerto } from '../aeroporto/prosa';
 import { DIQUE_DA_TORA, type TurmaDosCastores } from './castores';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * A OBRA DOS CASTORES: conversar com a família e ajudar na barragem. O Seu Toco grita "madeira!" e a árvore não cai; a
@@ -126,7 +127,7 @@ export function obraDosCastores(w: WorldBuilder, o: { cam: CameraDePerto; t: Rel
     await g.escurecerTela(true);
     for (const q of antes) { q.c.group.position.copy(q.p); q.c.group.rotation.y = q.giro; q.c.tarefa = q.tarefa; } turma.soltar(true); g.releasePlayer(a[0], a[1], 0); g.releaseCompanion(b[0], b[1], 0); g.lockPlayer(true);
     await t.esperar(0.3); await g.escurecerTela(false);
-    g.unlock({ id: 'chales-barragem', title: 'Padrinhos da barragem', place: 'Os chalés do rio', note: 'Cinco gravetos, três rabadas e um coração em cima do dique. A obra mais importante das férias.', icon: '🦫' });
+    g.unlock({ id: 'chales-barragem', title: 'Padrinhos da barragem', place: NOME_DO_RESORT, note: 'Cinco gravetos, três rabadas e um coração em cima do dique. A obra mais importante das férias.', icon: '🦫' });
   };
   w.interact({
     id: 'chales:tora', x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, radius: 1.7, label: 'Falar com a castora do lenço', icon: '🦫', highlight: tora.group,

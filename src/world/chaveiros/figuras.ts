@@ -123,7 +123,18 @@ export const PRIMEIRA_LEVA: Record<FiguraDaPrimeiraLeva, Monta> = {
     for (const y of [0.045, 0.165]) f.peca(new THREE.TorusGeometry(1.03, 0.045, 5, 26, 2.1).rotateZ(Math.PI / 2 - 1.05).rotateX(Math.PI / 2), P.salvaVidasBranco, [0, y, 0], undefined, [0.36, 0.36, 0.325]);
     f.peca(new THREE.CylinderGeometry(1.012, 1.012, 0.05, 24, 1, true, 1.0, Math.PI * 2 - 2.0), P.salvaVidasBranco, [0, 0.105, 0], undefined, [0.36, 1, 0.325]);
     for (const [x, g] of [[-0.12, 0.1], [-0.075, 0.07]] as const) f.peca(new THREE.CapsuleGeometry(0.009, g * 0.7, 3, 5), P.oculosEsportivoReflexo, [x, 0.105, Math.sqrt(Math.max(0, 1 - (x / 0.372) ** 2)) * 0.342], [0, 0, -0.5]);
-    if (rara) f.peca(new THREE.TorusGeometry(0.31, 0.105, 12, 36).rotateX(Math.PI / 2), (x, _y, z) => (Math.floor((Math.atan2(z, x) + Math.PI + 0.39) / (Math.PI / 4)) % 2 ? P.salvaVidasVermelho : P.salvaVidasBranco), [0, -0.4, 0], undefined, [1.15, 1, 0.92]);
+    if (!rara) return { topo: 0.33 };
+    // a RARA: na boia de unicórnio (a do ofurô, `boiaDeUnicornio` em `world/aeroporto/coisasDoCapy.ts`). A cabeça dela fica do
+    // lado, um tico à frente: na frente, ela tapava o focinho dele
+    const rosa = P.unicornioRosa, giro = 0.5, S = 1.42, onde: P3 = [0.44, -0.24, 0.15], cg = Math.cos(giro), sg = Math.sin(giro), u = (x: number, y: number, z: number): P3 => [onde[0] + (x * cg + z * sg) * S, onde[1] + y * S, onde[2] + (z * cg - x * sg) * S], vira: P3 = [0, giro, 0];
+    f.peca(new THREE.TorusGeometry(0.31, 0.105, 14, 40).rotateX(Math.PI / 2), rosa, [0, -0.4, 0], undefined, [1.15, 1, 0.92]);
+    f.tubo(rosa, [u(-0.055, -0.115, -0.02), u(-0.02, -0.05, 0), u(0, 0.045, 0.01)], 0.086, 8, 14); f.bola(rosa, [0.074 * S, 0.076 * S, 0.082 * S], u(0, 0.055, 0.012), vira, 18); f.bola(P.unicornioClaro, [0.056 * S, 0.049 * S, 0.062 * S], u(0, 0.028, 0.082), vira, 14);
+    for (const q of [-1, 1]) { f.peca(new THREE.ConeGeometry(0.024 * S, 0.06 * S, 9).scale(1, 1, 0.6).rotateZ(-q * 0.32), rosa, u(q * 0.05, 0.135, -0.006), vira); f.peca(new THREE.ConeGeometry(0.012 * S, 0.036 * S, 7).scale(1, 1, 0.5).rotateZ(-q * 0.32), P.unicornioClaro, u(q * 0.0495, 0.131, 0.01), vira); f.bola(P.chaveiroOlho, [0.0125 * S, 0.018 * S, 0.0105 * S], u(q * 0.063, 0.066, 0.05), vira, 9); f.bola(0xffffff, [0.0045 * S, 0.0062 * S, 0.0045 * S], u(q * 0.0665, 0.073, 0.0585), vira, 5); f.bola(P.unicornioCrina, [0.0055 * S, 0.0065 * S, 0.0055 * S], u(q * 0.02, 0.036, 0.139), vira, 6); }
+    f.peca(new THREE.ConeGeometry(0.021 * S, 0.125 * S, 12).translate(0, 0.05 * S, 0).rotateX(0.42), P.boutiqueOuro, u(0, 0.118, 0.046), vira);
+    f.tubo(P.unicornioClaro, Array.from({ length: 20 }, (_, i) => { const k = i / 19, r = 0.0215 * (1 - k) + 0.001, a = k * Math.PI * 6, y = -0.006 + k * 0.112, z = Math.cos(a) * r; return u(Math.sin(a) * r, 0.118 + y * Math.cos(0.42) - z * Math.sin(0.42), 0.046 + y * Math.sin(0.42) + z * Math.cos(0.42)); }), 0.0052, 38, 4);
+    [P.unicornioCrina, P.unicornioLilas, P.unicornioCrina, P.unicornioLilas, P.unicornioCrina].forEach((cor, i) => { const k = i / 4; f.bola(cor, [0.031 * S, 0.037 * S, 0.033 * S], u(-0.004, 0.128 - k * 0.2, -0.046 - Math.sin(k * 2.4) * 0.03), vira, 10); }); f.bola(P.unicornioLilas, [0.027 * S, 0.022 * S, 0.034 * S], u(0.008, 0.128, 0.02), vira, 10);
+    // o rabinho, do outro lado do anel
+    for (const [x, y, z, r, cor] of [[-0.45, -0.33, -0.06, 0.05, P.unicornioCrina], [-0.5, -0.29, -0.07, 0.043, P.unicornioLilas], [-0.535, -0.31, -0.075, 0.033, P.unicornioCrina]] as const) f.bola(cor, [r, r, r], [x, y, z], undefined, 9);
     return { topo: 0.33 };
   },
 

@@ -15,6 +15,7 @@ import { A, CARAMELO as C, conversa, prosaDePerto, R, type Fala } from '../aerop
 import { dePosto } from '../aeroporto/turmaDoSaguao';
 import { MalasNaMao } from '../aeroporto/malasNaMao';
 import { CENA_DO_TAXI, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, VOANDO } from '../ViagemDosBebitos';
+import { NOME_DO_RESORT, RESORT } from '../../world/chales/nome';
 import { voosDoCampo } from './chegadaDoAviao';
 import { EmCena, type Passo } from './oCaramelo';
 
@@ -113,7 +114,7 @@ export function montarOCampo(w: WorldBuilder, d: DoCampo): Campo {
   w.onUpdate(() => falar.moveTo(caramelo.x, caramelo.z));
   const pegarOTaxi = async (g: GameAPI): Promise<void> => {
     if (g.flag(MALAS_DESPACHADAS)) { await conversa(g, [[A, 'Renan! As malas!'], [R, 'Estão com a Esteira, lá no campo.']]); return; }
-    if (await g.ask('O táxi está livre. Pra onde?', ['Pros chalés do rio', 'Ainda não']) !== 0) return; g.lockPlayer(true); falar.enabled = false; const primeira = !g.flag(JA_FORAM_DE_TAXI), X = L.taxi.x, Z = L.taxi.z;
+    if (await g.ask('O táxi está livre. Pra onde?', [`${RESORT.artigo === 'a' ? 'Pra' : 'Pro'} ${NOME_DO_RESORT}`, 'Ainda não']) !== 0) return; g.lockPlayer(true); falar.enabled = false; const primeira = !g.flag(JA_FORAM_DE_TAXI), X = L.taxi.x, Z = L.taxi.z;
     g.releasePlayer(X - 0.35, Z - 1.78, 2.45); g.releaseCompanion(X - 1.2, Z - 1.68, 2.3); g.lockPlayer(true); g.holdCompanion(X + 1.0, Z - 3.6); caramelo.vestir('taxi', true); ele.por(X + 0.85, Z - 1.62, -2.6, 'esperar');
     await cam.ir({ de: V(X + 1.7, 1.7, Z - 4.6), deEmPe: V(X + 2.5, 2.05, Z - 6.2), para: V(X - 0.2, 0.95, Z - 1.2), fov: 48, fovEmPe: 66, fixa: true }, 1.2);
     if (primeira) await ele.falas(g, [[R, 'Você também é primo?'], [C, 'Eu? Não.', 'esperar'], [C, '…Sou.', 'procurar'], [C, 'Pra onde, meus queridos?', 'orgulho'], [A, 'Pros chalés do rio!'], [C, 'Conheço! É o único lugar que eu conheço.', 'apontar']]); else await ele.falas(g, [[C, 'Chalés? Já tô com o caminho na cabeça. Só cabe esse.', 'orgulho']]);

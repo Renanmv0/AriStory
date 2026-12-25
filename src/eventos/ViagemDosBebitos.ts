@@ -30,6 +30,10 @@ export const chaveirosNestaPagina = viagemNestaPagina;
 
 /** a cena em que o `?aeroporto` abre */
 export const CENA_DO_AEROPORTO = 'aeroporto';
+/** os dois já viram para onde vão, na sala dos destinos */
+export const DESTINO_VISTO = 'viagem:destino-visto';
+/** a sala dos destinos, ao lado do painel de partidas do aeroporto grande */
+export const CENA_DOS_DESTINOS = 'sala-dos-destinos';
 /** o destino: o condomínio de chalés no rio (`docs/CHALES.md`) */
 export const CENA_DOS_CHALES = 'chales';
 /** o aeroportinho da cidade de lá, por fora e por dentro, e a estradinha do táxi */

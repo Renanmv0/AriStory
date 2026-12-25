@@ -13,7 +13,7 @@ import { montarACorrida } from '../eventos/aeroporto/corridaDeCarrinho';
 import { montarOCeo } from '../eventos/aeroporto/ceo';
 import { oCapyNaFila } from '../eventos/aeroporto/feriasDoCapy/naViagem';
 import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
-import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
+import { CENA_DOS_DESTINOS, CHECKIN_FEITO, DESTINO_VISTO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { carroElegante } from '../world/aeroporto/carrosElegantes';
 import { fundir, fundirComoFundo } from '../world/fundir';
@@ -35,6 +35,9 @@ import {
   lixeirasDeReciclar, orelhao, PainelDePalhetas, RelogiosDoMundo,
 } from '../world/aeroporto/mobiliario';
 import { BASE_DO_14_BIS, QuatorzeBis } from '../world/aeroporto/quatorzeBis';
+import { portalDosDestinos } from '../world/aeroporto/salaDosDestinos';
+import { NOME_DO_RESORT, RESORT, sabemODestino } from '../world/chales/nome';
+import { tramaDeTecido } from '../world/texturasDeCasa';
 import { granitoDoSaguao, pisoTatil, silhuetaDeAviao } from '../world/aeroporto/texturasDoAeroporto';
 import type { WorldBuilder } from '../world/WorldBuilder';
 
@@ -58,6 +61,8 @@ import type { WorldBuilder } from '../world/WorldBuilder';
  */
 const W = 44, D = 30, X0 = -W / 2, X1 = W / 2, Z0 = -D / 2, Z1 = D / 2;
 const PORTA_X = 2;
+/** o portal da sala dos destinos, entre a coluna do canto e o painel de partidas */
+const PORTAL_X = -18.72;
 const ILHA = { x: 1, z: Z0 + 2.95, n: 6 } as const;
 const EMBARQUE_Z = -7.6, ACHADOS_Z = -2.7, CAFE_Z = 3.4, LEMBRANCAS_Z = 10.7;
 const DESPACHOS = [{ x: 13.0, n: 1 }, { x: 15.4, n: 2 }] as const;
@@ -101,7 +106,8 @@ function chao(w: WorldBuilder): void {
 }
 
 function paredes(w: WorldBuilder): void {
-  const fundo = paredeDoTerminal(W);
+  // (o vão é o do portal da sala dos destinos, à esquerda do painel de partidas)
+  const fundo = paredeDoTerminal(W, [{ x: PORTAL_X, l: 2.36, a: 3.06 }]);
   w.add(fundir(w.place(fundo, 0, 0, Z0)));
   const lado = paredeDoTerminal(D, [{ x: -EMBARQUE_Z, l: EntradaDoEmbarque.LARGURA, a: 2.7 }]);
   w.add(fundir(w.place(lado, X0, 0, 0, Math.PI / 2)));
@@ -119,7 +125,7 @@ export const aeroporto: SceneDef = {
   subtitle: 'terminal dos bebitos · saguão',
   ambient: AMBIENTE,
   spawn: { x: PORTA_X, z: 12, facing: Math.PI },
-  entries: { porta: { x: PORTA_X, z: 12.4, facing: Math.PI }, embarque: { x: X0 + 3.4, z: EMBARQUE_Z, facing: Math.PI / 2 } },
+  entries: { porta: { x: PORTA_X, z: 12.4, facing: Math.PI }, embarque: { x: X0 + 3.4, z: EMBARQUE_Z, facing: Math.PI / 2 }, destinos: { x: PORTAL_X, z: Z0 + 1.75, facing: 0 } },
   build(w) {
     chao(w);
     paredes(w);
@@ -193,7 +199,7 @@ export const aeroporto: SceneDef = {
     w.interact({
       id: 'aeroporto:totem', x: 13.3, z: -2.5, radius: 2.3, label: 'Fazer o check-in no totem', icon: '🎫', highlight: totens[1], priority: 1,
       onInteract: async (g) => {
-        if (g.flag(CHECKIN_FEITO)) { if (await g.ask('O check-in já está feito.', ['Ver os cartões de embarque', 'Deixa']) === 0) await g.lerCarta(cartaoDeEmbarque()); return; }
+        if (g.flag(CHECKIN_FEITO)) { if (await g.ask('O check-in já está feito.', ['Ver os cartões de embarque', 'Deixa']) === 0) await g.lerCarta(cartaoDeEmbarque(true, sabemODestino(g))); return; }
         g.lockPlayer(true);
         await cam.ir({ de: new THREE.Vector3(14.5, 2.0, -1.2), para: new THREE.Vector3(13.3, 1.2, -3.5), fov: 44 });
         g.som('clique');
@@ -203,9 +209,9 @@ export const aeroporto: SceneDef = {
         await conversa(g, lugar === 0 ? [[A, 'A janela é minha!'], [R, 'E o meu ombro também, pelo visto.']] : [[R, 'Corredor? Você sempre quer a janela.'], [A, 'Eu quero ir no banheiro sem pular ninguém.']]);
         g.setFlag('viagem:na-janela', lugar === 0);
         g.som('carimbo'); g.setFlag(CHECKIN_FEITO);
-        await g.lerCarta(cartaoDeEmbarque(lugar === 0));
-        await conversa(g, [[A, 'O destino está escrito "a surpresa".'], [R, 'É que a gente ainda não escolheu.'], [A, 'Melhor ainda.']]);
-        g.unlock({ id: 'viagem-checkin', title: 'Check-in', place: 'Aeroporto', note: 'Dois cartões de embarque e nenhum destino escrito.', icon: '🎫' });
+        const sabem = sabemODestino(g); await g.lerCarta(cartaoDeEmbarque(lugar === 0, sabem));
+        await conversa(g, sabem ? [[A, `"Para: ${RESORT.codigo}".`], [R, 'Parece nome de grupo de k-pop.'], [A, 'Parece férias.']] : [[A, 'O destino está escrito "a surpresa".'], [R, 'É que a gente ainda não escolheu.'], [A, 'Melhor ainda.']]);
+        g.unlock({ id: 'viagem-checkin', title: 'Check-in', place: 'Aeroporto', note: sabem ? `Dois cartões de embarque para ${RESORT.artigo} ${NOME_DO_RESORT}. Um do lado do outro.` : 'Dois cartões de embarque e nenhum destino escrito.', icon: '🎫' });
         await cam.voltar(); g.lockPlayer(false);
         g.toast('Agora é despachar as malas', '🧳');
       },
@@ -257,7 +263,7 @@ export const aeroporto: SceneDef = {
     }
 
     // ============================================================ o painel de palhetas
-    const painel = new PainelDePalhetas(); depuracaoDoAeroporto.painel = painel;
+    const painel = new PainelDePalhetas(sabemODestino(g0) ? RESORT.painel : undefined); depuracaoDoAeroporto.painel = painel;
     w.root.userData.painelDePalhetas = painel; w.add(fundir(w.place(painel.group, -13.6, 2.72, Z0 + 0.02)));
     let tac = 0; painel.aoBater = () => { if (tac++ % 2 === 0 && Math.hypot(g0.playerPosition().x + 13.6, g0.playerPosition().z - Z0) < 13) g0.som('palheta'); };
     let quando = 14; w.onUpdate((dt) => { quando -= dt; if (quando < 0) { quando = 26; painel.bater(); } painel.update(dt); });
@@ -266,11 +272,16 @@ export const aeroporto: SceneDef = {
       onInteract: async (g) => {
         g.lockPlayer(true); await cam.ir({ de: new THREE.Vector3(-12.6, 2.6, Z0 + 5.6), para: new THREE.Vector3(-13.6, 2.6, Z0), fov: 50 });
         painel.bater(); await t.esperar(2.6);
-        await conversa(g, [[A, 'Caracas, portão sete… embarcando agora.'], [R, 'Um dia é esse.'], [A, 'Um dia é esse.'], [R, 'Olha o último. "Ainda não sei", portão coração.'], [A, 'Esse é o nosso!']]);
+        await conversa(g, [[A, 'Caracas, portão sete… embarcando agora.'], [R, 'Um dia é esse.'], [A, 'Um dia é esse.'], ...(sabemODestino(g) ? [[R, `Olha o último. ${NOME_DO_RESORT}, portão coração.`] as const, [A, 'Agora ele sabe!'] as const] : [[R, 'Olha o último. "Ainda não sei", portão coração.'] as const, [A, 'Esse é o nosso!'] as const])]);
         g.unlock({ id: 'viagem-painel', title: 'Portão ♥', place: 'Aeroporto', note: 'Voo A+R 1212, destino "ainda não sei", situação "juntinhos".', icon: '🛫' });
         await cam.voltar(); g.lockPlayer(false);
       },
     });
+
+    // ============================================================ o portal da sala dos destinos
+    w.add(fundir(w.place(portalDosDestinos(PORTAL_X), PORTAL_X, 0, Z0))); w.patch(PORTAL_X, Z0 + 1.28, 1.9, 2.64, P.destinoNoite, 0, 0.016, tramaDeTecido()); for (const s of [-1, 1]) w.patch(PORTAL_X + s * 0.86, Z0 + 1.28, 0.05, 2.64, P.destinoLatao, 0, 0.018);
+    const clarao = pocaDeLuz(1.5, P.destinoEstrela, 0.3); clarao.position.set(PORTAL_X, 0.014, Z0 + 0.95); w.add(clarao);
+    w.door({ x: PORTAL_X, z: Z0 + 1.0, radius: 1.3, to: CENA_DOS_DESTINOS, entry: 'do-saguao', label: g0.flag(DESTINO_VISTO) ? 'Sala dos destinos' : 'Espiar a sala dos destinos', icon: '🌙' });
 
     // ============================================================ o globo
     const globo = new GloboDosDestinos(); depuracaoDoAeroporto.globo = globo;

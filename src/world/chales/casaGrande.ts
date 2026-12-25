@@ -10,6 +10,7 @@ import { sorteio } from '../texturasDeChao';
 import { FumacaDeChamine, Obra, blocoDePedra, caixaDeFuro, coracao, gradeDeToras, janela, lampiao, parede, paredeDeTabuas, porta } from './construcao';
 import { aguaDeTelhado, tabua, tora, v3 } from './kit';
 import { CASA } from './planta';
+import { carpaDeFerro } from './peixesDoAquino';
 import { SalaoDaCasaGrande, comodo, juntarComodos, juntarVidros } from './salaoDaCasaGrande';
 
 /**
@@ -178,15 +179,14 @@ export class CasaGrande {
     this.fumaca.malha.position.set(x - 0.3, y0 + alto + 0.55, z); g.add(this.fumaca.malha);
   }
 
-  // ------------------------------------------------------------------ o cata-vento de castor, a hera e os vasos da porta
+  // ------------------------------------------------------------------ o cata-vento de carpa, a hera e os vasos da porta
   private miudezas(o: Obra): void {
-    const g = o.group, cv = this.catavento, f = new THREE.Shape(), ferro = P.chaleFerro;
+    const g = o.group, cv = this.catavento, ferro = P.chaleFerro;
     tora(g, v3(0, TOPO + 0.1, 1.6), v3(0, TOPO + 1.35, 1.6), 0.028, ferro, { gomos: 6 }); por(g, new THREE.SphereGeometry(0.075, 10, 8), P.chaleLatao, 0, TOPO + 0.85, 1.6);
     cv.name = 'cata-vento'; cv.position.set(0, TOPO + 1.2, 1.6);
     tora(cv, v3(-0.62, 0, 0), v3(0.62, 0, 0), 0.02, ferro, { gomos: 5 }); por(cv, new THREE.ConeGeometry(0.09, 0.2, 4).rotateZ(-Math.PI / 2), P.chaleLatao, 0.7, 0, 0);
-    // a silhueta do castor de perfil: o rabo chato, o lombo, a orelha e o dente
-    f.moveTo(-0.62, 0.05); f.quadraticCurveTo(-0.66, 0.16, -0.5, 0.16); f.lineTo(-0.26, 0.12); f.quadraticCurveTo(-0.24, 0.42, 0.05, 0.42); f.quadraticCurveTo(0.12, 0.43, 0.14, 0.46); f.quadraticCurveTo(0.17, 0.53, 0.22, 0.46); f.quadraticCurveTo(0.42, 0.44, 0.42, 0.3); f.lineTo(0.36, 0.26); f.lineTo(0.36, 0.2); f.lineTo(0.31, 0.24); f.quadraticCurveTo(0.24, 0.2, 0.24, 0.05); f.closePath();
-    por(cv, new THREE.ExtrudeGeometry(f, { depth: 0.03, bevelEnabled: false, curveSegments: 5 }), ferro, 0, 0, -0.015);
+    // a carpa de perfil: o dono da casa é louco por peixe
+    por(cv, carpaDeFerro(), ferro, 0, 0.0, 0);
     g.add(cv);
     // a hera nas pernas (da frente e de fora)
 const muro = { espessura: 0.06, altura: 2.98, cobre: 0.8, queda: 2.3 } as const;

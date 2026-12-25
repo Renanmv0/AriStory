@@ -364,6 +364,16 @@ export const CLIMAS: Record<string, Clima> = {
     escala: PENTA,
     arpejo: true,
   },
+  /** a SALA DOS DESTINOS do aeroporto: planetário de bolso — o arpejo de caixinha devagar, em mi, a marimba quase calada */
+  'sala-dos-destinos': {
+    bpm: 70,
+    tonica: 40, // mi
+    giro: [maj7(0), maj7(5), m7(9), maj7(5), maj7(0), m7(2), maj7(5), dom7(7)],
+    melodia: 0.36,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+  },
   'danca-lenta': {
     bpm: 66,
     tonica: 43, // sol

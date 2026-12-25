@@ -13,6 +13,7 @@ import { A, R, conversa, conversa as conversar, emRoda, prosaDePerto, type Fala,
 import { dePosto } from '../turmaDoSaguao';
 import { C, MalaPuxada } from './coisas';
 import { CAPY_CONVIDOU, CAPY_DE_MOLHO, CAPY_EMBARCOU, FALOU_NA_FILA, FALOU_NO_AVIAO, ondeEstaOCapy } from './fase';
+import { NOME_DO_RESORT } from '../../../world/chales/nome';
 
 /**
  * O CAPY PELO CAMINHO (`fase.ts` diz onde ele está): na fila vazia do check-in, que ele anda inteira, em zigue-zague, porque
@@ -79,7 +80,7 @@ export function oCapyDeMolho(w: WorldBuilder, cam: CameraDePerto, t: Relogio): {
     await conversa(g, [[C, 'Quente. Rasa. Ninguém correndo na borda.'], [C, 'Nove anos olhando pra água, e eu nunca tinha entrado.'], [R, 'E aí? Valeu a viagem?'], [C, 'Vocês vieram.'], [C, 'Normalmente eu só vejo as pessoas indo embora, molhadas.'], [A, 'Ai, Capy. Eu vou chorar.'], [C, 'Pode. É água também.']]);
     await conversa(g, [[C, 'Achei isso no fundo do rio. Reflexo.'], [R, 'Você fez um resgate nas férias?'], [C, 'Um rápido.']]); g.ganharFichas(2); mostrarBolsa(g.roda()); g.som('pegar');
     await conversa(g, [[C, 'É da roda d’água, na casa grande. Gastem com juízo.']]);
-    g.unlock({ id: 'viagem-capy-de-molho', title: 'As férias do Capy', place: 'Os chalés do rio', note: 'Nove anos olhando pra água, e ele nunca tinha entrado. Agora entrou: até o queixo, com uma laranja na cabeça.', icon: '🍊' });
+    g.unlock({ id: 'viagem-capy-de-molho', title: 'As férias do Capy', place: NOME_DO_RESORT, note: 'Nove anos olhando pra água, e ele nunca tinha entrado. Agora entrou: até o queixo, com uma laranja na cabeça.', icon: '🍊' });
   }, [
     async () => { await conversa(w.game, [[A, 'Ainda aí, Capy?'], [C, 'Ainda.'], [R, 'Seus dedos não enrugam?'], [C, 'Eu já vim enrugado.']]); },
     async () => { await conversa(w.game, [[R, 'Notícias do pato?'], [C, 'Liguei pro clube. Ninguém atendeu.'], [A, 'Isso é bom ou ruim?'], [C, 'É a cara dele.']]); },

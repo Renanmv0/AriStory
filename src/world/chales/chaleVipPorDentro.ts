@@ -11,6 +11,7 @@ import { matelasse, tramaDeTecido } from '../texturasDeCasa';
 import { novaTextura, sorteio } from '../texturasDeChao';
 import { Obra, coracao, parede, paredeDeTabuas } from './construcao';
 import { pedraDeMuro, tabua, tora, v3 } from './kit';
+import { torneiraDePeixe } from './peixesDoAquino';
 
 /**
  * ================================================== O CHALÉ VIP POR DENTRO
@@ -232,7 +233,8 @@ export function banhoDoVip(): THREE.Group {
   const b = new THREE.Group(); b.position.set(B.x, 0.03, B.z); b.rotation.y = 0.35; g.add(b);
   por(b, torneado([[0.0001, 0], [0.5, 0], [0.58, 0.06], [0.68, 0.32], [0.74, 0.58], [0.76, 0.62], [0.71, 0.64], [0.66, 0.58], [0.6, 0.3], [0.0001, 0.14]], 36).scale(1.42, 1, 0.86), P.vipLinho); const ag = por(b, new THREE.CircleGeometry(0.67, 34).rotateX(-Math.PI / 2).scale(1.42, 1, 0.86), toon(P.vipAgua, { opacity: 0.82, glow: 0.12 }), 0, 0.52, 0); ag.name = 'agua'; ag.userData.semSombra = true;
   for (let i = 0; i < 16; i++) { const a = rnd() * 6.28, r = Math.sqrt(rnd()) * 0.55; por(b, new THREE.CircleGeometry(0.045, 7).scale(1, 1.4, 1).rotateX(-Math.PI / 2).rotateY(rnd() * 6), i % 3 ? P.florDaMataRosa : P.florDaMataBranca, Math.cos(a) * r * 1.42, 0.528 + (i % 4) * 0.002, Math.sin(a) * r * 0.86); }
-  tora(b, v3(-1.25, 0, 0.1), v3(-1.25, 0.95, 0.1), 0.026, P.chaleLatao, { gomos: 8 }); tora(b, v3(-1.25, 0.94, 0.1), v3(-0.95, 0.94, 0.06), 0.022, P.chaleLatao, { gomos: 8 }); tora(b, v3(-0.95, 0.95, 0.06), v3(-0.95, 0.86, 0.06), 0.022, P.chaleLatao, { gomos: 8 });
+  // a torneira é uma carpa de latão, em pé numa coluna (o dono da casa é louco por peixe)
+  por(b, torneado([[0.0001, 0], [0.1, 0], [0.1, 0.02], [0.04, 0.05], [0.032, 0.1], [0.03, 0.6], [0.05, 0.64], [0.1, 0.66], [0.1, 0.68], [0.0001, 0.68]], 18), P.boutiqueOuro, -1.27, 0, 0.06); const peixe = torneiraDePeixe(); peixe.scale.setScalar(1.5); peixe.position.set(-1.27, 0.675, 0.06); b.add(peixe);
   por(g, new THREE.CylinderGeometry(0.2, 0.23, 0.42, 14), P.chaleTabua, 6.35, 0.24, 4.55); for (const [x, z, h, c] of [[6.28, 4.5, 0.16, P.vipLinho], [6.43, 4.6, 0.1, P.florDaMataRosa]] as const) { por(g, new THREE.CylinderGeometry(0.045, 0.045, h, 12), c, x, 0.45 + h / 2, z); por(g, new THREE.SphereGeometry(0.018, 7, 6).scale(1, 1.8, 1), FIO(), x, 0.48 + h, z); } const h = haloDeLampada(0.9, P.chaleVidroAceso, 0.42); h.position.set(6.35, 0.68, 4.55); g.add(h);
   // a meia parede de pedra com as ripas em cima (baixa: atrás dela mora a cama)
   const mz = Z - 3.98; por(g, new THREE.BoxGeometry(2.6, 0.72, 0.22), pedraDeMuro(), 5.62, 0.36, mz); tabua(g, 2.7, 0.07, 0.34, P.vipCedro, 5.62, 0.75, mz); for (const [i, c] of [P.vipLinho, P.vipManta, P.vipLinho].entries()) por(g, new THREE.CylinderGeometry(0.075, 0.075, 0.36, 12).rotateX(Math.PI / 2).rotateY(Math.PI / 2), c, 5.2 + (i === 2 ? 0 : 0), 0.86 + (i === 2 ? 0.13 : 0), mz + (i === 2 ? 0 : i * 0.16 - 0.08));

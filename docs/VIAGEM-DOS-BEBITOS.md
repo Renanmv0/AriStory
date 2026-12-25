@@ -14,6 +14,8 @@ já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no 
 - **`?aeroporto&estrada`** começa na estrada, de casa até o aeroporto, e **`?aeroporto&estacionamento`** no estacionamento, com o
   Bebito na vaga do coração (`eventos/aeroporto/atalhos.ts`);
 - **`?aeroporto&convite`** começa a história do começo: a questzinha do Capy, no clube (ver "As férias do Capy", no fim);
+- **`?aeroporto&destinos`** abre a sala dos destinos (a primeira vez), e **`?aeroporto&destinos&visto`**, com o destino já visto;
+  **`&nome=petit-poisson`** (ou `vila-peixe-lua`, `vila-lambari`) troca o nome do resort em tudo, para comparar;
 - a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as cinco cenas nem
   são registradas, a rota não entra no menu do carro, e nenhuma porta do jogo leva a elas;
 - **o elenco inteiro já está lá** (2026-12-22): a turma do saguão e da sala, o Ramón no alto-falante, a Amália na porta do
@@ -22,14 +24,14 @@ já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no 
   pousar: na ida é no aeroportinho, e na volta, no aeroporto grande.
 
 **O caminho inteiro**: o convite do Capy no clube → a garagem → a estrada (`viagem-de-carro`, a rota `casa-aeroporto`) → `estacionamento-do-aeroporto` →
-`aeroporto` (o saguão) → `sala-de-embarque` → `corredor-do-aviao` → `dentro-do-aviao`.
+`aeroporto` (o saguão, com a `sala-dos-destinos` ao lado) → `sala-de-embarque` → `corredor-do-aviao` → `dentro-do-aviao`.
 
 **Provisório, à espera do Renan:** TODAS as falas, os nomes das coisas (o Cafezinho da
 Saudade…), os adesivos das malas e os textos das memórias são meus. Se ele der o texto, entra literal. **Do Renan** (2026-12-22): a companhia é a **WMB Airlines** ("Wash My
 Belly", do meme do pibble) e o CEO é um **pibble filhote**. O rosto e as cores são os do desenho que ele
 mandou, e as frases são "Wash my belly" e "Clean my belly".
 
-**O que falta decidir (perguntas ao Renan):** o nome do resort (ver `docs/CHALES.md`); e quais adesivos das malas trocar pelos de verdade.
+**O que falta decidir (perguntas ao Renan):** o NOME do resort, entre as opções de "A sala dos destinos", no fim; e quais adesivos das malas trocar pelos de verdade.
 
 ## O elenco do aeroporto
 
@@ -369,3 +371,46 @@ debaixo do telhado do chalé; no avião, em pé no corredor, um tapava o outro (
 celular em pé a câmera corta para quem fala; e a dupla solta no fim da cena não pode cair atrás do pergolado nem na piscina.
 
 Testar: `node scripts/ferias.mjs /tmp/fe`.
+
+## A sala dos destinos e o nome do resort (2026-12-25)
+
+O pedido do Renan, palavra por palavra:
+
+> Vamos colocar o nome do resort algo relacionado com peixe ou fish, e colocar alguns detalhes de peixe pelo lugar.
+> E pode fazer um lugar no aeroporto grande para ver os destinos possíveis, que por enquanto só vai ter este resort. Depois
+> que você me ajudar a pensar num nome para ele. Tem que ser um nome fofo, mas que soe bonito, que soe como um lugar chique. O
+> lugar no aeroporto também precisa ser bonito e detalhado. E veja onde vai ficar melhor. Se é melhor colocar no hall principal
+> mesmo ou outra salinha. O que você achar que faz mais sentido mesmo. Então avalie e veja o que acha melhor. E novamente no
+> resort tem detalhes de peixe. Nos lugares não precisa encher de peixe, mas colocar alguns detalhes em alguns lugares, pois o
+> seu Aquino, chefe do resort, adora peixes. […] o cap raro pode colocar com a boinha de unicórnio.
+
+**Onde ficou, e por quê.** Numa salinha só dela (`sala-dos-destinos`), por um portal em forma de janela de avião à esquerda do
+painel de partidas. O saguão já está cheio e é claro; a salinha pode ser azul-noite, e aí o destino é a única coisa acesa.
+
+**O que tem lá** (`scenes/salaDosDestinos.ts`; as peças em `world/aeroporto/salaDosDestinos.ts` e `maqueteDoResort.ts`; o que se
+faz em `eventos/aeroporto/destinos.ts`):
+
+- no meio, a **ilha flutuante**: o resort inteiro em miniatura, com o rio correndo (o mesmo shader, com `escala`), a cachoeira caindo
+  da borda, a roda d'água girando e as janelas acesas. Na primeira vez ela está coberta de nuvens, e os DOIS assopram; o aviãozinho leva a
+  câmera em volta, anoitece na maquete, e o nome aparece;
+- a **parede de avião**: três janelas com cortininha. A do meio mostra o resort; as outras duas estão fechadas ("em breve");
+- o **painel da rota** (as lampadinhas correm da cidade até lá), a estante de folhetos (com o folheto molhado do Capy), as malas
+  de quem já viajou e o sofá;
+- memória: "O mundinho embaixo da nuvem". Depois dela o painel de partidas, o totem, o cartão de embarque e o portão mostram o NOME, no lugar de "???",
+  e o próximo passo do diário deixa de sugerir a sala (ela é opcional: não trava o embarque).
+
+**O nome** mora num arquivo só, `world/chales/nome.ts` (`PROVISORIO` diz qual vale; `placaDoNome` pinta o letreiro): a placa do pórtico, o
+cartão da cena, as memórias, o painel, o folheto e a explicação do Seu Aquino leem dali. As quatro opções, à espera dele:
+
+| nome | por quê |
+|---|---|
+| **Villa Koi** (a que está valendo, provisória) | koi é a carpa de jardim; em japonês, a mesma palavra dita é "amor" |
+| Petit Poisson | "peixinho" em francês |
+| Vila Peixe-Lua | o peixe-lua, que toma sol deitado de lado |
+| Vila Lambari | o peixinho de rio daqui |
+
+**Testar:** `node scripts/destinos.mjs /tmp/de` (`SO=fora|saguao|primeira|outras|coisas|peso|coplanar`, `QUEM=renan`, `CEL=1`, `SEM_FOTOS=1`, `NOME=`).
+
+**O que já custou foto:** o vão de um portal que TOCA a borda da forma não é `hole` (a triangulação falha e a parede sai maciça): é o
+contorno em ferradura. Janela aberta numa parede pintada precisa do furo NA PAREDE, e a vista mora para lá dela. E, na cena de assoprar, as
+nuvens subiam na frente do Renan: a câmera foi para o alto, a ~125° dos dois.

@@ -15,6 +15,7 @@ import { A, R, suave, type CameraDePerto, type Relogio, type Tomada } from '../a
 import { CONHECEU_O_DONO, RECEBIDOS } from './acesso';
 import { DIQUE_DA_TORA, type TurmaDosCastores } from './castores';
 import { GRAVETINHO as G_, TORA } from './obraDosCastores';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * A CENA DE ABERTURA dos chalés (pedido do Renan, 2026-12-24): na primeira vez que os dois passam pelo pórtico tem um
@@ -26,7 +27,7 @@ import { GRAVETINHO as G_, TORA } from './obraDosCastores';
  * Depois disso o sininho fica: tocou, ele aparece (e mostra tudo de novo, se pedirem). As falas são PROVISÓRIAS (minhas,
  * até o Renan mandar as dele).
  */
-const lerp = (a: number, b: number, k: number): number => a + (b - a) * k, V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z), LUGAR = 'Os chalés do rio';
+const lerp = (a: number, b: number, k: number): number => a + (b - a) * k, V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z), LUGAR = NOME_DO_RESORT;
 type Ponto = readonly [number, number];
 type Passo = readonly [string, string, TarefaDoCastor?];
 

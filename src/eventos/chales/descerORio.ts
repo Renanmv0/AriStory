@@ -10,6 +10,7 @@ import { BOIA, CAIS } from '../../world/chales/travessias';
 import { LUGARES, NIVEL, S, doRio, naAgua, noRio } from '../../world/chales/planta';
 import { A, R, conversa, ritmoDoAeroporto, suave } from '../aeroporto/ajudantes';
 import type { TurmaDosCastores } from './castores';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * DESCER O RIO DE BOIA: os dois na boia de dois lugares, do cais da cachoeira até o remanso dos castores — por baixo da
@@ -128,7 +129,7 @@ export function descerORio(w: WorldBuilder, o: { agua: AguaDoRio; boia: THREE.Gr
       const M = LUGARES.mirante; g.releasePlayer(M.x - 0.4, M.z - 0.5, -Math.PI / 2); g.releaseCompanion(M.x + 0.4, M.z + 0.6, -Math.PI / 2); g.lockPlayer(true);
       boia.position.set(amarrada.x, NIVEL.alto, amarrada.z); boia.rotation.set(0, rumoDaAmarra, 0); agua.rastro(1, 0, 0, 0, 0, 0); turma.gravetinho.tarefa = 'nadar'; turma.soltar(true); depuracaoDaBoia.descendo = false;
       await g.escurecerTela(false); g.lockPlayer(false);
-      if (!ja) { g.setFlag('chales:desceu-o-rio'); g.unlock({ id: 'chales-boia', title: 'Rio abaixo', place: 'Os chalés do rio', note: 'Eco debaixo da casa grande, um pulo nas pedras e um beijo embaixo da ponte. Tudo de boia.', icon: '🛟' }); }
+      if (!ja) { g.setFlag('chales:desceu-o-rio'); g.unlock({ id: 'chales-boia', title: 'Rio abaixo', place: NOME_DO_RESORT, note: 'Eco debaixo da casa grande, um pulo nas pedras e um beijo embaixo da ponte. Tudo de boia.', icon: '🛟' }); }
     },
   });
   return {

@@ -9,6 +9,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio, type Tomada } from '../aeroporto/ajudantes';
 import { CONHECEU_O_DONO, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO, temPremioParaMostrar } from './acesso';
 import { CURIOSIDADES } from './curiosidades';
+import { NOME_DO_RESORT, RESORT } from '../../world/chales/nome';
 
 /**
  * O QUE SE FAZ NA CASA GRANDE: a audiência com o Seu Aquino (a chave do chalé do coração, os parabéns do Chalé VIP, a prosa de
@@ -16,7 +17,7 @@ import { CURIOSIDADES } from './curiosidades';
  * a vigia e a maquete. As falas são PROVISÓRIAS (minhas, até o Renan mandar as dele).
  */
 const V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z), emPe = (): boolean => innerWidth / innerHeight < 0.8;
-const U = Aquino.voz.nome, N = PeixeSecretario.voz.nome, LUGAR = 'Os chalés do rio', D = G.dono, M = G.mesa;
+const U = Aquino.voz.nome, N = PeixeSecretario.voz.nome, LUGAR = NOME_DO_RESORT, D = G.dono, M = G.mesa;
 type Passo = Fala | readonly [string, string, TarefaDoAquino];
 
 /** as tomadas da audiência */
@@ -82,6 +83,7 @@ export function dentroDaCasaGrande(w: WorldBuilder, { cam, t, aquino, nemesio, p
 
   // ------------------------------------------------------------ a audiência de sempre
   const CONDOMINIO: ReadonlyArray<readonly Passo[]> = [
+    [[R, `Por que o lugar se chama ${NOME_DO_RESORT}?`], [U, RESORT.dono[0], 'serio'], [U, RESORT.dono[1], 'pensar'], [N, `A propósito! ${RESORT.curiosidade}`], ...RESORT.fecho.map(([q, f]): Passo => (q === 'dono' ? [U, f, 'emocionado'] : [q, f]))],
     [[R, 'Quem mora no último chalé? A luz tá sempre acesa.'], [U, 'Um hóspede discreto.', 'serio'], [A, 'Quem?'], [U, 'Paga em dia.', 'mesa'], [A, 'Isso não é um nome.'], [U, 'É o que eu mais gosto num hóspede.', 'pensar']],
     [[A, 'Por que a casa é em cima do rio?'], [U, 'A planta previa do lado.', 'serio'], [U, 'Eu queria ouvir os peixes. Assinei outra planta.', 'encostar'], [R, 'Dá pra OUVIR peixe?'], [U, 'Dá, se ninguém falar.', 'mesa']],
     [[R, 'Os castores trabalham pro senhor?'], [U, 'Eles chegaram antes de mim.', 'mesa'], [U, 'Oficialmente, eu alugo o rio deles.', 'serio'], [A, 'E eles cobram quanto?'], [U, 'Em graveto.', 'pensar']],

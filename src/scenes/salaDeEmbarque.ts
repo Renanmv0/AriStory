@@ -12,6 +12,7 @@ import { pocaDeLuz, sombrasDeContato, type SombraNoChao } from '../world/furnitu
 import { por } from '../world/moveisDaBoutique';
 import { colunaArvore, muretaDeVidro, paredeDoTerminal, placaDeParede, placaEmPe } from '../world/aeroporto/estrutura';
 import { caixa } from '../world/aeroporto/kit';
+import { NOME_DO_RESORT, sabemODestino } from '../world/chales/nome';
 import { BANCO_DE_ESPERA, bancoDeEspera, bebedouro, canteiroDeBambu, lixeirasDeReciclar } from '../world/aeroporto/mobiliario';
 import { CHAO_DO_PATIO, embasamento, PatioDosAvioes } from '../world/aeroporto/patio';
 import {
@@ -69,15 +70,16 @@ export const salaDeEmbarque: SceneDef = {
     let olhandoFora = false; w.onUpdate((dt) => patio.update(dt * ritmoDoAeroporto.vezes, olhandoFora));
 
     // ============================================================ os portões
-    const portao = new PortaoDeEmbarque('♥', 'Destino: ???'), outro = new PortaoDeEmbarque('7', 'Caracas');
+    const paraOnde = sabemODestino(g0) ? NOME_DO_RESORT : 'Destino: ???';
+    const portao = new PortaoDeEmbarque('♥', paraOnde), outro = new PortaoDeEmbarque('7', 'Caracas');
     w.add(fundir(w.place(portao.group, PORTAO.x, 0, Z0))); w.add(fundir(w.place(outro.group, OUTRO.x, 0, Z0 + 0.32))); w.blockBox(OUTRO.x, Z0 + 0.3, 1.4, 0.5);
     for (const s of [-1, 1]) w.blockBox(PORTAO.x + s * 1.22, Z0 + 0.2, 0.16, 0.4);
     w.onUpdate((dt) => { portao.update(dt); outro.update(dt); });
-    for (const [x, n, d, e] of [[PORTAO.x + 2.9, '♥', 'Destino: ???', 'embarque: juntinhos'], [OUTRO.x - 2.9, '7', 'Caracas', 'embarque às 10:05']] as const) { w.add(fundir(w.place(balcaoDoPortao(n, d, e), x, 0, Z0 + 1.9))); w.blockBox(x, Z0 + 1.85, 1.1, 0.55); sombra(x, Z0 + 1.9, 2.8, 1.5); }
+    for (const [x, n, d, e] of [[PORTAO.x + 2.9, '♥', paraOnde, 'embarque: juntinhos'], [OUTRO.x - 2.9, '7', 'Caracas', 'embarque às 10:05']] as const) { w.add(fundir(w.place(balcaoDoPortao(n, d, e), x, 0, Z0 + 1.9))); w.blockBox(x, Z0 + 1.85, 1.1, 0.55); sombra(x, Z0 + 1.9, 2.8, 1.5); }
     w.interact({
       id: 'sala:embarcar', x: PORTAO.x, z: Z0 + 1.5, radius: 1.7, label: 'Embarcar', icon: '✈️', highlight: portao.group, priority: 2,
       onInteract: async (g) => {
-        const i = await g.ask('Embarcar agora?', ['Embarcar', 'Rever os cartões', 'Ainda não']); if (i === 1) { await g.lerCarta(cartaoDeEmbarque()); return; } if (i !== 0) return;
+        const i = await g.ask('Embarcar agora?', ['Embarcar', 'Rever os cartões', 'Ainda não']); if (i === 1) { await g.lerCarta(cartaoDeEmbarque(true, sabemODestino(g))); return; } if (i !== 0) return;
         g.lockPlayer(true); g.som('confirma'); portao.alvo = 1; await cam.ir({ de: V(PORTAO.x + 1.6, 2.5, Z0 + 6.2), para: V(PORTAO.x, 1.5, Z0), fov: 46 });
         await conversa(g, [[A, 'Portão coração.'], [R, 'Achei que era defeito do painel.'], [A, 'Não é. Me dá a mão.']]);
         await cam.voltar(0.7); g.lockPlayer(false); g.goTo('corredor-do-aviao', 'terminal');

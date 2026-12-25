@@ -16,6 +16,7 @@ import { Particulas } from '../../world/particulas';
 import { A, CameraDePerto, R, conversa, relogio, ritmoDoAeroporto, suave, type Fala, type Tomada } from '../aeroporto/ajudantes';
 import type { TurmaDosCastores } from './castores';
 import { GRAVETINHO, TORA } from './obraDosCastores';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * A PESCARIA SEM ANZOL (`docs/CHALES.md`): o minigame que dá as fichas da roda d'água, no tablado do remanso.
@@ -212,7 +213,7 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
       const conta = primeira && g.roda().fichas > 0 && !g.flag('chales:roda'); if (conta) await conversa(g, [[A, 'E essas fichas servem pra quê?'], [R, 'Tem uma roda d’água ali em cima, do lado da casa grande.'], [A, 'Então vamos lá descobrir.']]);
       levantar(g); G.tarefa = 'nadar'; turma.soltar(true); await cam.voltar(1.2); document.body.classList.remove('pescando'); g.freeCompanion(); g.lockPlayer(false); prompt.enabled = true;
       // (a memória vem no fim: no começo o aviso dela taparia o placar no celular)
-      g.unlock({ id: 'chales-pescaria', title: 'Pescaria sem anzol', place: 'Os chalés do rio', note: 'Uma cestinha, uma migalha e muita calma. O peixe leva o pão, a gente leva a ficha, e todo mundo volta para casa.', icon: '🐟' });
+      g.unlock({ id: 'chales-pescaria', title: 'Pescaria sem anzol', place: NOME_DO_RESORT, note: 'Uma cestinha, uma migalha e muita calma. O peixe leva o pão, a gente leva a ficha, e todo mundo volta para casa.', icon: '🐟' });
     },
   });
   void PESQUEIRO; void PEIXES;

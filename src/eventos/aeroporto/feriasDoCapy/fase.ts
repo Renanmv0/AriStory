@@ -3,7 +3,7 @@ import type { LembreteDoDiario } from '../../../ui/Ui';
 import { FASES_DO_PRESENTE } from '../../BebitoMobile';
 import { natalAtivo } from '../../Natal';
 import { festaNoParque, quemFoiSeArrumar } from '../../halloween/fase';
-import { CHECKIN_FEITO, CHEGARAM_NA_CIDADEZINHA, EMBARCADOS, LA_NO_DESTINO, MALAS_DESPACHADAS, VOANDO, viagemNestaPagina } from '../../ViagemDosBebitos';
+import { CHECKIN_FEITO, CHEGARAM_NA_CIDADEZINHA, DESTINO_VISTO, EMBARCADOS, LA_NO_DESTINO, MALAS_DESPACHADAS, VOANDO, viagemNestaPagina } from '../../ViagemDosBebitos';
 
 /**
  * =============================================== AS FÉRIAS DO CAPY: A FASE
@@ -50,7 +50,7 @@ export function proximoPassoDoCapy(g: Save, cena: string): LembreteDoDiario | nu
   const passo = (texto: string, curto: string): LembreteDoDiario => ({ icone: '🍊', titulo: 'As férias do Capy', texto, curto });
   if (g.flag(LA_NO_DESTINO)) return cena === 'chales' || cena === 'casa-grande' || cena === 'nosso-chale' ? passo('O Capy já chegou nos chalés. Procurem onde a água é quente.', 'O Capy está na água quente') : passo('O Capy foi na frente. Agora é o táxi até os chalés do rio.', 'De táxi até os chalés');
   if (g.flag(CAPY_EMBARCOU)) return passo(g.flag(VOANDO) ? 'Vocês estão voando! Quando quiserem chegar, é só falar com os pilotos.' : 'O Capy já está sentado. Falem com os pilotos e sentem na fileira 12.', g.flag(VOANDO) ? 'Pedir pra pousar' : 'Fileira 12, e decolar');
-  if (cena === 'aeroporto') return !g.flag(CHECKIN_FEITO) ? passo('Façam o check-in no totem. O Capy está na fila (só ele).', 'Check-in no totem') : !g.flag(MALAS_DESPACHADAS) ? passo('Cartões na mão. Agora as malas, com o Tião, no despacho.', 'Despachar as malas') : passo('Tudo despachado: podem ir para o embarque.', 'Ir para o embarque');
+  if (cena === 'aeroporto') return !g.flag(CHECKIN_FEITO) ? passo('Façam o check-in no totem. O Capy está na fila (só ele).', 'Check-in no totem') : !g.flag(MALAS_DESPACHADAS) ? passo('Cartões na mão. Agora as malas, com o Tião, no despacho.', 'Despachar as malas') : !g.flag(DESTINO_VISTO) && !g.flag(CHEGARAM_NA_CIDADEZINHA) ? passo('Tudo despachado! Na sala azul do lado do painel dá pra ver para onde vocês vão. Ou é só ir para o embarque.', 'Espiar a sala dos destinos') : passo('Tudo despachado: podem ir para o embarque.', 'Ir para o embarque');
   if (['sala-de-embarque', 'corredor-do-aviao', 'estacionamento-do-aeroporto'].includes(cena)) return passo('O avião está esperando vocês. E o Capy também.', 'Embarcar');
   return passo('Ele espera vocês no aeroporto. Vão de Bebito Mobile, saindo da garagem de casa: é lá que ficam as malas.', 'De Bebito, da garagem até o aeroporto');
 }

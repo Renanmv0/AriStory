@@ -6,8 +6,9 @@ import { troncoCaido } from '../acampamento';
 import { fundir, juntarCores } from '../fundir';
 import { por, torneado } from '../moveisDaBoutique';
 import { sorteio } from '../texturasDeChao';
-import { coracao, lampiao } from './construcao';
+import { lampiao } from './construcao';
 import { copa } from './floresta';
+import { pranchaDoNome } from './peixesDoAquino';
 import { PINTADA, casca, corte, pedra, pintada, tabua, tora, v3 } from './kit';
 
 /**
@@ -15,7 +16,7 @@ import { PINTADA, casca, corte, pedra, pintada, tabua, tora, v3 } from './kit';
  * soltando vapor, a roda de troncos da fogueira e a árvore que o castor está roendo.
  */
 
-/** o PÓRTICO: dois troncos com casca, a viga em cima, o telhadinho, os lampiões e o coração no meio (o nome do lugar ainda não existe: sem placa). Olha para `+Z` */
+/** o PÓRTICO: dois troncos com casca, a viga em cima, o telhadinho, os lampiões e, no meio, a prancha com o nome do lugar (`nome.ts`). Olha para `+Z` */
 export function porticoDeTroncos(): THREE.Group {
   const g = new THREE.Group(), L = 2.35, H = 3.3; g.userData.peca = 'portico-de-troncos';
   for (const s of [-1, 1]) {
@@ -25,10 +26,8 @@ export function porticoDeTroncos(): THREE.Group {
     const l = lampiao(g, s * (L - 1.02), H - 0.36, 0.0, 1.2, 1.5); l.name = 'lampiao-do-portico';
   }
   tora(g, v3(-L - 0.75, H, 0), v3(L + 0.75, H, 0), 0.2, P.casacaClara, { comCasca: true, gomos: 12 }); tora(g, v3(-L - 0.35, H + 0.42, 0), v3(L + 0.35, H + 0.42, 0), 0.13, P.casacaClara, { comCasca: true, gomos: 10 });
-  // a rodela de tronco com o coração entalhado, pendurada na viga
-  for (const s of [-1, 1]) tora(g, v3(s * 0.22, H - 0.5, 0), v3(s * 0.22, H - 0.12, 0), 0.012, P.chaleFerro, { gomos: 5, semPontas: true });
-  por(g, new THREE.CylinderGeometry(0.46, 0.46, 0.12, 20, 1, true).rotateX(Math.PI / 2), casca(P.casacaClara), 0, H - 0.86, 0); for (const s of [-1, 1]) { const d = por(g, new THREE.CircleGeometry(0.455, 20), corte(), 0, H - 0.86, s * 0.06); if (s < 0) d.rotation.y = Math.PI; }
-  por(g, coracao(0.2, 0.03), P.chalePortaVermelha, 0, H - 0.88, 0.06);
+  // a prancha do nome, com os dois peixinhos se beijando, pendurada na viga
+  const nome = pranchaDoNome(0.3); nome.position.set(0, H - 0.84, 0); g.add(nome);
   // a grinalda de folha e flor na viga
   const rnd = sorteio(88), folhas: THREE.BufferGeometry[] = []; for (let i = 0; i < 90; i++) { const x = (rnd() - 0.5) * (L * 2 + 0.9), a = rnd() * 6.28, f = new THREE.PlaneGeometry(0.13, 0.2, 1, 1).rotateX(-0.6 + rnd() * 1.2).rotateZ(rnd() * 6).translate(x, H + 0.2 + Math.sin(a) * 0.2, Math.cos(a) * 0.23); folhas.push(pintada(f, [P.leafMid, P.leafDark, P.leafLight][i % 3])); if (i % 5 === 0) folhas.push(pintada(new THREE.IcosahedronGeometry(0.06, 0).scale(1, 0.7, 1).translate(x + 0.05, H + 0.2 + Math.sin(a) * 0.26, Math.cos(a) * 0.28 + 0.03), [P.florDaMataRosa, P.florDaMataBranca, P.florDaMataAmarela][Math.floor(rnd() * 3)])); }
   por(g, mergeGeometries(folhas), toon(0xffffff, { corPorVertice: true, doubleSide: true }));

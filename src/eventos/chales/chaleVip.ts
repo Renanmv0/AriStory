@@ -4,6 +4,7 @@ import { VIP, doVip } from '../../world/chales/planta';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { CENA_DO_VIP, temAcessoAoVip, temPremioParaMostrar } from './acesso';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * O CHALÉ VIP POR FORA (`world/chales/chaleVip.ts`): a porta, o sofá do fogo e a banheira do deque.
@@ -54,7 +55,7 @@ export function chaleVipPorFora(w: WorldBuilder, { cam, t }: { cam: CameraDePert
       await cam.ir({ de: noDeque(S.x + 1.7, D + 2.0, S.z + 4.1), para: noDeque(S.x + 0.1, D + 0.95, S.z + 0.2), fov: 44, fovEmPe: 58 }, 1.4); await conversa(g, PAPOS[sentou++ % PAPOS.length]); g.aconchegar(true); await t.esperar(2);
       while (await g.ask('Ficar mais um pouco?', ['Ficar', 'Levantar']) === 0) await t.esperar(4);
       g.aconchegar(false); g.setSitting(false); soltar(g, S.x + 2.4, S.z + 0.75); await cam.voltar(); g.lockPlayer(false);
-      if (!g.flag('chales:vip-fogo')) { g.setFlag('chales:vip-fogo'); g.unlock({ id: 'chales-vip-fogo', title: 'Fogueira com botão', place: 'Os chalés do rio', note: 'O sofá não era nosso, o fogo não era nosso, e ninguém veio reclamar.', icon: '🔥' }); }
+      if (!g.flag('chales:vip-fogo')) { g.setFlag('chales:vip-fogo'); g.unlock({ id: 'chales-vip-fogo', title: 'Fogueira com botão', place: NOME_DO_RESORT, note: 'O sofá não era nosso, o fogo não era nosso, e ninguém veio reclamar.', icon: '🔥' }); }
     },
   });
 
@@ -74,7 +75,7 @@ export function chaleVipPorFora(w: WorldBuilder, { cam, t }: { cam: CameraDePert
       await conversa(g, ([[[A, 'Tem bolha. TEM BOLHA.'], [R, 'Tem taça também. De quê é isso?'], [A, 'De rosa.'], [R, 'Rosa é cor.'], [A, 'É sabor também.']], [[R, 'Você ficou com o lado do jato.'], [A, 'Eu cheguei primeiro.'], [R, 'A gente entrou JUNTO.']]] as ReadonlyArray<readonly Fala[]>)[banhos++ % 2]);
       g.aconchegar(true); await t.esperar(3); while (await g.ask('Ficar mais um pouco?', ['Ficar', 'Sair da água']) === 0) await t.esperar(4);
       await g.escurecerTela(true); g.aconchegar(false); g.setSitting(false); g.setOutfit('normal'); soltar(g, 1.9, 4.6); await cam.voltar(0.05); await g.escurecerTela(false); g.lockPlayer(false);
-      if (!g.flag('chales:vip-banheira')) { g.setFlag('chales:vip-banheira'); g.unlock({ id: 'chales-vip-banheira', title: 'O sabor é rosa', place: 'Os chalés do rio', note: 'Bolha, jato, luzinha e duas taças de um negócio cor-de-rosa. A gente nunca descobriu do que era.', icon: '🫧' }); }
+      if (!g.flag('chales:vip-banheira')) { g.setFlag('chales:vip-banheira'); g.unlock({ id: 'chales-vip-banheira', title: 'O sabor é rosa', place: NOME_DO_RESORT, note: 'Bolha, jato, luzinha e duas taças de um negócio cor-de-rosa. A gente nunca descobriu do que era.', icon: '🫧' }); }
     },
   });
 }

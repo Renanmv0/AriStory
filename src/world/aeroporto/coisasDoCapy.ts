@@ -2,7 +2,8 @@ import * as THREE from 'three';
 import { brilhoEmLote, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import type { MemoriaPintada } from '../memoriasData';
-import { hex, por, texturaDePlaca, tubo } from '../moveisDaBoutique';
+import { hex, por, texturaDePlaca, tubo, serifa } from '../moveisDaBoutique';
+import { NOME_DO_RESORT, pintarOsPeixes } from '../chales/nome';
 import { novaTextura, sorteio } from '../texturasDeChao';
 import { uvEmMetrosPorTriangulo } from '../acabamento';
 import { tabua } from '../chales/kit';
@@ -170,9 +171,12 @@ export function boiaDeUnicornio(): THREE.Group {
 // ================================================================== o folheto
 
 /** o FOLHETO do lugar, que molhou: a cachoeira, o rio, a casa em cima dele e o ofurô inteiros, o nome e o endereço borrados */
-export function folhetoMolhado(): MemoriaPintada {
+export const folhetoMolhado = (): MemoriaPintada => folheto(false);
+/** o MESMO folheto, seco, da estante da sala dos destinos: dá para ler o nome */
+export const folhetoInteiro = (): MemoriaPintada => folheto(true);
+function folheto(seco: boolean): MemoriaPintada {
   return {
-    id: 'folheto-molhado', titulo: 'O folheto do Capy', lugar: 'molhou um pouquinho', legenda: 'O nome borrou. A foto, não.', proporcao: 0.74,
+    ...(seco ? { id: 'folheto-do-destino', titulo: `Folheto: ${NOME_DO_RESORT}`, lugar: 'da estante dos destinos', legenda: 'Igualzinho ao do Capy. Só que seco.' } : { id: 'folheto-molhado', titulo: 'O folheto do Capy', lugar: 'molhou um pouquinho', legenda: 'O nome borrou. A foto, não.' }), proporcao: 0.74,
     pintar(c, w, h) {
       const u = w / 100, H = h / u, rnd = sorteio(1208); c.save(); c.scale(u, u); c.lineCap = 'round'; c.lineJoin = 'round';
       c.fillStyle = '#e9dcc3'; c.fillRect(0, 0, 100, H);
@@ -193,15 +197,15 @@ export function folhetoMolhado(): MemoriaPintada {
       // o ofurô com o vapor, circulado à caneta
       const ox = 23, oy = B - 9; c.fillStyle = '#9c6a3e'; c.fillRect(ox - 7, oy - 4, 14, 8); c.fillStyle = '#7cd0d6'; c.beginPath(); c.ellipse(ox, oy - 4, 7, 2.4, 0, 0, 7); c.fill(); c.strokeStyle = '#7a4f2c'; c.lineWidth = 0.7; for (const dx of [-4, 0, 4]) { c.beginPath(); c.moveTo(ox + dx, oy - 1.6); c.lineTo(ox + dx, oy + 4); c.stroke(); } c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 1.1; for (const dx of [-3.4, 0.4, 4]) { c.beginPath(); c.moveTo(ox + dx, oy - 6.5); c.bezierCurveTo(ox + dx - 2.4, oy - 9, ox + dx + 2.4, oy - 11, ox + dx, oy - 14); c.stroke(); }
       c.restore();
-      c.strokeStyle = hex(P.salvaVidasVermelho); c.lineWidth = 1.2; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = -1 + i * 0.172, x = ox + Math.cos(a) * (12.4 + i * 0.03), y = oy - 4.5 + Math.sin(a) * (11.6 + i * 0.02); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); c.fillStyle = hex(P.salvaVidasVermelho); c.font = '700 6.4px Kalam, "Comic Sans MS", cursive'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.save(); c.translate(ox - 5, oy - 20.5); c.rotate(-0.08); c.strokeStyle = '#fffaf0'; c.lineWidth = 2.6; c.strokeText('AQUI!', 0, 0); c.fillText('AQUI!', 0, 0); c.restore();
+      if (!seco) { c.strokeStyle = hex(P.salvaVidasVermelho); c.lineWidth = 1.2; c.beginPath(); for (let i = 0; i <= 40; i++) { const a = -1 + i * 0.172, x = ox + Math.cos(a) * (12.4 + i * 0.03), y = oy - 4.5 + Math.sin(a) * (11.6 + i * 0.02); if (i) c.lineTo(x, y); else c.moveTo(x, y); } c.stroke(); c.fillStyle = hex(P.salvaVidasVermelho); c.font = '700 6.4px Kalam, "Comic Sans MS", cursive'; c.textAlign = 'left'; c.textBaseline = 'middle'; c.save(); c.translate(ox - 5, oy - 20.5); c.rotate(-0.08); c.strokeStyle = '#fffaf0'; c.lineWidth = 2.6; c.strokeText('AQUI!', 0, 0); c.fillText('AQUI!', 0, 0); c.restore(); }
       // ---- o que se lia
-      const letra = (t: string, x: number, y: number, px: number, cor: string, peso = 800): void => { c.font = `${peso} ${px}px Nunito, system-ui, sans-serif`; c.fillStyle = cor; c.fillText(t, x, y); }; c.textAlign = 'center'; letra('Venha descansar no', 50, 14.5, 5.2, '#5b7468', 700);
+      const letra = (t: string, x: number, y: number, px: number, cor: string, peso = 800): void => { c.font = `${peso} ${px}px Nunito, system-ui, sans-serif`; c.fillStyle = cor; c.fillText(t, x, y); }; c.textAlign = 'center'; letra('Venha descansar:', 50, seco ? 12.6 : 14.5, 5.2, '#5b7468', 700);
       // o nome: a tinta escorreu (nunca foi palavra nenhuma: só borrão)
-      for (let i = 0; i < 120; i++) { const x = 18 + rnd() * 64, y = 23 + (rnd() - 0.5) * 6; c.fillStyle = `rgba(38,96,92,${0.05 + rnd() * 0.12})`; c.beginPath(); c.ellipse(x, y, 1.4 + rnd() * 3.4, 1.2 + rnd() * 2.4, rnd() * 3, 0, 7); c.fill(); } for (let i = 0; i < 11; i++) { const x = 21 + i * 5.8; c.strokeStyle = `rgba(38,96,92,${0.14 + rnd() * 0.14})`; c.lineWidth = 0.9 + rnd(); c.beginPath(); c.moveTo(x, 25); c.lineTo(x + rnd() - 0.5, 28 + rnd() * 6); c.stroke(); }
+      if (seco) { pintarOsPeixes(c, 20, 24.8, 7); c.fillStyle = '#26605c'; let px = 13; c.font = serifa(px); while (c.measureText(NOME_DO_RESORT).width > 58 && px > 5) { px -= 0.4; c.font = serifa(px); } c.fillText(NOME_DO_RESORT, 58, 25.6); } else { for (let i = 0; i < 120; i++) { const x = 18 + rnd() * 64, y = 23 + (rnd() - 0.5) * 6; c.fillStyle = `rgba(38,96,92,${0.05 + rnd() * 0.12})`; c.beginPath(); c.ellipse(x, y, 1.4 + rnd() * 3.4, 1.2 + rnd() * 2.4, rnd() * 3, 0, 7); c.fill(); } for (let i = 0; i < 11; i++) { const x = 21 + i * 5.8; c.strokeStyle = `rgba(38,96,92,${0.14 + rnd() * 0.14})`; c.lineWidth = 0.9 + rnd(); c.beginPath(); c.moveTo(x, 25); c.lineTo(x + rnd() - 0.5, 28 + rnd() * 6); c.stroke(); } }
       c.textAlign = 'left'; const y0 = B + 8; ['rio com cachoeira', 'água quente o ano todo', 'ninguém apita'].forEach((t, i) => { c.fillStyle = hex(P.leafMid); c.beginPath(); c.arc(14.6, y0 + i * 6.6, 1.3, 0, 7); c.fill(); letra(t, 18.5, y0 + i * 6.6, 4.9, '#3f5a50', 700); });
-      c.fillStyle = 'rgba(63,90,80,0.55)'; letra('Como chegar:', 13, y0 + 20.4, 4.4, '#7b8d84', 700); for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(60,80,110,${0.06 + rnd() * 0.12})`; c.beginPath(); c.ellipse(44 + rnd() * 42, y0 + 20.6 + (rnd() - 0.5) * 3.4, 1 + rnd() * 2.6, 0.8 + rnd() * 1.4, 0, 0, 7); c.fill(); }
+      c.fillStyle = 'rgba(63,90,80,0.55)'; letra('Como chegar:', 13, y0 + 20.4, 4.4, '#7b8d84', 700); if (seco) letra('avião, táxi e coragem', 43, y0 + 20.4, 4.4, '#3f5a50', 700); else for (let i = 0; i < 60; i++) { c.fillStyle = `rgba(60,80,110,${0.06 + rnd() * 0.12})`; c.beginPath(); c.ellipse(44 + rnd() * 42, y0 + 20.6 + (rnd() - 0.5) * 3.4, 1 + rnd() * 2.6, 0.8 + rnd() * 1.4, 0, 0, 7); c.fill(); }
       // ---- as marcas de copo d'água e os pingos
-      for (const [x, y, r] of [[73, 27, 15], [70, y0 + 16, 12]] as const) { c.strokeStyle = 'rgba(120,150,150,0.28)'; c.lineWidth = 1.1; c.beginPath(); c.arc(x, y, r, 0.3, 6.1); c.stroke(); c.fillStyle = 'rgba(150,185,190,0.12)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
+      if (!seco) for (const [x, y, r] of [[73, 27, 15], [70, y0 + 16, 12]] as const) { c.strokeStyle = 'rgba(120,150,150,0.28)'; c.lineWidth = 1.1; c.beginPath(); c.arc(x, y, r, 0.3, 6.1); c.stroke(); c.fillStyle = 'rgba(150,185,190,0.12)'; c.beginPath(); c.arc(x, y, r, 0, 7); c.fill(); }
       // a dobra do meio
       const d = c.createLinearGradient(49, 0, 51.5, 0); d.addColorStop(0, 'rgba(90,70,40,0)'); d.addColorStop(0.5, 'rgba(90,70,40,0.16)'); d.addColorStop(1, 'rgba(90,70,40,0)'); c.fillStyle = d; c.fillRect(49, 0, 2.5, H);
       c.restore(); c.restore();

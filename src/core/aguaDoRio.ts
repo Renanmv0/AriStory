@@ -108,7 +108,7 @@ export function mapaDoRio(o: OpcoesDoMapa): THREE.DataTexture {
 
 // ================================================================== a água
 
-export interface OpcoesDoRio { comprimento: number; lado: number; mapa: THREE.DataTexture; leito: THREE.Texture; ladoDoLeito: number; cores: CoresDoRio; /** a velocidade da água no meio, em m/s */ velocidade?: number }
+export interface OpcoesDoRio { comprimento: number; lado: number; mapa: THREE.DataTexture; leito: THREE.Texture; ladoDoLeito: number; cores: CoresDoRio; /** a velocidade da água no meio, em m/s */ velocidade?: number; /** a MAQUETE: a malha está em metros do rio de verdade e o grupo dela encolhe por aqui (o desenho encolhe junto) */ escala?: number }
 
 export class AguaDoRio {
   readonly material: THREE.MeshToonMaterial;
@@ -120,7 +120,7 @@ export class AguaDoRio {
   constructor(o: OpcoesDoRio) {
     const cor = (c: number): { value: THREE.Color } => ({ value: new THREE.Color(c) });
     this.uniforms = {
-      uTempo: { value: 0 }, uVel: { value: o.velocidade ?? 1.15 }, uTamanho: { value: new THREE.Vector2(o.comprimento, o.lado) }, uLadoDoLeito: { value: o.ladoDoLeito },
+      uTempo: { value: 0 }, uEscala: { value: o.escala ?? 1 }, uVel: { value: o.velocidade ?? 1.15 }, uTamanho: { value: new THREE.Vector2(o.comprimento, o.lado) }, uLadoDoLeito: { value: o.ladoDoLeito },
       uRuidoDoRio: { value: ruidoDoRio() }, uMapaDoRio: { value: o.mapa }, uLeito: { value: o.leito }, uMarolas: { value: this.marolas }, uRastros: { value: this.rastros },
       uRaso: cor(o.cores.raso), uMeio: cor(o.cores.meio), uFundo: cor(o.cores.fundo), uMaisFundo: cor(o.cores.maisFundo), uCrista: cor(o.cores.crista), uEspuma: cor(o.cores.espuma), uCeu: cor(o.cores.ceu), uMata: cor(o.cores.mata),
     };
@@ -134,6 +134,7 @@ export class AguaDoRio {
           varying vec3 vNoMundo;
           uniform float uTempo;
           uniform vec2 uTamanho;
+          uniform float uEscala;
           uniform sampler2D uMapaDoRio;`)
         .replace('#include <begin_vertex>', `#include <begin_vertex>
           vRio = aRio;
@@ -143,13 +144,14 @@ export class AguaDoRio {
             float o2 = sin(aRio.x * 4.1 - uTempo * 6.3 + aRio.y * 2.6);
             transformed.y += o1 * 0.011 + o2 * 0.035 * bravo;
           }
-          vNoMundo = (modelMatrix * vec4(transformed, 1.0)).xyz;`);
+          vNoMundo = (modelMatrix * vec4(transformed, 1.0)).xyz / uEscala;`);
       shader.fragmentShader = shader.fragmentShader
         .replace('#include <common>', `#include <common>
           varying vec3 vRio;
           varying vec3 vNoMundo;
           uniform float uTempo;
           uniform float uVel;
+          uniform float uEscala;
           uniform vec2 uTamanho;
           uniform float uLadoDoLeito;
           uniform sampler2D uRuidoDoRio;
@@ -208,7 +210,7 @@ export class AguaDoRio {
             vec4 renda = rioDesce(p, vec2(0.3, 0.2), v, t + 2.1);
 
             // ------------------------------------------- para onde se olha
-            vec3 olho = isOrthographic ? vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]) : normalize(cameraPosition - vNoMundo);
+            vec3 olho = isOrthographic ? vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2]) : normalize(cameraPosition / uEscala - vNoMundo);
 
             // ------------------------------------------- o fundo que se vê na beira
             float prof = min(max(d, 0.0) * 0.5, 1.25);

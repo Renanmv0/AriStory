@@ -10,6 +10,8 @@ import { chiado, sopro, dado, nota, tom, passagem } from './nucleo';
  * cima da música.
  */
 export type SomNome =
+  | 'sopro'
+  | 'cortininha'
   | 'eco'
   | 'zurro'
   | 'motorPipoco'
@@ -375,6 +377,17 @@ export const EFEITOS: Record<SomNome, Receita> = {
   peixinhoMastiga: ({ ctx, destino, t, n }) => { chiado(ctx, destino, { quando: t, dur: 0.055, vol: 0.1, freq: 1500 + (n % 2) * 400, glide: 700, q: 1.1 }); tom(ctx, destino, { freq: 210 + (n % 2) * 36, glide: 140, quando: t, dur: 0.07, vol: 0.07, ataque: 0.004 }); },
   peixinhoBeijo: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 0.09, vol: 0.05, freq: 2100, glide: 3600, q: 3 }); tom(ctx, destino, { freq: 620, glide: 1500, quando: t + 0.07, dur: 0.06, vol: 0.1, ataque: 0.003 }); tom(ctx, destino, { freq: nota(DO + 24), quando: t + 0.13, dur: 0.24, vol: 0.035, ataque: 0.004, tipo: 'triangle' }); },
   peixinhoSusto: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 520, glide: 190, quando: t, dur: 0.13, vol: 0.1, ataque: 0.005 }); chiado(ctx, destino, { quando: t, dur: 0.24, vol: 0.07, freq: 700, glide: 2100, q: 0.8 }); for (let i = 0; i < 4; i++) tom(ctx, destino, { freq: 380 + i * 95, glide: 620 + i * 110, quando: t + 0.1 + i * 0.05, dur: 0.05, vol: 0.04, ataque: 0.008 }); },
+  // a SALA DOS DESTINOS: os dois assoprando a nuvem (o ar puxado, e o "fuuu" comprido), e a cortininha da janela (`n` par sobe, ímpar desce e bate)
+  sopro: ({ ctx, destino, t }) => {
+    chiado(ctx, destino, { quando: t, dur: 0.34, vol: 0.05, freq: 700, glide: 1900, q: 0.8, sustenta: 0.5 });
+    chiado(ctx, destino, { quando: t + 0.42, dur: 1.15, vol: 0.15, freq: 1500, glide: 620, q: 0.7, sustenta: 0.6 });
+    chiado(ctx, destino, { quando: t + 0.44, dur: 1.0, vol: 0.05, freq: 3400, glide: 1700, q: 0.8, sustenta: 0.5 });
+  },
+  cortininha: ({ ctx, destino, t, n }) => {
+    const sobe = n % 2 === 0; chiado(ctx, destino, { quando: t, dur: sobe ? 0.3 : 0.13, vol: 0.09, freq: sobe ? 900 : 2100, glide: sobe ? 2100 : 800, q: 1, sustenta: 0.5 });
+    for (let i = 0; i < (sobe ? 5 : 2); i++) tom(ctx, destino, { freq: 520 + i * (sobe ? 60 : -40), quando: t + i * 0.055, dur: 0.03, vol: 0.035, tipo: 'triangle' });
+    if (!sobe) { tom(ctx, destino, { freq: 210, glide: 90, quando: t + 0.12, dur: 0.12, vol: 0.1, ataque: 0.003 }); chiado(ctx, destino, { quando: t + 0.12, dur: 0.07, vol: 0.1, freq: 1300, q: 0.8 }); }
+  },
   cestinhaDesce: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 340, glide: 135, quando: t, dur: 0.13, vol: 0.12, ataque: 0.006 }); chiado(ctx, destino, { quando: t, dur: 0.18, vol: 0.055, freq: 1100, glide: 2300, q: 0.8 }); tom(ctx, destino, { freq: 420, glide: 640, quando: t + 0.17, dur: 0.06, vol: 0.05, ataque: 0.01 }); },
   cestinhaSobe: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 0.3, vol: 0.1275, freq: 800, glide: 2700, q: 0.7 }); for (let i = 0; i < 7; i++) tom(ctx, destino, { freq: 760 + ((i * 5) % 7) * 120, glide: 1150 + ((i * 3) % 5) * 130, quando: t + 0.2 + i * 0.085, dur: 0.045, vol: 0.0612, ataque: 0.003 }); },
   tralhaNoBalde: ({ ctx, destino, t, n }) => { const f = 410 + (n % 3) * 55; for (const [k, v] of [[1, 0.062], [2.76, 0.032], [5.4, 0.014]] as const) tom(ctx, destino, { freq: f * k, quando: t, dur: 0.34 / Math.sqrt(k), vol: v, ataque: 0.002 }); tom(ctx, destino, { freq: 180, glide: 90, quando: t, dur: 0.12, vol: 0.06, ataque: 0.003 }); for (let i = 0; i < 2; i++) tom(ctx, destino, { freq: f * 1.12, quando: t + 0.17 + i * 0.11, dur: 0.12, vol: 0.03 - i * 0.02, ataque: 0.002 }); },

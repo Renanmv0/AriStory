@@ -167,6 +167,9 @@ export const LUGARES = {
   mirante: { x: 11.6, z: 17.4 },
   /** o mural dos chaveiros, na chegada: de costas para a mata, de frente para a trilha e para a câmera */
   mural: { x: -24.5, z: 15.5, giro: 0.74 },
+  /** os dois peixes de fora, do Seu Aquino (`peixesDoAquino.ts`): as carpas de pano na beira do rio (o vento delas sopra para `giro`), e a fonte, do lado de lá */
+  carpas: { x: -12.5, z: 8.4, giro: 0.72 },
+  fonte: { x: 14.3, z: -1.3, giro: 0.5 },
 } as const;
 
 /**

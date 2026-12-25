@@ -5,6 +5,7 @@ import type { Vitrola } from '../../world/chales/chaleVipPorDentro';
 import { SALAO as S } from '../../world/chales/chaleVipPorDentro';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * O QUE SE FAZ DENTRO DO CHALÉ VIP: a primeira vez que entram, o sofá do fogo, a cama, as redomas dos prêmios, a vitrola
@@ -38,7 +39,7 @@ export function dentroDoVip(w: WorldBuilder, { cam, t, vitrola }: { cam: CameraD
       solta(g, x, S.fundo - 1.5, 0.12, 0.5); g.holdCompanion(x - 0.2, S.fundo + 1.2); cam.cortar({ de: V(x + 0.5, 1.95, 7.3), para: V(x - 0.1, 1.42, 1.5), fov: 42, fovEmPe: 72, fixa: true }); await t.esperar(0.5);
       await conversa(g, [[R, 'Quem chegar por último dorme no sofá.'], [A, 'Você já viu esse sofá?'], [R, 'Quem chegar PRIMEIRO dorme no sofá.']]);
       g.soltarCoracoes(3); await cam.voltar(1.4); g.freeCompanion(); g.lockPlayer(false);
-      g.unlock({ id: 'chales-vip', title: 'O Chalé VIP', place: 'Os chalés do rio', note: 'Uma chave de chaveiro abriu a porta de verdade. A gente ficou um tempão parado na entrada, sem coragem de pisar.', icon: '🗝️' });
+      g.unlock({ id: 'chales-vip', title: 'O Chalé VIP', place: NOME_DO_RESORT, note: 'Uma chave de chaveiro abriu a porta de verdade. A gente ficou um tempão parado na entrada, sem coragem de pisar.', icon: '🗝️' });
     })();
   });
 
@@ -126,8 +127,8 @@ export function dentroDoVip(w: WorldBuilder, { cam, t, vitrola }: { cam: CameraD
   w.interact({
     id: 'vip:banho', x: S.banho.x - 1.75, z: S.banho.z + 0.35, radius: 1.2, label: 'Olhar a banheira', icon: '🛁',
     onInteract: async (g) => {
-      g.lockPlayer(true); solta(g, S.banho.x - 1.75, S.banho.z + 0.35, 1.7, 0.5); await cam.ir({ de: V(S.banho.x + 0.9, 3.0, S.banho.z + 3.5), para: V(S.banho.x - (emPe() ? 1.0 : 0.6), 0.75, S.banho.z), fov: 46, fovEmPe: 70 }, 1.3);
-      await conversa(g, banho++ % 2 === 0 ? [[A, 'Tem pétala na água.'], [R, 'Tem uma banheira lá fora também.'], [A, 'Uma pra ficar limpo e outra pra ficar murcho.'], [R, 'Qual é qual?'], [A, 'A gente testa as duas.']] : [[R, 'Tomou banho hoje?'], [A, 'Tô esperando a pétala abrir.'], [R, 'Pétala não abre. Ela já é a flor aberta.'], [A, 'Então tô atrasado.']]);
+      g.lockPlayer(true); solta(g, S.banho.x - 1.62, S.banho.z - 0.5, 1.35, 0.45); await cam.ir({ de: V(S.banho.x + 0.9, 3.0, S.banho.z + 3.5), para: V(S.banho.x - (emPe() ? 1.0 : 0.6), 0.75, S.banho.z), fov: 46, fovEmPe: 70 }, 1.3);
+      const n = banho++ % 3; await conversa(g, n === 1 ? [[A, 'A torneira é um PEIXE.'], [R, 'Claro que é.'], [A, 'Será que ele gosta de ficar aí de boca aberta?'], [R, 'É de latão, bebito.'], [A, 'Latão também cansa.']] : n === 0 ? [[A, 'Tem pétala na água.'], [R, 'Tem uma banheira lá fora também.'], [A, 'Uma pra ficar limpo e outra pra ficar murcho.'], [R, 'Qual é qual?'], [A, 'A gente testa as duas.']] : [[R, 'Tomou banho hoje?'], [A, 'Tô esperando a pétala abrir.'], [R, 'Pétala não abre. Ela já é a flor aberta.'], [A, 'Então tô atrasado.']]);
       await cam.voltar(); g.lockPlayer(false);
     },
   });

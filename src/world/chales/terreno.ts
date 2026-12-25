@@ -126,8 +126,8 @@ function fitaDaAgua(): THREE.BufferGeometry {
 }
 
 export interface RioPronto { agua: AguaDoRio; malha: THREE.Mesh }
-/** a água do rio inteira; `obstaculos` é tudo o que fura a superfície */
-export function rioDosChales(obstaculos: readonly Obstaculo[]): RioPronto {
+/** a água do rio inteira; `obstaculos` é tudo o que fura a superfície (`miniatura`: a maquete da sala dos destinos, com a fita dela) */
+export function rioDosChales(obstaculos: readonly Obstaculo[], miniatura?: { escala: number; fita: THREE.BufferGeometry; /** o desenho da água maior que o de verdade (a fita já vem com o `aRio` multiplicado por ela): de longe, fio miúdo vira chiado */ calma: number }): RioPronto {
   const mapa = mapaDoRio({
     comprimento: COMPRIMENTO_DO_RIO, lado: LADO_DO_MAPA, obstaculos,
     corredeira: (s, l) => {
@@ -139,11 +139,12 @@ export function rioDosChales(obstaculos: readonly Obstaculo[]): RioPronto {
       return Math.max(queda * (0.22 + centro * 0.52), degrau, pedras);
     },
   });
+  const c = miniatura?.calma ?? 1;
   const agua = new AguaDoRio({
-    comprimento: COMPRIMENTO_DO_RIO, lado: LADO_DO_MAPA, mapa, leito: seixosDoLeito(1), ladoDoLeito: 3.2,
+    comprimento: COMPRIMENTO_DO_RIO * c, lado: LADO_DO_MAPA * c, mapa, leito: seixosDoLeito(1), ladoDoLeito: miniatura ? 5.5 : 3.2, escala: miniatura?.escala,
     cores: { raso: P.rioRaso, meio: P.rioMeio, fundo: P.rioFundo, maisFundo: P.rioMaisFundo, crista: P.rioCrista, espuma: P.rioEspuma, ceu: P.rioCeu, mata: P.rioMata },
   });
-  const malha = new THREE.Mesh(fitaDaAgua(), agua.material);
+  const malha = new THREE.Mesh(miniatura?.fita ?? fitaDaAgua(), agua.material);
   malha.receiveShadow = true; malha.name = 'agua-do-rio'; malha.userData.semSombra = true;
   return { agua, malha };
 }

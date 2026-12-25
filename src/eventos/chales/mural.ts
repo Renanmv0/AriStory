@@ -5,6 +5,7 @@ import { MuralDeChaveiros } from '../../world/chales/muralDeChaveiros';
 import { LUGARES } from '../../world/chales/planta';
 import { chaveirosNestaPagina } from '../ViagemDosBebitos';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /** a que distância do painel a câmera para */
 const RECUO = 3.66;
@@ -49,7 +50,7 @@ export function muralDosChaveiros(w: WorldBuilder, o: { cam: CameraDePerto; t: R
         [[R, 'Se vier repetido, eu fico com um e você com o outro.'], [A, 'Isso se chama andar combinando.'], [R, 'Isso se chama plano.']],
       ];
       if (!ja) await conversa(g, [[A, 'Olha, são os chaveiros!'], [R, 'E esses escuros?'], [A, 'São os que a gente ainda não achou.'], [R, 'E o buraquinho lá em cima, com telhado e tudo?'], [A, '…esse deve ser importante.']]); else await conversa(g, outras[vez++ % outras.length]);
-      if (!ja) { g.setFlag('chales:mural'); g.unlock({ id: 'chales-mural', title: 'O mural dos chaveiros', place: 'Os chalés do rio', note: 'Um pino para cada um. Os que faltam já têm lugar guardado.', icon: '🔑' }); }
+      if (!ja) { g.setFlag('chales:mural'); g.unlock({ id: 'chales-mural', title: 'O mural dos chaveiros', place: NOME_DO_RESORT, note: 'Um pino para cada um. Os que faltam já têm lugar guardado.', icon: '🔑' }); }
       for (;;) {
         const n = g.roda().moedinhas, op = ['Escolher um para a cintura', ...(n ? [`Trocar moedinhas (${n})`] : []), 'Voltar'], r = await g.ask(`Vocês têm ${mural.temos} de ${CHAVEIROS.length}.`, op);
         if (r === op.length - 1) break;

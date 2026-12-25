@@ -18,6 +18,7 @@ import { Particulas } from '../../world/particulas';
 import { A, CameraDePerto, R, conversa, relogio, ritmoDoAeroporto, suave, type Fala, type Tomada } from '../aeroporto/ajudantes';
 import type { TurmaDosCastores } from './castores';
 import { GRAVETINHO } from './obraDosCastores';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * GIRAR A RODA D'ÁGUA (`docs/CHALES.md`): uma ficha vira uma bolota, e a bolota vira um chaveiro.
@@ -248,7 +249,7 @@ export function rodaDaSorteNosChales(w: WorldBuilder, o: { roda: RodaDaSorte; ag
       [GRAVETINHO, 'Dá uma ficha pro vovô e puxa o rabo dele.'], [R, 'Puxar o RABO do seu avô?'], [GRAVETINHO, 'Ele é de madeira. O de verdade não deixa.'],
       [GRAVETINHO, 'Toma, a primeira é minha. E todo dia o vovô segura uma pra vocês.'],
     ]);
-    g.ganharFichas(1); mostrarBolsa(g.roda()); g.som('pegar'); g.setFlag('chales:roda'); g.unlock({ id: 'chales-roda', title: 'A roda que pesca bolotas', place: 'Os chalés do rio', note: 'Uma ficha para o vovô de madeira, um puxão no rabo dele, e o rio devolve um chaveiro.', icon: '🎡' });
+    g.ganharFichas(1); mostrarBolsa(g.roda()); g.som('pegar'); g.setFlag('chales:roda'); g.unlock({ id: 'chales-roda', title: 'A roda que pesca bolotas', place: NOME_DO_RESORT, note: 'Uma ficha para o vovô de madeira, um puxão no rabo dele, e o rio devolve um chaveiro.', icon: '🎡' });
   };
   const devolverOGravetinho = (): void => { turma.gravetinho.tarefa = 'nadar'; turma.soltar(true); };
 

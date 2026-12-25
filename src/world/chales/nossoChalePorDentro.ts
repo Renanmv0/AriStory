@@ -10,6 +10,7 @@ import { novaTextura } from '../texturasDeChao';
 import { vista } from './chaleVipPorDentro';
 import { Obra, coracao, parede, paredeDeTabuas } from './construcao';
 import { pedra, pedraDeMuro, tabua, tora, v3 } from './kit';
+import { almofadaDePeixe } from './peixesDoAquino';
 
 /**
  * ================================================== O CHALÉ DO CORAÇÃO POR DENTRO: o dos dois
@@ -105,7 +106,8 @@ export class Fogareiro {
 export function sofazinho(): THREE.Object3D[] {
   const g = new THREE.Group(), F = S.sofa, q = new THREE.Group(), pano = toon(P.vipLinho, { mapa: tramaDeTecido() }); g.userData.peca = 'sofazinho'; q.position.set(F.x, 0, F.z); q.rotation.y = F.giro; g.add(q);
   por(q, quina(1.62, 0.2, 0.78, 0.07), P.chaleTabua, 0, 0.17, 0); for (const s of [-1, 1]) { por(q, quina(0.74, 0.2, 0.74, 0.08), pano, s * 0.375, 0.34, 0.03); por(q, quina(0.74, 0.5, 0.2, 0.09), pano, s * 0.375, 0.64, -0.32).rotation.x = -0.14; tora(q, v3(s * 0.8, 0, 0.34), v3(s * 0.8, 0.66, 0.34), 0.06, P.chaleTora, { gomos: 10 }); tora(q, v3(s * 0.8, 0, -0.36), v3(s * 0.8, 0.86, -0.4), 0.06, P.chaleTora, { gomos: 10 }); tora(q, v3(s * 0.8, 0.64, 0.4), v3(s * 0.8, 0.68, -0.38), 0.055, P.chaleTora, { gomos: 10 }); }
-  por(q, quina(0.5, 0.42, 0.03, 0.012), toon(0xffffff, { mapa: retalhos() }), 0.42, 0.7, -0.19).rotation.x = -0.14; por(q, coracao(0.17, 0.12).translate(0, 0, -0.06), P.chalePortaVermelha, -0.42, 0.62, -0.13).rotation.x = -0.25;
+  por(q, quina(0.5, 0.42, 0.03, 0.012), toon(0xffffff, { mapa: retalhos() }), 0.42, 0.7, -0.19).rotation.x = -0.14; // e a almofada de peixe, presente do Seu Aquino
+  const peixe = almofadaDePeixe(); peixe.scale.setScalar(0.78); peixe.position.set(-0.26, 0.6, -0.12); peixe.rotation.set(-0.22, 0.08, 0.12); q.add(peixe);
   // a mesinha de toco com as duas canecas e o baralho
   const tx = F.x + 1.35, tz = F.z + 0.85; por(g, new THREE.CylinderGeometry(0.28, 0.31, 0.36, 18), P.chaleTabua, tx, 0.18, tz); por(g, new THREE.CylinderGeometry(0.29, 0.29, 0.02, 18), P.chaleTabuaClara, tx, 0.37, tz); for (const s of [0, 1]) por(g, torneado([[0.0001, 0], [0.042, 0], [0.05, 0.095], [0.043, 0.095], [0.0001, 0.08]], 12), s ? P.chalePortaVermelha : P.chalePortaAzul, tx - 0.12 + s * 0.2, 0.38, tz - 0.08 + s * 0.05); for (let i = 0; i < 3; i++) por(g, quina(0.07, 0.006, 0.1, 0.002), i % 2 ? P.chalePortaVermelha : P.vipLinho, tx + 0.02, 0.385 + i * 0.006, tz + 0.12).rotation.y = i * 0.35;
   const t = tapeteRedondo(1.35, P.florDaMataRosa); t.position.set(-1.45, 0.004, -0.55); const t2 = tapete(1.9, 1.15, P.chalePortaVermelha); t2.position.set(S.cama.x - 0.1, 0.004, -0.2);

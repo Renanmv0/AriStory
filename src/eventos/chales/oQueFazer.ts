@@ -11,6 +11,7 @@ import { CASA, CHALES, EIXO_DA_PONTE, LUGARES, NIVEL, PEDRAS_DE_PULAR, S, TOPO_D
 import { deitarNaRede, usarFogueira } from '../../world/moveisDeUsar';
 import { A, R, conversa, sentarAqui, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
 import type { TurmaDosCastores } from './castores';
+import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * O QUE SE FAZ NOS CHALÉS, fora a boia e a obra dos castores: a foto na pedra do meio do rio (com um castor de penetra),
@@ -44,7 +45,7 @@ export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: 
       agua.marola(p3.x, p3.z, 1); g.som('tibum'); await t.durante(0.35, (k) => { G.group.position.y = TOPO_DAS_PEDRAS + Math.sin(k * 2.6) * 0.2 - k * k * 1.1; });
       G.tarefa = 'nadar'; G.group.position.copy(casa); G.group.rotation.y = giro; turma.soltar(true);
       g.mirarJogador(null); await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
-      if (!ja) { g.setFlag('chales:foto-no-rio'); g.unlock({ id: 'chales-foto', title: 'Nós três no rio', place: 'Os chalés do rio', note: 'Era para sermos dois. O castor apareceu na hora do clique, de barquinho na cabeça e tudo.', icon: '📸' }); }
+      if (!ja) { g.setFlag('chales:foto-no-rio'); g.unlock({ id: 'chales-foto', title: 'Nós três no rio', place: NOME_DO_RESORT, note: 'Era para sermos dois. O castor apareceu na hora do clique, de barquinho na cabeça e tudo.', icon: '📸' }); }
     },
   });
 
@@ -84,7 +85,7 @@ export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: 
       await g.escurecerTela(true); g.aconchegar(false); g.setSitting(false); g.setOutfit('normal');
       g.releasePlayer(OF.x + fx * 2.3 - fz * 0.5, OF.z + fz * 2.3 + fx * 0.5, giroDoOfuro); g.releaseCompanion(OF.x + fx * 2.3 + fz * 0.5, OF.z + fz * 2.3 - fx * 0.5, giroDoOfuro); g.lockPlayer(true);
       await cam.voltar(0.05); await g.escurecerTela(false); g.lockPlayer(false);
-      if (!ja) { g.setFlag('chales:ofuro'); g.unlock({ id: 'chales-ofuro', title: 'Sopa de bebito', place: 'Os chalés do rio', note: 'Água quente, pétala boiando e um silêncio bom de escutar.', icon: '♨️' }); }
+      if (!ja) { g.setFlag('chales:ofuro'); g.unlock({ id: 'chales-ofuro', title: 'Sopa de bebito', place: NOME_DO_RESORT, note: 'Água quente, pétala boiando e um silêncio bom de escutar.', icon: '♨️' }); }
     },
   });
 

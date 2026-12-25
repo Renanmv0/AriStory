@@ -208,7 +208,10 @@ export class PainelDePalhetas {
   private relogio = 0;
   /** chamado a cada leva de palhetas que bate (a cena liga o "tac") */
   aoBater: (() => void) | null = null;
-  constructor() {
+  private readonly voos: readonly VooNoPainel[];
+  /** `destino`: o nome que os dois já sabem, no lugar do "ainda não sei" da última linha (até 14 letras, sem acento) */
+  constructor(destino?: string) {
+    this.voos = destino ? VOOS.map((v, i) => (i === VOOS.length - 1 ? { ...v, cidade: destino } : v)) : VOOS;
     const g = this.group, L = PainelDePalhetas.LARGURA, A = PainelDePalhetas.ALTURA;
     const canvas = document.createElement('canvas'); canvas.width = LARGO * 24 + 32; canvas.height = 102 + (VOOS.length) * (LINHA + 8) + 22;
     this.ctx = canvas.getContext('2d');
@@ -218,7 +221,7 @@ export class PainelDePalhetas {
     const m = por(g, new THREE.PlaneGeometry(L, A), telaAcesa(this.tex), 0, 0, 0.279); m.name = 'palhetas'; m.userData.semSombra = true;
     for (const s of [-1, 1]) for (const k of [-1, 1]) por(g, new THREE.CylinderGeometry(0.035, 0.035, 0.02, 12).rotateX(Math.PI / 2), P.aeroAluminio, s * (L / 2 + 0.105), k * (A / 2 + 0.105), 0.265);
     pronta(g, 'painel-de-palhetas');
-    this.mostrar(VOOS, true);
+    this.mostrar(this.voos, true);
   }
   private linhas(voos: readonly VooNoPainel[]): string[] {
     return voos.map((v) => {
@@ -234,13 +237,13 @@ export class PainelDePalhetas {
     if (deUmaVez) this.pintar();
   }
   /** embaralha tudo e volta às linhas certas (é o que a dupla faz quando olha o painel) */
-  bater(): void { this.atual = this.atual.map((c) => (c === ' ' ? c : LETRAS[Math.floor(Math.random() * LETRAS.length)])); this.mostrar(this.recado ? this.comVoce(this.recado) : VOOS); }
+  bater(): void { this.atual = this.atual.map((c) => (c === ' ' ? c : LETRAS[Math.floor(Math.random() * LETRAS.length)])); this.mostrar(this.recado ? this.comVoce(this.recado) : this.voos); }
   /** o RECADO do orelhão: todo destino na mesma hora, no mesmo portão, "COM VOCE" (`null` devolve as partidas) */
   dizer(data: string | null): void { this.recado = data; this.bater(); }
   /** nenhuma palheta batendo */
   get parado(): boolean { return this.atual.every((c, i) => c === this.alvo[i]); }
   private recado: string | null = null;
-  private comVoce(d: string): VooNoPainel[] { return VOOS.map((v) => ({ ...v, hora: `${d.slice(0, 2)}:${d.slice(2)}`, voo: `A+R ${d}`, portao: '♥', estado: 'COM VOCE' })); }
+  private comVoce(d: string): VooNoPainel[] { return this.voos.map((v) => ({ ...v, hora: `${d.slice(0, 2)}:${d.slice(2)}`, voo: `A+R ${d}`, portao: '♥', estado: 'COM VOCE' })); }
   update(dt: number): void {
     if (this.atual.every((c, i) => c === this.alvo[i])) return;
     this.relogio += dt;

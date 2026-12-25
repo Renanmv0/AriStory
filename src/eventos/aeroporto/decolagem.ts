@@ -1,9 +1,10 @@
 import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import type { WorldBuilder } from '../../world/WorldBuilder';
+import { NOME_DO_RESORT, RESORT } from '../../world/chales/nome';
 import type { Cockpit } from '../../world/aeroporto/cockpit';
 import type { ForaDoAviao } from '../../world/aeroporto/foraDoAviao';
-import { CENA_DO_AEROPORTINHO, CHEGARAM_NA_CIDADEZINHA, LA_NO_DESTINO, VOANDO } from '../ViagemDosBebitos';
+import { CENA_DO_AEROPORTINHO, CHEGARAM_NA_CIDADEZINHA, DESTINO_VISTO, LA_NO_DESTINO, VOANDO } from '../ViagemDosBebitos';
 import { suave, type CameraDePerto, type Relogio } from './ajudantes';
 import { A, AMALIA, CLOTILDE, conversa, R, THEMBA } from './prosa';
 import { CabineEmServico } from './partidaDoVoo';
@@ -92,7 +93,7 @@ export async function pousar(g: GameAPI, p: Palco): Promise<void> {
   const { t, cam, fora, turma } = p, { themba, clotilde } = turma; g.lockPlayer(true); g.releasePlayer(8.2, -0.32, Math.PI / 2); g.releaseCompanion(8.12, 0.36, Math.PI / 2); g.lockPlayer(true); g.holdCompanion(12, 0.3); themba.conversando = clotilde.conversando = true; await cam.ir(TOMADAS.pilotos, 1.2); clotilde.tarefa = 'apontar';
   if (!g.flag(LA_NO_DESTINO)) {
     if (!g.flag(CHEGARAM_NA_CIDADEZINHA)) {
-      await conversa(g, [[R, 'Pra onde a gente está indo, afinal?'], [CLOTILDE, 'Item um do plano de voo: “surpresa”. Item dois: “pista de terra”.']]); themba.tarefa = 'orgulho'; await conversa(g, [[THEMBA, 'Terra? Eu sou um avestruz, meus amigos. Terra é a minha especialidade.'], [A, 'E tem alguém esperando a gente lá embaixo?']]); clotilde.tarefa = 'lista'; await conversa(g, [[CLOTILDE, 'No rádio ninguém respondeu ainda. Cintos.']]);
+      await conversa(g, g.flag(DESTINO_VISTO) ? [[R, `Já dá pra ver ${RESORT.artigo} ${NOME_DO_RESORT} daí?`], [CLOTILDE, `Item um do plano de voo: “${NOME_DO_RESORT}”. Item dois: “pista de terra”.`]] : [[R, 'Pra onde a gente está indo, afinal?'], [CLOTILDE, 'Item um do plano de voo: “surpresa”. Item dois: “pista de terra”.']]); themba.tarefa = 'orgulho'; await conversa(g, [[THEMBA, 'Terra? Eu sou um avestruz, meus amigos. Terra é a minha especialidade.'], [A, 'E tem alguém esperando a gente lá embaixo?']]); clotilde.tarefa = 'lista'; await conversa(g, [[CLOTILDE, 'No rádio ninguém respondeu ainda. Cintos.']]);
     } else await conversa(g, [[CLOTILDE, 'Aeroportinho à vista. Três cabritas na pista, como manda o manual.'], [THEMBA, 'Desta vez serão só dois quiques. Palavra de comandante.']]);
     await g.escurecerTela(true); g.setCameraOmbro(null); g.goTo(CENA_DO_AEROPORTINHO, 'aviao'); return;
   }
