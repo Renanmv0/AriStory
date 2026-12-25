@@ -19,6 +19,7 @@ import { depuracaoDaPescaria, pescariaSemAnzol } from '../eventos/chales/pescari
 import { NuvensAoLonge } from '../world/aeroporto/nuvensAoLonge';
 import { Barragem, OBSTACULOS_DA_BARRAGEM, pilhaDeGravetos } from '../world/chales/barragem';
 import { Cachoeira } from '../world/chales/cachoeira';
+import { oCapyDeMolho } from '../eventos/aeroporto/feriasDoCapy/naViagem';
 import { Ofuro, arvoreRoida, lampioesDaTrilha, porticoDeTroncos, rodaDaFogueira } from '../world/chales/cantinhos';
 import { CasaGrande } from '../world/chales/casaGrande';
 import { Chalezinho, JEITOS } from '../world/chales/chalezinho';
@@ -83,7 +84,7 @@ export const chales: SceneDef = {
     const turma = castores(w, rio.agua); depuracaoDosChales.turma = turma;
     // ---------------------------------------------------------------- o que se faz
     const t0 = relogio(w), cam = new CameraDePerto(g, t0), comuns = { cam, t: t0, turma, agua: rio.agua };
-    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
+    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), capy = oCapyDeMolho(w, cam, t0), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group, noOfuro: capy.respeitar }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
     chaleVipPorFora(w, { cam, t: t0 });
     const chegada = chegadaDosChales(w, { ...comuns, boia, balcao: recepcao });
     // o táxi espera do lado de fora do pórtico, no estacionamento de terra
@@ -94,7 +95,7 @@ export const chales: SceneDef = {
       t += dt;
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
-      ofuro.update(dt); animarFogueira(fogo, t); turma.update(dt);
+      ofuro.update(dt); capy.update(dt); animarFogueira(fogo, t); turma.update(dt);
       descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt);
     });
   },

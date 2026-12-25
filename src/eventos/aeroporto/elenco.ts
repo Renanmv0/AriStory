@@ -1,4 +1,5 @@
 import type { AreaDoBicho, Bicho } from '../../entities/bichos/Bicho';
+import { Capy } from '../../entities/bichos/Capy';
 import { Agatha } from '../../entities/bichos/aeroporto/Agatha';
 import { Amalia } from '../../entities/bichos/aeroporto/Amalia';
 import { Clotilde } from '../../entities/bichos/aeroporto/Clotilde';
@@ -24,6 +25,7 @@ export const ELENCO: Readonly<Record<string, (area: AreaDoBicho) => Bicho>> = {
   pibble: (a) => new Pibble(a),
   caramelo: (a) => new Caramelo(a),
   aquino: (a) => new Aquino(a),
+  capy: (a) => new Capy(a),
   bento: (a) => new VisitanteDaPortaria(a, 'bento', FICHAS.bento.retrato, false, 'turista'),
   beto: (a) => new VisitanteDaPortaria(a, 'beto', FICHAS.beto.retrato, false, 'turista'),
   coala: (a) => new VisitanteDaPortaria(a, 'coala', FICHAS.coala.retrato, false, 'vendedor'),

@@ -76,6 +76,11 @@ const PECAS = [
   ['livro-de-visitas-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
   ['quadro-de-voos-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
   ['salinha-do-aeroportinho', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  // as férias do Capy (`world/aeroporto/coisasDoCapy.ts`): a mala, o pato na cadeira, a tina e a boia de unicórnio
+  ['mala-do-capy', 'clube', [], 'aeroporto'],
+  ['pato-substituto', 'clube', ['viagem:capy-convidou'], 'aeroporto'],
+  ['tina-do-capy', 'chales', ['viagem:la', 'chales:recebidos', 'viagem:capy-convidou', 'viagem:capy-embarcou'], 'aeroporto'],
+  ['boia-de-unicornio', 'chales', ['viagem:la', 'chales:recebidos', 'viagem:capy-convidou', 'viagem:capy-embarcou'], 'aeroporto'],
   ['cerca-de-tora', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],
   ['carrinho-de-lenha', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],
   ['troncos-das-vagas', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],

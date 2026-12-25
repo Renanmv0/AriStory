@@ -36,6 +36,7 @@ import { Gina } from '../entities/bichos/Gina';
 import { GUARITA_DO_CLUBE, GuaritaDoClube } from '../world/guaritaDoClube';
 import { conversaDaGuaritaNova, convidarParaAPortaria, guaritaNovaNoClube, guaritaNovaPorVer, portariaLiberada } from '../eventos/portariaDoClube';
 import { Capy } from '../entities/bichos/Capy';
+import { asFeriasNoClube } from '../eventos/aeroporto/feriasDoCapy/noClube';
 import { Noel } from '../entities/bichos/Noel';
 import { Josefina } from '../entities/bichos/Josefina';
 import { ARI, RENAN } from '../characters/cast';
@@ -687,9 +688,11 @@ export const clube: SceneDef = {
           });
           return;
         }
-        await api.say([w.pick(FALAS_DO_CAPY)], S);
+        await api.say([w.pick([...FALAS_DO_CAPY, ...ferias.falasDaVolta])], S);
       },
     });
+    // as férias dele (a questzinha do aeroporto, só no `?aeroporto`): arrumando a mala, longe daqui, ou de volta
+    const ferias = asFeriasNoClube(w, { capy, cadeira: GUARDA, altura: 1.75, falar: falarComOGuarda });
 
     w.onUpdate((dt) => {
       capy.update(dt);

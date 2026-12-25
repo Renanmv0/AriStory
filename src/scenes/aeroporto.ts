@@ -11,6 +11,7 @@ import { radioDoAeroporto } from '../eventos/aeroporto/radioDoRamon';
 import { montarOOrelhao } from '../eventos/aeroporto/orelhao';
 import { montarACorrida } from '../eventos/aeroporto/corridaDeCarrinho';
 import { montarOCeo } from '../eventos/aeroporto/ceo';
+import { oCapyNaFila } from '../eventos/aeroporto/feriasDoCapy/naViagem';
 import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
 import { CHECKIN_FEITO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
@@ -457,6 +458,9 @@ export const aeroporto: SceneDef = {
     });
     // o Tião, a Dona Filó, o coala dos travesseiros, o Bento e o Beto
     const turma: TurmaDoSaguao = montarTurmaDoSaguao(w, t, cam, { despacho: { x: DESPACHOS[0].x, z: Z0 + 1.95, esteira: DESPACHOS[0].x - 0.22, lona: DESPACHO.lona }, cafe: { x: emX, z: CAFE_Z }, banca: { x: emX, z: LEMBRANCAS_Z } }, sombra);
+
+    // o Capy de férias, na fila vazia do check-in (a questzinha do convite)
+    { const fz = ILHA.z + 0.42; oCapyNaFila(w, t, cam, { entrada: fz + 4.42, saida: fz + 3.07, volta: -4.5, ponta: 5.6 }); }
 
     // o Pibble, o CEO, na mesa dele (e na banheira em cima dela)
     const chefe = montarOCeo(w, t, cam, sombra);

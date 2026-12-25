@@ -35,7 +35,8 @@ condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesm
 1. ✅ o condomínio de chalés: o rio, a casa grande, a mata, os castores e o que se faz lá fora;
 2. ✅ a chegada: o aeroporto pequeno, o táxi e o estacionamento de terra (`docs/AEROPORTINHO.md`), com o avião indo de verdade para lá;
 3. no aeroporto grande, o lugar de ver os destinos (o globo e o painel de palhetas já existem no saguão);
-4. a questzinha no clube ou no Villa-Lobos: alguém conta que tem um aeroporto perto;
+4. ~~a questzinha no clube ou no Villa-Lobos: alguém conta que tem um aeroporto perto~~ — FEITA (2026-12-25): o Capy de férias
+   (`docs/VIAGEM-DOS-BEBITOS.md`, "As férias do Capy"), que termina aqui, com ele de molho numa tina ao lado do ofurô;
 5. ✅ por dentro: o Chalé VIP, a casa grande (com o DONO do condomínio) e o chalé dos dois;
 6. mais personagens (o dono do bilhete "Volto já. Fui ver o rio." é a porta aberta para um) e o MISTÉRIO.
 

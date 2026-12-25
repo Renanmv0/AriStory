@@ -19,7 +19,7 @@ import type { TurmaDosCastores } from './castores';
  *
  * Todas as falas são PROVISÓRIAS (minhas, até o Renan mandar as dele).
  */
-export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: Relogio; turma: TurmaDosCastores; agua: AguaDoRio; fogo: THREE.Object3D; rede: THREE.Object3D; ofuro: THREE.Object3D }): { update(dt: number): void } {
+export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: Relogio; turma: TurmaDosCastores; agua: AguaDoRio; fogo: THREE.Object3D; rede: THREE.Object3D; ofuro: THREE.Object3D; /** quem mais está na água, do lado (o Capy de férias) */ noOfuro?: (g: GameAPI) => Promise<void> }): { update(dt: number): void } {
   const { cam, t, turma, agua } = o;
   const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 
@@ -77,6 +77,7 @@ export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: 
       g.setOutfit('banho'); g.ridePlayer(dentroDele, v(-0.4, 0, -0.42), 1, 0.12); g.rideCompanion(dentroDele, v(0.4, 0, -0.42), 1, -0.12); g.setSitting(true); g.som('agua');
       cam.cortar({ de: v(OF.x + fx * 3.3 + fz * 1.0, 2.0, OF.z + fz * 3.3 - fx * 1.0), para: v(OF.x, 1.02, OF.z), fov: 42 }); await t.esperar(0.5); await g.escurecerTela(false);
       await conversa(g, ([[[A, 'Eu não saio mais daqui.'], [R, 'A gente vai virar sopa.'], [A, 'Sopa de bebito.']], [[R, 'O patinho tá me encarando.'], [A, 'Ele chegou primeiro.']], [[A, 'Se eu dormir, você me segura?'], [R, 'Eu já tô segurando.']]] as ReadonlyArray<readonly Fala[]>)[banhos++ % 3]);
+      await o.noOfuro?.(g);
       g.aconchegar(true); await t.esperar(1.6); if (!ja) await conversa(g, [[R, 'Escuta.']]); await t.esperar(2.4);
       if (!ja) await conversa(g, [[A, 'Não tô ouvindo nada.'], [R, 'É isso.']]);
       while (await g.ask('Ficar mais um pouco?', ['Ficar', 'Sair da água']) === 0) await t.esperar(4);

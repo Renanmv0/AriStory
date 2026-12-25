@@ -187,6 +187,7 @@ export type SomNome =
   | 'gota'
   | 'moeda'
   | 'piado'
+  | 'patoDeBorracha'
   // o ônibus da festa de Halloween chegando: a buzina, o motor, o freio de ar e a porta
   | 'buzina'
   | 'motorDoOnibus'
@@ -1631,6 +1632,14 @@ export const EFEITOS: Record<SomNome, Receita> = {
   },
 
   // o patinho: um "piu" agudinho, que sobe (às vezes dois)
+  // o PATO DE BORRACHA do Capy apertado: o ar saindo pelo apitinho ("fuíííc", subindo) e voltando, mais fraco e descendo
+  patoDeBorracha: ({ ctx, destino, t }) => {
+    tom(ctx, destino, { freq: nota(86), glide: nota(93), quando: t, dur: 0.17, vol: 0.085, ataque: 0.012, tipo: 'triangle' });
+    tom(ctx, destino, { freq: nota(98), glide: nota(105), quando: t, dur: 0.15, vol: 0.03, ataque: 0.012, tipo: 'sine' });
+    chiado(ctx, destino, { quando: t, dur: 0.16, vol: 0.05, freq: 3400, glide: 5200 });
+    tom(ctx, destino, { freq: nota(91), glide: nota(81), quando: t + 0.22, dur: 0.2, vol: 0.05, ataque: 0.02, tipo: 'triangle' });
+    chiado(ctx, destino, { quando: t + 0.22, dur: 0.18, vol: 0.03, freq: 4200, glide: 2400 });
+  },
   piado: ({ ctx, destino, t, n }) => {
     const f = n % 2 ? 2700 : 2450;
     tom(ctx, destino, { freq: f, glide: f * 1.3, quando: t, dur: 0.08, vol: 0.035, ataque: 0.006, tipo: 'sine' });

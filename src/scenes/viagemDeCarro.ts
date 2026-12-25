@@ -1,3 +1,4 @@
+import { ondeEstaOCapy } from '../eventos/aeroporto/feriasDoCapy/fase';
 import { BolhasDoCookie } from '../eventos/bebitoMobile/bolhasDoCookie';
 import * as THREE from 'three';
 import type { GameAPI, SceneDef } from '../core/types';
@@ -212,7 +213,9 @@ function montarAViagem(w: WorldBuilder, pedido: PedidoDeViagem): void {
   // e na viagem em que ele passa correndo não tem a bola dele escapando na calçada
   const desconhecido = (rota.encontro?.personagem === 'tializ' && !g.flag(TIA_LIZ_CONHECIDA))
     || (rota.encontro?.personagem === 'flynn' && !g.flag('flynn-conhecido'))
-    || (rota.encontro?.personagem === 'valentina' && !g.flag(VALENTINA_CONHECIDA));
+    || (rota.encontro?.personagem === 'valentina' && !g.flag(VALENTINA_CONHECIDA))
+    // (o Capy de férias não está em dois lugares: `eventos/aeroporto/feriasDoCapy/`)
+    || (rota.encontro?.personagem === 'capy' && ondeEstaOCapy(g) !== 'cadeira');
   /*
    * O NATAL NA ESTRADA (`docs/NATAL.md` §5.17): desde a primeira neve ela é nevada como o parque e o clube, e nas duas
    * noites de Natal é noite aqui também. No dia 25 a turma inteira está no Villa-Lobos: ninguém cruza a estrada (nem

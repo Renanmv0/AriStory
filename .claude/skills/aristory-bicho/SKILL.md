@@ -828,6 +828,16 @@ câmera lenta do alto é o próprio tempo entortado (`k + 0,62·sen(2πk)/2π`),
 corre e se achata; no ar abre braços e pernas (`'voar'`); o fim da cambalhota já cai na pose deitada. O colisor dele sai da
 cena enquanto está em cima da mesa, e só volta para o chão com a dupla a mais de 1,5 m do posto.
 
+## Bicho que troca de roupa e que puxa uma coisa (as férias do Capy)
+
+- **Traje no próprio bicho** (`Capy.vestir('uniforme' | 'ferias' | 'banho')`): o `montar()` guarda numa lista as malhas do
+  uniforme, e a roupa nova só é montada na primeira vez que alguém a pede. Quem nunca pede tem o modelo de sempre, com as mesmas
+  malhas (conte contra a versão de antes).
+- **Casca de roupa em bicho deitado** segue o corpo FATIA por fatia (`camisaDoCapy`: a cada `z`, o maior entre o tronco e a
+  garupa, mais um dedo de folga). Uma esfera só, por cima, deixava o pelo furar a barra.
+- **Puxar uma mala na corda** (`MalaPuxada`, `eventos/aeroporto/feriasDoCapy/coisas.ts`): ela só anda quando a corda estica, na
+  direção de quem puxa, e por isso corta a curva por dentro — as voltas do caminho têm que ser largas.
+
 ## A cor da fala (todo bicho que fala tem a sua)
 
 Sugestão do Ari: quando um personagem fala, a etiqueta do nome e o pontilhado

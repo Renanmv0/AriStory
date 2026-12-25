@@ -2283,6 +2283,7 @@ export const PALETTE = {
   falaCookie: 0x9a94a3, // o cinza do elefante (pedido do Ari)
   falaGina: 0xe9b53b, // o amarelo da girafa
   falaCapy: 0xd9443a, // o vermelho de salva-vidas
+  falaPato: 0xf2b632, // o amarelo de borracha do substituto do Capy
   falaNoel: 0x9cc23a, // o verde-limão do bar de sucos
   falaWalter: 0xb9773f, // o caramelo do pelo
   falaJosefina: 0x4f9a4a, // o verde da horta e do casco
@@ -4239,6 +4240,10 @@ export const PALETTE = {
   pistaDeTerra: 0xcfa878, pistaDeTerraClara: 0xe2c294, pistaCapim: 0x93bd5e, pistaCapimClaro: 0xa9cc72, pneuBranco: 0xfaf6ea, pneuDentro: 0x4a4744, birutaListra: 0xf07a3a, birutaClara: 0xfff7e8,
   morroPerto: 0x86b368, morroMeio: 0x9cc48c, morroLonge: 0xb5d3b6, casinhaRosa: 0xf4b3a6, casinhaAzul: 0x9cc9dc, casinhaAmarela: 0xf8d98a, casinhaVerde: 0xb4d6a4, igrejinha: 0xfffaf0,
   burrinhaPelo: 0x9c8f8a, burrinhaClaro: 0xf3e9dd, burrinhaCrina: 0x5d5250, burrinhaCasco: 0x453b38, cestoDePalha: 0xd9ab63, cestoEscuro: 0xb07f3f, mantaDaBurrinha: 0xe0604a, mantaClara: 0xffe2a6, mantaAzulDaBurrinha: 0x4f93a8,
+// as férias do Capy (`world/aeroporto/coisasDoCapy.ts`): a camisa de laranjinhas, a mala e o pato de borracha
+  capyCamisa: 0x57c3c0, capyCamisaBarra: 0xfff3df, capyMala: 0xe0673f, capyForro: 0xf6e2bd,
+  unicornioRosa: 0xff9fc4, unicornioClaro: 0xfff0f5, unicornioCrina: 0xf0619f, unicornioLilas: 0xc9a2ec,
+  patoSombra: 0xe9b23c, bicoDeBorracha: 0xff8b3d, bicoDeBorrachaSombra: 0xe06f28,
   potroPelo: 0xb9713f, potroClaro: 0xf1dcbd, potroCrina: 0xf6e7c8, laranjaDaEstrada: 0xf49b32,
   cabritaBranca: 0xfff8ec, cabritaCaramelo: 0xd9995c, cabritaPreta: 0x59504e, cabritaChifre: 0xcdb58e, sininhoDaCabrita: 0xf0c04a,
   fogaoVermelhao: 0xb8493a,

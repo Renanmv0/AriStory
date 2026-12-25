@@ -13,6 +13,7 @@ já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no 
   (`aristory.save.v1.aeroporto`, que nasce como cópia do de verdade e nunca escreve nele);
 - **`?aeroporto&estrada`** começa na estrada, de casa até o aeroporto, e **`?aeroporto&estacionamento`** no estacionamento, com o
   Bebito na vaga do coração (`eventos/aeroporto/atalhos.ts`);
+- **`?aeroporto&convite`** começa a história do começo: a questzinha do Capy, no clube (ver "As férias do Capy", no fim);
 - a chave é `VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`; sem ela e sem o `?aeroporto` as cinco cenas nem
   são registradas, a rota não entra no menu do carro, e nenhuma porta do jogo leva a elas;
 - **o elenco inteiro já está lá** (2026-12-22): a turma do saguão e da sala, o Ramón no alto-falante, a Amália na porta do
@@ -20,7 +21,7 @@ já de pé, estão em `docs/CHALES.md` (`?aeroporto&chales`). O avião pousa no 
 - **o avião decola**: entra-se nele, conhecem-se os pilotos, senta-se na fileira 12 e ele voa. No ar, pede-se aos pilotos para
   pousar: na ida é no aeroportinho, e na volta, no aeroporto grande.
 
-**O caminho inteiro**: a garagem → a estrada (`viagem-de-carro`, a rota `casa-aeroporto`) → `estacionamento-do-aeroporto` →
+**O caminho inteiro**: o convite do Capy no clube → a garagem → a estrada (`viagem-de-carro`, a rota `casa-aeroporto`) → `estacionamento-do-aeroporto` →
 `aeroporto` (o saguão) → `sala-de-embarque` → `corredor-do-aviao` → `dentro-do-aviao`.
 
 **Provisório, à espera do Renan:** TODAS as falas, os nomes das coisas (o Cafezinho da
@@ -333,3 +334,38 @@ jogo escapa); os números e as ligações são `src/eventos/aeroporto/orelhao.ts
   existiu. Na parede ele aparece RISCADO, "(não fomos nós que riscamos)". Não conta para a "Lista telefônica" nem dá memória; o que
   fica é a flag `viagem:discou-o-proibido`. Quem é a voz não está decidido: não dê nome, bicho nem gênero sem o Renan.
 - Teste: `SO=orelhao CENA=aeroporto node scripts/aeroporto.mjs /tmp/ae` (`PARTE=toca|proibido|numeros|1508`, `VEZ=1|2`, `NUMEROS=67,214`, `CEL=1`).
+
+## As férias do Capy, a questzinha que leva ao aeroporto (2026-12-25)
+
+**Pedido do Renan:** "Vamos para questzinha, pode ser algum personagem do parque ou do clube que fala pra gente que esta indo
+viajar e convida a gente pra ir no aeroporto". A escolha do personagem ficou comigo: o **Capy**, o salva-vidas do clube, que
+sempre disse "eu não saio daqui mesmo". Ele vai para "um lugar com rio, cachoeira e ofurô": é tudo água, mas não é a água DELE.
+A BOIA de unicórnio rosa na barriga dele é escolha do Renan. Todas as falas e os textos das duas memórias são provisórios.
+
+**As fases** (`eventos/aeroporto/feriasDoCapy/fase.ts`) são três flags do save, e uma conta só (`ondeEstaOCapy`) diz onde ele
+está — nunca em dois lugares (nem na estrada, de moto):
+
+| onde | quando | o que tem |
+|---|---|---|
+| no clube, arrumando a mala | a dupla já tem o Bebito, e não é Natal nem Halloween | ele teima com a mala sozinho; "Falar com o Capy" é a cena do convite |
+| no saguão, na fila vazia | depois do convite | anda o zigue-zague inteiro puxando a mala, chega na frente, não tem ninguém, e volta pro fim |
+| no avião, na fileira 11 | a dupla entrou no avião | de boia; a conversa é de poltrona para poltrona |
+| nos chalés, de molho | a dupla está no destino | numa tina só dele, ao lado do ofurô, de laranja na cabeça: aqui a questzinha fecha (memória e duas fichas) |
+| de volta à cadeira | a dupla voltou do destino | de uniforme, com o pato de ajudante e três falas novas |
+
+- **O convite abre o aeroporto no menu do carro** (`oAeroportoEstaAberto`): sem ele, o destino não aparece. Quem já andou pelo
+  aeroporto (o save de teste do Renan) continua com ele aberto. Dizer "A gente vai pensar" também abre.
+- **O próximo passo** mora no topo do diário e no cartãozinho do canto (`proximoPassoDoCapy`, o mesmo do Natal), e muda com o
+  lugar: o carro, o totem, as malas, o embarque, os pilotos, o táxi, a água quente.
+- **O substituto**: o pato de borracha de viseira e apito, na cadeira de salva-vidas (`patoSubstituto`; o som é `patoDeBorracha`).
+- **O folheto** (`g.lerCarta(folhetoMolhado())`) molhou: o nome e o endereço borraram. É o jeito de o lugar continuar sem nome até
+  o Renan escolher um.
+- **A roupa é um traje do próprio Capy** (`capy.vestir('uniforme' | 'ferias' | 'banho')`): as peças só nascem quando alguém pede,
+  e o Capy de sempre tem as mesmas malhas (contado contra a versão de antes).
+- As peças estão em `world/aeroporto/coisasDoCapy.ts`; o clube em `feriasDoCapy/noClube.ts`; o resto em `naViagem.ts`.
+
+O que custou foto: a mala na corda corta a curva por dentro (as voltas da fila são largas por isso); a tina ficou primeiro
+debaixo do telhado do chalé; no avião, em pé no corredor, um tapava o outro (os três sentados na mesma fileira resolveu), e no
+celular em pé a câmera corta para quem fala; e a dupla solta no fim da cena não pode cair atrás do pergolado nem na piscina.
+
+Testar: `node scripts/ferias.mjs /tmp/fe`.

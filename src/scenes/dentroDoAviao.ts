@@ -4,6 +4,7 @@ import { ARI } from '../characters/cast';
 import { A, CameraDePerto, conversa, R, relogio, ritmoDoAeroporto, type Fala } from '../eventos/aeroporto/ajudantes';
 import { decolar, pousar, TOMADAS, type Palco } from '../eventos/aeroporto/decolagem';
 import { CONHECEU_OS_PILOTOS, JA_VOOU, montarTurmaDoVoo, SOUBE_DA_PROMESSA } from '../eventos/aeroporto/turmaDoVoo';
+import { oCapyNoAviao } from '../eventos/aeroporto/feriasDoCapy/naViagem';
 import { EMBARCADOS, VOANDO } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { fundir } from '../world/fundir';
@@ -50,6 +51,7 @@ export const dentroDoAviao: SceneDef = {
 
     // ============================================================ a turma
     const turma = montarTurmaDoVoo(w, t, cam, fora);
+    oCapyNoAviao(w, cam);
 
     // ============================================================ sentar na 12
     const banco = new THREE.Object3D(); banco.position.set(C.nossa + 0.03, 0, 0); w.root.add(banco); const y = C.assento + 0.012 - 0.53 + 0.06;

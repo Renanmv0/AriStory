@@ -48,6 +48,8 @@ export const VOZES: ReadonlyArray<VozDaFala> = [
   Cookie.voz,
   Gina.voz,
   Capy.voz,
+  // (o pato de borracha que fica no lugar do Capy: `eventos/aeroporto/feriasDoCapy/`)
+  { nome: 'Pato de borracha', cor: P.falaPato },
   Noel.voz,
   Walter.voz,
   Josefina.voz,

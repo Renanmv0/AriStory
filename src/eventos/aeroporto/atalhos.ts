@@ -1,14 +1,16 @@
 import type { GameAPI } from '../../core/types';
 import { CHAVEIROS } from '../../world/chaveirosData';
 import { FASES_DO_PRESENTE, FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NO_PARQUE } from '../BebitoMobile';
+import { CAPY_CONVIDOU, CAPY_DE_MOLHO, CAPY_EMBARCOU, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA } from './feriasDoCapy/fase';
 import { pedirViagem } from '../bebitoMobile/rota';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, CONHECEU_O_DONO, RECEBIDOS, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO } from '../chales/acesso';
-import { CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
+import { CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
 
 /**
  * OS ATALHOS DO TESTE DO AEROPORTO (só no `?aeroporto`, que tem um save à parte):
  *
  *   ?aeroporto                    o saguão, com o Bebito estacionado lá fora
+ *   ?aeroporto&convite            o clube, com o Capy arrumando a mala: a questzinha desde o começo (outra vez)
  *   ?aeroporto&estrada            a viagem de carro, de casa até o aeroporto (dirige quem o jogador controla)
  *   ?aeroporto&estacionamento     o estacionamento, com o carro na vaga do coração
  *   ?aeroporto&chales             o destino: os chalés do rio (`docs/CHALES.md`)
@@ -32,6 +34,14 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     for (const f of [FLAG_DO_CARRO_NO_PARQUE, FLAG_DO_CARRO_NO_CLUBE, FLAG_DO_CARRO_NA_ESCOLA]) g.setFlag(f, false);
     g.setFlag(FLAG_DO_CARRO_NO_AEROPORTO, la);
   };
+  if (params.has('convite')) {
+    // (recarregar a mesma aba continua de onde a dupla está; abrir o link de novo começa outra vez)
+    if (sessionStorage.getItem('aristory.convite')) return undefined;
+    sessionStorage.setItem('aristory.convite', '1');
+    // (a questzinha do zero: ninguém convidou, ninguém viajou, e o Bebito na garagem de casa)
+    for (const f of [CAPY_CONVIDOU, CAPY_EMBARCOU, CAPY_DE_MOLHO, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA, CHECKIN_FEITO, MALAS_DESPACHADAS, EMBARCADOS, VOANDO, LA_NO_DESTINO, CHEGARAM_NA_CIDADEZINHA, 'viagem:carro-posto']) g.setFlag(f, false);
+    carroNoAeroporto(false); return 'clube';
+  }
   if (params.has('estrada')) {
     carroNoAeroporto(false);
     pedirViagem({ sentido: 'casa-aeroporto', motorista: g.playerId(), semente: Number(params.get('semente')) || 1 + Math.floor(Math.random() * 900) });

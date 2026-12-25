@@ -2,7 +2,7 @@ import type { GameAPI } from '../../core/types';
 import { ARI, RENAN } from '../../characters/cast';
 import { destinoDaRota, pedirViagem, type DestinoDeCarro, type Sentido } from './rota';
 import { guardarPedido } from './pedidoSalvo';
-import { viagemNestaPagina } from '../ViagemDosBebitos';
+import { oAeroportoEstaAberto } from '../aeroporto/feriasDoCapy/fase';
 
 /** O mesmo menu em casa e nos estacionamentos: só oferece os outros lugares. */
 export async function escolherDestinoDeCarro(g: GameAPI, origem: DestinoDeCarro): Promise<boolean> {
@@ -15,8 +15,8 @@ export async function escolherDestinoDeCarro(g: GameAPI, origem: DestinoDeCarro)
     aeroporto: [{ nome: 'Casa do Ari', sentido: 'aeroporto-casa' }],
   };
   // (a escola entra no menu do carro quando entra no do ônibus: depois do convite da Luna)
-  // (e o aeroporto só existe com a viagem dos bebitos na página: hoje, no `?aeroporto`)
-  const destinos = opcoes[origem].filter(d => destinoDaRota(d.sentido) === 'escola' ? g.flag('escola-aberta') : destinoDaRota(d.sentido) !== 'aeroporto' || viagemNestaPagina());
+  // (e o aeroporto entra com o convite do Capy, só com a viagem dos bebitos na página: hoje, no `?aeroporto`)
+  const destinos = opcoes[origem].filter(d => destinoDaRota(d.sentido) === 'escola' ? g.flag('escola-aberta') : destinoDaRota(d.sentido) !== 'aeroporto' || oAeroportoEstaAberto(g));
   const escolha = await g.ask('Pra onde vamos de Bebito?', [...destinos.map(d => d.nome), 'Agora não']);
   return destinos[escolha] ? sairDeCarro(g, destinos[escolha].sentido, true) : false;
 }

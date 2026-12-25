@@ -1049,6 +1049,11 @@ export class Game implements GameAPI {
 
   // ------------------------------------------------------------- GameAPI
 
+  /** o id da cena que está no ar (o lembrete do diário das férias do Capy muda com o lugar) */
+  get cenaNoAr(): string {
+    return this.current?.def.id ?? '';
+  }
+
   get companionObject(): THREE.Object3D {
     return this.parceiro.object;
   }

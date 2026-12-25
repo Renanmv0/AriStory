@@ -4,6 +4,7 @@ import { TESTE_DO_AEROPORTO } from './eventos/ViagemDosBebitos';
 import { abrirNoAeroporto } from './eventos/aeroporto/atalhos';
 import { agendarChegadaNoAeroporto } from './eventos/bebitoMobile/noAeroporto';
 import { depuracaoDoEstacionamento } from './scenes/estacionamentoDoAeroporto';
+import { proximoPassoDoCapy } from './eventos/aeroporto/feriasDoCapy/fase';
 import { ELENCO } from './eventos/aeroporto/elenco';
 import { ritmoDoAeroporto } from './eventos/aeroporto/ajudantes';
 import { depuracaoDosChales } from './scenes/chales';
@@ -92,6 +93,8 @@ const LICOES_EM_ORDEM = [
 
 // o caminho do Natal até a ceia, no topo do diário (só com o Natal no jogo ou no `?natal`)
 if (NATAL_NO_JOGO || TESTE_DE_NATAL) game.definirLembreteDoDiario(() => proximoPassoDoNatal(game));
+// e as férias do Capy (a questzinha que leva ao aeroporto, só no `?aeroporto`)
+else if (TESTE_DO_AEROPORTO) game.definirLembreteDoDiario(() => proximoPassoDoCapy(game, game.cenaNoAr));
 
 // ?cena=villa-lobos&entrada=roda abre direto num ponto do cenario, util pra testar
 const params = new URLSearchParams(location.search);

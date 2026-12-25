@@ -54,7 +54,7 @@ export const CHEGARAM_NA_CIDADEZINHA = 'viagem:cidadezinha';
 export const CARIMBADOS = 'viagem:carimbados';
 /** já fizeram a corrida de táxi inteira */
 export const JA_FORAM_DE_TAXI = 'viagem:ja-foram-de-taxi';
-/** o rumo do táxi: ligada, ele está voltando dos chalés para o aeroportinho */
 /** o táxi está chegando nos chalés (a cena da chegada, uma vez por corrida) */
 export const CHEGANDO_DE_TAXI = 'viagem:chegando-de-taxi';
+/** o rumo do táxi: ligada, ele está voltando dos chalés para o aeroportinho */
 export const TAXI_DE_VOLTA = 'viagem:taxi-de-volta';

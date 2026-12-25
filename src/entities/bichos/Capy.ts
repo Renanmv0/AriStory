@@ -5,6 +5,10 @@ import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { Bicho, type AreaDoBicho, type PoseDoBicho } from './Bicho';
 import type { VozDaFala } from '../../core/types';
+import { camisaDoCapy, laranjaComFolha } from '../../world/aeroporto/coisasDoCapy';
+
+/** o que ele veste: o uniforme (no serviço), a camisa de laranjinhas (de férias, `eventos/aeroporto/feriasDoCapy/`) ou nada (na água) */
+export type TrajeDoCapy = 'uniforme' | 'ferias' | 'banho';
 
 /** as poses da queda de moto na ceia de Natal */
 export type AcrobaciaDoCapy = 'voando' | 'enterrado' | 'sacudindo' | 'tudoBem';
@@ -77,6 +81,24 @@ export class Capy extends Bicho {
   acrobacia: { nome: AcrobaciaDoCapy; t: number } | null = null;
   /** onde cada pata nasceu (a pose da moto muda o ombro de lugar) */
   private readonly ombros: THREE.Vector3[] = [];
+  /** 0 a 1: de férias na água quente, de olho fechado e óculos na testa */
+  relaxando = 0;
+  /** a dupla está falando com ele (a conversa de perto do aeroporto) */
+  conversando = false;
+  private readonly uniforme: THREE.Object3D[] = [];
+  private deFerias: { camisa: THREE.Group; mangas: readonly THREE.Group[]; laranja: THREE.Group } | null = null;
+  /** a laranja que ele equilibra na cabeça (só de férias; a cena da mala a esconde até ela cair ali) */
+  get laranja(): THREE.Group | null { return this.deFerias?.laranja ?? null; }
+  /** troca de roupa: as peças das férias só são montadas na primeira vez que alguém as pede (o Capy de sempre não muda) */
+  vestir(traje: TrajeDoCapy): void {
+    if (traje !== 'uniforme' && !this.deFerias) {
+      const { corpo, mangas } = camisaDoCapy(), laranja = laranjaComFolha(); this.corpo.add(corpo); mangas.forEach((m, i) => this.patas[i].add(m)); laranja.name = 'laranja-do-capy'; laranja.position.set(0, 0.166, -0.005); laranja.rotation.y = 0.6; this.cabeca.add(laranja);
+      for (const o of [corpo, ...mangas, laranja]) o.traverse((m) => { if (m instanceof THREE.Mesh) { m.castShadow = true; m.receiveShadow = true; } });
+      this.deFerias = { camisa: corpo, mangas, laranja };
+    }
+    for (const o of this.uniforme) o.visible = traje === 'uniforme';
+    if (this.deFerias) { this.deFerias.camisa.visible = traje === 'ferias'; for (const m of this.deFerias.mangas) m.visible = traje === 'ferias'; this.deFerias.laranja.visible = traje !== 'uniforme'; }
+  }
   get apoioDoCapacete(): THREE.Group { return this.cabeca; }
 
   constructor(area: AreaDoBicho) {
@@ -262,6 +284,7 @@ export class Capy extends Bicho {
     const apito = new THREE.Mesh(new THREE.BoxGeometry(0.052, 0.034, 0.03), toon(P.churrascoInox));
     apito.position.set(0, 0.318, 0.185);
     this.corpo.add(apito);
+    this.uniforme.push(regata, barra, traves, cordao, apito);
 
     this.group.add(this.corpo);
   }
@@ -418,6 +441,15 @@ export class Capy extends Bicho {
     this.oculos.visible = carinho < 0.25;
     const abertura = 1 - carinho * 0.75;
     for (const olho of this.olhos) olho.scale.y = Math.max(0.15, abertura);
+
+    // DE MOLHO: os óculos na testa, o olho fechado e a cabeça um tico para trás, balançando bem devagar
+    if (this.relaxando > 0) {
+      const k = this.relaxando;
+      this.oculos.visible = true; this.oculos.position.set(0, 0.05 * k, 0);
+      for (const olho of this.olhos) olho.scale.y = THREE.MathUtils.lerp(olho.scale.y, 0.13, k);
+      this.cabeca.rotation.y = THREE.MathUtils.lerp(this.cabeca.rotation.y, Math.sin(fase * 0.35) * 0.1, k);
+      this.cabeca.rotation.x = THREE.MathUtils.lerp(this.cabeca.rotation.x, -0.1 + Math.sin(fase * 0.8) * 0.018, k);
+    }
   }
 
   /**
