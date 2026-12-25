@@ -311,7 +311,7 @@ export const EFEITOS: Record<SomNome, Receita> = {
   },
   // em que o pé caiu: 0 pedra, 1 tronco, 2 ninfeia, 3 casco, 4 capivara (e 10 a mais é o outro, mais baixo)
   pisoDaSubida: ({ ctx, destino, t, n }) => {
-    const v = n >= 10 ? 0.38 : 1, qual = n % 10;
+    const v = n >= 10 ? 0.26 : 0.66, qual = n % 10; // (toca a cada pulo: tem que ficar perto do passo)
     if (qual === 0) { chiado(ctx, destino, { quando: t, dur: 0.05, vol: 0.075 * v, freq: 1500, glide: 700 }); tom(ctx, destino, { freq: 190, glide: 120, quando: t, dur: 0.05, vol: 0.05 * v }); return; }
     if (qual === 2) { tom(ctx, destino, { freq: 300, glide: 560, quando: t, dur: 0.075, vol: 0.085 * v }); chiado(ctx, destino, { quando: t, dur: 0.1, vol: 0.05 * v, freq: 2600, glide: 1200 }); return; }
     if (qual === 4) { tom(ctx, destino, { freq: 150, glide: 98, quando: t, dur: 0.09, vol: 0.12 * v, tipo: 'triangle' }); tom(ctx, destino, { freq: 520, glide: 700, quando: t + 0.06, dur: 0.07, vol: 0.026 * v, tipo: 'square' }); return; }
@@ -338,7 +338,8 @@ export const EFEITOS: Record<SomNome, Receita> = {
   escorregou: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 880, glide: 380, quando: t, dur: 0.62, vol: 0.055, tipo: 'triangle', ataque: 0.03 }); tom(ctx, destino, { freq: 890, glide: 384, quando: t + 0.05, dur: 0.6, vol: 0.028, ataque: 0.03, detune: 14 }); chiado(ctx, destino, { quando: t, dur: 0.85, vol: 0.09, freq: 2400, glide: 700, sustenta: 0.5 }); },
   carpaDourada: ({ ctx, destino, t }) => { [60, 64, 67, 72, 76, 79, 84].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.052, 0.5, 0.06)); chiado(ctx, destino, { quando: t, dur: 0.7, vol: 0.09, freq: 700, glide: 2600, sustenta: 0.4 }); tom(ctx, destino, { freq: 130, glide: 196, quando: t, dur: 0.5, vol: 0.09, tipo: 'triangle' }); },
   // o dragão acordando: um rugido grave e bem-humorado (duas serras abafadas), o gongo e a escala subindo
-  dragaoAcorda: ({ ctx, destino, t }) => {
+  dragaoAcorda: ({ ctx, destino: fora, t }) => {
+    const destino = ctx.createGain(); destino.gain.value = 0.62; destino.connect(fora); // (somadas, as camadas passavam do tibum)
     const abafa = ctx.createBiquadFilter(); abafa.type = 'lowpass'; abafa.frequency.setValueAtTime(420, t); abafa.frequency.linearRampToValueAtTime(1250, t + 0.45); abafa.frequency.linearRampToValueAtTime(380, t + 1.3); abafa.connect(destino);
     for (const d of [0, 9]) { tom(ctx, abafa, { freq: 82, glide: 150, quando: t + 0.02, dur: 0.5, vol: 0.13, tipo: 'sawtooth', ataque: 0.09, detune: d }); tom(ctx, abafa, { freq: 150, glide: 96, quando: t + 0.42, dur: 0.95, vol: 0.12, tipo: 'sawtooth', ataque: 0.05, detune: d }); }
     tom(ctx, destino, { freq: nota(41), quando: t, dur: 2.2, vol: 0.12 }); tom(ctx, destino, { freq: nota(41) * 2.76, quando: t, dur: 1.4, vol: 0.035 }); [65, 69, 72, 77, 81, 84, 89].forEach((m, i) => sininho(ctx, destino, m, t + 0.5 + i * 0.075, 0.7, 0.05));

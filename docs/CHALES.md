@@ -19,13 +19,15 @@ O destino da viagem dos bebitos.
 > personagens. Ainda quero adicionar coisas ao aeroporto […] Claro que no destino a gente vai chegar em um aeroporto menor,
 > onde nós pegaríamos um táxi para esse chalé. Ainda não decidi o nome do condomínio de chalés, ou do resort no caso.
 
-**Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas e a pescaria); o CHALÉ VIP, a CASA GRANDE com o dono do
+**Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas, a pescaria e a CACHOEIRA
+ACIMA); o CHALÉ VIP, a CASA GRANDE com o dono do
 condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesmo ambiente de teste do aeroporto:
 
 - `https://renanmv0.github.io/AriStory/?aeroporto&chales` abre direto lá, no save à parte (`aristory.save.v1.aeroporto`);
 - `…/?aeroporto&chales&casa` abre dentro da casa grande (a primeira visita ao dono); `…&coracao`, no chalé dos dois, já com a chave;
 - `…/?aeroporto&chales&chegada` toca a **cena de abertura** outra vez (sem isso ela só toca uma vez por save); `&semChegada` pula;
 - `…/?aeroporto&chales&vip` abre dentro do Chalé VIP; `…/?aeroporto&chales&chaveiros` dá um de cada chaveiro (a chave junto);
+- `…/?aeroporto&cachoeira` abre direto na subida da Cachoeira Acima; `…/?aeroporto&chales&semChegada&em=-0.7,34.2`, no pé dela;
 - a chave é a da viagem (`VIAGEM_NO_JOGO = false` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
 - chega-se de táxi, vindo do aeroportinho da cidade de lá (`docs/AEROPORTINHO.md`): o táxi para no estacionamento de terra, e a cena de
   abertura começa quando os dois cruzam o pórtico (pedido dele, 2026-12-24). Volta-se pelo mesmo táxi.
@@ -156,10 +158,11 @@ Por partes, nesta ordem:
 
    Quem é, ele ainda não disse. **A regra:** todo lugar NOVO da viagem ganha uma pista com a MESMA marca, sem ninguém explicar. As pistas
    de hoje: a luz do último chalé, sempre acesa (e a da maquete da casa grande, que pisca sem ter fio); o Seu Aquino mudando de assunto
-   ("Paga em dia."); e o livro de visitas ("Vim por uma noite. Já faz tempo."). **A marca que eu sugeri, à espera dele:** uma luzinha acesa que
+   ("Paga em dia."); e o livro de visitas ("Vim por uma noite. Já faz tempo."); e a lanterna acesa com a xícara
+   quente na beira da Cachoeira Acima, aos 35 m (já com a marca abaixo). **A marca que eu sugeri, à espera dele:** uma luzinha acesa que
    ninguém acendeu, com uma xícara ainda quente do lado (ele acabou de sair).
 
-### Os próximos minigames de ficha (à espera da escolha do Renan, 2026-12-25)
+### Os próximos minigames de ficha (ele escolheu o primeiro, 2026-12-25)
 
 **A primeira leva foi recusada** (fotógrafo da mata, barquinho de papel, quiz do Nemésio, esconde-esconde, torre de pedras, tapa-goteira, coral dos
 sapos): calma demais. Palavra por palavra:
@@ -176,7 +179,7 @@ só animação. Paga ~3 fichas por partida (a régua da pescaria), com bônus po
 
 **As cinco propostas** (nomes provisórios), na ordem em que eu faria:
 
-1. **Cachoeira Acima** ([Crossy Road](https://en.wikipedia.org/wiki/Crossy_Road), feito em cima do "só mais uma"): pular de tronco em tronco cachoeira acima, um
+1. ✅ FEITA (ver "Cachoeira Acima", abaixo) — **Cachoeira Acima** ([Crossy Road](https://en.wikipedia.org/wiki/Crossy_Road), feito em cima do "só mais uma"): pular de tronco em tronco cachoeira acima, um
    toque por pulo; o tronco afunda depois de pisado, a espuma sobe atrás, e as fichas ficam nos troncos piores. Caiu, desce tudo de volta e recomeça na hora.
    A bandeirinha do recorde fica na pedra. O par vem atrás e às vezes fica pendurado: voltar para buscar ou seguir? A ligação com o nome é uma LENDA
    DE VERDADE, chinesa, que o Japão adotou: a carpa que sobe a cachoeira vira dragão ([Longmen](https://en.wikipedia.org/wiki/Longmen_(mythology))).
@@ -257,6 +260,39 @@ Descartadas na pesquisa: entregas e corridas (já há a de carrinho), quicar bol
 - **Provisório**: todas as falas, os nomes dos peixes e a memória "Pescaria sem anzol".
 - **Minigame novo de fichas**: `g.ganharFichas(n)` na hora em que se ganha, e `mostrarBolsa(g.roda())` para a conta aparecer.
 
+### Cachoeira Acima (o minigame, feito em 2026-12-25)
+
+**O pedido, palavra por palavra:**
+
+> Então vamos fazer o cachoeiro acima. Faça em uma região do lago que não está sendo usada para não ocupar lugar de mais nada dentro por agora. E faça do
+> jeito que você achar melhor. Pode fazer um jogo complexo com várias mecânicas, apesar da ideia principal ser simples, mas com animaizinhos passando. A
+> pergunta que você fez a 2 pode fazer do jeito que você acha que vai funcionar melhor. E gaste um bom tempo para fazer um minigame bem feito. Os minigames
+> são para ser bem divertidos, dinâmicos, bem feitos e que ele queira jogar mais vezes.
+
+- **Onde**: no rio de baixo, na margem do pórtico, depois da barragem — não havia nada ali (`src/world/chales/pocoDaSubidaPlanta.ts`, `POCO`). No pé
+  ficam a cachoeira em degraus sumindo numa nuvem, a PEDRA com a carpa que vira dragão riscada ("🪨 Olhar a pedra" conta a lenda) e a tabuinha do
+  recorde. "🐟 Subir a cachoeira" leva para uma cena só dela (`cachoeira-acima`), que não pesa nos chalés.
+- **O gesto**: um só. Um toque (ou ↑, espaço, E) pula um degrau para cima; arrastar (ou as setas) vai de lado ou para trás. Nada de apertar na hora certa.
+- **A pressa** é a ESPUMA, que sobe atrás e nunca para. Caiu ou foi pego, os dois descem de boia rindo, e "De novo!" recomeça na hora.
+- **O que se pisa**: a laje de pedra, o tronco que corre, o tronco PODRE (aguenta um, e não dois), a ninfeia, a tartaruga (algumas mergulham, com aviso),
+  a capivara (com a laranjinha na cabeça). **O que atravessa**: a família de patos (bronca de "quack"), a lontra que desce assobiando. **O que ajuda**: o cogumelo
+  que joga para cima, o sapo no ombro que pesca os prêmios com a língua, o coração (a boia de volta), as cinco ESCAMAS que chamam a CARPA DOURADA, e o portão a
+  cada 50 m, onde a carpa vira DRAGÃO e leva os dois pelas nuvens. Ninguém se machuca: em bicho se pega carona.
+- **A dois** (a decisão que ele deixou comigo): quem joga é um; o outro vem atrás pelo mesmo caminho e é a REDE — quem cai na água ganha a boia dele, uma
+  vez. Só que às vezes ele fica PENDURADO: dá para voltar e puxar (o abraço para o tempo e empurra a espuma) ou seguir sem rede, e ele volta mais adiante.
+- **Os lugares** mudam com a altura: a mata, o bambuzal, a tarde de bordos com o portão vermelho, a noite de lanternas, a aurora de cerejeiras e as nuvens. No
+  caminho aparecem o Gravetinho (12 m, "ATÉ AQUI EU JÁ VIM (de boinha)") e o Seu Aquino batendo palmas (26 m).
+- **A pista do hóspede** está aos 35 m: a lanterna acesa que ninguém acendeu e a xícara ainda quente. Na volta, os dois estranham e ninguém explica.
+- **Fichas**: as do caminho, uma por altura (25, 50, 100, 150, 200, 300 m), uma pelo recorde e duas pela missão do dia (oito missões, a mesma o dia todo). Quem
+  tentou nunca volta sem nenhuma.
+- **O balanço** (`scripts/cachoeira.mjs`, milhares de subidas de robô): quem está começando sobe ~36 m e ganha ~2,6 fichas em ~40 s; quem joga normal, ~78 m e
+  ~3,5 fichas; quem joga bem, ~147 m e ~6; o afobado para nos 19 m. Nunca há beco sem saída.
+- **O código**: as regras em `src/minigames/cachoeira/` (`fileiras`: o caminho por semente; `index`: a subida; `piloto`: os robôs), sem three. A cena em
+  `src/scenes/cachoeiraAcima.ts`; quem a toca, em `src/eventos/chales/cachoeira/` (`subida` manda, `corpos` põe a dupla, `palco` monta e recicla as fileiras,
+  `zonas` as cores, `cameos`, `noPe` a entrada); as peças em `src/world/chales/cachoeiraAcima/`; o placar em `src/ui/placarDaCachoeira.ts`.
+- **O motor ganhou** o gesto de cena (`gestosNaCena` no `SceneDef` e `g.gesto()`): o toque e o arrasto viram direção, sem joystick, e a tecla segurada não repete.
+- **Provisório**: todas as falas, os gritos em balão, as missões, a marca da pista e as memórias "De baixo parecia pequena" e "A carpa que virou dragão".
+
 ### O Chalé VIP (parte 3, o lugar feito)
 
 - **por fora** (`src/world/chales/chaleVip.ts`, medidas em `VIP` na `planta.ts`), no alto do lado de lá, perto da cachoeira: a
@@ -324,7 +360,7 @@ E o Seu Aquino explica de onde vem o nome (é a primeira das conversas sobre o c
   (tudo em lote por pedaço do mapa), `barragem`, `cantinhos` (o pórtico, os lampiões, o ofurô, a roda da fogueira, a árvore
   roída), `muralDeChaveiros`, `recepcao`, `barquinho`, `construcao` e `kit` (as peças de madeira e pedra que as outras usam);
 - `src/entities/bichos/chales/Castor.ts` — uma classe e uma ficha por castor, no molde dos funcionários do aeroporto;
-- `src/eventos/chales/`: `osPeixes`, `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `chegada`, `mural`, `girarARoda`, `pescaria`;
+- `src/eventos/chales/`: `osPeixes`, `castores` (a vida deles), `colisores` (onde se anda), `descerORio`, `obraDosCastores`, `oQueFazer`, `chegada`, `mural`, `girarARoda`, `pescaria`, `cachoeira/`;
 - `src/scenes/chales.ts` só monta. Os sons são `rioCorrendo`, `cachoeira`, `roer`, `raboNoBarro` e `eco`; a música, o clima
   `chales`.
 
@@ -339,7 +375,8 @@ e só a foto desenha — por isso a descida de um minuto roda em segundos.
 `node scripts/chaveiros.mjs /tmp/chv` testa os chaveiros (`SO=fora|save|painel|corpo|fotos|mural`, `IDS=` no corpo, `CEL=1`);
 `node scripts/roda.mjs /tmp/ro`, a roda e as moedinhas (`SO=regras|giro|troca|peso`); `node scripts/pescaria.mjs`, as contas da
 pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/pescariaCena.mjs /tmp/pc`, a pescaria na tela
-(`SO=primeira|manche`, `CEL=1`).
+(`SO=primeira|manche`, `CEL=1`); `node scripts/cachoeira.mjs`, as regras da Cachoeira Acima sem navegador; e
+`node scripts/cachoeiraCena.mjs /tmp/ca`, ela na tela (`SO=fora|pe|jogar|subir|lugares`, `CEL=1` com toque de verdade, `SEMENTE=`, `QUEM=renan`).
 
 ## O que já custou foto
 

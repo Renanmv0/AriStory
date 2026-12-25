@@ -263,7 +263,7 @@ export function rodaDaSorteNosChales(w: WorldBuilder, o: { roda: RodaDaSorte; ag
       for (;;) {
         const s = g.roda(), barato = maisBarato(g), da = barato !== null && s.moedinhas >= barato, op: string[] = [];
         if (s.fichas) op.push(girou ? `Girar de novo (${s.fichas})` : 'Dar uma ficha para o vovô'); if (da) op.push('Trocar moedinhas'); op.push(girou ? 'Chega por hoje' : 'Agora não');
-        const fala = s.fichas ? `Vocês têm ${s.fichas} ${s.fichas === 1 ? 'ficha' : 'fichas'}.` : girou ? 'As fichas acabaram. Os peixes do remanso sempre acham mais.' : 'O vovô está de boca aberta, mas vocês estão sem ficha. Os peixes do remanso sempre acham uma.';
+        const fala = s.fichas ? `Vocês têm ${s.fichas} ${s.fichas === 1 ? 'ficha' : 'fichas'}.` : girou ? 'As fichas acabaram. Os peixes do remanso sempre acham mais, e a cachoeira também.' : 'O vovô está de boca aberta, mas vocês estão sem ficha. Os peixes do remanso sempre acham uma.';
         const r = op[await g.ask(fala, op)];
         if (r === 'Trocar moedinhas') { await g.abrirColecaoDeChaveiros(true); mostrarBolsa(g.roda()); continue; }
         if (!s.fichas || r === op[op.length - 1]) break;
