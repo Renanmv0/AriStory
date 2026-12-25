@@ -148,7 +148,7 @@ Por partes, nesta ordem:
    DONO DO CONDOMÍNIO, dentro do prédio central, que dá os parabéns e libera o acesso. **Quem é o dono, ele ainda não disse.** Até lá
    a própria chave abre a porta (`temAcesso`, em `eventos/chales/chaleVip.ts`, é o único lugar a mudar). E falta enfeitar o chalé
    com os prêmios escolhidos à mão: hoje as três redomas mostram sozinhas os chaveiros mais raros da coleção;
-4. **o hóspede misterioso** do último chalé. **NÃO REVELAR** (decisão do Renan, 2026-12-26), palavra por palavra:
+4. **o hóspede misterioso** do último chalé. **NÃO REVELAR** (decisão do Renan, 2026-12-25), palavra por palavra:
 
    > O mistério do hóspede continuará um mistério ainda por um tempo, tendo dicas em alguns lugares, talvez alguma coisa que sempre
    > lembre ele. Então, tipo, em cada lugar que a gente for, vai ter uma pista que você saiba que é esse personagem secreto, mas ainda
@@ -159,7 +159,7 @@ Por partes, nesta ordem:
    ("Paga em dia."); e o livro de visitas ("Vim por uma noite. Já faz tempo."). **A marca que eu sugeri, à espera dele:** uma luzinha acesa que
    ninguém acendeu, com uma xícara ainda quente do lado (ele acabou de sair).
 
-### Os próximos minigames de ficha (ideias minhas, à espera da escolha do Renan, 2026-12-26)
+### Os próximos minigames de ficha (ideias minhas, à espera da escolha do Renan, 2026-12-25)
 
 O pedido: "Me ajude a pensar em mais minigames para colocar no resort que façam sentido com o ambiente." As regras dele que valem para todos:
 nada de apertar na hora certa, nada que pareça machucar bicho, nada que lembre rato, e a descida de boia continua só animação. A régua de
