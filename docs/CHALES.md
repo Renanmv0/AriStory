@@ -39,10 +39,11 @@ condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** ESCONDIDO, no mesm
 4. ~~a questzinha no clube ou no Villa-Lobos: alguém conta que tem um aeroporto perto~~ — FEITA (2026-12-25): o Capy de férias
    (`docs/VIAGEM-DOS-BEBITOS.md`, "As férias do Capy"), que termina aqui, com ele de molho numa tina ao lado do ofurô;
 5. ✅ por dentro: o Chalé VIP, a casa grande (com o DONO do condomínio) e o chalé dos dois;
-6. mais personagens (o dono do bilhete "Volto já. Fui ver o rio." é a porta aberta para um) e o MISTÉRIO.
+6. mais MINIGAMES de ficha (as ideias em "Os próximos minigames de ficha", abaixo: ele escolhe), mais personagens e o MISTÉRIO do hóspede,
+   que ainda NÃO se revela (ver a decisão dele, no item 4 de "O gacha, os chaveiros e o chalé especial").
 
-**Perguntas ao Renan:** os nomes e as falas dos castores, do urso e do peixe; o que fica, o que sai e o que falta no lugar; e
-que tipo de mistério ele imagina.
+**Perguntas ao Renan:** os nomes e as falas dos castores, do urso e do peixe; o que fica, o que sai e o que falta no lugar;
+quais dos próximos minigames; e qual é a MARCA do hóspede misterioso.
 
 **O que ele pediu depois (2026-12-24)**, palavra por palavra — o detalhe em "O gacha, os chaveiros e o chalé especial":
 
@@ -147,8 +148,30 @@ Por partes, nesta ordem:
    DONO DO CONDOMÍNIO, dentro do prédio central, que dá os parabéns e libera o acesso. **Quem é o dono, ele ainda não disse.** Até lá
    a própria chave abre a porta (`temAcesso`, em `eventos/chales/chaleVip.ts`, é o único lugar a mudar). E falta enfeitar o chalé
    com os prêmios escolhidos à mão: hoje as três redomas mostram sozinhas os chaveiros mais raros da coleção;
-4. **o hóspede misterioso** do último chalé (a luz que acende sozinha, os castores que mudam de assunto). Quem é: **ele ainda
-   não disse** (sugeri alguém tímido e fofo, que se esconde da voz do orelhão).
+4. **o hóspede misterioso** do último chalé. **NÃO REVELAR** (decisão do Renan, 2026-12-26), palavra por palavra:
+
+   > O mistério do hóspede continuará um mistério ainda por um tempo, tendo dicas em alguns lugares, talvez alguma coisa que sempre
+   > lembre ele. Então, tipo, em cada lugar que a gente for, vai ter uma pista que você saiba que é esse personagem secreto, mas ainda
+   > não vamos revelar, só num grande momento.
+
+   Quem é, ele ainda não disse. **A regra:** todo lugar NOVO da viagem ganha uma pista com a MESMA marca, sem ninguém explicar. As pistas
+   de hoje: a luz do último chalé, sempre acesa (e a da maquete da casa grande, que pisca sem ter fio); o Seu Aquino mudando de assunto
+   ("Paga em dia."); e o livro de visitas ("Vim por uma noite. Já faz tempo."). **A marca que eu sugeri, à espera dele:** uma luzinha acesa que
+   ninguém acendeu, com uma xícara ainda quente do lado (ele acabou de sair).
+
+### Os próximos minigames de ficha (ideias minhas, à espera da escolha do Renan, 2026-12-26)
+
+O pedido: "Me ajude a pensar em mais minigames para colocar no resort que façam sentido com o ambiente." As regras dele que valem para todos:
+nada de apertar na hora certa, nada que pareça machucar bicho, nada que lembre rato, e a descida de boia continua só animação. A régua de
+recompensa é a da pescaria: ~3 fichas por rodada de um minuto, e ninguém sai sem nenhuma.
+
+- **Fotógrafo da mata**: chegar de mansinho nos bichos (parar quando olham), fotografar e completar o álbum; numa foto ou outra, a marca do hóspede no fundo;
+- **Barquinho de papel** (o Gravetinho): o barco desce o rio sozinho e quem joga o empurra com as marolas das pedrinhas, colhendo flores;
+- **História de pescador?** (o Nemésio): duas curiosidades de peixe, uma é verdade; ele sempre explica qual;
+- **Esconde-esconde com o Gravetinho**: um esconderijo novo a cada vez, com pistas ruins (a boinha para fora, a risadinha);
+- **Torre de pedras**: os dois empilhando seixos, um de cada vez, parando quando quiserem;
+- **Tapa-goteira** (o Seu Toco): a barragem vaza, e cada furo pede a tora do tamanho certo;
+- **Coral dos sapos**: repetir a cantoria, que cresce; no fim, uma voz responde lá da mata.
 
 ### Os chaveiros (parte 1, feita)
 
