@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { toon } from '../../../core/materials';
 import type { GameAPI } from '../../../core/types';
-import { ABRACO, BEIRA, Cachoeira, MARCOS, PORTAO_A_CADA, PASSO, PREMIO_DA_MISSAO, missaoDoDia, xDaPlataforma, type Aviso, type Direcao, type Missao, type Motivo } from '../../../minigames/cachoeira';
+import { ABRACO, BEIRA, Cachoeira, MARCOS, PORTAO_A_CADA, PREMIO_DA_MISSAO, missaoDoDia, xDaPlataforma, type Aviso, type Direcao, type Missao, type Motivo } from '../../../minigames/cachoeira';
 import { JEITOS, Piloto } from '../../../minigames/cachoeira/piloto';
 import { hoje } from '../../../minigames/rodaDagua';
 import { PALETTE as P } from '../../../palette';
@@ -13,7 +13,6 @@ import { CarpaDourada, Dragao } from '../../../world/chales/cachoeiraAcima/voado
 import { GritoNoAr } from '../../../world/natal/faixaDaTorcida';
 import { ritmoDoAeroporto } from '../../aeroporto/ajudantes';
 import { ALTURA_DA_PISTA, ALTURA_DO_AQUINO, ALTURA_DO_GRAVETINHO, Cameos, PISTA_NA_CACHOEIRA } from './cameos';
-import { APRENDEU, Aprender } from './aprender';
 import { Corpos, ondeAnda } from './corpos';
 import { Palco } from './palco';
 
@@ -26,10 +25,11 @@ import { Palco } from './palco';
  */
 export const RECORDE = 'cachoeira.recorde', SUBIDAS = 'cachoeira.subidas', MISSAO_FEITA = 'cachoeira.missao';
 export const depuracaoDaSubida = {
-  jogo: null as Cachoeira | null, palco: null as Palco | null, subida: null as Subida | null, piloto: null as keyof typeof JEITOS | null, semente: 0, /** começa a partida nesta fileira (só o teste) */ comeca: 0, /** pula o comecinho que ensina (só o teste) */ semAula: false, /** a tela não anda sozinha: o teste dá os passos */ parado: false, fase: '' as string, partidas: 0,
+  jogo: null as Cachoeira | null, palco: null as Palco | null, subida: null as Subida | null, piloto: null as keyof typeof JEITOS | null, semente: 0, /** começa a partida nesta fileira (só o teste) */ comeca: 0, /** a tela não anda sozinha: o teste dá os passos */ parado: false, fase: '' as string, partidas: 0,
 };
 const limite = THREE.MathUtils.clamp, lerp = THREE.MathUtils.lerp, suave = (k: number): number => { const q = limite(k, 0, 1); return q * q * (3 - 2 * q); };
 const v3 = (x = 0, y = 0, z = 0): THREE.Vector3 => new THREE.Vector3(x, y, z);
+const NOVO_PULO: Record<Direcao, 1> = { cima: 1, baixo: 1, esquerda: 1, direita: 1 };
 const PISO = { pedra: 0, tronco: 1, ninfeia: 2, tartaruga: 3, capivara: 4 } as const;
 const CAIU: Record<Motivo, string> = { agua: 'TIBUM!', espuma: 'A ESPUMA!', beira: 'EI, VOLTA!', quebrou: 'CREC!' };
 
@@ -43,8 +43,6 @@ export class Subida {
   readonly portao = new PortaoDoDragao();
   readonly bandeira = new BandeiraDoRecorde();
   readonly cameos = new Cameos();
-  readonly aprender = new Aprender();
-  private ajuda = '';
   private disseram = 0;
   /** o foco da câmera: o sol e a sombra vão com ele */
   private readonly foco = new THREE.Object3D();
@@ -77,7 +75,7 @@ export class Subida {
   private jaFeita = false;
   private missaoAvisada = false;
   private missaoSaiu = false;
-  private aprendeu = { resgate: false, comecinho: false };
+  private aprendeu = { pulos: 0, lados: 0, resgate: false, espuma: false };
   private readonly a = v3();
   private readonly b = v3();
   private readonly c = v3();
@@ -88,7 +86,7 @@ export class Subida {
   private readonly descendo = [{ p: v3(), giro: 0, festa: 1 }, { p: v3(), giro: 0, festa: 1 }];
 
   constructor(w: WorldBuilder, private readonly g: GameAPI) {
-    w.root.add(this.palco.raiz, this.foco, this.carpa.grupo, this.dragao.grupo, this.portao.grupo, this.bandeira.grupo, this.cameos.grupo, this.aprender.grupo, this.grito.sprite); this.carpa.grupo.visible = this.dragao.grupo.visible = false; this.corpos = new Corpos(g, w.root); this.missao = missaoDoDia(hoje());
+    w.root.add(this.palco.raiz, this.foco, this.carpa.grupo, this.dragao.grupo, this.portao.grupo, this.bandeira.grupo, this.cameos.grupo, this.grito.sprite); this.carpa.grupo.visible = this.dragao.grupo.visible = false; this.corpos = new Corpos(g, w.root); this.missao = missaoDoDia(hoje());
     this.lingua = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.06, 1, 6).translate(0, 0.5, 0), toon(P.subidaLingua)); this.lingua.visible = false; w.root.add(this.lingua); depuracaoDaSubida.palco = this.palco; depuracaoDaSubida.subida = this;
     w.onUpdate((dt) => { if (this.fase !== 'fora' && !depuracaoDaSubida.parado) this.quadro(Math.min(0.05, dt) * ritmoDoAeroporto.vezes); });
   }
@@ -96,8 +94,8 @@ export class Subida {
   // ================================================================== uma partida inteira (com quantas revanches quiserem)
 
   /** joga até a dupla dizer que chega por hoje; devolve a maior altura */
-  async jogar(): Promise<number> {
-    const g = this.g; g.lockPlayer(true); document.body.classList.add('subindo'); this.placar = new PlacarDaCachoeira(); this.corpos.montar(); g.focusCamera(this.foco); g.gestosNaCena(true); let melhor = 0;
+  async jogar(aprendendo: boolean): Promise<number> {
+    const g = this.g; g.lockPlayer(true); document.body.classList.add('subindo'); this.placar = new PlacarDaCachoeira(); this.corpos.montar(); g.focusCamera(this.foco); g.gestosNaCena(true); let melhor = 0; this.aprendeu.pulos = aprendendo ? 0 : 9; this.aprendeu.lados = aprendendo ? 0 : 9;
     this.jaFeita = g.stat(MISSAO_FEITA) === this.diaDeHoje();
     for (;;) {
       this.preparar(); await new Promise<void>((pronto) => { this.terminou = pronto; }); melhor = Math.max(melhor, this.j.metros);
@@ -109,27 +107,17 @@ export class Subida {
 
   /** a partida nova, já na tela e parada esperando o primeiro toque */
   preparar(): void {
-    const D = depuracaoDaSubida, semente = D.semente || 1 + Math.floor(Math.random() * 1e6), recorde = this.g.stat(RECORDE), ensina = !D.piloto && !D.comeca && !D.semAula && (!this.g.flag(APRENDEU) || this.pediuAula()), j = this.j = D.jogo = new Cachoeira(semente, recorde, ensina); this.piloto = D.piloto ? new Piloto(j, JEITOS[D.piloto], semente) : null;
+    const D = depuracaoDaSubida, semente = D.semente || 1 + Math.floor(Math.random() * 1e6), recorde = this.g.stat(RECORDE), j = this.j = D.jogo = new Cachoeira(semente, recorde); this.piloto = D.piloto ? new Piloto(j, JEITOS[D.piloto], semente) : null;
     if (D.comeca) this.pular(D.comeca);
     this.corpos.descida = this.corpos.montaria = null; this.corpos.oi = 1; this.queda = null; this.despedida = null; this.pousoDoVoo = null; this.carpa.grupo.visible = this.dragao.grupo.visible = false; this.missaoAvisada = this.jaFeita; this.missaoSaiu = false; this.sapoVivo = 0; this.lingua.visible = false; this.disseram = 0;
     this.alto = j.eu.em.r + this.adiante(); this.xis = 0; this.aperto = this.vai.aperto = 1; this.tomba = this.vai.tomba = this.lado = this.treme = 0; this.mudar('subindo'); D.partidas++; this.g.bump(SUBIDAS); this.bandeira.em(recorde > 4 ? recorde : null);
-    this.aprendeu.comecinho = !ensina; this.ajuda = ''; this.placar?.manche(true); this.placar?.aMissao(this.jaFeita || ensina ? null : this.missao.texto); this.placar?.dizer(null); this.ensinar(); this.palco.zonas.pintar(this.g, this.alto, true); this.pintarAgua(); this.quadro(0); this.corpos.quadro(j, this.palco, 0.5);
+    this.placar?.aMissao(this.jaFeita ? null : this.missao.texto); this.placar?.dizer(this.comoSeJoga()); this.palco.zonas.pintar(this.g, this.alto, true); this.pintarAgua(); this.quadro(0); this.corpos.quadro(j, this.palco, 0.5);
   }
   /** (teste) põe a dupla numa laje lá em cima */
   private pular(r: number): void { const j = this.j; j.gera.em(r + 24); while (j.gera.em(r).tipo !== 'pedra' || j.gera.em(r).patos) r++; const f = j.gera.em(r), livres = f.fechadas.map((x, i) => (x || i === f.cogumelo ? -1 : i)).filter((i) => i >= 0).sort((a, b) => Math.abs(a - 3) - Math.abs(b - 3)), x = (c: number): number => (c - 3) * 1.3; j.eu.em = { r, plat: null, u: x(livres[0]) }; j.par.em = { r, plat: null, u: x(livres[1] ?? livres[0]) }; j.maior = r; j.espuma = r - 7; }
   private mudar(f: Fase): void { this.fase = f; this.naFase = 0; depuracaoDaSubida.fase = f; }
-  private toque(): boolean { return this.placar?.porToque ?? false; }
-  /** (`&aula` no endereço: o comecinho de novo) */
-  private pediuAula(): boolean { return new URLSearchParams(location.search).has('aula'); }
-  /** o próximo passo para dar a mão a quem ficou pendurado */
-  private ateEle(): Direcao[] { const j = this.j, d = j.par.em.u - j.x(j.eu.em), l: Direcao = d > 0 ? 'direita' : 'esquerda'; return j.par.em.r === j.eu.em.r || Math.abs(d) > PASSO * 1.4 ? [l] : j.par.em.r < j.eu.em.r ? ['baixo'] : []; }
-  /** a frase do que fazer agora, e o botão que pisca (`aprender.ts`) */
-  private ensinar(): void {
-    const j = this.j, solto = j.par.estado === 'pendurado', a = solto ? null : this.aprender.oQueFazer(j, this.toque()); this.placar?.chamar(solto ? this.ateEle() : a?.aperte ?? []);
-    if (!this.aprendeu.comecinho && !j.noComecinho) { this.aprendeu.comecinho = true; if (!this.g.flag(APRENDEU)) this.g.setFlag(APRENDEU); this.ajuda = ''; this.g.som('acertou'); this.placar?.dizer('Muito bem! Agora a espuma sobe atrás de vocês', true); this.some(() => { if (!this.ajuda) this.placar?.dizer(null); }, 3.2); return; }
-    // (no meio do pulo a frase fica: ela só troca quando há outra coisa a fazer)
-    if (!a && j.noComecinho) return; const t = a?.texto ?? ''; if (t === this.ajuda) return; const tinha = this.ajuda; this.ajuda = t; if (t) this.placar?.dizer(t, true); else if (tinha) this.placar?.dizer(null);
-  }
+  private toque(): boolean { return matchMedia('(pointer: coarse)').matches; }
+  private comoSeJoga(): string | null { if (this.aprendeu.pulos < 4) return this.toque() ? 'Toque para pular para cima' : '↑ ou espaço: pular para cima'; if (this.aprendeu.lados < 2) return this.toque() ? 'Arraste o dedo para pular de lado' : '← e →: pular de lado'; return null; }
 
   // ================================================================== a conta do fim
 
@@ -147,17 +135,16 @@ export class Subida {
 
   quadro(dt: number): void {
     const j = this.j; this.t += dt; this.naFase += dt;
-    if (this.fase === 'subindo') { this.comandos(); this.piloto?.passo(); j.passo(dt); this.ouvir(); if (j.acabou && this.fase === 'subindo') this.cair(); } else { j.t += dt; j.eu.t += dt; j.par.t += dt; this.g.gesto(); this.placar?.comando(); }
+    if (this.fase === 'subindo') { this.comandos(); this.piloto?.passo(); j.passo(dt); this.ouvir(); if (j.acabou && this.fase === 'subindo') this.cair(); } else { j.t += dt; j.eu.t += dt; j.par.t += dt; this.g.gesto(); }
     if (this.fase === 'caindo' || this.fase === 'conta') this.descer(dt);
     this.voar(dt); this.olhar(dt); if (this.palco.zonas.pintar(this.g, this.alto)) this.pintarAgua(); this.palco.desenhar(j, this.alto - 2, dt); this.corpos.oi = j.comecou || this.fase !== 'subindo' ? 0 : 1; if (this.fase === 'conta') this.corpos.oi = 1; this.corpos.quadro(j, this.palco, dt); this.oQueVaiComEles(dt);
     this.portao.tique(dt); this.bandeira.tique(dt); const g50 = Math.max(PORTAO_A_CADA, Math.round((this.alto + 4) / PORTAO_A_CADA) * PORTAO_A_CADA); this.portao.em(Math.abs(g50 - this.alto) < 26 ? g50 : null); this.grito.update(dt); this.cameos.quadro(this.alto - this.adiante(), dt);
-    this.aprender.quadro(j, this.palco, dt, this.fase === 'subindo'); if (this.fase === 'subindo') { this.contar(); this.quemTorce(); this.ensinar(); } this.barulhoDaAgua(dt);
+    if (this.fase === 'subindo') { this.contar(); this.quemTorce(); } this.barulhoDaAgua(dt);
   }
   private pintarAgua(): void { const z = this.palco.zonas; this.palco.agua.cores(z.agua); }
 
   private comandos(): void {
-    // (um de cada vez: o que veio no meio do pulo espera na fila, e nenhum se perde)
-    if (this.g.emDialogo() || this.j.temPedido) return; const d = this.placar?.comando() ?? this.g.gesto(); if (d) this.j.pedir(d);
+    if (this.g.emDialogo()) return; const d = this.g.gesto(); if (!d) return; this.j.pedir(d); const q = this.aprendeu; if (NOVO_PULO[d]) { if (d === 'cima') q.pulos++; else q.lados++; this.placar?.dizer(this.comoSeJoga()); }
   }
   /** quem está na beira grita quando os dois passam (uma vez por partida); a pista ninguém comenta na hora */
   private quemTorce(): void {
@@ -169,6 +156,8 @@ export class Subida {
     const j = this.j, m = j.metros, falta = j.recorde - m; this.placar?.mostrar(m, j.escamas, j.rede, j.fichas); if (j.comecou && !this.missaoSaiu && j.relogio > 2.6) { this.missaoSaiu = true; if (!this.missaoAvisada) this.placar?.aMissao(null); }
     const marco = MARCOS.find((q) => q > m); this.placar?.alvo(j.recorde > 4 && falta >= 0 && falta <= 20 ? (falta ? `recorde a ${falta} m` : 'igual ao recorde!') : j.recorde > 4 && falta < 0 && falta > -12 ? 'recorde novo!' : marco ? `ficha aos ${marco} m` : `recorde: ${Math.max(j.recorde, m)} m`);
     if (!this.missaoAvisada && this.missao.quanto(j) >= this.missao.meta) { this.missaoAvisada = true; this.placar?.aMissao(this.missao.texto, true); this.g.som('acertou'); this.some(() => this.placar?.aMissao(null), 2.6); }
+    // quem está aprendendo: a espuma, uma vez
+    if (!this.aprendeu.espuma && this.aprendeu.pulos < 9 && j.comecou && j.eu.em.r - j.espuma < 4.5 && j.eu.estado === 'pe') { this.aprendeu.espuma = true; this.placar?.dizer('A espuma sobe sem parar!'); this.some(() => this.placar?.dizer(null), 2.4); }
     for (let i = this.depois.length - 1; i >= 0; i--) if (this.t >= this.depois[i].quando) { const f = this.depois[i].f; this.depois.splice(i, 1); f(); }
   }
   private readonly depois: Array<{ quando: number; f: () => void }> = [];

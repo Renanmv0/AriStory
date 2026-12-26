@@ -1,8 +1,8 @@
 # Revisão das telas (menus, armários, tudo que se abre)
 
 > **Uma tela nova já nasceu neste espírito** (2026-12-25, pedido do Renan fora da revisão): o mapa de destinos do Bebito Mobile
-> (`docs/BEBITO-MOBILE.md`, "O mapa de destinos"), um objeto do mundo dele no lugar da lista de botões. Está só no link de teste; o
-> estilo depende da aprovação dele, e o que ele disser dela vale de referência para as outras.
+> (`docs/BEBITO-MOBILE.md`, "O mapa de destinos"), um objeto do mundo dele no lugar da lista de botões. Está no jogo desde o mesmo
+> dia, quando ele mandou ligar tudo: vale de referência para as outras.
 
 ## COMECE AQUI
 

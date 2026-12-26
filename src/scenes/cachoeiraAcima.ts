@@ -20,7 +20,7 @@ export const cachoeiraAcima: SceneDef = {
     // (no primeiro quadro, e não aqui: o motor põe a dupla no ponto de chegada DEPOIS do build)
     w.onUpdate(() => {
       if (comecou) return; comecou = true;
-      void subida.jogar().then((metros) => { voltaDaSubida.metros = metros; g.goTo(CENA_DOS_CHALES, 'da-cachoeira'); });
+      void subida.jogar(!g.stat('cachoeira.subidas')).then((metros) => { voltaDaSubida.metros = metros; g.goTo(CENA_DOS_CHALES, 'da-cachoeira'); });
     });
   },
 };

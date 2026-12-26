@@ -43,9 +43,6 @@ export class Input {
   private gestoId: number | null = null;
   private gestoDe = { x: 0, y: 0 };
   private gestoValeu = false;
-  /** o mesmo dedo visto pelos eventos de toque: se o Safari cancelar o ponteiro, é por aqui que ele continua */
-  private toqueDoGesto: number | null = null;
-  private gestoCancelado = false;
   /** a tecla de direção que está sendo segurada, e desde quando (segurar repete) */
   private segurada: { code: string; desde: number } | null = null;
 
@@ -53,8 +50,6 @@ export class Input {
     if (!sim && !this.gestos) return; // (toda troca de cena passa por aqui: sem gesto ligado, o joystick fica como está)
     this.gestos = sim ? [] : null;
     this.gestoId = null;
-    this.toqueDoGesto = null;
-    this.gestoCancelado = false;
     this.segurada = null;
     this.stickId = null;
     this.toqueDoManche = null;
@@ -69,24 +64,6 @@ export class Input {
     if (q) return q;
     if (this.segurada && this.down.has(this.segurada.code) && performance.now() - this.segurada.desde > 230) return DIRECAO_DA_TECLA[this.segurada.code] ?? null;
     return null;
-  }
-
-  /** o dedo andou até aqui: passou da conta, é arrasto (e vale na hora) */
-  private gestoEm(x: number, y: number, conta = this.gestoValeu ? ARRASTO * 2.6 : ARRASTO): boolean {
-    const dx = x - this.gestoDe.x;
-    const dy = y - this.gestoDe.y;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < conta) return false;
-    this.porGesto(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'direita' : 'esquerda') : dy > 0 ? 'baixo' : 'cima');
-    this.gestoValeu = true;
-    this.gestoDe = { x, y };
-    return true;
-  }
-  /**
-   * O dedo saiu da tela. Num arrasto rápido o celular junta os movimentos e só conta onde o dedo chegou AQUI: sem olhar
-   * esta última posição, o arrasto virava toque, e quem queria ir de lado pulava para cima (foi o que o Renan pegou).
-   */
-  private gestoAcaba(x: number, y: number): void {
-    if (!this.gestoValeu && !this.gestoEm(x, y, ARRASTO_CURTO)) this.porGesto('cima');
   }
 
   private porGesto(d: DirecaoDoGesto): void {
@@ -139,11 +116,6 @@ export class Input {
    */
   private onTouchStart = (e: TouchEvent): void => {
     e.preventDefault();
-    if (this.gestos) {
-      const t = e.changedTouches[0];
-      if (t && this.gestoId !== null) this.toqueDoGesto = t.identifier;
-      return;
-    }
     if (this.stickId === null || this.toqueDoManche !== null) return;
     let melhor: Touch | null = null;
     let perto = Infinity;
@@ -159,7 +131,6 @@ export class Input {
 
   private onTouchMove = (e: TouchEvent): void => {
     e.preventDefault();
-    if (this.gestos && this.gestoCancelado) for (const t of Array.from(e.changedTouches)) if (t.identifier === this.toqueDoGesto) this.gestoEm(t.clientX, t.clientY);
     if (this.toqueDoManche === null) return;
     for (const t of Array.from(e.changedTouches)) {
       if (t.identifier === this.toqueDoManche) this.mancheEm(t.clientX, t.clientY);
@@ -167,15 +138,6 @@ export class Input {
   };
 
   private onTouchEnd = (e: TouchEvent): void => {
-    if (this.gestos && this.gestoCancelado) {
-      for (const t of Array.from(e.changedTouches)) {
-        if (t.identifier !== this.toqueDoGesto) continue;
-        // (cancelado e parado foi um toque longo: não é pulo)
-        if (e.type === 'touchend' && !this.gestoValeu) this.gestoEm(t.clientX, t.clientY, ARRASTO_CURTO);
-        this.toqueDoGesto = null;
-        this.gestoCancelado = false;
-      }
-    }
     if (this.toqueDoManche === null) return;
     for (const t of Array.from(e.changedTouches)) {
       if (t.identifier !== this.toqueDoManche) continue;
@@ -292,9 +254,6 @@ export class Input {
       return;
     }
     if (this.gestos) {
-      // (dois polegares: o segundo encosta antes de o primeiro sair, e o toque do primeiro vale)
-      if (this.gestoId !== null && !this.gestoValeu) this.porGesto('cima');
-      this.gestoCancelado = false;
       this.gestoId = e.pointerId;
       this.gestoDe = { x: e.clientX, y: e.clientY };
       this.gestoValeu = false;
@@ -317,7 +276,11 @@ export class Input {
     if (e.pointerType === 'mouse' || e.pointerId === this.apontadorId) this.apontar('move', e);
 
     if (this.gestos && e.pointerId === this.gestoId) {
-      this.gestoEm(e.clientX, e.clientY);
+      const dx = e.clientX - this.gestoDe.x, dy = e.clientY - this.gestoDe.y;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < (this.gestoValeu ? ARRASTO * 2.4 : ARRASTO)) return;
+      this.porGesto(Math.abs(dx) > Math.abs(dy) ? (dx > 0 ? 'direita' : 'esquerda') : dy > 0 ? 'baixo' : 'cima');
+      this.gestoValeu = true;
+      this.gestoDe = { x: e.clientX, y: e.clientY };
       return;
     }
     if (e.pointerId !== this.stickId) return;
@@ -330,8 +293,7 @@ export class Input {
       if (e.pointerId === this.apontadorId) this.apontadorId = null;
     }
     if (e.pointerId === this.gestoId) {
-      if (e.type === 'pointercancel') this.gestoCancelado = this.toqueDoGesto !== null;
-      else this.gestoAcaba(e.clientX, e.clientY);
+      if (!this.gestoValeu && e.type !== 'pointercancel') this.porGesto('cima');
       this.gestoId = null;
       return;
     }
@@ -444,9 +406,7 @@ export class Input {
 /** uma direção da tela: o toque é para cima, o arrasto e a seta dizem qual */
 export type DirecaoDoGesto = 'cima' | 'baixo' | 'esquerda' | 'direita';
 /** quantos pixels o dedo anda para o toque virar arrasto */
-const ARRASTO = 18;
-/** e quantos bastam quando o dedo já saiu da tela (um toque de verdade treme menos que isto) */
-const ARRASTO_CURTO = 12;
+const ARRASTO = 22;
 const DIRECAO_DA_TECLA: Record<string, DirecaoDoGesto | undefined> = {
   ArrowUp: 'cima', KeyW: 'cima', Space: 'cima', ArrowDown: 'baixo', KeyS: 'baixo',
   ArrowLeft: 'esquerda', KeyA: 'esquerda', ArrowRight: 'direita', KeyD: 'direita',

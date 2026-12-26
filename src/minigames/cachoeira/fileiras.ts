@@ -18,12 +18,6 @@ export const BEIRA = 4.5;
 export const ESPERA_MAXIMA = 2.5;
 /** de quantos em quantos metros aparece um portão do dragão */
 export const PORTAO_A_CADA = 50;
-/**
- * O COMECINHO QUE ENSINA (a primeira subida): oito fileiras sempre iguais, uma coisa de cada vez. Subir; uma pedra na frente
- * (ir de lado); uma folha longe (ir de lado até ela); um tronco (esperar e subir). Ali a espuma não anda e cair não custa nada.
- */
-export const COMECINHO = 8;
-const DO_COMECINHO: readonly TipoDeFileira[] = ['pedra', 'pedra', 'pedra', 'pedra', 'ninfeia', 'pedra', 'tronco', 'pedra', 'pedra'];
 /** quantas fileiras o cogumelo joga para cima */
 export const SALTO_DO_COGUMELO = 4;
 
@@ -101,7 +95,7 @@ export class Gerador {
   private ultimoCoracao = 0;
   private ultimosPatos = 0;
 
-  constructor(readonly semente: number, private readonly ensina = false) { this.sorte = sorteio(semente); }
+  constructor(readonly semente: number) { this.sorte = sorteio(semente); }
 
   /** a fileira `r`, montando as que faltam até lá */
   em(r: number): Fileira { const q = Math.max(0, Math.floor(r)); while (this.fileiras.length <= q) this.mais(); return this.fileiras[q]; }
@@ -111,7 +105,6 @@ export class Gerador {
   private chance(p: number): boolean { return this.sorte() < p; }
 
   private mais(): void {
-    if (this.ensina && this.fileiras.length <= COMECINHO) { this.doComecinho(this.fileiras.length); return; }
     const r = this.fileiras.length, perto = Math.min(r % PORTAO_A_CADA, PORTAO_A_CADA - (r % PORTAO_A_CADA)), noPortao = r > PORTAO_A_CADA / 2 && perto <= 1;
     if (!this.fila.length) this.proximoTrecho(r);
     const obrigada = r < 3 || noPortao || this.prometidas.has(r);
@@ -124,15 +117,6 @@ export class Gerador {
     this.fileiras.push(f);
     if (tipo === 'pedra') this.laje(f, noPortao || r < 3); else if (tipo === 'ninfeia') this.ninfeias(f); else this.andante(f);
     this.espalhar(f);
-  }
-
-  private doComecinho(r: number): void {
-    const tipo = DO_COMECINHO[r], f: Fileira = { r, tipo, v: 0, plats: [], fechadas: Array<boolean>(COLUNAS).fill(false), cogumelo: -1, patos: null, portao: false }; this.fileiras.push(f);
-    // (a pedra pega o meio inteiro; a folha é uma só, no meio: quem desviou da pedra tem que voltar até ela)
-    if (r === 2) for (const c of [2, 3, 4]) f.fechadas[c] = true;
-    if (tipo === 'ninfeia') f.plats.push(this.plataforma(f, 'ninfeia', 1, xDaColuna(3), 0, 99));
-    if (tipo === 'tronco') { f.v = 0.85; for (const k of [0, 1, 2]) f.plats.push(this.plataforma(f, 'tronco', 3, 1.5 + k * 6.1, f.v, 18.3)); }
-    this.saidas = f.fechadas.map((x, c) => (x ? -1 : c)).filter((c) => c >= 0); this.fila = [];
   }
 
   /** o próximo trecho de água, sempre seguido de um descanso */

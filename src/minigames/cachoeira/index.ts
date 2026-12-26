@@ -14,7 +14,7 @@
  * `scripts/cachoeira.mjs` sobe milhares de vezes sem navegador e mede: nunca há beco, quem presta atenção sobe mais, e a
  * partida dura o que uma partida deve durar.
  */
-import { BEIRA, COLUNAS, COMECINHO, FILA_DOS_PATOS, Gerador, PASSO, PORTAO_A_CADA, SALTO_DO_COGUMELO, VOLTA_DOS_PATOS, aperto, colunaDe, faltaParaMergulhar, firme, sorteio, xDaColuna, xDaPlataforma, type Coisa, type Fileira, type Plataforma, type TipoDeCoisa } from './fileiras';
+import { BEIRA, COLUNAS, FILA_DOS_PATOS, Gerador, PASSO, PORTAO_A_CADA, SALTO_DO_COGUMELO, VOLTA_DOS_PATOS, aperto, colunaDe, faltaParaMergulhar, firme, sorteio, xDaColuna, xDaPlataforma, type Coisa, type Fileira, type Plataforma, type TipoDeCoisa } from './fileiras';
 
 export * from './fileiras';
 
@@ -109,9 +109,8 @@ export class Cachoeira {
   private readonly mexidas = new Set<Plataforma>();
   private inicioSemBoia = 0;
 
-  /** `ensina`: a primeira subida, com o comecinho que explica uma coisa de cada vez */
-  constructor(semente: number, readonly recorde = 0, readonly ensina = false) {
-    this.gera = new Gerador(semente, ensina); this.sorte = sorteio(semente * 31 + 7); this.gera.em(24);
+  constructor(semente: number, readonly recorde = 0) {
+    this.gera = new Gerador(semente); this.sorte = sorteio(semente * 31 + 7); this.gera.em(24);
     const pessoa = (c: number): Pessoa => ({ em: { r: 0, plat: null, u: xDaColuna(c) }, de: { r: 0, x: xDaColuna(c) }, k: 1, dura: PULO.dura, alto: 0, estado: 'pe', t: 0, olha: 'cima', bate: 0 });
     this.eu = pessoa(3); this.par = pessoa(2);
   }
@@ -138,12 +137,6 @@ export class Cachoeira {
   get colados(): boolean { return this.eu.em.plat === this.par.em.plat && this.eu.em.r === this.par.em.r && Math.abs(this.eu.em.u - this.par.em.u) < 0.1; }
   get metros(): number { return this.maior; }
   get parado(): boolean { return this.pausa > 0; }
-  /** ainda no comecinho: a espuma espera, e cair não custa a boia */
-  get noComecinho(): boolean { return this.ensina && this.maior < COMECINHO; }
-  /** há quanto tempo quem joga está no mesmo lugar, sem pular */
-  get esperando(): number { return this.eu.estado === 'pe' ? this.paradoHa : 0; }
-  /** já tem um pulo guardado, à espera de o de agora acabar */
-  get temPedido(): boolean { return this.pedido !== null; }
 
   // ------------------------------------------------------------------ o comando
 
@@ -277,8 +270,8 @@ export class Cachoeira {
   private cair(motivo: Motivo): void {
     const eu = this.eu, l = this.lugar(eu), x = limite(l.x, -BEIRA, BEIRA), r = l.r; this.avisos.push({ tipo: 'tibum', quem: 'eu', r, x, motivo }); this.embalo = 0; this.pedido = null; this.caiuDe = { r, x };
     const alguem = this.par.estado === 'pe' || this.par.estado === 'pulo'; eu.em = { r, plat: null, u: x }; eu.estado = 'agua'; eu.t = 0;
-    if (!this.noComecinho && (!this.rede || !alguem)) { this.acabou = true; this.motivo = motivo; this.avisos.push({ tipo: 'acabou', motivo }); return; }
-    this.rede = this.noComecinho; this.inicioSemBoia = this.maior; const laje = this.lajeAte(Math.floor(r + 0.01)), f = this.gera.em(laje), c = this.livrePerto(f, x)!;
+    if (!this.rede || !alguem) { this.acabou = true; this.motivo = motivo; this.avisos.push({ tipo: 'acabou', motivo }); return; }
+    this.rede = false; this.inicioSemBoia = this.maior; const laje = this.lajeAte(Math.floor(r + 0.01)), f = this.gera.em(laje), c = this.livrePerto(f, x)!;
     this.salvarPara = { r: laje, plat: null, u: xDaColuna(c) }; this.espumaEspera = RESGATE.fim + 0.8; this.espuma = Math.min(this.espuma, laje - 4.5); this.rastro = [];
     // quem salva vai para a laje, e é de lá que ele joga a boia
     const v = this.livrePerto(f, x, c) ?? c; this.saltar(this.par, { r: laje, plat: null, u: xDaColuna(v) }); this.avisos.push({ tipo: 'boia', r, x });
@@ -348,7 +341,6 @@ export class Cachoeira {
   }
 
   private pendurar(): void {
-    if (this.noComecinho) { const r = this.lajeAte(this.par.em.r), c = this.livrePerto(this.gera.em(r), limite(this.x(this.par.em), -BEIRA, BEIRA)) ?? 0; this.rastro = []; this.saltar(this.par, { r, plat: null, u: xDaColuna(c) }); return; }
     const par = this.par, x = limite(this.x(par.em), -(BEIRA - 0.6), BEIRA - 0.6); par.em = { r: par.em.r, plat: null, u: x }; par.estado = 'pendurado'; par.t = 0; par.k = 1; this.rastro = []; this.avisos.push({ tipo: 'tibum', quem: 'par', r: par.em.r, x, motivo: 'agua' }, { tipo: 'pendurado', r: par.em.r, x });
   }
   private puxar(): void {
@@ -436,7 +428,7 @@ export class Cachoeira {
   }
 
   private espumaSobe(dt: number): void {
-    if (!this.comecou || this.voo || this.noComecinho) return;
+    if (!this.comecou || this.voo) return;
     if (this.espumaEspera > 0) this.espumaEspera -= dt; else this.espuma += dt * (0.5 + 0.62 * Math.min(1, this.maior / 95) + (this.maior > 100 ? Math.min(0.35, (this.maior - 100) / 300) : 0));
     this.espuma = Math.max(this.espuma, this.maior - ATRAS);
     const eu = this.eu; if ((eu.estado === 'pe' || eu.estado === 'pulo') && this.espuma > this.lugar(eu, this.aqui).r - 0.15) this.cair('espuma');
