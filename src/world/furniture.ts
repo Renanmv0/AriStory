@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
-import { brilhoDeLuz, claridade, toon, flat, luzNoChao } from '../core/materials';
+import { brilhoDeLuz, claridade, toon, flat, luzNoChao, sombraDeContato } from '../core/materials';
 import { PALETTE as P } from '../palette';
 import { uvEmMetros, uvEmMetrosPorTriangulo } from './acabamento';
 import { desenhoDeTapete, matelasse, veioDeMadeira, type EstiloDeTapete } from './texturasDeCasa';
@@ -112,6 +112,43 @@ export function pocaDeLuz(raio: number, cor: number = P.luzDeAbajur, forca = 0.4
   poca.renderOrder = 2;
   poca.userData.semSombra = true;
   return poca;
+}
+
+/** Um lugar de sombra de contato: o meio, a largura (x) e a fundura (z) da mancha, e o giro em Y. */
+export interface SombraNoChao {
+  x: number;
+  y: number;
+  z: number;
+  largura: number;
+  fundura: number;
+  giro?: number;
+}
+
+/**
+ * AS SOMBRAS DE CONTATO de um cômodo inteiro, num LOTE só (`InstancedMesh`: um desenho para todas): o escurinho
+ * macio embaixo de cada móvel, que o assenta no chão. Meça a mancha uns 25% maior que a base do móvel — a borda é
+ * o degradê. O `y` é o do chão onde ela deita, um tico acima (2 a 3 cm; em cima de tapete, 3).
+ */
+export function sombrasDeContato(lista: readonly SombraNoChao[], forca = 0.5, cor: number = P.sombraDeContato): THREE.InstancedMesh {
+  const geo = new THREE.PlaneGeometry(1, 1);
+  geo.rotateX(-Math.PI / 2);
+  const lote = new THREE.InstancedMesh(geo, sombraDeContato(cor, forca), Math.max(1, lista.length));
+  const m = new THREE.Matrix4();
+  const q = new THREE.Quaternion();
+  const y = new THREE.Vector3(0, 1, 0);
+  lista.forEach((s, i) => {
+    q.setFromAxisAngle(y, s.giro ?? 0);
+    lote.setMatrixAt(i, m.compose(new THREE.Vector3(s.x, s.y, s.z), q, new THREE.Vector3(s.largura, 1, s.fundura)));
+  });
+  lote.count = lista.length;
+  lote.instanceMatrix.needsUpdate = true;
+  lote.computeBoundingSphere();
+  lote.renderOrder = 2;
+  lote.userData.semSombra = true;
+  lote.castShadow = false;
+  lote.receiveShadow = false;
+  lote.name = 'sombras-de-contato';
+  return lote;
 }
 
 /** O HALO macio em volta de uma cúpula acesa, sempre de frente para a câmera. */

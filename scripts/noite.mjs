@@ -149,7 +149,7 @@ const anoitecer = async (fotografar) => {
 };
 
 // ======================================================== 1. a noite chega
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ flags: { 'clareira-achada': true } })), SAVE);
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.jogo?.current?.world, null, { timeout: 60000 });

@@ -40,7 +40,7 @@ async function abrirPagina(viewport) {
   return page;
 }
 const estufa = async (page) => {
-  await page.goto(`${BASE}/?cena=estufa&em=-12,7&zoom=8`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa&em=-12,7&zoom=8`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.rodada, null, { timeout: 30000 });
 };
 const livroAberto = (page) => page.evaluate(() => document.querySelector('.livro-de-cartas')?.classList.contains('show'));
@@ -56,7 +56,7 @@ const esperar = async (page, cond, teto = 8000) => {
 
 // ======================================================== 1. o livro vazio
 const page = await abrirPagina({ width: 1280, height: 800 });
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await estufa(page);
 await page.mouse.click(640, 400);

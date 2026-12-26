@@ -43,10 +43,10 @@ const erros = [];
 const abrir = async (largura, altura) => {
   const page = await browser.newPage({ viewport: { width: largura, height: altura } });
   page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
-  await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2000);
   await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await page.goto(`${BASE}/?cena=estufa&treino=gotas&em=0,2`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa&treino=gotas&em=0,2`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(3600);
   await page.mouse.click(largura / 2, altura / 2);
   await page.waitForTimeout(300);

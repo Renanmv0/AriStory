@@ -47,9 +47,9 @@ const abrir = async (contexto, cena, apostila, em = '') => {
   p.on('console', (m) => {
     if (m.type() === 'error' && !ruido.some((r) => m.text().includes(r))) erros.push(m.text());
   });
-  await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
   await p.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.evaluate(([apostila, flags]) => {
     const j = window.jogo;
@@ -57,7 +57,7 @@ const abrir = async (contexto, cena, apostila, em = '') => {
     for (const id of apostila.abertas) j.save.abrirLicao(id);
     for (const [id, e] of Object.entries(apostila.estrelas)) j.save.concluirLicao(id, e);
   }, [apostila, FLAGS]);
-  await p.goto(`${BASE}/?cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.waitForTimeout(1200);
   return p;
@@ -133,7 +133,7 @@ if (parte('aula')) {
   conferir(avisos.some((a) => a.includes('lição 7')), 'o aviso diz "lição 7"', avisos.join(' | '));
 
   console.log('\n2. a aula da lição 7 na Sala 1');
-  await p.goto(`${BASE}/?cena=escola-sala-1`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola-sala-1`, { waitUntil: 'networkidle' });
   await p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await p.waitForTimeout(1500);
   await p.evaluate(() => window.jogo.debugPlace(-0.15, 0.55, Math.PI));

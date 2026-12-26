@@ -64,9 +64,9 @@ const corpo = (quem) => page.evaluate((quem) => {
 }, quem);
 
 // ============================================= 1 e 2. no parque
-await page.goto(`${BASE}/?cena=villa-lobos&em=-4,20&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-4,20&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=villa-lobos&em=-4,20&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-4,20&olhar=3.14`, { waitUntil: 'networkidle' });
 await pronto();
 await page.waitForTimeout(600);
 await page.mouse.click(550, 400);
@@ -150,7 +150,7 @@ await page.evaluate(() => {
   j.equipWearable(window.aristoryItens['presilha-estrela'], 'ari');
   j.save?.persist?.();
 });
-await page.goto(`${BASE}/?cena=clube`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=clube`, { waitUntil: 'networkidle' });
 await pronto();
 await page.waitForTimeout(900);
 const noClube = await corpo('ari');

@@ -41,9 +41,9 @@ const NOVAS = [
   'calca-cargo-de-jardim', 'calca-pantalona', 'calca-de-jardineiro',
 ];
 
-await page.goto(`${BASE}/?cena=villa-lobos&em=-4,20&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-4,20&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=villa-lobos&em=-4.2,15.6&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-4.2,15.6&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
 await page.waitForTimeout(600);
 await page.mouse.click(500, 400);

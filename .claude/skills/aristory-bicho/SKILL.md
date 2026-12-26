@@ -131,6 +131,17 @@ base não mexe no `y`, então um bicho pode ficar em cima de um caixote
 da quina do caixote: com o arco baixo, o pé atravessava a beira dele
 (`arco = 0,15 + 0,3 × desnível`).
 
+## Bicho que NÃO FALA: o Walter late e mostra
+
+O Walter **só late** (regra do Renan, no `CLAUDE.md`): a fala dele é "Au!", "Au, au!", "Auuu…", e o resto é
+corpo. `walter.gesto(qual, vezes, depois)` toca um gesto POR CIMA da pose de sempre (passeando, sentado, no
+carinho), sem acumular rotação: `latir` (um tranco de cabeça e orelha por "au"), `reverencia` (a mesura de garçom:
+o peito desce nas patas da frente, o rabo desabalado — é como ele oferece o que traz), `murchar` (cabeça baixa,
+orelhas grudadas, rabo quase parado) e `sacudir` (cachorro molhado). `depois` emenda um no outro
+(`gesto('latir', 2, 'reverencia')`), e fora de serviço ele para de andar enquanto faz. Quem está do lado TRADUZ na
+fala seguinte ("Ele trouxe chocolate quente pros dois times!"). Ver a torcida do curling
+(`eventos/natal/torcidaNoCurling.ts`, `latir()`) e o biscoito do dia 25 (`eventos/natal/noParque.ts`).
+
 ## Bicho com POSTO, que não passeia
 
 A girafa da portaria do clube fica parada na guarita, e isso **não pediu uma
@@ -160,7 +171,8 @@ coleira.
 - **O Pelusa no turno 6 não é cliente**, é evento: uma máquina de estados
   própria (`procurando → indo → deitado/fugindo`) no motor do turno, com o
   ponto de "psiu" andando com ele (`moveTo`). O gato ganhou uma pose nova,
-  `deitar(true)` — o pãozinho: a barriga no tampo, as patas somem embaixo,
+  `deitar(true)` — o pãozinho: a barriga no tampo, as patas dobradas para
+  dentro da barriga (sem atravessar o tampo),
   a cabeça baixa e o RABO DEITA JUNTO (em pé, de longe, ele vira antena).
 
 ## Bicho que entra numa cutscene
@@ -189,6 +201,21 @@ coisa; ordem é outra.
 **Sempre devolva o bicho.** Se um caminho da cutscene puder terminar sem
 `voltarAPassear()`, ele fica parado para o resto da sessão — o teste do garçom
 mede exatamente isso, comparando a posição dele antes e depois de servir.
+
+**Trocou o bicho de pai com `attach`? Apruma o giro.** O `attach` guarda o giro do mundo, mas o devolve pela
+matriz: um bicho virado de meia volta (`rotation.y = π`) volta como Euler `(π, 0, π)`. A base e a cena só mexem no
+`rotation.y`, e com o x e o z em π todo `encarar`/"olhar para" sai ESPELHADO — a Estella do flashback da boutique
+ficava de costas para o Noel, com o `rotation.y` certinho no alvo. Depois do `attach`, refaça o giro só em Y pela
+direção da frente (`aprumar` em `eventos/natal/naBoutique.ts`).
+
+## Entregar documentos na portaria
+
+`Bicho.membroDeEntrega` oferece o braço, asa, pata dianteira ou ponta da
+tromba que segura o papel. O adaptador `VisitanteDeVerdade` conserva e restaura
+a pose natural antes de cada `update`; o gesto só existe na portaria.
+`pontoDaEntrega()` fornece o ponto real para `MesaDaPortaria.receber/devolver`.
+A conferência continua no `Expediente`; não mudar espécie, marca ou cor para
+fazer uma carteirinha errada combinar. Ver `docs/PORTARIA-BANCADA.md`.
 
 ## Bicho dentro de peça de balcão
 
@@ -263,6 +290,41 @@ irmã é uma subclasse de uma linha (`class Sol extends CoelhaDaTorcida`). Bicho
 parecido com outro que já existe ganha ficha, não cópia do arquivo. A
 PERSONALIDADE também é modelo: o sorrisão e a orelha em pé da Sol, o olhar
 sereno e a orelha caída da Estrella — ela é lida de longe antes da fala.
+
+**Bicho que já existe sem ficha vira ficha antes do irmão.** O Rocco, o lobo
+rival do Flynn, nasceu assim: o `Flynn.ts` ganhou a `FichaDeAtleta` (cores,
+orelha, focinho, rabo, boca, sobrancelha, juba, pingente, pin e o uniforme
+do time inteiro, até o escudo como função) e a `FICHA_DO_FLYNN` com os
+números que estavam espalhados no código. A prova de que o Flynn não mudou
+é a IMPRESSÃO DIGITAL do modelo montado (ordem e nome dos filhos, material,
+vértices e caixa de cada malha), igual antes e depois, com e sem `fundir` —
+a foto de longe não pega um milímetro. Daí o irmão é uma ficha e uma linha:
+`class Rocco extends Flynn { constructor(a) { super(a, FICHA_DO_ROCCO); } }`.
+O que muda o JEITO entra na ficha como escolha (`boca: 'de-lado'`,
+`pingente: 'plaquinha'`, `juba: true`), e não como `if (rocco)` no corpo.
+Cuidados que custaram foto: boca num focinho comprido tem que ficar NA PELE
+do focinho (um ponto do elipsoide), senão some dentro dele; e o rabo dobrado
+mais fundo atravessa o chão — meça o pé do último gomo.
+
+**Dois bichos jogando JUNTOS** (o um contra um do Flynn e do Rocco,
+`scenes/escolaUmContraUm.ts`): uma máquina de estados só para os dois e
+para a bola (quem ataca, quem defende, a fase da bola), e a bola tem UM dono
+por vez — no drible quem a põe a cada quadro é a pata (`bolaDoDrible`), na
+pegada e no arremesso ela vai para a `maoDaBola` com `attach`, e no ar ela é
+da cena. Três lições da foto: quem marca em pé, parado, NÃO pode andar com
+`seguir` para gingar (bicho que anda vira para onde anda e marcaria de
+lado) — a ginga é um deslize curto na posição; com a câmera de `+X/+Z`, a
+jogada que fica na diagonal da câmera esconde um atrás do outro (a cesta da
+esquerda foi espelhada para o outro lado da linha); e pausar para conversar
+só num ponto SEGURO (ninguém no meio de um arremesso, a bola em alguma mão
+ou no chão, e os dois perto), com quem tem a bola quicando no lugar.
+
+**Bicho de muitos pedaços também se junta** (o Flynn e o Rocco, 140 e 158
+malhas): a `fundir(this.group)` no fim do construtor, DEPOIS de dar nome a
+todo pivô que a pose mexe (corpo, pernas, braços, gomos, orelhas, olhos,
+pontas da faixa) — grupo sem nome ela trata como fixo, junta ao pai e ele
+para de mexer. Prova: os mesmos triângulos e materiais com e sem
+`?semFundir`, a caixa igual e a foto igual.
 
 **Olhar calmo é um TRAÇO, não uma tampa.** A primeira pálpebra da Estrella
 foi uma meia esfera de pelo por cima do olho: de longe passava, de perto era
@@ -461,6 +523,28 @@ Meça a dança pelos picos (`medidaDoGesto`, `giroDaFesta`) num laço que corre
 até ela ACABAR, nunca por número de amostras: o navegador do teste roda o
 jogo a ~1/5 da velocidade (`scripts/festa.mjs`).
 
+## Coreografia de verdade: a POSE INTEIRA como conta pura (as coelhinhas no tablado)
+
+A coreografia de Natal das coelhinhas (`eventos/natal/coreografiaDasCoelhas.ts`) é o molde de dança LONGA e fluida,
+com vários bichos e um personagem de outra classe (o Noel) no mesmo número:
+
+- **Uma função pura do relógio devolve a pose inteira** (`poseDaCoelha(quem, t)`, `poseDoNoel(t)`): lugar, giro,
+  altura e cada junta. Nada de three e nada de estado — o teste sem navegador
+  (`scripts/coreografiaDasCoelhas.mjs`) varre o relógio de 5 em 5 ms atrás de salto (o passo de meio milésimo anda
+  pouco), velocidade, esbarrão (a folga entre dois corpos) e pé fora do palco, e fotografar um instante parado dá
+  sempre a mesma imagem.
+- **O bicho só VESTE a pose**: um campo `danca` (`CoelhaDaTorcida`, `Noel`) que, ligado, escreve as juntas no fim do
+  `animar` e sai; o grupo (lugar, giro, altura) quem escreve é a cena. O pivô de cada conta é o mesmo do bicho (o
+  tronco deita em volta do quadril e as pernas voltam; agachar desce o corpo o quanto o pé subiu).
+- **Fluida = passos suaves + troca misturada**: cada trecho é uma conta suave, e a troca de um para o outro mistura os
+  dois em meio segundo (`naFila`); o giro mistura pelo caminho curto (`desenrolar`) e mudar de direção andando mistura
+  VETORES, não ângulos (misturar ângulos dava um pulo de 2π).
+- **As orelhas e os pompons chegam depois**: a mesma conta lida um tico antes (0,09 s), e não uma mola — sem estado.
+- **O relógio anda ANTES dos bichos** no quadro (`antesDoQuadro`, chamado pela cena antes do `update` da turma): a
+  pose e o lugar são do mesmo instante.
+- **Empréstimo sem briga**: o ensaio de todo dia só manda nelas quando estão no lugar e livres (`temMissao` do
+  `Bicho`, a festa, a torcida); se outra cena move uma, ele larga na hora.
+
 ## Bicho de água (os patos, a garça e os tigres-d'água do lago)
 
 O lago do Villa Lobos tem três bichos que não pisam no chão, e eles pediram
@@ -501,6 +585,69 @@ pontos de pesca ficam nos vãos da beira (longe de ninféia, pedra e tronco).
 estados própria (sol, pulando, nadando só com a cabeça de fora, subindo). O
 casco é canvas visto de cima, com o UV projetado de cima também.
 
+## Peixe visto DE CIMA (a pescaria dos chalés, `world/chales/peixes.ts`)
+
+- **A cara mora no lombo**: cor, listra e olho são desenhados para quem olha de cima; no tamanho das regras o peixe vira um
+  risquinho, então ele é desenhado 1,3 vez maior. A sombra no leito é o que diz que ele está NO MEIO da água.
+- **Um lote por espécie**, com o nado no vertex shader (`mergulhar(mat, { nada: true })` e o atributo `aNado`: a fase e a força
+  por cópia). A água dos chalés é opaca (pinta o próprio fundo): `mergulhar` traz a peça para a frente dela e a tinge pela
+  fundura.
+- **Corpo comprido são três rodelas** (cabeça, meio, rabo) para um não nadar por dentro do outro, e o empurrão é uma VELOCIDADE
+  que chega macia; virar também (`vira`), e o grandão vira mais devagar.
+- **Pulo com impulso**: afunda um tico, acelera embaixo d'água, voa solto e freia lá embaixo (`alturaDoPulo`). E ele vai embora
+  ATRAVESSANDO o poço, senão, no celular em pé, some antes de pular.
+- **Nada de machucar** (pedido do Renan): sem anzol, sem puxar, sem tirar da água.
+
+## Bicho de água em TERRA (a travessia da viagem de carro)
+
+Os patos e os tigres-d'água do lago atravessam a faixa de pedestres da
+estrada do Bebito Mobile (`eventos/bebitoMobile/travessia.ts`). A classe é a
+mesma do lago; o que a terra pediu:
+
+- **o pato do lago nasce com a barriga debaixo d'água** (o chão esconde): em
+  terra ele SOBE (a caixa dele mede quanto) e ganha o que a água escondia —
+  duas patinhas laranja penduradas num pivô na linha d'água, que batem no
+  passo, e o gingado de lado (`rotation.z`);
+- **a fila**: cada um anda o mesmo caminho, um tanto atrás do da frente
+  (`atras`), um tico para o lado (`desvio`) — a mãe na frente;
+- **a guia**: na calçada eles estão um degrau acima do asfalto, e descem e
+  sobem a guia num passo;
+- **de longe eles somem**: no tamanho do lago, vistos de trás do carro, os
+  patinhos eram pontinhos — em terra eles crescem, mas a escala é um FATOR
+  POR CIMA da ficha (`ficha.escala × fator`: a pata 1,35×, o patinho 1,6×;
+  `pato.escala`), e nunca um número cravado por cima dela. A primeira versão
+  trocava a escala por 1,55 e 1,7 e o patinho (ficha 0,52) ficava MAIOR que a
+  mãe, a 3,3× do lago — o Renan reparou no celular. O teste
+  (`SO=bichos` do `scripts/viagem.mjs`) exige o patinho com menos de 70% da
+  altura da mãe;
+- **sem os gestos de água**: o pato do lago, parado, mergulha o bico, bica a
+  asa e bate as asas. Na calçada isso enfiava o bico no asfalto, então a cena
+  desliga com `pato.gestosDeAgua = false`;
+- **cada um reage do seu jeito à buzina**: a pata apressa o passo e reclama;
+  a tartaruga se esconde no casco e para — é a piada. (Com o piloto de teste
+  ligado a buzina é IGNORADA: o teste solta o piloto para apertar a tecla.)
+
+**A tartaruga da estrada NÃO é o `TigreDagua`.** O do lago é um bicho de
+tronco (toma sol, pula, nada); o que anda na faixa é a
+`TartarugaDeEstrada` (`entities/bichos/TartarugaDeEstrada.ts`), e o do lago
+ficou como estava. O que ela tem:
+
+- **casco em relevo, tinta e relevo da MESMA conta**: a lista `PLACAS` pinta
+  o canvas (claro no meio, junta escura, risco amarelo) e levanta a cúpula
+  (cada placa uma bossa, cada junta um vale) — nunca se desencontram. A
+  emenda da esfera é soldada (`mergeVertices`) antes das normais, senão
+  sobra um risco de luz; a cúpula é uma só para todas as tartarugas;
+- **quatro pernas de verdade**, cada uma num pivô no quadril, andando em
+  diagonal; o passo vai por DISTÂNCIA andada (o pé não escorrega) e o corpo
+  balança de lado (`rotation.z` só 0,04: com 0,06 um lado do casco descia
+  1 cm do chão — a medida pegou, a foto não);
+- **cabeça grande e fofa**, olho pousado no crânio (oval escuro com brilho,
+  piscando), sorrisinho, mancha laranja atrás do olho e riscos amarelos no
+  pescoço — o "tigre" do nome;
+- **esconder no casco** (`esconder` de 0 a 1): cabeça, pescoço e pernas
+  recolhem e o casco desce até o chão; vai rápido para dentro e devagar para
+  fora.
+
 ## Fantasia de EVENTO, por fora da classe (a Estella de aranha)
 
 Evento é camada: a classe do bicho não muda. A fantasia é uma função que
@@ -540,6 +687,157 @@ o mesmo molde, e deixaram três truques:
   pelo contorno escuro (um tubo na borda do pedaço de esfera) e pelo aro do
   olho.
 
+## Bicho que TRABALHA numa peça grande (o Gatito lavando o ônibus)
+
+`eventos/gatitoLavaOOnibus.ts` é o molde de um bicho pequeno fazendo serviço numa peça enorme:
+
+- **A pose é um peso a mais**, como o six seven (`esfregar(sim)` → `esfregaPeso`, 0 a 1): os dois somam no "de pé"
+  (`dePe`), e o six seven ganha (o peso do esfregar é multiplicado por `1 − pe`). A pata da esponja faz a RODA com o
+  `rotation.x` e o `rotation.z` defasados de um quarto de volta; a outra apoia na lataria; o corpo ginga junto.
+- **O alcance decide a altura do apoio, e se MEDE assentado**: num caixote só, de pé, a esponja ficava abaixo do
+  primeiro friso. O navegador do teste anda a ~1/10 do relógio, e a pose leva segundos de JOGO para assentar —
+  medida cedo, a esponja parecia 50 cm mais baixa. Espere `jogo.elapsed` e meça a ponta (`pontaDaEsponja`).
+- **O que é dele mora nele** (a esponja, escondida fora do serviço); o que é do lugar (os caixotes, o balde, a espuma
+  na lataria, as bolhas) mora na camada.
+- **Gesto somado por cima da pose** (a SACUDIDA de gato molhado, `sacudir()`): o corpo torce em volta da espinha e a
+  cabeça vai junto; como a pose interpola a partir do valor do quadro anterior, o gesto TIRA o que somou antes de a
+  pose rodar (`sacudidaAntes`) — sem isso a torção acumulava e o corpo ficava torto no fim.
+
+## Ave com cauda que abre (o Pietro, o pavão motorista)
+
+O Pietro (`entities/bichos/Pavao.ts`) é o motorista da limusine da Valentina. O que custou foto:
+
+- **Cauda de pavão é LOTE de penas planas** (23, de dois lados), cada uma a lâmina verde em degradê de cor por
+  vértice, a haste e o OCELO (três discos empilhados um fio acima: bronze, turquesa, miolo azul-noite). Fina demais,
+  a cauda dobrada lia como um feixe de fios: as penas são largas (0,1 na ponta), as de cima mais curtas e abertas
+  para os lados, em escama, para cada olho aparecer. A raiz fofa (coberteiras) fica EMBAIXO das penas: em cima,
+  vista de trás, era um picles.
+- **Dobrada e aberta são duas poses de cada pena**, misturadas por `slerp` (`leque`, 0 a 1, que anda devagar: abrir
+  o leque é acontecimento). Aberta, cada pena aponta em roda, em pé atrás do corpo, com a lâmina virada para a
+  frente (a base montada com `makeBasis`).
+- **Uniforme de bicho**: o quepe é da cabeça (a copa larga, a pala, o cordão e o emblema dourados) e o topete sai por
+  TRÁS dele; luva branca na PONTA DA ASA (é a asa que vai ao volante); a gravata-borboleta na base do pescoço, um
+  dedo à frente da pele.
+- **Risquinho branco embaixo da pala vira dente**: a faixa branca de cima do olho do pavão (que ele tem de verdade)
+  ficava sob a sombra da pala e lia como um dentinho. Saiu; ficou a meia-lua de baixo.
+- **Ao volante** (`aoVolante`, nasce `null`): as pernas para a frente, as asas nas dez e dez, a cabeça para onde a
+  cena manda (giro negativo é o `−X`) e a cauda para o lado da porta.
+
+## Muitos bichos de UMA classe, montados pela FOTO (os visitantes da portaria)
+
+`entities/bichos/VisitanteDaPortaria.ts` monta dez espécies (hipopótamo,
+alpaca, porquinho, tamanduá, preguiça, lontra, bode, coala, panda-vermelho,
+texugo) numa classe só, porque o minigame da Portaria julga uma FOTO: o
+`Retrato` do dia (espécie, cor, marca, penteado, enfeite) é o mesmo que o
+pintor da carteirinha usa (`world/retratosDaPortaria.ts`), então o corpo e a
+foto não se desencontram — a pinta no focinho da Alpacina, a pinta na orelha
+esquerda do Bento, o chifre torto do bode, o narizão do coala estão nos dois.
+
+- **O corpo sai de um PLANO por espécie** (quadril, tronco, crânio, pescoço,
+  escala, grossura dos membros), o rosto e as orelhas de um `switch`, e o
+  TRAÇO de cada personagem de um bloco próprio (a boia do Hipólito, a mochila
+  do Tatá, o gorro do coala). Personagem que pede algo novo ganha um bloco,
+  não uma classe.
+- **Pousar na casca** (`pousar(obj, ângulo x, ângulo y, folga)`): olho,
+  pinta, bochecha, sobrancelha e lente vão num ponto do elipsoide do crânio,
+  virados pela normal. O que mora em cima de OUTRA peça (a máscara da
+  preguiça, por cima da cara clara que avança 4 cm) precisa da folga dessa
+  peça — com a folga do crânio, a cara clara tapou a máscara inteira.
+- **O que a pata segura desce até o chão, não além**: a bengala da vovó
+  nasceu com 32 cm e a pata dela fica a 17 cm do chão — atravessou o piso
+  (o teste mede o ponto mais baixo de cada um).
+- **O elevador lê o rosto** (`alturaDoRosto`), e não o alto da caixa.
+- **Tique por ficha**: um ciclo de 6 s em que, parado, o bicho faz o gesto
+  dele na segunda metade (`ciclo > 0,55`), somado por cima da pose — o
+  chiclete do Beto escala até estourar, o texugo cruza um braço e abana o
+  leque com o outro.
+
+### Os mesmos visitantes com OUTRA ROUPA (o aeroporto)
+
+O 5º argumento do construtor (`traje`: `turista`, `vendedor`, `aviador`, `passageira`) pendura uma roupa de
+`entities/bichos/aeroporto/trajesDeViagem.ts` no corpo já montado, e desliga o que ela cobre (o colete e a gravata do
+Bento). Sem ele o bicho é exatamente o da portaria. Lugar novo com gente conhecida = um traje novo, e não outra classe.
+
+**A cena no comando** (`visitante.cena = { correndo, bracos, cabeca, bola }`; `null` devolve o tique): os porquinhos na corrida de carrinho do
+aeroporto (`eventos/aeroporto/corridaDeCarrinho.ts`). O carrinho os leva, a classe só anima. O que o filme quadro a quadro ensinou:
+
+- **quem se pendura gira em volta das MÃOS**: tombar pelo pé (a origem do grupo) jogava a cabeça dentro da grade. Tombe, e recue e suba o
+  grupo no mesmo peso, para a cabeça ficar onde estava e as pernas irem para trás;
+- **dois trocando de lugar não passam pelo meio**: cada um faz um arco por um lado (`x += lado · sen(π·e)`), senão se atravessam no ar;
+- **deitar no chão não é deitar no móvel**: a pose da banheira do Pibble deixava ele boiando em cima do rabo. Meça o ponto mais baixo das
+  costas e da cabeça e tombe o grupo até os dois pousarem juntos;
+- com giro E tombo, `rotation.order = 'YXZ'`: o tombo é sempre para a frente dele.
+
+## Bicho que TRABALHA num posto: o molde `Funcionario` (o aeroporto)
+
+`entities/bichos/aeroporto/Funcionario.ts` é o molde para bicho em pé de feitio próprio (o Tião tatu, a Agatha coruja, a
+Dona Filó vaca). A classe filha só desenha e escreve `trabalhar()`; o molde dá:
+
+- **`levarMao(lado, ponto)`**: a IK de dois ossos no referencial do grupo; `null` solta o braço. O gesto é escrito em PONTOS
+  ("a pata na cintura", "a lupa no olho"), e não em ângulos;
+- **`aprumar(obj, mão, giro)`**: o que a pata segura (a lupa, o bule, a etiqueta) fica com aquele giro em relação ao corpo,
+  seja qual for o ângulo do braço;
+- **`remendo(ax, ay, raio(a), cor)`**: mancha de QUALQUER forma na casca do crânio ou do corpo (a mancha da vaca, o coração
+  da coruja). Dois remendos empilhados pedem a `beira` do de cima acima do de baixo, senão a borda serrilha;
+- **`olho(…, { contorno })`**: olho em cima de mancha escura some; o contorno claro devolve;
+- **`tarefa`** é o que a cena pede ('coar', 'chorar', 'investigar'): a cena troca o texto e o bicho faz a pose.
+
+A BOLINHA do Tião é uma segunda malha com as mesmas placas (o corpo encolhe para dentro dela num pulinho), e quem anda com
+ela é a cena (`rolar(metros)` gira o miolo; o chapéu fica quieto em cima). A cabeça que dá a volta inteira (`girarACabeca`)
+soma o giro POR FORA do alvo: interpolar até 2π faria o caminho de volta.
+
+O molde cresceu com os quatro do voo (o Ramón papagaio, a Amália cegonha, o Themba avestruz, a Clotilde galinha):
+
+- **`PescocoVivo`**: o pescoço comprido que afina e é remoldado a cada quadro entre o ombro e a cabeça (`moldar(base, sai,
+  chega, nuca)`): a cabeça vai para um PONTO e o pescoço acompanha. É assim que o Themba enfia a cabeça embaixo do painel;
+- **`casca(pai, meias, meio, { de, ate, folga, abre, painel }, cor)`**: roupa justa por cima do corpo redondo (blazer aberto na
+  frente, colete, saia). Pluma que passa por dentro da roupa fura o pano: não desenhe pluma onde há roupa;
+- **`sentado = true`**: as pernas vão para a frente, e quem põe a altura é a cena (o assento menos o quadril). O
+  `VisitanteDaPortaria` ganhou o mesmo campo (o Bento e o Beto na fileira 13).
+
+### Bicho que APERTA botão (a partida do avião, `eventos/aeroporto/partidaDoVoo.ts`)
+
+Asa curta não alcança painel. Cada um aperta com o que tem, e o CONTATO é medido:
+
+- **com o bico, de perto** (a Clotilde): ela anda em cima do console e tomba (`bicada = { k, alto }`); o `Clotilde.tombo(alto)` diz
+  a quanto da mira ela para. O gesto é antecipação curta, batida seca (75 ms), pausa e volta pela METADE — em fila vira batuque;
+- **com o bico, de longe** (o Themba): `mira = { p, x, y, k }` leva a ponta do bico ao ponto do mundo, com o pescoço vivo atrás:
+  `k` 0 é namorar a um palmo, 1 é encostar;
+- **com a pata num ponto do MUNDO**: `agarra[lado] = Vector3` (a alavanca que anda leva a pata junto);
+- `pontaDoBico()` dá a ponta de verdade, e o teste cobra a distância até o botão. Pose rápida pede `pressaDoCorpo` alto: com a
+  suavização de sempre o bico chega depois do som;
+- o balão de grito (`GritoNoAr`) em tomada de perto: o tamanho sai da distância da lente, e ele se encolhe para dentro da tela.
+
+## Bicho de barriga para cima (o Pibble, o filhote CEO)
+
+`entities/bichos/aeroporto/Pibble.ts` tomba o corpo inteiro com o `dobra` do `Funcionario` (em volta do quadril), e
+as pernas são escritas DEPOIS do `super.animar`, que as poria em pé: abertas e dobradas, com as almofadas viradas para a
+câmera. `coceguinha` (0 a 1) é a barriga sendo lavada: uma perna só dispara e os olhos fecham. A barriga redonda tapa o que
+se pendura no peito: a gravata acompanha a inclinação dela. O ROSTO veio do desenho do meme, e o que faz a cara é: os olhos
+quase todos pretos, muito separados, com uma nesga de branco só do lado do nariz (duas elipses, a branca deslocada para
+dentro); as bochechas caídas são dois gomos com o RISCO em volta (um tubo na beira do gomo); o nariz da cor do pelo com o
+risco por trás; e a boca em arco para baixo. O pelo vira rosa na barriga em degradê, pela cor dos vértices. Na banheira ele
+fica recostado (`dobra = -1.2`) com a cabeça virada para a câmera: deitado reto, a pata e o queixo tapavam o rosto. Quem lava é MONTADO numa âncora (`ridePlayer`) atrás da mesa — solto,
+o colisor da mesa o empurrava para longe — e a esponja é `lavarNaCena(quem, 'esponja', 1)`: o `alto` 1 esfrega de lado a
+lado, num tampo. Meça a esponja (`SO=pibble` do `scripts/aeroporto.mjs`).
+
+**O MERGULHO** (do chão para a banheira em cima da mesa, `mergulhar` em `eventos/aeroporto/ceo.ts`) é o molde de pulo com
+cambalhota: o grupo gira em `rotation.x` com a ordem `'YXZ'` (senão a volta sai torta quando ele está virado de lado), e
+como a origem fica nos PÉS a posição compensa o giro em volta da barriga (`C·sen` para trás, `C·(1 − cos)` para cima). A
+câmera lenta do alto é o próprio tempo entortado (`k + 0,62·sen(2πk)/2π`), não um segundo relógio. Antes do pulo ele recua,
+corre e se achata; no ar abre braços e pernas (`'voar'`); o fim da cambalhota já cai na pose deitada. O colisor dele sai da
+cena enquanto está em cima da mesa, e só volta para o chão com a dupla a mais de 1,5 m do posto.
+
+## Bicho que troca de roupa e que puxa uma coisa (as férias do Capy)
+
+- **Traje no próprio bicho** (`Capy.vestir('uniforme' | 'ferias' | 'banho')`): o `montar()` guarda numa lista as malhas do
+  uniforme, e a roupa nova só é montada na primeira vez que alguém a pede. Quem nunca pede tem o modelo de sempre, com as mesmas
+  malhas (conte contra a versão de antes).
+- **Casca de roupa em bicho deitado** segue o corpo FATIA por fatia (`camisaDoCapy`: a cada `z`, o maior entre o tronco e a
+  garupa, mais um dedo de folga). Uma esfera só, por cima, deixava o pelo furar a barra.
+- **Puxar uma mala na corda** (`MalaPuxada`, `eventos/aeroporto/feriasDoCapy/coisas.ts`): ela só anda quando a corda estica, na
+  direção de quem puxa, e por isso corta a curva por dentro — as voltas do caminho têm que ser largas.
+
 ## A cor da fala (todo bicho que fala tem a sua)
 
 Sugestão do Ari: quando um personagem fala, a etiqueta do nome e o pontilhado
@@ -558,6 +856,20 @@ na lista fala no rosa de sempre. A letra da etiqueta escurece sozinha nas
 cores claras (`Ui.pintarVoz`). É SÓ a fala: o resto da interface não muda de
 cor, para não virar circo.
 
+## A família de castores (o destino da viagem)
+
+`entities/bichos/chales/Castor.ts` é uma classe e três fichas no molde dos funcionários do aeroporto (`Funcionario`: a IK das
+patas, `conversando`, `olhar`). A cena só troca a `tarefa` (`roer`, `barro`, `nadar`, `empurrar`, `acenar`, `feliz`…) e ouve
+`aoRoer`/`aoBater`; `bater()` é a rabada. **Castor não pode lembrar rato** (o Ari tem fobia): cara larga de bochecha gorda, os
+dois dentões, a orelha miúda e o rabo de remo xadrez sempre à vista. Nadando, o corpo deita e só a cabeça, as costas e o rabo
+ficam de fora; para conversar na beira, suba 13 cm, senão a água tapa a boca.
+
+**O filhote ganhou a cara dele** (o Gravetinho, o recepcionista): `filhote: true` na ficha é a cabeça 10% maior, o sorriso, a boquinha
+que abre quando `falando`, o segundo dente ainda nascendo e as boinhas de braço; o chapéu é o `barquinho` (`pularOChapeu()` no
+susto). O que faz um personagem pequeno ser lembrado é UMA coisa na cabeça com história (o mapa do lugar dobrado), uma peça de roupa que
+seja piada (boinha de braço num castor) e um defeito fofo (o dente). Boca em focinho de bolota: calcule o `z` pela esfera do
+focinho, senão os cantos afundam nela e o sorriso vira bigode.
+
 ## A pose
 
 Tudo por seno, como o resto do jogo. A base entrega `andando`, `sentado`,
@@ -570,6 +882,38 @@ bicho:
   nunca por estalo, e a respiração é um seno lento;
 - **carinho**: é aqui que o bicho fica fofo — olhos fechando (`scale.y`),
   orelhas abrindo, cabeça subindo para encostar na mão, rabo mexendo mais.
+
+### Sentar de quatro patas, e as poses por PESO (o Pelusa, 2026-12-15)
+
+O Pelusa sentava com `corpo.rotation.x = +0,34` e o Renan reparou que ele "dá
+uma empinada": o `+` abaixa a FRENTE (o `+Y` vai para o `+Z`) em volta da
+origem do corpo, que fica no chão — o traseiro subia, as patas de trás
+flutuavam e as da frente entravam no chão. Gato sentado é o contrário: o
+traseiro no chão e o peito para cima. O certo:
+
+- **a pose sentada é desenhada no MUNDO e convertida uma vez** para o quadro do
+  corpo (`montarSentado`): o corpo gira para TRÁS (`−0,5`) em volta do QUADRIL
+  (`(0, 0,1, −0,1)`) e desce até o bumbum encostar; as patas da frente vão
+  retas, em pé, embaixo do peito, e as de trás dobradas no chão do lado do
+  quadril. A cabeça desfaz o giro do corpo (`−cx · 0,88`) para continuar
+  olhando em frente. Meça o pé de cada pata (o vértice mais baixo no mundo):
+  em pé, sentado, no meio da transição e deitado, todas a ±3 mm do chão;
+- **cada pose é um PESO de 0 a 1 que anda devagar** (`sent`, `marcha`,
+  `deitado`, `alcance`, por `1 − e^(−dt·k)`), e a pose do quadro é a mistura —
+  sentar, levantar, deitar e esticar a pata nunca estalam, e o vaivém entre
+  elas sai de graça;
+- **o que dá vida, parado**: o olhar que muda de alvo a cada 2–6 s (a cabeça
+  vai devagar), a piscada, uma orelha que treme de vez em quando, a respiração;
+  andando, a passada em diagonal com a pata levantando só na IDA e o rabo de
+  ponto de interrogação; sentado, o rabo enrolado no chão em volta das patas;
+  no carinho, o ronrom (um tremor miúdo), a cabeça esfregando e as orelhas
+  relaxando. O sorteio disso é um `xorshift` próprio da pose — o `sorte()` da
+  base é do cérebro, e gastá-lo na pose mudaria o passeio;
+- **no pãozinho as patas dobram para dentro da barriga**: o corpo desce 7 cm, e
+  sem isso elas atravessavam o tampo da mesa por baixo;
+- `estenderPata`, `pontaDaPata`, `tocarNoVidro` e `deitar` continuam com o
+  mesmo contrato (o floco de feltro, a janela da primeira neve, a mesa do turno
+  6, a casinha do quintal).
 
 ## O som
 
@@ -611,3 +955,12 @@ colada — de longe qualquer bolota parece um gato.
 O bicho é de alguém de verdade. Não invente: **peça a foto**, o nome, de quem
 ele é e o jeito dele (agitado, dorminhoco, medroso). As falas do carinho também
 são dele — escreva um provisório, diga que é seu, e troque quando ele mandar.
+
+## Bicho que anda DE QUATRO por ficha, e bicho que troca (o aeroportinho)
+
+- **`QuatroPatas`** (`entities/bichos/aeroportinho/QuatroPatas.ts`): burrinha, cabrita e potro são fichas da mesma classe (cores,
+  orelha, crina, chifre, cestos, `tipo`), com pasto, zurro, pulo, alerta e o galope. O Renan gosta que alguns bichos do jogo andem em
+  quatro patas: para o próximo animal de casco, comece por uma ficha nova.
+- **O Caramelo** (`Caramelo.ts`) corre de quatro e trabalha de pé: a passagem é um peso (`quatroPatas`), e o CHAPÉU é quem diz o cargo
+  (`vestir('malas')`), num pulinho em que um sai e o outro entra. `EmCena` (`eventos/aeroportinho/oCaramelo.ts`) guarda o que toda
+  cena dele pede: falar mexendo a boca, correr pelos pontos e chegar de pé, pular no caixote.

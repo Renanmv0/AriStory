@@ -36,6 +36,111 @@ const PECAS = [
   // do friso 4 mm à frente das réguas, o filete do degrau 3 mm acima do
   // tampo, a ripa do lado do caixote mais baixa). Ficam na lista para medir a
   // caixa reta que entrar nelas um dia.
+  // os pratos da Tia Liz na ceia de Natal (`?natal`, depois do presente do Pelusa)
+  ['tres-leches-de-natal', 'ceia-de-natal', ['natal:2026:presente-pelusa', 'natal:2026:chegada-do-capy'], 'natal'],
+  ['pan-de-jamon', 'ceia-de-natal', ['natal:2026:presente-pelusa', 'natal:2026:chegada-do-capy'], 'natal'],
+  // a chegada do Capy na ceia (`eventos/natal/chegadaDoCapy.ts`): a moto enfeitada estacionada e o montinho furado
+  ['moto-do-capy', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['montinho-de-neve', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  // a árvore dos desejos da ceia (`world/natal/arvoreDosDesejos.ts`): a caixinha de correio é de caixa reta
+  ['arvore-dos-desejos', 'ceia-de-natal&ate=presentes', [], 'natal'],
+  // o presente dourado do parque nevado (NATAL.md §5.10): a fita, o forro e as fitas da tampa são caixa reta
+  ['presente-dourado', 'villa-lobos&ate=ceia', [], 'natal'],
+  // o palco do show do Jean-Luc no lago congelado (dia 25): o holofote, o camarote e a plaquinha
+  ['holofote-do-show', 'villa-lobos&ate=dia', [], 'natal'],
+  ['namoradeira-do-camarote', 'villa-lobos&ate=dia', [], 'natal'],
+  ['placa-de-reservado', 'villa-lobos&ate=dia', [], 'natal'],
+  // o curling na beira do rio congelado (dia 25, NATAL.md §5.12): a cabana da Josefina, o apoio da largada, o placar
+  // de lousa, as cordas de bandeirinhas e o aviso de gelo fino (a cabana e o placar passam pela `fundir`: SEM_FUNDIR=1 mede)
+  ['cabana-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
+  // a passarela da beira do rio (`world/beiraDoRio.ts`): o ano inteiro, no parque de sempre
+  ['passarela-do-rio', 'villa-lobos'],
+  ['apoio-da-largada', 'villa-lobos&ate=dia', [], 'natal'],
+  ['placar-do-curling', 'villa-lobos&ate=dia', [], 'natal'],
+  // o mural dos chaveiros na chegada dos chalés (`world/chales/muralDeChaveiros.ts`; SEM_FUNDIR=1)
+  ['mural-de-chaveiros', 'chales', [], 'aeroporto'],
+  ['recepcao-do-gravetinho', 'chales', ['chales:recebidos'], 'aeroporto'],
+  // a roda da sorte e o tablado da pescaria, também nos chalés (SEM_FUNDIR=1)
+  ['roda-da-sorte', 'chales', [], 'aeroporto'],
+  ['pesqueiro', 'chales', [], 'aeroporto'],
+  // o aeroportinho da cidade de lá e o táxi (`world/aeroportinho/`; SEM_FUNDIR=1)
+  ['estacao-da-cidadezinha', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['torre-do-caramelo', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['escada-do-aviao', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['taxi-da-cidadezinha', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['biruta-de-meia', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['plaquinha-do-caramelo', 'aeroportinho', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['alfandega-da-cidadezinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['cafe-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['espera-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['livro-de-visitas-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['quadro-de-voos-da-salinha', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  ['salinha-do-aeroportinho', 'aeroportinho-por-dentro', ['viagem:la', 'viagem:cidadezinha', 'viagem:carimbados'], 'aeroporto'],
+  // as férias do Capy (`world/aeroporto/coisasDoCapy.ts`): a mala, o pato na cadeira, a tina e a boia de unicórnio
+  ['mala-do-capy', 'clube', [], 'aeroporto'],
+  ['pato-substituto', 'clube', ['viagem:capy-convidou'], 'aeroporto'],
+  ['tina-do-capy', 'chales', ['viagem:la', 'chales:recebidos', 'viagem:capy-convidou', 'viagem:capy-embarcou'], 'aeroporto'],
+  ['boia-de-unicornio', 'chales', ['viagem:la', 'chales:recebidos', 'viagem:capy-convidou', 'viagem:capy-embarcou'], 'aeroporto'],
+  ['cerca-de-tora', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],
+  ['carrinho-de-lenha', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],
+  ['troncos-das-vagas', 'chales', ['viagem:la', 'chales:recebidos'], 'aeroporto'],
+  // o Chalé VIP, por fora e por dentro (SEM_FUNDIR=1)
+  ['chale-vip', 'chales', [], 'aeroporto'],
+  ['casca-do-salao', 'chale-vip', [], 'aeroporto'],
+  ['cozinha-do-vip', 'chale-vip', [], 'aeroporto'],
+  ['cama-do-vip', 'chale-vip', [], 'aeroporto'],
+  ['sala-do-fogo', 'chale-vip', [], 'aeroporto'],
+  ['redomas', 'chale-vip', [], 'aeroporto'],
+  ['vitrola', 'chale-vip', [], 'aeroporto'],
+  ['canto-de-ler', 'chale-vip', [], 'aeroporto'],
+  ['banho-do-vip', 'chale-vip', [], 'aeroporto'],
+  // a casa grande (por fora, com o salão atrás da vidraça, e por dentro) e o chalé do coração
+  ['casa-grande', 'chales', [], 'aeroporto'],
+  ['casca-do-gabinete', 'casa-grande', [], 'aeroporto'],
+  ['mesa-do-dono', 'casa-grande', [], 'aeroporto'],
+  ['assentos-do-gabinete', 'casa-grande', [], 'aeroporto'],
+  ['estante-do-gabinete', 'casa-grande', [], 'aeroporto'],
+  ['parede-da-galeria', 'casa-grande', [], 'aeroporto'],
+  ['maquete', 'casa-grande', [], 'aeroporto'],
+  ['vigia', 'casa-grande', [], 'aeroporto'],
+  ['aquario-parede', 'casa-grande', [], 'aeroporto'],
+  ['aquario-do-nemesio', 'casa-grande', [], 'aeroporto'],
+  ['casca-do-rancho', 'nosso-chale', [], 'aeroporto'],
+  ['cama-do-rancho', 'nosso-chale', [], 'aeroporto'],
+  ['fogareiro', 'nosso-chale', [], 'aeroporto'],
+  ['sofazinho', 'nosso-chale', [], 'aeroporto'],
+  ['cantinhos-do-rancho', 'nosso-chale', [], 'aeroporto'],
+  // o provador de Natal na beira do portão (NATAL.md §5.14)
+  ['provador-de-natal', 'villa-lobos&ate=dia', [], 'natal'],
+  // o tablado das coelhinhas na praça da roda (`world/natal/tabladoDasCoelhas.ts`, só no dia 25)
+  ['tablado-das-coelhas', 'villa-lobos&ate=dia', [], 'natal'],
+  ['corda-de-bandeirinhas', 'villa-lobos&ate=dia', [], 'natal'],
+  ['placa-de-gelo-fino', 'villa-lobos&ate=dia', [], 'natal'],
+  // a cerca, o arco e os enfeites na neve em volta da ceia (NATAL.md §1.5, a etapa 2): os enfeites são fundo
+  // (`fundirComoFundo`), então só se medem com SEM_FUNDIR=1
+  ['cerca-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['arco-de-entrada', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['treno-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['bengala-gigante', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['rena-de-luz', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['lampiao-da-ceia', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  // a feirinha da ceia (a etapa 3): as duas barraquinhas, a manta dos troncos da fogueira e a caneca de chocolate
+  ['barraquinha-de-natal', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  ['manta-no-tronco', 'ceia-de-natal&ate=ceia', ['natal:2026:chegada-do-capy'], 'natal'],
+  // a sala do Ari no começo do Natal (`?natal`, save do zero: a caixa de enfeites ainda fechada), com a árvore,
+  // a guirlanda, o centro de mesa e o banquinho da estrela (escondidos, mas a caixa deles é medida igual)
+  ['arvore-da-sala', 'casa', [], 'natal'],
+  ['caixa-de-enfeites', 'casa', [], 'natal'],
+  ['guirlanda-da-porta', 'casa', [], 'natal'],
+  ['centro-de-mesa', 'casa', [], 'natal'],
+  ['banquinho-da-estrela', 'casa', [], 'natal'],
+  // a casa inteira enfeitada depois da montagem (`eventos/natal/casaEnfeitada.ts`; o save com a casa montada)
+  ['meia-de-natal', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['bico-de-papagaio', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['casinha-de-biscoito', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['biscoitos-e-leite', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['almofada-de-natal', 'casa', ['natal:2026:casa-montada'], 'natal'],
+  ['festao-da-casa', 'casa', ['natal:2026:casa-montada'], 'natal'],
   ['carrinho-de-pocoes', 'villa-lobos', FESTA],
   ['cavalete-de-pocoes', 'villa-lobos', FESTA],
   ['canteiro-de-aboboras', 'villa-lobos', FESTA],
@@ -58,7 +163,41 @@ const PECAS = [
   ['casca-do-salao', 'casinha-da-abobora-salao', [...FESTA, 'halloween:salao:surpresa']],
   // o palquinho do concurso (a 6d)
   ['palquinho', 'casinha-da-abobora-salao', [...FESTA, 'halloween:salao:surpresa']],
+  // o Bebito Mobile (`world/bebitoMobile/`): ele ainda não mora em cena nenhuma,
+  // e o atalho `?carro=x,z` o estaciona na rua do parque. As caixas dele são de
+  // quina redonda (`quina`), que este caçador não mede: quem confere as faces
+  // coplanares do carro é o `SO=coplanar` do `scripts/bebitoMobile.mjs`
+  ['bebito-mobile', 'villa-lobos&carro=38.4,-9'],
+  // a frente da casa do Ari (`world/frenteDaCasa.ts`), que só existe com a chave
+  // do carro: a casa por fora, a vizinha (o mesmo molde, mais leve), o
+  // pergolado da garagem, o muro e os pilares, os dois portões, o trilho e o painel.
+  // Rode com SEM_FUNDIR=1: o jardim e a vizinhança são juntados como FUNDO
+  // (`fundirComoFundo`), que apaga o nome das peças de dentro
+  ['casa-do-ari-por-fora', 'frente-da-casa&bebito'],
+  ['casa-vizinha', 'frente-da-casa&bebito'],
+  ['garagem-do-bebito', 'frente-da-casa&bebito'],
+  ['muro-do-jardim', 'frente-da-casa&bebito'],
+  ['pilar-do-muro', 'frente-da-casa&bebito'],
+  ['portao-do-jardim', 'frente-da-casa&bebito'],
+  ['portao-da-garagem', 'frente-da-casa&bebito'],
+  // o quintal decorado (`docs/QUINTAL.md`): o painel das ferramentas na garagem
+  ['painel-de-ferramentas', 'frente-da-casa&bebito'],
+  ['trilho-do-portao', 'frente-da-casa&bebito'],
+  ['painel-do-portao', 'frente-da-casa&bebito'],
+  ['buxinho-no-vaso', 'frente-da-casa&bebito'],
   ['quiosque', 'clube'],
+  ['cobertura-do-estacionamento-do-clube', 'clube'],
+  ['jardineira-do-estacionamento-do-clube', 'clube'],
+  ['poste-do-estacionamento-do-clube', 'clube'],
+  ['totem-do-estacionamento-do-clube', 'clube'],
+  ['carro-do-noel', 'viagem-de-carro&bebito&viagem=parque-clube,ari,1'],
+  // (a semente do Capy mudou quando a Gina passou a morar no clube)
+  ['moto-do-capy', 'viagem-de-carro&bebito&viagem=casa-clube,ari,7'],
+  ['carrinho-de-golfe-da-gina', 'villa-lobos&semHalloween&golfe=-6,30,0'],
+  ['limusine-da-valentina', 'villa-lobos&semHalloween&limusine=-6,30,0'],
+  ['onibus-escolar-dos-gatitos', 'escola-patio'],
+  ['bolhas-do-cookie', 'viagem-de-carro&bebito&viagem=ida,ari,2'],
+  ['carro-da-josefina', 'viagem-de-carro&bebito&viagem=casa-clube,ari,6'],
   ['sorveteria', 'villa-lobos'],
   ['bilheteria', 'villa-lobos'],
   ['loja-de-roupas', 'villa-lobos'],
@@ -126,12 +265,17 @@ const PECAS = [
   ['muro-do-clube', 'clube'],
   ['portao-do-clube', 'clube'],
   ['guarita', 'clube'],
+  ['mesa-da-portaria', 'portaria&portaria&dia=1'],
+  // Papel de quina arredondada e dobra móvel: conferir também as fotos.
+  ['cartao-de-agradecimento-da-gina', 'portaria&portaria&dia=6&homenagem'],
+  ['sacola-da-portaria', 'portaria&portaria&dia=1'],
   ['cadeira-de-salva-vidas', 'clube'],
   ['sebe', 'clube'],
   ['espreguicadeira', 'clube'],
   ['mesinha-de-deque', 'clube'],
   ['onibus-da-cidade', 'clube'],
   ['ponto-de-onibus', 'clube'],
+  ['seta-do-onibus', 'villa-lobos'],
   ['meio-fio', 'clube'],
   ['churrasqueira', 'mania-de-churrasco'],
   ['bancada-inox', 'mania-de-churrasco'],
@@ -210,6 +354,17 @@ const PECAS = [
   ['potinho-de-tempero', 'escola'],
   ['mesa-de-refeitorio', 'escola'],
   ['balcao-de-refeitorio', 'escola'],
+  // o pátio da frente da escola
+  ['predio-da-escola', 'escola-patio'],
+  ['placa-da-escola', 'escola-patio'],
+  ['mastro', 'escola-patio'],
+  ['plaquinha-no-poste', 'escola-patio'],
+  ['bicicletario', 'escola-patio'],
+  ['portao-da-escola', 'escola-patio'],
+  ['grade-da-escola', 'escola-patio'],
+  ['guarita-da-escola', 'escola-patio'],
+  ['poste-do-estacionamento', 'escola-patio'],
+  ['ilha-do-estacionamento', 'escola-patio'],
   ['maquina-de-lanches', 'escola'],
   ['cartaz', 'escola'],
   ['placa-de-porta', 'escola'],
@@ -344,15 +499,15 @@ const caçar = (etiqueta) =>
   }, etiqueta);
 
 const relatorio = [];
-for (const [etiqueta, cena, flags] of PECAS) {
+for (const [etiqueta, cena, flags, evento = 'halloween'] of PECAS) {
   if (flags) {
-    // peça de evento: a cena com o `?halloween` e o save de teste já na fase pedida
-    await page.goto(`${BASE}/?cena=${cena}&halloween${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
+    // peça de evento: a cena com o `?halloween` (ou o `?natal`) e o save de teste já na fase pedida
+    await page.goto(`${BASE}/?semNatal&cena=${cena}&${evento}${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
     await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
     await page.evaluate((f) => { for (const x of f) window.jogo.setFlag(x); }, flags);
     await page.reload({ waitUntil: 'networkidle' });
   } else {
-    await page.goto(`${BASE}/?cena=${cena}${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
+    await page.goto(`${BASE}/?semNatal&cena=${cena}${SEM_FUNDIR}`, { waitUntil: 'networkidle' });
   }
   await page.waitForTimeout(3200);
   const r = await caçar(etiqueta);

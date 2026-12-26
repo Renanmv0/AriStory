@@ -7,7 +7,8 @@
  *    a cor principal muda alguma coisa no modelo (cor de material ou estampa
  *    de canvas), e pintar o detalhe também, quando a peça tem detalhe. Peça
  *    nova que crava a cor por dentro da geometria cai aqui;
- * 2. prêmio de personagem e uniforme NÃO aparecem (decisão do Renan);
+ * 2. prêmio, uniforme e fantasia também aparecem (o Renan liberou em
+ *    2026-12-15); só as temáticas de cor cravada ficam fora;
  * 3. a cor principal pintada não mexe no detalhe (o babado do vestido
  *    continua da cor dele);
  * 4. a tinta é POR PESSOA: a calça do Ari pintada não pinta a do Renan;
@@ -43,7 +44,7 @@ const ok = (cond, msg) => {
 const j = (fn, arg) => page.evaluate(fn, arg);
 
 const limpo = async (cena = 'quarto') => {
-  await page.goto(`${BASE}/?cena=${cena}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=${cena}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
   await j(() => localStorage.removeItem('aristory.save.v1'));
   await page.reload({ waitUntil: 'networkidle' });
@@ -56,32 +57,61 @@ console.log('\n1. cada peça que o ateliê oferece muda de cor no corpo');
 const auditoria = await j(() => {
   const T = window.aristoryTintas;
   const rig = window.jogo.player.rig;
-  const foto = () => {
+  // os materiais do corpo inteiro, ou só os das malhas do modelo da peça `id`
+  const foto = (id) => {
     const o = [];
-    rig.group.traverse((m) => {
+    const ver = (raiz) => raiz.traverse((m) => {
       if (!m.isMesh || !m.visible) return;
-      for (const mt of [m.material].flat()) if (mt) o.push(`${mt.color?.getHex()}:${mt.map?.uuid ?? ''}`);
+      // (o lote com cor por cópia — as penas do cisne — conta pela soma das cores das cópias)
+      const porCopia = m.instanceColor ? m.instanceColor.array.reduce((t, v) => t + v, 0).toFixed(3) : '';
+      for (const mt of [m.material].flat()) if (mt) o.push(`${mt.color?.getHex()}:${mt.map?.uuid ?? ''}:${m.geometry?.getAttribute?.('color')?.version ?? ''}:${porCopia}`);
     });
+    if (!id) ver(rig.group);
+    else rig.group.traverse((x) => { if (x.userData.roupa === id) ver(x); });
     return o;
   };
   const mudou = (a, b) => a.length !== b.length || a.some((x, i) => x !== b[i]);
+  // o corpo pintado É a peça (o modelo é só a estampa, o enfeite, a barra por
+  // cima) — a lista que a auditoria de 2026-12-15 levantou, com as prêmio
+  // conferidas em foto: a cor principal destas pinta a cápsula do rig…
+  const CORPO_E_A_PECA = new Set(['natal-casaco-estrela', 'natal-casaco-rena', 'vestido-rosa', 'maid-marinheiro',
+    'maid-gatinho', 'maid-japones', 'moletom-preto', 'meia-de-coxa', 'camiseta-de-girassol', 'camiseta-salva-vidas',
+    'camiseta-de-florzinhas', 'camiseta-de-joaninha', 'camiseta-de-abelhinha', 'camiseta-de-borboleta',
+    'camiseta-roda-gigante', 'camiseta-bar-de-sucos', 'bermuda-de-melancia', 'regata-listrada', 'calca-xadrez',
+    'camiseta-dos-gatitos', 'meiao-de-torcida', 'calca-bufante']);
+  // …e o detalhe destas pinta a manga ou a barra do rig
+  const DETALHE_NO_CORPO = new Set(['natal-casaco-estrela', 'natal-casaco-rena', 'maid-marinheiro', 'maid-gatinho',
+    'maid-japones', 'moletom-preto', 'dolma-de-cozinheiro', 'camiseta-de-girassol', 'camiseta-salva-vidas',
+    'camiseta-de-florzinhas', 'camiseta-de-joaninha', 'camiseta-de-abelhinha', 'camiseta-de-borboleta',
+    'camiseta-roda-gigante', 'camiseta-bar-de-sucos', 'camisa-havaiana', 'camisa-havaiana-solta', 'camiseta-dos-gatitos']);
   const r = { total: 0, comDetalhe: 0, semPrincipal: [], semDetalhe: [], ofereceSemTinta: [] };
   for (const it of Object.values(window.aristoryItens)) {
     if (!T.podeTingir(it)) continue;
     r.total++;
     const l = { [it.slot]: it.id };
+    // o chapéu de campeão mora no rig (não é `extra`): só aparece com a flag
+    rig.setCampeao(it.id === 'chapeu-ping-pong');
     rig.vestirRoupa({});
     rig.vestirRoupa(l, {});
-    const a = foto();
+    // Peça com MODELO próprio tem que mudar NO MODELO: a cápsula do corpo por
+    // baixo não conta (era o buraco: o corpo mudava e a peça não). A exceção
+    // são as listas de cima, em que o corpo pintado É a peça que se vê (a
+    // camiseta da estampa, a meia, a calça xadrez). Peça nova não entra nelas.
+    const temModelo = !!(it.extra || it.extraBraco || it.extraQuadril);
+    const daPeca = (parte) => temModelo && !(parte === 'cor' ? CORPO_E_A_PECA : DETALHE_NO_CORPO).has(it.id);
+    const aModelo = foto(it.id);
+    const aCorpo = foto(null);
+    const confere = (parte) => mudou(daPeca(parte) ? aModelo : aCorpo, foto(daPeca(parte) ? it.id : null));
     rig.vestirRoupa(l, { [it.id]: { cor: 0xff00ff } });
-    if (!mudou(a, foto())) r.semPrincipal.push(it.id);
+    if (!confere('cor')) r.semPrincipal.push(it.id);
     if (T.temDetalhe(it)) {
       r.comDetalhe++;
       rig.vestirRoupa(l, { [it.id]: { detalhe: 0x00ff00 } });
-      if (!mudou(a, foto())) r.semDetalhe.push(it.id);
+      if (!confere('detalhe')) r.semDetalhe.push(it.id);
     }
     rig.vestirRoupa({});
   }
+  rig.setCampeao(false);
   return r;
 });
 console.log(`   ${auditoria.total} peças, ${auditoria.comDetalhe} com detalhe`);
@@ -89,17 +119,23 @@ ok(auditoria.total >= 100, `o ateliê oferece bastante roupa (${auditoria.total}
 ok(auditoria.semPrincipal.length === 0, `toda cor principal pinta (${auditoria.semPrincipal.join(', ') || 'todas'})`);
 ok(auditoria.semDetalhe.length === 0, `todo detalhe oferecido pinta (${auditoria.semDetalhe.join(', ') || 'todos'})`);
 
-// ================================================ 2. prêmios e uniformes ficam
-console.log('\n2. prêmio de personagem e uniforme não se pintam');
+// ================================================ 2. prêmios, uniformes e fantasias também se pintam
+console.log('\n2. prêmio, uniforme e fantasia se pintam (o Renan liberou em 2026-12-15); as temáticas de cor cravada não');
 const fixos = await j(() => {
   const T = window.aristoryTintas;
   const I = window.aristoryItens;
-  return ['jaqueta-jean-luc', 'quepe-cookie', 'blazer-xadrez', 'gravata-do-walter', 'colete-de-garcom',
-    'camiseta-dos-gatitos', 'jaquetona-dos-gatitos', 'uniforme-de-torcida', 'chapeu-de-jardineira', 'tiara-do-walter']
-    .filter((id) => I[id])
-    .map((id) => [id, T.podeTingir(I[id])]);
+  const premios = ['jaqueta-jean-luc', 'quepe-cookie', 'blazer-xadrez', 'gravata-do-walter', 'colete-de-garcom',
+    'camiseta-dos-gatitos', 'jaquetona-dos-gatitos', 'uniforme-de-torcida', 'chapeu-de-jardineira',
+    'capa-de-vampiro', 'macacao-de-abobora', 'coroa-de-rainha', 'cartola-de-boneco-de-neve', 'jaqueta-quebra-nozes-vermelha', 'sueter-da-cabana-verde',
+    'chapeu-ping-pong', 'avental-da-josefina', 'cracha-da-portaria', 'vassoura-de-bruxo']
+    .filter((id) => I[id]);
+  return {
+    premios: premios.length, fora: premios.filter((id) => !T.podeTingir(I[id])),
+    tematicas: ['tiara-do-walter', 'tiara-da-pelusa', 'bone-da-gina', 'gorro-joaninha'].filter((id) => I[id] && T.podeTingir(I[id])),
+  };
 });
-ok(fixos.length >= 8 && fixos.every(([, pode]) => !pode), `nenhum fica no ateliê (${fixos.filter(([, p]) => p).map(([id]) => id).join(', ') || 'ok'})`);
+ok(fixos.premios >= 18 && fixos.fora.length === 0, `prêmios, uniformes e fantasias no ateliê (${fixos.fora.join(', ') || `os ${fixos.premios}`})`);
+ok(fixos.tematicas.length === 0, `as temáticas de cor cravada continuam fora (${fixos.tematicas.join(', ') || 'ok'})`);
 
 // ================================================ 2b. os acessórios também se pintam
 console.log('\n2b. acessórios miúdos se pintam (pedido do Ari), e a mochila de casco é acessório');
@@ -330,7 +366,7 @@ ok(depoisDoF5.flag && depoisDoF5.tinta?.cor === 0x7fd3c3 && depoisDoF5.noCorpo, 
 
 // ================================================ 8. o balcão no mezanino
 console.log('\n8. o balcão de tingimento no mezanino');
-await page.goto(`${BASE}/?cena=lojinha`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=lojinha`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 // sobe de verdade pela escada (o mezanino só existe depois da viagem)
 await j(() => window.jogo.debugPlace(2.0, -3.4, Math.PI));
@@ -394,7 +430,7 @@ await page.screenshot({ path: `${OUT}-7-balcao-girado.png` });
 console.log('\n9. no celular em pé');
 const cel = await (await browser.newContext(devices['iPhone 13'])).newPage();
 cel.on('pageerror', (e) => erros.push('CEL PAGEERROR: ' + e.message));
-await cel.goto(`${BASE}/?cena=quarto`, { waitUntil: 'networkidle' });
+await cel.goto(`${BASE}/?semNatal&cena=quarto`, { waitUntil: 'networkidle' });
 await cel.waitForTimeout(2500);
 await cel.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await cel.reload({ waitUntil: 'networkidle' });

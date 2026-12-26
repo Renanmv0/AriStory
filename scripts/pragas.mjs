@@ -43,7 +43,7 @@ const page = await browser.newPage({ viewport: { width: 1100, height: 900 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3600);
 
 /**

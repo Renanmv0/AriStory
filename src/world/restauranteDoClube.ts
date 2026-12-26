@@ -144,7 +144,7 @@ export const RESTAURANTE_ESPESSURA_DA_PAREDE = ESP;
  * Ela volta indexada por fiada e com UV em metros (`x`, `z`), para juntar com
  * a cumeeira na `fundir()` (mesmo material, mesmos atributos).
  */
-function aguaDeTelhas(meia: number, agua: number): THREE.BufferGeometry {
+export function aguaDeTelhas(meia: number, agua: number): THREE.BufferGeometry {
   const FIADAS = 9;
   const ONDAS = Math.round((2 * meia) / 0.42);
   const PERIODO = (2 * meia) / ONDAS;

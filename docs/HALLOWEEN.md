@@ -524,7 +524,7 @@ não tem medo de frio."* Fica na mochila para abrir de novo.
   leve ao andar).
 
 Elas entram no guarda-roupa com um filtro novo **🎃 Fantasias** nas abas, e
-não se pintam no ateliê (presente de personagem, `PECAS_SEM_TINTA`).
+não se pintavam no ateliê (presente de personagem) — até 2026-12-15, quando o Renan liberou o ateliê para toda fantasia e prêmio.
 
 **A ordem de construir** (cada uma com foto e teste):
 1. as duas fantasias (a peça mais cara da etapa) e o filtro 🎃;
@@ -1262,7 +1262,7 @@ acessório é uma só, então cada fantasia tem um acessório):
 
 Cada peça segue a skill de roupa (geometria em `world/fantasias.ts`, ficha
 em `ITENS`). São **presente da Estella**: pela regra do Renan, presente de
-personagem **não se pinta no ateliê** (`PECAS_SEM_TINTA`). Entram no
+personagem não se pintava no ateliê (desde 2026-12-15 se pinta: o Renan liberou). Entram no
 guarda-roupa normal, por parte do corpo — proposta: com um filtro novo
 **🎃 Fantasias** nas abas de cima, para achar as fantasias rápido.
 
@@ -1288,7 +1288,7 @@ quem está lá entrega a fantasia no jeito dele (o Cookie dobrou "bem devagar,
 pra não amassar a folha"; o Jean-Luc avisa que o papagaio ainda não fala
 francês; o Noel testou a vassoura "duas vezes") e as seis peças vão direto
 para o guarda-roupa dos dois — no filtro 🎃 Fantasias, junto com o vampiro e
-o morceguinho. Como todo presente, não se pintam no ateliê.
+o morceguinho. Como todo presente, se pintam no ateliê (liberado em 2026-12-15).
 
 | fantasia | cabeça | tronco | pernas | pés | mãos | acessório |
 |---|---|---|---|---|---|---|
@@ -1710,7 +1710,7 @@ Duas peças novas da vaga **cabeça**, com o capricho das fantasias (§5.4):
   de Halloween, roxo com pintinhas), as pontas retas e um morceguinho no
   meio.
 
-São presente (fora do ateliê de tinta) e aparecem no filtro 🎃 Fantasias.
+São presente (e se pintam no ateliê desde 2026-12-15) e aparecem no filtro 🎃 Fantasias.
 
 #### H. A ordem de construir (dentro da etapa 6)
 

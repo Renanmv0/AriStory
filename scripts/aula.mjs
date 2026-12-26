@@ -64,7 +64,7 @@ const conferir = (ok, oque, detalhe = '') => {
 };
 
 const ir = async (cena, em = '', p = page) => {
-  await p.goto(`${BASE}/?cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
   for (let i = 0; i < 40; i++) {
     const pronto = await p.evaluate(() => !!window.jogo?.current?.world && !window.jogo.transitioning).catch(() => false);
     if (pronto) break;

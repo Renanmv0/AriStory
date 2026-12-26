@@ -77,9 +77,9 @@ const mochila = () =>
   }));
 
 // ------------------------------------------------------------ a compra
-await page.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=escola&em=${MAQUINA.x},${MAQUINA.z}&olhar=-1.57`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=escola&em=${MAQUINA.x},${MAQUINA.z}&olhar=-1.57`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 await page.evaluate(() => window.jogo.ganhar(20));
 const antes = await mochila();
@@ -188,7 +188,7 @@ await page.evaluate(() => {
     for (const id of ['lanche-biscoito', 'lanche-chocolate', 'lanche-suco', 'lanche-salgadinho']) window.jogo.removeItem(id, quem);
   }
 });
-await page.goto(`${BASE}/?cena=escola-descanso`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=escola-descanso`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2200);
 const noDescanso = await page.evaluate(() => {
   const i = window.jogo.current.world.interactables.find((p) => p.id === 'descanso:lanches');
@@ -201,7 +201,7 @@ const pegarNoDescanso = await esperarPrompt(/^Pegar o /, 80);
 conferir(/^Pegar o /.test(pegarNoDescanso ?? ''), 'na sala de descanso a máquina também entrega', pegarNoDescanso ?? '');
 
 // ------------------------------------------------------- a mesa do refeitório
-await page.goto(`${BASE}/?cena=escola&em=${MESA.x},${MESA.z + 1.6}&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=escola&em=${MESA.x},${MESA.z + 1.6}&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 await esperarPrompt(/Sentar à mesa/, 20);
 await page.keyboard.press('KeyE');

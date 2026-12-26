@@ -1,0 +1,27 @@
+/* a pescaria sem anzol (`placarDaPescaria.ts`): as migalhas que restam e o que já veio na cestinha */
+/* sentado na beira, só o ✨ (guardar a vara) e o menu servem */
+body.pescando .touch button:not(.action-btn), body.pescando .hints, body.pescando .prompt { display: none !important; }
+.placar-da-pescaria {
+  position: fixed; top: calc(14px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left)); z-index: 40; display: flex; align-items: center; gap: 12px;
+  box-sizing: border-box; max-width: min(420px, calc(100vw - 110px)); padding: 7px 15px 7px 12px; border-radius: 18px; background: rgba(255, 250, 242, 0.94); color: var(--ink); box-shadow: 0 4px 14px rgba(53, 48, 74, 0.16); pointer-events: none;
+}
+.placar-da-pescaria .migalhas { display: flex; gap: 2px; }
+.placar-da-pescaria img { width: 25px; height: 25px; object-fit: contain; }
+.placar-da-pescaria .migalhas img { transition: opacity 0.4s, transform 0.4s, filter 0.4s; }
+.placar-da-pescaria .migalhas img.foi { opacity: 0.24; transform: scale(0.72); filter: grayscale(1); }
+.placar-da-pescaria .achados { display: flex; flex-wrap: wrap; gap: 5px; padding-left: 12px; border-left: 2px solid rgba(53, 48, 74, 0.13); min-height: 29px; }
+.placar-da-pescaria .achados:empty { display: none; }
+.placar-da-pescaria .achados img { width: 29px; height: 29px; animation: chegou 0.55s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes chegou { from { transform: translateY(16px) scale(0.3); opacity: 0; } }
+.dica-da-pescaria {
+  position: fixed; left: 50%; bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%); width: max-content; max-width: calc(100vw - 40px); box-sizing: border-box; padding: 8px 16px;
+  border-radius: 14px; background: rgba(53, 48, 74, 0.62); color: #fff; font-size: 15px; font-weight: 800; text-align: center; pointer-events: none; transition: opacity 0.6s;
+}
+.dica-da-pescaria.some { opacity: 0; }
+@media (max-width: 720px) and (orientation: portrait) {
+  .placar-da-pescaria { max-width: calc(100vw - 92px); padding: 6px 11px 6px 8px; gap: 8px; }
+  .placar-da-pescaria .achados { padding-left: 8px; gap: 3px; }
+  .placar-da-pescaria img { width: 21px; height: 21px; } .placar-da-pescaria .achados img { width: 24px; height: 24px; }
+  .dica-da-pescaria { left: calc(12px + env(safe-area-inset-left)); top: calc(62px + env(safe-area-inset-top)); bottom: auto; transform: none; max-width: calc(100vw - 122px); padding: 7px 13px; font-size: 14px; text-align: left; }
+}
+@media (prefers-reduced-motion: reduce) { .placar-da-pescaria .achados img { animation: none; } }

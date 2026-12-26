@@ -1,3 +1,16 @@
+import { umPromptNoNatal } from '../eventos/natal/umPromptNoNatal';
+import { letreiroCeia } from '../eventos/natal/clareiraDaCeia';
+import { PRESENTE_JEAN_LUC, cabanaNoParque, ceiaNoParque, diaDeNatalNoParque, jaNevou, lagoCongelado, musicaDaNeve, presenteNoLago } from '../eventos/Natal';
+import { montarACabana } from '../eventos/natal/curlingNoRio';
+import { PRACA_DA_ARVORE, montarNatalNoParque } from '../eventos/natal/noParque';
+import { ceuDoDiaDeNatal } from '../eventos/natal/neveNoParque';
+import { montarFiscalDaCeia } from '../eventos/natal/fiscalDaCeia';
+import { presenteDoMano } from '../eventos/natal/presenteDoMano';
+import { natalNaBilheteria } from '../eventos/natal/naBilheteria';
+import { montarGloboDoMano } from '../eventos/natal/globoDoMano';
+import { estellaEsperaNaBoutique, SOBREMESA, PRESENTE_COOKIE, PRESENTE_ESTELLA, presenteNaBoutique } from '../eventos/Natal';
+import { feliznatalNaPorta, fimDaHistoriaNaPorta, historiaDoNoelNaPorta, voltandoDaHistoria } from '../eventos/natal/naBoutique';
+import { enfeitarAFachadaDaBoutique } from '../world/natal/boutiqueDeNatal';
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../palette';
@@ -6,20 +19,24 @@ import { FerrisWheel } from '../world/ferrisWheel';
 import { bilheteriaDaRoda } from '../world/bilheteriaDaRoda';
 import { Cookie } from '../entities/bichos/Cookie';
 import { lojaDeRoupas } from '../world/lojaDeRoupas';
-import { fundir } from '../world/fundir';
+import { fundir, fundirComoFundo } from '../world/fundir';
 import { OnibusDaCidade } from '../world/onibusDaCidade';
+import { PONTO_DE_ONIBUS } from '../world/pontoDeOnibus';
+import { PONTO_DO_PORTAO, RUA_DO_PORTAO, montarARuaDoPortao } from '../world/ruaDoPortao';
+import { montarOPonto, pegarOOnibus } from '../eventos/pontosDeOnibus';
+import { DESCIDA_NO_PARQUE, montarBebitoNoParque, montarEstacionamento } from '../eventos/bebitoMobile/noParque';
 import { mesaDeSorveteria, sorveteriaDoMano, SORVETERIA_DO_MANO } from '../world/sorveteriaDoMano';
 import { bonecoDeNeve, bordaDeGelo, cristalDeGelo, posteDeGelo } from '../world/pracaDeGelo';
 import { Frisbee } from '../entities/Frisbee';
 import { MESA_PING, PARCEIRO, PingPong, type Adversario } from '../entities/PingPong';
 import {
-  aroDeFrisbee, bin, bleachers, building, busStop, bush,
+  aroDeFrisbee, bin, bleachers, building, bush,
   cestaDeBiscoitos, cestaDePiquenique, flamula, mesinhaDeXadrez,
   canteiro, capim, cloud, cone, discBag, discGolfBasket,
   fence, floodlight, flowers, iceCream, lamp, marcaDeMira, meioFio,
   comidinhasDePiquenique, mesaPingPong, picnicTable, portaRetrato,
   raquete, toalhaDePiquenique,
-  rock, sacoDeGraos, scoreboard, signBoard, tree, waterFountain, windsock,
+  rock, sacoDeGraos, scoreboard, sebe, tree, waterFountain, windsock,
   bolinhaPingPong, bordaDeTablado, caixote, cestoDeBolinhas, placarDePingPong,
   quadroDeInscricoes, suporteDeRaquetes,
   vasoDePlanta,
@@ -29,13 +46,18 @@ import { falarDoPremio } from '../world/falasDePremio';
 import { ITENS } from '../world/itens';
 import { asfalto, calcadaDePedrinha, tapeteDeGrama } from '../world/texturasDeChao';
 import { geloDaPista, geloDetalhe, geloPorDentro, neveBatida } from '../world/texturasDeGelo';
+import { desenhoDoRio } from '../world/natal/pistaDeCurling';
+import {
+  BEIRA_DE_LA, GELO_DO_RIO, PASSARELA, PEDRAS_DO_RIO, RIO, alturaNaPassarela, areiaDeRio, beiraDoRio, distanciaDaAreia,
+  distanciaDaAreiaMolhada, geometriaDoRio, passarelaDoRio, seixosDoRio, tufosDoRio,
+} from '../world/beiraDoRio';
 import { Mano } from '../entities/bichos/Mano';
 import { JeanLuc } from '../entities/bichos/JeanLuc';
 import type { Bicho } from '../entities/bichos/Bicho';
 import type { SomNome } from '../audio/efeitos';
 import { INSCRITOS, retratoDoGrupo } from '../world/adversariosData';
 import { CAMPEAO_DO_QUADRO } from '../ui/Ui';
-import { flat } from '../core/materials';
+import { flat, toon } from '../core/materials';
 import { Estella } from '../entities/bichos/Estella';
 import { Estrella, Luna, Sol } from '../entities/bichos/CoelhaDaTorcida';
 import {
@@ -56,7 +78,7 @@ import { Garca, type PontoDePesca } from '../entities/bichos/Garca';
 import { TigreDagua, type LugarNoTronco } from '../entities/bichos/TigreDagua';
 import { CARGA_CERTA, FAIXA_CERTA, PedrinhaQuicando } from '../entities/Pedrinha';
 import { ARREMESSO, SOLTA_DO_ARREMESSO } from '../characters/CharacterRig';
-import { GeloDoRinque, Vento } from '../core/shaders';
+import { GeloDoLago, GeloDoRinque, Vento } from '../core/shaders';
 import { LuzesDosPostes } from '../world/mobiliarioDoParque';
 import { montarHalloweenNoParque } from '../eventos/halloween/noParque';
 import { festaNoParque, noMeioDoEvento } from '../eventos/halloween/fase';
@@ -75,6 +97,8 @@ export const villaLobos: SceneDef = {
   id: 'villa-lobos',
   name: 'Parque Villa Lobos',
   subtitle: 'sábado de manhã, vento bom',
+  // nevado (o Natal, desde a primeira neve): a música de Natal
+  musica: musicaDaNeve,
   ambient: {
     sky: P.skyDay,
     // a camera fica a 60 unidades do alvo: a nevoa so pode comecar depois disso
@@ -88,8 +112,12 @@ export const villaLobos: SceneDef = {
     sunDir: [16, 22, 10],
   },
   spawn: { x: 0, z: 26, facing: Math.PI },
+  figurinos: true,
   entries: {
     portao: { x: 0, z: 26, facing: Math.PI },
+    // descendo do ônibus de casa, na calçada do portão, de frente para o parque
+    'do-onibus': { x: 2.0, z: 33.8, facing: Math.PI },
+    'da-ceia': {x:-8.6,z:20.3,facing:Math.PI},
     roda: { x: 0, z: -17, facing: 0 },
     // logo depois do vão, já de frente para o parque: descer do ônibus é ter o
     // caminho aberto, sem contornar o abrigo
@@ -98,6 +126,8 @@ export const villaLobos: SceneDef = {
     'da-lojinha': { x: -33.6, z: -16.5, facing: Math.PI / 2 },
     // voltando da Casinha da Abóbora (Halloween): na frente do portão laranja, de costas para ele
     'do-portao-laranja': { x: -11.3, z: -25.6, facing: Math.PI / 4 },
+    // descendo do Bebito Mobile, na passagem do estacionamento, do outro lado da rua
+    'do-carro': DESCIDA_NO_PARQUE,
   },
 
   build(w) {
@@ -190,7 +220,8 @@ export const villaLobos: SceneDef = {
     w.ground({ width: 240, depth: 240, color: P.grass, textura: tapeteDeGrama(9) });
     /** comprimento da rua do ponto de ônibus: o cenário todo, e mais um pouco */
     const RUA_COMP = 80;
-    w.setBounds(-44, -34, 44, 32);
+    // a oeste, o parque vai até o rio (`world/beiraDoRio.ts`): quem para a dupla na beira são os colisores da margem
+    w.setBounds(BEIRA_DE_LA + 0.4, -34, 44, RUA_DO_PORTAO.limite);
 
     // Ordem de empilhamento do chão. Cada decalque também recebe um
     // polygonOffset próprio do WorldBuilder, então a altura aqui é só folga.
@@ -217,6 +248,8 @@ export const villaLobos: SceneDef = {
       capsula(LOJA.x + 1.6, 9, 30.4, 9, 2.25), // o transversal: da trilha da loja ao vão da cerca
       capsula(LOJA.x + 1.6, 4.6, LOJA.x + 1.6, 9, 1.5), // a trilha da loja
       caixaRedonda(28.8, 13, 4.8, 3, 0.8), // a boca do vão da cerca, para a rua
+      // no DIA DE NATAL o cruzamento abre numa praça redonda, com a árvore grande no meio (`eventos/natal/noParque.ts`)
+      ...(jaNevou(g) ? [largo(PRACA_DA_ARVORE.x, PRACA_DA_ARVORE.z, PRACA_DA_ARVORE.raio)] : []),
     ), 2610);
     const ruidoDaBeira = ruidoLiso(2611);
     const comCascalho: Distancia = (x, z) => caminho(x, z) - 0.3 - (ruidoDaBeira(x * 1.7, z * 1.7) - 0.5) * 0.24;
@@ -230,13 +263,15 @@ export const villaLobos: SceneDef = {
     pintarCom(w.patch(0, 0, 1, 1, P.asphalt, 0, 0.012, asfalto()), mancha(caminho, CAIXA_DOS_CAMINHOS));
     w.disc(0, -16.5, 8.6, P.sand, 0.014); // borda da praça
     w.disc(0, -16.5, 8, P.concrete, 0.016, calcadaDePedrinha()); // praça
+    // a beira que tem capim (e, no dia de Natal, os enfeites): fora da praça, das calçadas e do vão
+    const naCalcadaDaLoja = (x: number, z: number): boolean =>
+      Math.abs(x - LOJA.x - 0.4) < 5.3 && Math.abs(z - LOJA.z - 0.2) < 3.5;
+    const beiraLivre = (x: number, z: number): boolean =>
+      Math.hypot(x, z + 16.5) > 9.1 && !naCalcadaDaLoja(x, z) && x < 31.6 && z < RUA_DO_PORTAO.calcada.z0 - 0.4;
     {
-      // o capim e as pedrinhas da beira, fora da praça, das calçadas e do vão
+      // o capim e as pedrinhas da beira
       const ventoDaBeira = new Vento({ forca: 0.09, altura: 0.22, direcao: [0.86, 0.5] });
-      const naCalcadaDaLoja = (x: number, z: number): boolean =>
-        Math.abs(x - LOJA.x - 0.4) < 5.3 && Math.abs(z - LOJA.z - 0.2) < 3.5;
-      const beira = new BeiraDoCaminho(caminho, CAIXA_DOS_CAMINHOS, ventoDaBeira, (x, z) =>
-        Math.hypot(x, z + 16.5) > 9.1 && !naCalcadaDaLoja(x, z) && x < 31.6);
+      const beira = new BeiraDoCaminho(caminho, CAIXA_DOS_CAMINHOS, ventoDaBeira, beiraLivre);
       w.add(beira.grupo);
       beira.grupo.userData.beira = { tufos: beira.tufos, pedrinhas: beira.pedrinhas };
       w.onUpdate((dt) => ventoDaBeira.tique(dt));
@@ -459,11 +494,18 @@ export const villaLobos: SceneDef = {
      * passagem. Os dois do lado de lá ficam: aquele lado não tem cabine nem
      * corredor, e sem nenhum canteiro a praça vira um prato de concreto.
      */
-    const canteirosPraca: Array<[number, number, number]> = [
-      [-6.4, -13.6, 1.15], [-8.6, -17.4, 0.95],
+    /*
+     * O DE (−6,4; −13,6) SAIU TAMBÉM (pedido do Renan, 2026-12-18: o Gatito sumia dentro dele no dia de Natal, e
+     * o lugar virou o do tablado das coelhinhas). O sorteio dele continua sorteado — o `w.rng()` da flor e o
+     * `w.range()` do giro —, só não entra no mundo: tirar as duas chamadas mudaria tudo o que é sorteado depois.
+     */
+    const canteirosPraca: Array<[number, number, number, boolean]> = [
+      [-6.4, -13.6, 1.15, false], [-8.6, -17.4, 0.95, true],
     ];
-    for (const [x, z, r] of canteirosPraca) {
-      w.add(w.place(canteiro(r, undefined, w.rng()), x, 0, z, w.range(0, 6.28)));
+    for (const [x, z, r, fica] of canteirosPraca) {
+      const peca = w.place(canteiro(r, undefined, w.rng()), x, 0, z, w.range(0, 6.28));
+      if (!fica) continue;
+      w.add(fundir(peca));
       w.blockCircle(x, z, r + 0.1);
     }
 
@@ -492,11 +534,13 @@ export const villaLobos: SceneDef = {
     luzesDosPostes.grupo.userData.luzes = luzesDosPostes;
     w.onUpdate((dt) => luzesDosPostes.update(dt, w.game.playerPosition()));
 
-    for (const [x, z, r] of [[-3.6, -12.2, 0.1], [3.6, -12.2, -0.1], [-13.2, -22.5, 1.1]] as const) {
+    // o banco de (−3,6; −12,2) e a lixeira de (−5,2; −11,6) foram para a beira da praça, do lado do gramado (pedido
+    // do Renan, 2026-12-18): o canto virou o tablado das coelhinhas no Natal, e o banco olha para ele de lado
+    for (const [x, z, r] of [[-8.6, -14.2, Math.PI / 2], [3.6, -12.2, -0.1], [-13.2, -22.5, 1.1]] as const) {
       w.banco(x, z, r);
     }
 
-    for (const [x, z] of [[6.9, -18.9], [-5.2, -11.6]] as const) {
+    for (const [x, z] of [[6.9, -18.9], [-9.1, -11.5]] as const) {
       w.add(w.place(bin(), x, 0, z));
       w.blockCircle(x, z, 0.35);
     }
@@ -547,6 +591,51 @@ export const villaLobos: SceneDef = {
     const lagoMalha = w.disc(NO_LAGO.x, NO_LAGO.z, agua.raioDaMalha, P.water, 0.024);
     lagoMalha.material = agua.material;
     lagoMalha.name = 'agua-do-lago';
+    /*
+     * O LAGO CONGELADO do dia de Natal (`docs/NATAL.md` §5.11): a MESMA malha com outro material (`GeloDoLago`,
+     * o contorno da água e o gelo do rinque), o anel da beira sem colisor (dá para andar em cima) e o gelo
+     * escorregando como o do rinque (lá embaixo, em "O GELO ESCORREGA"). O que só faz sentido com água —
+     * quicar pedrinha, a moedinha, o pé na água, tocar com o mouse, o peixe pulando, o mergulho dos patos —
+     * fica parado no dia, e os tigres-d'água, as libélulas e as ninféias se recolhem para o inverno. NADA aqui
+     * sorteia (o `w.range` do parque anda igual): fora do dia 25 o parque nasce como sempre.
+     */
+    const congelado = lagoCongelado(g);
+    const geloDoLago = congelado
+      ? new GeloDoLago(agua.forma, agua.raioDaMalha, {
+        raso: P.geloDoLagoRaso, meio: P.geloDoLagoMeio, fundo: P.geloDoLagoFundo, maisFundo: P.geloDoLagoMaisFundo,
+        geada: P.geadaDoLago, neve: P.neveDoChao, neveSombra: P.neveMolhada, corDoFundo: P.geloFundo,
+        detalhe: geloDetalhe(2), ladoDoDetalhe: 2, porDentro: geloPorDentro(3.2), ladoPorDentro: 3.2,
+      })
+      : null;
+    if (geloDoLago) {
+      lagoMalha.material = geloDoLago.material;
+      // o teste acha o gelo por aqui
+      lagoMalha.userData.geloDoLago = geloDoLago;
+    }
+    /** em cima do gelo do lago (no dia em que ele está congelado): 5 cm para dentro da beira */
+    const noLagoCongelado = (x: number, z: number): boolean => !!geloDoLago && geloDoLago.fundura(x, z) > 0.05;
+    /*
+     * E O RIO CONGELA JUNTO (`docs/NATAL.md` §5.12): o rio atrás da clareira (a malha é posta lá no horizonte) ganha
+     * o gelo do rinque com o desenho dele (`desenhoDoRio`), escorrega e risca de patins como o lago. Anda-se só no
+     * pedaço fechado pelas cordas (`GELO_DO_RIO`), descendo pelas escadinhas da passarela ou pela margem; a pista de
+     * curling da Josefina e do Rocco fica no gramado da beira (`eventos/natal/curlingNoRio.ts`).
+     */
+    const geloDoRio = congelado
+      ? new GeloDoRinque({
+        cor: P.geloPiso, pista: desenhoDoRio(RIO.comprimento, RIO.largura), detalhe: geloDetalhe(2), ladoDoDetalhe: 2,
+        porDentro: geloPorDentro(3.2), ladoPorDentro: 3.2, corDoFundo: P.geloFundo, centro: [RIO.x, 9.5], tamanho: [RIO.largura, 36],
+      })
+      : null;
+    /** em cima do gelo do rio: da beira de lá até a margem torta do lado de cá (e fora da passarela e das escadinhas) */
+    const noRioCongelado = (x: number, z: number): boolean =>
+      !!geloDoRio && x > BEIRA_DE_LA + 0.1 && x < beiraDoRio(z) - 0.1 && Math.abs(z - RIO.z) < RIO.comprimento / 2
+      && alturaNaPassarela(x, z, true) === 0;
+    /*
+     * OS GELOS DE FORA DA CENA: o que uma camada põe no parque e escorrega como o rinque (a pista de curling do Natal,
+     * no gramado da beira do rio): a camada diz onde é e qual é o gelo, e a cena trata igual ao rinque e ao lago.
+     */
+    const outrosGelos: Array<{ dentro: (x: number, z: number) => boolean; gelo: GeloDoRinque }> = [];
+    const noOutroGelo = (x: number, z: number): GeloDoRinque | null => outrosGelos.find((o) => o.dentro(x, z))?.gelo ?? null;
 
     // ------------------------------------------------------------ o trapiche
     /*
@@ -578,9 +667,12 @@ export const villaLobos: SceneDef = {
     };
     const deque = w.add(w.place(trapiche(), pontaDeTerra.x, 0, pontaDeTerra.z, GIRO_DO_TRAPICHE));
     // a altura das tábuas sob os pés de cada um (a rampinha e o deque)
+    // (e a passarela da beira do rio, `world/beiraDoRio.ts`: o relevo é um só para a cena inteira)
     g.relevo((x, z) => {
       const l = noTrapiche(x, z);
-      if (Math.abs(l.x) > TRAPICHE.largura / 2 + 0.05 || l.z < -0.1 || l.z > TRAPICHE.comprimento + 0.1) return 0;
+      if (Math.abs(l.x) > TRAPICHE.largura / 2 + 0.05 || l.z < -0.1 || l.z > TRAPICHE.comprimento + 0.1) {
+        return alturaNaPassarela(x, z, congelado);
+      }
       return alturaNoTrapiche(l.z);
     });
 
@@ -591,7 +683,8 @@ export const villaLobos: SceneDef = {
      * passa o trapiche, e o trapiche é cercado pelos dois lados e na ponta —
      * dá para andar até o fim dele, e só.
      */
-    for (let i = 0; i < 72; i++) {
+    // (congelado, o anel não entra: o gelo se pisa)
+    for (let i = 0; i < 72 && !congelado; i++) {
       const c = agua.naBeira((i / 72) * Math.PI * 2, 0.6);
       const l = noTrapiche(c.x, c.z);
       if (Math.abs(l.x) < 2.25 && l.z > -1 && l.z < TRAPICHE.comprimento + 1.2) continue;
@@ -665,6 +758,12 @@ export const villaLobos: SceneDef = {
     // os juncos antigos eram estes quatro sorteios de altura: viraram quatro
     // tufos do taboal (e o sorteio do parque segue igual)
     const alturasDosJuncos = [0, 1, 2, 3].map(() => w.range(1.1, 1.6));
+    /*
+     * OS PATOS NO SHOW DO JEAN-LUC (dia 25, `eventos/natal/showNoGelo.ts`): a pata, os patinhos e os dois soltos
+     * viram corpo de balé; enquanto a pausa está ligada, o laço do lago não mexe neles — quem mexe é o show.
+     */
+    const pausaDosPatos = { ativa: false };
+    const patosDoShow: { mae?: PatoDoLago; patinhos: PatoDoLago[]; outros: PatoDoLago[] } = { patinhos: [], outros: [] };
     montarOLago();
 
     /**
@@ -691,6 +790,8 @@ export const villaLobos: SceneDef = {
       });
       const meioDoTronco = doTronco(0, TRONCO.comprimento * 0.55);
       w.blockCircle(doTronco(0, 0.3).x, doTronco(0, 0.3).z, 0.3);
+      // no gelo dá para chegar no resto do tronco: ele também segura
+      if (congelado) for (const lz of [0.95, 1.6, 2.25]) w.blockCircle(doTronco(0, lz).x, doTronco(0, lz).z, 0.27);
 
       // ---------------------------------------------------------- ninféias
       const colonias: Array<[number, number, number, number, number]> = [
@@ -711,6 +812,8 @@ export const villaLobos: SceneDef = {
       folhasDeNinfeia.push(...coloniaDeNinfeias(C.x, C.z, 5.6, 7, 404, cabeNinfeia));
       const ninfeias = new Ninfeias(folhasDeNinfeia);
       w.add(ninfeias.grupo);
+      // no inverno a ninféia se recolhe para o fundo (e boiando em cima do gelo ela parecia esquecida ali)
+      if (congelado) ninfeias.grupo.visible = false;
 
       // ------------------------------------------------------------ o taboal
       const ventoDoLago = new Vento({ forca: 0.1, altura: 1, direcao: [0.86, 0.5] });
@@ -729,6 +832,8 @@ export const villaLobos: SceneDef = {
         return { x: c.x, z: c.z, raio, folhas, altura, espigas };
       }).filter((t) => !naFaixaDoTrapiche(t.x, t.z, 0.8));
       w.add(taboal(tufos, ventoDoLago));
+      // no gelo a dupla chega no taboal: ele segura (a moita seca de inverno, de pé no gelo)
+      if (congelado) for (const t of tufos) w.blockCircle(t.x, t.z, t.raio * 0.75);
 
       // as coisas que furam a água ganham o colar de espuma
       const estacas: Array<[number, number, number]> = [];
@@ -782,8 +887,13 @@ export const villaLobos: SceneDef = {
       });
       const adultos = [patoSozinho, patoCreme, mae];
       const todosOsPatos = [...adultos, ...patinhos];
+      Object.assign(patosDoShow, { mae, patinhos, outros: [patoSozinho, patoCreme] });
       for (const pato of todosOsPatos) {
         w.add(pato.group);
+        // no gelo ninguém mergulha a cabeça (nem bica o fundo): ele anda, desconfiado
+        if (congelado) pato.gestosDeAgua = false;
+        // e em pé: o corpo do pato do lago boia com a barriga dentro d'água, que no gelo ficava enterrada
+        if (congelado) pato.noChao = true;
         const filhote = pato.escala < 0.6;
         pato.aoSoar = () => g.som(filhote ? 'piado' : 'pato');
         pato.aoTocarAAgua = (forca) => {
@@ -824,6 +934,8 @@ export const villaLobos: SceneDef = {
       });
       for (const t of tigres) {
         w.add(t.group);
+        // os tigres-d'água hibernam no fundo no inverno (de verdade): no dia do gelo eles não aparecem
+        if (congelado) t.group.visible = false;
         t.aoCair = (x, z) => {
           g.som('ploc');
           agua.marola(x, z, 0.7);
@@ -834,10 +946,12 @@ export const villaLobos: SceneDef = {
       // ---------------------------------------------- libélulas e o cardume
       const libelulas = new Libelulas(tufos.slice(0, 4).map((t) => ({ x: t.x, z: t.z })), agua);
       w.add(libelulas.grupo);
+      if (congelado) libelulas.grupo.visible = false;
       libelulas.aoMolhar = (x, z) => agua.marola(x, z, 0.35);
       const cardume = new Cardume(agua, 6);
       w.add(cardume.grupo);
-      cardume.podePularEm = (x, z) => !naFaixaDoTrapiche(x, z, 1.2);
+      // debaixo do gelo o peixe não pula
+      cardume.podePularEm = (x, z) => !congelado && !naFaixaDoTrapiche(x, z, 1.2);
       cardume.aoPular = (x, z, saindo) => {
         g.som('peixePula');
         agua.marola(x, z, saindo ? 0.9 : 1.1);
@@ -979,8 +1093,8 @@ export const villaLobos: SceneDef = {
         outroSoltaEm = ARREMESSO * SOLTA_DO_ARREMESSO;
       };
 
-      // ------------------------------------------- tocar a água (o mouse)
-      w.clicavel(lagoMalha, {
+      // ------------------------------------------- tocar a água (o mouse; no gelo, não)
+      if (!congelado) w.clicavel(lagoMalha, {
         soMouse: true,
         aoClicar: (api, ponto) => {
           if (agua.fundura(ponto.x, ponto.z) < 0.15) return;
@@ -1148,9 +1262,9 @@ export const villaLobos: SceneDef = {
         const ele = g.companionPosition();
 
         // ----------------------------------------------------- os patos
-        for (const pato of adultos) pato.update(dt);
+        if (!pausaDosPatos.ativa) for (const pato of adultos) pato.update(dt);
         // os patinhos atrás da mãe, em fila; com ela parada, em volta dela
-        patinhos.forEach((filhote, i) => {
+        if (!pausaDosPatos.ativa) patinhos.forEach((filhote, i) => {
           const frente = i === 0 ? mae : patinhos[i - 1];
           let alvo: { x: number; z: number };
           if (mae.velocidade < 0.06) {
@@ -1220,7 +1334,7 @@ export const villaLobos: SceneDef = {
           vezDoOutro = false;
           outroJoga();
         }
-        const beira = naBeira() && !sentadosNaPonta;
+        const beira = naBeira() && !sentadosNaPonta && !congelado;
         quique.enabled = beira && !minhaPedra.voando && soltarEm < 0;
         quique.moveTo(eu.x, eu.z);
         if (beira && g.keyDown('KeyF') && !minhaPedra.voando && soltarEm < 0) {
@@ -1262,7 +1376,8 @@ export const villaLobos: SceneDef = {
             ninfeias.balancar(p.x, p.z, 0.3, 1);
           }
         }
-        ponta.enabled = !sentadosNaPonta;
+        // congelado, a ponta do trapiche não tem água para o pé nem para a moedinha
+        ponta.enabled = !sentadosNaPonta && !congelado;
       });
 
       /** gancho de teste: o `scripts/lago.mjs` mede por aqui */
@@ -1462,6 +1577,20 @@ export const villaLobos: SceneDef = {
     const PIQUENIQUE = { x: -8.6, z: 18.4 };
     const mesa = w.add(w.place(picnicTable(), PIQUENIQUE.x, 0, PIQUENIQUE.z, 0.3));
     w.blockBox(PIQUENIQUE.x, PIQUENIQUE.z, 1, 0.9, 0.3);
+    // (no dia 25 a ceia já foi: a mesa volta a ser a do piquenique)
+    const vaiParaACeia=(api:GameAPI):boolean=>ceiaNoParque(api)&&!diaDeNatalNoParque(api);
+    if(vaiParaACeia(g)){
+      const indicacao=letreiroCeia('Ceia de Natal');
+      const suporte=new THREE.Group();
+      const estaca=new THREE.Mesh(new THREE.CylinderGeometry(.037,.048,1.07,12),toon(0x906c4b));
+      estaca.position.y=.535;suporte.add(estaca,indicacao);indicacao.position.set(0,1.01,.052);
+      for(const lado of [-1,1]){
+        const fita=new THREE.Mesh(new THREE.SphereGeometry(.065,12,8),toon(0xba4c54));
+        fita.scale.set(1.2,.66,.53);fita.rotation.z=lado*.38;fita.position.set(lado*.056,.78,.061);suporte.add(fita);
+      }
+      w.add(w.place(suporte,PIQUENIQUE.x+1.40,0,PIQUENIQUE.z+.32,.28));
+      w.aoDesmontar(()=>indicacao.material.dispose());
+    }
 
     /**
      * A MESA POSTA DA FESTA DO CAMPEÃO.
@@ -1727,12 +1856,18 @@ export const villaLobos: SceneDef = {
       QUADRO.x, 0, QUADRO.z, -0.06));
     w.blockBox(QUADRO.x, QUADRO.z, 1.05, 0.2);
 
+    const fiscalDaCeia = presenteNoLago(g) ? montarFiscalDaCeia(w, jeanLuc, JEANLUC_MARGEM) : null;
     const falarComOPato = w.interact({
       id: 'parque:jean-luc',
       x: JEANLUC_POSTO.x, z: JEANLUC_POSTO.z, radius: 1.5, priority: -1,
       label: 'Falar com o Jean-Luc', icon: '🦆',
       highlight: jeanLuc.group,
       onInteract: async (api) => {
+        if (fiscalDaCeia && !api.flag(PRESENTE_JEAN_LUC)) {
+          const assunto = await api.ask('Tem um embrulho esperando fiscalização na margem.', ['🎁 Ver o embrulho', 'Conversar com o Jean-Luc']);
+          if (assunto === 0) { await fiscalDaCeia.trigger(api); return; }
+          if (assunto !== 1) return;
+        }
         jeanLuc.receberCarinho();
         jeanLuc.comemorar(2.2);
         api.som('pato');
@@ -2026,7 +2161,7 @@ export const villaLobos: SceneDef = {
 
     w.onUpdate((dt) => {
       const onde = g.playerPosition();
-      const alvo = noGelo(onde.x, onde.z) ? 1 : 0;
+      const alvo = noGelo(onde.x, onde.z) || noLagoCongelado(onde.x, onde.z) || noRioCongelado(onde.x, onde.z) || noOutroGelo(onde.x, onde.z) ? 1 : 0;
       escorregando += (alvo - escorregando) * Math.min(1, dt * 6);
       g.setEscorregadio(escorregando);
 
@@ -2036,7 +2171,8 @@ export const villaLobos: SceneDef = {
       ultimoNoGelo = onde.clone();
 
       if (cenaDoGelo || g.flag('patinou-no-gelo')) return;
-      if (escorregando < 0.75 || !dePatins() || velocidadeNoGelo < 3.2) return;
+      // (a primeira volta é a do RINQUE do Mano: no lago congelado, não)
+      if (escorregando < 0.75 || !dePatins() || velocidadeNoGelo < 3.2 || !noGelo(onde.x, onde.z)) return;
       /**
        * A PRIMEIRA VOLTA DE PATINS NO GELO, uma vez só na vida do save.
        *
@@ -2091,10 +2227,15 @@ export const villaLobos: SceneDef = {
     });
     w.onUpdate((dt) => {
       geloDaPraca.tique(dt);
+      geloDoLago?.tique(dt);
+      geloDoRio?.tique(dt);
       const calcado = dePatins();
       [g.playerPosition(), g.companionPosition()].forEach((onde, i) => {
         const p = patinadores[i];
-        if (!calcado || !noGelo(onde.x, onde.z)) {
+        // o rinque do Mano, ou o lago no dia em que ele congela (os riscos ficam em cada um)
+        const pista = noGelo(onde.x, onde.z) ? geloDaPraca : geloDoLago && noLagoCongelado(onde.x, onde.z) ? geloDoLago
+          : geloDoRio && noRioCongelado(onde.x, onde.z) ? geloDoRio : noOutroGelo(onde.x, onde.z);
+        if (!calcado || !pista) {
           p.ultimo = null;
           return;
         }
@@ -2124,7 +2265,7 @@ export const villaLobos: SceneDef = {
           const ob = agora[pe];
           // o pé que acabou de pousar (ou de levantar) não liga com o de antes
           if (oa === null || ob === null) continue;
-          geloDaPraca.riscar(p.ultimo.x + nx * oa, p.ultimo.z + nz * oa, onde.x + nx * ob, onde.z + nz * ob, forca);
+          pista.riscar(p.ultimo.x + nx * oa, p.ultimo.z + nz * oa, onde.x + nx * ob, onde.z + nz * ob, forca);
         }
         p.andado = b;
         p.ultimo = onde.clone();
@@ -2166,6 +2307,8 @@ export const villaLobos: SceneDef = {
     mano.group.rotation.y = 0;
     w.add(mano.group);
     mano.aoSoar = () => g.som('pinguim');
+    montarGloboDoMano(w, SORVETERIA, mano, () => deServico('mano'));
+    presenteDoMano(w, SORVETERIA, mano, () => deServico('mano'));
 
     /**
      * O POSTO DE CIMA — onde o Mano fica enquanto a dupla está na roda gigante.
@@ -2503,6 +2646,8 @@ export const villaLobos: SceneDef = {
      * segura no posto — a mesma coleira da Gina na portaria e do Mano no
      * quiosque. Nenhuma linha de cerebro mudou por causa dela.
      */
+    // o Natal na fachada (`docs/NATAL.md` §5.13): desde a primeira neve
+    if (jaNevou(g)) enfeitarAFachadaDaBoutique(w, -34.8, LOJINHA.z);
     const ESTELLA = { x: -32.6, z: -16.5 };
     const estella = new Estella({
       minX: ESTELLA.x - 0.12, maxX: ESTELLA.x + 0.12,
@@ -2541,11 +2686,16 @@ export const villaLobos: SceneDef = {
      * `−35,03`, a 23 cm da porta. Raio 1,8 pega de longe o suficiente para o
      * prompt aparecer antes de a dupla encostar na parede.
      */
-    w.door({
+    // no Natal o rótulo diz o que se vai fazer lá dentro, e muda na hora (o Mano manda ir à boutique sem sair do parque)
+    const rotuloDaLoja = (): string => estellaEsperaNaBoutique(g) ? 'Buscar a toalha na boutique'
+      : presenteNaBoutique(g) && !g.flag(PRESENTE_ESTELLA) ? 'Levar um presente pra Estella' : 'Entrar na lojinha';
+    const portaDaLoja = w.door({
       x: -34.9, z: -16.5, radius: 1.8,
       to: 'lojinha', entry: 'da-calcada',
-      label: 'Entrar na lojinha', icon: '👗',
+      label: rotuloDaLoja(),
+      icon: '👗',
     });
+    w.onUpdate(() => { portaDaLoja.label = rotuloDaLoja(); });
 
     const XADREZ = { x: ESTELLA.x - 0.15, z: ESTELLA.z - 2.2 };
     w.add(w.place(mesinhaDeXadrez(), XADREZ.x, 0, XADREZ.z, -0.35));
@@ -2593,6 +2743,12 @@ export const villaLobos: SceneDef = {
         estella.encarar(eu.x, eu.z);
         estella.receberCarinho();
         api.som('balido');
+        if (estellaEsperaNaBoutique(api)) {
+          await api.say('A Gina mandou vocês? Entrem, cariños! Vou atender vocês no balcão.', E);
+          return;
+        }
+        // o dia de Natal: o feliz Natal na porta e a história do Noel (o flashback, `eventos/natal/naBoutique.ts`)
+        if (await feliznatalNaPorta(api, estella)) return;
         if (!api.flag('estella-conhecida')) {
           api.setFlag('estella-conhecida');
           await conversa([
@@ -2781,11 +2937,23 @@ export const villaLobos: SceneDef = {
       },
     });
 
+    // a volta da história do Noel: a dupla sai da loja e a Estella fecha a história
+    if (voltandoDaHistoria()) {
+      let contou = false;
+      w.onUpdate(() => {
+        if (contou) return;
+        contou = true;
+        void fimDaHistoriaNaPorta(g, estella);
+      });
+    }
     w.onUpdate((dt) => {
       estella.update(dt);
       // ela quase não sai do lugar, mas "quase" não é "nunca": sem isto o ponto
       // fica onde ela nasceu e a conversa vira um buraco na calçada
       falarComEstella.moveTo(estella.x, estella.z);
+      const contar = historiaDoNoelNaPorta(g);
+      falarComEstella.label = contar ? 'Feliz Natal, Estella!' : 'Falar com a Estella';
+      falarComEstella.icon = contar ? '🎄' : '🐑';
       // jogando na arena ela não está na porta da loja: sem isto o "voltar a
       // olhar a rua" daqui de baixo a viraria de costas para a mesa
       if (deServico('estella')) return;
@@ -3202,7 +3370,7 @@ export const villaLobos: SceneDef = {
        * Tudo anda no RELÓGIO DO JOGO (as `animacoes` do `w.onUpdate`), e não
        * no `g.wait`: num celular lento o céu e a câmera chegam juntos.
        */
-      const DIA = momentoDoDia(villaLobos.ambient);
+      const DIA = momentoDoDia({ ...villaLobos.ambient, ...ceuDoDiaDeNatal(g) });
       const FILA_DA_NOITE = [DIA, TARDE_DOURADA, POR_DO_SOL, CREPUSCULO, NOITE];
       const FILA_DA_MANHA = [AURORA, MANHA_CEDO, DIA];
       const agora = misturarMomentos(DIA, DIA, 0, momentoEmBranco());
@@ -4661,7 +4829,7 @@ export const villaLobos: SceneDef = {
         luna.torcer(2.2);
         api.som('sacudida');
         await diz('¡Qué fino! Então vocês TÊM que conhecer a escola. Sério, sério.');
-        await diz('O ônibus do ponto, lá na saída do parque, para na Escola do Gatito. Eu aviso lá que vocês são meus panas.');
+        await diz('O ônibus da Escola do Gatito sai do ponto do clube. Eu aviso lá que vocês são meus panas.');
         await diz('Panas?', R);
         await diz('Amigos! Panas. Pronto: agora vocês já aprenderam uma palavra comigo.');
         await diz('E se virem um gato de meia cara caramelo passeando pelo corredor... é ele! Vale?');
@@ -4686,7 +4854,7 @@ export const villaLobos: SceneDef = {
         falarComASol.label = 'Falar com a Sol';
         falarComAEstrella.label = 'Falar com a Estrella';
         api.som('memoria');
-        api.toast('Nova parada no ônibus: Escola do Gatito', '🚌');
+        api.toast('Nova linha no ponto do clube: Escola do Gatito', '🚌');
         api.unlock({
           id: 'luna-piquenique',
           title: 'A torcedora dos Gatitos',
@@ -4699,7 +4867,7 @@ export const villaLobos: SceneDef = {
         });
       } else {
         // o convite já foi feito: ela está de saída, o treino é na escola
-        await diz('Vão lá! O ônibus tá ali no ponto, ó. Eu vou logo depois: hoje tem treino no ginásio.');
+        await diz('Vão lá! É o ônibus do clube e, de lá, o da escola. Eu vou logo depois: hoje tem treino no ginásio.');
       }
     };
 
@@ -4725,13 +4893,79 @@ export const villaLobos: SceneDef = {
 
     // ---------------------------------------------------------- horizonte
     // o rio, os predios e a mata que aparecem quando a roda gigante sobe
-    w.patch(-66, -10, 18, 220, P.water, 0, 0.02);
-    w.patch(-55, -10, 6, 220, P.concrete, 0, 0.03, calcadaDePedrinha());
+    const rioMalha = w.patch(RIO.x, RIO.z, RIO.largura, RIO.comprimento, P.water, 0, 0.02);
+    rioMalha.name = 'rio';
+    // a água vai até a margem torta do lado de cá (`world/beiraDoRio.ts`)
+    pintarCom(rioMalha, geometriaDoRio());
+    if (geloDoRio) {
+      rioMalha.material = geloDoRio.material;
+      rioMalha.userData.geloDoRio = geloDoRio;
+    }
+    /*
+     * A BEIRA DO RIO (pedido do Renan, 2026-12-16: no lugar da faixa de pedra reta, a margem natural e a passarela de
+     * madeira, para sempre — `world/beiraDoRio.ts`). O gramado desce até a água: a areia e a areia molhada pela margem
+     * torta (no Natal elas viram neve, `eventos/natal/neveNoParque.ts`), os seixos, as pedras e o taboal na linha
+     * d'água, e a passarela correndo pela beira, meio na terra e meio em estacas, com as duas escadinhas. Tudo com
+     * semente própria: o sorteio do parque (`w.range`) não anda.
+     */
+    // a cabana da Josefina, no gramado da beira (no dia 25 do Natal, e depois dele para sempre): com neve e enfeite
+    // de Natal enquanto o parque está nevado, de telhado limpo no resto do ano
+    const cabanaDaBeira = cabanaNoParque(g) ? montarACabana(w, { inverno: jaNevou(g) }) : null;
+    {
+      const CAIXA_DA_BEIRA = { x0: -60.4, z0: -70, x1: -56.2, z1: 70 };
+      pintarCom(w.patch(0, 0, 1, 1, P.sand, 0, 0.022, areiaDeRio()), mancha(distanciaDaAreia, CAIXA_DA_BEIRA, 0.2));
+      pintarCom(w.patch(0, 0, 1, 1, P.areiaMolhada, 0, 0.024, areiaDeRio()), mancha(distanciaDaAreiaMolhada, CAIXA_DA_BEIRA, 0.15));
 
+      const P0 = PASSARELA.z0, P1 = PASSARELA.z1;
+      w.add(fundir(w.place(passarelaDoRio(), PASSARELA.x, 0, (P0 + P1) / 2)));
+      w.add(seixosDoRio(170, -36, 34, (_x, z) => z < P0 - 0.4 || (z > P1 + 0.4 && z < RUA_DO_PORTAO.calcada.z0 - 0.2)));
+      for (const [z, tam, semente] of PEDRAS_DO_RIO) {
+        w.add(w.place(rock(tam, semente, P.seixoMeio), beiraDoRio(z) + 0.2, 0, z, semente * 6));
+      }
+      const ventoDoRio = new Vento({ forca: 0.1, altura: 1, direcao: [0.86, 0.5] });
+      w.add(taboal(tufosDoRio(), ventoDoRio, 913));
+      w.onUpdate((dt) => ventoDoRio.tique(dt));
+
+      // a SEBE que fecha a beira ao norte, da parede da boutique até a areia: atrás da loja (de quem olha de `+X/+Z`)
+      // a câmera de sempre não vê ninguém, e ali o parque continua sendo só o gramado do outro lado da sebe
+      w.add(fundir(w.place(sebe(13.2, 1.0), -51.0, 0, -11.6)));
+      w.blockBox(-51.45, -11.6, 7.15, 0.5);
+      // um banco no gramado, de frente para a passarela e para o rio
+      w.banco(-56.2, -5.0, -Math.PI / 2);
+
+      // ---- quem para a dupla na beira: a margem (fora da passarela; no gelo do dia 25, só fora das cordas)
+      for (let z = -12; z <= RUA_DO_PORTAO.limite + 0.5; z += 0.5) {
+        if (z > P0 - 0.3 && z < P1 + 0.3) continue;
+        if (congelado && z > GELO_DO_RIO.norte && z < GELO_DO_RIO.sul) continue;
+        w.blockCircle(beiraDoRio(z) + 0.05, z, 0.4);
+      }
+      // a passarela: o guarda-corpo do lado da água (aberto nas escadinhas só no gelo) e as duas pontas
+      const xGuarda = PASSARELA.x + PASSARELA.postes;
+      const xTerra = PASSARELA.x + PASSARELA.largura / 2;
+      const cortes = [P0, ...PASSARELA.escadas.flatMap((e) => [e - PASSARELA.larguraDaEscada / 2, e + PASSARELA.larguraDaEscada / 2]), P1];
+      for (let i = 0; i < cortes.length; i += 2) w.blockBox(xGuarda - 0.02, (cortes[i] + cortes[i + 1]) / 2, 0.12, (cortes[i + 1] - cortes[i]) / 2);
+      if (!congelado) for (const e of PASSARELA.escadas) w.blockBox(xGuarda - 0.02, e, 0.12, PASSARELA.larguraDaEscada / 2);
+      for (const z of [P0, P1]) w.blockBox((xGuarda + xTerra) / 2, z, (xTerra - xGuarda) / 2 + 0.06, 0.12);
+      // no gelo: as cordas de bandeirinhas fecham o pedaço em que se anda (`eventos/natal/curlingNoRio.ts` as desenha)
+      if (congelado) {
+        const ate = (z: number): number => (z > P0 && z < P1 ? xGuarda : beiraDoRio(z) + 0.05);
+        for (const z of [GELO_DO_RIO.norte, GELO_DO_RIO.sul]) {
+          const a = GELO_DO_RIO.oeste - 0.5, b = ate(z);
+          w.blockBox((a + b) / 2, z, (b - a) / 2, 0.15);
+        }
+      }
+    }
+
+    /*
+     * OS PRÉDIOS SÃO DOIS GRUPOS JUNTADOS (o do norte e o do leste): trinta e seis prédios soltos eram 2.262 malhas de
+     * cinco materiais, e toda câmera baixa das cenas (o show no lago, o tablado, a ceia) desenhava todas elas.
+     */
+    const aoNorte = new THREE.Group(), aoLeste = new THREE.Group();
+    aoNorte.userData.peca = aoLeste.userData.peca = 'predios-do-horizonte';
     for (let i = 0; i < 22; i++) {
       const alto = w.range(7, 20);
       const largo = w.range(4, 9);
-      w.add(
+      aoNorte.add(
         w.place(
           building(largo, alto, largo * 0.9, w.pick([P.wallCream, P.concrete, P.wallMint]), P.metalGrey),
           w.range(-95, 60), 0, -96 - w.range(0, 16),
@@ -4740,10 +4974,12 @@ export const villaLobos: SceneDef = {
     }
     for (let i = 0; i < 14; i++) {
       const alto = w.range(6, 16);
-      w.add(
+      aoLeste.add(
         w.place(building(w.range(4, 8), alto, 5, P.wallCream, P.roofTile), 92 + w.range(0, 16), 0, w.range(-60, 40)),
       );
     }
+    w.add(fundirComoFundo(aoNorte));
+    w.add(fundirComoFundo(aoLeste));
 
     // mata fechada em volta, so silhueta
     for (let i = 0; i < 90; i++) {
@@ -4775,11 +5011,18 @@ export const villaLobos: SceneDef = {
     }
 
     // ------------------------------------------------------------- portao
-    const portao = w.add(w.place(signBoard(P.wood, P.metalWhite), 2.6, 0, 27.5, Math.PI));
     w.add(w.place(fence(16, 1.4), -10, 0, 28));
     w.add(w.place(fence(16, 1.4), 10, 0, 28));
     w.blockBox(-10, 28, 8, 0.2);
     w.blockBox(10, 28, 8, 0.2);
+
+    /*
+     * A RUA DO PORTÃO (`world/ruaDoPortao.ts`): o caminho acabava num largo solto no gramado, e dali se "voltava pra
+     * casa" sem rua, sem ponto e sem placa (o Renan reparou). Agora o portão dá na calçada, com o ponto do ônibus de
+     * casa; ela faz esquina com a rua do clube, e as setas de um ponto apontam para o outro.
+     */
+    montarARuaDoPortao(w);
+    const portaoDoOnibus = montarOPonto(w, 'portao', PONTO_DO_PORTAO);
 
     // ---------------------------------------- ponto de ônibus para o clube
     // a cerca do parque tem um vão aqui; do outro lado é a rua, com o ônibus
@@ -4809,17 +5052,19 @@ export const villaLobos: SceneDef = {
     // A rua atravessa o cenário INTEIRO (80 de comprimento, contra os 44 de
     // área jogável): rua que começa e acaba dentro da tela vira pátio. Ela
     // some no horizonte nas duas pontas, como rua de verdade.
-    w.patch(35, 0, 2.8, RUA_COMP, P.concrete, 0, 0.014, calcadaDePedrinha()); // calçada
-    w.patch(40.8, 0, 8.8, RUA_COMP, P.asphalt, 0, 0.018, asfalto()); // a rua
+    // (para o `+Z` ela acaba na esquina com a rua do portão)
+    const ESQUINA = RUA_DO_PORTAO.rua.z0, COMP = RUA_COMP / 2 + ESQUINA, MEIO = (ESQUINA - RUA_COMP / 2) / 2;
+    w.patch(35, MEIO, 2.8, COMP, P.concrete, 0, 0.014, calcadaDePedrinha()); // calçada
+    w.patch(40.8, MEIO, 8.8, COMP + 0.1, P.asphalt, 0, 0.018, asfalto()); // a rua
 
     // o tracejado do meio da rua. Sem ele o asfalto texturizado continua lendo
     // como pátio: é a faixa que diz "isto é uma rua, o ônibus passa por aqui".
     // Um traço de 2 m a cada 5 m, de ponta a ponta.
-    for (let z = -RUA_COMP / 2 + 2; z <= RUA_COMP / 2 - 2; z += 5) {
+    for (let z = -RUA_COMP / 2 + 2; z <= ESQUINA - 2; z += 5) {
       w.patch(40.8, z, 0.22, 2, P.metalWhite, 0, 0.022);
     }
     // a guia: o degrau entre a calçada e o asfalto
-    w.add(w.place(meioFio(RUA_COMP), 36.4, 0, 0));
+    w.add(w.place(meioFio(COMP), 36.4, 0, MEIO));
 
     // A SOLEIRA do vão, como a do portão do clube: a pedrinha da calçada entra
     // pelo vão e encosta no asfalto do caminho, então a passagem lê como
@@ -4848,51 +5093,23 @@ export const villaLobos: SceneDef = {
     // Ele subiu a rua até `z = 19`: em 13 ficava atravessado no corredor, e
     // descer do ônibus era esbarrar na cobertura. Aqui ele encosta no trecho
     // norte da cerca, continua na calçada e o caminho passa limpo na frente.
-    const parada = w.add(w.place(busStop(), 35, 0, 19, Math.PI / 2));
-    w.blockBox(34.3, 19, 0.4, 2.4);
-    w.blockCircle(35.5, 21.65, 0.25); // o totem da parada
-
-    // A PLACA "CLUBE!" SAIU: o ônibus parado já diz para onde vai, e depois
-    // da Luna ele vai também para a escola — a placa tinha ficado errada.
+    const parada = montarOPonto(w, 'rua', { x: 35, z: 19, giro: Math.PI / 2 });
 
     // os canteiros que emolduram o vão, um de cada lado e fora do corredor
     for (const z of [8.4, 17.6]) {
-      w.add(w.place(canteiro(1.1, undefined, w.rng()), 32.2, 0, z));
+      w.add(fundir(w.place(canteiro(1.1, undefined, w.rng()), 32.2, 0, z)));
       w.blockCircle(32.2, z, 0.9);
     }
 
-    /*
-     * O ÔNIBUS TEM DUAS LINHAS depois da Luna: o clube de sempre e a Escola do
-     * Gatito. Antes dela ele é a porta direta de antes (mesmo id, mesmo
-     * rótulo); depois, ele pergunta para onde — e "ficar" é uma resposta, para
-     * quem abriu sem querer.
-     */
-    const pegarOOnibus = w.interact({
-      id: 'door:clube:portaria',
-      x: 37.6, z: 13, radius: 2.6,
-      label: 'Pegar o ônibus pro clube', icon: '🚌',
-      highlight: onibus,
-      onInteract: async (api) => {
-        if (!api.flag('escola-aberta')) {
-          api.goTo('clube', 'portaria');
-          return;
-        }
-        const destino = await api.ask('Pra onde a gente vai?', ['Clube', 'Escola do Gatito', 'Ficar no parque']);
-        if (destino === 0) api.goTo('clube', 'portaria');
-        else if (destino === 1) api.goTo('escola', 'da-rua');
-      },
+    // o ônibus parado é o do clube (a linha azul); o de casa passa no ponto do portão
+    pegarOOnibus(w, 'rua', { id: 'door:clube:portaria', x: 37.6, z: 13, radius: 2.6, highlight: onibus });
+    const voltarPraCasa = pegarOOnibus(w, 'portao', {
+      id: 'ponto:portao', x: PONTO_DO_PORTAO.x + PONTO_DE_ONIBUS.espera.x, z: PONTO_DO_PORTAO.z + 0.2, radius: 2.3, highlight: portaoDoOnibus,
     });
-    w.onUpdate(() => {
-      pegarOOnibus.label = g.flag('escola-aberta') ? 'Pegar o ônibus' : 'Pegar o ônibus pro clube';
-    });
-
-    w.door({
-      x: 0, z: 27,
-      to: 'casa', entry: 'da-rua',
-      label: 'Voltar pra casa', icon: '🏠',
-      highlight: portao,
-      radius: 2.2,
-    });
+    // o estacionamento do outro lado da rua do ônibus, e o carro nele quando eles vieram de carro
+    // (`eventos/bebitoMobile/noParque.ts`; só com a chave do Bebito Mobile)
+    const entradaDoEstacionamento = montarEstacionamento(w);
+    montarBebitoNoParque(w, { voltarPraCasa, entrada: entradaDoEstacionamento });
 
     // ------------------------------------------------------------- frisbee
     const disco = new Frisbee(P.frisbee);
@@ -5342,7 +5559,8 @@ export const villaLobos: SceneDef = {
       const eu = g.playerPosition();
       const ele = g.companionPosition();
       const olhar = g.playerFacing();
-      const dentro = naQuadra(eu.x, eu.z, 0.4);
+      // a guerra de neve do Natal (`eventos/natal/guerraDeNeve.ts`) toma a quadra: sem disco enquanto ela durar
+      const dentro = naQuadra(eu.x, eu.z, 0.4) && !w.root.userData.guerraDeNeve?.emJogo?.();
 
       if (dentro && fase === 'fora') entrarNaQuadra();
       else if (!dentro && fase !== 'fora') sairDaQuadra();
@@ -5697,8 +5915,8 @@ export const villaLobos: SceneDef = {
       onInteract: (api) =>
         api.flag('escola-aberta')
           ? conversa([
-            [A, 'Agora ele passa na escola também?'],
-            [R, 'Passa. É a linha dos Gatitos, a Luna disse. Com exclamação e tudo.'],
+            [A, 'Esse aqui passa na escola?'],
+            [R, 'Esse vai até o clube. O da escola sai de lá, é a linha dos Gatitos.'],
           ])
           : conversa([
             [A, 'Esse é o que passa no clube?'],
@@ -7295,9 +7513,14 @@ export const villaLobos: SceneDef = {
       // do suporte de raquetes o jogo oferecia "arrumar o piquenique" e da
       // mesa de verdade não oferecia nada.
       x: PIQUENIQUE.x, z: PIQUENIQUE.z + 1.6, radius: 2.2,
-      label: 'Arrumar o piquenique', icon: '🧺',
+      label: vaiParaACeia(g)?'Ir para a ceia de Natal':'Arrumar o piquenique', icon: vaiParaACeia(g)?'🎄':'🧺',
       highlight: mesa,
       onInteract: async (api) => {
+        if(vaiParaACeia(api)){
+          const escolha=await api.ask('Seguir as luzinhas até a mesa da turma?', ['🎄 Ir para a ceia','Arrumar o piquenique','Agora não']);
+          if(escolha===0){api.goTo('ceia-de-natal');return;}
+          if(escolha!==1)return;
+        }
         await conversa([
           [R, 'A toalha xadrez de sempre.'],
           [A, 'E o pão de queijo já frio.'],
@@ -7359,6 +7582,10 @@ export const villaLobos: SceneDef = {
         cookie.encarar(eu.x, eu.z);
         api.lockPlayer(true);
         try {
+          if (verEmbrulho && api.flag(SOBREMESA) && !api.flag(PRESENTE_COOKIE) && !deServico('cookie')) {
+            const escolha = await api.ask('Vieram ver o que o Jean-Luc deixou no guichê?', ['🎁 Ver a máquina', '🎟️ Falar dos bilhetes'], C);
+            if (escolha === 0 && await verEmbrulho()) return;
+          }
           if (!api.flag('cookie-apresentado')) {
             api.setFlag('cookie-apresentado');
             await conversa([
@@ -7499,12 +7726,13 @@ export const villaLobos: SceneDef = {
      * o Cookie: quem anda até o guichê tem que descobrir alguma coisa ali, e
      * não bater numa parede muda.
      */
-    w.interact({
+    const guiche = w.interact({
       id: 'parque:bilheteria',
       x: BILHETERIA.x, z: BILHETERIA.z + 2.1, radius: 2.0,
       label: 'Guichê', icon: '🎟️',
       highlight: bilheteria,
       onInteract: async (api) => {
+        if (verEmbrulho && await verEmbrulho()) return;
         await conversa([
           [A, 'Não tem ninguém na janelinha.'],
           [R, 'Tem sim. Olha do lado.'],
@@ -7512,6 +7740,8 @@ export const villaLobos: SceneDef = {
         api.toast('Quem vende é o Cookie, do lado da cabine', '🐘');
       },
     });
+
+    const verEmbrulho = natalNaBilheteria(w, BILHETERIA, guiche, () => deServico('cookie'), cookie, sim => { cookieConversando = sim; });
 
     // ---------------------------------------------------- a roda gigante
     let voltaAtual: { resolve: () => void; de: number; voltas: number } | null = null;
@@ -7787,6 +8017,30 @@ export const villaLobos: SceneDef = {
       piqueniqueDasCoelhinhas: (g.flag('jean-luc-batido') && !g.flag('escola-aberta')) || festaNoParque(g) ? PIQUENIQUE_DA_LUNA : null,
       clareira: CLAREIRA,
       ausentes: [mano, cookie, estella, jeanLuc, luna, sol, estrella],
+    });
+
+    // O DIA DE NATAL (`docs/NATAL.md`, §5): o parque enfeitado, a árvore grande no cruzamento e a turma
+    // inteira brincando. Sem o Natal (ou antes do dia 25), nada.
+    // os quatro moradores do parque (o Mano, o Cookie, a Estella e o Jean-Luc) entram na foto da turma na árvore
+    // (`eventos/natal/fotoNaArvore.ts`) pelo mesmo jeito da festa do campeão: a trava `festa` e o posto de cada um
+    // um prompt só por personagem no Natal (o Mano, o Cookie): `eventos/natal/umPromptNoNatal.ts`
+    umPromptNoNatal(w, 'villa-lobos');
+    montarNatalNoParque(w, {
+      mesaDePiquenique: mesa, piquenique: PIQUENIQUE, agua, beira: { caminho, caixa: CAIXA_DOS_CAMINHOS, livre: beiraLivre },
+      moradores: { quem: Object.values(CHAMAVEIS), trava: naMesaDePing },
+      // o show do Jean-Luc no lago congelado (só no dia em que ele congela)
+      lago: geloDoLago && patosDoShow.mae ? {
+        centro: NO_LAGO, fundura: (x, z) => geloDoLago.fundura(x, z), naBeira: (a, recuo) => agua.naBeira(a, recuo),
+        riscar: (x0, z0, x1, z1, forca) => geloDoLago.riscar(x0, z0, x1, z1, forca),
+        doTrapiche, giroDoTrapiche: GIRO_DO_TRAPICHE, comprimentoDoTrapiche: TRAPICHE.comprimento,
+        alturaDoTrapiche: TRAPICHE.altura,
+        patos: { mae: patosDoShow.mae, patinhos: patosDoShow.patinhos, outros: patosDoShow.outros, pausa: pausaDosPatos }, jeanLuc,
+      } : undefined,
+      // a pista de curling no rio congelado (só no dia em que ele congela)
+      rio: geloDoRio && cabanaDaBeira ? {
+        malha: rioMalha, gelo: geloDoRio, noRio: noRioCongelado, cabana: cabanaDaBeira,
+        maisGelo: (dentro, gelo) => { outrosGelos.push({ dentro, gelo }); },
+      } : undefined,
     });
   },
 };

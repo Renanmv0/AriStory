@@ -60,6 +60,14 @@ export interface GroundOptions {
    * reflexo. So piso de interior polido usa (a boutique da Estella).
    */
   brilho?: number;
+  /**
+   * O chao em PEDACOS deste tamanho, `[x, z]` em metros. Sem isto ele sao dois
+   * triangulos — e, com centenas de metros, a conta de profundidade perde
+   * precisao embaixo de uma camera de cena (o triangulo passa por tras dela):
+   * em certos pontos a grama aparecia por cima do asfalto ou do deque. Pedacos
+   * pequenos no sentido em que a camera olha resolvem, com a mesma imagem.
+   */
+  pedaco?: readonly [number, number];
 }
 
 export interface DoorOptions {
@@ -176,7 +184,8 @@ export class WorldBuilder {
   }
 
   ground(opts: GroundOptions): THREE.Mesh {
-    const geo = new THREE.PlaneGeometry(opts.width, opts.depth, 1, 1);
+    const [px, pz] = opts.pedaco ?? [opts.width, opts.depth];
+    const geo = new THREE.PlaneGeometry(opts.width, opts.depth, Math.ceil(opts.width / px), Math.ceil(opts.depth / pz));
     const empilhado = this.chaoAcimaDeOutro(opts.y);
     // `PlaneGeometry` da UV de 0 a 1, e nao em metros como o `ShapeGeometry`:
     // aqui o repeat precisa ser multiplicado pelo tamanho do chao para o
@@ -233,6 +242,8 @@ export class WorldBuilder {
       new THREE.ShapeGeometry(forma),
       toon(opts.color, { decal: empilhado, mapa: opts.textura }),
     );
+    // a forma não é um `PlaneGeometry`: a marca diz a quem procura o chão (a neve do Natal) que ela é chão
+    mesh.userData.chaoDaCena = true;
     mesh.rotation.x = -Math.PI / 2;
     mesh.position.set(opts.x ?? 0, this.afundarChaoDeBase(opts.y), opts.z ?? 0);
     if (empilhado) return this.decalar(mesh);
@@ -410,10 +421,11 @@ export class WorldBuilder {
    *
    * @param rot para onde o banco olha. 0 = encosto no -Z, assento para +Z.
    */
-  banco(x: number, z: number, rot = 0, cor?: number, modelo: 'praca' | 'reto' = 'praca'): THREE.Group {
+  banco(x: number, z: number, rot = 0, cor?: number, modelo: 'praca' | 'reto' = 'praca', corFerro?: number): THREE.Group {
     // o de praça (ferro fundido e ripa) é o de parque e clube; o reto, o de
-    // vestiário da escola. Os dois têm o assento em 0,53 e 1,9 de comprido
-    const peca = this.add(fundir(this.place(modelo === 'praca' ? bancoDePraca(cor) : bench(cor), x, 0, z, rot)));
+    // vestiário da escola. Os dois têm o assento em 0,53 e 1,9 de comprido.
+    // `corFerro` pinta o ferro do de praça (o bordô do pátio da escola)
+    const peca = this.add(fundir(this.place(modelo === 'praca' ? bancoDePraca(cor, corFerro) : bench(cor), x, 0, z, rot)));
     this.blockBox(x, z, 0.95, 0.35, rot);
 
     /**

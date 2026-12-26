@@ -85,7 +85,7 @@ const pendurado = () => page.evaluate(() => {
 });
 
 const abrir = async (cena, em, olhar) => {
-  await page.goto(`${BASE}/?cena=${cena}&em=${em}&olhar=${olhar}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=${cena}&em=${em}&olhar=${olhar}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   await page.waitForTimeout(900);
 };

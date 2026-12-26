@@ -15,7 +15,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 800, height: 800 } });
 // a casa é a única cena sem ajuste automático de zoom, então ?zoom vale aqui.
 // ?em põe a dupla no meio da sala e ?olhar vira os dois para a câmera.
-await page.goto(`${BASE}/?cena=casa&zoom=4.6&em=-1.6,3.2&olhar=0.785`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa&zoom=4.6&em=-1.6,3.2&olhar=0.785`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 
 await page.screenshot({ path: `${OUT}-frente.png` });

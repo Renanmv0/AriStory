@@ -342,6 +342,9 @@ exemplo de INTERIOR de comércio. O que serve para a próxima loja:
   meias-luas, extrudada para cima — o toon desenha cada canelura.
 - **Capitonê de verdade**: o pufe é torneado e cada botão afunda o tampo em
   volta dele (um sino nos vértices); o toon desenha a covinha.
+- **A luz que se vê no salão claro**: o lustre doura o tapete com a `tintaDeLuz` (que multiplica) além da poça
+  (que soma e quase some no rosa-claro), e cada móvel tem a SOMBRA DE CONTATO num lote por andar
+  (`sombrasDeContato`, ver "Luz que se vê" na skill de cenário).
 - **A escada rolante ANDA** (`world/escadaRolante.ts`, classe com `update`): os
   degraus são três `InstancedMesh` (piso, espelho, quina) reposicionados a
   cada quadro; no plano das pontas o espelho encolhe a zero e o degrau some
@@ -564,6 +567,23 @@ Três peças que SE MEXEM o tempo todo, e o molde de cada uma:
   com anéis 2 mm à frente da tampa, toco de galho e musgo.
 - **As peças que voam**: `pedrinhaDeQuicar`, `moedinha`, `peixeQuePula`,
   `libelula` (do tamanho de verdade não se vê: a cena usa 2,4×).
+
+## A passarela da beira do rio (`world/beiraDoRio.ts`)
+
+A passarela de 33 m sobre a margem do rio do Villa Lobos, na família do trapiche do lago:
+
+- **Medidas que a cena usa moram na peça** (`PASSARELA`: o `x`, as pontas, a largura, a altura do deque, o degrau,
+  onde ficam as duas escadas e onde ficam os postes): o relevo (`alturaNaPassarela`), os colisores do guarda-corpo
+  e as cordas do Natal leem dali.
+- **Tábua por tábua** atravessada, com fresta e três tons, as vigas e as estacas; o degrau da terra é uma fileira
+  de tábuas meia altura com calços; a escada tem três degraus e as duas longarinas.
+- **Guarda-corpo de corda**: os postes só do lado da água, e a corda entre eles é uma CATENÁRIA (`TubeGeometry` por
+  pontos que cedem no meio), aberta onde as escadas descem.
+- **Lampião a cada três postes**: o ferro do banco, o vidro aceso (`toon` com `glow`), o halo e a poça pintados —
+  luz de verdade nenhuma. E a boia salva-vidas.
+- Tudo pelo `acabar` (veio) e pela `fundir()`: 135 caixas, zero pares coplanares (`SO=passarela-do-rio`).
+- O que mora na linha d'água é lote: os seixos (`seixosDoRio`, semente própria — o sorteio do parque não anda), os
+  tufos e as pedras (`rock`).
 
 ## A loja de patins do Villa Lobos (`world/lojaDePatins.ts`)
 
@@ -834,6 +854,10 @@ ali só de olhar:
 As medidas que a cena usa ficam em `BALCAO_DE_TINGIMENTO` (o colisor e o
 balde). A cena chama `update` só com o mezanino à vista.
 
+**Muita madeira do mesmo veio em tons diferentes** (chalé, ponte, deque, a roda da sorte): `fundir(juntarCores(peca))`
+(`world/fundir.ts`) junta por MAPA, com a cor de cada tábua nos vértices, dentro das mesmas fronteiras da `fundir()`. Nos chalés
+tirou um quarto dos desenhos por quadro, com a foto igual pixel a pixel.
+
 **O peso, e as duas juntas que o devolveram sem mudar a imagem:**
 
 - a cartela em leque nasceu com uma textura por tira e um material por
@@ -900,6 +924,41 @@ algodão-doce saiu.
   subiram de 315 mil para 396 mil (a treliça e as gôndolas). A bilheteria de
   perto: 530 → 311 desenhos (ela passa pela `fundir()`).
 
+## O ônibus escolar dos Gatitos (`world/onibusEscolarDosGatitos.ts`)
+
+O molde de VEÍCULO PARADO caprichado sem pesar (o ônibus da cidade é o de veículo que anda):
+
+- **A chapa é textura com UV por triângulo** (`uvDaChapa`): pela normal de cada face, a lateral e o teto correm em
+  `z` (as emendas a cada 0,75 m caem entre as janelas e atravessam o teto na mesma linha) e a frente e a traseira só
+  levam o degradê. O canvas é quase branco (o material amarelo multiplica): emenda, rebite e poeira são preto fraco,
+  e o amarelo escurece sem mudar de tom.
+- **Tudo o que é impresso num ATLAS só** (`materialDoAtlas`, `noAtlas` leva o UV 0–1 para a região): letreiro, placas,
+  PARE, listras, pata e os VIDROS pintados (o céu refletido em cima, o encosto do banco embaixo, o risco de brilho). O
+  letreiro e os números têm o fundo VAZADO (`alphaTest`), para a letra ficar direto na chapa; o resto do canvas nasce
+  opaco, senão o mipmap come a beira das regiões de longe.
+- **O que se pendura na curva assenta por ela** (`naCapa`): as curvas da frente e da traseira são as mesmas que
+  desenham o perfil, e o para-brisa e as caixas das luzes de alerta são quadros com o `+Z` na normal (`lookAt`).
+- **Caixa de roda na linha do chão**: o arco começa onde o círculo cruza o chão da forma; começando na altura do
+  eixo, sobrava um dente de lataria em cada ponta.
+- Rodas e o braço de travessia pintados nos vértices, o resto de cor lisa pela `juntarPorCor`: vista do lote 280 →
+  268 desenhos com o ônibus novo. As faces coplanares (o `zfighting.mjs` não mede `quina()`) foram caçadas com a
+  caixa de cada malha alinhada no quadro da peça, com `?semFundir`: o fundo do capô no plano do da carroceria, as
+  quinas do contorno da porta de trás, e decalque a 1 mm da face (vai a 3–4 mm).
+
+## A lavagem do ônibus (`world/lavagemDoOnibus.ts`)
+
+O kit de ÁGUA que se mexe sem shader novo:
+
+- **O jato**: uma curva (`QuadraticBezierCurve3`) da ponta da pistola até onde bate, o fio translúcido refeito a cada
+  quadro por um `TubeGeometry` (só enquanto aparece), as gotas correndo por ela num lote (mais soltas longe do bico) e
+  o RESPINGO onde bate, num lote de gotas com gravidade que esticam na direção em que caem (pingo, e não bolinha). A
+  pressão abre e fecha devagar: ligando, a água despenca perto do bico e vai alcançando o alvo.
+- **O arco-íris**: uma fita em arco com as seis cores da paleta (os vértices duplicados na emenda de cada faixa, para
+  a borda ser viva), translúcida e de dois lados; ela ENTRA DESENHANDO pelo `drawRange` (os índices em ordem de arco).
+- **A mangueira solta**: um tubo pelos pontos (a saída do carrinho, deitado no chão, subindo até o engate da pistola),
+  refeito a cada quadro.
+- **De mão, em escala chibi** (a esponja e a pistola, 1,4×), com os pontos que a cena lê pelo NOME (`ponta`, `engate`).
+
 ## O ônibus da cidade (`world/onibusDaCidade.ts`)
 
 O ônibus urbano detalhado (pedido do Renan: as mesmas cores do `bus()` de
@@ -948,6 +1007,589 @@ letreiro (`trocarDestino`). O molde de VEÍCULO:
 - **O peso**: no ponto, 711 → 689 desenhos por quadro com o novo no lugar do
   velho, e 469 mil → 502 mil triângulos (~34 mil o ônibus); as cenas do
   parque e do clube têm 33 malhas a menos (66 soltas do velho, 33 do novo).
+
+## O ponto de ônibus (`world/pontoDeOnibus.ts`)
+
+O abrigo dos cinco pontos (`docs/ONIBUS.md`), no lugar do `busStop()` do kit, que saiu. O molde de peça de rua COM LETRA:
+
+- **Letra que se lê desta câmera mora na TESTEIRA** (a face da frente e a de trás), e não debaixo do telhado: a câmera de
+  34° nunca vê o que está dentro de um abrigo. O destino vem escrito nela, com a bolinha da cor da linha.
+- **Todo o impresso de um ponto num ATLAS só** (testeira, painel, pictograma): um material, um desenho. Sem `glow`: com
+  ele o verde-garrafa do fundo virava cinza e o mapa desbotava.
+- **O painel fica a 4,2 m do meio e encostado no fundo**: mais perto a testeira o tapa, e no meio da calçada ele fecha a
+  passagem (na frente da casa não se chegava ao ponto). Calçada de 2,5 m: conte 0,42 de cada lado do corpo.
+- **`userData.neveAcima`** diz a partir de que altura neva na peça no Natal (aqui 2,2: o telhado, e não o banco).
+- A placa de seta (`setaDoOnibus`) tem um braço por destino, cada um na cor da linha, escrito dos dois lados.
+
+## O Bebito Mobile (`world/bebitoMobile/`)
+
+O carro do casal (`docs/BEBITO-MOBILE.md`). É o molde de **veículo OCO** (com
+cabine de verdade, que se vê pelos vidros) e de **peça montada por FICHA DE
+DADOS**. O ônibus da cidade é caixa extrudada com bisel; caixa não fica oca
+nem redonda em planta, então a lataria do carro é uma superfície própria:
+
+- **A pele de fatias** (`pele.ts`): a PLANTA é uma superelipse
+  (`meiaLargura(z)`: a largura vai a zero nas pontas, e a frente e a traseira
+  fecham sozinhas); o PERFIL de cima é o desenho de lado (`topoEm(z)`); e cada
+  FATIA (`secao(z)`) é um arco de 25 pontos com NOME (o pé, a cintura, o pé e
+  o alto do vidro, a quina, o teto). Onde tem roda, a soleira sobe pelo arco
+  da caixa de roda: a boca é a própria borda da lataria.
+- **A grade cai nas bordas** (`estacoesFixas`): janela, coluna, porta e
+  para-brisa são linhas da grade, então lataria, capota e vidro são só uma
+  escolha de quadradinho (`regiaoDaCelula`) com a borda reta. A borracha do
+  vidro é um tubo pelo contorno do mesmo retângulo de índices; o friso de
+  cromo, o corte da porta e o aro da caixa de roda, idem.
+- **Estação "grudada" é perto em `z` E em largura.** Na ponta o carro fecha
+  em milímetros de `z`; tirando por `z` só, a cara do carro ficava sem
+  colunas (as estações da ponta são amostradas pela LARGURA).
+- **A normal vem da vizinhança da grade** (alargando a janela onde os nós
+  coincidem), e as três malhas a dividem: a luz não quebra na emenda entre a
+  lataria, a capota e o vidro.
+- **Pregar coisa na lataria**: `naPonta(x, y, frente)`, `noLado(z, y, lado)`
+  e `porCima(x, z)` devolvem o ponto e a normal (já com a deitada da
+  traseira, `deformar`), e `pregar()` assenta a peça com o `+Z` na normal.
+  Farol, lanterna, placa, adesivo, maçaneta: tudo passa por aí. O `naPonta`
+  vale só na parte EM PÉ da cara (abaixo da quina): acima, a lataria já
+  curvou para dentro e a peça boia.
+- **O teto sai** (`mostrarTeto(false)`): tudo da cintura para cima mora no
+  grupo `teto`, e o corte cai na cintura, que já é uma emenda (o friso). O
+  que dá grossura à porta com o teto fora é o FORRO (a mesma pele, 4,5 cm
+  para dentro e do avesso) e a pestana entre os dois.
+- **O carro cresce 10% no fim, e quem senta não.** Perto do corpo chibi (a
+  cabeça tem 60 cm, 75 com os cachos) o carro do tamanho de verdade era de
+  brinquedo, e os dois sentados encostavam a cabeça um no outro. A
+  carroceria e o lote das rodas ganham a escala; as âncoras de sentar levam
+  a escala inversa. `scripts/bebitoMobile.mjs` (`SO=lugares`) senta a dupla
+  e mede a folga.
+- **O vidro de trás não acompanha a queda do teto**: acompanhando, o alto
+  dele ficava caído no meio, como uma rede. Na tampa ele é uma linha reta.
+- **Banco e caixa de roda não ocupam o mesmo lugar**: o banco de trás da
+  largura da cabine, em cima das caixas de roda, entrava nelas e aparecia
+  pela boca do para-lama. O carro ganhou 40 cm no MEIO (as estações da pele
+  são todas relativas às constantes: esticar foi mudar `A` e meia dúzia de
+  números), e o banco inteiriço fica À FRENTE das caixas de trás.
+- **A caixa de roda acompanha a planta**: um meio cano reto, da largura do
+  carro no eixo, saía pela lataria nas pontas do arco (onde o carro já
+  estreitou) e aparecia como uma aba escura embaixo do para-choque. A beira
+  de fora dele segue `meiaLargura(z)`.
+- **Linha em cima de superfície curva é FILETE, não tubo** (`friso()`): o
+  `TubeGeometry` gira o próprio corte ao longo da curva (o quadro de Frenet)
+  e, com poucos lados, o traço engrossa e afina; a curva que passa pelos
+  pontos estufa nas quinas, cada uma de um jeito, e a amostragem por
+  comprimento não cai nelas. O Renan viu: "as janelas parecem desalinhadas,
+  o traço meio wobbly". O filete recebe o ponto E A NORMAL da lataria, monta
+  o corte (meia-cana) no quadro tangente × normal, e arredonda as quinas
+  ANDANDO pela linha, todas com o mesmo raio (medir pelo ponto vizinho dava
+  um raio em cada quina, porque perto das caixas de roda os pontos são
+  miúdos). Raio de quina ≤ 2,5 × a meia largura do filete: a ponta viva do
+  vidro fica debaixo dele. E a janela acaba onde o vidro ainda tem um palmo
+  de altura — terminando numa lasca, a borracha se embolava na ponta. Tubo
+  continua valendo para o que está NO AR (para-choque, bagageiro, antena).
+- **Encosto que deita**: a origem do grupo é o PÉ do encosto (a dobradiça,
+  na beira de trás do assento, meia grossura abaixo do topo). Em pé ele sobe
+  inclinado; deitado (`rotation.x = −π/2`) a face da frente vira colchão,
+  rente ao assento — e o comprimento dele é o vão até o banco de trás. Com
+  os dois bancos inteiriços, deitar os encostos da frente dá uma cama da
+  largura da cabine (`deitarEncostos`), e a âncora de deitar (`carro.cama`)
+  segue o padrão da cama do quarto: `−π/2` em X, os pés no `+Z`, a altura do
+  colchão mais meio corpo.
+- **A ficha** (`ficha.ts`, sem three: o save a importa): a pintura, a placa
+  e as VAGAS — cada vaga com os seus lugares, cada lugar um encaixe com nome
+  no modelo (`vaga:painel:0`). O catálogo dá o id, a vaga e a ORIGEM de cada
+  detalhe; `normalizarFicha` conserta o que vem do save. Detalhe novo é uma
+  entrada no catálogo e um modelo (`acessorios.ts`) ou um desenho
+  (`impressos.ts`) — o teste cobra que todo id monte.
+- **Os impressos são UM atlas** (`impressos.ts`): a placa, os adesivos, o
+  rádio e os relógios pintados num canvas só, e cada um é uma plaquinha com
+  o UV no pedaço dele. O adesivo entra como IRMÃO do encaixe (sem nome), e
+  a `fundir()` junta todos numa malha; o encaixe continua lá, com nome.
+- **O que balança diz que balança**: grupo com nome e
+  `userData.balanca = { x: [amplitude, velocidade], z: […] }` (a cabeça de
+  mola do Jean-Luc, o girassol, a estrela, o pompom, o chaveiro). O carro os
+  acha sozinho e balança mais andando e no solavanco.
+- **Miniatura de personagem copia as PEÇAS dele**: o primeiro Jean-Luc de
+  painel (pato branco, camisa azul, chapéu azul) parecia outro pato famoso.
+  O do jogo tem a boina larga tombada, a camisa creme de gola vermelha, a
+  bandeirinha e a raquete — com elas, é ele.
+- **A PORTA que gira** (`carro.abrirPorta(sim)`, `portaAberta`): a porta do
+  motorista (a da frente, do lado `+X`) NÃO é uma peça colada: ela sai da PRÓPRIA
+  pele. As células da grade (os nós 0 a 5 da soleira à testeira, entre as beiras da
+  porta) viram um grupo à parte (`porta-do-motorista`) com o pivô na dobradiça da
+  frente — a lataria, o forro, a maçaneta e o friso da cintura na `folha`, e a janela
+  com a borracha e a testeira num subgrupo com nome (`porta-cima`) que some com o
+  teto. Fechada é a MESMA pele (as normais vêm da mesma grade; o que se parte, como a
+  moldura da janela da frente no quebra-vento, usa as mesmas linhas). Aberta, a borda
+  do buraco é uma fita de borracha da lataria até 4,5 cm para dentro (a pele é uma
+  superfície só), 4 mm DENTRO da pele — rente, a ponta brigava com a lataria e
+  pontilhava a quina — e **da cintura para cima o batente é do `teto`**: sem teto,
+  sobrava um poste no ar. Abre pelo `rotation.y` NEGATIVO (≈ −1,15 rad); o teste mede
+  que a beira de trás vai para fora, e não a foto.
+- **O peso**: a borracha dos vidros em tubo eram 5 mil triângulos; em
+  filete, menos da metade, e mais bonita. O carro inteiro: 274 malhas → 43
+  depois da `fundir()` e da `juntarPorCor`, ~35,5 mil triângulos.
+- **Face coplanar em caixa de quina redonda**: o `SO=coplanar` do teste mede
+  a caixa envolvente de cada `quina()` não girada, com `?semFundir` (achou a
+  borda da mantinha no plano da dobra de cima).
+
+## A frente da casa do Ari (`world/frenteDaCasa.ts`)
+
+A casa por fora, o muro, os portões e a garagem — nasceram com o Bebito
+Mobile e só aparecem com a chave dele (`eventos/BebitoMobile.ts`). A segunda
+versão veio de um pedido do Renan depois da primeira foto: a casa mais funda
+("parece minúscula"), muro com planta verde no lugar da cerquinha branca,
+portão moderno na garagem.
+
+- **`fachadaDaCasa(cores?)`** — a casa térrea de telhado de duas águas, com
+  8,2 m de fundo. Cada parede é um QUADRO (a face de fora em `z = 0` dele): a
+  da frente tem o RECORTE da porta (ela toca o chão) e os furos das janelas;
+  as duas laterais são quadros girados com dois furos cada. A janela é uma
+  função (`janelaEm`) que serve aos três: caixilho branco dentro do vão,
+  cruz, vidro, cortina, peitoril, venezianas e, na frente, a floreira. A
+  porta é a MESMA `portaDaRua` de dentro; telha em fiadas em canvas, testeira
+  no beiral, oitões com o óculo redondo do sótão, chaminé. Medidas em
+  `FACHADA`.
+- **Casa funda pede telhado mais deitado**: com a inclinação da casa rasa, a
+  cumeeira dobrava a altura da casa. E a lateral, que na casa funda é a
+  maior parede à vista da câmera, lisa parecia um muro — por isso as janelas.
+- **Caixilho: o montante é inteiro, mais alto e mais grosso; a travessa fica
+  ENTRE os dois.** Com a mesma medida, as faces da frente e de cima
+  coincidiam nas quatro quinas (o `zfighting.mjs` só viu quando a vizinha
+  passou a usar caixa reta — a `quina()` ele não mede).
+- **As cores são parâmetro** (`CoresDaFachada`), e `vizinha: true` dá a
+  VERSÃO LEVE do mesmo molde para casa de fundo: porta lisa, sem lampião,
+  caixilho e palheta em caixa reta, lateral sem veneziana — ~7 mil
+  triângulos contra 25 mil.
+- **`pergoladoDaGaragem()`** — garagem de câmera isométrica NÃO tem telhado
+  fechado (esconderia o carro): duas vigas de aço grafite, três pilaretes e o
+  ripado de madeira por cima, a cada 46 cm (a 36 ele já tapava o carro). O
+  `alto` deixa passar o carro com o laço no teto.
+- **`muroDoJardim(comprimento, alto)`** e **`pilarDoMuro(alto, luz)`** — o
+  pano de reboco, a faixa de pedra no pé e o capeamento de grafite, cada um
+  de uma largura (nenhuma face no plano da outra). A arandela do pilar é
+  luz pintada: a face de baixo acesa e um leque fraco na parede (forte, o
+  pilar virava um borrão branco).
+- **`portaoSocial()`** — quadro de aço e ripado deitado (`ripado()`), a folha
+  no grupo `folha-do-portao` com a dobradiça na ponta; a cena gira.
+- **`portaoDeCorrer()`** e **`trilhoDoPortao()`** — o portão da garagem. A
+  folha (`folha-do-portao-da-garagem`) é centrada e a cena anda o
+  `position.x` dela; o trilho, o motor e o guia de cima são a peça parada.
+  **Portão de correr não tem verga**: o Bebito Mobile é mais alto que o
+  portão (o carro é grande perto do corpo chibi), e com basculante o laço
+  batia. Ele corre por DENTRO do muro vizinho, então esse muro precisa ter o
+  comprimento do portão, e nada pode morar na faixa do trilho.
+- **`painelDoPortao()`** — o interfone e a boca de cartas, chumbados no pilar.
+
+## As plantas do jardim (`world/plantasDeJardim.ts`)
+
+(Desde 2026-11-12 elas não estão mais plantadas no jardim da casa — o chão
+ficou limpo para o Ari decorar, `docs/QUINTAL.md`. O kit continua: é dele
+que sai o catálogo de plantas do quintal. Para ver as peças, o histórico do
+`scenes/frenteDaCasa.ts` no commit `149cecd` tem o jardim montado.)
+
+O Renan achou os canteiros redondos de tijolo "sem graça" e pediu plantas
+novas e bem feitas. Este é o molde de PLANTA DE JARDIM, e serve a qualquer
+cenário:
+
+- **Cada espécie é UM LOTE para o jardim inteiro.** A função recebe a lista
+  dos pés (`{ x, z, escala, semente, cor }`, no mundo) e devolve um grupo com
+  um a três `InstancedMesh`: `hortensias`, `lavandas`, `capins`, `agaves`,
+  `margaridas`, `costelasDeAdao`, `heraNosMuros`. Seis hortênsias são três
+  desenhos. O `buxinhoNoVaso()` é peça única (vai na `fundir`).
+- **A folha é a `fita()`**: nasce em pé, de altura 1, arqueando para o `+Z`,
+  DOBRADA EM V na nervura — dobrada ela pega luz de um lado e sombra do
+  outro. A lâmina do capim, a agulha da lavanda, a haste da flor, a folha
+  larga da hortênsia e o talo da costela-de-adão são a mesma função com
+  outra largura e outro arco. Quem aponta cada cópia é `apontar(p, frente,
+  cima, escala)` (o `+Z` da peça em `frente`, o `+Y` o mais perto de `cima`).
+- **Duas matérias na mesma geometria, pela cor do vértice**: a haste verde e
+  a espiga roxa da lavanda, o talo e a pluma do capim (`trianguloDoFuso`: uma
+  fila de anéis ao longo do mesmo arco da haste), a borda clara e o espinho
+  escuro do agave. A cor por cópia multiplica por cima.
+- **Vento** (`core/shaders.ts`): o que é fino e alto balança — capim,
+  lavanda, margarida. A geometria tem altura 1 e a cópia escala (o peso do
+  vento é a altura LOCAL); a flor nasce já na ponta da haste e divide a
+  matriz com ela (o truque da taboa). Planta de vento é `semSombra`.
+- **Hortênsia**: um domo de folhas largas pela espiral de Fibonacci (cada
+  uma apontando para fora, caindo mais quanto mais embaixo) e as bolas de
+  flor: um miolo escuro coberto de florzinhas de quatro pétalas, cada bola
+  puxando um tanto para o lilás.
+- **Costela-de-adão**: a folha é um leque do talo até a borda amostrado nas
+  alturas dos RASGOS (o começo, o meio e o fim de cada um) — é o rasgo que
+  diz o nome da planta.
+- **Hera no muro** (`heraNosMuros(muros)`): maciços por cima do capeamento,
+  caindo pelos dois lados, mais fundo no meio de cada maciço, com fios que
+  descem mais que o resto; as folhas da camada de baixo são mais escuras. O
+  lado de FORA (o que ganha mais folha) é o da esquerda de quem vai de `a`
+  para `b`.
+- **O que a foto de perto corrigiu**: a pluma do capim gorda e em gomos
+  fortes lia como CRISTAL (ficou fina, comprida, com a cintura ondulando de
+  leve); a folhinha do buxinho em pé virava OURIÇO (topiaria é aparada: a
+  folha deita na bola); a florzinha de ponta muito funda deixava a bola de
+  hortênsia espinhuda.
+- **Chão de canteiro** é conta de distância (`world/caminhos.ts`:
+  `caixaRedonda`, `capsula`, `uniaoSuave`, `beiraTorta`, `mancha` com passo
+  de 12 cm) pintada com `cascaDePinus()` ou `pedrisco()` — canteiro não tem
+  beira de régua.
+
+## A lambreta da Estella (`world/lambretaDaEstella.ts`)
+
+O primeiro veículo de personagem do PARQUE (`docs/LAMBRETA-DA-ESTELLA.md`), e o
+molde de veículo que CARREGA alguma coisa de cômico:
+
+- **Quem pilota é o bicho, quem senta é o veículo**: a Estella ganhou a pose
+  `pilotando` (o contrato da moto do Capy: corpo inclinado para trás, patas da
+  frente nas manoplas, a cabeça descontando a inclinação) e `apoioDoCapacete`
+  (a cabeça). O capacete e os óculos de aviador são do veículo, pendurados
+  nela; os óculos de costura e o laço saem enquanto ela pilota.
+- **Carga que balança é uma CADEIA de blocos** (cada um filho do de baixo,
+  como os gomos de um rabo), cada bloco um lote com a cor por cópia: a torre
+  ginga e o topo chega depois. A inércia é uma mola que o tranco da
+  aceleração empurra (`update` calcula a velocidade pela distância).
+- **Roupa dobrada não é caixa**: a primeira pilha, de lâminas retas e cores
+  escuras, lia como estante de livros. O que leu como roupa foi a almofadinha
+  (contorno de quina redonda extrudado com bisel GORDO), a base larga
+  transbordando, pontas de pano caindo pelas beiradas (uma malha de cor por
+  vértice por bloco) e as cores claras do catálogo.
+- **O lado da carga decide a foto**: o sidecar vai do lado de FORA da pista.
+  A câmera da conversa vem do lado do Bebito, e a dona fica na frente da
+  pilha; do outro lado, a torre a tapava.
+- **Atalho de teste** `?lambreta=x,z,giro` (como o `?carro=`): parada numa
+  cena, para `scripts/lambreta.mjs` fotografar de perto. Na estrada, a câmera
+  da conversa manda e a do teste é ignorada.
+
+## A Kombi de sorvete do Mano (`world/kombiDoMano.ts`)
+
+O segundo veículo do PARQUE (`docs/KOMBI-DO-MANO.md`), e o molde de veículo
+de CAIXA com um personagem ao volante e uma janela que abre:
+
+- **Kombi é um PERFIL extrudado com bisel**, não caixa: o de lado (com a
+  frente redonda e o recorte da cabine) em duas cores, a saia de baixo e a
+  parte de cima, e o V do nariz como uma geometria própria por cima. A saia
+  é chocolate COM GRANULADO numa textura de canvas — é o granulado que diz
+  "sorvete" de longe.
+- **Faróis são olhos**: farol redondo, blush embaixo, emblema no meio. Num
+  carro de bicho, a cara do carro lê antes do motorista.
+- **O que se abre é um grupo com pivô na dobradiça** (o toldo, a franja e a
+  bancada), e uma `abertura` de 0 a 1 que o `update` persegue — fechada na
+  estrada, aberta na conversa. O que está em cima da bancada só aparece com
+  ela quase aberta.
+- **Neve que escorre é um lote**: a tampa fofa e as gotas como cápsulas de
+  comprimento sorteado (com semente), curtas em cima da janela onde o toldo
+  abre.
+- **Motorista alto numa cabine baixa**: o chapéu de casquinha do Mano passava
+  45 cm do teto. A saída não foi encolher o Mano até sumir: ele ganhou
+  `mostrarChapeu(false)` e, ao volante, vai de quepe de papel de sorveteiro
+  (baixinho) pendurado no `apoioDoChapeu`. Confira a cabeça NO MEIO do
+  para-brisa, com foto de frente e de perto.
+- **Efeito que vai de um veículo ao outro** (o ar gelado): a geada é filha do
+  BEBITO (anda com ele) e os flocos são do MUNDO (saem da Kombi, que anda
+  separada), com o ponto de saída passado como função (`pontoDoArGelado`),
+  porque ele anda. A geada cobre o vidro de coluna a coluna: a largura por
+  linha sai da própria pele (o arco do nó 12 ao 7), e não de uma constante —
+  com uma meia largura fixa ela era um retângulo colado no meio do vidro.
+- **Atalho de teste** `?kombi=x,z,giro` (e `&conversando`, a janela aberta).
+- **Estacionada, o lado que importa vira para a câmera**: no estacionamento do
+  Villa Lobos ela entra de RÉ (`KOMBI_NO_PARQUE`, giro `+π/2`), e não de nariz
+  para a rua como os vizinhos — a câmera vem do `+X/+Z`, e é assim que se veem
+  a cara e a janela de venda. Veículo parado é fundo: `KombiDoMano(true)`
+  junta tudo e não monta o Mano.
+
+## O carrinho do Cookie (`world/carrinhoDoCookie.ts`)
+
+O terceiro veículo do PARQUE (`docs/CARRINHO-DO-COOKIE.md`), e o molde de
+veículo MIÚDO de pele própria com um bicho GRANDE dentro:
+
+- **A graça é a escala, então não se encolhe o bicho.** O Cookie vai do
+  tamanho de sempre e o carro é medido EM VOLTA dele: a barriga no piso, as
+  patas escondidas (`visible = false` na pose), o lombo e o quepe por cima. O
+  carro é conversível justamente porque nada caberia embaixo de um teto.
+- **A pose de veículo mora no `animar` do bicho**, num campo que nasce
+  desligado (`noCarrinho: PoseNoCarrinho | null`): o `animar` reescreve a
+  orelha e a tromba a cada quadro, e o que o veículo mexesse por fora seria
+  desfeito. O veículo só preenche a pose (o vento, a tromba, o olhar).
+- **Orelha para fora é conta**: o leque do Cookie alcança 0,78 do meio,
+  aberto; o corpo dele tem 0,6 de meia largura. Para a orelha PASSAR da
+  lataria ela estica no comprimento (1,7×) e a ponta cai por cima da porta
+  (a rotação em ordem `'ZYX'`: primeiro abre, depois cai). O teste mede
+  quanto ela passa da lataria.
+- **A pele de fatias, em miniatura**: planta de superelipse (`meiaLargura`),
+  perfil de lado (`altoDaTampa`), a fatia em três nós de baixo, cinco de
+  ombro e três de tampa, até a beira do buraco da cabine (`meiaCabine`).
+  Onde não tem buraco as duas beiras são o mesmo ponto: a normal delas é a
+  média (sem isso o capô ganha uma costura no meio). A pele saiu DO AVESSO
+  na primeira foto (via-se o forro creme no lugar do rosa): confira o
+  sentido dos triângulos pela cor.
+- **Caixa de roda acompanha a planta**: o meio cano reto, da largura do
+  carro no eixo, saía pela lataria nas pontas do arco (duas barbatanas
+  pretas). Ela é uma fita da boca do para-lama para dentro, ponto a ponto
+  pela pele. E o forro da cabine recua onde tem roda.
+- **Adesivo em lata curva é malha assentada** (`adesivoNaLateral`): um disco
+  em anéis com cada vértice posto na pele, 8 mm para fora. Plano reto em
+  cima de bolha fica com a beira boiando.
+- **Furo num vidro não precisa ser furo**: o vidro é transparente, e o anel
+  de borracha em volta de onde a tromba atravessa é o que diz "furo".
+- **A mola conta a história**: com ele dentro a traseira afunda, as rodas
+  abrem e o carro tomba para o lado de quem conversa; vazio, no
+  estacionamento, o mesmo carro fica nivelado.
+- **O que se entrega voa**: a tromba não alcança o Bebito (são 2,5 m). Ele
+  estende a caixinha, e os docinhos voam num arco no referencial do carro
+  (que está parado na conversa) até um alvo dado no mundo.
+- **Atalho de teste** `?carrinho=x,z,giro` (`&conversando`, `&oferecendo`,
+  `&andando=7`, `&vazio`).
+
+## O 2CV do Jean-Luc (`world/doisCavalosDoJeanLuc.ts`)
+
+O quarto veículo do PARQUE (`docs/DOIS-CAVALOS-DO-JEAN-LUC.md`), e o molde de
+carro com ESTUFA (vidro de lado, colunas e calhas) em cima da pele de fatias:
+
+- **A pele de baixo para na cintura** (o buraco da cabine é do tamanho dela,
+  com um peitoril estreito), e a estufa são malhas à parte que acompanham a
+  lata: cada vidro é um `PlaneGeometry` dobrado por uma função `(u, v)`
+  (`noParaBrisa`, `noVidroDeLado`, `noVidroDeTras`), e as colunas e calhas são
+  tubos pelas MESMAS funções nas beiras (`u = ±1`, `v = 1`) — o vidro e a
+  moldura não se desencontram.
+- **Nariz chato é o expoente da superelipse**: a planta usa 4,2 na frente e 2,7
+  atrás; com o nariz redondo, a grade boiava na frente das quinas.
+- **Para-lama solto é meio cano em arco** (`geoDoParalama`): a beira de dentro
+  entra 3 cm na lata, a de fora passa da roda, as pontas afinam para o cano
+  sumir na lata em vez de acabar em degrau; o de trás tem a SAIA (um nó a mais
+  por estação, descendo em pé). A face se acerta sozinha (o alto do arco aponta
+  para cima).
+- **O que vai no teto tapa quem dirige**: a mesa de ping pong nasceu no teto,
+  e de cima ela escondia o Jean-Luc e os óculos — foi para o bagageiro de trás.
+- **Bicho pequeno ao volante vai EM PÉ e um tico maior** (1,35×), em cima de um
+  caixote, com a cabeça passando da testeira do para-brisa: o que importa nele
+  (os óculos escuros) fica no ar, e não atrás de vidro tingido. O teste mede a
+  altura da cabeça contra a testeira.
+- **Acessório no rosto de bicho mora na cabeça dele, e o vão é medido**: os
+  óculos (`oculosEscuros()`) têm as lentes na frente das pupilas, acima do bico
+  e abaixo da aba da boina — o `scripts/doisCavalos.mjs` mede as três.
+- **A pose de veículo mora no `animar` do bicho**, como no Cookie e no Mano
+  (`aoVolante`, nascendo `null`, e toda escrita dentro do `if`). O objeto que
+  muda de mão (a raquete) é reapontado UMA vez (`raqueteNaJanela`), só no
+  bicho do carro.
+- **Bolinha que voa entre dois veículos** anda no referencial do carro (parado
+  na conversa) até um alvo dado no mundo, e PARA NO AR enquanto a hora certa
+  corre (câmera lenta), em vez de tentar casar o voo com o dedo de quem joga.
+- **Atalho de teste** `?doisCavalos=x,z,giro` (`&conversando`, `&raquete`,
+  `&andando=7`, `&vazio`).
+
+## A guarita do clube (`world/guaritaDoClube.ts`)
+
+A casa da Gina na portaria, refeita maior para a dupla trabalhar lá dentro
+(`docs/PORTARIA-DO-CLUBE.md`). O molde de PRÉDIO PEQUENO DE BALCÃO que se
+ENTRA:
+
+- **Kit de prédio de rua em miniatura**: parede extrudada com furo (o guichê,
+  as janelas) e a PORTA como recorte no contorno, o `contorno()` no plinto, no
+  friso e na cornija, pilastras de `rebocoComFrisos` 4 cm para fora das duas
+  faces (por dentro sobram no canto: as bancadas param antes delas).
+- **Telhado de quatro águas sem conta de ângulo**: cada água é UMA função
+  (`agua(L, r)`: a beira em `z = B`, a cumeeira em `z = 0`) girada e posta —
+  a da frente e a de trás são trapézios, as dos lados triângulos (`r = 0`), e
+  todas caem a mesma distância `B`. UV em metros na encosta (a telha em canvas
+  corre na fiada). Espigões e cumeeira em tubo, testeira e lambrequim por cima
+  das emendas.
+- **O que é de dentro tem que poder ser visto**: tudo acima do topo da parede
+  (telhado, forro, placa, catavento) mora no grupo `teto`, a folha da porta na
+  `dobradica`, e as medidas que o teste lê ficam em `userData.medidas`. Tirar
+  o teto NÃO basta para a isométrica: parede de 3,4 do lado da câmera esconde
+  ~3 m de piso — a sala sem teto se vê por uma câmera de cena por cima.
+- **A regra do balcão**: a beira do telhado sai 26 cm e o guichê vai até 3,0
+  (a cabeça da Gina chega a 2,9 e 39 cm para fora); o meio do guichê e do
+  balcão fica vazio, e as folhas de vidro correm para as quinas.
+- **Antes da `fundir()`, a `juntarPorCor`**: as miudezas de cor lisa viram uma
+  malha — 39 malhas e ~25 mil triângulos a guarita inteira.
+- Coplanar em peça arredondada (a soleira no plano do piso, as réguas da porta
+  no plano da de cima, o teclado atravessando o telefone) achado com a caixa
+  envolvente de cada malha no quadro da peça, com `?semFundir`.
+
+## A mesa da portaria e o elevador do balcão (`world/mesaDaPortaria.ts`, `world/visitantesDaPortaria.ts`)
+
+As peças da cena do minigame da Portaria (`scenes/portaria.ts`), vistas de
+PERTO, em primeira pessoa, por quem está sentado no meio da guarita:
+
+- **Mesa que se lê de perto**: papel de verdade em cima da mesa é
+  `pinturaAcesa` (sem luz) — o miolo da guarita fica na sombra do telhado, e
+  papel de ler não pode escurecer. UM `PapelPintado` POR TIPO de papel, a cena
+  inteira, redesenhado a cada visitante (`toon({mapa})` e `pinturaAcesa`
+  cacheiam pela textura e nunca soltam: textura nova por visitante vazaria um
+  material por vez).
+- **Deitado e de frente para quem senta**: quem olha o guichê (`+Z`) tem a
+  direita da tela no `−X`. O plano do papel deita com `rotation.set(−π/2, 0,
+  π)`: o alto da folha para o guichê, a esquerda da folha na esquerda da tela.
+- **O que mora embaixo do balcão de fora**: o tampo de madeira do balcão entra
+  30 cm pela parede (z de 1,45 a 1,75, a 1,18–1,25 de altura) — peça alta da
+  mesa (o carimbo, o calendário, a luminária) fica antes de `z = 1,4`.
+- **O carimbo que bate de verdade**: as etapas são pontos (casa, almofada,
+  papel, de volta) e a tinta entra no papel no quadro do contato
+  (`redesenhar` com o carimbo).
+- **Bancada 3D de tocar**: `eventos/portaria/alvosDaBancada.ts` registra documentos,
+  campainha, carimbos, consultas e itens com áreas de toque invisíveis e realce.
+  Só esses alvos usam `duranteTrava: true`; o jogador continua sentado. A cena
+  desliga os alvos durante animações, falas ou leitura no painel. `mudarVista`
+  recolhe a leitura sem chamar `fechar()` (que encerra balões e expediente).
+- **Entrega pela mão/pata/asa**: `Bicho.membroDeEntrega` é opcional; a adaptação
+  `VisitanteDeVerdade` guarda a pose natural, aplica o gesto e a restaura antes
+  do próximo `update`. `pontoDaEntrega()` alimenta os trajetos de receber e
+  devolver de `MesaDaPortaria`. Não anexar o papel por `add` trocando sua escala.
+- **Sacola no balcão**: `world/sacolaDaPortaria.ts` apresenta somente os itens
+  do visitante. A animação usa o relógio da cena; o proibido fica nos achados,
+  o permitido volta à bolsa. Ler `docs/PORTARIA-BANCADA.md` para os testes.
+- **O ELEVADOR DO BALCÃO**: a guarita é de girafa (balcão a 1,25, a altura da
+  cabeça da dupla) e quase todo visitante é menor; o disco num pistão de três
+  gomos sobe cada um até o alto da cabeça chegar a 1,95
+  (`alturaDoElevador(modelo)` mede pela caixa das malhas). O `Bicho` não
+  escreve o próprio `y`, então a cena só copia a altura do disco nele.
+- **O elevador sobe pelo ROSTO, não pelo alto**: quem declara
+  `alturaDoRosto` (os visitantes novos) põe o meio da cara a 1,74; os outros,
+  o alto da caixa a 1,95 — com a caixa, o black power da Alpacina empurrava a
+  cara para baixo do balcão.
+
+## O carrinho de golfe da Gina (`world/carrinhoDeGolfeDaGina.ts`)
+
+O primeiro veículo novo do CLUBE (`docs/CARRINHO-DE-GOLFE-DA-GINA.md`), e o
+molde de veículo ABERTO dos lados com um bicho de PESCOÇO que não cabe em teto:
+
+- **O que passa pelo teto precisa de saída para o lado**: o toldo nasceu com um
+  furo oval no meio, e para o pescoço descer até a janela do Bebito ele teria
+  de atravessar a lona. Virou um RECORTE em meia-elipse aberto na beira (a
+  forma do toldo com o recorte no contorno, e não `hole`), com a gola de lona
+  em tubo dando a volta nele, e o lambrequim em dois pedaços, um de cada lado.
+- **Esticar até o vizinho é deitar o pescoço por baixo do teto**, e não por
+  cima: por cima, o pescoço ficava deitado na lona e a cabeça parava na beira.
+  O gomo de baixo deita, os outros descem de leve, e a cabeça sai pela lateral
+  aberta na altura da janela. O veículo ENCOSTA no Bebito na parada (a
+  conversa muda a faixa dele, devagar) e para um tico à frente: o alcance é
+  conta, e o teste mede a distância do carimbo até o selo.
+- **Cabeça em cadeia girada**: com o pescoço tombado 1,8 rad para o lado, girar
+  a cabeça em `XYZ` misturava tudo. No carrinho ela usa a ordem `ZYX` (levanta
+  o nariz, vira para a janela, desfaz o tombo), só dentro do `if` da pose.
+- **Bicho grande deitado num banco dobra as pernas**, em vez de sumir com elas
+  (o Renan perguntou: "e as perninhas dela?"): cada perna deita no comprimento,
+  encurtada, com o joelho na frente e o casco atrás à vista. E a pose mexe em
+  TODAS as malhas da perna (a perna, o joelho, o casco): a lista `patas` do
+  bicho só tinha a perna.
+- **Painel que conta o ofício**: rádio comunicador, garrafa térmica e a
+  prancheta de sócios em canvas — é o que diz "portaria" de perto.
+- **O presente que muda o Bebito**: a ficha ganhou uma vaga nova
+  (`paraBrisa`) e o carro ganhou `colarAdesivo` (cola a plaquinha do atlas no
+  encaixe na hora, sem remontar o carro). Ponto em vidro inclinado sai do
+  `porCima` da pele, e não do `naPonta` (que acha a cara em pé e caía no capô).
+- **Atalho de teste** `?golfe=x,z,giro` (`&conversando`, `&esticando`,
+  `&andando=7`, `&vazio`).
+
+## O conversível da Tia Liz e das irmãs (`world/conversivelDaTiaLiz.ts`)
+
+O primeiro carro da turma da ESCOLA (`docs/CARROS-DA-ESCOLA.md` §2), e o molde
+de carro ANTIGO com QUATRO bichos dentro:
+
+- **Carrão de rabo de peixe na pele de fatias**: a planta comprida
+  (superelipse 3,4 na frente, 3,0 atrás), o capô reto e longo, a cintura baixa
+  e a cabine aberta; os rabos de peixe são um perfil extrudado com bisel por
+  cima do para-lama, com a lanterna de foguete na ponta. Faixa pintada na
+  lateral (a lança amarela, a faixa de pano) é uma FITA ASSENTADA na pele
+  (`geoNaLateral`), e não plano reto.
+- **Bandeira em peça, e não em adesivo**: o arco das oito estrelas é de
+  estrelas extrudadas deitadas no capô, abrindo para o nariz (o arco certo é o
+  que se lê DE FRENTE para o carro); o vermelho entra como filete, e o azul e o
+  amarelo já são as cores do carro.
+- **Quatro bichos, quatro poses**: cada um pela ferramenta que ele já tinha —
+  a coelha sentada pelo `sentarEm` do `Bicho` (numa almofadinha, para enxergar
+  por cima da porta), as de trás em pé com o `torcer` delas, e a Tia Liz com
+  um campo novo que nasce desligado (`sentadaNoCarro`, as pernas para a frente)
+  e as patas no volante pelo `maoPara` dela (o alvo no referencial dela).
+- **Acessório na cabeça de outro bicho** (os óculos da Luna) vai pelo getter da
+  cabeça (`cabecaDaCoelha`), sem mexer no `animar` dela.
+- **O peso** é dos bichos (371 malhas com as quatro, 19 o carro vazio): os
+  articulados não se juntam.
+
+## A limusine conversível da Valentina (`world/limusineDaValentina.ts`)
+
+O carro da flamingo do marketing (`docs/CARROS-DA-ESCOLA.md` §4), e o molde de carro COMPRIDO, sem teto, com um
+motorista e uma passageira que não se olham:
+
+- **A pele do conversível esticada**: as mesmas funções de fatia, com mais estações (110) e a cabine aberta de ponta a
+  ponta (`se(t, 8)` na planta do buraco: quase retangular). Comprida de propósito (6,3 m): ela ocupa duas vagas.
+- **Duas cores dos anos 50 é FITA na lateral**: a lança perolada (larga atrás, afinando para a frente, como uma pena)
+  e o rosa mais fundo de baixo dela, as duas pela `geoNaLateral` com a altura em FUNÇÃO de `z`. Nas pontas
+  extremas do carro a conta da normal da pele dá `NaN` (a lataria já fechou): a fita para antes. Uma caixa envolvente
+  `null` no teste é vértice `NaN` — ache a malha procurando `!Number.isFinite` nas posições.
+- **Rosa de bicho rosa**: o carro é um rosa mais FUNDO e mais frio que as penas dela, e o lugar dela é de couro
+  branco-pérola; o blazer azul do look termina de separar. Pele parecida contra pele parecida some.
+- **Flamingo sentado precisa de onde pôr as pernas**: a pose de sentar dela estica a coxa para a frente na altura
+  do assento (a da carteira da Sala 1), e num sofá de carro os joelhos ficavam 30 cm no ar. Um PUFE capitonê na frente
+  dela, na altura do assento, resolveu (foto de lado, ao longo do sofá, na altura do assento — de frente, a coxa
+  em escorço parece perna pendurada).
+- **Quem conversa vira para o Bebito**: a cabine é aberta, então a passageira vai no sofá do lado de LÁ, virada para
+  o `−X` (`sentarEm(x, z, −π/2, assento)`) — de frente para a câmera do encontro, sem nada no meio.
+- **Bicho que não cabe sentado**: o pavão vai num BANCO ALTO (pé de cromo e almofada, o volante alto junto) e a
+  cauda, que atravessaria o encosto e a divisória, pende PELA PORTA do lado do Bebito, por cima dela. O teste amostra
+  cada pena da cauda (lote: `getMatrixAt` e a ponta em `(0, 0, t)`) e mede a altura dela sobre a porta, quanto passa
+  da lataria e que não encosta no chão.
+- **Faces no mesmo plano em quina arredondada** (o `zfighting.mjs` não mede `quina()`): encosto com o mesmo
+  comprimento ou largura do assento põe as pontas no mesmo plano; tapete de 1 mm sobre o piso; friso centrado na
+  beira do tapete (e não com a face na beira). Diferença de 4 cm resolve.
+- **Atalho de teste** `?limusine=x,z,giro` (`&conversando`, `&andando=7`, `&vazio`) e `?pavao=x,z,giro` (`&leque`,
+  `&volante`).
+
+## A estrada (`world/estrada.ts`)
+
+As peças da viagem de carro do Bebito Mobile. A pista é CURVA, então a cena
+entrega `naPista(s, l, y)` e as peças longas são costuradas por ela:
+
+- **`trechoDeEstrada(naPista, s0, s1)`**: o asfalto de guia a guia, as duas
+  calçadas um degrau acima (`ALTO_DA_CALCADA`), o espelho da guia e a pintura
+  (as linhas de bordo e o tracejado, juntados numa malha de decalque) — três
+  malhas por trecho, o UV em metros (`l`, `s`), então o asfalto e a pedrinha
+  ficam do tamanho de sempre. O espelho da guia olha para a pista: da guia da
+  direita para a esquerda e vice-versa (com a ordem dos triângulos trocada).
+- **`faixaDePedestres(naPista, s)`**: as barras e a linha de retenção
+  (`LINHA_DE_PARADA` antes do meio), uma malha de decalque.
+- **`placaDeTransito(desenho)`**: o losango amarelo de advertência num poste,
+  com o desenho em canvas (patos, tartaruga, lombada, obra, semáforo,
+  buracos) — o quadrado é pendurado de ponta e o desenho é feito girado 45°
+  no canvas para ficar em pé. **`placaDeDestino(texto, distância)`**: a verde.
+- **`Cones`**: os cones de uma viagem inteira num lote, a cor nos vértices
+  (laranja, a faixa branca, a base grafite). O que o carro derruba voa num
+  arco, rodando, quica e fica deitado.
+- **`cavaleteDeObra()`**: as tábuas listradas (canvas com o UV em metros) e a
+  luz âmbar em DUAS malhas (`luz-acesa`, `luz-apagada`) que a cena alterna.
+- **`lombada()`** (o perfil extrudado com as listras), **`buraco()`** e
+  **`poca()`** (contornos tortos em decalque, a beira por baixo e o fundo por
+  cima), **`Respingos`** (o lote de gotas da poça e da poeira do buraco).
+- **`Semaforo`**: poste, braço e a caixa com três lentes, cada uma com a
+  malha acesa e a apagada (`acender(cor)` troca qual aparece); a pala por
+  cima de cada lente.
+- **`Coracoes`**: o coração de pegar, gordinho (forma extrudada com bisel),
+  num lote; giram e flutuam só os que estão perto do carro, e o pego cresce
+  e some.
+- **`rodaAoLonge()`**: a silhueta leve da roda gigante do Villa Lobos para o
+  fim da estrada (o aro duplo, os raios, as gôndolas brancas, os cavaletes),
+  com o `aro` girando — a de verdade tem centenas de milhares de triângulos.
+
+## O estacionamento (`world/estacionamento.ts`)
+
+O estacionamento do Villa Lobos, onde o Bebito Mobile para (montado pela
+camada `eventos/bebitoMobile/noParque.ts`):
+
+- **`carroEstacionado(cor)`**: o carro dos OUTROS — um hatch pequeno de quina
+  macia (a caixa de baixo, o capô, a cabine de vidro com as colunas, o teto,
+  rodas de calota, faróis redondos, lanternas e para-choques). É a "versão
+  leve" de carro para FUNDO: o Bebito Mobile tem ~35 mil triângulos e uma
+  cabine de verdade; este tem poucos pedaços e entra no `fundirComoFundo` do
+  lote. Menor que o Bebito (que é uma vanzinha), em cores de carrinho de
+  brinquedo (`P.carro*`) que não brigam com o azul-céu dele.
+- **`Cancela`**: a caixa com a faixa amarela e o braço listrado (canvas com o
+  UV em metros), no grupo `braco-da-cancela`, que sobe sozinho com
+  `update(dt, perto)`.
+- **`totemDePagamento()`**, **`placaDeEstacionamento()`** (o "P" azul) e
+  **`plaquinhaDaVaga()`** (a rosa, "BEBITO MOBILE", com o coração), e o
+  **`geoCoracaoNoChao()`** pintado na vaga.
+- A pintura do lote (divisas, setas, zebra) é da camada: decalques com a
+  geometria juntada (`mergeGeometries`) — retângulos deitados no quadro do
+  `w.patch` (o `y` dele é o `−z` do mundo). Forma espelhada para virar uma
+  seta precisa do índice refeito ao contrário, senão a face olha para baixo.
 
 ## O kit do Halloween (`world/halloween/`)
 
@@ -1284,7 +1926,324 @@ patas (a coreografia mora em `scenes/cozinhaDaLiz.ts`):
   e os riscos têm nome e ficam soltos): a vista da cantina caiu de 395 para
   333 desenhos por quadro, a mesma imagem.
 
+## O quintal decorado (`world/quintal.ts`, `world/decoracoesDoQuintal.ts`)
+
+A etapa 1 do `docs/QUINTAL.md`. Peças fixas da cena, no kit `world/quintal.ts`:
+
+- `caixaDeEncomenda(tamanho)` — a caixa do Papita Delivery: papelão de
+  quina macia, a junta das abas, a fita adesiva descendo pelas pontas e a
+  ETIQUETA em canvas (a batatinha sorrindo e o nome), na frente e no lado
+  `+X`. Mora AO LADO DO CAMINHO de lajes, a 2 m do muro: ao pé do pilar o
+  muro a escondia (a régua da câmera: 1,35 m de muro escondem 40 cm de caixa
+  até um metro e meio atrás dele).
+- `painelDeFerramentas()` — a placa de furinhos (eucatex) em canvas com
+  moldura de madeira com veio, a pá e a pazinha de lâmina extrudada, o
+  ancinho de dentes inclinados, a tesoura de poda abertinha, os ganchos, e a
+  prateleira de mão-francesa com o regador de lata torneado, os vasinhos de
+  barro empilhados e o barbante. Costas em `z = 0`. (A mão-francesa já
+  serrilhou: o braço é mais estreito que o montante, senão as duas faces de
+  lado coincidem — o `zfighting.mjs` mede a peça.)
+
+E os móveis do Papita (enfeites, pelo decorador — contrato da skill de
+enfeite), em `world/decoracoesDoQuintal.ts`:
+
+- `mesinhaBistro()` — o tampo e a coluna são TORNO (`LatheGeometry`: aba,
+  bojo, lábio, os anéis da coluna), os três pés em S e o arco do encosto são
+  TUBO por curva (`ferro()`), e o encosto tem duas volutas espirais; a
+  almofadinha é uma esfera achatada de trama;
+- `espreguicadeira()` — ripas de quina com veio (`uvEmMetrosPorTriangulo`),
+  o encosto inclinado num grupo próprio, as rodinhas na cabeceira, e o
+  colchonete com a listra (uma quina um fio maior por cima, sem face comum);
+- `guardaSol()` — a lona é um torno de perfil curvo, em gomos de cor
+  alternada POR VÉRTICE (`toNonIndexed` e a cor pelo ângulo do triângulo),
+  numa malha só; o babado é uma meia-lua por gomo; as varetas são tubos.
+
+### Os móveis de usar (etapa 4, `world/moveisDeUsar.ts`)
+
+- **A piscininha** (`piscininhaDePlastico`): o anel inflável é um
+  `TorusGeometry` deitado, `toNonIndexed` e pintado em gomos pela cor do
+  vértice (o ângulo do centro de cada triângulo; 48 segmentos / 12 gomos casa
+  com a emenda); dois anéis empilhados (o de cima desce `topo − tubo`, e os dois
+  se cruzam: nenhuma face coplanar). A água é um disco translúcido (não entra na
+  `fundir()`), com a textura em canvas correndo pelo `offset`. As marolinhas são
+  um `InstancedMesh` de oito anéis (`RingGeometry` deitado) a 1,8 cm acima da
+  água, escala zero até alguém chutar. Quem senta fica com o quadril 0,47
+  abaixo do topo do tubo (`setSitting(true, 'beirada')`).
+- **O fogo de chão** (`fogueiraDeChao`): pedras em dois andares num lote com cor
+  por cópia; toras como cilindros apoiados (a ponta de cima no meio),
+  orientados por `setFromUnitVectors`; o fogo é `flat(0xffffff)` com
+  `instanceColor` (material sem luz multiplica a cor por cópia: um desenho para
+  três cores — o `toon` com `glow` NÃO serve, o emissivo é uma cor só);
+  faíscas num lote que nasce e some pelo tempo; halo e poça pintados (a poça
+  laranja em cima do verde da grama sai LIMÃO: força baixa, 0,3).
+
+- O que BALANÇA é um grupo com NOME dentro da peça (`balanco` no pivô da
+  viga, `rede` na linha dos ganchos): a `fundir()` junta o que está dentro e
+  o deixa existir, e o uso embala o grupo e leva a âncora dos dois junto.
+- A lona da rede é um `PlaneGeometry` dobrado nos vértices: pende no meio
+  (seno no comprimento), fecha nas bordas (a rede abraça), junta nos punhos,
+  e as listras vão pela COR DO VÉRTICE.
+- Deitados numa peça que não está alinhada com o mundo: uma âncora girada no
+  `y` (a cabeça para onde a peça quer) e, dentro dela, a de deitar com
+  `rotation.x = -PI/2` — a mesma conta da cama do quarto.
+- A casinha do Pelusa: a parede da frente é uma `Shape` com a porta em arco
+  como FURO (`holes`), extrudada.
+
+### As peças do alto (etapa 3, `world/decoracoesDeParede.ts`)
+
+- `samambaia(n, comprido, semente, pendente)`: o lote de folhas — uma fita de
+  contorno em dentinhos, ARQUEADA nos vértices (sobe e cai), girada em roda;
+  serve ao vaso de parede e ao macramê.
+- `catenaria(a, b)`: os pontos entre duas pontas com a barriga proporcional
+  ao vão; o varal, as bandeirinhas e o cordão de lanternas andam por ela
+  (lâmpada e bandeirinha em lote, um halo a cada três lâmpadas).
+- A treliça recorta cada ripa diagonal pelo quadro (a conta da reta contra o
+  retângulo), e não por escala — a ripa escalada passava da moldura.
+- Meio vaso de parede: `LatheGeometry` de meia volta (`phiLength = PI`) com as
+  costas num plano.
+
+### Os caminhos e os pisos do quintal (etapa 2)
+
+- `caminhoDoQuintal(jeito, trechos)` (`world/caminhosDoQuintal.ts`): o
+  caminho por TRECHOS retos em `x` ou em `z`, já no lugar; a cena junta como
+  fundo e troca inteiro. As lajes reproduzem o caminho de nascença (82 cm de
+  1,03 em 1,03); as pedras são `ExtrudeGeometry` de um círculo torto com
+  bisel; o tijolinho e a pedra portuguesa são DECALQUE com a textura em
+  canvas e a guia em pé (`uvDeParede`); os dormentes, quina com veio no
+  pedrisco. `amostraDeCaminho(jeito)` é o retrato do cartão.
+- **Tijolinho em canvas**: a primeira versão era espinha de peixe e de perto
+  virou xadrez torto. O que lê é FIADA desencontrada com a junta marcada
+  (`tijolosEmFiada`).
+- Os pisos (`world/pisosDoQuintal.ts`): `decalque(pontos, mat)` faz o chão de
+  qualquer contorno (UV em metros, `renderOrder` 4), `contornoTorto` a beira
+  mole de canteiro, `retanguloRedondo` a de deck e tapete, e `borda` espalha
+  seixo ou tijolo pelo contorno (a serrilha do canteiro de terra é o tijolo
+  de quina deitado em 0,6 rad).
+
+### As decorações dos presentinhos de Natal (`world/natal/decoracoesDeNatal.ts`)
+
+As que saem das caixas do parque nevado (NATAL.md §5.9) e vão para o baú do
+quintal: fichas do quintal com `naLoja: false` e `reais: 0`, todas
+`fundirComAnima: true` (o que mexe é grupo com NOME ou lote). O que serviu:
+
+- **Globo de neve**: a base é UM torno (`LatheGeometry` de perfil `[r, y]`)
+  com o veio de mogno, e os anéis de latão são toros SOLTOS em cima das
+  quinas do perfil (nada coplanar). O vidro é uma esfera transparente com
+  `renderOrder` 2, e o REFLEXO é pintado: pedaços de esfera brancos e
+  `flat` (meia-lua, pontinho, fio) um tiquinho por fora, `renderOrder` 3.
+  A neve dentro é um lote de 120 flocos em espiral, presos ao raio do vidro
+  na altura de cada um (`frustumCulled = false`). A plaquinha curva é um
+  pedaço de cilindro com o texto em canvas ESTICADO na vertical
+  (`ctx.scale`) para compensar o UV do arco. O interior é pequeno: aumente
+  a cena dentro (×1,5 na casinha) até encher o vidro na foto.
+- **Roda dentro do globo**: o mesmo truque da roda de verdade — o aro e os
+  raios num grupo que gira, as cabines FORA dele e reposicionadas.
+- **Quebra-nozes**: a casaca é UM torno com o perfil da cintura e do peito
+  (`raioDaCasaca(y)` dá o raio para encostar botão e alamar), e o QUEIXO é
+  um grupo com nome com a barba (lote) e os dentes de baixo, que a `anima`
+  abre em pulsos. Os olhos nascem FORA da cabeça (raio + 7 mm): dentro, a
+  foto mostrava a cara lisa.
+- **Pirâmide**: colunas nas QUINAS do hexágono e velas no meio das faces;
+  o carrossel é um grupo com nome que gira, as chamas um lote de 6. A poça
+  de luz de vela no gramado: fraca (`pocaDeLuz(0.75, …, 0.1)`), senão a
+  grama vira verde-limão.
+- **Estrela de papel** (`encaixe: 'pendurado'`, a origem no gancho): as 25
+  pontas são dois lotes (cone de base quadrada e triangular) com a pontinha
+  vermelha um fio mais grossa e por fora (o mesmo eixo, sem z-fighting).
+- **A caixa do parque** (`world/natal/presentinhoDoParque.ts`): o papel
+  estampado é canvas (`novaTextura`, uma por estilo), as fitas 4 mm mais
+  largas que a caixa, a TAMPA é um grupo com nome que voa (`abrir(u)`), e o
+  brilho é um halo + um lote de 4 estrelinhas.
+
+Fotos de perto com câmera de cena (`setCameraOmbro`, frente e costas) no
+`scripts/natalPresentinhos.mjs` (`SO=quintal`): a isométrica do quintal
+não chega perto o bastante para ver o queixo.
+
+### O carrossel, o trenó e a caixa dourada (`world/natal/decoracoesRaras.ts`, `world/natal/presenteDourado.ts`)
+
+As duas peças GRANDES dos presentes dourados (NATAL.md §5.10), pedidas "o
+mais detalhado e bonito que possa fazer": as mais detalhadas do jogo, e o
+molde para a próxima peça de vitrine. O que serviu:
+
+- **Desenho é pintado num ATLAS por peça** (`regiao`/`noAtlas`, um canvas
+  de 1024 com uma região por superfície: os medalhões e o espelho do
+  carrossel, a lateral, o xadrez e a estopa do trenó) e lido pelo UV de
+  cada geometria — um material só para tudo que é desenho, e nada colado
+  por cima (sem face coplanar). Silhueta é geometria.
+- **A lateral recortada é UM traçado** (`Trecho[]` + `tracar(pena, …)`):
+  o mesmo serve ao `THREE.Shape` da extrusão E ao canvas que pinta a
+  moldura e a filigrana dentro dela (o desenho cai certinho na peça).
+  Extrusão com bisel: o grupo 0 são as tampas (o UV é o x,y da forma), o
+  grupo 1 as paredes — alise só as paredes (`mergeVertices`).
+- **Bicho de tubo**: o cavalinho é um tubo de seção ELÍPTICA que muda ao
+  longo de uma curva (corpo, pescoço arqueado, cabeça, pernas dobradas);
+  os seis são lotes, um por material, com a pelagem por cópia.
+- **Capitonê de verdade** (`almofadaCapitone`): uma grade em losango de
+  botões, cada um afundando o estofado num sino gaussiano, e o vinco ligando
+  um botão ao outro — o toon desenha a covinha e o losango.
+- **Pano largado por cima** (a manta xadrez): uma folha só de face, então
+  ganha o AVESSO (a mesma folha invertida, 3 mm para dentro); sem ele, de
+  um ângulo rasante a manta sumia.
+- **Luz sem luz**: lâmpada é cor por cópia num lote `brilhoEmLote`
+  (preto = apagada), lanterna é `haloDeLampada` + vidro com `glow`, e
+  `pocaDeLuz` no chão.
+- **A caixa dourada**: o UV do papel lido na POSIÇÃO (`uvDoPapel`) — de 0 a
+  1 por face, a aba de 12 cm da tampa espremia três fileiras do damasco. O
+  laço é de FITA, e não de argola: cada alça é uma gota fechada varrida por
+  uma lâmina (`alcaDeFita`, material de dois lados), 21 em três andares. As
+  quatro paredes são grupos com nome com a dobradiça embaixo (caem como
+  pétalas com `quique`), e a cena diz onde a tampa pousa
+  (`pousarATampaEm`): atrás da peça, para não tapar a vitrine.
+- **Peça grande saindo da caixa**: a distância da câmera sai da MEDIDA da
+  peça e das duas lentes (no celular em pé, a largura manda), e o teste
+  confere que os oito cantos dela caem dentro do quadro.
+
+## O provador de Natal (`world/natal/provadorDeNatal.ts`)
+
+O chalezinho de trocar de fantasia na beira do portão do Villa-Lobos (NATAL.md §5.14). O molde de CASINHA DE
+TÁBUA de duas águas com a cumeeira para a frente:
+
+- **A fachada é UMA forma**: o pentágono da empena com o ARCO recortado até o chão (porta que toca a borda é
+  recorte no contorno), extrudado na espessura da parede — o batente sai de graça; o fundo é o mesmo pentágono sem
+  o arco. As paredes do lado são caixas com o `uvDeParede` (o `tabuado` em canvas: quase branco, o vermelho vem do
+  material, a junta e o brilho da quina pintados). Por dentro, o forro creme 6 mm para dentro.
+- **O telhado** é, por água, um grupo girado com a placa verde-escura (a espessura do beiral) e, 3 mm acima, um
+  plano com as ESCAMAS em canvas (o `v` descendo a água, em metros); o manto de neve é a grade do telhado da cabana
+  do curling (fofo no meio, a zero nas beiras, a beira de baixo ondulada), o rolo da cumeeira e os pingentes em lote.
+- **O frontão**: o lambrequim é UMA forma recortada em meias-luas (`absellipse` ao contrário), pendurada na beira
+  de cada água, 20 cm à frente da parede; a placa vai no triângulo do frontão (a 2,8 m ele ainda tem quase 1 m), e
+  NÃO entre o arco e a cornija, onde não cabe.
+- **O pisca**: as lâmpadas são um lote com cor por cópia (`glow`), o fio um tubo por trecho, e os halos um
+  `brilhoEmLote` que pisca pela cor no `update` (no máximo 12 vezes por segundo).
+- Na cena: `juntarPorCor` e `fundir` (o vermelho com textura, o forro, o veludo e o latão ficam cada um numa malha).
+  As medidas que a cena usa (o colisor e o ponto do prompt) ficam em `PROVADOR_DE_NATAL`.
+
+## A escola por fora (`world/escolaPorFora.ts`, `world/patioDaEscola.ts`)
+
+O prédio de tijolinho da foto do Renan ("escola chique dos Estados Unidos,
+de filme") e as peças do pátio (`docs/ESCOLA-PATIO.md`). O molde de PRÉDIO
+GRANDE de vários corpos:
+
+- **Rotunda octogonal**: oito quadros (o meio de cada face em `APOTEMA`,
+  girado `k·π/4`), e as molduras com o `contornoPoligonal()`
+  (`world/molduras.ts`, o `contorno()` para qualquer polígono, com a quina em
+  meia-esquadria). A cúpula e a lanterninha são `LatheGeometry` de 8 gomos com
+  `phiStart = π/8`, para a quina do torno cair na quina da rotunda, e sem
+  índice, para sair facetada. As costuras do metal são um lote de caixas em
+  pé na chapa (base destra: `x = dir × normal`, senão o quatérnio sai torto).
+- **Ala que encosta na rotunda vai até o MEIO**: começando na face da
+  rotunda, sobrava um buraco atrás dela, visto de cima.
+- **A janela é uma função** que devolve o furo e põe no lote as barras do
+  caixilho (1 cm dentro do tijolo), o peitoril (1 cm abaixo do chão do vão) e
+  o lintel com a chave (1 cm acima do teto): rentes, eles brigam com o vão. O
+  vidro de todas é uma malha opaca, com o reflexo pintado nos vértices.
+- **Lote de caixa de 1 m sem índice**: com três lotes usando a mesma
+  `BoxGeometry` na origem, o `zfighting.mjs` acusa 18 pares que não existem
+  (ele mede a geometria, e não as cópias).
+- **Colisor de octógono é uma caixa por face**: o círculo deixava as quinas
+  do plinto de fora, e o `scripts/patio.mjs` mede vértice por vértice.
+- **A placa por trás do emoldurado**: o letreiro do portal nasceu 5 mm
+  dentro da pedra que o emoldura e sumiu. Plano de texto vai na frente da
+  face da caixa dele.
+- **A bandeira** (`MastroComBandeira`): um plano 16 × 8 refeito a cada quadro,
+  com a onda crescendo do mastro para a ponta e a normal recalculada.
+- **O banco do pátio** é o de praça com o ferro bordô: `w.banco(…, cor,
+  'praca', corFerro)`.
+- **A portaria** (`world/portariaDaEscola.ts`): portão de ferro batido (o
+  arco em dois tubos, as volutas em espiral `voluta()`, a placa e o
+  medalhão, as folhas com nome e a dobradiça no pilar, abertas por
+  `rotation.y = −s · abertura`), a GRADE (mureta, pilares e as lanças em
+  LOTE: centenas de barras em dois desenhos) e a guarita octogonal (o mesmo
+  molde da rotunda em miniatura, com vidro transparente para se ver a mesa).
+  A mureta afunda 2 cm e as travessas do caixilho são um tico mais rasas que
+  os montantes: o `zfighting.mjs` pegou os dois.
+- **O estacionamento** (`world/estacionamentoDaEscola.ts`): o poste alto com
+  as bandeirolas (o pano já recortado em V por `ShapeGeometry`, com o UV
+  refeito), a ilha elevada com guia, os batentes em lote, a seta pintada (a
+  forma espelhada precisa do índice invertido) e o símbolo da vaga
+  acessível. A pintura das vagas é UM decalque de riscos juntados.
+- **A junção pedra-grama** é a conta do pavimento (`uniaoSuave` + `mancha`)
+  pintada duas vezes — a guia 16 cm maior por baixo, o concreto por cima — e
+  a `BeiraDoCaminho` na linha de fora da guia.
+
+## O aeroporto por fora: a peça PREMIUM (`world/aeroporto/`)
+
+A avenida, o terminal e o estacionamento do aeroporto (pedido do Renan: "algo chique com uma vibe premium"). O que faz ler chique, e serve
+para o próximo lugar elegante:
+
+- **Poucos materiais, repetidos**: aço branco, madeira ripada, granito e UM fio de luz quente em tudo o que tem função (a guia, a borda da
+  cobertura, a cancela, o banco). Nada de dourado nem de cor nova por peça.
+- **Vegetação na régua**: capim, lavanda e agapanto em FAIXAS de uma espécie só, sebe e bola aparadas (`jardimPremium.ts`). Canteiro
+  misturado lê jardim de casa.
+- **Vazio e repetição**: a mesma palmeira imperial a cada 11 m, o mesmo poste, a mesma cobertura. Uma peça única por vista (a escultura).
+- **E a bobagem escondida**: em cada peça séria mora uma piada (o caixa que cobra um sorriso). É o que mantém a cara do jogo.
+- **Fachada de vidro com o lado de dentro aceso** (`terminalPorFora.ts`): o salão é uma imagem pintada recuada, com o piso e o teto de
+  verdade entre ela e o vidro; colada no vidro, lia como pôster.
+- **Letra em caixa** (`letrasEmCaixa`): a letra do canvas empilhada em camadas, a última clara. Mais leve que extrudar fonte.
+- **Coração de sol** (`coberturaDoCoracao`): um furo de verdade na cobertura e a sombra do motor desenha o coração no chão. Só funciona
+  com o sol da cena fixo, e o furo sai do lugar da vaga na direção do sol (`alto / tan`).
+- **Carro de fundo com três perfis** (`carrosElegantes.ts`: sedã, cupê, SUV) e a versão `longe`; menores que o Bebito Mobile, que é a
+  estrela do lote.
+
 ## Depois de criar
 
 Use a peça em pelo menos uma cena e rode o smoke test para ver como ela fica de
 verdade (`.claude/skills/aristory-testar`). Peça que ninguém usa não entra no kit.
+
+## Um mural de muitas figurinhas 3D (o dos chaveiros, `world/chales/muralDeChaveiros.ts`)
+
+79 chaveiros de 6 mil triângulos num painel só pesariam meio milhão. O molde para "coleção exposta":
+
+- **o retrato do estúdio vira figurinha**: `retratoDe` fotografa cada peça uma vez (o mesmo do painel), e um canvas de 2048 ×
+  1024 junta todas num ATLAS; cada uma é um quadradinho com o UV do pedaço dela. O que falta é a mesma foto tingida
+  (`source-in`) com "???" por cima, e fotografada SEM halo nem faísca, que sujam o contorno;
+- **duas malhas para tudo**: a dos pendurados (os quatro cantos de cada quadradinho são refeitos no `update`, girando em volta
+  do pino: balançam e respondem ao cutucão) e a das sombras. Trocar uma de lado é encolher o quadrado a zero na outra;
+- **revelar aos poucos**: um retrato a cada 45 ms e a textura subindo de oito em oito (cada subida refaz os mipmaps). A tela é uma
+  para o jogo inteiro: na volta à cena está pronta;
+- o alto de um painel com telhado mora na SOMBRA do beiral: beiral curto, madeira clara, e a placa com um tico de luz própria
+  (`emissiveMap`);
+- a tomada de perto vem de CIMA dos ombros (2,75 m de altura, a dupla a 2,35 do painel): as cabeças ficam na beira de baixo do
+  quadro e não tapam nada; no celular em pé a câmera vai e volta de uma ponta à outra.
+
+## Chalé premium, por fora e por dentro (`world/chales/chaleVip.ts`, `world/chales/chaleVipPorDentro.ts`)
+
+- **"Premium" é vidro alto, aço escuro fino e LUZ EM FIO**: caixilho de aço preto, cedro claro, pedra, latão só no detalhe, e uma ripa
+  fininha acesa (`toon` com `glow`) embaixo de viga, tampo, prateleira e tablado. Nenhuma lâmpada à vista.
+- **Janelão com vista é um canvas próprio** (`paisagem`): o `ShapeGeometry` do vão com o UV refeito na caixa dele, e o material com um
+  tico de luz própria (`emissiveMap`), senão a parede na sombra apaga a paisagem. Três janelas vizinhas são três pedaços da mesma tela.
+- **Sofá em arco** são gomos iguais virados para o centro (`rotation.y = a + π`), do lado da parede: quem senta olha para a câmera.
+- **Redoma de vidro some no claro**: opacidade 0,2 mais dois risquinhos brancos de reflexo (tubo fino) é o que diz que há vidro.
+- **Tubo de chaminé suspensa** para no meio do alto (4,5 m): comprido até a cumeeira, ele riscava a cozinha na isométrica.
+- **Tablado que se pisa** é `g.relevo` com a beira em rampa de 30 cm (`pisoDoSalao`).
+
+## Janela com o cômodo DE VERDADE atrás (a casa grande dos chalés, `world/chales/salaoDaCasaGrande.ts`)
+
+O Renan não gosta de janela pintada: atrás do vidro mora um cômodo modelado, raso.
+
+- **A parede tem o furo** (`parede(…, furos)`; na pedra, os `vaos` do `blocoDePedra`), e a `janela` recebe `comodo`: uma caixa de 95 cm
+  com as faces viradas para dentro, a cortina presa dos lados, a prateleira ou a cama no fundo e um abajur.
+- **Vidraça grande vista de cima**: a câmera de 34° enxerga o chão, o fundo e a parede do `−X`; o fundo fica a 3,5 m, e o que importa
+  (o aquário vivo) mora na parede do fundo, na altura da travessa do meio.
+- **Tudo pintado com `claro(cor, k)`** (a luz de dentro) e juntado no fim por `juntarClaros`, UMA malha com a cor nos vértices; os
+  vidros e os riscos de reflexo viram duas (`juntarVidros`). Solto, eram 240 desenhos a mais por quadro.
+- Nada lá dentro faz sombra: a sombra do telhado já cai na fachada.
+
+## O táxi e o terminal da cidadezinha (`world/aeroportinho/`)
+
+- **Penduricalho de retrovisor fica curtinho**: com o cordão de 15 cm ele cai no olho de quem vai atrás, em toda câmera de frente.
+- **Página que se escreve em jogo** (o livro de visitas): a textura de canvas é repintada (`assinarOLivro`, `needsUpdate`), e o que
+  foi escrito volta do save ao montar.
+- **Papel colado numa malha é FILHO dela, e tudo bem**: a junção passa os filhos para o dono (`salvarFilhos`, `world/fundir.ts`).
+  Antes ela os perdia sem avisar.
+
+## Peixe (`world/chales/peixesDoAquino.ts`)
+
+- **O corpo é um tubo de lado achatado** (`corpoDePeixe(centro, perfil)`): a curva no plano `XY`, a boca no começo, e o perfil dá a largura e a
+  altura em cada ponto. O `v` do UV vai da barriga ao lombo e os dois lados se espelham, então UMA pele em canvas (`peleDeCarpa`: escama, olho,
+  guelra, barriga clara) veste os dois. A emenda da volta tem a normal costurada, senão sobra um risco de luz.
+- **O mesmo tubo VIVO é a carpa de pano** (`Koinobori`): a curva é a onda do vento e a malha é refeita no quadro sem criar nada (três tubos de
+  208 vértices numa malha só, cada um com a sua faixa da pele). Aberto na boca e de dois lados; o rabo chato em leque sai do próprio perfil.
+- **Barbilhão separa carpa de tubarão**, e o peixe em pé se vira de PERFIL para a câmera de sempre.
+- **O que voa junto é UMA malha**: aro e cordinha soltos eram um desenho cada (mais a sombra). Eles entram na malha das carpas, com o UV
+  apontando para uma tirinha de latão e de creme no pé da mesma pele.

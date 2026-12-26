@@ -1,0 +1,184 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Revisão das telas do AriStory</title>
+<meta name="claude:search" content="Relatório de revisão das interfaces do jogo AriStory: menus, armário, mochila, diário, lojas e telas de minigame. Mostra fotos das telas de hoje, rascunhos de como ficariam, a ordem sugerida de mudanças e os defeitos encontrados no computador e no celular. Página rosa e ameixa, com muitas imagens.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Kalam:wght@400;700&family=Nunito:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#1f1524);--ink:light-dark(#2e2240,#f8ecf3);--suave:light-dark(#5f5272,#cdb9cf);--rosa:light-dark(#ff9bb3,#7d2f4c);--ceu:light-dark(#d9ecf6,#24384a);--forte:light-dark(#b3204f,#ff9bb8);--linha:light-dark(#e6dbe8,#463350);--manteiga:light-dark(#ffe59a,#66501a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+.band{padding:clamp(34px,5vw,72px) max(5vw,16px)}.band>*{max-width:1200px;margin-inline:auto}
+h1,h2,h3{font-family:'Baloo 2',Nunito,sans-serif;line-height:1.08;text-wrap:balance}
+h1{font-size:clamp(34px,5.2vw,52px);font-weight:800;margin:0 0 14px;max-width:20ch}
+h2{font-size:clamp(28px,3.6vw,38px);font-weight:800;margin-block:0 12px}h3{font-size:22px;font-weight:700;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}.band>p{margin-inline:auto}.band>p,.band>h2{width:100%}
+.band>p{max-width:1200px}.band>p>span{display:block;max-width:68ch}
+img{max-width:100%;display:block;border-radius:12px}
+figure{margin:0}figcaption{font-size:14.5px;color:var(--suave);margin-top:8px;line-height:1.4}
+.capa{background:var(--rosa)}.capa>p{font-size:19px}
+.dupla{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,400px),1fr));gap:26px;align-items:start;margin-top:28px!important}
+.dupla figcaption b,.leg b{color:inherit}
+.capa figcaption{color:var(--ink)}
+/* rascunho do armario: a madeira e a porta verde do armario do quarto */
+.arm{background:#80522d;background-image:repeating-linear-gradient(90deg,#0000 0 46px,#0000001a 46px 48px);padding:14px;border-radius:14px;color:#3a2413}
+.arm .dentro{background:#5b3820;border-radius:8px;padding:12px 12px 0}
+.arm .vara{height:7px;border-radius:9px;background:#d9b06c;margin:0 0 10px}
+.arm .topo{display:flex;justify-content:space-between;align-items:center;gap:10px;color:#fff4e2;font:700 21px/1.1 'Baloo 2',Nunito;padding:0 4px 12px}
+.arm .topo span{font:800 14px Nunito;background:#a9c2b0;color:#21382b;border-radius:8px;padding:10px 14px}
+.cab{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;padding-bottom:12px}
+.cab div{background:#fbf6ff;border-radius:8px;overflow:hidden;text-align:center;font:800 13.5px/1.2 Nunito}
+.cab img{border-radius:0;width:100%}.cab b{display:block;padding:8px 4px 9px}.cab .on{outline:4px solid #ffcf5c}
+.arm .gav{display:flex;gap:8px;overflow-x:auto;padding-top:12px}.arm .gav i{flex:none;font:800 14px Nunito;background:#a9c2b0;color:#21382b;border-radius:6px;padding:12px 14px}.arm .gav i:first-child{background:#fff4e2}
+.fam{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media(max-width:760px){.fam{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.ceu{background:var(--ceu)}
+ol.ordem{list-style:none;padding:0;margin-block:22px 0}
+ol.ordem li{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:4px 20px;padding:18px 0;border-top:2px solid var(--linha)}
+ol.ordem p{grid-column:1;margin:0}ol.ordem em{font:800 15px Nunito;text-align:end;color:var(--forte)}
+.t{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(18px,3vw,40px);padding:30px 0;border-top:2px solid var(--linha);align-items:start}
+.t.cel{grid-template-columns:minmax(0,1fr)}@media(max-width:760px){.t{grid-template-columns:minmax(0,1fr)}}
+.t ul,.lista{padding-left:1.15em;margin:8px 0 0}.t li,.lista li{margin-bottom:7px;max-width:66ch}
+.ras{font-size:14.5px;font-weight:800;color:var(--forte)}
+/* rascunho do menu */
+.men{background:#f7d9b8;border-radius:14px;padding:24px 20px 18px;color:#3b2745;position:relative;text-align:center}
+.men .nome{font:800 46px/1 'Baloo 2';color:#b3204f;margin-bottom:2px}.men small{font:700 16px Kalam,cursive;color:#5b3b52}
+.men .cont{display:block;background:#b3204f;color:#fff;font:800 19px Nunito;border-radius:10px;padding:15px;margin:18px 0 12px}
+.men .g{display:grid;grid-template-columns:1fr 1fr;gap:10px}.men .g span{background:#fff8ee;border-radius:10px;padding:13px 6px;font:800 15px Nunito;display:flex;gap:8px;align-items:center;justify-content:center}
+.men svg{width:20px;height:20px;fill:none;stroke:#3b2745;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.men .rec{font:700 14px Nunito;text-decoration:underline;margin-top:16px;color:#6a4a5c}
+/* rascunho do diario */
+.dia{background:#7f3248;padding:12px;border-radius:12px}.dia .pag{background:#f3f0e6;background-image:repeating-linear-gradient(#0000 0 31px,#b8cfe0 31px 32px);border-radius:6px;padding:18px 16px 22px;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px 18px;color:#2f2a45}
+.pol{background:#fff;padding:8px 8px 12px;box-shadow:0 3px 9px #0003;font:700 16px/1.25 Kalam,cursive;text-align:center;transform:rotate(-2.2deg)}.pol:nth-child(even){transform:rotate(1.8deg)}
+.pol img{border-radius:0;aspect-ratio:1;object-fit:cover;width:100%;margin-bottom:8px}.pol small{display:block;font:700 13px Nunito;color:#6b6480}
+.pol.v{background:#e4dfd0;box-shadow:none;border:2px dashed #a99f88;display:grid;place-content:center;min-height:150px;color:#5f573f}
+.fones{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;margin-top:24px!important}@media(max-width:760px){.fones{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.mant{background:var(--manteiga)}
+.nums{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:24px;margin-top:22px!important}.nums b{display:block;font:800 40px/1 'Baloo 2';margin-bottom:6px}
+.corte img{border:0}
+</style></head><body>
+
+<header class="band capa">
+<h1>As telas do jogo já têm um estilo ótimo. Só não estão todas nele.</h1>
+<p><span>O cardápio, a lousa do Walter e o Bebito book parecem objetos daquele mundo. O menu, a mochila, o diário e o armário parecem de um aplicativo qualquer. Eu levaria o jeito do primeiro grupo para o segundo, começando pelo armário.</span></p>
+<p><span>Nada foi mudado no jogo. O que aparece como "rascunho" foi desenhado só para este relatório.</span></p>
+<div class="dupla">
+<figure><img src="img/pc-armario.webp" alt="O guarda-roupa de hoje: cada peça é um retângulo de cor com um emoji"><figcaption><b>Hoje.</b> São 223 peças, cada uma um retângulo colorido com um emoji. O boné da Gina, por exemplo, é um retângulo amarelo com uma girafa.</figcaption></figure>
+<figure><div class="arm"><div class="topo">Guarda-roupa do Ari<span>Fechar</span></div><div class="dentro"><div class="vara"></div><div class="cab">
+<div><img src="img/h0.webp" alt="Bandana vermelha vestida"><b>Bandana de churrasqueiro</b></div><div class="on"><img src="img/h1.webp" alt="Boné da Gina vestido"><b>Boné da Gina</b></div><div><img src="img/h2.webp" alt="Boné dos Gatitos vestido"><b>Boné dos Gatitos</b></div>
+<div><img src="img/h3.webp" alt="Chapéu de praia vestido"><b>Chapéu de praia</b></div><div><img src="img/h4.webp" alt="Chapéu joaninha vestido"><b>Chapéu joaninha</b></div><div><img src="img/h5.webp" alt="Coroa de rainha vestida"><b>Coroa de rainha</b></div></div></div>
+<div class="gav"><i>Cabeça</i><i>Tronco</i><i>Pernas</i><i>Pés</i><i>Conjuntos</i></div></div>
+<figcaption><b>Rascunho.</b> As mesmas peças, com o retrato do modelo que já existe no jogo, dentro do armário de madeira e porta verde do quarto do Ari.</figcaption></figure>
+</div></header>
+
+<section class="band">
+<h2>O que já está bom e serve de modelo</h2>
+<p><span>Cada uma destas telas é uma coisa que existiria ali: papel, lousa, mural, caderno. Eu não mexeria nelas, a não ser em letra pequena.</span></p>
+<div class="fam" id="boas"></div>
+<h2 style="margin-top:46px">O que está genérico</h2>
+<p><span>É o mesmo cartão creme arredondado, com botões em pílula, emoji no lugar de ícone, tudo centralizado e uma frase explicando cada coisa. É essa repetição que dá a "cara de IA".</span></p>
+<div class="fam" id="gen"></div>
+</section>
+
+<section class="band ceu">
+<h2>A ordem em que eu faria</h2>
+<p><span>Primeiro os defeitos, que são rápidos. Depois, do maior ganho para o menor. O tamanho é o do trabalho, não o da importância.</span></p>
+<ol class="ordem" id="ordem"></ol>
+</section>
+
+<section class="band">
+<h2>Tela por tela</h2>
+<div class="t"><figure><img src="img/arara.webp" alt="Painel da arara da boutique"><figcaption>A arara da boutique hoje. A camisa de linho e a blusa ciganinha são dois retângulos brancos iguais.</figcaption></figure>
+<div><h3>Guarda-roupa, vestiários, ateliê e araras</h3><ul>
+<li><b>Retrato de verdade em cada peça.</b> A lojinha da Josefina e o Papita Delivery já fazem isso com os enfeites. Seria a mesma ideia, tirando a foto só do que aparece na tela, para não pesar no celular.</li>
+<li><b>Cada lugar com a sua cara.</b> Madeira no quarto do Ari, armário de metal no clube, azul e amarelo na escola, cabide e etiqueta de papel na boutique, potes de tinta no ateliê.</li>
+<li><b>Menos caixa vazia.</b> As seis vagas pontilhadas de "vazio" ocupam muito espaço. Dariam lugar a ícones pequenos em volta do boneco.</li>
+<li><b>Um botão só quando ele serve.</b> O "Comprar" e o "Vestir" cinzas ficam ali sem função até escolher uma peça.</li></ul></div></div>
+
+<div class="t"><div><p class="ras">Rascunho do menu</p><div class="men"><div class="nome">AriStory</div><small>um passeio pelos lugares da gente</small><span class="cont">Voltar pro jogo</span><div class="g">
+<span><svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9q2 3 0 6"/></svg>Som ligado</span><span><svg viewBox="0 0 24 24"><rect x="3" y="7" width="18" height="11" rx="5"/><path d="M8 10.500v4M6 12.500h4M15.500 12.500h.1M18 11h.1"/></svg>Controles</span><span><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20q8-8 16 0"/></svg>Conta</span><span><svg viewBox="0 0 24 24"><path d="M12 4v10M8 10l4 4 4-4M5 19h14"/></svg>Backup</span></div><div class="rec">Recomeçar do zero</div></div></div>
+<div><h3>Menu e controles</h3><ul>
+<li><b>O botão mais chamativo é o mais perigoso.</b> "Recomeçar o jogo" é o único rosa. Eu destacaria "Voltar pro jogo" e deixaria o recomeçar pequeno, no fim.</li>
+<li><b>Falta o nome do jogo ter presença.</b> Um letreiro desenhado, com vocês dois ou um lugar da história.</li>
+<li><b>Os controles misturam computador e celular.</b> Mostraria só os do aparelho em uso, com as teclas desenhadas.</li></ul>
+<figure style="margin-top:14px"><img src="img/pc-menu.webp" alt="O menu de hoje"><figcaption>O menu de hoje.</figcaption></figure></div></div>
+
+<div class="t"><div><p class="ras">Rascunho do diário</p><div class="dia"><div class="pag"><div class="pol"><img src="img/m-pedido.webp" alt="A pintura O pedido">O pedido<small>quadro do quarto</small></div><div class="pol"><img src="img/m-pelusa.webp" alt="O Pelusa no quarto">O Pelusa<small>Quarto do Ari</small></div><div class="pol"><img src="img/m-estante.webp" alt="A estante do quarto">Os dois livros<small>Quarto do Ari</small></div><div class="pol v">ainda falta<br>viver esta</div></div></div></div>
+<div><h3>Diário e quadro de memórias</h3><ul>
+<li><b>É a tela mais afetiva do jogo e a mais sem graça.</b> Hoje são cartões iguais com um emoji.</li>
+<li><b>Viraria um álbum:</b> páginas de papel, fotos coladas, uma letra de mão e um capítulo por lugar (casa, parque, clube, escola, estrada).</li>
+<li><b>O que falta aparece como espaço vazio na página,</b> o que dá vontade de completar.</li>
+<li><b>O quadro do quarto</b> ganharia a moldura de cortiça que ele já tem na parede.</li></ul>
+<figure style="margin-top:14px"><img src="img/pc-diario.webp" alt="O diário de hoje"><figcaption>O diário de hoje. Os textos "teste" são do meu arquivo de teste, não do jogo.</figcaption></figure></div></div>
+
+<div class="t"><figure><img src="img/pc-mochila.webp" alt="A mochila de hoje"><figcaption>A mochila de hoje.</figcaption></figure>
+<div><h3>Mochila</h3><ul>
+<li>O painel é meio transparente e parece desbotado. Faria uma mochila aberta, de tecido, com costura e bolsos.</li>
+<li>Retrato do item no lugar do emoji, só com o nome embaixo. A descrição apareceria ao tocar.</li>
+<li>As seis vagas de roupa estão em cinco mais uma, e o "Acessório" sobra sozinho na linha de baixo.</li>
+<li>O dinheiro ficaria numa carteirinha, e não numa barra cinza.</li></ul></div></div>
+
+<div class="t"><figure><img src="img/pc-xadrez.webp" alt="A tela do xadrez de hoje"><figcaption>O xadrez de hoje.</figcaption></figure>
+<div><h3>Xadrez e computador</h3><ul>
+<li><b>Xadrez:</b> o texto fica solto em cima do parque, longe do tabuleiro. Poria tudo numa mesa, com o retrato da Estella, as peças capturadas dos lados e peças desenhadas no lugar das letras.</li>
+<li><b>Computador:</b> a ideia é ótima, mas a tela fica vazia. Um papel de parede de vocês, ícones desenhados e um post-it já resolveriam.</li></ul></div></div>
+
+<div class="t"><figure><img src="img/pc-fala.webp" alt="A caixa de fala de hoje"><figcaption>A fala de hoje.</figcaption></figure>
+<div><h3>Falas e escolhas</h3><ul>
+<li>A caixa costurada com a cor de cada um é boa. Eu manteria.</li>
+<li>Acrescentaria o <b>rostinho de quem fala</b> do lado do nome. O jogo já sabe fazer esse retrato, só não usa aqui.</li>
+<li>Tiraria o emoji das opções simples, como "Sentar" e "Ouvir música".</li></ul></div></div>
+
+<div class="t"><figure><img src="img/pc-arsenal.webp" alt="As ferramentas da estufa"><figcaption>As ferramentas da estufa.</figcaption></figure>
+<div><h3>Estufa</h3><ul>
+<li>O fichário verde é bonito. O que cansa é a parede de caixas com "?".</li>
+<li>Mostraria a silhueta de cada carta com a cor da raridade, para dar curiosidade.</li></ul></div></div>
+</section>
+
+<section class="band mant">
+<h2>No celular tem coisa atrapalhando</h2>
+<p><span>Estes pontos são defeito, e não gosto. Achei nas fotos de celular em pé e deitado, num navegador de teste. Eu arrumaria todos juntos, logo no começo.</span></p>
+<div class="fones">
+<figure><img src="img/cel-pergunta.webp" alt="Pergunta no celular com botões por cima"><figcaption>Os botões de diário, mochila e trocar ficam por cima da caixa de fala. Sumiriam durante a conversa.</figcaption></figure>
+<figure><img src="img/cel-hud.webp" alt="Tela do quarto no celular"><figcaption>As dicas brancas no alto quase somem no fundo claro. E o balão mostra a tecla "E", que não existe no celular.</figcaption></figure>
+<figure><img src="img/cel-armario.webp" alt="Guarda-roupa no celular"><figcaption>As letras das vagas têm 9 e 10 pixels. Os botões "Ari" e "Renan" têm 28 de altura, e o confortável para o dedo é uns 44.</figcaption></figure>
+</div>
+<div class="dupla">
+<figure><img src="img/deitado-menu.webp" alt="Menu com o celular deitado"><figcaption>Com o celular deitado, o menu corta no "Recomeçar", e "voltar pro jogo" fica escondido embaixo.</figcaption></figure>
+<figure class="corte"><img src="img/cortado.webp" alt="Chapéu de cozinheiro cortado no alto do boneco"><figcaption>Este vale para o computador também: chapéu alto sai cortado no boneco (o de cozinheiro, o de bruxo).</figcaption></figure>
+</div>
+<ul class="lista" style="margin-top:22px">
+<li>O ateliê ainda diz que prêmios e uniformes "ficam com as cores deles". Isso mudou: hoje quase todos podem ser tingidos.</li>
+<li>Letra branca no rosa dos botões tem contraste baixo. Um rosa um pouco mais escuro resolve sem mudar a cara.</li></ul>
+</section>
+
+<section class="band">
+<h2>Um acabamento só para tudo</h2>
+<p><span>As telas foram nascendo uma por vez, e cada uma escolheu o seu tamanho e o seu canto. Contei no arquivo de estilos:</span></p>
+<div class="nums"><div><b>39</b>tamanhos de letra diferentes. Seis bastariam, com o menor em 13.</div><div><b>53</b>jeitos de arredondar um canto. Três ou quatro bastariam.</div><div><b>7</b>jeitos de fechar uma tela, entre "fechar", "sair", "voltar" e "agora não". Seria um só, no mesmo canto.</div></div>
+<ul class="lista" style="margin-top:26px">
+<li><b>Ícones desenhados</b> nos botões fixos, no lugar de emoji. O emoji muda de desenho em cada celular, e é o que mais entrega o "feito por IA".</li>
+<li><b>Letra de mão de verdade.</b> Nove lugares pedem uma letra que só existe em alguns aparelhos. O jogo já carrega a Caveat e a Kalam, do Bebito book, e usaria elas.</li>
+<li><b>Menos frase explicando.</b> "Toque numa peça para vestir" aparece uma vez, na primeira visita, e não sempre.</li></ul>
+<h2 style="margin-top:46px">O que eu não faria</h2>
+<ul class="lista">
+<li>Refazer as telas que já funcionam, nem trocar a cor da fala de cada personagem.</li>
+<li>Encher tudo de textura. O papel e a madeira ficam na moldura, e o miolo continua limpo para ler.</li>
+<li>Mudar tudo de uma vez. Uma tela por vez, com foto de antes e depois, para você aprovar o estilo na primeira.</li></ul>
+</section>
+
+<script>{
+const f=([a,t])=>`<figure><img src="img/pc-${a}.webp" alt="${t}"><figcaption>${t}</figcaption></figure>`;
+document.getElementById('boas').innerHTML=[['cardapio','Cardápio do restaurante'],['escala','Escala do Walter'],['inscricoes','Inscrições do ping pong'],['bebitobook','Bebito book'],['apostila','Apostila do Gatito'],['cartas','Cartas do jardim'],['josefina','Lojinha da Josefina'],['papita','Papita Delivery']].map(f).join('');
+document.getElementById('gen').innerHTML=[['menu','Menu'],['mochila','Mochila'],['memorias','Quadro de memórias'],['atelie','Ateliê de tingimento']].map(f).join('');
+document.getElementById('ordem').innerHTML=[
+['Consertar o que atrapalha','Os defeitos do celular, o chapéu cortado, o texto do ateliê e o botão rosa do recomeçar.','Pequeno'],
+['Retrato de verdade nas roupas','No armário, nos vestiários, no ateliê e nas araras. É a mudança que mais se nota.','Grande'],
+['Diário em forma de álbum','Páginas, fotos coladas e um capítulo por lugar.','Médio'],
+['Menu novo','Letreiro, botões organizados e controles do aparelho certo.','Pequeno'],
+['Mochila de tecido','Com bolsos e retrato dos itens.','Médio'],
+['Ícones desenhados e acabamento comum','Troca os emojis fixos, junta os tamanhos de letra e o jeito de fechar.','Médio'],
+['Rostinho nas falas, xadrez e computador','Detalhes que completam o conjunto.','Pequeno']
+].map(([t,d,s])=>`<li><h3>${t}</h3><em>${s}</em><p>${d}</p></li>`).join('');
+}</script></body></html>

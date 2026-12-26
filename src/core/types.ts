@@ -1,17 +1,22 @@
 import type { ResultadoDoBebitoBook } from '../ui/bebitoBook';
 import type * as THREE from 'three';
+import type { PoseLivre } from '../characters/poseLivre';
 import type { WorldBuilder } from '../world/WorldBuilder';
 import type { SomNome } from '../audio/efeitos';
 import type { ChessEngine, Cor } from '../entities/ChessEngine';
 import type { ConviteDeXadrez, FimDeXadrez } from '../ui/mesaDeXadrez';
+import type { PainelDaPortaria } from '../ui/mesaDaPortaria';
 import type { VigiaDaOclusao } from './Oclusao';
 import type { EfeitosDeTela } from './posProcessamento';
 import type {
   AcaoNaLoja, BotaoDoPosicionador, CartaNaTela, ConteudoDaLoja, ConteudoDoArsenal, ConteudoDoLivro, ContextoDaEscolha,
   EstadoDoPosicionador, FimDoJardim, PainelDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
+import type { OQueSaiu } from '../minigames/rodaDagua';
+import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
 import type { EstiloDeRegador } from '../world/regador';
 import type { MemoriaPintada } from '../world/memoriasData';
+import type { FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
 import type { ProgressoDaApostila, ResultadoDaApostila } from '../minigames/aula/tipos';
 
 export interface CircleCollider {
@@ -35,6 +40,35 @@ export interface BoxCollider {
 
 export type Collider = CircleCollider | BoxCollider;
 
+/** o que o painel da viagem de carro mostra (`GameAPI.painelDaViagem`) */
+export interface DadosDaViagem {
+  coracoes: number;
+  /** de 0 (a partida) a 1 (a chegada) */
+  progresso: number;
+  /** o emoji do destino, na ponta do trilho */
+  destino: string;
+  /** o aviso do meio da tela (vazio esconde), o emoji dele e o tom */
+  aviso?: string;
+  icone?: string;
+  tom?: 'atencao' | 'pare' | 'bom';
+}
+
+/** o painel da CORRIDA DE CARRINHO do aeroporto (`GameAPI.painelDaCorrida`): a volta, quem está na frente e os dois no trilho */
+export interface DadosDaCorrida {
+  volta: number;
+  voltas: number;
+  naFrente: boolean;
+  /** quanto da corrida inteira cada um já fez, de 0 a 1 */
+  eu: number;
+  eles: number;
+  /** a narração e os gritos: uma linha só, que troca (e não empilha como o `toast`) */
+  fala?: string;
+  quemFala?: string;
+  aviso?: string;
+  icone?: string;
+  tom?: 'atencao' | 'pare' | 'bom';
+}
+
 /**
  * UM ENFEITE DA ESTUFA NO SAVE (a lojinha da Josefina vende, a dupla põe onde
  * quiser). Cada compra é uma UNIDADE com número próprio: dois anões são dois
@@ -45,7 +79,31 @@ export interface DecoracaoNoSave {
   readonly uid: number;
   /** o id da ficha em `world/decoracoes.ts` */
   readonly id: string;
-  readonly posta: { readonly x: number; readonly z: number; readonly giro: number } | null;
+  readonly posta: PostaNoSave | null;
+  /**
+   * COMPRADO E AINDA NO CORREIO (o Papita Delivery, `docs/QUINTAL.md`): não
+   * está no baú nem no chão até a dupla abrir a encomenda no portão.
+   */
+  readonly aCaminho?: boolean;
+}
+
+/** os lugares que se decoram: a estufa da Josefina e o quintal da casa do Ari */
+export type CenaDeDecorar = 'estufa' | 'quintal';
+
+export interface PostaNoSave {
+  readonly x: number;
+  readonly z: number;
+  readonly giro: number;
+  /** em que lugar o enfeite está; save antigo não tem, e é a estufa */
+  readonly cena?: CenaDeDecorar;
+  /** como ele está preso (`docs/QUINTAL.md` §3): sem o campo, no chão */
+  readonly encaixe?: 'parede' | 'emCima' | 'pendurado' | 'pontaAPonta';
+  /** a altura: na parede, o meio da peça; em cima, o tampo; pendurado, a viga */
+  readonly y?: number;
+  /** a superfície da cena onde ele está (o id da parede, do muro, da viga) */
+  readonly sup?: string;
+  /** de ponta a ponta: a segunda ponta (a primeira é `x`, `y`, `z`) */
+  readonly ate?: { readonly x: number; readonly y: number; readonly z: number };
 }
 
 export interface Bounds {
@@ -84,12 +142,27 @@ export interface SceneDef {
   name: string;
   subtitle?: string;
   ambient: SceneAmbient;
-  /** roupa dos dois nesta cena; 'banho' e sem camisa e de calcao (padrao 'normal') */
-  outfit?: 'normal' | 'banho';
+  /**
+   * roupa dos dois nesta cena; 'banho' e sem camisa e de calcao (padrao 'normal').
+   * Pode ser uma conta: o clube nevado do Natal veste a roupa de sempre.
+   */
+  outfit?: 'normal' | 'banho' | ((g: GameAPI) => 'normal' | 'banho');
+  /**
+   * o clima da música (`CLIMAS` em `audio/musica.ts`) quando ele não é o do id da cena: uma conta lida ao entrar e
+   * a cada `g.trocarMusica(null)` (o parque nevado do Natal toca a música de Natal). `undefined` é o clima do id.
+   */
+  musica?: (g: GameAPI) => string | undefined;
   spawn: SpawnPoint;
   /** entradas nomeadas, usadas quando se chega por uma porta especifica */
   entries?: Record<string, SpawnPoint>;
   build(w: WorldBuilder): void;
+  /**
+   * a cena é um lugar de todo dia, onde a turma usa a roupa escolhida no
+   * caderno de figurinos (`eventos/figurinos.ts`): o jogo veste quem está aqui
+   * logo depois do `build`. Nunca em veículo, na Portaria, no turno do Mania
+   * nem na rodada do jardim.
+   */
+  figurinos?: boolean;
 }
 
 export interface InteractableDef {
@@ -123,11 +196,19 @@ export interface ClicavelDef {
   /** a que altura acima da origem da peça a dica fica (padrão 1,1) */
   alturaDaDica?: number;
   /**
+   * A DICA PELO PONTO, para um lote juntado (`fundirComoFundo`) com várias peças dentro: o motor passa onde o raio
+   * acertou e a cena devolve o texto e o lugar da dica (o da peça mais perto), ou `null` para nenhuma. Vale no lugar
+   * de `dica`/`alturaDaDica`.
+   */
+  dicaNoPonto?(ponto: THREE.Vector3): { texto: string; onde: THREE.Vector3 } | null;
+  /**
    * SÓ O MOUSE clica nela, o dedo não. É para peça GRANDE no chão (a água do
    * lago): no celular o dedo que encosta num clicável não vira joystick, e um
    * lago inteiro clicável roubaria o manche de quem só queria andar na beira.
    */
   soMouse?: boolean;
+  /** Alvo autorizado pela cena enquanto o jogador está sentado/travado. Painéis e falas continuam bloqueando. */
+  duranteTrava?: boolean;
   /** clicou (ou tocou) e soltou em cima; `ponto` é onde o raio acertou, no mundo */
   aoClicar?(g: GameAPI, ponto: THREE.Vector3): void;
   /** o mouse entrou (`true`) ou saiu (`false`) de cima da peça */
@@ -236,6 +317,17 @@ export interface ItemDef {
   cor?: number;
   /** cor da parte secundaria (manga, barra, cano); sem isto usa `cor` */
   corDetalhe?: number;
+  /**
+   * A COR DO MODELO, quando ela não é a que pinta o corpo: o colete de garçom
+   * pinta a camisa de branco (`cor`) e o colete é vinho — o vinho mora aqui.
+   * O ateliê de tinta pinta ESTA quando ela existe (e não a camisa), e o
+   * modelo a lê (`peca.tintaDoModelo ?? P.vinho`). Nunca pinta o corpo, então
+   * serve também a peça de tronco que vai por cima (o avental da Josefina) e a
+   * de cabeça, mão e acessório que não tinham `cor`.
+   */
+  tintaDoModelo?: number;
+  /** o mesmo para o DETALHE do modelo (o dourado da jaqueta, a pedra da coroa), quando não é o `corDetalhe` */
+  detalheDoModelo?: number;
   /**
    * So `pernas`: a cor do CALCAO, no traje de banho.
    *
@@ -378,6 +470,8 @@ export interface ItemDef {
    * cor dele vinha da ficha do personagem; com o premio do Mano passaram a
    * existir dois, e a ficha da peca ganhou voz: `cor` pinta a bota, `corDetalhe`
    * as rodas e o cadarco, e isto acrescenta a casquinha de sorvete na lateral.
+   * No gelo o rig troca o par pela bota de lamina (`world/patinsDeGelo.ts`), que le
+   * a mesma ficha: `cor` a bota, `corDetalhe` o cadarco e a gola, e a mesma casquinha.
    */
   enfeite?: 'sorvete';
   /**
@@ -395,6 +489,8 @@ export interface ItemDef {
    * no prompt e no aviso. Hoje só os lanches da máquina da escola.
    */
   comivel?: 'comer' | 'beber';
+  /** o artigo no "Comer o …"/"Ler o …" e no aviso (padrão "o"; a arepita da Tia Liz é "a") */
+  artigo?: 'o' | 'a';
   /**
    * DÁ PARA LER: segurando na mão (e sem nada do cenário por perto), o E vira
    * "Ler o …" e abre a página no painel do quadro de memórias. É uma função
@@ -537,10 +633,34 @@ export interface Memory {
   icon: string;
 }
 
+/** o corpo do que se empurra (ver `GameAPI.empurrarCarrinho`) */
+export interface CarrinhoNaMao {
+  /** a que distância de quem empurra ficam os círculos do corpo dele, em metros */
+  frente: readonly number[];
+  raio: number;
+  /** multiplica a velocidade de andar */
+  passo: number;
+  /** os ids das interações que valem empurrando */
+  valem: readonly string[];
+  /** a cada passo, já no lugar: a velocidade (negativa de ré) */
+  aoAndar?: (v: number, dt: number) => void;
+  /** bateu em alguma coisa com vontade */
+  aoBater?: () => void;
+  /** a PIRUETA (escorregou na espuma): o conjunto roda no lugar `voltas` inteiras em `dura` segundos, sem obedecer; o motor apaga no fim */
+  pirueta?: { dura: number; voltas: number; t?: number; de?: { x: number; z: number; giro: number } };
+}
+
 /** Superficie que as cenas e os interativos usam para falar com o jogo. */
 export interface GameAPI {
   /** mostra uma ou varias falas e resolve quando o jogador fecha a ultima */
-  say(lines: string | string[], speaker?: string): Promise<void>;
+  say(lines: string | string[], speaker?: string, opcoes?: { rapido?: boolean }): Promise<void>;
+  /**
+   * O VISOR DA SESSÃO DE FOTOS por cima da tela (as cantoneiras, o REC, o
+   * foco). Desligar leva a pilha de fotos junto; a troca de cena desliga.
+   */
+  visorDeFoto(ligado: boolean): void;
+  /** o clique da sessão de fotos: o obturador, o clarão e a tela de agora indo para a pilha do canto */
+  baterFoto(): Promise<void>;
   /** tem balão aberto agora (uma fala ou uma pergunta)? — quem fala sozinho espera ele fechar */
   emDialogo(): boolean;
   /** pergunta com botoes; resolve com o indice escolhido */
@@ -548,7 +668,7 @@ export interface GameAPI {
   /** aviso curto no canto da tela */
   toast(text: string, icon?: string): void;
   /** toca um efeito sonoro; a lista está em audio/efeitos.ts */
-  som(nome: SomNome): void;
+  som(nome: SomNome, qual?: number): void;
   /**
    * Troca de cena; `entry` é o nome de uma entrada da cena destino. `veu` muda
    * a cortina da troca: `'digital'` é o clarão de tela de computador, o de
@@ -560,15 +680,28 @@ export interface GameAPI {
   /**
    * Camera "por cima do ombro": perspectiva colocada em `de` olhando para
    * `para`. Passar `null` devolve a isometrica de sempre. E o que o ping pong
-   * usa para virar uma falsa primeira pessoa.
+   * usa para virar uma falsa primeira pessoa. O campo de visão é vertical, em
+   * graus (58 por padrão); tomadas de cima podem abrir a lente no celular.
    */
-  setCameraOmbro(de: THREE.Vector3 | null, para?: THREE.Vector3): void;
+  /** `rolar` (radianos) inclina a câmera em volta do eixo de visão: o plano holandês */
+  setCameraOmbro(de: THREE.Vector3 | null, para?: THREE.Vector3, campoDeVisao?: number, rolar?: number): void;
   /** posicao do ponteiro (mouse ou dedo) em -1..1, y para cima */
   pointer(): { x: number; y: number };
   /** placar do minigame; null esconde */
   showPlacar(dados: { eu: string; ele: string; meus: number; dele: number } | null): void;
   /** a cesta de balas da caça de Halloween (🎃 🍬 7/25, no alto); null esconde */
   mostrarCesta(dados: { balas: number; meta: number } | null): void;
+  /**
+   * O PAINEL DA VIAGEM DE CARRO (o Bebito Mobile): os corações pegos, o
+   * carrinho andando no trilho da casa ao destino, e — no meio da tela — o
+   * AVISO do que a pista pede agora ("Pare na faixa!", "Freie: lombada").
+   * `null` esconde tudo.
+   */
+  painelDaViagem(dados: DadosDaViagem | null): void;
+  /** o painel da corrida de carrinho do aeroporto; `null` esconde. O aviso usa o mesmo lugar do da viagem. */
+  painelDaCorrida(dados: DadosDaCorrida | null): void;
+  /** o botão da viagem, sempre na tela (o 👀 da visão do passageiro); `null` esconde, `ativo` o deixa marcado */
+  botaoDaViagem(dados: { icone: string; rotulo: string; ativo: boolean } | null, aoTocar?: () => void): void;
   /**
    * A hora certa (as travessuras do Halloween): a fala e uma barra com a
    * agulha indo e voltando; quem joga aperta E (ou toca) para parar.
@@ -598,8 +731,13 @@ export interface GameAPI {
    * Use isto em cutscene com gente espalhada: a cena diz o que precisa CABER,
    * em unidades de mundo, e a camera escolhe o zoom que serve para as duas
    * telas. Em tela larga o resultado e identico ao `setZoom(altura)`.
+   *
+   * `rente: true` quando o retangulo e CHAO em volta do foco (um campo, uma
+   * quadra): a mira nao sobe com o zoom aberto (a subida existe para caber a
+   * roda gigante e os predios), e o foco fica no meio da tela tambem no
+   * celular em pe. Vale ate o proximo `setZoom`/`enquadrar`.
    */
-  enquadrar(largura: number, altura: number): void;
+  enquadrar(largura: number, altura: number, opcoes?: { rente?: boolean }): void;
   /** trava/destrava o controle do jogador (usado em cutscenes) */
   lockPlayer(locked: boolean): void;
   setPlayerVisible(visible: boolean): void;
@@ -622,6 +760,8 @@ export interface GameAPI {
   stat(key: string): number;
   /** desbloqueia uma memoria no diario */
   unlock(memory: Memory): void;
+  /** Consulta uma lembrança já guardada no diário. */
+  temMemoria(id: string): boolean;
 
   // --------------------------------------------------------- mochila
   // Cada personagem tem a SUA mochila. `quem` e o id da ficha ('ari',
@@ -648,6 +788,27 @@ export interface GameAPI {
    * nunca da vida. Devolve `false` se ela já era de vocês.
    */
   ganharPeca(peca: ItemDef): boolean;
+  /**
+   * UM CHAVEIRO para a coleção do casal (`world/chaveirosData.ts`). Devolve quantos deste vocês têm agora: 1 é novo,
+   * mais que isso é repetido.
+   */
+  ganharChaveiro(id: string): number;
+  /** quantos deste chaveiro vocês têm */
+  quantosChaveiros(id: string): number;
+  /** abre a coleção de chaveiros (a do mini slot da mochila) e resolve quando ela fecha; `trocando` é a troca de moedinhas */
+  abrirColecaoDeChaveiros(trocando?: boolean): Promise<void>;
+  /** pendura (ou tira, com `null`) um chaveiro da coleção na cintura de quem joga */
+  pendurarNaCintura(id: string | null): void;
+  /** A RODA D'ÁGUA dos chalés (`minigames/rodaDagua`): as fichas que a giram, as moedinhas dos repetidos e quantos giros já foram */
+  roda(): { fichas: number; moedinhas: number; giros: number; doDia: boolean };
+  /** mais fichas para a roda (o prêmio dos minigames dos chalés); devolve quantas há agora */
+  ganharFichas(n: number): number;
+  /** moedinhas achadas (a pescaria): valem na troca, como as dos repetidos */
+  ganharMoedinhas(n: number): number;
+  /** a ficha da casa, uma por dia: `true` se a de hoje ainda não tinha sido pega */
+  pegarFichaDoDia(): boolean;
+  /** gasta uma ficha e já guarda o que saiu; `null` sem ficha. A animação é da cena, depois */
+  girarARoda(): OQueSaiu | null;
   /** já pagaram por esta peça (ou ela já está com quem joga)? */
   jaTemPeca(id: string): boolean;
   /**
@@ -666,6 +827,14 @@ export interface GameAPI {
    * quando fecha, dizendo se a dupla foi provar roupa ou colocar um enfeite.
    */
   abrirLojaDaJosefina(conteudo: ConteudoDaLoja, agir: (a: AcaoNaLoja) => ConteudoDaLoja): Promise<SaidaDaLoja>;
+  /**
+   * A TELA DO COMPUTADOR DO QUARTO (`docs/QUINTAL.md`): a área de trabalho com
+   * a pasta do laboratório e o Papita Delivery. `pedir` compra uma unidade e
+   * devolve o conteúdo novo; resolve quando ela fecha (ou abre o laboratório).
+   */
+  abrirComputador(conteudo: ConteudoDoComputador, pedir: (id: string) => ConteudoDoComputador): Promise<SaidaDoComputador>;
+  /** O baú das ferramentas da garagem: colocar um enfeite guardado ou arrumar o quintal. */
+  abrirBauDoQuintal(conteudo: ConteudoDoBau): Promise<SaidaDoBau>;
   /**
    * A barra do modo de decorar (o enfeite na mão, se cabe, e os botões de
    * girar, colocar e cancelar). `null` esconde. A cena chama todo quadro.
@@ -710,7 +879,12 @@ export interface GameAPI {
    * Abre o painel do guarda-roupa, com o boneco 3D de quem esta sendo
    * controlado. O movimento fica travado enquanto ele estiver aberto.
    */
-  abrirGuardaRoupa(): void;
+  /**
+   * Abre o guarda-roupa. `{ conjuntos: true }` abre direto no filtro 👗
+   * Conjuntos, no conjunto inteiro (o provador de Natal do parque: lá se vai
+   * para trocar de fantasia).
+   */
+  abrirGuardaRoupa(opts?: { conjuntos?: boolean }): void;
   /**
    * Abre o VESTIARIO do clube: o painel do guarda-roupa com o nome
    * "Vestiario" e duas abas — o guarda-roupa de sempre e as ROUPAS DE PISCINA
@@ -755,6 +929,12 @@ export interface GameAPI {
    * é só para ler. A carta da Estella do Halloween é a primeira.
    */
   lerCarta(carta: MemoriaPintada): Promise<void>;
+  /**
+   * A FOTO DA TELA: o próximo quadro desenhado, como imagem (data URL JPEG), sem o HUD (que é HTML por cima).
+   * Lido logo depois do desenho, no mesmo quadro — o buffer do WebGL ainda está lá. Não grave no save: é grande.
+   * A foto da dupla no fim do Natal é a primeira (`eventos/natal/fimDoNatal.ts`).
+   */
+  fotografarATela(): Promise<string>;
   /**
    * Abre o cardapio do restaurante em primeira pessoa (o acervo mora em
    * `world/cardapioData.ts`). Trava o movimento enquanto estiver aberto, e a
@@ -845,6 +1025,14 @@ export interface GameAPI {
    * abriram, se escreveram e quantas perguntas têm resposta (antes e agora).
    */
   abrirBebitoBook(): Promise<ResultadoDoBebitoBook>;
+  /**
+   * A FICHA DO BEBITO MOBILE (do save): a pintura, a placa e o que vai em
+   * cada vaga do carro. A cena monta o carro com ela
+   * (`new BebitoMobile(g.fichaDoBebitoMobile())`). Devolve uma cópia.
+   */
+  fichaDoBebitoMobile(): FichaDoBebitoMobile;
+  /** guarda a ficha do carro (a edição futura): o save confere tudo ao gravar */
+  salvarFichaDoBebitoMobile(ficha: FichaDoBebitoMobile): void;
   /** os vaga-lumes já soltos pela dupla NESTA cena (do save): onde e quantos */
   vagaLumesSoltos(): ReadonlyArray<{ x: number; z: number; n: number }>;
   /** guarda no save mais um ponto de vaga-lumes soltos, nesta cena */
@@ -872,7 +1060,7 @@ export interface GameAPI {
   pedidoDeAjudaDoPar(): boolean;
   /**
    * TROCA A MÚSICA por um clima de `CLIMAS` que não é de cena (a defesa da
-   * estufa). `null` volta para o clima da cena atual. A troca espera o
+   * estufa). `null` volta para o clima da cena atual (a conta `SceneDef.musica`, relida). A troca espera o
    * compasso fechar, como toda virada de clima.
    */
   trocarMusica(clima: string | null): void;
@@ -912,6 +1100,11 @@ export interface GameAPI {
   /** o giro atual da câmera, em radianos (ela gira de 45 em 45 graus) */
   anguloDaCamera(): number;
   /**
+   * se quem desenha agora é uma câmera de cena (`setCameraOmbro`, o drone), e não a isométrica — o céu de
+   * cúpula da ceia de Natal só aparece nelas (na isométrica a lua e as estrelas cairiam no chão).
+   */
+  emCameraDeCena(): boolean;
+  /**
    * UM PULINHO de quem é controlado: o corpo sobe e desce num arco curto,
    * sem sair do lugar no chão. É a carta Pulinho, do jardim, passando por cima
    * de um bicho pequeno.
@@ -922,8 +1115,20 @@ export interface GameAPI {
    * atrás fica atrás, e só a carta Troca de turno destrava.
    */
   bloquearTroca(bloqueado: boolean): void;
-  /** Solta `quantos` corações subindo da dupla — o mesmo coração do beijo. */
-  soltarCoracoes(quantos?: number): void;
+  /**
+   * EMPURRAR UM CARRINHO: quem joga anda com um corpo comprido na frente, que vira em arco, bate no que é sólido em vez de
+   * atravessar e dá ré sozinho quando não cabe a volta. Só as interações de `valem` respondem enquanto isso. O carrinho que se
+   * vê é da cena (`aoAndar`). `null` larga. O aeroporto usa (`eventos/aeroporto/passeioDeCarrinho.ts`).
+   */
+  empurrarCarrinho(carrinho: CarrinhoNaMao | null): void;
+  /**
+   * PRENDE SÓ QUEM É CONTROLADO num retângulo, por cima dos limites da cena — a
+   * metade do campinho na guerra de neve do Natal, enquanto quem saiu (o par)
+   * anda para trás da linha de fundo. `null` solta. Morre na troca de cena.
+   */
+  limitarJogador(limites: Bounds | null): void;
+  /** Solta corações da cabeça indicada; sem `quem`, usa o jogador como antes. */
+  soltarCoracoes(quantos?: number, quem?: 'jogador' | 'parceiro'): void;
   /**
    * Abre a mesa de xadrez em DOM e resolve quando a PARTIDA acaba (por mate,
    * empate ou desistencia). Trava o movimento enquanto estiver aberta.
@@ -933,6 +1138,12 @@ export interface GameAPI {
    * xadrez em si mora em `entities/ChessEngine.ts`, e nem a cena nem a tela
    * conhecem uma regra sequer: as duas so perguntam a ele.
    */
+  /**
+   * A MESA DA PORTARIA DO CLUBE (`ui/mesaDaPortaria.ts`): o HUD do dia de
+   * trabalho na guarita da Gina, em primeira pessoa. A cena abre com as
+   * ações, redesenha o estado inteiro a cada mudança e fecha no fim do dia.
+   */
+  mesaDaPortaria(): PainelDaPortaria;
   abrirXadrez(motor: ChessEngine, convite: ConviteDeXadrez): Promise<FimDeXadrez>;
   /**
    * Um motor de xadrez novo para uma partida.
@@ -960,6 +1171,12 @@ export interface GameAPI {
    * ao chão. Morre com a troca de cena.
    */
   relevo(fn: ((x: number, z: number) => number) | null): void;
+  /**
+   * A CORRENTEZA: a velocidade (m/s) que o chão empresta a quem está em cima dele — a esteira de
+   * andar do aeroporto. Vale para CADA UM no lugar em que está, andando ou parado; as paredes
+   * continuam segurando. `null` desliga. Morre com a troca de cena.
+   */
+  correnteza(fn: ((x: number, z: number) => { x: number; z: number } | null) | null): void;
 
   /**
    * EFEITOS DE TELA (pós-processamento, `core/posProcessamento.ts`): brilho
@@ -969,7 +1186,7 @@ export interface GameAPI {
    */
   telaComEfeitos(efeitos: EfeitosDeTela | null): void;
   /** o que está na tela agora: os efeitos pedidos e os passes montados */
-  efeitosDeTela(): { efeitos: EfeitosDeTela | null; passes: readonly string[] };
+  efeitosDeTela(): { efeitos: EfeitosDeTela | null; passes: readonly string[]; lembranca: number | null };
   /**
    * MEXE NA LUZ DO CÉU em tempo real, por cima da que a cena declarou no
    * `ambient`: céu, cor e força do sol e da luz ambiente, e a DIREÇÃO do sol
@@ -977,6 +1194,19 @@ export interface GameAPI {
    * laboratório. `null` volta para a luz da cena; trocar de cena também volta.
    */
   luzDoCeu(ajuste: Partial<SceneAmbient> | null): void;
+  /**
+   * AFASTA OU APROXIMA A NÉVOA (onde ela começa e onde fecha, em metros), sem mexer na
+   * cor: a avenida do aeroporto abre a vista até o terminal. O `luzDoCeu` só troca a cor.
+   * Pode ser chamado todo quadro; trocar de cena volta à da cena.
+   */
+  nevoaAte(perto: number, longe: number): void;
+  /**
+   * TROCA O CÉU DE BASE DA CENA (um evento que muda o tempo do lugar inteiro: o
+   * inverno nevando do dia de Natal no Villa-Lobos). É o céu para onde o
+   * `luzDoCeu(null)` volta — a noite da clareira passa e o dia que volta é este.
+   * Pode ser chamado no `build`; trocar de cena desfaz. `null` volta ao `ambient`.
+   */
+  ceuDaCena(ajuste: Partial<SceneAmbient> | null): void;
   /**
    * A CÂMERA LIVRE (o drone do laboratório): uma perspectiva que gira em volta
    * de `alvo` arrastando o mouse ou o dedo, e aproxima na rodinha ou na
@@ -986,8 +1216,8 @@ export interface GameAPI {
   cameraLivre(alvo: THREE.Vector3 | null): void;
 
   wait(seconds: number): Promise<void>;
-  /** true so no frame em que a tecla desceu; ignorada durante dialogo/diario */
-  keyPressed(code: string): boolean;
+  /** Só no frame em que a tecla desceu; diálogo/diário bloqueiam. Cutscene pode permitir durante a trava. */
+  keyPressed(code: string, mesmoTravado?: boolean): boolean;
   /** true enquanto a tecla estiver segurada; ignorada durante dialogo/diario */
   keyDown(code: string): boolean;
   /**
@@ -996,6 +1226,19 @@ export interface GameAPI {
    * roda gigante: la a cutscene tira o andar e devolve o olhar.
    */
   olharLivre(): { x: number; y: number };
+  /**
+   * OS GESTOS (a Cachoeira Acima): ligados, um toque na tela é `'cima'`, arrastar é a direção, e as setas e o WASD dizem
+   * a mesma coisa; o dedo deixa de ser joystick. Chegam com o jogador travado. A troca de cena desliga.
+   */
+  gestosNaCena(ligar: boolean): void;
+  /** o próximo gesto (cada um sai uma vez; tecla segurada repete), ou `null` */
+  gesto(): 'cima' | 'baixo' | 'esquerda' | 'direita' | null;
+  /**
+   * A tecla de AÇÃO crua (E, espaço ou o botão do celular), que chega mesmo
+   * com o jogador travado: é a BUZINA do carro, na viagem. Cala com uma fala
+   * na tela (ali o E avança a fala).
+   */
+  acaoCrua(): boolean;
   /**
    * Barra de forca no HUD; 0..1, ou null para esconder. `alvo` marca um ponto
    * da barra (a forca que acerta o parceiro) e `zona` e a largura da faixa de
@@ -1037,12 +1280,16 @@ export interface GameAPI {
    * lago, com as pernas penduradas e o pé na água.
    */
   setSitting(sentados: boolean, jeito?: 'banco' | 'beirada'): void;
+  /** sentados lado a lado, o Ari encosta a cabeça no ombro do Renan (e ele pende um tico para o Ari); entra e sai devagar */
+  aconchegar(sim: boolean): void;
   /**
    * O ARREMESSO DE LADO de quem é controlado ou do parceiro: o braço direito
    * vai para trás e varre baixo para a frente. É o gesto de quicar pedrinha e
    * de jogar a moedinha no lago; quem solta a coisa na hora certa é a cena.
    */
   arremessar(quem: 'jogador' | 'parceiro'): void;
+  /** abaixa para pegar neve do chão (as bolinhas de neve do Natal): as mãos no chão em `MAOS_NO_CHAO` de `ABAIXAR` */
+  abaixarParaPegar(quem: 'jogador' | 'parceiro'): void;
   /**
    * Os dois deitam (ou levantam). Quem VIRA o corpo e a ancora da cena — um
    * `Object3D` com `rotation.x = -PI/2` passado ao `ridePlayer`/`rideCompanion`;
@@ -1089,6 +1336,75 @@ export interface GameAPI {
   releaseCompanion(x: number, z: number, facing?: number): void;
   /** troca quem o jogador controla */
   swapCharacters(): void;
+  /**
+   * Esconde (ou mostra) o PARCEIRO. É para a cutscene em que um dos dois sai
+   * de cena por um instante (o Renan vai buscar o Bebito Mobile); a regra de
+   * sempre continua — são dois em cena —, e quem escondeu devolve.
+   */
+  setCompanionVisible(visible: boolean): void;
+  /**
+   * A POSE DE CARRO de um dos dois (`null` desfaz): quem dirige leva as mãos
+   * ao volante, o passageiro descansa as mãos no colo. É por pessoa, ao
+   * contrário do `setSitting`: um dirige enquanto o outro espera de pé.
+   * `volante` é o giro do volante agora, para as mãos acompanharem.
+   */
+  poseNoCarro(quem: 'jogador' | 'parceiro', pose: 'dirigindo' | 'passageiro' | 'carrinho' | null, volante?: number): void;
+  /** inclina o passageiro para o ombro do motorista; zero devolve a pose normal */
+  encostarNoCarro(quem: 'jogador' | 'parceiro', quanto: number): void;
+  /** o braço de quem vai de carona pela janela (0 no colo, 1 para fora) e o tapa (0 a 1): o toca aqui do Flynn */
+  bracoPelaJanela(quem: 'jogador' | 'parceiro', quanto: number, tapa?: number): void;
+  /**
+   * LAVANDO O ÔNIBUS (o mutirão do Gatito): `'esponja'` esfrega em roda, `'mangueira'` segura a pistola com as duas
+   * mãos; `alto` (0 a 1) ergue a mira da mangueira. O que vai na mão é da cena (`segurarNaCena`, pose `'none'`); `null`
+   * devolve os braços.
+   */
+  lavarNaCena(quem: 'jogador' | 'parceiro', pose: 'esponja' | 'mangueira' | 'empurrar' | null, alto?: number): void;
+  /**
+   * O CURLING (o rio congelado do Natal): `'lancar'` é o deslize baixo da largada, a mão direita na pedra; `'varrer'`
+   * é a varrida, as duas mãos no cabo (a vassoura é da cena: `maosDe`). `forca` (0 a 1) é a pressa da varrida.
+   * `null` devolve a pose de sempre, devagar. Só de pé (montado numa âncora vale).
+   */
+  curlingNaCena(quem: 'jogador' | 'parceiro', pose: 'varrer' | 'lancar' | null, forca?: number): void;
+  /** o meio das duas mãos de quem, no mundo (ou só a ponta da direita) */
+  maosDe(quem: 'jogador' | 'parceiro', soADireita?: boolean): THREE.Vector3;
+  /** o pulinho de comemoração de um dos dois (o mesmo de quando ganha memória) */
+  comemorar(quem: 'jogador' | 'parceiro'): void;
+  /**
+   * A POSE LIVRE (a dança no gelo, `characters/poseLivre.ts`): a cena escreve o corpo inteiro de um dos dois a cada
+   * quadro, e o rig só obedece. `null` devolve a pose de sempre.
+   */
+  poseLivreNaCena(quem: 'jogador' | 'parceiro', p: PoseLivre | null): void;
+  /**
+   * Mãos dadas entre os dois, AGORA (chame depois de pôr a pose do quadro): cada par leva o braço `ladoA` de `a` e o
+   * `ladoB` de `b` a um ponto que os dois alcançam; `peso` mistura com a pose (a dança no gelo).
+   */
+  maosDadasNaCena(pares: ReadonlyArray<{ a: 'jogador' | 'parceiro'; ladoA: 'E' | 'D'; b: 'jogador' | 'parceiro'; ladoB: 'E' | 'D'; peso: number }>): void;
+  /**
+   * Põe um dos dois, MONTADO numa âncora (`ridePlayer`/`rideCompanion`), em `(x, y, z)` dela, virado para `giro` —
+   * sem o giro suave do rig (a pirueta gira de verdade). Com `y` acima de zero a sombra fica no chão.
+   */
+  moverNaCena(quem: 'jogador' | 'parceiro', x: number, y: number, z: number, giro: number): void;
+  /** os dois de patins na marra (com ou sem par no pé); `false` devolve os patins do inventário */
+  patinsNaCena(sim: boolean): void;
+  /** a altura do quadril de um dos dois acima do pé (para pôr o corpo no ar) */
+  alturaDoQuadrilDe(quem: 'jogador' | 'parceiro'): number;
+  /** o ponto mais alto da cabeça de um dos dois (com o cabelo e o chapéu), no mundo: onde pousa a neve do galho */
+  cocurutoDe(quem: 'jogador' | 'parceiro'): THREE.Vector3;
+  /**
+   * Um dos dois está ANDANDO SOLTO: quem joga não está travado por uma cena, e esta pessoa não está montada (banco,
+   * cabine, carro) nem com a cabeça escondida (a primeira pessoa). É quando a neve do galho pode cair nela.
+   */
+  andandoLivre(quem: 'jogador' | 'parceiro'): boolean;
+  /** esta pessoa está de pé no mundo, fora de montaria e com a cabeça à vista (pode estar numa cena travada): o bafo */
+  emCena(quem: 'jogador' | 'parceiro'): boolean;
+  /** a sacudida de cabeça de quem levou neve do galho (o Natal, `eventos/natal/vidaNaNeve.ts`) */
+  sacudirNeve(quem: 'jogador' | 'parceiro'): void;
+  /** a ponta da mão do lado da porta do passageiro, no mundo (o teste do toca aqui) */
+  maoDaJanela(quem: 'jogador' | 'parceiro'): THREE.Vector3;
+  /** o centro da cabeça de um dos dois, no mundo (o olho da câmera de dentro do carro) */
+  cabecaDe(quem: 'jogador' | 'parceiro'): THREE.Vector3;
+  /** esconde (ou mostra) a cabeça de um dos dois: na primeira pessoa a câmera nasce dentro dela */
+  mostrarCabeca(quem: 'jogador' | 'parceiro', sim: boolean): void;
 
   /**
    * Os dois levam a boca, de vez em quando, o que estiverem segurando.
@@ -1115,4 +1431,6 @@ export interface GameAPI {
   submergeCompanion(valor: number): void;
   /** troca a roupa dos dois: 'banho' e sem camisa e de calcao */
   setOutfit(traje: 'normal' | 'banho'): void;
+  /** troca a roupa de um só (quem joga ou quem acompanha), sem mexer na do outro */
+  vestirTraje(quem: 'jogador' | 'parceiro', traje: 'normal' | 'banho'): void;
 }

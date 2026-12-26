@@ -35,7 +35,7 @@ const page = await browser.newPage({ viewport: { width: 1100, height: 800 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=clube`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=clube`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3400);
 
 const onde = () =>
@@ -50,6 +50,23 @@ const empurrar = async (x, z, teclas, segundos) => {
   await page.waitForTimeout(600);
   for (const t of teclas) await page.keyboard.down(t);
   await page.waitForTimeout(segundos * 1000);
+  for (const t of teclas) await page.keyboard.up(t);
+  await page.waitForTimeout(300);
+  return onde();
+};
+
+/** empurra ATÉ PARAR (com teto): por tempo contado, com a máquina cheia, a dupla não chegava à sebe */
+const ateParar = async (x, z, teclas, teto = 30) => {
+  await page.evaluate(([px, pz]) => window.jogo.debugPlace(px, pz, 0), [x, z]);
+  await page.waitForTimeout(600);
+  for (const t of teclas) await page.keyboard.down(t);
+  let antes = await onde();
+  for (let s = 0; s < teto; s += 1.2) {
+    await page.waitForTimeout(1200);
+    const agora = await onde();
+    if (s > 1 && Math.hypot(agora[0] - antes[0], agora[1] - antes[1]) < 0.02) break;
+    antes = agora;
+  }
   for (const t of teclas) await page.keyboard.up(t);
   await page.waitForTimeout(300);
   return onde();
@@ -86,9 +103,9 @@ const naFolha = await empurrar(-23.5, 2.0, ['KeyA', 'KeyS'], 2.2);
  * pare NUMA MOITA, e não num plano invisível metros antes dela.
  */
 const naSebe = {
-  leste: await empurrar(27, -3, PARA_DENTRO, 6),
-  frente: await empurrar(4, 15.5, ['KeyA', 'KeyS'], 6),
-  fundo: await empurrar(4, -21.5, ['KeyW', 'KeyD'], 6),
+  leste: await ateParar(27, -3, PARA_DENTRO),
+  frente: await ateParar(4, 15.5, ['KeyA', 'KeyS']),
+  fundo: await ateParar(4, -21.5, ['KeyW', 'KeyD']),
 };
 
 // ------------------------------------------------- 5. a peça, medida na cena

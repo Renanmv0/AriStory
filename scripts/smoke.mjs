@@ -35,12 +35,14 @@ const cenas = [
   ['clube', 'beira', 3000],
   ['lojinha', '', 3000],
   ['estufa', '', 3000],
+  // o pátio da frente da escola (docs/ESCOLA-PATIO.md)
+  ['escola-patio', '', 3000],
   // o mundo dentro do computador do Ari: a chegada pelo pouso, com o brilho de tela
   ['laboratorio', 'chegada', 6000],
 ];
 
 for (const [cena, entrada, espera] of cenas) {
-  const url = `${BASE}/?cena=${cena}${entrada ? `&entrada=${entrada}` : ''}`;
+  const url = `${BASE}/?semNatal&cena=${cena}${entrada ? `&entrada=${entrada}` : ''}`;
   await page.goto(url, { waitUntil: 'networkidle' });
   await page.waitForTimeout(espera);
   await page.screenshot({ path: `${OUT}-${cena}${entrada ? '-' + entrada : ''}.png` });

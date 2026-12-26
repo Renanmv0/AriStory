@@ -26,7 +26,7 @@ const poses = [
 ];
 
 for (const [nome, query, giros] of poses) {
-  await page.goto(`${BASE}/?cena=villa-lobos&${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=villa-lobos&${query}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2900);
   await page.screenshot({ path: `${OUT}-${nome}.png` });
   for (let i = 0; i < giros; i++) {

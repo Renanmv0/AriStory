@@ -64,7 +64,7 @@ const salvar = (flags, concluidas) =>
   }, [flags, concluidas, IDS]);
 
 const ir = async (cena, em = '') => {
-  await page.goto(`${BASE}/?cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
   for (let i = 0; i < 40; i++) {
     if (await page.evaluate(() => !!window.jogo?.current?.world && !window.jogo.transitioning).catch(() => false)) break;
     await page.waitForTimeout(250);

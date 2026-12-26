@@ -99,7 +99,7 @@ const naTela = (expr, altura = 0) =>
   }, [expr, altura]);
 
 // =========================================================== 1. a entrada
-await page.goto(`${BASE}/?cena=quarto&em=-2.25,1.95&olhar=-1.57`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto&em=-2.25,1.95&olhar=-1.57`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 await foto('01-quarto-computador');
 conferir('o computador do quarto oferece entrar', (await prompt()) === 'Usar o computador', String(await prompt()));

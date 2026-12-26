@@ -58,8 +58,8 @@ const tapado = (seletor) =>
     return Math.round((soma / (r.width * r.height)) * 100);
   }, seletor);
 
-// perto do sofá: aparece prompt, e o E abre a pergunta com botões
-await page.goto(`${BASE}/?cena=casa&em=-0.4,1.6&olhar=3.14`, { waitUntil: 'networkidle' });
+// perto do sofá (do lado: na frente dele, desde que a porta da rua foi para o meio, a dupla é empurrada para ela): aparece prompt, e o E abre a pergunta com botões
+await page.goto(`${BASE}/?semNatal&cena=casa&em=1.4,0.8&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2800);
 await page.screenshot({ path: `${OUT}-prompt.png` });
 const noPrompt = await tapado('.prompt');
@@ -190,7 +190,7 @@ await page.screenshot({ path: `${OUT}-mochila.png` });
  * continuar lançando. O estado do disco sai do `userData.fase` que a cena
  * publica na malha dele.
  */
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3400);
 
 const faseDoDisco = () =>
@@ -267,7 +267,7 @@ console.log(erros.length ? 'ERROS:\n' + erros.join('\n') : 'sem erros');
 const opacidade = Number(/[\d.]+\)$/.exec(visual.fundo)?.[0]?.replace(')', '') ?? '1');
 const ok =
   !erros.length &&
-  botoes === 6 && // ✨ 🔁 🎒 📖 e os dois de girar
+  botoes === 7 && // ✨ 🔁 🎒 📖, os dois de girar e o 📒 (escondido até a Estella dar o caderno)
   visual.largura <= 64 &&
   opacidade <= 0.7 && // translúcido, não opaco
   noPrompt === 0 &&

@@ -45,6 +45,33 @@ export function fundir<T extends THREE.Object3D>(peca: T): T {
   return peca;
 }
 
+/**
+ * FUNDIR O QUE É SÓ FUNDO: casas vizinhas, canteiros, sebes e moitas que
+ * ninguém procura pelo nome, ninguém mexe e ninguém toca. Aqui as fronteiras
+ * de dentro (o nome de cada grupo, o `userData.peca` de cada peça) só
+ * atrapalham: cada canteiro e cada casa seriam juntados por conta própria, e
+ * dez canteiros de mesmas cores continuariam sendo dez vezes os mesmos
+ * desenhos. Esta versão APAGA os nomes e o `userData` de dentro e junta o
+ * grupo inteiro por material — a frente da casa do Ari caiu de 933 desenhos
+ * por quadro para um terço disso com a mesma imagem.
+ *
+ * NÃO use em nada que a cena acha pelo nome, que se mexe por um pivô com nome
+ * ou que alguém mede pelo `userData`: isso é o `fundir()` de sempre.
+ */
+export function fundirComoFundo<T extends THREE.Object3D>(peca: T): T {
+  // a marca de fundo: quem procura um bicho vivo pela etiqueta (o caderno de
+  // figurinos) sabe que este não se troca mais
+  peca.userData.fundo = true;
+  if (DESLIGADO) return peca;
+  peca.traverse((o) => {
+    if (o === peca) return;
+    o.name = '';
+    // (o que não faz sombra continua sem fazer: luz pintada, planta de vento)
+    o.userData = o.userData.semSombra ? { semSombra: true } : {};
+  });
+  return fundir(peca);
+}
+
 /** junta os pedaços de `raiz` que não estão atrás de outra fronteira */
 function fundirDentro(raiz: THREE.Object3D): void {
   const inversa = new THREE.Matrix4().copy(raiz.matrixWorld).invert();
@@ -88,6 +115,7 @@ function fundirDentro(raiz: THREE.Object3D): void {
     malha.receiveShadow = lista.some((m) => m.receiveShadow);
     raiz.add(malha);
     for (const m of lista) {
+      salvarFilhos(m, raiz);
       m.removeFromParent();
       m.geometry.dispose();
     }
@@ -100,6 +128,12 @@ function fundirDentro(raiz: THREE.Object3D): void {
     fundirDentro(f);
   }
 }
+
+/**
+ * O que mora DENTRO de uma malha juntada (o papel colado na capa, o vidro na moldura) e não entrou na junção passa para o
+ * dono, no mesmo lugar: a malha sai de cena, e levava os filhos dela junto.
+ */
+function salvarFilhos(m: THREE.Object3D, dono: THREE.Object3D): void { for (const f of [...m.children]) dono.attach(f); }
 
 function ehFronteira(o: THREE.Object3D): boolean {
   if ((o as THREE.Mesh).isMesh) return false;
@@ -184,6 +218,55 @@ export function juntarPorCor(raiz: THREE.Group): void {
   if (pedacos.length < 2) return;
   const junta = mergeGeometries(pedacos);
   if (!junta) return;
-  for (const m of sair) m.removeFromParent();
+  for (const m of sair) { salvarFilhos(m, raiz); m.removeFromParent(); }
   raiz.add(new THREE.Mesh(junta, toon(0xffffff, { corPorVertice: true })));
+}
+
+/**
+ * AS CORES DE UM MESMO VEIO VIRAM UMA MALHA SÓ, com a cor nos vértices — a `juntarPorCor` para peça de madeira.
+ *
+ * Num chalé tudo é tora e tábua com o MESMO desenho de veio em oito tons, e a `fundir()` separa por material: eram oito
+ * desenhos (e mais oito na sombra) em cada grupo. Aqui os pedaços se juntam por MAPA (ou por não terem mapa), a cor de
+ * cada um vai para os vértices e o material é `toon(branco, { mapa, corPorVertice })`: o toon multiplica cor, vértice e
+ * mapa, então a imagem é a mesma.
+ *
+ * Vale nas mesmas fronteiras da `fundir()` (grupo com nome continua se mexendo, malha com nome fica de fora), e só entra o
+ * material que saiu puro do `toon(cor)` ou `toon(cor, { mapa })`: brilho, transparência, dois lados e clone ficam como
+ * estão. Chame ANTES da `fundir()`: `fundir(juntarCores(peca))`.
+ */
+export function juntarCores<T extends THREE.Object3D>(raiz: T): T {
+  if (DESLIGADO) return raiz;
+  raiz.updateMatrixWorld(true);
+  const dentro = (dono: THREE.Object3D): void => {
+    const inversa = new THREE.Matrix4().copy(dono.matrixWorld).invert(), relativa = new THREE.Matrix4();
+    const porMapa = new Map<THREE.Texture | null, THREE.Mesh[]>(), fronteiras: THREE.Object3D[] = [];
+    const visitar = (o: THREE.Object3D): void => {
+      for (const filho of o.children) {
+        if (ehFronteira(filho)) { fronteiras.push(filho); continue; }
+        const m = filho as THREE.Mesh;
+        if (podeFundir(m) && m.renderOrder === 0) {
+          const mat = m.material as THREE.MeshToonMaterial;
+          if (mat.isMeshToonMaterial && !mat.vertexColors && mat === toon(mat.color.getHex(), mat.map ? { mapa: mat.map } : {}) && (!mat.map || m.geometry.getAttribute('uv'))) porMapa.set(mat.map, [...(porMapa.get(mat.map) ?? []), m]);
+        }
+        visitar(filho);
+      }
+    };
+    visitar(dono);
+    for (const [mapa, lista] of porMapa) {
+      if (new Set(lista.map((m) => m.material)).size < 2) continue; // (uma cor só: a `fundir()` resolve)
+      const geos = lista.map((m) => {
+        const g = m.geometry.index ? m.geometry.toNonIndexed() : m.geometry.clone(), { r, g: v, b } = (m.material as THREE.MeshToonMaterial).color;
+        for (const nome of Object.keys(g.attributes)) if (nome !== 'position' && nome !== 'normal' && !(nome === 'uv' && mapa)) g.deleteAttribute(nome);
+        g.applyMatrix4(relativa.multiplyMatrices(inversa, m.matrixWorld));
+        const n = g.attributes.position.count, cor = new Float32Array(n * 3); for (let i = 0; i < n; i++) { cor[i * 3] = r; cor[i * 3 + 1] = v; cor[i * 3 + 2] = b; }
+        return g.setAttribute('color', new THREE.BufferAttribute(cor, 3));
+      });
+      const junta = mergeGeometries(geos); for (const g of geos) g.dispose(); if (!junta) continue;
+      const malha = new THREE.Mesh(junta, toon(0xffffff, { corPorVertice: true, ...(mapa ? { mapa } : {}) })); malha.castShadow = lista.some((m) => m.castShadow); malha.receiveShadow = lista.some((m) => m.receiveShadow);
+      dono.add(malha); for (const m of lista) { salvarFilhos(m, dono); m.removeFromParent(); }
+    }
+    for (const f of fronteiras) dentro(f);
+  };
+  dentro(raiz);
+  return raiz;
 }

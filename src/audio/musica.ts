@@ -67,6 +67,19 @@ export interface Clima {
    * fundo comprido no primeiro tempo, em vez do comping no contratempo.
    */
   arpejo?: boolean;
+  /*
+   * O NATAL (o parque nevado, a ceia e a noite na sala; docs/NATAL.md §6): duas chaves de dezembro.
+   */
+  /** a melodia num SININHO de celesta, e não na marimba: a fundamental mais comprida e o brilho da 3ª e da 4ª */
+  sinos?: boolean;
+  /** o GUIZO de trenó no contratempo (no lugar do chocalho): um chacoalhar metálico de dois tempinhos */
+  guizo?: boolean;
+  /**
+   * A VALSA (a dança dos dois no gelo, `eventos/natal/dancaNoGelo.ts`): o compasso de TRÊS tempos (seis colcheias,
+   * e não oito), o baixo só no "um" e o acorde no "dois" e no "três" — o tum-pá-pá. Os outros climas não mudam: o
+   * compasso tem o contador dele, e em 4/4 ele bate com o de antes, colcheia por colcheia.
+   */
+  valsa?: boolean;
 }
 
 const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19];
@@ -102,6 +115,34 @@ export const CLIMAS: Record<string, Clima> = {
     melodia: 0.72,
     chocalho: true,
     escala: PENTA,
+  },
+  // a corrida de carrinho do aeroporto: a família da viagem de carro com pressa — reto, pizzicato correndo, palmas e bumbo
+  'corrida-de-carrinho': {
+    bpm: 146,
+    tonica: 38, // ré
+    giro: [maj6(0), dom7(7), m7(2), dom7(7)],
+    melodia: 0.9,
+    chocalho: true,
+    reto: true,
+    ostinato: true,
+    bumbo: true,
+    palmas: true,
+    escala: PENTA,
+  },
+  /**
+   * A VIAGEM DE CARRO (o Bebito Mobile): música de estrada, de janela aberta —
+   * a família do parque (maior, marimba, sétimas), mais andada (112), com o
+   * bumbo macio e o chocalho marcando a roda girando. Sem tensão nenhuma: o
+   * que avisa do perigo é a pista, não a música.
+   */
+  'viagem-de-carro': {
+    bpm: 112,
+    tonica: 41, // fá
+    giro: [maj7(0), maj6(5), m7(2), dom7(7)],
+    melodia: 0.86,
+    chocalho: true,
+    escala: PENTA,
+    bumbo: true,
   },
   /**
    * A DEFESA DA ESTUFA — pedido do Renan: "ainda fofa, mas com tensão". Ela
@@ -149,6 +190,127 @@ export const CLIMAS: Record<string, Clima> = {
     palmas: true,
   },
   /**
+   * A COREOGRAFIA DE NATAL DAS COELHINHAS (o show do tablado na praça da roda, `eventos/natal/apresentacaoDasCoelhas.ts`):
+   * a festa da torcida vestida de dezembro — os mesmos 120 por minuto da contagem delas (um tempo a cada meio segundo),
+   * reto, bumbo e palmas no 2 e no 4, com a melodia no sininho e o guizo de trenó no contratempo. Em sol, o giro
+   * I–vi–ii–V das canções de Natal.
+   */
+  'coreografia-das-coelhas': {
+    bpm: 120,
+    tonica: 43, // sol
+    giro: [maj7(0), m7(9), m7(2), dom7(7)],
+    melodia: 0.9,
+    chocalho: false,
+    escala: PENTA,
+    reto: true,
+    bumbo: true,
+    palmas: true,
+    sinos: true,
+    guizo: true,
+  },
+  /**
+   * A MONTAGEM DE NATAL (a abertura do Natal, `eventos/natal/montagemDaCasa.ts`): os dois enfeitando a casa, sem
+   * fala — a música é que conta. Caixinha de música de dezembro: 104 bpm em fá, o giro I–IV–ii–V que volta para
+   * casa, o arpejo de caixinha correndo, a marimba cantando bastante e o chocalho de guizo no contratempo. Sem
+   * bumbo nem palmas: é aconchego, não festa.
+   */
+  'montagem-de-natal': {
+    bpm: 104,
+    tonica: 41, // fá
+    giro: [maj7(0), maj7(5), m7(2), dom7(7)],
+    melodia: 0.78,
+    chocalho: true,
+    escala: PENTA,
+    arpejo: true,
+  },
+  /**
+   * O NATAL NA NEVE (o Villa-Lobos e o clube nevados, desde a primeira neve: `musicaDaNeve`, `eventos/Natal.ts`):
+   * a família do parque vestida de dezembro — 100 bpm em sol, o giro I–vi–ii–V das canções de Natal, a melodia no
+   * sininho e o guizo de trenó no contratempo. Alegre, sem bumbo: é passeio.
+   */
+  'natal-na-neve': {
+    bpm: 100,
+    tonica: 43, // sol
+    giro: [maj7(0), m7(9), m7(2), dom7(7)],
+    melodia: 0.72,
+    chocalho: false,
+    escala: PENTA,
+    sinos: true,
+    guizo: true,
+  },
+  /**
+   * A CEIA DE NATAL (a cena `ceia-de-natal`, pelo id): o jantar quentinho de noite — 88 bpm em ré, I–iii–IV–V, o
+   * comping de rhodes no contratempo como na casa, a melodia no sininho cantando menos (é fundo de conversa) e o
+   * guizo bem de leve.
+   */
+  'ceia-de-natal': {
+    bpm: 88,
+    tonica: 38, // ré
+    giro: [maj7(0), m7(4), maj7(5), dom7(7)],
+    melodia: 0.55,
+    chocalho: false,
+    escala: PENTA,
+    sinos: true,
+    guizo: true,
+  },
+  /**
+   * A NOITE DE NATAL NA SALA (de volta da ceia, esperando a meia-noite: `musicaDaNoiteEmCasa`,
+   * `eventos/natal/meiaNoite.ts`): uma canção de ninar de sininhos — 64 bpm em fá, o arpejo de caixinha, a melodia
+   * rara no sininho e nada de percussão. Amanhecendo o dia 25, a casa volta à música de sempre.
+   */
+  'noite-de-natal': {
+    bpm: 64,
+    tonica: 41, // fá
+    giro: [maj7(0), m7(9), maj7(5), dom7(7)],
+    melodia: 0.4,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+    sinos: true,
+  },
+  /**
+   * O SHOW DO JEAN-LUC NO LAGO CONGELADO (`eventos/natal/showNoGelo.ts`, NATAL.md §5.11): três climas que a cena
+   * troca no relógio do show. `show-no-gelo` é o balé de caixinha de música — uma valsinha de Natal a 112 bpm em
+   * ré, o arpejo correndo, o sininho cantando bastante e o guizo; `show-no-gelo-suspense` é o rufar antes do
+   * quádruplo (132 bpm, reto, o pizzicato e o tique, quase sem melodia: o relógio que anda); e
+   * `show-no-gelo-final` é o grand finale das luzes coloridas, de festa (bumbo, palmas e sininho).
+   */
+  'show-no-gelo': {
+    bpm: 112,
+    tonica: 38, // ré
+    giro: [maj7(0), maj6(5), m7(2), dom7(7)],
+    melodia: 0.85,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+    sinos: true,
+    guizo: true,
+  },
+  'show-no-gelo-suspense': {
+    bpm: 132,
+    tonica: 38, // ré
+    giro: [m7(0), m7(0), m7(5), dom7(7)],
+    melodia: 0.1,
+    chocalho: false,
+    escala: MENOR_COM_SEGUNDA,
+    reto: true,
+    ostinato: true,
+    tique: true,
+  },
+  'show-no-gelo-final': {
+    bpm: 120,
+    tonica: 38, // ré
+    giro: [maj7(0), maj7(5), m7(9), maj7(7)],
+    melodia: 0.9,
+    chocalho: false,
+    escala: PENTA,
+    reto: true,
+    bumbo: true,
+    palmas: true,
+    sinos: true,
+    guizo: true,
+  },
+  /**
    * A NOITE NA CLAREIRA (a etapa B do acampamento): uma canção de ninar de
    * caixinha — devagar, em fá, a marimba rara e sem chocalho. Ligada pela
    * cena quando anoitece e desligada quando o dia volta.
@@ -167,6 +329,64 @@ export const CLIMAS: Record<string, Clima> = {
    * de sempre (vira um 12/8 preguiçoso), o arpejo de caixinha e a marimba
    * cantando pouco. Provisória: o Renan pode ter a música do casal.
    */
+  /**
+   * A VALSA NO GELO (a dança dos dois depois do show do Jean-Luc): uma valsa de caixinha de música em ré, 88 bpm (o
+   * compasso de três tempos dura ~2 s, o balanço da coreografia), o tum-pá-pá, o sininho de Natal cantando bastante
+   * e um giro romântico que volta para casa. Provisória: o Renan pode ter a valsa do casal.
+   */
+  'valsa-no-gelo': {
+    bpm: 88,
+    tonica: 38, // ré
+    giro: [maj7(0), m7(9), m7(2), dom7(7), maj7(0), maj7(5), m7(4), dom7(7)],
+    melodia: 0.8,
+    chocalho: false,
+    escala: PENTA,
+    reto: true,
+    sinos: true,
+    valsa: true,
+  },
+  /** o AEROPORTINHO da cidade de lá e a estradinha do táxi: um xotezinho preguiçoso em sol, de varanda */
+  aeroportinho: {
+    bpm: 84,
+    tonica: 43, // sol
+    giro: [maj6(0), maj6(0), maj7(5), dom7(7), maj6(0), m7(9), m7(2), dom7(7)],
+    melodia: 0.62,
+    chocalho: true,
+    escala: PENTA,
+  },
+  // os chalés do rio: rede, varanda e água correndo — devagar, a marimba rala, um arpejo de caixinha no lugar do comping
+  chales: {
+    bpm: 74,
+    tonica: 38, // ré
+    giro: [maj7(0), maj6(5), m7(9), maj7(5), m7(2), dom7(7), maj7(0), maj6(0)],
+    melodia: 0.42,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+  },
+  /** a CACHOEIRA ACIMA: corrida de brincadeira — a rede dos chalés de pé, no dobro do passo, com pizzicato e palmas */
+  'cachoeira-acima': {
+    bpm: 132,
+    tonica: 38, // ré, a dos chalés
+    giro: [maj6(0), maj6(0), maj7(5), dom7(7), m7(9), maj7(5), m7(2), dom7(7)],
+    melodia: 0.74,
+    chocalho: true,
+    escala: PENTA,
+    reto: true,
+    ostinato: true,
+    bumbo: true,
+    palmas: true,
+  },
+  /** a SALA DOS DESTINOS do aeroporto: planetário de bolso — o arpejo de caixinha devagar, em mi, a marimba quase calada */
+  'sala-dos-destinos': {
+    bpm: 70,
+    tonica: 40, // mi
+    giro: [maj7(0), maj7(5), m7(9), maj7(5), maj7(0), m7(2), maj7(5), dom7(7)],
+    melodia: 0.36,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+  },
   'danca-lenta': {
     bpm: 66,
     tonica: 43, // sol
@@ -209,6 +429,16 @@ export const CLIMAS: Record<string, Clima> = {
     palmas: true,
   },
   /** usado enquanto nenhuma cena pediu clima */
+  /** dentro do avião da viagem dos bebitos, já nas nuvens: calmo e claro, o arpejo de vidro no lugar do comping */
+  'nas-nuvens': {
+    bpm: 76,
+    tonica: 41, // fá
+    giro: [maj7(0), maj7(5), m7(9), maj7(5)],
+    melodia: 0.55,
+    chocalho: false,
+    escala: PENTA,
+    arpejo: true,
+  },
   padrao: {
     bpm: 88,
     tonica: 40,
@@ -228,6 +458,15 @@ const RITMOS = [
   [0, 4, 6],
   [1, 3, 4, 7],
 ];
+/** os da valsa: seis colcheias, a melodia caindo no "um" quase sempre */
+const RITMOS_DA_VALSA = [
+  [0, 2, 4],
+  [0, 3, 4],
+  [0, 2, 3, 4],
+  [0, 4],
+  [0, 1, 2, 4],
+  [2, 4, 5],
+];
 
 export class Musica {
   private clima: Clima = CLIMAS.padrao;
@@ -240,6 +479,9 @@ export class Musica {
   private frase: number[] = [];
   /** grau da escala em que a melodia está agora; ela anda daqui por passos */
   private grau = 2;
+  /** a colcheia dentro do compasso e o número do compasso (o compasso da valsa tem seis; o de sempre, oito) */
+  private noCompasso = 0;
+  private nCompasso = 0;
 
   constructor(
     private readonly ctx: AudioContext,
@@ -279,6 +521,8 @@ export class Musica {
   preAgendar(segundos: number): void {
     this.proximo = 0;
     this.passo = 0;
+    this.noCompasso = 0;
+    this.nCompasso = 0;
     while (this.proximo < segundos) {
       this.tocarPasso(this.passo, this.proximo);
       const colcheia = 30 / this.clima.bpm;
@@ -304,7 +548,17 @@ export class Musica {
   }
 
   private tocarPasso(passo: number, t: number): void {
-    const naBarra = passo % 8;
+    this.tocarNoCompasso(passo, t);
+    // o compasso anda depois de tocada a colcheia (o clima novo, se chegou, entrou no "um" dela)
+    this.noCompasso += 1;
+    if (this.noCompasso >= (this.clima.valsa ? 6 : 8)) {
+      this.noCompasso = 0;
+      this.nCompasso += 1;
+    }
+  }
+
+  private tocarNoCompasso(_passo: number, t: number): void {
+    const naBarra = this.noCompasso;
     if (naBarra === 0) {
       // troca de clima e sorteio da frase acontecem no começo do compasso
       if (this.proximoClima) {
@@ -314,19 +568,38 @@ export class Musica {
       // um desenho novo a cada dois compassos: o primeiro pergunta, o segundo
       // responde com o mesmo ritmo. Sorteando todo compasso a melodia vira
       // conversa de doido, sem nada para o ouvido segurar.
-      const compassoAtual = Math.floor(passo / 8);
+      const compassoAtual = this.nCompasso;
       if (compassoAtual % 2 === 0 || this.frase.length === 0) {
-        this.frase = RITMOS[Math.floor(this.sorte() * RITMOS.length)];
+        const ritmos = this.clima.valsa ? RITMOS_DA_VALSA : RITMOS;
+        this.frase = ritmos[Math.floor(this.sorte() * ritmos.length)];
       }
     }
 
     const c = this.clima;
-    const compasso = Math.floor(passo / 8);
+    const compasso = this.nCompasso;
     const acorde = c.giro[compasso % c.giro.length];
     const raiz = c.tonica + acorde.raiz;
 
+    // ------------------------------------------------------------- a valsa: o tum-pá-pá
+    if (c.valsa) {
+      if (naBarra === 0) {
+        // o "tum": o baixo comprido, alternando a fundamental e a quinta a cada compasso
+        tom(this.ctx, this.destino, { freq: nota(compasso % 2 ? raiz + 7 - 12 : raiz), quando: t, dur: 0.95, vol: 0.2, tipo: 'sine', abafo: 420 });
+      }
+      if (naBarra === 2 || naBarra === 4) {
+        // o "pá": o acorde curtinho e macio, na oitava do meio (sem a fundamental, que o baixo já disse)
+        for (const [i, intervalo] of acorde.notas.entries()) {
+          if (i === 0) continue;
+          tom(this.ctx, this.destino, {
+            freq: nota(raiz + 24 + intervalo), quando: t, dur: 0.34, vol: naBarra === 2 ? 0.05 : 0.04, tipo: 'triangle',
+            ataque: 0.015, detune: i % 2 ? 5 : -5, abafo: 2200,
+          });
+        }
+      }
+    }
+
     // ------------------------------------------------------------- baixo
-    if (naBarra === 0 || naBarra === 4) {
+    if (!c.valsa && (naBarra === 0 || naBarra === 4)) {
       const alvo = naBarra === 0 ? raiz : raiz + (this.sorte() < 0.4 ? 7 : 4);
       tom(this.ctx, this.destino, {
         freq: nota(alvo),
@@ -360,7 +633,7 @@ export class Musica {
 
     // ------------------------------------------------ acordes (tipo rhodes)
     // comping preguiçoso: entra no contratempo, que é o que dá o balanço
-    if (!c.arpejo && (naBarra === 2 || naBarra === 5 || (naBarra === 7 && this.sorte() < 0.35))) {
+    if (!c.arpejo && !c.valsa && (naBarra === 2 || naBarra === 5 || (naBarra === 7 && this.sorte() < 0.35))) {
       const base = raiz + 24; // oitava do meio, longe do baixo e da melodia
       for (const [i, intervalo] of acorde.notas.entries()) {
         if (i === 0 && naBarra !== 2) continue; // nem sempre repete a fundamental
@@ -390,13 +663,14 @@ export class Musica {
       this.grau = Math.max(0, Math.min(c.escala.length - 1, this.grau));
       // fecha o compasso numa nota do acorde: é o que soa resolvido
       const alvo =
-        naBarra >= 6 ? acorde.notas[Math.floor(this.sorte() * 3)] : c.escala[this.grau];
+        naBarra >= (c.valsa ? 4 : 6) ? acorde.notas[Math.floor(this.sorte() * 3)] : c.escala[this.grau];
       // registro da marimba: uma oitava e meia acima dos acordes, que é onde a
       // melodia canta sem virar apito. Mais alto que isto cansa em dois minutos.
       const base = c.tonica + 31;
-      this.marimba(nota(base + alvo), t);
+      const tocar = c.sinos ? this.sininho.bind(this) : this.marimba.bind(this);
+      tocar(nota(base + alvo), t);
       // oitava por cima só nas notas graves, senão o dobro já sai estridente
-      if (alvo <= 9 && this.sorte() < 0.22) this.marimba(nota(base + alvo + 12), t + 0.03, 0.4);
+      if (alvo <= 9 && this.sorte() < 0.22) tocar(nota(base + alvo + 12), t + 0.03, 0.4);
     }
 
     // ------------------------------------------- a tensão (a defesa da estufa)
@@ -431,6 +705,16 @@ export class Musica {
       }
     }
 
+    // ------------------------------------------------------- guizo de trenó
+    if (c.guizo && naBarra % 2 === 1) {
+      // o guizo chacoalha: dois chiados metálicos quase juntos (as bolinhas batendo), agudos e estreitos, mais
+      // forte no 2 e no 4; o tom alto e curtinho por cima é o "tlin" de metal
+      const forte = naBarra === 3 || naBarra === 7;
+      chiado(this.ctx, this.destino, { quando: t, dur: 0.08, vol: forte ? 0.03 : 0.018, freq: 8600, q: 2.4 });
+      chiado(this.ctx, this.destino, { quando: t + 0.032, dur: 0.07, vol: forte ? 0.02 : 0.012, freq: 7000, q: 2.4 });
+      if (forte) tom(this.ctx, this.destino, { freq: 5274, quando: t, dur: 0.05, vol: 0.006, tipo: 'sine' });
+    }
+
     // ------------------------------------------------------------ chocalho
     if (c.chocalho && naBarra % 2 === 1) {
       chiado(this.ctx, this.destino, {
@@ -440,6 +724,18 @@ export class Musica {
         freq: 6200,
         q: 0.8,
       });
+    }
+  }
+
+  /**
+   * Sininho de celesta (o Natal): a fundamental soa mais tempo que a da marimba (o sino que fica no ar), e o brilho
+   * é a 3ª e a 4ª harmônicas bem curtinhas — o "plim" de metal. Acima de ~1 kHz elas só apitam, e ficam de fora.
+   */
+  private sininho(freq: number, t: number, forca = 1): void {
+    tom(this.ctx, this.destino, { freq, quando: t, dur: 1.1, vol: 0.1 * forca, tipo: 'sine' });
+    if (freq < 1000) {
+      tom(this.ctx, this.destino, { freq: freq * 3, quando: t, dur: 0.16, vol: 0.022 * forca, tipo: 'sine' });
+      tom(this.ctx, this.destino, { freq: freq * 4, quando: t, dur: 0.07, vol: 0.012 * forca, tipo: 'sine' });
     }
   }
 

@@ -83,7 +83,7 @@ const ate = async (regex, x, z, f = 0) => {
 };
 
 // ============================================== 1. a chegada (save sem a flag)
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ flags: {} })), SAVE);
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.jogo?.current?.world, null, { timeout: 60000 });
