@@ -236,7 +236,7 @@ Descartadas na pesquisa: entregas e corridas (já há a de carrinho), quicar bol
   ~9 s; rara e dourada, ~17 s; a secreta, ~20 s. Segurar o E apressa.
 - **As contas** são puras, em `src/minigames/rodaDagua/` (mudar a sorte é mudar `SORTE` ali): dourada 10% e rara 28% num giro
   qualquer; no máximo 5 giros sem rara e 10 sem dourada; em 60% das vezes a roda escolhe entre os que FALTAM; a chave do chalé
-  vem entre o 12º e o 30º giro. A coleção inteira leva uns 190 giros. O chaveiro e a ficha já estão no save quando a roda começa
+  vem entre o 25º e o 50º giro (escolha do Renan, 2026-12-27; era do 12º ao 30º, perto demais). A coleção inteira leva uns 190 giros. O chaveiro e a ficha já estão no save quando a roda começa
   a girar: fechar o jogo no meio não perde nada.
 - **As MOEDINHAS**: um repetido vira 1 (comum), 3 (rara) ou 8 (dourada). Um que falta custa 15, 40 ou 90, escolhido na sombra
   do painel ou do mural. A chave não se compra.

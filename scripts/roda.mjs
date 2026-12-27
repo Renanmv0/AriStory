@@ -2,7 +2,7 @@
  * A RODA D'ÁGUA DOS CHAVEIROS (`docs/CHALES.md`), só no `?aeroporto`.
  *
  * - REGRAS (sem navegador, `src/minigames/rodaDagua/`): a sorte medida em milhares de giros (as chances, a rara garantida
- *   em 5 e a dourada em 10, a chave nunca antes do 12º e certa no 30º), o repetido virando moedinha, quanto demora para
+ *   em 5 e a dourada em 10, a chave nunca antes do 25º e certa no 50º), o repetido virando moedinha, quanto demora para
  *   completar, os preços e o save torto consertado;
  * - GIRO: a primeira vez inteira (o Gravetinho explica, a ficha dele e a do dia, a roda), com o relógio na mão do teste: a
  *   ficha gasta e o chaveiro JÁ no save quando a roda começa a girar, os momentos na ordem, o suspense da cor certo para

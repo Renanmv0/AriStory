@@ -5,7 +5,7 @@ import { CHAVE_DO_CHALE, CHAVEIROS, chaveiroPorId, type RaridadeDoChaveiro } fro
  *
  * - a FICHA gira a roda uma vez. Vem dos minigames, e a primeira do dia é da casa;
  * - a roda PUXA para o que falta: sorteada a raridade, na maioria das vezes ela escolhe entre os que a dupla não tem;
- * - ninguém fica no azar: rara (ou melhor) a cada poucos giros, dourada a cada dez, e a chave do chalé até o trigésimo;
+ * - ninguém fica no azar: rara (ou melhor) a cada poucos giros, dourada a cada dez, e a chave do chalé até o quinquagésimo;
  * - o REPETIDO vira MOEDINHA (pedido do Renan: "ao pegar chaveiros repetidos, ganhamos uma outra moedinha que podemos
  *   trocar por chaveiros que ainda nao temos, mas tem que ser bastante moedinhas para trocar por um novo, ainda mais nos
  *   raros"). Junta-se bastante, e escolhe-se a sombra que se quer. A chave não se compra: é a roda que dá.
@@ -19,8 +19,9 @@ export const SORTE = {
   garanteRara: 5, garanteDourada: 10,
   /** de quantas em quantas vezes ela escolhe entre os que faltam */
   puxa: 0.6,
-  /** a chave do chalé: a partir de que giro ela pode vir, com que chance, e até quando vem de certeza */
-  chaveDe: 12, chaveChance: 0.05, chaveAte: 30,
+  /** a chave do chalé: a partir de que giro ela pode vir, com que chance, e até quando vem de certeza. Escolha do Renan
+   *  (2026-12-27): era do 12º ao 30º, e dava para ganhar o prêmio mais raro numa tarde só */
+  chaveDe: 25, chaveChance: 0.04, chaveAte: 50,
 } as const;
 
 /** quantas moedinhas um repetido vira, e quantas custa um que falta */
