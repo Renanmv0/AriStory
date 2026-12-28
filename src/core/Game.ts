@@ -392,6 +392,10 @@ export class Game implements GameAPI {
     return this.save.substituirPor(texto, guardarCopia);
   }
 
+  /** outra aba do jogo gravou por cima desta? (`SaveState.outraAbaGravou`) */
+  get abaVelha(): boolean { return this.save.abaVelha; }
+  outraAbaGravou(): boolean { return this.save.outraAbaGravou(); }
+
   /** o painel "☁️ Conta" no menu (`ui/painelDaConta.ts`) */
   ligarPainelDaConta(nuvem: Nuvem): void {
     new PainelDaConta(this.ui, nuvem, (nome) => this.audio.play(nome));
@@ -1464,7 +1468,7 @@ export class Game implements GameAPI {
     this.ui.abrirChaveiros({
       atual: this.player.name, outro: this.companionName(), tem: this.save.chaveiros,
       usa: this.save.chaveiroDe(quem), usaOOutro: this.save.chaveiroDe(this.companionId()),
-      moedinhas: this.save.roda.moedinhas, trocando: this.trocandoMoedinhas,
+      fichas: this.save.roda.fichas, moedinhas: this.save.roda.moedinhas, trocando: this.trocandoMoedinhas,
     });
   }
 

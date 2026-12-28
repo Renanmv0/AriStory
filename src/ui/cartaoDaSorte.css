@@ -24,6 +24,8 @@
   position: fixed; top: calc(14px + env(safe-area-inset-top)); left: 50%; z-index: 40; transform: translateX(-50%); display: flex; gap: 16px;
   padding: 6px 16px 6px 11px; border-radius: 18px; background: rgba(255, 250, 242, 0.94); color: var(--ink); font-weight: 800; box-shadow: 0 4px 14px rgba(53, 48, 74, 0.16); pointer-events: none;
 }
+/* mostrada de passagem (a volta da cachoeira): embaixo dos avisos do alto */
+.bolsa-da-sorte.de-passagem { top: calc(84px + env(safe-area-inset-top)); }
 .bolsa-da-sorte span { display: flex; align-items: center; gap: 6px; font-size: 16px; font-variant-numeric: tabular-nums; }
 .bolsa-da-sorte img { width: 28px; height: 28px; object-fit: contain; }
 .bolsa-da-sorte .mudou img { animation: pulinho 0.5s cubic-bezier(0.3, 1.6, 0.5, 1); }

@@ -130,6 +130,15 @@ trocar de plano.
 - **Nunca nas páginas de teste** (`?halloween`, `?bebito`, `?portaria`, `?natal`, `?aeroporto`): o
   `NUVEM_DESTA_PAGINA` do `SaveState` só liga no save de verdade, e o
   `?contaFalsa` usa o save à parte `aristory.save.v1.conta` com o banco falso.
+- **O envio que ficou sem resposta** (a aba fecha depois de a conta guardar e
+  antes de o jogo saber): antes de cada envio fica anotado o que vai
+  (`…nuvem.indo`). Se o save da conta é esse mesmo, fui eu: a marca se acerta
+  sem pergunta (antes, o jogo achava que era outro aparelho e parava de guardar
+  até alguém responder).
+- **Duas abas no MESMO aparelho** (`SaveState.outraAbaGravou`): elas dividem o
+  save do navegador, e a antiga apagava o que se jogou na nova. Agora a que
+  ficou para trás para de gravar, e recarrega com o progresso novo no primeiro
+  gesto de quem volta a ela. Teste: `scripts/duasAbas.mjs`.
 - **Aparelho de outra conta**: a marca deixa o DONO (`…nuvem.dono`, a
   última conta que usou o aparelho, que fica depois do "Sair"). Conta nova
   sem save num aparelho de outro dono pergunta (`outra-conta`).

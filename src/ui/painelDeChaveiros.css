@@ -68,9 +68,13 @@
 
 @media (max-width: 720px) and (orientation: portrait), (max-width: 520px) {
   .painel-de-chaveiros .sheet { width: 100%; height: 100%; border-radius: 0; padding: calc(12px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }
-  .painel-de-chaveiros header { gap: 8px; margin-bottom: 10px; }
+  /* em duas linhas: o nome e o fechar; a bolsa e de quem é a cintura */
+  .painel-de-chaveiros header { flex-wrap: wrap; gap: 6px 10px; margin-bottom: 10px; }
+  .painel-de-chaveiros header::after { content: ''; order: 1; flex-basis: 100%; height: 0; margin-bottom: -6px; }
+  .painel-de-chaveiros :is(.moedas, .quem) { order: 2; }
+  .painel-de-chaveiros .quem { margin-left: auto; }
   .painel-de-chaveiros h2 { font-size: 20px; }
-  .painel-de-chaveiros .conta { white-space: nowrap; }
+  .painel-de-chaveiros .conta { white-space: nowrap; margin-right: auto; }
   .painel-de-chaveiros .moedas i { display: none; }
   .painel-de-chaveiros .quem button { padding: 6px 8px; }
   .painel-de-chaveiros .corpo-ch { grid-template-columns: 1fr; grid-template-rows: minmax(0, 0.8fr) minmax(0, 1.2fr); gap: 8px; }

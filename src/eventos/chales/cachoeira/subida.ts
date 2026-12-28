@@ -73,6 +73,9 @@ export class Subida {
   private terminou: (() => void) | null = null;
   private missao: Missao;
   private jaFeita = false;
+  /** as fichas desta partida que já estão no save, e se a missão do dia saiu nela */
+  private pagas = 0;
+  private fezAMissao = false;
   private missaoAvisada = false;
   private missaoSaiu = false;
   private aprendeu = { pulos: 0, lados: 0, resgate: false, espuma: false };
@@ -96,12 +99,12 @@ export class Subida {
   /** joga até a dupla dizer que chega por hoje; devolve a maior altura */
   async jogar(aprendendo: boolean): Promise<number> {
     const g = this.g; g.lockPlayer(true); document.body.classList.add('subindo'); this.placar = new PlacarDaCachoeira(); this.corpos.montar(); g.focusCamera(this.foco); g.gestosNaCena(true); let melhor = 0; this.aprendeu.pulos = aprendendo ? 0 : 9; this.aprendeu.lados = aprendendo ? 0 : 9;
-    this.jaFeita = g.stat(MISSAO_FEITA) === this.diaDeHoje();
+    this.jaFeita = g.stat(MISSAO_FEITA) === this.diaDeHoje(); const saindo = (): void => { if (this.fase === 'subindo') this.guardarORecorde(); }; addEventListener('pagehide', saindo);
     for (;;) {
       this.preparar(); await new Promise<void>((pronto) => { this.terminou = pronto; }); melhor = Math.max(melhor, this.j.metros);
       const r = this.fecharAConta(), outra = await this.placar.fim(r); if (!outra) break; g.som('ondaDaSubida'); await this.placar.onda();
     }
-    g.gestosNaCena(false); this.placar.fechar(); this.placar = null; document.body.classList.remove('subindo'); this.fase = 'fora'; depuracaoDaSubida.fase = 'fora'; this.corpos.soltar(); g.focusCamera(null); g.luzDoCeu(null); return melhor;
+    removeEventListener('pagehide', saindo); g.gestosNaCena(false); this.placar.fechar(); this.placar = null; document.body.classList.remove('subindo'); this.fase = 'fora'; depuracaoDaSubida.fase = 'fora'; this.corpos.soltar(); g.focusCamera(null); g.luzDoCeu(null); return melhor;
   }
   private diaDeHoje(): number { return Number(hoje().replace(/-/g, '')); }
 
@@ -109,7 +112,7 @@ export class Subida {
   preparar(): void {
     const D = depuracaoDaSubida, semente = D.semente || 1 + Math.floor(Math.random() * 1e6), recorde = this.g.stat(RECORDE), j = this.j = D.jogo = new Cachoeira(semente, recorde); this.piloto = D.piloto ? new Piloto(j, JEITOS[D.piloto], semente) : null;
     if (D.comeca) this.pular(D.comeca);
-    this.corpos.descida = this.corpos.montaria = null; this.corpos.oi = 1; this.queda = null; this.despedida = null; this.pousoDoVoo = null; this.carpa.grupo.visible = this.dragao.grupo.visible = false; this.missaoAvisada = this.jaFeita; this.missaoSaiu = false; this.sapoVivo = 0; this.lingua.visible = false; this.disseram = 0;
+    this.corpos.descida = this.corpos.montaria = null; this.corpos.oi = 1; this.queda = null; this.despedida = null; this.pousoDoVoo = null; this.carpa.grupo.visible = this.dragao.grupo.visible = false; this.pagas = 0; this.fezAMissao = false; this.missaoAvisada = this.jaFeita; this.missaoSaiu = false; this.sapoVivo = 0; this.lingua.visible = false; this.disseram = 0;
     this.alto = j.eu.em.r + this.adiante(); this.xis = 0; this.aperto = this.vai.aperto = 1; this.tomba = this.vai.tomba = this.lado = this.treme = 0; this.mudar('subindo'); D.partidas++; this.g.bump(SUBIDAS); this.bandeira.em(recorde > 4 ? recorde : null);
     this.placar?.aMissao(this.jaFeita ? null : this.missao.texto); this.placar?.dizer(this.comoSeJoga()); this.palco.zonas.pintar(this.g, this.alto, true); this.pintarAgua(); this.quadro(0); this.corpos.quadro(j, this.palco, 0.5);
   }
@@ -121,14 +124,25 @@ export class Subida {
 
   // ================================================================== a conta do fim
 
+  /**
+   * PAGA NA HORA: cada ficha (a do caminho, a da altura, a do recorde, as da missão) entra no save no instante em que é ganha.
+   * Quem fecha o jogo no meio da subida leva tudo o que já tinha ganhado.
+   */
+  private pagar(): void {
+    const j = this.j, p = j.premio(); if (!this.jaFeita && !this.fezAMissao && this.missao.quanto(j) >= this.missao.meta) { this.fezAMissao = true; this.g.bump(MISSAO_FEITA, this.diaDeHoje() - this.g.stat(MISSAO_FEITA)); }
+    const devidas = p.caminho + p.altura + p.recorde + (this.fezAMissao ? PREMIO_DA_MISSAO : 0); if (devidas <= this.pagas) return;
+    this.g.ganharFichas(devidas - this.pagas); this.pagas = devidas; this.guardarORecorde();
+  }
+  private guardarORecorde(): void { const m = this.j.metros, antes = this.g.stat(RECORDE); if (m > antes && m >= 5) this.g.bump(RECORDE, m - antes); }
+
   private fecharAConta(): Resultado {
-    const g = this.g, j = this.j, antes = j.recorde, p = j.premio(), bateu = j.metros > antes && j.metros >= 5, quanto = Math.min(this.missao.meta, this.missao.quanto(j)), agora = !this.jaFeita && quanto >= this.missao.meta, fichas: Array<{ quantas: number; porque: string }> = [];
+    const g = this.g, j = this.j, antes = j.recorde, p = j.premio(), bateu = j.metros > antes && j.metros >= 5, quanto = Math.min(this.missao.meta, this.missao.quanto(j)), fichas: Array<{ quantas: number; porque: string }> = []; this.pagar(); this.guardarORecorde(); const agora = this.fezAMissao;
     if (p.caminho) fichas.push({ quantas: p.caminho, porque: 'no caminho' }); MARCOS.filter((m) => j.metros >= m).forEach((m) => fichas.push({ quantas: 1, porque: `${m} metros` })); if (p.recorde) fichas.push({ quantas: 1, porque: 'recorde' }); if (p.consolo) fichas.push({ quantas: 1, porque: 'pela coragem' }); if (agora) fichas.push({ quantas: PREMIO_DA_MISSAO, porque: 'missão' });
-    // (as do caminho já entraram na bolsa na hora em que foram pegas)
-    const resto = p.total - p.caminho + (agora ? PREMIO_DA_MISSAO : 0); if (resto) g.ganharFichas(resto); if (bateu) g.bump(RECORDE, j.metros - antes); if (agora) { this.jaFeita = true; g.bump(MISSAO_FEITA, this.diaDeHoje() - g.stat(MISSAO_FEITA)); }
-    if (bateu) g.som('surpresa'); else if (resto + p.caminho) g.som('moedinhas');
+    // (só a da coragem espera o fim: as outras já entraram na bolsa na hora em que foram ganhas)
+    if (p.consolo) g.ganharFichas(p.consolo); if (agora) this.jaFeita = true;
+    if (bateu) g.som('surpresa'); else if (fichas.length) g.som('moedinhas');
     const falta = antes - j.metros, marco = MARCOS.find((m) => m > j.metros), quase = !bateu && falta >= 0 && falta <= 12 ? (falta ? `Faltaram ${falta + 1} m para o recorde` : 'Empatou com o recorde!') : marco && marco - j.metros <= 8 ? `Faltaram ${marco - j.metros} m para mais uma ficha` : '';
-    return { metros: j.metros, recorde: Math.max(antes, j.metros), bateu, fichas, missao: { texto: this.missao.texto, feita: this.jaFeita, agora, quanto: this.jaFeita ? `${PREMIO_DA_MISSAO} fichas` : `${quanto} de ${this.missao.meta}` }, quase };
+    return { metros: j.metros, recorde: Math.max(antes, j.metros), bateu, fichas, naBolsa: g.roda().fichas, missao: { texto: this.missao.texto, feita: this.jaFeita, agora, quanto: this.jaFeita ? `${PREMIO_DA_MISSAO} fichas` : `${quanto} de ${this.missao.meta}` }, quase };
   }
 
   // ================================================================== o quadro
@@ -153,7 +167,7 @@ export class Subida {
     else if (d < 3 && r >= ALTURA_DA_PISTA + 1) { this.disseram = 3; if (!this.g.flag(PISTA_NA_CACHOEIRA)) this.g.setFlag(PISTA_NA_CACHOEIRA); }
   }
   private contar(): void {
-    const j = this.j, m = j.metros, falta = j.recorde - m; this.placar?.mostrar(m, j.escamas, j.rede, j.fichas); if (j.comecou && !this.missaoSaiu && j.relogio > 2.6) { this.missaoSaiu = true; if (!this.missaoAvisada) this.placar?.aMissao(null); }
+    const j = this.j, m = j.metros, falta = j.recorde - m; this.pagar(); this.placar?.mostrar(m, j.escamas, j.rede, this.pagas); if (j.comecou && !this.missaoSaiu && j.relogio > 2.6) { this.missaoSaiu = true; if (!this.missaoAvisada) this.placar?.aMissao(null); }
     const marco = MARCOS.find((q) => q > m); this.placar?.alvo(j.recorde > 4 && falta >= 0 && falta <= 20 ? (falta ? `recorde a ${falta} m` : 'igual ao recorde!') : j.recorde > 4 && falta < 0 && falta > -12 ? 'recorde novo!' : marco ? `ficha aos ${marco} m` : `recorde: ${Math.max(j.recorde, m)} m`);
     if (!this.missaoAvisada && this.missao.quanto(j) >= this.missao.meta) { this.missaoAvisada = true; this.placar?.aMissao(this.missao.texto, true); this.g.som('acertou'); this.some(() => this.placar?.aMissao(null), 2.6); }
     // quem está aprendendo: a espuma, uma vez
@@ -186,7 +200,7 @@ export class Subida {
       case 'bateu': if (a.em === 'patos') { g.som('pato'); this.gritar('QUÁ!', a.r, a.x); } else { g.som('cabecada'); if (a.em === 'pedra') { this.palco.festa(noDegrau(a.r, a.x, 0.5, this.a), 6, [P.subidaLuz, 0xffffff]); this.treme = Math.max(this.treme, 0.35); } } break;
       case 'pegou': {
         const o = a.coisa, x = j.xDaCoisa(o), onde = noDegrau(o.r, x, 0.55, this.a); if (a.lingua && j.ima > 0 && !j.voo) { this.linguada.t = 0; this.linguada.p.copy(onde); g.som('linguaDoSapo'); }
-        if (o.tipo === 'ficha') { g.ganharFichas(1); g.som('fichaDaSubida'); pal.festa(onde, 22, [P.subidaTroncoCorte, P.raioDourado, P.cogumeloVermelho]); this.gritar('FICHA!', o.r, x, 1.2, 2.1, true); }
+        if (o.tipo === 'ficha') { g.som('fichaDaSubida'); pal.festa(onde, 22, [P.subidaTroncoCorte, P.raioDourado, P.cogumeloVermelho]); this.gritar('FICHA!', o.r, x, 1.2, 2.1, true); }
         else if (o.tipo === 'escama') { g.som('escamaDourada', j.escamas); pal.festa(onde, 9, [P.subidaEscama, P.subidaEscamaClara]); } else if (o.tipo === 'coracao') { g.som('coracao'); pal.festa(onde, 14, [P.cogumeloVermelho, 0xffffff]); this.gritar('BOIA NOVA!', o.r, x, 1.1); } else { g.som('sapoNoOmbro'); this.gritar('CROAC!', o.r, x, 1.1); } break;
       }
       case 'rachou': g.som('troncoRacha', 1); break;

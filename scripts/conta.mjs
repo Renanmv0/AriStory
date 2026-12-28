@@ -244,6 +244,16 @@ ok(await novaPagina(B), 'a página recarregou');
 ok(await carteira(B) === 118, `B agora tem R$ ${await carteira(B)}`);
 await esperarEstado(B, 'em-dia');
 
+// ------------------------------------------------------------ o envio que ficou sem resposta
+// (a aba fecha depois de a conta guardar e antes de o jogo saber: a marca fica para trás)
+console.log('· o envio sem resposta');
+await usar(A);
+await A.evaluate(async (k) => { const m = localStorage.getItem(`${k}.nuvem`); window.jogo.setFlag('teste:indo'); await window.aristoryNuvem.enviar(); localStorage.setItem(`${k}.nuvem`, m); window.jogo.setFlag('teste:depois'); await window.aristoryNuvem.conferir(); }, SAVE);
+e = await esperarEstado(A, ['em-dia', 'perguntando']);
+doc = (await nuvem(A)).teste;
+ok(e?.tipo === 'em-dia' && JSON.parse(doc.save).flags['teste:depois'], `o jogo reconhece o que ele mesmo mandou, sem perguntar, e manda o resto (${e?.tipo})`);
+await levarNuvem(A, B); await marcar(B); await B.evaluate(() => window.aristoryNuvem.conferir()); await novaPagina(B); await esperarEstado(B, 'em-dia'); await usar(A);
+
 // ------------------------------------------------------------ aba velha
 console.log('· aba velha');
 await usar(A);

@@ -287,7 +287,9 @@ Descartadas na pesquisa: entregas e corridas (já há a de carrinho), quicar bol
   caminho aparecem o Gravetinho (12 m, "ATÉ AQUI EU JÁ VIM (de boinha)") e o Seu Aquino batendo palmas (26 m).
 - **A pista do hóspede** está aos 35 m: a lanterna acesa que ninguém acendeu e a xícara ainda quente. Na volta, os dois estranham e ninguém explica.
 - **Fichas**: as do caminho, uma por altura (25, 50, 100, 150, 200, 300 m), uma pelo recorde e duas pela missão do dia (oito missões, a mesma o dia todo). Quem
-  tentou nunca volta sem nenhuma.
+  tentou nunca volta sem nenhuma. **Cada uma entra no save na hora em que é ganha** (`Subida.pagar`), e o recorde junto: fechar o
+  jogo no meio da subida não perde nada (antes, só as do caminho; as outras esperavam o fim). O total aparece no resultado ("Na
+  bolsa"), no alto da tela na volta à beira do rio (`mostrarBolsaUmPouco`) e no painel dos chaveiros, do lado das moedinhas.
 - **O balanço** (`scripts/cachoeira.mjs`, milhares de subidas de robô): quem está começando sobe ~36 m e ganha ~2,6 fichas em ~40 s; quem joga normal, ~78 m e
   ~3,5 fichas; quem joga bem, ~147 m e ~6; o afobado para nos 19 m. Nunca há beco sem saída.
 - **O código**: as regras em `src/minigames/cachoeira/` (`fileiras`: o caminho por semente; `index`: a subida; `piloto`: os robôs), sem three. A cena em

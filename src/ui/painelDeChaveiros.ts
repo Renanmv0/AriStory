@@ -3,7 +3,7 @@ import type { SomNome } from '../audio/efeitos';
 import { retratoDoChaveiro, sombraDoChaveiro } from '../world/chaveiros';
 import { PRECO_EM_MOEDINHAS } from '../minigames/rodaDagua';
 import { CHAVEIROS, COLECAO, NOME_DA_RARIDADE, chaveiroPorId } from '../world/chaveirosData';
-import { retratoDaMoedinha } from './cartaoDaSorte';
+import { retratoDaFicha, retratoDaMoedinha } from './cartaoDaSorte';
 
 /**
  * A COLEÇÃO DE CHAVEIROS: abre pelo mini slot da mochila. À esquerda o boneco, de perto na cintura, com o chaveiro
@@ -22,6 +22,8 @@ export interface ConteudoDosChaveiros {
   usaOOutro: string | null;
   /** as moedinhas dos repetidos, e se a coleção foi aberta para gastá-las */
   moedinhas: number; trocando: boolean;
+  /** as fichas da roda d'água */
+  fichas: number;
 }
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
@@ -45,7 +47,7 @@ export class PainelDeChaveiros {
     raiz.innerHTML = `
       <div class="sheet" role="dialog" aria-label="chaveiros">
         <header>
-          <h2>Chaveiros</h2><span class="conta"></span><span class="moedas"><img alt="" draggable="false"><b></b><i>moedinhas</i></span>
+          <h2>Chaveiros</h2><span class="conta"></span><span class="moedas das-fichas"><img alt="" draggable="false"><b></b><i>fichas</i></span><span class="moedas das-moedinhas"><img alt="" draggable="false"><b></b><i>moedinhas</i></span>
           <div class="quem" role="group" aria-label="de quem é a cintura"></div>
           <button class="close fechar-x" title="Fechar (Esc)" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
@@ -115,8 +117,9 @@ export class PainelDeChaveiros {
     const temos = CHAVEIROS.filter((f) => c.tem[f.id]).length;
     q('.conta').textContent = `${temos} de ${CHAVEIROS.length}`;
     q('.quem').innerHTML = `<button class="ativo" aria-pressed="true">${esc(c.atual)}</button><button data-acao="trocar" aria-pressed="false">${esc(c.outro)}</button>`;
-    q('.moedas b').textContent = String(c.moedinhas); q('.moedas i').textContent = c.moedinhas === 1 ? 'moedinha' : 'moedinhas';
-    const moeda = q<HTMLImageElement>('.moedas img'); if (!moeda.src) moeda.src = retratoDaMoedinha();
+    for (const [onde, n, um, retrato] of [['.das-fichas', c.fichas, 'ficha', retratoDaFicha], ['.das-moedinhas', c.moedinhas, 'moedinha', retratoDaMoedinha]] as const) {
+      q(`${onde} b`).textContent = String(n); q(`${onde} i`).textContent = n === 1 ? um : `${um}s`; q(onde).title = n === 1 ? um : `${um}s`; const img = q<HTMLImageElement>(`${onde} img`); if (!img.src) img.src = retrato();
+    }
     this.raiz.classList.toggle('trocando', c.trocando);
     const usando = chaveiroPorId(c.usa), quer = chaveiroPorId(this.querendo), veio = chaveiroPorId(this.ganhou), preco = quer ? PRECO_EM_MOEDINHAS[quer.raridade] : null, compra = q<HTMLButtonElement>('.compra');
     // a linha de baixo do boneco: o que acabou de vir, a sombra escolhida, ou o que está na cintura

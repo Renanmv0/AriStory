@@ -558,6 +558,7 @@ export class SaveState {
 
   constructor() {
     this.data = SaveState.read();
+    this.ultimo = this.noDisco();
     // a edição do Halloween também num save que acabou de nascer: sem a marca,
     // o próximo carregamento esqueceria as fases que ele já tiver jogado
     if (!NO_TESTE) abrirEdicaoDoHalloween(this.data);
@@ -708,14 +709,30 @@ export class SaveState {
   /** depois de uma troca, nada mais grava até a página recarregar */
   private congelado = false;
 
+  /**
+   * DUAS ABAS DO JOGO no mesmo aparelho dividem o mesmo save, e cada uma guarda o dela na memória: a antiga, ao gravar
+   * qualquer coisa, apagava o que se jogou na nova. A aba que descobre que outra gravou depois dela PARA de gravar, e
+   * recarrega quando alguém volta a ela (`main.ts`).
+   */
+  abaVelha = false;
+  /** o texto que esta aba gravou (ou leu) por último */
+  private ultimo: string | null = null;
+  private noDisco(): string | null { try { return localStorage.getItem(KEY); } catch { return null; } }
+  outraAbaGravou(): boolean {
+    const disco = this.noDisco();
+    if (!this.congelado && disco !== null && disco !== this.ultimo) this.abaVelha = true;
+    return this.abaVelha;
+  }
+
   /** quem quer saber de cada gravação (a nuvem): recebe o save em texto */
   static aoGravar: ((texto: string) => void) | null = null;
 
   private persist(): void {
-    if (this.congelado) return;
+    if (this.congelado || this.abaVelha) return;
     try {
       const texto = JSON.stringify(this.data);
       localStorage.setItem(KEY, texto);
+      this.ultimo = texto;
       SaveState.aoGravar?.(texto);
     } catch {
       /* modo anonimo ou storage cheio: o jogo continua, so nao salva */

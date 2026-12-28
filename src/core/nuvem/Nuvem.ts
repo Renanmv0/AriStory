@@ -264,6 +264,7 @@ export class Nuvem {
           return null;
         }
         nova = (atual?.revisao ?? 0) + 1;
+        this.anotarQueVai(conta.uid, nova, hashDoSave(texto));
         const novo = this.documento(texto, nova);
         // o perdedor de uma pergunta antiga continua guardado (o documento é regravado inteiro)
         if (atual?.anterior && atual.anterior.length + texto.length < TETO_DO_DOCUMENTO) novo.anterior = atual.anterior;
@@ -342,7 +343,11 @@ export class Nuvem {
       return;
     }
     this.ocupado = false;
-    const marca = this.marcaDa(conta);
+    let marca = this.marcaDa(conta);
+    if (marca && doc && doc.revisao > marca.revisao && this.fuiEuQueGravei(conta.uid, doc)) {
+      this.gravarMarca(conta.uid, doc.revisao, hashDoSave(doc.save));
+      marca = this.marcaDa(conta) ?? marca;
+    }
 
     // PRIMEIRA VEZ deste aparelho com esta conta
     if (!marca) {
@@ -478,6 +483,24 @@ export class Nuvem {
       localStorage.setItem(`${this.chaveDaMarca}.dono`, uid);
     } catch {
       /* sem storage: a próxima abertura pergunta de novo, e nada se perde */
+    }
+  }
+
+  /**
+   * O ENVIO QUE FICOU SEM RESPOSTA: o celular fecha a aba (ou a internet cai) depois de a conta guardar e antes de o jogo
+   * saber. A marca ficava para trás, e na volta o jogo achava que OUTRO aparelho tinha jogado: perguntava à toa e parava de
+   * guardar até alguém responder. Antes de cada envio fica anotado o que vai; se o da conta é esse mesmo, fui eu.
+   */
+  private anotarQueVai(uid: string, revisao: number, hash: string): void {
+    try { localStorage.setItem(`${this.chaveDaMarca}.indo`, JSON.stringify({ uid, revisao, hash })); } catch { /* sem storage: pergunta, como antes */ }
+  }
+
+  private fuiEuQueGravei(uid: string, doc: DocDaNuvem): boolean {
+    try {
+      const m = JSON.parse(localStorage.getItem(`${this.chaveDaMarca}.indo`) ?? 'null') as Marca | null;
+      return !!m && m.uid === uid && m.revisao === doc.revisao && m.hash === hashDoSave(doc.save);
+    } catch {
+      return false;
     }
   }
 

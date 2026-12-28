@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import type { Vento } from '../../../core/shaders';
 import type { GameAPI } from '../../../core/types';
 import type { WorldBuilder } from '../../../world/WorldBuilder';
+import { mostrarBolsa, mostrarBolsaUmPouco } from '../../../ui/cartaoDaSorte';
 import { NOME_DO_RESORT } from '../../../world/chales/nome';
 import { PocoDaSubida } from '../../../world/chales/pocoDaSubida';
 import { POCO, doPocoDaSubida } from '../../../world/chales/pocoDaSubidaPlanta';
@@ -50,6 +51,7 @@ export function noPeDaCachoeira(w: WorldBuilder, { cam, t, vento }: { cam: Camer
   const subir = w.interact({
     id: 'chales:subir-a-cachoeira', x: D.x + 0.2, z: D.z + 0.1, radius: 1.7, label: 'Subir a cachoeira', icon: '🐟',
     onInteract: async (g) => {
+      mostrarBolsa(null);
       if (!g.flag(JA_SUBIU)) {
         g.lockPlayer(true); const chega = cam.ir(emPe() ? T.quedaEmPe : T.queda, 1.3); posicionar(g, D.x - 0.1, D.z, OLHAR, [D.x + 0.45, D.z + 0.85, OLHAR]); await chega;
         await conversa(g, [[A, 'Olha a carpinha! Ela pula e volta.'], [R, 'Ela tá tentando subir.'], [A, 'Tão pequenininha essa cachoeira. Eu subo em dois minutos.'], [R, 'Tem uma nuvem lá em cima. E um portão.'], [A, 'Dois minutos e meio.'], [R, 'Quem chegar por último lava a louça.'], [A, 'A gente vai JUNTO, bebito.'], [R, 'Então a gente lava junto.']]);
@@ -91,7 +93,7 @@ export function noPeDaCachoeira(w: WorldBuilder, { cam, t, vento }: { cam: Camer
     poco,
     update(dt) {
       const p = g0.playerPosition(), longe = Math.hypot(p.x - POCO.x, p.z - POCO.z); tempo += dt; if (longe < 34 || g0.emCameraDeCena()) poco.update(dt);
-      if (!voltou && voltaDaSubida.metros >= 0 && tempo > 0.35) { voltou = true; const m = voltaDaSubida.metros; voltaDaSubida.metros = -1; acertarAPlaca(); subir.enabled = false; void naVolta(g0, m).then(() => { subir.enabled = true; }); }
+      if (!voltou && voltaDaSubida.metros >= 0 && tempo > 0.35) { voltou = true; const m = voltaDaSubida.metros; voltaDaSubida.metros = -1; acertarAPlaca(); subir.enabled = false; void naVolta(g0, m).then(() => { subir.enabled = true; mostrarBolsaUmPouco(g0.roda()); }); }
     },
   };
 }

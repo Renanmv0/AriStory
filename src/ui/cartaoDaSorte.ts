@@ -32,11 +32,16 @@ export function cartaoDaSorte(d: DadosDoCartao): Promise<void> {
   });
 }
 
-let bolsa: HTMLElement | null = null;
+let bolsa: HTMLElement | null = null, guardaSozinha = 0;
+/** a bolsa por uns segundos (quem mostrar de novo, ou guardar, toma conta dela) */
+export function mostrarBolsaUmPouco(d: { fichas: number; moedinhas: number }, segundos = 6): void {
+  mostrarBolsa(d); bolsa!.classList.add('de-passagem'); guardaSozinha = window.setTimeout(() => mostrarBolsa(null), segundos * 1000);
+}
 /** a BOLSA no alto da tela: as fichas e as moedinhas; `null` guarda */
 export function mostrarBolsa(d: { fichas: number; moedinhas: number } | null): void {
-  if (!d) { bolsa?.remove(); bolsa = null; return; }
+  clearTimeout(guardaSozinha); if (!d) { bolsa?.remove(); bolsa = null; return; }
   bolsa ??= novo('bolsa-da-sorte', `<span title="fichas"><img alt="fichas" src="${retratoDaFicha()}"><b></b></span><span title="moedinhas"><img alt="moedinhas" src="${retratoDaMoedinha()}"><b></b></span>`);
+  bolsa.classList.remove('de-passagem');
   [d.fichas, d.moedinhas].forEach((n, i) => { const b = bolsa!.querySelectorAll('b')[i], s = String(n); if (b.textContent !== s) { const mudou = b.textContent !== ''; b.textContent = s; if (mudou) { const q = b.parentElement!; q.classList.remove('mudou'); void q.offsetWidth; q.classList.add('mudou'); } } });
 }
 

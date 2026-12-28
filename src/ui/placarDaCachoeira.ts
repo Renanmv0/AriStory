@@ -15,7 +15,7 @@ const foto = (src: string, classe = ''): HTMLImageElement => { const g = new Ima
 const retratoDaEscama = (): string => retratoDe('escama-dourada', () => new THREE.Mesh(geoEscama(), PINTADA()), -0.35);
 const retratoDaBoia = (): string => retratoDe('boia-da-subida', () => { const m = new THREE.Mesh(geoBoia(), PINTADA()); m.rotation.x = 0.9; const g = new THREE.Group(); g.add(m); return g; }, -0.3);
 
-export interface Resultado { metros: number; recorde: number; bateu: boolean; fichas: ReadonlyArray<{ quantas: number; porque: string }>; missao: { texto: string; feita: boolean; agora: boolean; quanto: string }; quase: string }
+export interface Resultado { metros: number; recorde: number; bateu: boolean; fichas: ReadonlyArray<{ quantas: number; porque: string }>; /** quantas a dupla tem agora, com estas */ naBolsa: number; missao: { texto: string; feita: boolean; agora: boolean; quanto: string }; quase: string }
 
 export class PlacarDaCachoeira {
   private readonly e = el('div', 'placar-da-cachoeira');
@@ -51,7 +51,7 @@ export class PlacarDaCachoeira {
   /** o resultado: `true` é de novo */
   fim(r: Resultado): Promise<boolean> {
     const c = el('div', 'cartao'), n = el('div', 'numero'); n.append(el('b', '', String(r.metros)), el('small', '', 'metros')); c.append(n, el('p', r.bateu ? 'recorde novo' : 'recorde', r.bateu ? 'Recorde novo!' : r.quase || `O recorde é ${r.recorde} m`));
-    const f = el('ul', 'ganhos'); let i = 0; for (const x of r.fichas) for (let k = 0; k < x.quantas; k++) { const li = el('li', ''); li.append(foto(retratoDaFicha()), el('span', '', x.porque)); li.style.animationDelay = `${0.25 + i++ * 0.14}s`; f.append(li); } if (!i) f.append(el('li', 'vazio', 'Nenhuma ficha desta vez')); c.append(f);
+    const f = el('ul', 'ganhos'); let i = 0; for (const x of r.fichas) for (let k = 0; k < x.quantas; k++) { const li = el('li', ''); li.append(foto(retratoDaFicha()), el('span', '', x.porque)); li.style.animationDelay = `${0.25 + i++ * 0.14}s`; f.append(li); } if (!i) f.append(el('li', 'vazio', 'Nenhuma ficha desta vez')); c.append(f, el('p', 'na-bolsa', `Na bolsa: ${r.naBolsa} ${r.naBolsa === 1 ? 'ficha' : 'fichas'}`));
     const m = el('p', `missao${r.missao.feita ? ' feita' : ''}`); m.append(el('small', '', r.missao.agora ? 'Missão do dia, feita agora' : r.missao.feita ? 'Missão do dia, feita' : 'Missão do dia'), el('span', '', r.missao.texto), el('i', '', r.missao.quanto)); c.append(m);
     const b = el('div', 'botoes'), sim = el('button', 'de-novo', 'De novo!') as HTMLButtonElement, nao = el('button', 'chega', 'Chega por hoje') as HTMLButtonElement; b.append(sim, nao); c.append(b); this.painel.replaceChildren(c); document.body.append(this.painel); this.dizer(null); this.aMissao(null);
     return new Promise((pronto) => {

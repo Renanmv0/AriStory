@@ -71,6 +71,17 @@ try {
 }
 const game = new Game(root, SCENES, DUPLA, TESTE_DE_NATAL ? 'quarto' : CENA_INICIAL);
 
+// DUAS ABAS no mesmo aparelho (`SaveState.outraAbaGravou`): a que ficou para trás para de gravar na hora, e recarrega com
+// o progresso novo quando alguém volta a ela. Só um gesto de gente recarrega: duas janelas lado a lado não ficam se
+// recarregando uma à outra.
+{
+  const deVolta = (): void => { if (document.visibilityState === 'visible' && game.outraAbaGravou()) location.reload(); };
+  addEventListener('storage', (e) => { if (e.key === CHAVE_DO_SAVE) game.outraAbaGravou(); });
+  document.addEventListener('visibilitychange', deVolta);
+  addEventListener('pageshow', (e) => { if (e.persisted) deVolta(); });
+  for (const n of ['focus', 'pointerdown', 'keydown'] as const) addEventListener(n, () => { if (game.abaVelha) location.reload(); }, true);
+}
+
 // ?bebito&licoes=10 conclui as lições 1 a 10 da apostila (3 estrelas) NO SAVE DE
 // TESTE do Bebito Mobile (o `?bebito` usa um save à parte, `aristory.save.v1.bebito`):
 // é o jeito de testar a quest do presente sem jogar as dez lições. Sem `?bebito`
