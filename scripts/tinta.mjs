@@ -452,7 +452,9 @@ await cel.waitForTimeout(700);
 const noCel = await cel.evaluate(() => {
   const s = document.querySelector('.armario .sheet');
   const b = document.querySelector('.armario .moldura').getBoundingClientRect();
-  return { vaza: s.scrollWidth > s.clientWidth + 1, boneco: b.height > 200 && b.top >= 0, tinta: window.jogo.save.tintasDe('ari')['saia-plissada']?.cor };
+  // (a folha é `overflow: clip`, e as portas que se abrem contam no scrollWidth: o que importa é nenhuma peça passar da beira)
+  const beira = s.getBoundingClientRect().right;
+  return { vaza: [...s.querySelectorAll('.topo *, .prova *, .cartela-topo *')].some((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.right > beira + 1; }), boneco: b.height > 200 && b.top >= 0, tinta: window.jogo.save.tintasDe('ari')['saia-plissada']?.cor };
 });
 ok(!noCel.vaza, 'no celular, nada do ateliê vaza para o lado');
 ok(noCel.boneco, 'o boneco fica à vista em cima, com a cartela embaixo');

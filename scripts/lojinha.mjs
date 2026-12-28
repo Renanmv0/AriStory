@@ -634,8 +634,12 @@ const voltou = await page.evaluate(() => ({
 }));
 // e a dupla consegue andar de onde nasceu (não caiu dentro de um colisor)
 const antes = voltou.onde;
+// segura até ela sair do lugar (com teto): sem placa de vídeo, 2,2 s de relógio são dois ou três quadros de jogo
 await page.keyboard.down('KeyW');
-await page.waitForTimeout(2200);
+await page.waitForFunction(([x, z]) => {
+  const p = window.jogo.playerPosition();
+  return Math.hypot(p.x - x, p.z - z) > 0.6;
+}, antes, { timeout: 15000 }).catch(() => {});
 await page.keyboard.up('KeyW');
 const depois = await page.evaluate(() =>
   [+window.jogo.playerPosition().x.toFixed(1), +window.jogo.playerPosition().z.toFixed(1)]);
