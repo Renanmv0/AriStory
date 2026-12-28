@@ -152,6 +152,17 @@ const alcance = async (minimo) => { const r = await p.evaluate(async () => { con
 const pesar = async (nome, x, z, teto) => { const r = await p.evaluate(async ([a, b]) => { const j = window.jogo; j.releasePlayer(a, b, 0.7); j.releaseCompanion(a + 0.9, b + 0.4, 0.7); await window.andar(60); window.retratar(); return j.renderer.info.render; }, [x, z]); ok(r.calls < teto, `${nome}: ${r.calls} desenhos, ${Math.round(r.triangles / 1000)} mil triângulos`); await foto(`${nome}-sala`); };
 const sair = async (porta, nome) => { await p.evaluate((i) => { window.acha(i).trigger(window.jogo); }, porta); await passar('chales'); await p.evaluate(() => window.andar(10)); const e = await estado(); ok(await cenaAtual() === 'chales' && e.livres && e.piso, `${nome}: a saída leva à porta dela, com os dois fora dos colisores (${await cenaAtual()} em ${e.onde}${e.livres ? '' : ', dentro de um colisor'}${e.piso ? '' : ', fora do piso'})`); await foto(`${nome}-saida`); };
 
+/** o GUARDA-ROUPA de um chalé: a primeira conversa, o painel de verdade aberto, vestir e fechar no Esc; a peça vestida sai do varão, e da segunda vez abre na hora */
+const guardaRoupa = async (id, flag) => {
+  const cabides = () => p.evaluate(() => { let n = -1; window.jogo.current.world.root.traverse((o) => { if (o.name === 'roupas-da-dupla') n = o.userData.pecas; }); return n; }), aberto = () => p.evaluate(() => window.jogo.ui.armarioOpen);
+  const antes = await cabides(); ok(antes >= 5, `${id}: ${antes} peças no varão com o armário da dupla vazio (as emprestadas)`);
+  await p.evaluate(() => { const j = window.jogo, a = j.playerPosition(); for (const [i, slot, cor] of [['t-camisa', 'tronco', 0xcc4444], ['t-calca', 'pernas', 0x335577], ['t-gorro', 'cabeca', 0x55aa66], ['t-bota', 'pes', 0x443322]]) for (const q of ['ari', 'renan']) j.storeItem({ id: i, nome: i, icone: '👕', tipo: 'vestivel', slot, cor }, q); window.t0 = [a.x, a.z]; });
+  const fim = await viver(id); const e = await estado(); ok(fim && await aberto() && await p.evaluate((f) => window.jogo.flag(f), flag) && !e.plantado && !e.camera, `${id}: ${e.falas.length} falas na primeira vez, e o painel abre com a câmera de volta`); await p.waitForTimeout(500); await foto(`${id.replace(':', '-')}-painel`);
+  const cartao = p.locator('.armario .lista [data-id="t-camisa"], .armario .lista button:has-text("t-camisa")').first(); await cartao.click({ timeout: 8000 }); ok(await p.evaluate(() => window.jogo.wearables().some((i) => i?.id === 't-camisa')), `${id}: um toque veste a peça`);
+  await p.keyboard.press('Escape'); await p.evaluate(() => window.andar(4)); ok(!(await aberto()), `${id}: o Esc fecha o armário`);
+  const t = await p.evaluate(async (i) => { const j = window.jogo, q = window.acha(i); j.releasePlayer(q.x + 0.3, q.z + 0.1, 0.7); await window.andar(6); let n = 0; j.current.world.root.traverse((o) => { if (o.name === 'roupas-da-dupla') n = o.userData.pecas; }); return n; }, id); ok(t >= 5, `${id}: o varão se refaz com a roupa da dupla (${t} peças)`); await devolvido(id, true);
+  ok(await viver(id, { fotos: null }) && await aberto() && (await estado()).falas.length === 0, `${id}: da segunda vez abre na hora`); await p.keyboard.press('Escape'); await p.evaluate(() => window.andar(4)); await devolvido(`${id} (outra vez)`, !(await aberto()));
+};
 const TODAS = { 'chales:carpas': {}, 'chales:fonte': {}, 'chales:vip-porta': {}, 'chales:vip-sofa': { quer: ['Ficar'] }, 'chales:vip-banheira': {}, 'chales:foto': { quer: [] }, 'chales:ponte': {}, 'chales:ofuro': { quer: ['Entrar', 'Ficar'] }, 'chales:cogumelos': {}, 'chales:toco': {}, 'chales:gravetinho': {}, 'chales:rede': { quer: ['Ficar'] }, 'chales:fogueira': { quer: ['Sentar'] }, 'chales:tronco-dos-chales': {}, 'chales:tronco-da-fogueira': {}, 'chales:tronco-do-remanso': {}, 'chales:nosso-chale': {} };
 if (faz('fazer')) {
   await abrir();
@@ -181,6 +192,7 @@ if (faz('vip')) {
   ok(r.n > 900 && !r.faltam.length && !r.preso, `${r.n} pontos pisáveis lá dentro, e os ${r.todos} prompts alcançáveis${r.faltam.length ? ` — FALTAM: ${r.faltam.join(', ')}` : ''}, sem repetir a chegada`);
   const DENTRO = { 'vip:sofa': { quer: ['Ficar'] }, 'vip:cama': { quer: ['Beijinho', 'Conchinha', 'Cochilar', 'Levantar'] }, 'vip:redomas': {}, 'vip:vitrola': { quer: ['Dançar'] }, 'vip:cozinha': {}, 'vip:banho': {} };
   for (const [id, o] of Object.entries(DENTRO)) { if (IDS && !IDS.some((i) => id.includes(i))) continue; await devolvido(id, await viver(id, o)); if (id !== 'vip:vitrola') await devolvido(`${id} (outra vez)`, await viver(id, { quer: id === 'vip:cama' ? ['Levantar'] : [], fotos: null })); }
+  if (!IDS || IDS.includes('guarda-roupa')) await guardaRoupa('vip:guarda-roupa', 'chales:vip-guarda-roupa');
   const peso = await p.evaluate(async () => { const j = window.jogo; j.releasePlayer(0.6, 2.2, 0.7); j.releaseCompanion(1.4, 2.8, 0.7); await window.andar(60); window.retratar(); return j.renderer.info.render; }); ok(peso.calls < 330, `o salão: ${peso.calls} desenhos, ${Math.round(peso.triangles / 1000)} mil triângulos`); await foto('vip-salao');
   await p.evaluate(() => { window.acha('door:chales:vip').trigger(window.jogo); }); for (let n = 0; n < 40 && await p.evaluate(() => window.jogo.current.def.id) !== 'chales'; n++) { await p.evaluate(() => window.andar(10)); await p.waitForTimeout(80); }
   await p.evaluate(() => window.andar(10)); const e = await estado(); ok(await p.evaluate(() => window.jogo.current.def.id) === 'chales' && e.livres && e.piso, 'a saída leva ao deque, com os dois em cima dele'); await foto('vip-saida'); await devolvido('chales:vip-banheira (com a chave)', await viver('chales:vip-banheira', { quer: ['Entrar', 'Ficar'] })); ok(await memoria('chales-vip-banheira'), 'a memória "O sabor é rosa"');
@@ -204,6 +216,7 @@ if (faz('coracao')) {
   await assistir('nosso-chegada', 'chales-nosso'); await p.waitForTimeout(700); await abrir('/?aeroporto&chales&coracao', 'nosso-chale'); await alcance(350); await pesar('nosso', 0.7, 1.2, 230);
   const D = { 'nosso:cama': { quer: ['Beijinho', 'Conchinha', 'Cochilar', 'Levantar'] }, 'nosso:sofa': { quer: ['Ficar'] }, 'nosso:cesta': {}, 'nosso:cozinha': {}, 'nosso:livro': {} };
   for (const [id, o] of Object.entries(D)) { if (IDS && !IDS.some((i) => id.includes(i))) continue; await devolvido(id, await viver(id, o)); if (!CEL) await devolvido(`${id} (outra vez)`, await viver(id, { quer: id === 'nosso:cama' ? ['Levantar'] : [], fotos: null })); }
+  if (!IDS || IDS.includes('guarda-roupa')) await guardaRoupa('nosso:guarda-roupa', 'chales:nosso-guarda-roupa');
   await sair('door:chales:nosso-chale', 'nosso');
 }
 

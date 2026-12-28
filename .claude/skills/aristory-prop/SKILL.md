@@ -2247,3 +2247,12 @@ O Renan não gosta de janela pintada: atrás do vidro mora um cômodo modelado, 
 - **Barbilhão separa carpa de tubarão**, e o peixe em pé se vira de PERFIL para a câmera de sempre.
 - **O que voa junto é UMA malha**: aro e cordinha soltos eram um desenho cada (mais a sombra). Eles entram na malha das carpas, com o UV
   apontando para uma tirinha de latão e de creme no pé da mesma pele.
+
+## Guarda-roupa com a roupa DE VERDADE da dupla (`world/chales/guardaRoupas.ts`)
+
+- **Carcaça oca é UMA extrusão**: o contorno do móvel com os vãos como furos, extrudado na profundidade toda; o fundo é um papel de forro em
+  canvas. As divisórias, as prateleiras e o canto inclinado saem de graça, sem emenda.
+- **`RoupasNoArmario`** pendura e assenta o que a cena passa (`g.wardrobeItems(ARI.id)`, `RENAN.id`) com o `pendurar`/`sentar` da arara, num grupo em
+  escala, e só refaz quando a lista muda. Guarda-roupa novo = um `VaoDeRoupa` (o varão e as prateleiras) e um ponto da cena.
+- **Porta que abre embaixo de telhado inclinado**: confira a PONTA dela aberta contra a linha do telhado, e não só fechada.
+- **Quem abre um móvel fica DE LADO na foto**: de frente para ele, os dois cabelos tapam tudo. No celular em pé, a câmera vem de cima.

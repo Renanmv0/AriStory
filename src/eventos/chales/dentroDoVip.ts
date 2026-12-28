@@ -3,13 +3,15 @@ import type { GameAPI } from '../../core/types';
 import { CHAVEIROS, chaveiroPorId } from '../../world/chaveirosData';
 import type { Vitrola } from '../../world/chales/chaleVipPorDentro';
 import { SALAO as S } from '../../world/chales/chaleVipPorDentro';
+import { VAO_DO_VIP, type ClosetDoVip } from '../../world/chales/guardaRoupas';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
+import { guardaRoupaNoChale } from './guardaRoupas';
 import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
  * O QUE SE FAZ DENTRO DO CHALÉ VIP: a primeira vez que entram, o sofá do fogo, a cama, as redomas dos prêmios, a vitrola
- * (que toca a dança dos dois), a cozinha e a banheira solta. As falas são PROVISÓRIAS (minhas, até o Renan mandar as dele).
+ * (que toca a dança dos dois), a cozinha, a banheira solta e o closet. As falas são PROVISÓRIAS (minhas, até o Renan mandar as dele).
  */
 const V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 const emPe = (): boolean => innerWidth / innerHeight < 0.8;
@@ -24,7 +26,7 @@ export function maisRaros(g: GameAPI): string[] {
 /** o chão que se pisa: o tablado da cama, com a beira em rampa (o pé não pula) */
 export const pisoDoSalao = (x: number, z: number): number => S.tablado.alto * Math.min(1, Math.max(0, (x - S.tablado.x0 + 0.12) / 0.3)) * Math.min(1, Math.max(0, (S.tablado.z1 + 0.12 - z) / 0.3));
 
-export function dentroDoVip(w: WorldBuilder, { cam, t, vitrola }: { cam: CameraDePerto; t: Relogio; vitrola: Vitrola }): void {
+export function dentroDoVip(w: WorldBuilder, { cam, t, vitrola, closet }: { cam: CameraDePerto; t: Relogio; vitrola: Vitrola; closet: ClosetDoVip }): void {
   const F = S.fogo, C = S.cama, solta = (g: GameAPI, x: number, z: number, f: number, folga = 0.45): void => { g.releasePlayer(x - Math.cos(f) * folga, z + Math.sin(f) * folga, f); g.releaseCompanion(x + Math.cos(f) * folga, z - Math.sin(f) * folga, f); g.lockPlayer(true); };
 
   // ------------------------------------------------------------ a primeira vez: o salão inteiro
@@ -131,5 +133,15 @@ export function dentroDoVip(w: WorldBuilder, { cam, t, vitrola }: { cam: CameraD
       const n = banho++ % 3; await conversa(g, n === 1 ? [[A, 'A torneira é um PEIXE.'], [R, 'Claro que é.'], [A, 'Será que ele gosta de ficar aí de boca aberta?'], [R, 'É de latão, bebito.'], [A, 'Latão também cansa.']] : n === 0 ? [[A, 'Tem pétala na água.'], [R, 'Tem uma banheira lá fora também.'], [A, 'Uma pra ficar limpo e outra pra ficar murcho.'], [R, 'Qual é qual?'], [A, 'A gente testa as duas.']] : [[R, 'Tomou banho hoje?'], [A, 'Tô esperando a pétala abrir.'], [R, 'Pétala não abre. Ela já é a flor aberta.'], [A, 'Então tô atrasado.']]);
       await cam.voltar(); g.lockPlayer(false);
     },
+  });
+
+  // ------------------------------------------------------------ o closet, entre a cozinha e a vitrola
+  const G = S.closet;
+  guardaRoupaNoChale(w, { cam, t }, {
+    id: 'vip:guarda-roupa', x: G.x + 0.95, z: G.z, raio: 0.95, peca: closet, nota: 2.4, vao: VAO_DO_VIP,
+    cena: () => emPe() ? { dupla: [[G.x + 1.2, G.z + 0.42], [G.x + 1.2, G.z - 0.36]], olham: [G.x, G.z], tomada: { de: V(G.x + 3.5, 3.05, G.z + 0.35), para: V(G.x + 0.1, 1.42, G.z - 0.02), fovEmPe: 58, fixa: true } }
+      : { dupla: [[G.x + 1.1, G.z + 1.12], [G.x + 1.5, G.z + 1.8]], olham: [G.x + 0.2, G.z], tomada: { de: V(G.x + 3.15, 1.95, G.z - 0.55), para: V(G.x + 0.4, 1.25, G.z + 0.42), fov: 50, fixa: true } },
+    falas: [[A, 'Acendeu sozinho!'], [R, 'Tem dois roupões com peixinho bordado.'], [A, 'O seu Aquino pensou em tudo.'], [R, 'Ele pensou em peixe.'], [A, 'Foi o que eu disse. Em tudo.']],
+    flag: 'chales:vip-guarda-roupa', memoria: { id: 'chales-vip-guarda-roupa', title: 'Roupão de peixinho', place: LUGAR, note: 'Um azul e um cor de barro, com um peixinho no bolso. Ninguém quis tirar a etiqueta.', icon: '🐟' },
   });
 }

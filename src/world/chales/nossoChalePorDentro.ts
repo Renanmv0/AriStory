@@ -24,7 +24,7 @@ import { almofadaDePeixe } from './peixesDoAquino';
  */
 export const RANCHO = {
   meia: 3.9, fundo: 3.4, joelho: 0.85, cume: 5.9, mureta: 0.45, porta: { x: -0.95 },
-  cama: { x: 2.0, z: -2.02, topo: 0.66 }, fogareiro: { x: -0.85, z: -2.72 }, sofa: { x: -2.75, z: -0.55, giro: 1.95, assento: 0.44 }, cozinha: { z0: 0.85, z1: 3.1 }, mesa: { x: 2.35, z: 1.55 }, livro: { x: 3.45, z: -0.35 },
+  cama: { x: 2.0, z: -2.02, topo: 0.66 }, fogareiro: { x: -0.85, z: -2.72 }, sofa: { x: -2.75, z: -0.55, giro: 1.95, assento: 0.44 }, cozinha: { z0: 0.85, z1: 3.1 }, mesa: { x: 2.35, z: 1.55 }, livro: { x: 3.45, z: -0.35 }, /** o guarda-roupa, no canto debaixo da água do telhado */ armario: { x: -2.36, z: -2.975 },
 } as const;
 const S = RANCHO, X = S.meia, Z = S.fundo, SOBE = (S.cume - S.joelho) / X, linha = (x: number): number => S.cume - Math.abs(x) * SOBE;
 
@@ -111,7 +111,7 @@ export function sofazinho(): THREE.Object3D[] {
   // a mesinha de toco com as duas canecas e o baralho
   const tx = F.x + 1.35, tz = F.z + 0.85; por(g, new THREE.CylinderGeometry(0.28, 0.31, 0.36, 18), P.chaleTabua, tx, 0.18, tz); por(g, new THREE.CylinderGeometry(0.29, 0.29, 0.02, 18), P.chaleTabuaClara, tx, 0.37, tz); for (const s of [0, 1]) por(g, torneado([[0.0001, 0], [0.042, 0], [0.05, 0.095], [0.043, 0.095], [0.0001, 0.08]], 12), s ? P.chalePortaVermelha : P.chalePortaAzul, tx - 0.12 + s * 0.2, 0.38, tz - 0.08 + s * 0.05); for (let i = 0; i < 3; i++) por(g, quina(0.07, 0.006, 0.1, 0.002), i % 2 ? P.chalePortaVermelha : P.vipLinho, tx + 0.02, 0.385 + i * 0.006, tz + 0.12).rotation.y = i * 0.35;
   const t = tapeteRedondo(1.35, P.florDaMataRosa); t.position.set(-1.45, 0.004, -0.55); const t2 = tapete(1.9, 1.15, P.chalePortaVermelha); t2.position.set(S.cama.x - 0.1, 0.004, -0.2);
-  return [fundir(juntarCores(g)), t, t2, sombrasDeContato([{ x: F.x, y: 0.03, z: F.z, largura: 2.1, fundura: 1.3, giro: F.giro }, { x: S.cama.x, y: 0.024, z: S.cama.z, largura: 2.7, fundura: 2.9 }, { x: S.mesa.x, y: 0.024, z: S.mesa.z, largura: 1.7, fundura: 1.7 }, { x: -X + 0.35, y: 0.024, z: 1.98, largura: 1.1, fundura: 2.9 }])];
+  return [fundir(juntarCores(g)), t, t2, sombrasDeContato([{ x: F.x, y: 0.03, z: F.z, largura: 2.1, fundura: 1.3, giro: F.giro }, { x: S.cama.x, y: 0.024, z: S.cama.z, largura: 2.7, fundura: 2.9 }, { x: S.mesa.x, y: 0.024, z: S.mesa.z, largura: 1.7, fundura: 1.7 }, { x: -X + 0.35, y: 0.024, z: 1.98, largura: 1.1, fundura: 2.9 }, { x: S.armario.x, y: 0.024, z: S.armario.z, largura: 1.75, fundura: 1.05 }])];
 }
 
 // ================================================================== a cozinha de boneca, a mesinha da cesta e o livro de visitas

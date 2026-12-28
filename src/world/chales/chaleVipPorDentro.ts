@@ -26,7 +26,7 @@ export const SALAO = {
   meia: 7, fundo: 5.4, /** as paredes: as laterais e a cumeeira */ alto: 3.0, cume: 6.7, mureta: 0.5,
   fogo: { x: -2.1, z: 1.0, sofa: 2.05, assento: 0.45 }, cama: { x: 5.0, z: -3.95, topo: 0.74 }, tablado: { x0: 3.0, z1: -1.55, alto: 0.16 },
   ilha: { x: -4.9, z: -2.75 }, redomas: [[-1.75, -4.62], [0, -4.62], [1.75, -4.62]] as ReadonlyArray<readonly [number, number]>,
-  vitrola: { x: -6.45, z: 0.6 }, poltrona: { x: -5.4, z: 3.75, giro: 2.1 }, banho: { x: 5.1, z: 3.3 }, porta: { x: 0.6 },
+  vitrola: { x: -6.45, z: 0.6 }, poltrona: { x: -5.4, z: 3.75, giro: 2.1 }, banho: { x: 5.1, z: 3.3 }, porta: { x: 0.6 }, /** o closet, entre a cozinha e a vitrola */ closet: { x: -6.68, z: -1.45 },
 } as const;
 const S = SALAO, X = S.meia, Z = S.fundo;
 const FIO = (): THREE.MeshToonMaterial => toon(P.chaleVidroAceso, { glow: 0.95 });
@@ -72,10 +72,10 @@ export function cascaDoSalao(): THREE.Group {
   // as vigas da empena, com o fio de luz por baixo, e o pilar de cada lado do vidro
   for (const s of [-1, 1]) { const l = Math.hypot(X, S.cume - S.alto), r = -s * Math.atan2(S.cume - S.alto, X); tabua(f, l + 0.1, 0.3, 0.34, P.vipCedro, s * X / 2, (S.cume + S.alto) / 2 - 0.12, 0.14, [0, 0, r]); const luz = por(f, new THREE.BoxGeometry(l - 0.7, 0.03, 0.04), FIO(), s * (X / 2 - 0.08), (S.cume + S.alto) / 2 - 0.3, 0.2); luz.rotation.z = r; for (const [x, c] of [[2.98, P.vipCedro], [X - 0.02, P.vipCedro]] as const) tabua(f, 0.24, linha(x) - 0.2, 0.26, c, s * x, (linha(x) - 0.2) / 2, 0.1); }
   tabua(f, 0.24, S.cume - alto(0) - 0.05, 0.3, P.vipCedro, 0, (S.cume + alto(0)) / 2, 0.13);
-  // ---- a esquerda: pedra embaixo da cozinha e três vidros altos para a mata
-  const e = o.quadro(-X, 0, 0, Math.PI / 2), janelas = [[-1.55, 1.9], [0.75, 1.9], [3.05, 1.9]] as const; // (no quadro, o `+X` é o `-Z` do salão)
+  // ---- a esquerda: dois vidros altos para a mata (o terceiro deu lugar ao closet)
+  const e = o.quadro(-X, 0, 0, Math.PI / 2), janelas = [[0.75, 1.9], [3.05, 1.9]] as const; // (no quadro, o `+X` é o `-Z` do salão)
   parede(e, [[-Z, 0], [Z, 0], [Z, S.alto], [-Z, S.alto]], cedro, janelas.map(([x, l]) => [[-x - l / 2, 0.55], [-x + l / 2, 0.55], [-x + l / 2, 2.55], [-x - l / 2, 2.55]] as const), 0.3);
-  janelas.forEach(([x, l], i) => { const q = new THREE.PlaneGeometry(l, 2), u = q.attributes.uv as THREE.BufferAttribute; for (let j = 0; j < u.count; j++) u.setXY(j, (u.getX(j) + (2 - i)) / 3, u.getY(j) * 0.8); por(e, q, vista(false), -x, 1.55, -0.2); for (const s of [-1, 1]) tabua(e, 0.1, 2.02, 0.2, P.vipAco, -x + s * (l / 2 - 0.02), 1.55, -0.06); for (const y of [0.56, 2.54]) tabua(e, l - 0.1, 0.09, 0.19, P.vipAco, -x, y, -0.056); tabua(e, 0.055, 1.94, 0.1, P.vipAco, -x, 1.55, -0.1); tabua(e, l + 0.16, 0.07, 0.3, P.vipCedro, -x, 0.5, 0.06); });
+  janelas.forEach(([x, l], i) => { const q = new THREE.PlaneGeometry(l, 2), u = q.attributes.uv as THREE.BufferAttribute; for (let j = 0; j < u.count; j++) u.setXY(j, (u.getX(j) + (1 - i)) / 3, u.getY(j) * 0.8); por(e, q, vista(false), -x, 1.55, -0.2); for (const s of [-1, 1]) tabua(e, 0.1, 2.02, 0.2, P.vipAco, -x + s * (l / 2 - 0.02), 1.55, -0.06); for (const y of [0.56, 2.54]) tabua(e, l - 0.1, 0.09, 0.19, P.vipAco, -x, y, -0.056); tabua(e, 0.055, 1.94, 0.1, P.vipAco, -x, 1.55, -0.1); tabua(e, l + 0.16, 0.07, 0.3, P.vipCedro, -x, 0.5, 0.06); });
   tabua(e, Z * 2, 0.24, 0.24, P.vipCedro, 0, S.alto - 0.1, 0.1); por(e, new THREE.BoxGeometry(Z * 2 - 0.4, 0.03, 0.04), FIO(), 0, S.alto - 0.24, 0.17);
   // ---- as muretas do lado da câmera, com o tampo, e o vão da porta com o batente de aço
   const p = S.porta.x, mur = (x0: number, x1: number): void => { por(g, new THREE.BoxGeometry(x1 - x0, S.mureta, 0.24), P.vipCedroClaro, (x0 + x1) / 2, S.mureta / 2, Z + 0.1); tabua(g, x1 - x0 + 0.02, 0.07, 0.34, P.vipCedro, (x0 + x1) / 2, S.mureta + 0.03, Z + 0.1); };
@@ -222,7 +222,7 @@ export function cantoDeLer(): THREE.Group {
   for (let i = 0; i < 5; i++) por(g, quina(0.27, 0.05, 0.2, 0.01), [P.chalePortaVermelha, P.vipLinho, P.chalePortaAzul, P.chalePortaAmarela, P.vipManta][i], -6.3, 0.03 + i * 0.052, 3.1).rotation.y = i * 0.35;
   const a = abajurDePe(true); a.position.set(-6.35, 0, 4.55); g.add(a);
   // as três plantas de folha larga
-  const v = o.quadro(0, 0, 0); for (const [x, z, k] of [[-6.45, -0.95 - 0.35, 0.8], [6.45, 0.95, 1.05], [2.45, -4.85, 0.95]] as const) { por(g, torneado([[0.0001, 0], [0.17, 0], [0.25, 0.3], [0.27, 0.42], [0.23, 0.42], [0.0001, 0.38]], 18), P.vipLinho, x, 0, z); for (let i = 0; i < 15; i++) { const b = i * 2.4, d = i / 15; o.folha(v, v3(x + Math.cos(b) * 0.08, 0.42, z + Math.sin(b) * 0.08), new THREE.Euler(-0.2 - d * 0.85, Math.PI / 2 - b, 0, 'YXZ'), k * (1.0 - d * 0.35), i % 3 ? P.leafMid : P.leafDark); } }
+  const v = o.quadro(0, 0, 0); for (const [x, z, k] of [[-6.5, 2.22, 0.72], [6.45, 0.95, 1.05], [2.45, -4.85, 0.95]] as const) { por(g, torneado([[0.0001, 0], [0.17, 0], [0.25, 0.3], [0.27, 0.42], [0.23, 0.42], [0.0001, 0.38]], 18), P.vipLinho, x, 0, z); for (let i = 0; i < 15; i++) { const b = i * 2.4, d = i / 15; o.folha(v, v3(x + Math.cos(b) * 0.08, 0.42, z + Math.sin(b) * 0.08), new THREE.Euler(-0.2 - d * 0.85, Math.PI / 2 - b, 0, 'YXZ'), k * (1.0 - d * 0.35), i % 3 ? P.leafMid : P.leafDark); } }
   return fundir(juntarCores(o.fechar('canto-de-ler')));
 }
 

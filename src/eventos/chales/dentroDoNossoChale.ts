@@ -1,19 +1,21 @@
 import * as THREE from 'three';
 import type { GameAPI } from '../../core/types';
 import { RANCHO as S } from '../../world/chales/nossoChalePorDentro';
+import { VAO_DO_RANCHO, type ArmarioDoRancho } from '../../world/chales/guardaRoupas';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio, type Tomada } from '../aeroporto/ajudantes';
+import { guardaRoupaNoChale } from './guardaRoupas';
 
 /**
  * O QUE SE FAZ NO CHALÉ DO CORAÇÃO, o dos dois: a primeira vez, a cama de retalhos, o sofazinho do fogareiro, a cesta de
- * boas-vindas do Seu Aquino, a cozinha de boneca e o livro de visitas. As falas são PROVISÓRIAS (minhas, até o Renan mandar as
+ * boas-vindas do Seu Aquino, a cozinha de boneca, o livro de visitas e o guarda-roupa. As falas são PROVISÓRIAS (minhas, até o Renan mandar as
  * dele).
  */
 const V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z), emPe = (): boolean => innerWidth / innerHeight < 0.8;
 export const ENTROU_NO_NOSSO = 'chales:nosso-entrou';
 const LUGAR = 'O chalé do coração';
 
-export function dentroDoNossoChale(w: WorldBuilder, { cam, t }: { cam: CameraDePerto; t: Relogio }): void {
+export function dentroDoNossoChale(w: WorldBuilder, { cam, t, armario }: { cam: CameraDePerto; t: Relogio; armario: ArmarioDoRancho }): void {
   const C = S.cama, solta = (g: GameAPI, x: number, z: number, f: number, folga = 0.42): void => { g.releasePlayer(x - Math.cos(f) * folga, z + Math.sin(f) * folga, f); const cx = x + Math.cos(f) * folga, cz = z - Math.sin(f) * folga; g.releaseCompanion(cx, cz, f); g.lockPlayer(true); g.holdCompanion(cx + Math.sin(f) * 3, cz + Math.cos(f) * 3); };
   /** devolve a câmera, o par e o controle */
   const devolver = async (g: GameAPI, seg?: number): Promise<void> => { await cam.voltar(seg); g.freeCompanion(); g.lockPlayer(false); };
@@ -84,5 +86,15 @@ export function dentroDoNossoChale(w: WorldBuilder, { cam, t }: { cam: CameraDeP
       if (!g.flag('chales:nosso-livro')) { g.som('rabisco'); await conversa(g, [[A, 'Agora a gente. Escreve aí.'], [R, 'O quê?'], [A, '"Ari e Renan. A janela é um coração. Voltaremos."']]); }
       lembrar(g, 'chales:nosso-livro', { id: 'chales-nosso-livro', title: 'Voltaremos', note: 'Assinamos o livro de visitas. Logo embaixo de alguém que chegou por uma noite e não foi mais embora.', icon: '📖' }); await devolver(g);
     },
+  });
+
+  // ------------------------------------------------------------ o guarda-roupa, no canto debaixo do telhado
+  const G = S.armario;
+  guardaRoupaNoChale(w, { cam, t }, {
+    id: 'nosso:guarda-roupa', x: G.x + 0.1, z: G.z + 0.95, raio: 0.95, peca: armario, nota: 2.1, vao: VAO_DO_RANCHO,
+    cena: () => emPe() ? { dupla: [[G.x - 0.15, G.z + 1.2], [G.x + 0.62, G.z + 1.25]], olham: [G.x + 0.1, G.z], tomada: { de: V(G.x + 0.75, 2.95, G.z + 3.35), para: V(G.x + 0.02, 1.32, G.z + 0.1), fovEmPe: 58, fixa: true } }
+      : { dupla: [[G.x + 0.95, G.z + 1.3], [G.x + 1.6, G.z + 1.6]], olham: [G.x + 0.1, G.z + 0.35], tomada: { de: V(G.x - 0.2, 1.95, G.z + 3.3), para: V(G.x + 0.5, 1.2, G.z + 0.3), fov: 50, fixa: true } },
+    falas: [[A, 'As nossas roupas já tão aqui!'], [R, 'Quem trouxe?'], [A, 'Tem serragem no cabide.'], [R, 'Foram os castores.'], [A, 'Tem uma gaveta só de meia sem par.'], [R, 'Essa a gente trouxe de casa.']],
+    flag: 'chales:nosso-guarda-roupa', memoria: { id: 'chales-nosso-guarda-roupa', title: 'Meias sem par', place: LUGAR, note: 'Uma gaveta do Ari, uma do Renan e uma das meias que perderam o par. A terceira é a mais cheia.', icon: '🧦' },
   });
 }

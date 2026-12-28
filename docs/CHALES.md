@@ -338,6 +338,26 @@ cozinha de boneca, a mesinha com a cesta de boas-vindas (biscoito em forma de es
 consegue) e o livro de visitas, onde o hóspede do último chalé também assinou, sem nome. O que se faz está em
 `eventos/chales/dentroDoNossoChale.ts`: a primeira vez, a cama (beijinho, conchinha, cochilar), o sofá, a cesta, a cozinha e o livro.
 
+## Os guarda-roupas dos chalés
+
+Pedido do Renan (2026-12-28): "na villa koi, possui algum lugar com guarda roupa? se não seria legal um lugar dentro dos chales!". Não
+tinha nenhum; agora tem um em cada chalé em que se entra. É o MESMO guarda-roupa de casa (`g.abrirGuardaRoupa()`: as roupas dos dois, os
+prêmios e as compras). Peças em `world/chales/guardaRoupas.ts`, o que se faz em `eventos/chales/guardaRoupas.ts`:
+
+- **no chalé do coração** (`ArmarioDoRancho`, `RANCHO.armario`): o armário azul no canto entre o sofazinho e o fogareiro, com a carcaça
+  numa forma só que acompanha a inclinação do telhado, a porta de coração furado (espelho por dentro) que se abre para quem chega, as três
+  gavetas ("Ari", "Renan" e "meias sem par") e os dois roupões de peixinho pendurados do lado. A porta é RETA em cima de propósito: com a
+  ponta alta, aberta, ela atravessava o telhado;
+- **no VIP** (`ClosetDoVip`, `SALAO.closet`): o closet aberto de cedro e aço entre a cozinha e a vitrola, no lugar da primeira das três
+  janelas (a planta foi para o lado da poltrona), com o espelho de corpo inteiro, os roupões de frente e a luz em fio que acende sozinha;
+- **a roupa pendurada é a de VERDADE da dupla** (`RoupasNoArmario`, a cor da ficha e a tinta do ateliê): uma de cada um, revezando, por
+  comprimento e por cor, com os gorros e as botas nas prateleiras. Ela se refaz quando a dupla volta a andar depois de fechar o painel. Com
+  o armário quase vazio entram algumas peças emprestadas, só de enfeite;
+- na primeira vez, uma conversa curta com a câmera de perto (falas e memórias PROVISÓRIAS: "Meias sem par" e "Roupão de peixinho"); depois,
+  abre na hora. O teste é o `scripts/chales.mjs` (`SO=coracao` e `SO=vip`, com `IDS=guarda-roupa` só ele).
+
+Ideia guardada (não feita, perguntar a ele): os roupões de peixinho virarem roupa de verdade, um presente do Seu Aquino.
+
 ## Os peixes do Seu Aquino (2026-12-25)
 
 Pedido do Renan: "nos lugares não precisa encher de peixe, mas colocar alguns detalhes em alguns lugares, pois o seu Aquino, chefe do
@@ -418,7 +438,7 @@ pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/
   conta da esfera do focinho, um fio para fora.
 - **Corte rápido com os três em cena**: cada tomada foi conferida com a dupla ao lado do assunto, e não atrás dele nem entre ele e a
   câmera; no celular em pé, a mesma tomada com a lente mais aberta.
-- **O peso** (vista de longe): 315 a 419 desenhos (o salão do VIP, 253; a casa grande por dentro, 294; o chalé do coração, 209) e 424 a 633 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
+- **O peso** (vista de longe): 315 a 419 desenhos (o salão do VIP, 260; a casa grande por dentro, 294; o chalé do coração, 226) e 424 a 633 mil triângulos. A mata é toda em lote, e as madeiras de um mesmo
   veio viram uma malha só com a cor nos vértices (`juntarCores`, `world/fundir.ts`): um quarto dos desenhos a menos, a mesma
   imagem pixel a pixel.
 - **Peixe em pé se lê de PERFIL**: a carpa da fonte, de costas para a câmera, era um fuso cinza. O giro põe o perfil para a câmera de sempre, e
