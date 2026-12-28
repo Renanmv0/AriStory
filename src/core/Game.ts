@@ -634,60 +634,27 @@ export class Game implements GameAPI {
     this.input.blocked = busy || this.player.locked;
     this.ui.mostrarProximoPasso(!busy && !this.player.locked && !this.cameraDeCena());
 
-    // com a apostila ou o Bebito book abertos, J e I não abrem nada por cima do livro
-    const livroAberto = this.ui.apostilaOpen || this.ui.bebitoOpen;
-    if (this.input.justPressed('KeyJ') && !this.ui.menuOpen && !livroAberto) this.ui.toggleJournal();
+    if (this.input.justPressed('Escape')) this.aoEsc();
+    // o J e o I abrem com o jogo livre e trocam um pelo outro; por cima de uma fala, de um livro ou de uma loja, não
+    const { journalOpen, mochilaOpen, armarioOpen } = this.ui;
+    if (this.input.justPressed('KeyJ') && (!busy || journalOpen || mochilaOpen)) this.ui.toggleJournal();
     if (
       (this.input.justPressed('KeyI') || this.input.justPressed('Tab')) &&
-      !this.ui.menuOpen &&
-      !this.ui.dialogueOpen &&
-      !livroAberto
+      (!busy || journalOpen || mochilaOpen || armarioOpen || this.ui.chaveiros.aberto)
     ) {
       if (this.ui.chaveiros.aberto) this.ui.chaveiros.fechar();
       else if (this.ui.armarioOpen) this.ui.fecharArmario();
       else if (this.ui.mochilaOpen) this.ui.closeMochila();
       else this.abrirMochila();
     }
-    // Esc fecha o guarda-roupa: ele trava o movimento, então precisa de uma
-    // saída de teclado além do botão
-    if (this.ui.armarioOpen && this.input.justPressed('Escape')) this.ui.fecharArmario();
-    if (this.ui.chaveiros.aberto && this.input.justPressed('Escape')) this.ui.chaveiros.fechar();
-    // o diário (a foto na mão devolve antes, em `ui/diario.ts`) e a mochila também
-    else if (this.ui.mochilaOpen && this.input.justPressed('Escape')) this.ui.closeMochila();
-    if (this.ui.journalOpen && this.input.justPressed('Escape')) this.ui.closeJournal();
-    // o caderno de figurinos da Estella: o C abre e fecha, o Escape fecha
+    // o caderno de figurinos da Estella: o C abre e fecha
     this.ui.mostrarCaderno(this.flag(CADERNO_DE_FIGURINOS));
-    if (this.ui.cadernoOpen && (this.input.justPressed('KeyC') || this.input.justPressed('Escape'))) this.ui.fecharCaderno();
+    if (this.ui.cadernoOpen && this.input.justPressed('KeyC')) this.ui.fecharCaderno();
     else if (this.input.justPressed('KeyC') && !busy && !this.player.locked) this.abrirCaderno();
-    // o quadro trava o movimento igual ao guarda-roupa, então precisa da mesma
-    // saída de teclado
-    if (this.ui.memoriasOpen && this.input.justPressed('Escape')) this.ui.fecharMemorias();
-    // o cardapio tambem trava o movimento, e quem espera por ele e uma cutscene:
-    // fechar no Escape e o que impede a dupla de ficar presa sentada na mesa
-    if (this.ui.cardapioOpen && this.input.justPressed('Escape')) this.ui.fecharCardapio();
-    // e o quadro de inscricoes, pelo mesmo motivo: quem espera por ele e uma
-    // cutscene, e sem o Escape a dupla fica presa em pe na frente da tabua
-    if (this.ui.quadroOpen && this.input.justPressed('Escape')) this.ui.fecharQuadro();
-    // no xadrez o Escape e a desistencia: e a unica saida de quem cansou da
-    // partida, e sem ela a dupla fica presa na mesa
-    if (this.ui.xadrezOpen && this.input.justPressed('Escape')) this.ui.fecharXadrez();
-    // e a arara, pelo mesmo motivo de todas as outras: ela trava o movimento
-    if (this.ui.lojaOpen && this.input.justPressed('Escape')) this.ui.fecharLoja();
-    // o livro das cartas e o fim da rodada do jardim são só leitura: Esc fecha
-    if (this.ui.livroOpen && this.input.justPressed('Escape')) this.ui.fecharLivro();
-    if (this.ui.fimOpen && this.input.justPressed('Escape')) this.ui.fecharFim();
-    // a banca da Josefina trava o movimento como a arara, e sai pela mesma tecla
-    if (this.ui.lojaJosefinaOpen && this.input.justPressed('Escape')) this.ui.fecharLojaDaJosefina();
-    // o computador do quarto e o baú da garagem também
-    if (this.ui.quintalOpen && this.input.justPressed('Escape')) this.ui.fecharQuintal();
-    // a apostila é leitura e exercício: o Escape fecha, e quem esperava por ela (a aula) segue
-    if (this.ui.apostilaOpen && this.input.justPressed('Escape')) this.ui.fecharApostila();
-    // o caderninho da barraca também: o Escape fecha a capa, e a cena segue
-    if (this.ui.bebitoOpen && this.input.justPressed('Escape')) this.ui.fecharBebitoBook();
     /**
      * A TELA DAS CARTAS DO JARDIM tem o teclado inteiro para ela: 1/2/3 marcam,
      * as setas andam, E/espaço/Enter pegam. E ela NÃO tem Escape — ao contrário
-     * de todas as telas acima: subir de nível sem pegar carta seria perder a
+     * de todas as outras telas (`aoEsc`): subir de nível sem pegar carta seria perder a
      * melhoria por acidente. O `return` depois é o que impede o mesmo E de
      * chegar no diálogo ou numa interação do cenário no mesmo quadro.
      */
@@ -728,7 +695,7 @@ export class Game implements GameAPI {
     if (this.jardimNaTela && !busy && this.input.justPressed('KeyF')) this.ajudaPedida = true;
 
     const acted =
-      !this.ui.cartasOpen && (this.input.justPressed('KeyE') || this.input.justPressed('Space'));
+      !this.ui.cartasOpen && !this.ui.menuOpen && !this.ui.journalOpen && (this.input.justPressed('KeyE') || this.input.justPressed('Space'));
     if (acted && this.ui.handleAction()) {
       // o dialogo consumiu a tecla
     } else if (acted && !busy && this.hot && !this.player.locked) {
@@ -760,6 +727,45 @@ export class Game implements GameAPI {
     if (!pausado) this.simular(dt, world);
     this.acompanharCamera(dt, world, pausado);
   };
+
+  /**
+   * O ESC, NUM LUGAR SÓ (pedido do Renan, 2026-12-28: as teclas que todo mundo já espera). Ele volta UM passo por vez, da tela de
+   * cima para a de baixo: a parte do menu, a tela aberta, a pergunta (respondida com o "Agora não" dela); e, sem nada para fechar,
+   * PAUSA: abre o menu, que para o jogo de verdade. Tela nova que trava o jogo entra na lista daqui.
+   */
+  private aoEsc(): void {
+    const ui = this.ui;
+    // colocando ou arrumando um enfeite, o Esc é o X do decorador, que o lê sozinho
+    if (ui.posicionando && !ui.menuOpen && !ui.dialogueOpen && !ui.journalOpen && !ui.mochilaOpen) return;
+    this.input.consumir('Escape');
+    const telas: ReadonlyArray<readonly [boolean, () => void]> = [
+      [ui.menuOpen, () => ui.voltarNoMenu()],
+      // a foto na mão devolve antes, em `ui/diario.ts`
+      [ui.journalOpen, () => ui.closeJournal()],
+      [ui.chaveiros.aberto, () => ui.chaveiros.fechar()],
+      [ui.armarioOpen, () => ui.fecharArmario()],
+      [ui.mochilaOpen, () => ui.closeMochila()],
+      [ui.cadernoOpen, () => ui.fecharCaderno()],
+      [ui.memoriasOpen, () => ui.fecharMemorias()],
+      // quem espera pelo cardápio, pelo quadro e pela mesa é uma cutscene: sem esta saída a dupla ficava presa
+      [ui.cardapioOpen, () => ui.fecharCardapio()],
+      [ui.quadroOpen, () => ui.fecharQuadro()],
+      [ui.xadrezOpen, () => ui.fecharXadrez()],
+      [ui.lojaOpen, () => ui.fecharLoja()],
+      [ui.livroOpen, () => ui.fecharLivro()],
+      [ui.fimOpen, () => ui.fecharFim()],
+      [ui.lojaJosefinaOpen, () => ui.fecharLojaDaJosefina()],
+      // no computador, do aplicativo para a área de trabalho, e dela para o quarto
+      [ui.quintalOpen, () => ui.voltarNoQuintal()],
+      [ui.apostilaOpen, () => ui.fecharApostila()],
+      [ui.bebitoOpen, () => ui.fecharBebitoBook()],
+      // subir de nível sem pegar a carta seria perder a melhoria sem querer
+      [ui.cartasOpen || this.transitioning, () => undefined],
+    ];
+    const aberta = telas.find(([sim]) => sim);
+    if (aberta) aberta[1]();
+    else if (!ui.recusar() && !ui.voltarNaPortaria()) ui.pausar();
+  }
 
   /** Um passo do mundo: os corpos, os interativos e a cena. Não roda em pausa. */
   private simular(dt: number, world: WorldBuilder): void {
@@ -2745,7 +2751,17 @@ export class Game implements GameAPI {
   }
 
   wait(seconds: number): Promise<void> {
-    return new Promise((resolve) => window.setTimeout(resolve, seconds * 1000));
+    // o relógio é o de parede, mas o tempo com o menu aberto não conta: a cena também espera a pausa acabar
+    return new Promise((resolve) => {
+      const esperar = (ms: number, pausaDe: number): void => {
+        window.setTimeout(() => {
+          const devo = this.ui.tempoEmPausa - pausaDe;
+          if (devo > 0 || this.ui.menuOpen) esperar(Math.max(devo, 40), pausaDe + devo);
+          else resolve();
+        }, ms);
+      };
+      esperar(seconds * 1000, this.ui.tempoEmPausa);
+    });
   }
 
   /**

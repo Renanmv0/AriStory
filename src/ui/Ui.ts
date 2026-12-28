@@ -136,6 +136,9 @@ function corDaPeca(item: ItemDef): string {
   return cor === undefined ? '#efe8f6' : `#${cor.toString(16).padStart(6, '0')}`;
 }
 
+/** o jeito de dizer não na última opção de uma pergunta: é ela que o Esc escolhe (`recusar`) */
+const RECUSA = /^(agora não|ainda não|melhor não|não\b|nada\b|nenhum|daqui a pouco|depois\b|deixa|levantar|sair\b|voltar\b|ficar mais|pensar mais|a gente vai pensar|cancelar|fechar|pronto$|tchau|chega\b|já deu)|depois$|por hoje$/i;
+
 /**
  * Toda a interface em DOM sobre o canvas. O jogo fala com a UI so por estes
  * metodos; nenhum outro arquivo cria elemento de tela.
@@ -313,6 +316,7 @@ export class Ui {
         <div class="teclado"><kbd>E</kbd> interagir</div>
         <div class="teclado"><kbd>T</kbd> trocar de personagem</div>
         <div class="teclado"><kbd>Q</kbd><kbd>R</kbd> girar a câmera <kbd>J</kbd> diário</div>
+        <div class="teclado"><kbd>Esc</kbd> pausar</div>
         <div class="toque">${ICONES.dedo}arraste para andar</div>
         <div class="toque">${ICONES.estrela}interagir<i>·</i><b>☰</b>controles</div>
       </div>
@@ -337,7 +341,7 @@ export class Ui {
       <div class="dialogue"><span class="rosto-da-fala" aria-hidden="true"><img alt="" draggable="false"></span><span class="who"></span><p class="text"></p><div class="escolhas"></div><div class="hora-certa"><i class="zona"></i><i class="agulha"></i></div><span class="next">clique / E ▸</span></div>
       <div class="journal"><div class="sheet">
         <nav class="abas-do-diario" aria-label="capítulos"></nav>
-        <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
+        <button class="close fechar-x" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
         <div class="capa"><div class="paginas"></div></div>
         <button class="folhear antes" aria-label="página anterior">‹</button>
         <button class="folhear depois" aria-label="próxima página">›</button>
@@ -345,7 +349,7 @@ export class Ui {
         <div class="lembrete" hidden><span class="icon"></span><div><b></b><p></p><span class="itens" hidden></span></div></div>
         <div class="ampliada" aria-hidden="true"></div>
       </div></div>
-      <button class="menu-btn" aria-label="menu"><span></span><span></span><span></span></button>
+      <button class="menu-btn" aria-label="menu" title="Pausar (Esc)"><span></span><span></span><span></span></button>
       <div class="menu"><div class="sheet">
         <header class="letreiro"><h2>AriStory</h2><p class="sub">um passeio pelos lugares da gente</p></header>
         <div class="correntes"><i></i><i></i></div>
@@ -360,7 +364,8 @@ export class Ui {
         <div class="controles">
           <div class="no-teclado"><h3>No teclado</h3><ul>
             <li><span class="cruz"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>andar (as setas também)</span></li>
-            <li><span class="qual"><kbd>E</kbd></span><span>interagir e avançar a fala (espaço também)</span></li>
+            <li><span class="qual"><kbd>E</kbd></span><span>interagir e avançar a fala (Enter e espaço também)</span></li>
+            <li><span class="qual"><kbd>Esc</kbd></span><span>fechar a tela aberta ou dizer “agora não”; sem nada aberto, pausar</span></li>
             <li><span class="qual"><kbd>T</kbd></span><span>trocar de personagem</span></li>
             <li><span class="qual"><kbd>Q</kbd><kbd>R</kbd></span><span>girar a câmera</span></li>
             <li><span class="qual">${ICONES.mouse}</span><span>a rodinha aproxima e afasta a câmera</span></li>
@@ -418,7 +423,7 @@ export class Ui {
         <header class="tampa">
           <h2>Mochila <span class="dono"></span></h2>
           <div class="quem" role="group" aria-label="de quem é a mochila"></div>
-          <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
+          <button class="close fechar-x" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
         <div class="ziper"></div>
         <div class="dentro">
@@ -442,7 +447,7 @@ export class Ui {
         <header class="topo">
           <h2><span class="titulo">Guarda-roupa</span> <span class="dono"></span></h2>
           <div class="quem" role="group" aria-label="quem está se vestindo"></div>
-          <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
+          <button class="close fechar-x" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
         <div class="abas" role="tablist">
           <button data-aba="vestir" role="tab">👕 Guarda-roupa</button>
@@ -485,7 +490,7 @@ export class Ui {
         <header class="topo">
           <h2><span class="arara"></span></h2>
           <div class="quem" role="group" aria-label="quem está provando"></div>
-          <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
+          <button class="close fechar-x" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
         <div class="mesa">
           <div class="prova">
@@ -507,7 +512,7 @@ export class Ui {
       </div></div>
       <div class="cardapio">
         <div class="papel">
-          <button class="close fechar-x no-canto" aria-label="fechar"><span>Fechar</span>✕</button>
+          <button class="close fechar-x no-canto" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
           <p class="casa">Restaurante do Clube</p>
           <h2>Cardápio</h2>
           <p class="sub">a gente lê tudo e pede o de sempre</p>
@@ -518,7 +523,7 @@ export class Ui {
       </div>
       <div class="quadro-de-inscricoes">
         <div class="tabua">
-          <button class="close fechar-x no-canto" aria-label="fechar"><span>Fechar</span>✕</button>
+          <button class="close fechar-x no-canto" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
           <p class="casa">Arena do Villa Lobos</p>
           <h2>Inscrições</h2>
           <p class="sub">quem quiser jogar, prega o papel aqui</p>
@@ -551,7 +556,7 @@ export class Ui {
         <div class="parede"><div class="moldura"><canvas class="quadro"></canvas><h2></h2></div></div>
         <div class="bilhete"><p class="sub"></p><p class="legenda"></p></div>
         <div class="pontos"></div>
-        <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
+        <button class="close fechar-x" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
       </div></div>
       <div class="touch">
         <button class="action-btn" aria-label="interagir">${ICONES.estrela}</button>
@@ -677,6 +682,12 @@ export class Ui {
       this.advance?.();
     });
     window.addEventListener('keydown', this.navegarEscolha);
+    window.addEventListener('keydown', this.teclaDoMenu, true);
+    // clicou com o mouse num botão que mora por cima do jogo: ele solta o foco, senão o próximo Enter o apertaria de novo
+    ui.addEventListener('click', (e) => {
+      const foco = document.activeElement as HTMLElement | null;
+      if (e.detail > 0 && foco?.closest('.posicionador, .proximo-passo, .girar-btn, .touch')) foco.blur();
+    });
     ui.querySelector('.journal .close')!.addEventListener('click', () => this.closeJournal());
     this.journal.addEventListener('click', (e) => {
       if (e.target === this.journal) this.closeJournal();
@@ -864,7 +875,7 @@ export class Ui {
 
     // menu: o "recomeçar" pede confirmação antes, senão um clique sem querer
     // apaga o diário inteiro
-    ui.querySelector('.menu-btn')!.addEventListener('click', () => this.toggleMenu());
+    ui.querySelector('.menu-btn')!.addEventListener('click', () => { (document.activeElement as HTMLElement | null)?.blur?.(); this.toggleMenu(); });
     ui.querySelector('.menu .som-btn')!.addEventListener('click', () => this.onToggleSom?.());
     ui.querySelector('.menu .controles-btn')!.addEventListener('click', () => {
       this.som?.('escolha');
@@ -990,11 +1001,53 @@ export class Ui {
       this.closeJournal();
       this.closeMochila();
       this.menu.classList.add('show');
+      this.pausaDesde = performance.now();
     }
     this.marcarTelaAberta();
   }
 
+  /** o Esc sem nada aberto: o menu, com o "Voltar pro jogo" já em foco para o teclado */
+  pausar(): void {
+    if (this.menuOpen) return;
+    this.toggleMenu();
+    this.menu.querySelector<HTMLElement>('.close')!.focus({ preventScroll: true });
+  }
+
+  /** o Esc no menu: de uma parte dele para o menu, e do menu para o jogo */
+  voltarNoMenu(): void {
+    const partes = { 'vendo-controles': 'controles-btn', 'vendo-backup': 'backup-btn', 'vendo-conta': 'conta-btn', perguntando: 'recomecar' };
+    const parte = (Object.keys(partes) as (keyof typeof partes)[]).find((p) => this.menu.classList.contains(p));
+    if (!parte) { this.toggleMenu(); return; }
+    this.som?.('escolha');
+    this.menu.classList.remove(parte);
+    this.menu.querySelector<HTMLElement>(`.${partes[parte]}`)?.focus({ preventScroll: true });
+  }
+
+  /** no menu, ↑ ↓ (ou W S) andam pelos botões e o E e o espaço apertam, como o Enter */
+  private teclaDoMenu = (e: KeyboardEvent): void => {
+    if (!this.menuOpen || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).matches?.('textarea, input')) return;
+    const passo = ({ ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1, Tab: e.shiftKey ? -1 : 1 } as Record<string, number>)[e.code];
+    const botoes = [...this.menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled), textarea')].filter((b) => b.offsetParent);
+    const onde = botoes.indexOf(document.activeElement as HTMLButtonElement);
+    if (passo) {
+      const proximo = onde < 0 ? (passo > 0 ? 0 : botoes.length - 1) : (onde + passo + botoes.length) % botoes.length;
+      botoes[proximo]?.focus();
+    } else if ((e.code === 'KeyE' || e.code === 'Space') && onde >= 0) {
+      if (!e.repeat) botoes[onde].click();
+    } else return;
+    e.preventDefault();
+    e.stopImmediatePropagation();
+  };
+
+  /** quanto tempo (ms) o jogo já ficou parado no menu: a espera das cenas (`Game.wait`) desconta */
+  get tempoEmPausa(): number { return this.pausaSomada + (this.menuOpen ? performance.now() - this.pausaDesde : 0); }
+  private pausaDesde = 0;
+  private pausaSomada = 0;
+
   closeMenu(): void {
+    this.pausaSomada = this.tempoEmPausa;
+    // o foco não fica num botão escondido, senão o próximo Enter apertaria ele
+    if (this.menuOpen) (document.activeElement as HTMLElement | null)?.blur?.();
     this.menu.classList.remove('show');
     this.menu.classList.remove('perguntando');
     this.menu.classList.remove('vendo-controles');
@@ -1557,7 +1610,7 @@ export class Ui {
 
   /**
    * Pergunta com botões. Resolve com o índice escolhido.
-   * Funciona no clique, e no teclado com ← → para mover e E para confirmar.
+   * Funciona no clique, e no teclado com as setas para mover, E para confirmar e Esc para recusar.
    */
   ask(pergunta: string, opcoes: string[], speaker = ''): Promise<number> {
     return new Promise((resolve) => {
@@ -1624,20 +1677,32 @@ export class Ui {
     });
   }
 
+  /**
+   * O Esc numa pergunta: a última opção, se ela for a de não fazer ("Agora não", "Daqui a pouco", "Levantar"…). `false` quando a
+   * pergunta não tem essa saída (aí o Esc só pausa). Com o texto ainda sendo escrito, o primeiro Esc só o completa.
+   */
+  recusar(): boolean {
+    if (!this.escolher || this.menuOpen) return false;
+    const i = this.escolhas.childElementCount - 1;
+    if (!RECUSA.test((this.escolhas.children[i]?.textContent ?? '').replace(/^[^\p{L}“]+/u, ''))) return false;
+    if (this.typing !== null) this.advance?.(); else this.escolher(i);
+    return true;
+  }
+
   private marcarEscolha(): void {
     const botoes = [...this.escolhas.querySelectorAll('button')];
     botoes.forEach((b, i) => b.classList.toggle('sel', i === this.selecionada));
   }
 
   private navegarEscolha = (e: KeyboardEvent): void => {
-    if (!this.escolher) return;
+    if (!this.escolher || this.menuOpen) return;
     const total = this.escolhas.childElementCount;
     if (total === 0) return;
-    if (e.code === 'ArrowLeft' || e.code === 'KeyA') {
+    if (['ArrowLeft', 'KeyA', 'ArrowUp', 'KeyW'].includes(e.code)) {
       this.selecionada = (this.selecionada - 1 + total) % total;
       this.som?.('escolha');
       this.marcarEscolha();
-    } else if (e.code === 'ArrowRight' || e.code === 'KeyD') {
+    } else if (['ArrowRight', 'KeyD', 'ArrowDown', 'KeyS'].includes(e.code)) {
       this.selecionada = (this.selecionada + 1) % total;
       this.som?.('escolha');
       this.marcarEscolha();
@@ -1844,8 +1909,19 @@ export class Ui {
     });
   }
 
-  fecharQuintal(): void {
-    this.painelDoQuintal.fechar();
+  /** o Esc no computador ou no baú: um passo para trás */
+  voltarNoQuintal(): void {
+    this.painelDoQuintal.voltar();
+  }
+
+  /** o Esc na mesa da Portaria do Clube; `false` com ela guardada */
+  voltarNaPortaria(): boolean {
+    return this.mesaPortaria.voltar();
+  }
+
+  /** a barra do decorador está na tela (colocando ou arrumando um enfeite) */
+  get posicionando(): boolean {
+    return this.posicionador.classList.contains('show');
   }
 
   /**
@@ -1853,7 +1929,7 @@ export class Ui {
    * modo de edição. Não é painel: a dupla anda com ela aberta (é andando que se
    * escolhe o lugar, e que se chega no enfeite a mexer), então ela não entra
    * em `tela-aberta`. Os botões são o caminho do celular; no teclado são G, E
-   * e X.
+   * e Esc (o X também).
    */
   mostrarPosicionador(estado: EstadoDoPosicionador | null, aoBotao: ((b: BotaoDoPosicionador) => void) | null): void {
     this.aoBotaoDoPosicionador = aoBotao;
@@ -1866,7 +1942,7 @@ export class Ui {
       html = `
         <span class="enfeite"><span class="icone">✏️</span><b>Arrumando os enfeites</b>
           <small class="pode">${quantos} · chegue perto de um e ${document.body.classList.contains('touch-device') ? 'toque no ✨' : 'aperte E'}</small></span>
-        <button data-botao="pronto" class="colocar">✓ pronto <kbd>X</kbd></button>`;
+        <button data-botao="pronto" class="colocar">✓ pronto <kbd>Esc</kbd></button>`;
     } else {
       const aviso = estado.valido ? '✓ aqui dá' : `✗ ${escapar(estado.motivo ?? 'aqui não dá')}`;
       // a parede ganha ▲ e ▼ (o Ari escolhe a altura); a ponta a ponta diz qual ponta é
@@ -1881,7 +1957,7 @@ export class Ui {
         ${altura}
         ${estado.giravel === false ? '' : '<button data-botao="girar">↻ girar <kbd>G</kbd></button>'}
         <button data-botao="colocar" class="colocar" ${estado.valido ? '' : 'disabled'}>✓ colocar <kbd>E</kbd></button>
-        <button data-botao="cancelar">✕ <kbd>X</kbd></button>`;
+        <button data-botao="cancelar">✕ <kbd>Esc</kbd></button>`;
     }
     // redesenha só quando muda: a cena chama isto todo quadro
     if (this.posicionador.dataset.html !== html) {

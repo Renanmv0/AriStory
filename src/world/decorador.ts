@@ -499,7 +499,7 @@ export class Decorador {
       return;
     }
     if (this.g.keyPressed('KeyG')) this.apertar('girar');
-    if (this.g.keyPressed('KeyX')) this.apertar('cancelar');
+    if (this.g.keyPressed('KeyX') || this.g.keyPressed('Escape')) this.apertar('cancelar');
     if (this.g.keyPressed('KeyE')) this.apertar('colocar');
     if (this.g.keyPressed('Equal') || this.g.keyPressed('NumpadAdd') || this.g.keyPressed('PageUp')) this.apertar('subir');
     if (this.g.keyPressed('Minus') || this.g.keyPressed('NumpadSubtract') || this.g.keyPressed('PageDown')) this.apertar('descer');
@@ -650,7 +650,7 @@ export class Decorador {
       this.g.posicionador(null);
       return;
     }
-    if (this.g.keyPressed('KeyX')) {
+    if (this.g.keyPressed('KeyX') || this.g.keyPressed('Escape')) {
       this.pararDeEditar();
       return;
     }

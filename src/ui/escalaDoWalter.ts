@@ -100,7 +100,7 @@ export class EscalaDoWalter {
             <h2>Escala do Walter</h2>
           </div>
           <p class="petiscos" title="petiscos: o Walter dá um por estrela no fim de cada turno"></p>
-          <button class="fechar fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
+          <button class="fechar fechar-x" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
         </div>
         <div class="abas" role="tablist">
           <button role="tab" data-aba="turnos">📋 Turnos</button>

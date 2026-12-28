@@ -172,6 +172,13 @@ export class PainelDoQuintal {
     });
   }
 
+  /** o Esc: do aplicativo para a área de trabalho, e dela (ou do baú) para o jogo */
+  voltar(): void {
+    if (this.secreto?.ocupado) return;
+    if (this.modo === 'papita' || (this.modo === 'secreto' && !this.secreto?.usou)) { this.modo = 'area-de-trabalho'; this.som?.('menu'); this.pintar(); }
+    else this.fechar();
+  }
+
   fechar(): void {
     // no meio da entrega ninguém fecha; e, com um código usado, a cena precisa se refazer
     if (this.secreto?.ocupado) return;
@@ -196,7 +203,7 @@ export class PainelDoQuintal {
     if (this.modo === 'bau') this.raiz.innerHTML = this.pintarBau();
     else this.raiz.innerHTML = `
       <div class="monitor">
-        <div class="moldura-de-cima"><span class="marca" aria-hidden="true"><i></i>computador do Ari</span><button class="desligar fechar-x" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button></div>
+        <div class="moldura-de-cima"><span class="marca" aria-hidden="true"><i></i>computador do Ari</span><button class="desligar fechar-x" title="Fechar (Esc)" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button></div>
         <div class="tela">${this.modo === 'papita' ? this.pintarPapita() : this.modo === 'secreto' ? '' : this.pintarAreaDeTrabalho()}</div>
         <div class="barra-de-tarefas">
           <span class="iniciar">✦</span>
@@ -325,7 +332,7 @@ export class PainelDoQuintal {
         <div class="topo">
           <span class="rosto" aria-hidden="true">🧰</span>
           <div class="titulo"><h2>Ferramentas de jardim</h2><p>o que está guardado para o quintal</p></div>
-          <button class="fechar fechar-x" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button>
+          <button class="fechar fechar-x" title="Fechar (Esc)" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button>
         </div>
         <div class="prateleira">
           <div class="editar-enfeites">

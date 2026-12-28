@@ -64,7 +64,7 @@ export class LivroDeCartas {
             <h2>📖 Livro da estufa</h2>
             <p class="conta"></p>
           </div>
-          <button class="fechar fechar-x" aria-label="fechar o livro"><span>Fechar</span>✕</button>
+          <button class="fechar fechar-x" title="Fechar (Esc)" aria-label="fechar o livro"><span>Fechar</span>✕</button>
         </div>
         <div class="abas" role="tablist"></div>
         <div class="paginas"></div>

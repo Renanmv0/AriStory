@@ -100,7 +100,7 @@ export class MesaDeXadrez {
         <div class="topo">
           <div class="retrato"><span class="avatar"></span></div>
           <div class="fala"><b class="nome"></b><div class="balao" role="status"></div></div>
-          <button class="sair fechar-x"><span>Desistir</span>✕</button>
+          <button class="sair fechar-x" title="Desistir (Esc)"><span>Desistir</span>✕</button>
         </div>
         <div class="bandeja dela"><span class="de-quem"></span><span class="pecas" aria-label="as peças que ela comeu"></span></div>
         <div class="tabuleiro">

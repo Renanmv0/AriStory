@@ -151,7 +151,7 @@ export class Apostila {
         <span class="onde"></span>
         <button class="virar depois" aria-label="próxima página">▶</button>
       </nav>
-      <button class="fechar-apostila fechar-x na-tela" aria-label="fechar a apostila"><span>Fechar</span>✕</button>
+      <button class="fechar-apostila fechar-x na-tela" title="Fechar (Esc)" aria-label="fechar a apostila"><span>Fechar</span>✕</button>
     `;
     this.livro = raiz.querySelector('.livro-apostila')!;
     this.folhas = raiz.querySelector('.folhas')!;

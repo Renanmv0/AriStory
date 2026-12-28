@@ -21,6 +21,7 @@
 .menu .sheet { display: flex; flex-direction: column; align-items: center; width: min(440px, calc(100% - 24px)); max-height: calc(100% - 16px); padding-top: 6px; color: var(--tinta); }
 .menu button { font: inherit; color: inherit; cursor: pointer; }
 .menu button:focus-visible, .menu summary:focus-visible { outline: 3px solid #ffd978; outline-offset: 2px; }
+.menu .close:focus-visible { outline-offset: 0; }
 .menu .ic { flex: none; width: 30px; height: 30px; }
 
 /* ---- o letreiro */

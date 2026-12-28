@@ -67,7 +67,7 @@ export class LojaDaJosefina {
             <h2>Lojinha da Josefina</h2>
             <p class="saldo"></p>
           </div>
-          <button class="fechar fechar-x" aria-label="fechar a lojinha"><span>Fechar</span>✕</button>
+          <button class="fechar fechar-x" title="Fechar (Esc)" aria-label="fechar a lojinha"><span>Fechar</span>✕</button>
         </div>
         <div class="abas" role="tablist"></div>
         <div class="prateleira"></div>

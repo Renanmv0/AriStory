@@ -179,6 +179,12 @@ export class Input {
     const alvo = e.target as HTMLElement | null;
     const campo = alvo && (alvo.tagName === 'INPUT' || alvo.tagName === 'TEXTAREA' || alvo.isContentEditable);
     if (campo && e.code !== 'Escape') return;
+    // o Enter é o E em todo lugar (falar, interagir, pousar um enfeite), menos com um botão em foco: aí ele aperta o botão
+    if (ENTER.has(e.code)) {
+      if (alvo?.closest?.('button, a, summary, select')) return;
+      if (!this.down.has(e.code)) this.pressed.add('KeyE');
+      this.down.add('KeyE');
+    }
     const code = e.code;
     if (MOVEMENT_KEYS.has(code) || ACTION_KEYS.has(code)) e.preventDefault();
     if (!this.down.has(code)) {
@@ -197,6 +203,7 @@ export class Input {
 
   private onKeyUp = (e: KeyboardEvent): void => {
     this.down.delete(e.code);
+    if (ENTER.has(e.code)) this.down.delete('KeyE');
     this.soltarSetaComFolga(e.code);
   };
 
@@ -361,6 +368,11 @@ export class Input {
     return this.pressed.has(code);
   }
 
+  /** a tecla já serviu para alguma coisa neste quadro: ninguém mais a vê (o Esc fecha UMA tela por vez) */
+  consumir(code: string): void {
+    this.pressed.delete(code);
+  }
+
   /** botao virtual do HUD tocado neste frame */
   tapAction(): void {
     this.pressed.add('KeyE');
@@ -421,4 +433,5 @@ const EIXO_DA_TECLA: Record<string, 'x' | 'y' | undefined> = {
 };
 
 const MOVEMENT_KEYS = new Set(['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const ENTER = new Set(['Enter', 'NumpadEnter']);
 const ACTION_KEYS = new Set(['Space', 'KeyE', 'KeyQ', 'KeyR', 'KeyJ', 'KeyT', 'KeyF', 'KeyH', 'KeyI', 'Tab']);

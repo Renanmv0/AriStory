@@ -673,6 +673,16 @@ export class MesaDaPortaria implements PainelDaPortaria {
     }
   }
 
+  /** o Esc: solta a lupa ou o balão aberto; sem nenhum dos dois, pergunta se é para sair do dia */
+  voltar(): boolean {
+    if (!this.aberta) return false;
+    if (this.modoLupa) this.lupa(false);
+    else if (this.popover === 'sacola') this.mostrarSacola();
+    else if (this.popover) { this.popover = null; if (this.estado) this.desenhar(this.estado); }
+    else if (this.estado?.podeSair !== false && !this.confirmacaoDeSaida.open) this.confirmacaoDeSaida.showModal();
+    return true;
+  }
+
   private cancelarSaida(devolverFoco = true): void {
     if (!this.confirmacaoDeSaida.open) return;
     this.confirmacaoDeSaida.close();
