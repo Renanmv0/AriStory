@@ -3,6 +3,12 @@ import { Musica } from './musica';
 import { nota, tom } from './nucleo';
 
 const CHAVE = 'aristory.som';
+const CHAVE_DO_VOLUME = 'aristory.volume';
+/** o volume de fábrica: soa como o jogo sempre soou, e sobra para aumentar */
+const VOLUME_PADRAO = 70;
+const GANHO_PADRAO = 0.9;
+/** o ganho de um volume de 0 a 100: em curva, porque o ouvido não sente o ganho em linha reta (100 é 1,6 vez o padrão) */
+const ganhoDoVolume = (v: number): number => GANHO_PADRAO * (v / VOLUME_PADRAO) ** 1.4;
 /** dois disparos do mesmo som mais juntos que isto viram um estalo só */
 const INTERVALO_MINIMO = 0.035;
 
@@ -13,7 +19,7 @@ const INTERVALO_MINIMO = 0.035;
  * o AudioContext só nasce no primeiro clique ou tecla — antes disso `play()` é
  * um no-op silencioso, e ninguém precisa saber disso do lado de fora.
  *
- * Volume: `mestre` manda em tudo (é o mudo), e música e efeitos têm ganho
+ * Volume: `mestre` manda em tudo (é o volume do menu e o mudo), e música e efeitos têm ganho
  * próprio para a marimba nunca cobrir um passo ou uma fala.
  */
 export class Som {
@@ -24,6 +30,8 @@ export class Som {
   private musica: Musica | null = null;
 
   private mudo: boolean;
+  /** de 5 a 100: o do controle do menu, guardado neste aparelho (mudo, ele fica para quando o som voltar) */
+  private nivel = VOLUME_PADRAO;
   private climaPendente = 'padrao';
   private contadores = new Map<string, number>();
   private ultimoEm = new Map<string, number>();
@@ -35,6 +43,8 @@ export class Som {
 
   constructor() {
     this.mudo = localStorage.getItem(CHAVE) === '0';
+    const guardado = Number(localStorage.getItem(CHAVE_DO_VOLUME));
+    if (guardado > 0 && guardado <= 100) this.nivel = guardado;
     const acordar = (): void => this.ligar();
     for (const ev of ['pointerdown', 'keydown', 'touchstart']) {
       window.addEventListener(ev, acordar, { once: false, passive: true });
@@ -43,6 +53,11 @@ export class Som {
 
   get ligado(): boolean {
     return !this.mudo;
+  }
+
+  /** o volume que se ouve, de 0 a 100 (0 é mudo) */
+  get volume(): number {
+    return this.mudo ? 0 : this.nivel;
   }
 
   get pronto(): boolean {
@@ -61,8 +76,8 @@ export class Som {
       this.ctx = ctx;
 
       this.mestre = ctx.createGain();
-      this.mestre.gain.value = this.mudo ? 0 : 0.9;
-      this.mestre.connect(ctx.destination);
+      this.mestre.gain.value = ganhoDoVolume(this.volume);
+      ligarComProtecao(ctx, this.mestre);
 
       this.canalMusica = ctx.createGain();
       this.canalMusica.gain.value = 0.9;
@@ -80,6 +95,16 @@ export class Som {
     });
   }
 
+  /** O controle do menu, de 0 a 100. No zero é mudo, e o volume de antes fica guardado para quando ele voltar. */
+  setVolume(volume: number): void {
+    const v = Math.min(100, Math.max(0, Math.round(volume)));
+    if (v > 0) {
+      this.nivel = v;
+      localStorage.setItem(CHAVE_DO_VOLUME, String(v));
+    }
+    this.setMudo(v === 0);
+  }
+
   setMudo(mudo: boolean): void {
     this.mudo = mudo;
     localStorage.setItem(CHAVE, mudo ? '0' : '1');
@@ -88,7 +113,7 @@ export class Som {
       const t = this.ctx.currentTime;
       this.mestre.gain.cancelScheduledValues(t);
       this.mestre.gain.setValueAtTime(this.mestre.gain.value, t);
-      this.mestre.gain.linearRampToValueAtTime(mudo ? 0 : 0.9, t + 0.12);
+      this.mestre.gain.linearRampToValueAtTime(ganhoDoVolume(this.volume), t + 0.12);
     }
     if (mudo) this.musica?.stop();
     else if (this.ctx?.state === 'running') this.musica?.start();
@@ -170,4 +195,20 @@ export class Som {
       });
     });
   }
+}
+
+/**
+ * No volume alto, vários sons juntos podem passar do teto da placa, e aí estalam. Até 0,8 o som passa igual; dali para
+ * cima ele se dobra devagar até 1. (O nó só lê de -1 a 1, por isso o sinal entra pela metade e a curva devolve o dobro.)
+ */
+function ligarComProtecao(ctx: AudioContext, de: AudioNode): void {
+  const metade = ctx.createGain();
+  metade.gain.value = 0.5;
+  const teto = ctx.createWaveShaper(), curva = new Float32Array(4097);
+  for (let i = 0; i < curva.length; i += 1) {
+    const x = (i / 2048 - 1) * 2, a = Math.abs(x);
+    curva[i] = a <= 0.8 ? x : Math.sign(x) * (0.8 + 0.2 * Math.tanh((a - 0.8) / 0.2));
+  }
+  teto.curve = curva;
+  de.connect(metade).connect(teto).connect(ctx.destination);
 }

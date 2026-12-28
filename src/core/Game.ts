@@ -309,10 +309,15 @@ export class Game implements GameAPI {
     this.ui.som = (nome) => this.audio.play(nome);
     this.ui.onToggleSom = () => {
       this.audio.setMudo(this.audio.ligado);
-      this.ui.setSom(this.audio.ligado);
+      this.ui.setVolume(this.audio.volume);
       if (this.audio.ligado) this.audio.play('menu');
     };
-    this.ui.setSom(this.audio.ligado);
+    this.ui.onVolume = (volume, soltou) => {
+      this.audio.setVolume(volume);
+      this.ui.setVolume(this.audio.volume);
+      if (soltou) this.audio.play('menu');
+    };
+    this.ui.setVolume(this.audio.volume);
     this.input = new Input(this.renderer.domElement);
 
     this.hemi = new THREE.HemisphereLight(0xffffff, 0x8aa06a, 1.05);

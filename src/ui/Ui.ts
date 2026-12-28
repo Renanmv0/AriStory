@@ -294,6 +294,8 @@ export class Ui {
   onRestaurarProgresso: ((codigo: string) => Promise<boolean>) | null = null;
   /** ligar/desligar o som pelo menu */
   onToggleSom: (() => void) | null = null;
+  /** o controle de volume do menu, de 0 a 100; `soltou` é a hora de tocar a amostra */
+  onVolume: ((volume: number, soltou: boolean) => void) | null = null;
   /** a UI pede sons por aqui; o Game liga isto no motor de audio */
   som: ((nome: SomNome) => void) | null = null;
 
@@ -356,7 +358,12 @@ export class Ui {
         <div class="placa"><div class="rola">
         <div class="botoes">
           <button class="close">${comIcone('voltar', 'Voltar pro jogo')}</button>
-          <button class="som-btn">${comIcone('som', 'Som ligado')}</button>
+          <div class="volume">
+            <button class="som-btn" tabindex="-1"></button>
+            <span class="nome">Volume</span>
+            <span class="trilho"><input type="range" min="0" max="100" step="5" aria-label="Volume do jogo"></span>
+            <output></output>
+          </div>
           <button class="controles-btn">${comIcone('controles', 'Controles')}</button>
           <button class="caderno-btn">${comIcone('caderno', 'Caderno de figurinos')}</button>
           <button class="backup-btn">${comIcone('backup', 'Backup do progresso')}</button>
@@ -877,6 +884,9 @@ export class Ui {
     // apaga o diário inteiro
     ui.querySelector('.menu-btn')!.addEventListener('click', () => { (document.activeElement as HTMLElement | null)?.blur?.(); this.toggleMenu(); });
     ui.querySelector('.menu .som-btn')!.addEventListener('click', () => this.onToggleSom?.());
+    const volume = ui.querySelector<HTMLInputElement>('.menu .volume input')!;
+    volume.addEventListener('input', () => this.onVolume?.(volume.valueAsNumber, false));
+    volume.addEventListener('change', () => this.onVolume?.(volume.valueAsNumber, true));
     ui.querySelector('.menu .controles-btn')!.addEventListener('click', () => {
       this.som?.('escolha');
       this.menu.classList.add('vendo-controles');
@@ -1023,13 +1033,19 @@ export class Ui {
     this.menu.querySelector<HTMLElement>(`.${partes[parte]}`)?.focus({ preventScroll: true });
   }
 
-  /** no menu, ↑ ↓ (ou W S) andam pelos botões e o E e o espaço apertam, como o Enter */
+  /** no menu, ↑ ↓ (ou W S) andam pelos botões e o E e o espaço apertam, como o Enter; no volume, ← → (ou A D) mudam e o E é o mudo */
   private teclaDoMenu = (e: KeyboardEvent): void => {
-    if (!this.menuOpen || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).matches?.('textarea, input')) return;
+    if (!this.menuOpen || e.ctrlKey || e.metaKey || e.altKey || (e.target as HTMLElement).matches?.('textarea, input:not([type=range])')) return;
     const passo = ({ ArrowDown: 1, KeyS: 1, ArrowUp: -1, KeyW: -1, Tab: e.shiftKey ? -1 : 1 } as Record<string, number>)[e.code];
-    const botoes = [...this.menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled), textarea')].filter((b) => b.offsetParent);
+    const botoes = [...this.menu.querySelectorAll<HTMLButtonElement>('button:not(:disabled):not([tabindex="-1"]), textarea, .volume input')].filter((b) => b.offsetParent);
     const onde = botoes.indexOf(document.activeElement as HTMLButtonElement);
-    if (passo) {
+    const volume = document.activeElement?.closest('.volume') ? this.menu.querySelector<HTMLInputElement>('.volume input') : null;
+    const lado = ({ ArrowRight: 10, KeyD: 10, ArrowLeft: -10, KeyA: -10 } as Record<string, number>)[e.code];
+    if (volume && lado) {
+      this.onVolume?.(Math.min(100, Math.max(0, volume.valueAsNumber + lado)), true);
+    } else if (volume && ['KeyE', 'Space', 'Enter'].includes(e.code)) {
+      if (!e.repeat) this.onToggleSom?.();
+    } else if (passo) {
       const proximo = onde < 0 ? (passo > 0 ? 0 : botoes.length - 1) : (onde + passo + botoes.length) % botoes.length;
       botoes[proximo]?.focus();
     } else if ((e.code === 'KeyE' || e.code === 'Space') && onde >= 0) {
@@ -1071,11 +1087,18 @@ export class Ui {
     );
   }
 
-  /** Atualiza o botão de som do menu. */
-  setSom(ligado: boolean): void {
-    const botao = this.menu.querySelector('.som-btn')!;
-    botao.innerHTML = ligado ? comIcone('som', 'Som ligado') : comIcone('mudo', 'Som desligado');
-    botao.classList.toggle('desligado', !ligado);
+  /** Põe o controle do menu no volume que se ouve (0 é mudo: o alto-falante riscado). */
+  setVolume(volume: number): void {
+    const linha = this.menu.querySelector<HTMLElement>('.volume')!, botao = linha.querySelector<HTMLElement>('.som-btn')!, controle = linha.querySelector('input')!;
+    const texto = volume ? `${volume}%` : 'mudo', rotulo = volume ? 'Desligar o som' : 'Ligar o som';
+    botao.innerHTML = ICONES[volume === 0 ? 'mudo' : volume < 45 ? 'somBaixo' : 'som'];
+    botao.title = rotulo;
+    botao.setAttribute('aria-label', rotulo);
+    controle.value = String(volume);
+    controle.setAttribute('aria-valuetext', texto);
+    linha.querySelector('output')!.textContent = texto;
+    linha.style.setProperty('--volume', String(volume / 100));
+    linha.classList.toggle('desligado', volume === 0);
   }
 
   /** As teclas no canto, por doze segundos, só na primeira vez neste aparelho (depois elas moram no menu). */

@@ -8,6 +8,7 @@ const ROSA = '#f28ca6', AMARELO = '#ffd15c', VERDE = '#8ecb8a', AZUL = '#8cc8ea'
 export const ICONES = {
   voltar: ic(`<path fill="${CREME}" d="M10.5 6.300c0-1.4 1.5-2.2 2.7-1.500l13 9.200c1.2.9 1.2 3.1 0 4l-13 9.200c-1.2.7-2.7-.1-2.7-1.500V6.300Z"/>`),
   som: ic(`<path fill="${AZUL}" d="M4 12.500h5l7.5-6v19L9 19.500H4v-7Z"/><path d="M20.5 12.200c1.9 2.2 1.9 5.4 0 7.600M24.3 8.800c3.7 4.2 3.7 10.2 0 14.4"/>`),
+  somBaixo: ic(`<path fill="${AZUL}" d="M4 12.500h5l7.5-6v19L9 19.500H4v-7Z"/><path d="M20.5 12.200c1.9 2.2 1.9 5.4 0 7.600"/>`),
   mudo: ic(`<path fill="#d9d3e2" d="M4 12.500h5l7.5-6v19L9 19.500H4v-7Z"/><path d="m21 12.5 7 7M28 12.500l-7 7"/>`),
   controles: ic(`<path fill="${LILAS}" d="M10 9.500h12c4 0 6.8 4 7.3 10.5.3 4.3-3.5 5.6-5.8 2.800L21 19.800H11l-2.5 3c-2.3 2.8-6.1 1.5-5.8-2.800C3.2 13.5 6 9.5 10 9.500Z"/><path d="M10.5 12.500v5M8 15h5"/><circle cx="20" cy="16.5" r="1" fill="currentColor"/><circle cx="23" cy="13.5" r="1" fill="currentColor"/>`),
   /** o caderno de figurinos: o vestido no cabide (o de livro se confundia com o diário) */

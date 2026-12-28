@@ -333,7 +333,9 @@ Coisas que já custaram foto (ou melhor: ouvido):
 - **Autoplay**: navegador nenhum toca som antes de a pessoa encostar na página.
   O `Som` só monta o `AudioContext` no primeiro clique/tecla; até lá `play()` é
   um no-op. Nunca assuma que há áudio no primeiro quadro.
-- **Mudo** mora em `localStorage` (`aristory.som`) e tem botão no menu.
+- **Volume e mudo** moram em `localStorage`, por aparelho (`aristory.volume`, de 5 a 100; `aristory.som`, `0` é mudo), e
+  têm o controle do menu (`Som.setVolume`, `Ui.setVolume`). O padrão é 70, que é o nível em que os picos daqui foram
+  medidos; 100 é 1,6 vez isso, e o teto (`ligarComProtecao`) segura o que passar de 0,8. Teste: `scripts/volume.mjs`.
 - **O ganho nasce em quase zero.** O padrão do `GainNode` é 1, e o envelope
   só vale a partir de `quando`. Quando `quando` cai um fio acima de uma
   amostra inteira (o `currentTime` do jogo mais 10 ou 20 ms faz isso), o

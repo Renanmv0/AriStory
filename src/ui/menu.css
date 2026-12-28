@@ -67,9 +67,25 @@ body.com-caderno .menu .botoes .caderno-btn { display: flex; }
 .menu .conta-btn.pendente { background: linear-gradient(180deg, #ffe9a8, #ffd15c); box-shadow: 0 3px 0 #b88318, 0 6px 9px rgba(10, 26, 22, 0.32); }
 .menu .conta-btn small { margin-left: auto; font-size: 13px; font-weight: 700; color: var(--tinta-leve); }
 .menu .botoes .conta-btn:has(small)::after { margin-left: 0; }
-/* a chavinha do som */
-.menu .botoes .som-btn::after { content: ''; width: 46px; height: 26px; border: 0; border-radius: 99px; opacity: 1; transform: none; background: radial-gradient(circle at calc(100% - 13px) 50%, #fff 0 9px, rgba(0, 0, 0, 0.18) 10px, transparent 11px), #58a86c; box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.25); }
-.menu .botoes .som-btn.desligado::after { background: radial-gradient(circle at 13px 50%, #fff 0 9px, rgba(0, 0, 0, 0.18) 10px, transparent 11px), #a79fae; }
+/* o volume: a mesma chapa, com o alto-falante (o mudo) e a cunha que engrossa para o lado do mais alto */
+.menu .volume { --bola: 28px; --cheio: calc(var(--bola) / 2 + (100% - var(--bola)) * var(--volume, 0.7)); display: flex; align-items: center; gap: 10px; min-height: 50px; padding: 2px 16px 3px 8px; border-radius: 13px; font-size: 16px; font-weight: 800; background: linear-gradient(180deg, #fffdf6, #f8ecd6); box-shadow: 0 3px 0 #c5ad84, 0 6px 9px rgba(10, 26, 22, 0.32), inset 0 0 0 1.5px rgba(255, 255, 255, 0.8); }
+.menu .botoes .volume .som-btn { flex: none; justify-content: center; width: 44px; min-height: 44px; padding: 0; border-radius: 12px; background: none; box-shadow: none; }
+.menu .botoes .volume .som-btn::after { content: none; }
+.menu .botoes .volume .som-btn:active { transform: scale(0.9); box-shadow: none; }
+.menu .volume .nome { margin: 0 4px 0 -7px; }
+.menu .volume .trilho { position: relative; flex: 1; min-width: 0; height: 44px; }
+.menu .volume .trilho::before, .menu .volume .trilho::after { content: ''; position: absolute; inset: 14px 0; clip-path: polygon(0 58%, 1% 46%, 99% 2%, 100% 12%, 100% 88%, 99% 98%, 1% 66%); background: #dccbaa; }
+.menu .volume .trilho::after { background: linear-gradient(90deg, #7cc08a, #58a86c 55%, #e0a53a 78%, #d95a5f); -webkit-mask: linear-gradient(90deg, #000 var(--cheio), transparent 0); mask: linear-gradient(90deg, #000 var(--cheio), transparent 0); }
+.menu .volume.desligado .trilho::after { opacity: 0; }
+.menu .volume input { -webkit-appearance: none; appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: pan-y; }
+.menu .volume input:focus-visible { outline: 3px solid #ffd978; outline-offset: 1px; border-radius: 12px; }
+.menu .volume input::-webkit-slider-runnable-track { height: 28px; background: none; }
+.menu .volume input::-moz-range-track { background: none; }
+.menu .volume input::-webkit-slider-thumb { -webkit-appearance: none; width: 28px; height: 28px; border: 0; border-radius: 50%; background: radial-gradient(circle at 40% 34%, #fff 0 12%, #f08aa0 30%, #c43862 72%); box-shadow: 0 0 0 2.5px #fffdf6, 0 0 0 4px #b98a3c, 0 4px 7px rgba(50, 20, 20, 0.45); }
+.menu .volume input::-moz-range-thumb { width: 28px; height: 28px; border: 0; border-radius: 50%; background: radial-gradient(circle at 40% 34%, #fff 0 12%, #f08aa0 30%, #c43862 72%); box-shadow: 0 0 0 2.5px #fffdf6, 0 0 0 4px #b98a3c, 0 4px 7px rgba(50, 20, 20, 0.45); }
+.menu .volume.desligado input::-webkit-slider-thumb { background: radial-gradient(circle at 40% 34%, #fff 0 12%, #cfc8d6 30%, #948c9e 72%); }
+.menu .volume.desligado input::-moz-range-thumb { background: radial-gradient(circle at 40% 34%, #fff 0 12%, #cfc8d6 30%, #948c9e 72%); }
+.menu .volume output { flex: none; width: 47px; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; color: var(--tinta-leve); }
 .menu .recomecar { align-self: center; display: flex; align-items: center; gap: 7px; min-height: 44px; margin: 3px auto 0; padding: 4px 14px; border: 0; border-radius: 10px; font-size: 14px; font-weight: 700; color: #dfeee2; background: none; }
 .menu .recomecar .ic { width: 19px; height: 19px; }
 
@@ -131,6 +147,7 @@ body:not(.com-caderno) .menu .so-com-caderno { display: none; }
 @media (prefers-reduced-motion: reduce) { .menu.show .sheet, .menu.show .letreiro::before, .menu.show .letreiro::after { animation: none; } }
 
 @media (max-height: 700px) { .menu h2 { font-size: 54px; } .menu .letreiro { padding: 17px 42px 17px; } .menu .correntes { height: 27px; } }
+@media (max-width: 370px) { .menu .volume { gap: 7px; padding-inline: 4px 10px; } .menu .volume .nome { display: none; } }
 /* ---- deitado: o letreiro de um lado, a placa do outro */
 @media (max-height: 520px) and (orientation: landscape) {
   .menu .sheet { flex-direction: row; justify-content: center; gap: 0; width: min(760px, calc(100% - 20px)); height: calc(100% - 16px); padding: 0; }
@@ -144,7 +161,9 @@ body:not(.com-caderno) .menu .so-com-caderno { display: none; }
   .menu .botoes { grid-template-columns: 1fr 1fr; gap: 9px 10px; }
   .menu .botoes button { min-height: 47px; gap: 9px; padding: 5px 12px 6px 11px; font-size: 15px; line-height: 1.1; }
   .menu .botoes .close { grid-column: 1 / -1; min-height: 48px; font-size: 16px; }
-  .menu .botoes button:not(.som-btn)::after { content: none; }
+  .menu .botoes button::after { content: none; }
+  .menu .volume { min-height: 47px; padding-right: 10px; }
+  .menu .volume .nome { display: none; }
   .menu .conta-btn small { font-size: 13px; }
   .menu .controles ul { grid-template-columns: 1fr 1fr; gap: 7px 14px; }
   .menu .controles li { grid-template-columns: 48px minmax(0, 1fr); gap: 9px; font-size: 14px; }
