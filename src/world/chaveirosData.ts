@@ -16,13 +16,20 @@ export type FiguraDaPrimeiraLeva =
 export type CoisaDoJogo =
   | 'cinnamoroll' | 'frisbee' | 'roda-gigante' | 'patim' | 'xadrez' | 'barraca' | 'vaga-lumes' | 'radinho' | 'abobora'
   | 'arepita' | 'brigadeiro' | 'aviao' | 'orelhao' | 'six-seven';
-export type FiguraDoChaveiro = FiguraDaPrimeiraLeva | CoisaDoJogo;
+/** a segunda coleção (2026-12-28): os do Noel, a Hello Kitty, a Rubina e o resto da turma, na roda da vovó */
+export type FiguraDaTurma =
+  | 'noel' | 'noel-natal' | 'noel-prova' | 'hello-kitty' | 'rubina' | 'mano' | 'estella' | 'gina' | 'gatito' | 'flynn' | 'valentina'
+  | 'tia-liz' | 'luna' | 'sol' | 'estrella' | 'aquino';
+export type FiguraDoChaveiro = FiguraDaPrimeiraLeva | CoisaDoJogo | FiguraDaTurma;
+/** qual das duas rodas d'água pesca a figura: a do vovô (a primeira coleção e a chave) ou a da vovó (a segunda) */
+export type RodaDoChaveiro = 'vovô' | 'vovó';
 
 export interface FichaDeChaveiro {
   readonly id: string;
   readonly figura: FiguraDoChaveiro;
   readonly nome: string;
   readonly raridade: RaridadeDoChaveiro;
+  readonly roda: RodaDoChaveiro;
 }
 
 type Linha = readonly [figura: FiguraDoChaveiro, comum: string, rara: string, dourada: string];
@@ -56,15 +63,39 @@ const COISAS_NOSSAS: readonly Linha[] = [
   ['orelhao', 'Orelhão', 'Orelhão tocando', 'Orelhão de ouro'],
   ['six-seven', 'Six seven', 'Six seven do Gatito', 'Six seven de ouro'],
 ];
-const FIGURAS: readonly Linha[] = [...PERSONAGENS, ...COISAS_NOSSAS];
+const OS_DO_NOEL: readonly Linha[] = [
+  ['noel', 'Noel', 'Noel de férias', 'Noel de ouro'],
+  ['noel-natal', 'Noel Papai Noel', 'Noel entalado na árvore', 'Papai Noel de ouro'],
+  ['noel-prova', 'Noel de rena', 'Noel de presente', 'Rena de ouro'],
+];
+const AS_AMIGAS: readonly Linha[] = [
+  ['rubina', 'Rubina', 'Rubina palhacinha', 'Rubina de ouro'],
+  ['hello-kitty', 'Hello Kitty', 'Hello Kitty moranguinho', 'Hello Kitty de ouro'],
+];
+const MAIS_GENTE: readonly Linha[] = [
+  ['mano', 'Mano', 'Mano patinador', 'Mano de ouro'],
+  ['estella', 'Estella', 'Estella de lambreta', 'Estella de ouro'],
+  ['gina', 'Gina', 'Gina do carimbo', 'Gina de ouro'],
+  ['gatito', 'Gatito', 'Gatito professor', 'Gatito de ouro'],
+  ['flynn', 'Flynn', 'Flynn com a bola', 'Flynn de ouro'],
+  ['valentina', 'Valentina', 'Valentina na foto', 'Valentina de ouro'],
+  ['tia-liz', 'Tia Liz', 'Tia Liz com a sopita', 'Tia Liz de ouro'],
+  ['luna', 'Luna', 'Luna na lua', 'Luna de ouro'],
+  ['sol', 'Sol', 'Sol no sol', 'Sol de ouro'],
+  ['estrella', 'Estrella', 'Estrella na estrela', 'Estrella de ouro'],
+  ['aquino', 'Seu Aquino', 'Seu Aquino e o Nemésio', 'Seu Aquino de ouro'],
+];
+const DA_VOVO_A: ReadonlySet<FiguraDoChaveiro> = new Set([...OS_DO_NOEL, ...AS_AMIGAS, ...MAIS_GENTE].map(([f]) => f));
+export const rodaDaFigura = (f: FiguraDoChaveiro): RodaDoChaveiro => (DA_VOVO_A.has(f) ? 'vovó' : 'vovô');
+const FIGURAS: readonly Linha[] = [...PERSONAGENS, ...COISAS_NOSSAS, ...OS_DO_NOEL, ...AS_AMIGAS, ...MAIS_GENTE];
 
 export const CHAVEIROS: readonly FichaDeChaveiro[] = [
   ...FIGURAS.flatMap(([figura, comum, rara, dourada]): FichaDeChaveiro[] => [
-    { id: figura, figura, nome: comum, raridade: 'comum' },
-    { id: `${figura}-raro`, figura, nome: rara, raridade: 'rara' },
-    { id: `${figura}-dourado`, figura, nome: dourada, raridade: 'dourada' },
+    { id: figura, figura, nome: comum, raridade: 'comum', roda: rodaDaFigura(figura) },
+    { id: `${figura}-raro`, figura, nome: rara, raridade: 'rara', roda: rodaDaFigura(figura) },
+    { id: `${figura}-dourado`, figura, nome: dourada, raridade: 'dourada', roda: rodaDaFigura(figura) },
   ]),
-  { id: 'chave-do-chale', figura: 'chave-do-chale', nome: 'A chave do chalé', raridade: 'secreta' },
+  { id: 'chave-do-chale', figura: 'chave-do-chale', nome: 'A chave do chalé', raridade: 'secreta', roda: 'vovô' },
 ];
 
 export const CHAVE_DO_CHALE = 'chave-do-chale';
@@ -77,9 +108,12 @@ export function chaveiroPorId(id: string | null | undefined): FichaDeChaveiro | 
 export interface FiguraDaColecao { figura: FiguraDoChaveiro; fichas: readonly FichaDeChaveiro[] }
 const daColecao = (figura: FiguraDoChaveiro): FiguraDaColecao => ({ figura, fichas: CHAVEIROS.filter((c) => c.figura === figura) });
 /** as figuras na ordem do painel e do mural, por assunto; a secreta fecha a conta */
-export const COLECAO: ReadonlyArray<{ titulo: string; figuras: readonly FiguraDaColecao[] }> = [
-  { titulo: 'A turma', figuras: PERSONAGENS.map(([f]) => daColecao(f)) },
-  { titulo: 'As nossas coisas', figuras: COISAS_NOSSAS.map(([f]) => daColecao(f)) },
+export const COLECAO: ReadonlyArray<{ titulo: string; /** de que roda d'água vem (o segredo não diz) */ roda?: RodaDoChaveiro; figuras: readonly FiguraDaColecao[] }> = [
+  { titulo: 'A turma', roda: 'vovô', figuras: PERSONAGENS.map(([f]) => daColecao(f)) },
+  { titulo: 'As nossas coisas', roda: 'vovô', figuras: COISAS_NOSSAS.map(([f]) => daColecao(f)) },
+  { titulo: 'Os do Noel', roda: 'vovó', figuras: OS_DO_NOEL.map(([f]) => daColecao(f)) },
+  { titulo: 'As amigas', roda: 'vovó', figuras: AS_AMIGAS.map(([f]) => daColecao(f)) },
+  { titulo: 'Mais gente da turma', roda: 'vovó', figuras: MAIS_GENTE.map(([f]) => daColecao(f)) },
   { titulo: 'O segredo', figuras: [daColecao('chave-do-chale')] },
 ];
 

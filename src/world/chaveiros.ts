@@ -4,6 +4,7 @@ import { PALETTE as P } from '../palette';
 import { chaveiroPorId, type FichaDeChaveiro, type FiguraDoChaveiro } from './chaveirosData';
 import { COISAS } from './chaveiros/coisas';
 import { PRIMEIRA_LEVA } from './chaveiros/figuras';
+import { TURMA } from './chaveiros/turma';
 import { Forja, girarRodas, halos, type Monta, type Montada } from './chaveiros/forja';
 import { retratoDe } from './retrato';
 
@@ -23,7 +24,7 @@ export const TAMANHO_DO_CHAVEIRO = 0.1;
 /** o comprimento da corrente, em unidades da figura */
 export const COMPRIMENTO_DA_CORRENTE = 0.52;
 
-const FIGURA: Record<FiguraDoChaveiro, Monta> = { ...PRIMEIRA_LEVA, ...COISAS };
+const FIGURA: Record<FiguraDoChaveiro, Monta> = { ...PRIMEIRA_LEVA, ...COISAS, ...TURMA };
 export { girarRodas };
 
 /** o mosquetão, os elos e a argola da figura, do metal da raridade; a origem é o ponto preso no cós */

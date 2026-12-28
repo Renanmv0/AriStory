@@ -221,7 +221,7 @@ if (faz('coracao')) {
 }
 
 if (faz('peso')) {
-  await abrir(); const TETO = { chegada: 420, /* (com o aquário vivo atrás da vidraça) */ casa: 430, remanso: 420, fogueira: 420 };
+  await abrir(); const TETO = { chegada: 420, /* (com o aquário vivo atrás da vidraça) */ casa: 500, remanso: 420, fogueira: 420 };
   for (const [nome, x, z] of [['chegada', -24, 21], ['casa', -8.8, -1.6], ['remanso', 9.6, 18.4], ['fogueira', 13.6, 9.2]]) { await p.evaluate(async ([a, b]) => { const j = window.jogo; j.releasePlayer(a, b, 0.7); j.releaseCompanion(a - 1, b + 0.6, 0.7); await window.andar(60); }, [x, z]); await foto(`peso-${nome}`); const r = await p.evaluate(() => { window.retratar(); const i = window.jogo.renderer.info.render; return [i.calls, i.triangles]; }); ok(r[0] < TETO[nome], `${nome}: ${r[0]} desenhos, ${(r[1] / 1000).toFixed(0)} mil triângulos`); }
 }
 

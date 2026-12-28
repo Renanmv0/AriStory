@@ -8,7 +8,7 @@ import { arvore } from '../arvores';
 import { fundirComoFundo } from '../fundir';
 import { sorteio } from '../texturasDeChao';
 import { PINTADA, geoPedra, pintada, v3 } from './kit';
-import { BARRANCO, CASA, CHALES, LIMITES, LUGARES, RODA_DA_SORTE, VIP, doRio, noVip } from './planta';
+import { BARRANCO, CASA, CHALES, LIMITES, LUGARES, RODA_DA_SORTE, VIP, noVovo, doRio, noVip } from './planta';
 import { noEstacionamento } from './estacionamentoDeTerra';
 import { noPocoDaSubida } from './pocoDaSubidaPlanta';
 import { PESQUEIRO } from './pesqueiro';
@@ -157,7 +157,7 @@ function longeDasCoisas(x: number, z: number): number {
   for (const [lx, lz] of LAMPIOES) d = Math.min(d, Math.hypot(x - lx, z - lz) - 0.4);
   const Q = PESQUEIRO, dx = x - Q.x, dz = z - Q.z, a = dx * Q.ux + dz * Q.uz, b = dz * Q.ux - dx * Q.uz; d = Math.min(d, Math.max(a - Q.fora - 0.5, Math.abs(b) - Q.largura / 2 - 1.0));
   if (x > 11 && z < -8) { const [a, b] = noVip(x, z); d = Math.min(d, Math.max(Math.abs(a - 1.6) - 6.3, Math.abs(b - 1.6) - 6.4)); }
-  const D = RODA_DA_SORTE.deque; d = Math.min(d, Math.max(Math.abs(x - (D.x0 + D.x1) / 2) - (D.x1 - D.x0) / 2 - 0.5, Math.abs(z - (D.z0 + D.z1) / 2) - (D.z1 - D.z0) / 2 - 0.5));
+  const D = RODA_DA_SORTE.deque; for (const [X, Z] of [[x, z], noVovo(x, z)]) d = Math.min(d, Math.max(Math.abs(X - (D.x0 + D.x1) / 2) - (D.x1 - D.x0) / 2 - 0.5, Math.abs(Z - (D.z0 + D.z1) / 2) - (D.z1 - D.z0) / 2 - 0.5));
   return d;
 }
 /** livre para planta: fora do rio, da trilha e das construções, com `folga` */

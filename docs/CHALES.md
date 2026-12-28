@@ -145,7 +145,7 @@ pórtico, à esquerda de quem entra, e não tapa a trilha nem o mural. Quem volt
 
 Por partes, nesta ordem:
 
-1. ✅ **os chaveiros** (o mini slot, a coleção, os 79 modelos, o balanço na cintura e o mural da chegada) — só no `?aeroporto`;
+1. ✅ **os chaveiros** (o mini slot, a coleção, os 127 modelos (79 na primeira leva, 48 na segunda), o balanço na cintura e o mural da chegada) — só no `?aeroporto`;
 2. ✅ **a roda d'água** é a máquina (a ficha entra, a roda pesca uma bolota, a bolota abre num chaveiro), com as
    **moedinhas** dos repetidos, e ✅ **a pescaria sem anzol**, o primeiro minigame que dá fichas. "Irao ter mais minigames
    depois": **quais, ele diz**;
@@ -221,11 +221,27 @@ Descartadas na pesquisa: entregas e corridas (já há a de carrinho), quicar bol
   os dois têm ficam pendurados no pino, balançando, os que faltam são sombra com "???", a chave tem um nicho aceso só dela, e a
   placa diz quantos são. "Ver os chaveiros" leva a câmera até ele (no celular em pé ela passeia de ponta a ponta) e dali se
   escolhe um para a cintura. No computador o mouse diz o nome e o clique balança. São os mesmos retratos do painel, num atlas só:
-  79 chaveiros em dois desenhos.
+  127 chaveiros em dois desenhos, em três faixas de 14 (a de baixo é a coleção da vovó).
 - **Ver agora**: `?aeroporto&chales&chaveiros` põe um de cada na coleção do save de teste, sem precisar da roda.
-- **Chaveiro novo**: uma linha em `chaveirosData.ts` e uma função em `chaveiros/coisas.ts`; o painel, o retrato, o mural (até 26
-  figuras em duas faixas; a 27ª abre a terceira) e o corpo saem sozinhos. Menos de 10 mil triângulos e 5 desenhos; figura funda
+- **Chaveiro novo**: uma linha em `chaveirosData.ts` e uma função em `chaveiros/coisas.ts`; o painel, o retrato, o mural (cabem
+  42 figuras em três faixas; hoje são todas) e o corpo saem sozinhos. Até uns 24 mil triângulos e 5 desenhos; figura funda
   demais não assenta no colo de quem senta: `chato` achata (a barraca).
+
+### A segunda coleção e a roda da vovó (2026-12-28, pedido do Ari pelo Renan)
+
+O pedido: um chaveiro do Noel, mais chaveiros, "se colocarmos tudo na mesma roda d'água vai ficar muito difícil pegar tudo", a Hello Kitty (de que ele
+gosta), a Rubina (a melhor amiga dele, a partir de fotos que ficam FORA do repositório, que é público) e um botão para pular a animação.
+
+- **A coleção**: 16 figuras em três raridades, 48 chaveiros, em `src/world/chaveiros/turma.ts` — o Noel em três roupas (de leque aberto e avental; de
+  Papai Noel, com o raro entalado na árvore; e a prova de roupa da Estella, de rena e de presente), a Hello Kitty (a rara de moranguinho), a Rubina (a
+  rara de palhacinha), e quem da turma ainda não tinha o seu: o Mano, a Estella, a Gina, o Gatito, o Flynn, a Valentina, a Tia Liz, a Luna, a Sol, a
+  Estrella e o Seu Aquino com o Nemésio. O Pibble já era da primeira. Nomes PROVISÓRIOS.
+- **Onde**: a **roda da vovó**, logo depois da ponte, na outra margem (`RODA_DA_VOVO` em `planta.ts`). É a mesma máquina, em rosa, lilás, manteiga e menta,
+  com uma castora de coque prateado, óculos, pérolas e xale. A ficha e a moedinha são as mesmas; as garantias são contas DELA (`vovo` no save da roda); a
+  chave do chalé só sai da do vovô. A coleção dela leva uns 120 giros. No código, tudo da roda vive num `palco`, e a segunda é o palco noutro lugar.
+- **As festas**: na primeira vez que sai o Noel, a Rubina ou a Hello Kitty, os dois comemoram com falas deles (`FESTAS`, em `girarARoda.ts`; PROVISÓRIAS).
+- **Pular**: o botão "Pular" no canto de baixo (ou a tecla P), nas duas rodas, da ficha até a bolota tremer: um clarão, a bolota já está no ninho e o prêmio
+  sobe. Nada muda na sorte: o chaveiro já estava no save.
 
 ### A roda da sorte (parte 2, feita)
 
@@ -233,7 +249,7 @@ Descartadas na pesquisa: entregas e corridas (já há a de carrinho), quicar bol
 - **O que acontece**: um dá a ficha ao CASTOR DE MADEIRA (o vovô), o outro puxa o rabo dele, e a roda dispara. Os copos passam
   pelo rio, um pesca uma BOLOTA, ela cai no funil, desce a calha em espiral batendo nos sininhos e para no ninho, na frente dos
   dois. Ali a cor dela vai mudando (o suspense), ela treme, a casca abre, e o chaveiro sobe girando num raio de luz. Comum leva
-  ~9 s; rara e dourada, ~17 s; a secreta, ~20 s. Segurar o E apressa.
+  ~9 s; rara e dourada, ~17 s; a secreta, ~20 s. Segurar o E apressa, e o botão Pular (ou o P) vai direto ao prêmio.
 - **As contas** são puras, em `src/minigames/rodaDagua/` (mudar a sorte é mudar `SORTE` ali): dourada 10% e rara 28% num giro
   qualquer; no máximo 5 giros sem rara e 10 sem dourada; em 60% das vezes a roda escolhe entre os que FALTAM; a chave do chalé
   vem entre o 25º e o 50º giro (escolha do Renan, 2026-12-27; era do 12º ao 30º, perto demais). A coleção inteira leva uns 190 giros. O chaveiro e a ficha já estão no save quando a roda começa

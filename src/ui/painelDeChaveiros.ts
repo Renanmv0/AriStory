@@ -56,7 +56,7 @@ export class PainelDeChaveiros {
             <div class="moldura-ch"><canvas></canvas></div>
             <div class="na-cintura"><b></b><button data-acao="tirar">Tirar da cintura</button><button data-acao="comprar" class="compra"></button></div>
           </div>
-          <div class="colecao">${COLECAO.map((bloco) => `<h3>${bloco.titulo}</h3>${bloco.figuras.map((c) => `<div class="figura${c.fichas.length === 1 ? ' unica' : ''}">${c.fichas.map((f) => `
+          <div class="colecao">${COLECAO.map((bloco) => `<h3>${bloco.titulo}${bloco.roda ? `<small>na roda ${bloco.roda === 'vovó' ? 'da vovó' : 'do vovô'}</small>` : ''}</h3>${bloco.figuras.map((c) => `<div class="figura${c.fichas.length === 1 ? ' unica' : ''}">${c.fichas.map((f) => `
             <button class="ch ${f.raridade}" data-id="${f.id}"><img alt="" draggable="false"><b></b><small></small><i class="vezes"></i></button>`).join('')}</div>`).join('')}`).join('')}</div>
         </div>
       </div>`;

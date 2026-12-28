@@ -7,7 +7,7 @@ import { mancha } from '../caminhos';
 import { FumacaDeChamine, coracao } from '../chales/construcao';
 import { peixeParado } from '../chales/peixes';
 import {
-  BARRAGEM, BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, VIP, alturaDoTerreno, arcoDaBarragem, arcoDaPonte, doRio, doVip, naAgua, nivel, noRio,
+  BARRAGEM, BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, RODA_DA_VOVO, daVovo, S, VIP, alturaDoTerreno, arcoDaBarragem, arcoDaPonte, doRio, doVip, naAgua, nivel, noRio,
 } from '../chales/planta';
 import { placaDoNome } from '../chales/nome';
 import { rioDosChales } from '../chales/terreno';
@@ -240,7 +240,7 @@ function redondinha(): THREE.BufferGeometry {
 }
 function mata(pai: THREE.Object3D): void {
   const mat = toon(0xffffff, { corPorVertice: true }), pinhos = new Lote(pinheirinho(), mat), bolas = new Lote(redondinha(), mat), rnd = sorteio(2512), q = new THREE.Quaternion(), e = new THREE.Euler();
-  const casas: Array<readonly [number, number, number]> = [...CHALES.map((c) => [c.x, c.z, 5.6] as const), [VIP.x + 1.5, VIP.z + 1, 8], [-7, CASA.z, 6], [7, CASA.z, 6], [LUGARES.fogueira.x, LUGARES.fogueira.z, 4.4], [LUGARES.ofuro.x, LUGARES.ofuro.z, 3], [LUGARES.mural.x, LUGARES.mural.z, 3.6], [LUGARES.portico.x, LUGARES.portico.z, 3.4], [RODA_DA_SORTE.x + 3, RODA_DA_SORTE.z, 3.4]];
+  const casas: Array<readonly [number, number, number]> = [...CHALES.map((c) => [c.x, c.z, 5.6] as const), [VIP.x + 1.5, VIP.z + 1, 8], [-7, CASA.z, 6], [7, CASA.z, 6], [LUGARES.fogueira.x, LUGARES.fogueira.z, 4.4], [LUGARES.ofuro.x, LUGARES.ofuro.z, 3], [LUGARES.mural.x, LUGARES.mural.z, 3.6], [LUGARES.portico.x, LUGARES.portico.z, 3.4], [RODA_DA_SORTE.x + 3, RODA_DA_SORTE.z, 3.4], [...daVovo(RODA_DA_SORTE.x + 3, RODA_DA_SORTE.z), 3.4]];
   const postas: Array<[number, number, number]> = [];
   for (let i = 0; i < 2600 && postas.length < 300; i++) {
     const a = rnd() * 6.283, r = Math.sqrt(rnd()) * (ILHA.alcance - 1.4), x = ILHA.cx + Math.cos(a) * r, z = ILHA.cz + Math.sin(a) * r, perto = (x + z) / 40, serrana = serra(x, z) > 1;
@@ -282,7 +282,7 @@ export class MaqueteDoResort {
   private t = 0;
   private readonly lote: THREE.InstancedMesh; private readonly dados: Nuvenzinha[] = [];
   private readonly halos: THREE.InstancedMesh; private readonly pontosDeLuz: Array<readonly [THREE.Vector3, number, number]> = [];
-  private readonly roda = new THREE.Group(); private readonly boia = new THREE.Group(); private readonly peixe: THREE.Mesh; private readonly fumacas: FumacaDeChamine[] = [];
+  private readonly roda = new THREE.Group(); private readonly outraRoda: THREE.Object3D; private readonly boia = new THREE.Group(); private readonly peixe: THREE.Mesh; private readonly fumacas: FumacaDeChamine[] = [];
   private readonly aviao = new THREE.Group(); private readonly faixa: THREE.Mesh; private readonly brilhoDeBaixo: THREE.Mesh;
   private readonly M = new THREE.Matrix4(); private readonly Q = new THREE.Quaternion(); private readonly E = new THREE.Euler(); private readonly A = V(0, 0, 0); private readonly B = V(0, 0, 0); private readonly cor = new THREE.Color();
   constructor() {
@@ -312,6 +312,8 @@ export class MaqueteDoResort {
     casas.add(casaGrande(), chaleVip()); const varas = new Lote(new THREE.CylinderGeometry(0.1, 0.13, 1, 6), toon(0xffffff)); casas.add(miudezas(varas)); varas.montar(W); fundir(juntarCores(casas)); mata(W);
     // ---- a roda d'água, que gira
     const R = RODA_DA_SORTE; this.roda.name = 'rodinha'; this.roda.position.set(R.x, R.eixo * 1.4 - 0.3, R.z); this.roda.scale.setScalar(1.35); W.add(this.roda); for (const z of [-0.55, 0.55]) por(this.roda, new THREE.TorusGeometry(R.raio, 0.13, 6, 26), P.chaleToraEscura, 0, 0, z); for (let i = 0; i < 10; i++) { const a = i * Math.PI / 5, m = por(this.roda, new THREE.BoxGeometry(0.62, 0.1, 1.3), [P.chaleTabua, P.chaleTabuaClara][i % 2], Math.cos(a) * 1.5, Math.sin(a) * 1.5, 0); m.rotation.z = a; if (i < 5) { const raio = por(this.roda, new THREE.BoxGeometry(R.raio * 2, 0.14, 0.12), P.chaleTora, 0, 0, 0.5); raio.rotation.z = a; } } por(this.roda, new THREE.CylinderGeometry(0.24, 0.24, 2.2, 10).rotateX(Math.PI / 2), P.chaleLatao); fundir(juntarCores(this.roda));
+    // (e a da vovó, depois da ponte: a mesma rodinha, girando junto)
+    const vovo = new THREE.Group(); vovo.position.set(RODA_DA_VOVO.x, 0, RODA_DA_VOVO.z); vovo.rotation.y = RODA_DA_VOVO.giro; this.outraRoda = this.roda.clone(); this.outraRoda.position.set(0, this.roda.position.y, 0); vovo.add(this.outraRoda); W.add(vovo);
     // ---- os dois na boia, descendo o rio
     this.boia.name = 'boinha'; this.boia.scale.setScalar(1.5); W.add(this.boia); por(this.boia, new THREE.TorusGeometry(0.95, 0.3, 9, 24).rotateX(Math.PI / 2), P.koiLaranja); por(this.boia, new THREE.CylinderGeometry(0.78, 0.78, 0.12, 18), P.koiCreme, 0, -0.08, 0);
     for (const [s, q] of [[-1, ARI], [1, RENAN]] as const) { por(this.boia, new THREE.CapsuleGeometry(0.24, 0.3, 4, 9), q.shirt, s * 0.36, 0.34, 0); por(this.boia, new THREE.SphereGeometry(0.36, 12, 9), q.skin, s * 0.36, 0.92, 0.03); por(this.boia, new THREE.SphereGeometry(0.42, 11, 8).scale(1, 0.86, 1), q.hair.color, s * 0.36, 1.04, -0.09); } fundir(juntarCores(this.boia));
@@ -356,7 +358,7 @@ export class MaqueteDoResort {
     this.dados.forEach((n, i) => { const q = suave(k, n.espera, n.espera + 0.58), a = n.a + (n.giro - n.a) * q + Math.sin(t * 0.11 + n.fase) * 0.09, r = n.r0 + (n.r1 - n.r0) * q + Math.sin(q * Math.PI) * 0.55, y = n.y0 + (n.y1 - n.y0) * q + Math.sin(q * Math.PI) * 0.26 + Math.sin(t * 0.8 + n.fase) * 0.014, e = n.t0 + (n.t1 - n.t0) * q; this.A.set(Math.cos(a) * r, y, Math.sin(a) * r); this.Q.setFromEuler(this.E.set(0, n.fase + a * 0.3, 0)); this.lote.setMatrixAt(i, this.M.compose(this.A, this.Q, this.B.set(e * 1.1, e, e))); }); this.lote.instanceMatrix.needsUpdate = true;
     // as luzes: acendem uma a uma, e de noite abrem o halo
     this.pontosDeLuz.forEach(([, , quando], i) => { const a = suave(this.luzes, quando * 0.85, quando * 0.85 + 0.12), pulso = a * (0.22 + this.noite * 0.78) * (1 + Math.sin(t * 2.1 + i) * 0.06); this.halos.setColorAt(i, this.cor.setScalar(pulso)); }); if (this.halos.instanceColor) this.halos.instanceColor.needsUpdate = true;
-    this.roda.rotation.z = -t * 0.8; for (const f of this.fumacas) f.update(dt);
+    this.roda.rotation.z = this.outraRoda.rotation.z = -t * 0.8; for (const f of this.fumacas) f.update(dt);
     // a boia: do cais até antes da barragem, rodando devagar (embaixo da casa grande e da ponte ela passa)
     const trecho = S.barragem - 4 - S.cais, s = S.cais + (t * 0.95) % trecho, some = Math.min(1, (s - S.cais) / 1.2, (S.barragem - 4 - s) / 1.2), l = Math.sin(s * 0.33) * 1.3, p = noRio(s); this.boia.position.set(p.x + p.nx * l, nivel(s) * FUNDO + 0.28 + Math.sin(t * 2.6) * 0.06, p.z + p.nz * l); this.boia.rotation.set(Math.sin(t * 1.9) * 0.05, t * 0.35, Math.cos(t * 1.7) * 0.05); this.boia.scale.setScalar(1.5 * Math.max(0.001, some));
     // a carpa: um pulo a cada seis segundos

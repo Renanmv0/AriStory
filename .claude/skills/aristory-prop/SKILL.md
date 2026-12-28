@@ -2192,7 +2192,11 @@ verdade (`.claude/skills/aristory-testar`). Peça que ninguém usa não entra no
 
 ## Um mural de muitas figurinhas 3D (o dos chaveiros, `world/chales/muralDeChaveiros.ts`)
 
-79 chaveiros de 6 mil triângulos num painel só pesariam meio milhão. O molde para "coleção exposta":
+127 chaveiros de 6 a 24 mil triângulos num painel só pesariam meio milhão. O molde para "coleção exposta":
+
+**A mesma máquina em outro lugar (as duas rodas da sorte)**: a peça mora num `palco` e TODAS as contas dela (os pontos por onde a bolota passa, as
+tomadas) continuam no quadro do palco; quem muda de lugar é o palco. Só o que é do mundo (a câmera, os dois, a água) passa por uma conversão
+(`no`/`noMundo` em `eventos/chales/girarARoda.ts`). O que diferencia uma da outra é uma tabela de cores (`TEMA`) e um método de enfeites.
 
 - **o retrato do estúdio vira figurinha**: `retratoDe` fotografa cada peça uma vez (o mesmo do painel), e um canvas de 2048 ×
   1024 junta todas num ATLAS; cada uma é um quadradinho com o UV do pedaço dela. O que falta é a mesma foto tingida

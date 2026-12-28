@@ -77,8 +77,8 @@ export class Forja {
     return this.peca(g, cor);
   }
 
-  chapa(cor: Pinta, forma: THREE.Shape, grossura: number, bisel: number, onde?: P3, giro?: P3, escala?: P3): this {
-    const g = new THREE.ExtrudeGeometry(forma, { depth: Math.max(0.001, grossura - bisel * 2), bevelEnabled: bisel > 0, bevelSize: bisel, bevelThickness: bisel, bevelSegments: 2, curveSegments: 10 });
+  chapa(cor: Pinta, forma: THREE.Shape, grossura: number, bisel: number, onde?: P3, giro?: P3, escala?: P3, gomos = 10): this {
+    const g = new THREE.ExtrudeGeometry(forma, { depth: Math.max(0.001, grossura - bisel * 2), bevelEnabled: bisel > 0, bevelSize: bisel, bevelThickness: bisel, bevelSegments: gomos < 10 || bisel <= 0.006 ? 1 : 2, curveSegments: gomos });
     return this.peca(g.translate(0, 0, -(grossura - bisel * 2) / 2), cor, onde, giro, escala);
   }
 

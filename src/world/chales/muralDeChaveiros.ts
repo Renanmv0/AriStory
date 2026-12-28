@@ -14,20 +14,20 @@ import { aguaDeTelhado, pedra, tabua, tora, v3 } from './kit';
 /**
  * O MURAL DOS CHAVEIROS, na chegada do condomínio (pedido do Renan, 2026-12-24: "um lugar para vermos qual chaveiros já
  * temos e as silhuetas com ??? dos que ainda não desbloqueamos"): um painel de tábuas entre duas toras, com telhadinho,
- * jardineira e lampião. Cada figura é uma COLUNA, da comum à dourada (a medalhinha da esquerda diz qual é qual), em duas
- * faixas; o secreto tem um nicho só dele, lá em cima.
+ * jardineira e lampião. Cada figura é uma COLUNA, da comum à dourada (a medalhinha da esquerda diz qual é qual), em três
+ * faixas (a de baixo é a segunda coleção, a da roda da vovó); o secreto tem um nicho só dele, lá em cima.
  *
  * O que os dois têm fica pendurado no pino, balançando; o que falta é a sombra queimada na madeira, com "???". As figuras
- * são os retratos do estúdio (os mesmos do painel) num ATLAS só: 79 chaveiros são dois desenhos por quadro. A tela é uma
+ * são os retratos do estúdio (os mesmos do painel) num ATLAS só: 127 chaveiros são dois desenhos por quadro. A tela é uma
  * para o jogo inteiro, pintada um retrato por vez; quem volta ao condomínio acha tudo pronto.
  *
  * `y = 0` no chão, olhando para `+Z`. A cena chama `mostrar(tem)` e `update(dt, perto)`.
  */
-const CEL = 0.27, COLUNAS = 13, FIGURAS = COLECAO.flatMap((b) => b.figuras).filter((f) => f.fichas.length === 3);
+const CEL = 0.256, COLUNAS = 14, FIGURAS = COLECAO.flatMap((b) => b.figuras).filter((f) => f.fichas.length === 3);
 const FAIXAS = Math.ceil(FIGURAS.length / COLUNAS), VAO = 0.07;
-export const MURAL = { largura: 3.98, pe: 0.8, topo: 0.8 + FAIXAS * 3 * CEL + (FAIXAS - 1) * VAO, meia: 2.3, fundo: 0.3 } as const;
+export const MURAL = { largura: 3.98, pe: 0.62, topo: 0.62 + FAIXAS * 3 * CEL + (FAIXAS - 1) * VAO, meia: 2.3, fundo: 0.3 } as const;
 /** a frente das tábuas, onde a sombra é queimada */
-const FACE = 0.05, X0 = -MURAL.largura / 2 + 0.34, NICHO = { y: MURAL.topo + 0.27, l: 0.36, a: 0.42 } as const;
+const FACE = 0.05, X0 = -MURAL.largura / 2 + 0.31, NICHO = { y: MURAL.topo + 0.27, l: 0.36, a: 0.42 } as const;
 
 interface Vaga { id: string; /** o pino */ x: number; y: number; z: number; tam: number }
 const VAGAS: readonly Vaga[] = [
@@ -39,13 +39,13 @@ const VAGAS: readonly Vaga[] = [
 ];
 
 // ================================================================== a tela com os retratos (uma para o jogo inteiro)
-const NA_LINHA = 14, LADO = 146, POR_VEZ = 8;
+const NA_LINHA = 14, LADO = 146, POR_VEZ = 8, ATLAS = { l: 2048, a: 1536 } as const;
 interface Tela { c: CanvasRenderingContext2D; textura: THREE.CanvasTexture; /** como cada vaga está pintada: 0 nada, 1 sombra, 2 colorido */ como: Uint8Array; /** o retrato de cada vaga: o colorido e o da sombra (sem halo nem faísca, que sujariam o contorno) */ fotos: Map<string, { foto: HTMLImageElement; caixa: Caixa }> }
 type Caixa = readonly [x: number, y: number, l: number, a: number, pino: number];
 let telaDoMural: Tela | null = null;
 function tela(): Tela {
   if (telaDoMural) return telaDoMural;
-  const canvas = document.createElement('canvas'); canvas.width = 2048; canvas.height = 1024;
+  const canvas = document.createElement('canvas'); canvas.width = ATLAS.l; canvas.height = ATLAS.a;
   const textura = new THREE.CanvasTexture(canvas); textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = 8;
   return (telaDoMural = { c: canvas.getContext('2d')!, textura, como: new Uint8Array(VAGAS.length), fotos: new Map() });
 }
@@ -87,7 +87,7 @@ function placaDaConta(): { malha: THREE.Mesh; escrever: (n: number) => void } {
   return { malha, escrever: (n) => {
     if (n === antes) return; antes = n;
     c.fillStyle = css(P.chaleTabuaClara); c.fillRect(0, 0, 256, 128); c.strokeStyle = css(P.chaleSombraQueimada, 0.5); c.lineWidth = 6; c.strokeRect(11, 11, 234, 106);
-    c.fillStyle = css(P.chaleSombraQueimada); c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = '800 62px Nunito, "Trebuchet MS", sans-serif'; c.fillText(`${n}/${CHAVEIROS.length}`, 128, 68); textura.needsUpdate = true;
+    c.fillStyle = css(P.chaleSombraQueimada); c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = '800 54px Nunito, "Trebuchet MS", sans-serif'; c.fillText(`${n}/${CHAVEIROS.length}`, 128, 68); textura.needsUpdate = true;
   } };
 }
 
@@ -125,7 +125,7 @@ export class MuralDeChaveiros {
       lampiao(g, s * (M - 0.02), alto - 0.02, 0.36, 0.86, 1.0); tora(g, v3(s * M, alto + 0.0, 0.05), v3(s * M, alto + 0.0, 0.4), 0.028, P.casacaClara, { comCasca: true, gomos: 6 });
     }
     // ---------------------------------------------------------------- as tábuas do painel, a moldura e as travessas de trás
-    const n = 8, h = (topo - pe + 0.1) / n; for (let i = 0; i < n; i++) tabua(g, L - 0.04 - rnd() * 0.02, h - 0.008, 0.06, i % 3 === 1 ? P.chaleMuralClaro : P.chaleTabuaClara, 0, pe - 0.05 + h * (i + 0.5), FACE - 0.03 - (i % 2) * 0.003);
+    const n = 11, h = (topo - pe + 0.1) / n; for (let i = 0; i < n; i++) tabua(g, L - 0.04 - rnd() * 0.02, h - 0.008, 0.06, i % 3 === 1 ? P.chaleMuralClaro : P.chaleTabuaClara, 0, pe - 0.05 + h * (i + 0.5), FACE - 0.03 - (i % 2) * 0.003);
     for (const [y, a] of [[pe - 0.1, 0.12], [topo + 0.07, 0.1]] as const) tabua(g, L + 0.34, a, 0.13, P.chaleViga, 0, y, 0.035);
     for (const s of [-1, 1]) { tabua(g, 0.11, topo - pe + 0.12, 0.12, P.chaleViga, s * (L / 2 + 0.03), (pe + topo) / 2 - 0.01, 0.034); tabua(g, 0.13, topo - pe + 0.5, 0.05, P.chaleViga, s * 1.1, (pe + topo) / 2 + 0.12, -0.05); }
     // a régua entre as duas faixas, e a medalhinha do metal de cada fila (aço, rosé, ouro)
@@ -229,10 +229,10 @@ export class MuralDeChaveiros {
 function quadros(): THREE.BufferGeometry {
   const uv: number[] = [], idx: number[] = [], nor: number[] = [], b = 1;
   VAGAS.forEach((_v, i) => {
-    const x0 = ((i % NA_LINHA) * LADO + b) / 2048, x1 = ((i % NA_LINHA) * LADO + LADO - b) / 2048, y0 = 1 - (Math.floor(i / NA_LINHA) * LADO + b) / 1024, y1 = 1 - (Math.floor(i / NA_LINHA) * LADO + LADO - b) / 1024;
+    const x0 = ((i % NA_LINHA) * LADO + b) / ATLAS.l, x1 = ((i % NA_LINHA) * LADO + LADO - b) / ATLAS.l, y0 = 1 - (Math.floor(i / NA_LINHA) * LADO + b) / ATLAS.a, y1 = 1 - (Math.floor(i / NA_LINHA) * LADO + LADO - b) / ATLAS.a;
     uv.push(x0, y0, x1, y0, x0, y1, x1, y1); const k = i * 4; idx.push(k, k + 2, k + 1, k + 1, k + 2, k + 3); nor.push(0, 0, 1, 0, 0, 1, 0, 0, 1, 0, 0, 1);
   });
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(VAGAS.length * 12), 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(nor, 3)); g.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); g.setIndex(idx);
-  g.boundingSphere = new THREE.Sphere(v3(0, 1.8, 0), 2.6); g.boundingBox = new THREE.Box3(v3(-2.1, 0.6, 0), v3(2.1, 3.1, 0.2));
+  g.boundingSphere = new THREE.Sphere(v3(0, 2.0, 0), 3.0); g.boundingBox = new THREE.Box3(v3(-2.1, 0.4, 0), v3(2.1, 3.8, 0.2));
   return g;
 }

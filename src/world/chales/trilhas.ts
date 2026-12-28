@@ -4,7 +4,7 @@ import type { WorldBuilder } from '../WorldBuilder';
 import type { Vento } from '../../core/shaders';
 import { BeiraDoCaminho, beiraTorta, capsula, disco, mancha, uniaoSuave, type Caixa, type Distancia } from '../caminhos';
 import { novaTextura, sorteio } from '../texturasDeChao';
-import { BARRANCO, CASA, CHALES, EIXO_DA_PONTE, LUGARES, PONTE, VIP, doRio, doVip, type LugarDoChale } from './planta';
+import { BARRANCO, CASA, CHALES, EIXO_DA_PONTE, LUGARES, PONTE, VIP, doRio, doVip, type LugarDoChale, daVovo } from './planta';
 import { PESQUEIRO } from './pesqueiro';
 import { TRILHA_DO_POCO } from './pocoDaSubidaPlanta';
 import { CAIS } from './travessias';
@@ -41,6 +41,8 @@ const ladoDeDentro = uniaoSuave(1.5,
 const ladoDeLa = uniaoSuave(1.5,
   ...caminho(0.86, R, no.dir, no.sobe, no.alto, [11.2, -23.4], [CAIS.x + CAIS.ux * (CAIS.fora + 0.4), CAIS.z + CAIS.uz * (CAIS.fora + 0.4)]),
   ...caminho(0.62, [10.2, -4.6], [7.6, -7.4], PORTA_DIR),
+  // (a roda da vovó: um galho da trilha da ponte até o deque dela)
+  ...caminho(0.62, [R[0] + 2.4, R[1] + 0.2], daVovo(8.2, -6.0), daVovo(7.2, -4.9)),
   ...caminho(0.62, [11.6, -8.5], [15.0, -6.6], naFrente(cogumelo, 4.2)),
   // (a subida do Chalé VIP: passa na frente do cogumelo e abre num largo ao pé da escadinha dele)
   ...caminho(0.72, naFrente(cogumelo, 4.2), [20.9, -10.2], [23.4, -12.2], doVip(VIP.escada.x, 8.2)), disco(...doVip(VIP.escada.x, 8.3), 1.7),

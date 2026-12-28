@@ -1,4 +1,4 @@
-import { CHAVE_DO_CHALE, CHAVEIROS, chaveiroPorId, type RaridadeDoChaveiro } from '../../world/chaveirosData';
+import { CHAVE_DO_CHALE, CHAVEIROS, chaveiroPorId, type RaridadeDoChaveiro, type RodaDoChaveiro } from '../../world/chaveirosData';
 
 /**
  * AS CONTAS DA RODA D'ÁGUA (`docs/CHALES.md`), sem three: o que ela tira, as garantias, as fichas e as moedinhas.
@@ -10,7 +10,11 @@ import { CHAVE_DO_CHALE, CHAVEIROS, chaveiroPorId, type RaridadeDoChaveiro } fro
  *   trocar por chaveiros que ainda nao temos, mas tem que ser bastante moedinhas para trocar por um novo, ainda mais nos
  *   raros"). Junta-se bastante, e escolhe-se a sombra que se quer. A chave não se compra: é a roda que dá.
  *
- * Com estes números a coleção inteira leva uns 190 giros (`scripts/roda.mjs` mede). Mudar a sorte é mudar aqui.
+ * Com estes números a primeira coleção inteira leva uns 190 giros (`scripts/roda.mjs` mede). Mudar a sorte é mudar aqui.
+ *
+ * SÃO DUAS RODAS (pedido do Renan, 2026-12-28: tudo na mesma "vai ficar muito difícil pegar tudo"): a do VOVÔ pesca a
+ * primeira coleção e a chave do chalé; a da VOVÓ, a segunda (os do Noel, a Rubina, a Hello Kitty e o resto da turma). As
+ * fichas e as moedinhas são as mesmas; as garantias são contadas em cada roda.
  */
 export const SORTE = {
   /** a chance de cada raridade num giro qualquer */
@@ -35,13 +39,18 @@ export interface RodaNoSave {
   giros: number; semRara: number; semDourada: number;
   /** o dia (AAAA-MM-DD) da última ficha da casa */
   dia: string;
+  /** as contas da roda da vovó (só existem depois do primeiro giro nela) */
+  vovo?: ContasDaRoda;
 }
+/** o que cada roda conta por si */
+export interface ContasDaRoda { giros: number; semRara: number; semDourada: number }
 export const rodaNova = (): RodaNoSave => ({ fichas: 0, moedinhas: 0, giros: 0, semRara: 0, semDourada: 0, dia: '' });
 
 export function normalizarRoda(cru: unknown): RodaNoSave | undefined {
   if (!cru || typeof cru !== 'object') return undefined;
   const c = cru as Partial<Record<keyof RodaNoSave, unknown>>, n = (v: unknown, teto: number): number => { const q = Math.floor(Number(v)); return Number.isFinite(q) ? Math.max(0, Math.min(teto, q)) : 0; };
-  return { fichas: n(c.fichas, 999), moedinhas: n(c.moedinhas, 9999), giros: n(c.giros, 99999), semRara: n(c.semRara, 999), semDourada: n(c.semDourada, 999), dia: typeof c.dia === 'string' && /^\d{4}-\d\d-\d\d$/.test(c.dia) ? c.dia : '' };
+  const v = c.vovo && typeof c.vovo === 'object' ? (c.vovo as Partial<Record<keyof ContasDaRoda, unknown>>) : null;
+  return { ...(v ? { vovo: { giros: n(v.giros, 99999), semRara: n(v.semRara, 999), semDourada: n(v.semDourada, 999) } } : {}), fichas: n(c.fichas, 999), moedinhas: n(c.moedinhas, 9999), giros: n(c.giros, 99999), semRara: n(c.semRara, 999), semDourada: n(c.semDourada, 999), dia: typeof c.dia === 'string' && /^\d{4}-\d\d-\d\d$/.test(c.dia) ? c.dia : '' };
 }
 
 /** o dia de hoje no relógio de quem joga */
@@ -49,23 +58,24 @@ export const hoje = (d = new Date()): string => `${d.getFullYear()}-${String(d.g
 
 export interface OQueSaiu { id: string; raridade: RaridadeDoChaveiro; novo: boolean; moedinhas: number }
 
-/** quais ids de cada raridade (a secreta fica de fora: tem a conta dela) */
-const DE: Record<'comum' | 'rara' | 'dourada', readonly string[]> = { comum: [], rara: [], dourada: [] };
-for (const c of CHAVEIROS) if (c.raridade !== 'secreta') (DE[c.raridade] as string[]).push(c.id);
+/** quais ids de cada raridade em cada roda (a secreta fica de fora: tem a conta dela) */
+const DE: Record<RodaDoChaveiro, Record<'comum' | 'rara' | 'dourada', string[]>> = { 'vovô': { comum: [], rara: [], dourada: [] }, 'vovó': { comum: [], rara: [], dourada: [] } };
+for (const c of CHAVEIROS) if (c.raridade !== 'secreta') DE[c.roda][c.raridade].push(c.id);
 
 /**
  * UM GIRO: decide o que sai e atualiza as contas da roda (`r` muda; a ficha e a coleção são de quem chama). `tem` é a
- * coleção de agora, `acaso` devolve de 0 a 1.
+ * coleção de agora, `acaso` devolve de 0 a 1, `qual` é a roda (a chave só sai da do vovô).
  */
-export function girar(r: RodaNoSave, tem: Readonly<Record<string, number>>, acaso: () => number = Math.random): OQueSaiu {
-  r.giros++; r.semRara++; r.semDourada++;
-  if (!tem[CHAVE_DO_CHALE] && (r.giros >= SORTE.chaveAte || (r.giros >= SORTE.chaveDe && acaso() < SORTE.chaveChance))) return { id: CHAVE_DO_CHALE, raridade: 'secreta', novo: true, moedinhas: 0 };
+export function girar(r: RodaNoSave, tem: Readonly<Record<string, number>>, acaso: () => number = Math.random, qual: RodaDoChaveiro = 'vovô'): OQueSaiu {
+  const c: ContasDaRoda = qual === 'vovô' ? r : (r.vovo ??= { giros: 0, semRara: 0, semDourada: 0 });
+  c.giros++; c.semRara++; c.semDourada++;
+  if (qual === 'vovô' && !tem[CHAVE_DO_CHALE] && (r.giros >= SORTE.chaveAte || (r.giros >= SORTE.chaveDe && acaso() < SORTE.chaveChance))) return { id: CHAVE_DO_CHALE, raridade: 'secreta', novo: true, moedinhas: 0 };
   const sorte = acaso();
   let raridade: 'comum' | 'rara' | 'dourada' = sorte < SORTE.dourada ? 'dourada' : sorte < SORTE.dourada + SORTE.rara ? 'rara' : 'comum';
-  if (r.semDourada >= SORTE.garanteDourada) raridade = 'dourada'; else if (raridade === 'comum' && r.semRara >= SORTE.garanteRara) raridade = 'rara';
-  if (raridade !== 'comum') r.semRara = 0;
-  if (raridade === 'dourada') r.semDourada = 0;
-  const todos = DE[raridade], faltam = todos.filter((id) => !tem[id]), de = faltam.length && acaso() < SORTE.puxa ? faltam : todos, id = de[Math.min(de.length - 1, Math.floor(acaso() * de.length))], novo = !tem[id];
+  if (c.semDourada >= SORTE.garanteDourada) raridade = 'dourada'; else if (raridade === 'comum' && c.semRara >= SORTE.garanteRara) raridade = 'rara';
+  if (raridade !== 'comum') c.semRara = 0;
+  if (raridade === 'dourada') c.semDourada = 0;
+  const todos = DE[qual][raridade], faltam = todos.filter((id) => !tem[id]), de = faltam.length && acaso() < SORTE.puxa ? faltam : todos, id = de[Math.min(de.length - 1, Math.floor(acaso() * de.length))], novo = !tem[id];
   const moedinhas = novo ? 0 : MOEDINHAS_DO_REPETIDO[raridade];
   r.moedinhas = Math.min(9999, r.moedinhas + moedinhas);
   return { id, raridade, novo, moedinhas };

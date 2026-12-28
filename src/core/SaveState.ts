@@ -26,7 +26,7 @@ import { TESTE_DO_AEROPORTO } from '../eventos/ViagemDosBebitos';
 import { EDICAO_DO_HALLOWEEN, HALLOWEEN_NO_JOGO } from '../eventos/Halloween';
 import type { ParteDaTinta, TintaDaPeca } from '../world/tintas';
 import { copiarFicha, normalizarFicha, type FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
-import { chaveiroPorId, normalizarChaveiros, type ChaveirosNoSave } from '../world/chaveirosData';
+import { chaveiroPorId, normalizarChaveiros, type ChaveirosNoSave, type RodaDoChaveiro } from '../world/chaveirosData';
 import { girar, hoje, normalizarRoda, precoDe, rodaNova, type OQueSaiu, type RodaNoSave } from '../minigames/rodaDagua';
 
 /**
@@ -916,11 +916,11 @@ export class SaveState {
   }
 
   /** GIRAR: gasta uma ficha e já põe na coleção o que saiu (a animação vem depois: recarregar no meio não perde nada). */
-  girarARoda(): OQueSaiu | null {
+  girarARoda(qual: RodaDoChaveiro = 'vovô'): OQueSaiu | null {
     const r = this.data.roda;
     if (!r || r.fichas < 1) return null;
     r.fichas--;
-    const saiu = girar(r, this.chaveiros);
+    const saiu = girar(r, this.chaveiros, Math.random, qual);
     this.ganharChaveiro(saiu.id);
     return saiu;
   }

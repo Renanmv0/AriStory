@@ -2,7 +2,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { colisoresDoEstacionamento } from '../../world/chales/estacionamentoDeTerra';
 import { RODA } from '../../world/chales/cantinhos';
 import { TRONCOS_CAIDOS } from '../../world/chales/floresta';
-import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LIMITES, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, S, VIP, doRio, doVip, naAgua, noRio, pisoEm } from '../../world/chales/planta';
+import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LIMITES, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, RODA_DA_VOVO, S, VIP, daVovo, doRio, doVip, naAgua, noRio, pisoEm } from '../../world/chales/planta';
 import { RECEPCAO, naRecepcao } from '../../world/chales/recepcao';
 import { LAMPIOES } from '../../world/chales/trilhas';
 import { PESQUEIRO, TOPO_DO_PESQUEIRO, noPesqueiro } from '../../world/chales/pesqueiro';
@@ -88,7 +88,11 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   w.blockCircle(LUGARES.ofuro.x, LUGARES.ofuro.z, 1.3);
   w.blockBox(LUGARES.rede.x, LUGARES.rede.z, 1.75, 0.55, -LUGARES.rede.giro);
   // ---- a roda d'água: a beira do deque com a corda, o castor de madeira, o poste do caracol, o ninho e o lampião
-  const D = RODA_DA_SORTE; w.blockBox(D.deque.x0 + 0.05, -5.0, 0.2, 1.55); w.blockCircle(D.totem.x, D.totem.z, 0.5); w.blockCircle(D.poste.x, D.poste.z, 0.55); w.blockCircle(D.ninho.x, D.ninho.z, 0.34); w.blockCircle(D.deque.x1 - 0.12, D.deque.z0 + 0.12, 0.14); w.blockBox(3.52, -5.2, 0.22, 0.75); w.blockBox(D.deque.x1 - 1.0, D.deque.z0 + 0.14, 0.7, 0.16);
+  // (e a da vovó, a mesma máquina noutro trecho do rio)
+  const D = RODA_DA_SORTE; for (const [no, giro] of [[(x: number, z: number): [number, number] => [x, z], 0], [daVovo, RODA_DA_VOVO.giro]] as const) {
+    const caixa = (x: number, z: number, a: number, b: number): void => w.blockBox(...no(x, z), a, b, -giro), bola = (x: number, z: number, r: number): void => w.blockCircle(...no(x, z), r);
+    caixa(D.deque.x0 + 0.05, -5.0, 0.2, 1.55); bola(D.totem.x, D.totem.z, 0.5); bola(D.poste.x, D.poste.z, 0.55); bola(D.ninho.x, D.ninho.z, 0.34); bola(D.deque.x1 - 0.12, D.deque.z0 + 0.12, 0.14); caixa(3.52, -5.2, 0.22, 0.75); caixa(D.deque.x1 - 1.0, D.deque.z0 + 0.14, 0.7, 0.16);
+  }
   const Q = LUGARES.roendo; w.blockCircle(Q.x, Q.z, 0.42); w.blockCircle(Q.x + 1.9, Q.z - 1.35, 0.36); w.blockCircle(Q.x - 1.7, Q.z + 1.75, 0.32); muro(w, Q.x + 2.3, Q.z, Q.x + 3.5, Q.z + 1.9, 0.2);
 }
 void BARRANCO; void doRio;

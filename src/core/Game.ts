@@ -20,6 +20,7 @@ import { Previa } from '../characters/Previa';
 import { TESTE_DO_AEROPORTO, chaveirosNestaPagina } from '../eventos/ViagemDosBebitos';
 import { RECEBIDOS } from '../eventos/chales/acesso';
 import { hoje, type OQueSaiu } from '../minigames/rodaDagua';
+import type { RodaDoChaveiro } from '../world/chaveirosData';
 import { VOZES } from '../characters/vozes';
 import {
   FLAG_DO_ATELIE, PRECO_DO_ATELIE, chaveDaTinta, corAtual, podeTingir, temDetalhe, type ParteDaTinta,
@@ -1415,7 +1416,7 @@ export class Game implements GameAPI {
       this.save.tintasDe(quem),
     );
     // (o mini slot só aparece quando os chaveiros já fazem sentido: depois que o Gravetinho recebe os dois nos chalés, onde eles
-    // moram, ou com o primeiro na coleção. Antes disso seriam 79 sombras de uma coisa de que ninguém falou)
+    // moram, ou com o primeiro na coleção. Antes disso seriam 127 sombras de uma coisa de que ninguém falou)
     const conhecem = this.save.flag(RECEBIDOS) || Object.keys(this.save.chaveiros).length > 0 || TESTE_DO_AEROPORTO;
     this.ui.mostrarMiniSlot(chaveirosNestaPagina() && conhecem ? { usa: this.save.chaveiroDe(quem), temos: Object.keys(this.save.chaveiros).length } : null);
   }
@@ -1443,17 +1444,17 @@ export class Game implements GameAPI {
     if (this.save.pendurarChaveiro(this.playerId(), id)) this.repintarMochila();
   }
 
-  roda(): { fichas: number; moedinhas: number; giros: number; doDia: boolean } {
-    const { fichas, moedinhas, giros, dia } = this.save.roda;
-    return { fichas, moedinhas, giros, doDia: dia !== hoje() };
+  roda(): { fichas: number; moedinhas: number; giros: number; girosDaVovo: number; doDia: boolean } {
+    const { fichas, moedinhas, giros, vovo, dia } = this.save.roda;
+    return { fichas, moedinhas, giros, girosDaVovo: vovo?.giros ?? 0, doDia: dia !== hoje() };
   }
 
   ganharFichas(n: number): number { return this.save.ganharFichas(n); }
   ganharMoedinhas(n: number): number { return this.save.ganharMoedinhas(n); }
   pegarFichaDoDia(): boolean { return this.save.pegarFichaDoDia(); }
 
-  girarARoda(): OQueSaiu | null {
-    const saiu = this.save.girarARoda();
+  girarARoda(qual: RodaDoChaveiro = 'vovô'): OQueSaiu | null {
+    const saiu = this.save.girarARoda(qual);
     this.repintarMochila();
     return saiu;
   }

@@ -8,7 +8,7 @@ import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../
 import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /** a que distância do painel a câmera para */
-const RECUO = 3.66;
+const RECUO = 4.25;
 
 /**
  * VER O MURAL DOS CHAVEIROS: o "Ver os chaveiros" leva a câmera por cima dos ombros dos dois até o painel inteiro (no
@@ -39,9 +39,9 @@ export function muralDosChaveiros(w: WorldBuilder, o: { cam: CameraDePerto; t: R
   w.interact({
     id: 'chales:mural', x: p0.x, z: p0.z, radius: 1.9, label: 'Ver os chaveiros', icon: '🔑', highlight: mural.group,
     onInteract: async (g) => {
-      const ja = g.flag('chales:mural'), a = no(-0.5, 0, 2.35), b = no(0.5, 0, 2.35), olhando = giro + Math.PI; contar(); passeio = 0;
+      const ja = g.flag('chales:mural'), a = no(-0.5, 0, 2.62), b = no(0.5, 0, 2.62), olhando = giro + Math.PI; contar(); passeio = 0;
       g.lockPlayer(true); g.releasePlayer(a.x, a.z, olhando); g.releaseCompanion(b.x, b.z, olhando); g.lockPlayer(true); g.holdCompanion(X, Z);
-      const perto = { de: no(lado(), 2.75, RECUO), para: no(lado(), 1.56, 0), fov: 50, fixa: true, fovEmPe: 70 };
+      const perto = { de: no(lado(), 2.95, RECUO), para: no(lado(), 1.86, 0), fov: 50, fixa: true, fovEmPe: 70 };
       await cam.ir(perto, 1.5); mural.cutucar(null, 0.7); g.som('moeda'); await t.esperar(0.5); passeando = emPe();
       const faltam = CHAVEIROS.length - mural.temos;
       const outras: ReadonlyArray<readonly Fala[]> = [
@@ -66,7 +66,7 @@ export function muralDosChaveiros(w: WorldBuilder, o: { cam: CameraDePerto; t: R
       const p = w.game.playerPosition(), perto = Math.hypot(p.x - X, p.z - Z) < 13;
       if ((olhar -= dt) <= 0) { olhar = 0.6; contar(); }
       mural.update(dt, perto);
-      if (passeando) { passeio += dt * 0.42; no(lado(), 2.75, RECUO, de); no(lado(), 1.56, 0, para); cam.seguir(de, para, 70); }
+      if (passeando) { passeio += dt * 0.42; no(lado(), 2.95, RECUO, de); no(lado(), 1.86, 0, para); cam.seguir(de, para, 70); }
     },
   };
 }

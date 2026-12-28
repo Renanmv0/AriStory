@@ -32,4 +32,21 @@
 @keyframes pulinho { 40% { transform: translateY(-7px) scale(1.18); } }
 
 .dica-da-pressa { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%); color: #fff; font-size: 14px; font-weight: 800; text-shadow: 0 1px 6px rgba(30, 40, 30, 0.75); pointer-events: none; }
+/* pular a animação: no canto de baixo, longe do polegar que segura para apressar */
+.pular-a-bolota { position: fixed; right: calc(18px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 45; animation: aparece 0.35s 0.25s backwards; }
+.pular-a-bolota button {
+  display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 16px 0 20px; border: 0; border-radius: 24px; background: #fffaf2; color: var(--ink);
+  font: inherit; font-size: 17px; font-weight: 800; box-shadow: 0 5px 16px rgba(53, 48, 74, 0.26), inset 0 -3px 0 rgba(53, 48, 74, 0.08); cursor: pointer; touch-action: manipulation;
+}
+.pular-a-bolota button:hover { background: #fff; }
+.pular-a-bolota button:active { transform: translateY(2px); }
+.pular-a-bolota button:focus-visible { outline: 3px solid var(--accent-letra); outline-offset: 2px; }
+.pular-a-bolota svg { width: 20px; height: 20px; fill: var(--accent-letra); }
+.pular-a-bolota kbd { padding: 1px 7px 2px; border-radius: 6px; background: #ece3d3; color: var(--ink-soft); font: inherit; font-size: 13px; font-weight: 800; }
+@media (hover: none) { .pular-a-bolota kbd { display: none; } }
+/* enquanto dá para pular, os botões de andar e agir saem do caminho do dedo; e o aviso de memória desce para baixo da bolsa */
+body.touch-device:has(.pular-a-bolota) .touch { display: none; }
+body:has(.bolsa-da-sorte) .toasts { top: calc(68px + env(safe-area-inset-top)); }
+.clarao-da-sorte { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: radial-gradient(circle at 50% 46%, #fffdf6 0%, #fff3d2 55%, #ffe6b0 100%); animation: clarear 0.62s ease-out forwards; }
+@keyframes clarear { 0%, 28% { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cartao-da-sorte, .cartao-da-sorte i, .bolsa-da-sorte .mudou img { animation: none; } }

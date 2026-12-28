@@ -13,6 +13,7 @@ import type {
   EstadoDoPosicionador, FimDoJardim, PainelDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
 import type { OQueSaiu } from '../minigames/rodaDagua';
+import type { RodaDoChaveiro } from '../world/chaveirosData';
 import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
 import type { CofreDeCodigos } from '../ui/appSecreto';
 import type { PontoDeVolta } from './SaveState';
@@ -802,7 +803,7 @@ export interface GameAPI {
   /** pendura (ou tira, com `null`) um chaveiro da coleção na cintura de quem joga */
   pendurarNaCintura(id: string | null): void;
   /** A RODA D'ÁGUA dos chalés (`minigames/rodaDagua`): as fichas que a giram, as moedinhas dos repetidos e quantos giros já foram */
-  roda(): { fichas: number; moedinhas: number; giros: number; doDia: boolean };
+  roda(): { fichas: number; moedinhas: number; giros: number; girosDaVovo: number; doDia: boolean };
   /** mais fichas para a roda (o prêmio dos minigames dos chalés); devolve quantas há agora */
   ganharFichas(n: number): number;
   /** moedinhas achadas (a pescaria): valem na troca, como as dos repetidos */
@@ -810,7 +811,7 @@ export interface GameAPI {
   /** a ficha da casa, uma por dia: `true` se a de hoje ainda não tinha sido pega */
   pegarFichaDoDia(): boolean;
   /** gasta uma ficha e já guarda o que saiu; `null` sem ficha. A animação é da cena, depois */
-  girarARoda(): OQueSaiu | null;
+  girarARoda(qual?: RodaDoChaveiro): OQueSaiu | null;
   /** já pagaram por esta peça (ou ela já está com quem joga)? */
   jaTemPeca(id: string): boolean;
   /**

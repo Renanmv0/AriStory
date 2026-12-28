@@ -4255,6 +4255,13 @@ export const PALETTE = {
   chaveiroCocoRalado: 0xfff6e6,
   chaveiroPatim: 0xf49ab6,
   chaveiroPatimClaro: 0xffd3df,
+  // ---- a segunda coleção (`world/chaveiros/turma.ts`)
+  // a Rubina, a melhor amiga do Ari: o cabelo preto de cachos, a pele, a boca vermelha, a prata do medalhão e a maquiagem de palhacinha
+  rubinaPele: 0xf3d0b8, rubinaPo: 0xf6f1f2, rubinaCabelo: 0x1c1a22, rubinaCabeloLuz: 0x413e50, rubinaBoca: 0xc4283c, rubinaBocaEscura: 0x5a1a2c, rubinaPrata: 0xc3c8d2, rubinaNariz: 0x6f717e, rubinaPreto: 0x201e26, rubinaPano: 0xfaf8f4, rubinaSombra: 0xfdfcff, rubinaRubi: 0xb8182f,
+  // a Hello Kitty: o laço, o macacão, o nariz, e o moranguinho da rara
+  kittyBranco: 0xfffdfb, kittyLaco: 0xe0293a, kittyLacoRosa: 0xf784a8, kittyMacacao: 0x3f74c9, kittyNariz: 0xf7c52f, kittyMorango: 0xe53b4a, kittySemente: 0xffe08a, kittyFolha: 0x58a94c,
+  // o que veste a turma: o Papai Noel, o presente, a rena, o capacete da Estella
+  chaveiroSanta: 0xd3303c, chaveiroNeve: 0xfffaf2, chaveiroPinheiro: 0x3f8a54, chaveiroPinheiroClaro: 0x5cab66, chaveiroRena: 0xa8713f, chaveiroRenaClara: 0xd9ab78, chaveiroGalhada: 0x7a5231, chaveiroPresente: 0x2f9a8c, chaveiroFita: 0xffd25a, chaveiroCapacete: 0xe5636b, chaveiroSuco: 0xffa62e, chaveiroGelo: 0xcdeefb, chaveiroLuaCheia: 0xffe08c, chaveiroSolRaio: 0xffa63a, chaveiroSolMiolo: 0xffd257, chaveiroEstrelona: 0xffd64f, chaveiroSopa: 0xf0a03c, chaveiroAquario: 0x7fd0e6, chaveiroPeixinho: 0xff8a4c,
 
   // ---- a RODA DA SORTE (`world/chales/rodaDaSorte.ts`): as bolotas do rio, os copos de cobre e as luzinhas
   bolotaCrua: 0xb98a55, bolotaCruaClara: 0xd9b27c,
@@ -4263,6 +4270,8 @@ export const PALETTE = {
   bolotaComum: 0x6fa9d6, bolotaRara: 0xef8fa6, bolotaDourada: 0xffc52e, bolotaSecreta: 0xb03a52,
   cobreDaRoda: 0xcf8455, cobreDaRodaClaro: 0xeaa878,
   luzinhaDaRodaApagada: 0xc9a878, luzinhaDaRodaAcesa: 0xffe9a8, luzinhaDaRodaOuro: 0xffc93c,
+  // (a roda da vovó: o rosa, o lilás, a manteiga e a menta das pás e do xale, e o coque prateado)
+  vovoRosa: 0xee8fa8, vovoLilas: 0xb79ad9, vovoManteiga: 0xf8dd8e, vovoMenta: 0x8fcfb0, vovoPrata: 0xdcd6d6,
   castorEntalhado: 0xc08a55, castorEntalhadoClaro: 0xe2bb86, castorEntalhadoEscuro: 0x7c4f2e,
   raioComum: 0xcfe8f7, raioRaro: 0xffd3dc, raioDourado: 0xffe6a0, raioSecreto: 0xffc9b0,
   moedinhaDoRio: 0xcc8250, moedinhaDoRioClara: 0xf0b98a,

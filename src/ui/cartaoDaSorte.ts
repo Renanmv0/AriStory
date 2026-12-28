@@ -45,18 +45,36 @@ export function mostrarBolsa(d: { fichas: number; moedinhas: number } | null): v
   [d.fichas, d.moedinhas].forEach((n, i) => { const b = bolsa!.querySelectorAll('b')[i], s = String(n); if (b.textContent !== s) { const mudou = b.textContent !== ''; b.textContent = s; if (mudou) { const q = b.parentElement!; q.classList.remove('mudou'); void q.offsetWidth; q.classList.add('mudou'); } } });
 }
 
-/** quem segura o E, o espaço ou o dedo na tela APRESSA a animação; `dica` avisa que dá */
+/** um clarão creme que some sozinho: esconde o pulo da animação */
+export function clarao(): void { const e = novo('clarao-da-sorte', ''); e.addEventListener('animationend', () => e.remove()); window.setTimeout(() => e.remove(), 900); }
+
+/**
+ * A mão de quem assiste: segurar o E, o espaço ou o dedo na tela APRESSA a animação (`dica` avisa que dá), e o botão PULAR
+ * (ou o P) vai direto para o prêmio.
+ */
 export class Pressa {
   private segura = false;
+  /** o pulo em andamento: o que ainda corre termina de uma vez, e sem som */
+  pulando = false;
+  aoPular: (() => void) | null = null;
   private readonly dica: HTMLElement | null;
+  private readonly botao: HTMLElement;
   private readonly ouve = (ev: Event): void => {
+    if (ev instanceof KeyboardEvent && ev.code === 'KeyP' && ev.type === 'keydown' && !ev.repeat) { this.pular(); return; }
     if (ev instanceof KeyboardEvent && !['KeyE', 'Space', 'Enter'].includes(ev.code)) return;
     this.segura = ev.type === 'keydown' || ev.type === 'pointerdown';
   };
   constructor(dica: boolean) {
     this.dica = dica ? novo('dica-da-pressa', 'segure para apressar') : null;
+    this.botao = novo('pular-a-bolota', '<button type="button" aria-label="Pular a animação">Pular<kbd>P</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5v13a1 1 0 0 0 1.55.83L14 13.6v4.9a1 1 0 0 0 2 0v-13a1 1 0 0 0-2 0v4.9L5.55 4.67A1 1 0 0 0 4 5.5Z"/></svg></button>');
+    // (o dedo no botão não conta como o dedo que apressa)
+    for (const n of ['pointerdown', 'pointerup'] as const) this.botao.addEventListener(n, (ev) => ev.stopPropagation());
+    this.botao.addEventListener('click', (ev) => { ev.stopPropagation(); this.pular(); });
     for (const n of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'pointercancel'] as const) addEventListener(n, this.ouve);
   }
-  get vezes(): number { return this.segura ? 3.4 : 1; }
-  soltar(): void { this.dica?.remove(); for (const n of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'pointercancel'] as const) removeEventListener(n, this.ouve); }
+  private pular(): void { if (!this.aoPular || !this.botao.isConnected) return; const f = this.aoPular; this.aoPular = null; this.pulando = true; this.semBotao(); this.dica?.remove(); f(); }
+  /** a bolota abriu: não há mais o que pular */
+  semBotao(): void { this.botao.remove(); }
+  get vezes(): number { return this.pulando ? 400 : this.segura ? 3.4 : 1; }
+  soltar(): void { this.dica?.remove(); this.botao.remove(); for (const n of ['keydown', 'keyup', 'pointerdown', 'pointerup', 'pointercancel'] as const) removeEventListener(n, this.ouve); }
 }

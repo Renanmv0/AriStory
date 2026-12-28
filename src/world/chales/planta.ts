@@ -184,6 +184,18 @@ export const RODA_DA_SORTE = {
   poste: { x: 4.0, z: -6.35 },
   ninho: { x: 3.55, z: -4.15, y: 0.42 },
 } as const;
+/**
+ * A RODA DA VOVÓ, a segunda (pedido do Renan, 2026-12-28): a MESMA máquina, levada inteira para a margem de lá depois da
+ * ponte, antes do remanso. O quadro dela é o da primeira, andado e girado para acompanhar a água: quem pergunta por um
+ * lugar dela passa o ponto da primeira roda por `daVovo`, e a volta é `noVovo`.
+ */
+export const RODA_DA_VOVO = ((): { x: number; z: number; giro: number } => {
+  const fora = doRio(RODA_DA_SORTE.x, RODA_DA_SORTE.z).fora, p = noRio(sDe(-5.1, 12.4)), l = p.meia + fora;
+  return { x: p.x + p.nx * l, z: p.z + p.nz * l, giro: Math.atan2(p.tx, p.tz) + 0.05 };
+})();
+const COS_V = Math.cos(RODA_DA_VOVO.giro), SEN_V = Math.sin(RODA_DA_VOVO.giro);
+export const daVovo = (x: number, z: number): [number, number] => { const a = x - RODA_DA_SORTE.x, b = z - RODA_DA_SORTE.z; return [RODA_DA_VOVO.x + COS_V * a + SEN_V * b, RODA_DA_VOVO.z - SEN_V * a + COS_V * b]; };
+export const noVovo = (x: number, z: number): [number, number] => { const a = x - RODA_DA_VOVO.x, b = z - RODA_DA_VOVO.z; return [RODA_DA_SORTE.x + COS_V * a - SEN_V * b, RODA_DA_SORTE.z + SEN_V * a + COS_V * b]; };
 const noDequeDaRoda = (x: number, z: number, m = 0): boolean => { const D = RODA_DA_SORTE.deque; return x > D.x0 - m && x < D.x1 + m && z > D.z0 - m && z < D.z1 + m; };
 
 /** até onde se anda */
@@ -238,7 +250,7 @@ function nasPedras(x: number, z: number): boolean {
 /** a altura em que se PISA (o relevo da cena): o terreno, a ponte e as pedras */
 export function pisoEm(x: number, z: number): number {
   if (x > 14 && z < -12) return dequeDoVip(x, z);
-  if (noDequeDaRoda(x, z, 0.12)) return RODA_DA_SORTE.deque.y;
+  if (noDequeDaRoda(x, z, 0.12) || noDequeDaRoda(...noVovo(x, z), 0.12)) return RODA_DA_SORTE.deque.y;
   const dx = x - EIXO_DA_PONTE.x, dz = z - EIXO_DA_PONTE.z, a = dx * EIXO_DA_PONTE.ux + dz * EIXO_DA_PONTE.uz, b = -dx * EIXO_DA_PONTE.uz + dz * EIXO_DA_PONTE.ux;
   if (Math.abs(b) < PONTE.largura / 2 + 0.05 && Math.abs(a) < PONTE.meia + 0.4) return Math.max(arcoDaPonte(a), 0);
   if (nasPedras(x, z)) { const r = doRio(x, z); return Math.max(TOPO_DAS_PEDRAS - THREE.MathUtils.smoothstep(r.fora, -0.3, 0.6) * 0.12, r.fora > 0 ? alturaDaMargem(r.s, r.fora) : -1); }
