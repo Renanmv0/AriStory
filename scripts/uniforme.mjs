@@ -404,7 +404,7 @@ if (!SO || SO.includes('vestiario')) {
     });
     let e = await estado();
     if (nome === 'pc') {
-      ok(e.aberto && e.titulo === 'Vestiário' && e.abaUniforme && e.rotuloDaAba === '🐱 Uniformes',
+      ok(e.aberto && e.titulo === 'Vestiário' && e.abaUniforme && e.rotuloDaAba.trim() === 'Uniformes',
         'a porta abre o vestiário direto na aba dos uniformes');
       ok(e.pecas.length === 7 && e.pecas.every((p) => p.trancada && /lição 3/.test(p.etiqueta)),
         `antes da lição 3: as sete peças trancadas, dizendo onde se ganha (${e.pecas[0]?.etiqueta})`);
@@ -449,7 +449,9 @@ if (!SO || SO.includes('vestiario')) {
     if (nome === 'cel') {
       const vaza = await pv.evaluate(() => {
         const s = document.querySelector('.armario .sheet');
-        return s.scrollWidth > s.clientWidth + 1;
+        // (as portas que se abrem contam no scrollWidth: o que importa é nenhuma peça passar da beira)
+        const beira = s.getBoundingClientRect().right;
+        return [...s.querySelectorAll('.topo *, .prova *, .vitrine-piscina *')].some((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.right > beira + 1; });
       });
       ok(!vaza, 'no celular, o painel não vaza para o lado');
     }
