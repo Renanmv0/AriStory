@@ -27,6 +27,10 @@ import type { SecaoDoCardapio } from '../world/cardapioData';
 import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosData';
 import { CONJUNTOS, PREMIOS_DA_ARENA, ehDeConjunto, type ConjuntoDeRoupa } from '../world/itens';
 
+import { DESENHO_DA_PARTE, DESENHO_DO_CABIDE, DESENHO_DO_CONJUNTO, vestirDeMadeira } from './armarioDeMadeira';
+import { porRetrato, porRetratoDoConjunto } from '../world/retratoDeRoupa';
+import type { TintaDaPeca } from '../world/tintas';
+import { aprendeu, jaSabe } from './primeiraVez';
 import { PainelDoAtelie, type ConteudoDoAtelie } from './atelie';
 
 /** o cartão do topo do diário (`Ui.definirLembrete`) */
@@ -284,6 +288,9 @@ export class Ui {
   /** a UI pede sons por aqui; o Game liga isto no motor de audio */
   som: ((nome: SomNome) => void) | null = null;
 
+  /** o que a etiqueta da fala diz: no celular não existe clique nem tecla E */
+  private get rotuloDeSeguir(): string { return document.body.classList.contains('touch-device') ? 'toque ▸' : 'clique / E ▸'; }
+
   private hintsTimer: number | null = null;
 
   constructor(root: HTMLElement) {
@@ -333,18 +340,11 @@ export class Ui {
       <div class="menu"><div class="sheet">
         <h2>AriStory</h2>
         <p class="sub">um passeio pelos lugares da gente</p>
+        <button class="close">voltar pro jogo</button>
         <button class="som-btn">🔊 Som ligado</button>
         <button class="controles-btn">🎮 Controles</button>
         <button class="caderno-btn">📒 Caderno de figurinos</button>
         <button class="backup-btn">💾 Backup do progresso</button>
-        <button class="recomecar">🔄 Recomeçar o jogo</button>
-        <div class="confirma">
-          <p>Isso apaga o diário de memórias e leva os dois de volta pro começo, na casa do Ari.</p>
-          <div class="linha">
-            <button class="sim">Recomeçar</button>
-            <button class="nao">Cancelar</button>
-          </div>
-        </div>
         <div class="controles">
           <h3>No teclado</h3>
           <ul>
@@ -392,7 +392,14 @@ export class Ui {
           <p class="aviso">Isso troca o progresso deste aparelho pelo do código. O de agora fica guardado como cópia.</p>
           <button class="voltar">voltar</button>
         </div>
-        <button class="close">voltar pro jogo</button>
+        <button class="recomecar">Recomeçar o jogo do zero</button>
+        <div class="confirma">
+          <p>Isso apaga o diário de memórias e leva os dois de volta pro começo, na casa do Ari.</p>
+          <div class="linha">
+            <button class="sim">Recomeçar</button>
+            <button class="nao">Cancelar</button>
+          </div>
+        </div>
       </div></div>
       <div class="mochila"><div class="sheet">
         <h2>Mochila <span class="dono"></span></h2>
@@ -856,7 +863,7 @@ export class Ui {
       if (e.target === this.menu) this.closeMenu();
     });
 
-    if (matchMedia('(hover: none)').matches) document.body.classList.add('touch-device');
+    if (matchMedia('(hover: none)').matches) { document.body.classList.add('touch-device'); this.next.textContent = this.rotuloDeSeguir; }
     this.showHints();
   }
 
@@ -1233,7 +1240,7 @@ export class Ui {
       this.pintarVoz(speaker);
       this.dialogue.classList.add('show');
       this.type(texto);
-      this.next.textContent = 'na hora certa: E / toque ▸';
+      this.next.textContent = document.body.classList.contains('touch-device') ? 'na hora certa: toque ▸' : 'na hora certa: E / clique ▸';
       const barra = this.horaCertaEl;
       const faixa = barra.querySelector('.zona') as HTMLElement;
       const agulha = barra.querySelector('.agulha') as HTMLElement;
@@ -1270,7 +1277,7 @@ export class Ui {
         this.som?.(d <= zona ? 'confirma' : 'escolha');
         window.setTimeout(() => {
           barra.classList.remove('show', 'certa', 'errou');
-          this.next.textContent = 'clique / E ▸';
+          this.next.textContent = this.rotuloDeSeguir;
           this.dialogue.classList.remove('show');
           this.advance = null;
           resolve(acerto);
@@ -2713,6 +2720,10 @@ export class Ui {
   abrirArmario(modo: 'casa' | 'vestiario' | 'escola' | 'atelie' = 'casa'): void {
     if (this.armarioOpen) return;
     this.som?.('escolha');
+    // o de casa é o MÓVEL: madeira, a porta com espelho, o varão e o retrato de cada peça (`guardaRoupa.css`)
+    this.armario.classList.toggle('modo-casa', modo === 'casa');
+    if (modo === 'casa') vestirDeMadeira(this.armario);
+    this.armario.classList.toggle('ja-sabe', jaSabe('guarda-roupa'));
     this.armario.classList.toggle('modo-vestiario', modo === 'vestiario' || modo === 'escola');
     this.armario.classList.toggle('modo-escola', modo === 'escola');
     // o ATELIÊ DE TINGIMENTO é este mesmo painel: o boneco no palco, a lista
@@ -2908,13 +2919,13 @@ export class Ui {
     const i = SLOTS_ROUPA.indexOf(this.filtroArmario as SlotRoupa);
     if (i >= 0 && quantas[i] === 0) this.filtroArmario = 'tudo';
     if (this.filtroArmario === 'conjuntos' && conjuntos === 0) this.filtroArmario = 'tudo';
-    const total = quantas.reduce((a, b) => a + b, 0);
+    const total = quantas.reduce((a, b) => a + b, 0), casa = this.armarioEhDeCasa;
     this.filtroDoArmario.innerHTML =
-      `<button data-filtro="tudo" role="tab">Tudo <span>${total}</span></button>` +
-      (conjuntos > 0 ? `<button data-filtro="conjuntos" role="tab">👗 Conjuntos <span>${conjuntos}</span></button>` : '') +
+      `<button data-filtro="tudo" role="tab">${casa ? DESENHO_DO_CABIDE : ''}Tudo <span>${total}</span></button>` +
+      (conjuntos > 0 ? `<button data-filtro="conjuntos" role="tab">${casa ? DESENHO_DO_CONJUNTO : '👗'} Conjuntos <span>${conjuntos}</span></button>` : '') +
       SLOTS_ROUPA.map((slot, k) =>
         `<button data-filtro="${slot}" role="tab"${quantas[k] === 0 ? ' disabled' : ''}>` +
-        `${ICONE_DA_PARTE[k]} ${PARTES[k]} <span>${quantas[k]}</span></button>`).join('');
+        `${casa ? DESENHO_DA_PARTE[k] : ICONE_DA_PARTE[k]} ${PARTES[k]} <span>${quantas[k]}</span></button>`).join('');
     this.filtrarArmario(this.filtroArmario);
   }
 
@@ -2938,8 +2949,19 @@ export class Ui {
     vestindo: ReadonlyArray<ItemDef | null>,
     guardados: ReadonlyArray<ItemDef>,
     dono: string,
+    /** as peças que a pessoa pintou no ateliê: o retrato sai na cor dela */
+    tintas: Readonly<Record<string, TintaDaPeca>> = {},
   ): void {
+    this.tintasDoDono = tintas;
     this.semPerderARolagem(() => this.desenharArmario(vestindo, guardados, dono));
+  }
+  private tintasDoDono: Readonly<Record<string, TintaDaPeca>> = {};
+  /** O painel é o guarda-roupa de casa (o móvel de madeira)? */
+  private get armarioEhDeCasa(): boolean { return this.armario.classList.contains('modo-casa'); }
+  /** Troca o quadradinho com emoji pelo retrato da peça. */
+  private retratar(dentro: HTMLElement, item: ItemDef): void {
+    const moldura = dentro.querySelector<HTMLElement>('.icone')!;
+    moldura.textContent = ''; porRetrato(moldura, item, this.tintasDoDono[item.id]);
   }
 
   /**
@@ -2978,13 +3000,15 @@ export class Ui {
       const vaga = document.createElement('button');
       vaga.className = 'parte';
       vaga.classList.toggle('cheio', item !== null);
+      vaga.classList.toggle('nova', item !== null && item.id === this.recemVestida);
       vaga.dataset.parte = String(i);
       vaga.title = item ? `${item.nome} — toque para tirar` : `${PARTES[i]}: ver o que tem`;
       vaga.innerHTML =
         `<small>${PARTES[i]}</small>` +
         (item
           ? `<span class="icone" style="--cor:${corDaPeca(item)}">${item.icone}</span><b>${item.nome}</b><em>tirar</em>`
-          : `<span class="icone vazio">${ICONE_DA_PARTE[i]}</span><b>vazio</b>`);
+          : `<span class="icone vazio">${this.armarioEhDeCasa ? DESENHO_DA_PARTE[i] : ICONE_DA_PARTE[i]}</span><b>vazio</b>`);
+      if (item && this.armarioEhDeCasa) this.retratar(vaga, item);
       this.corpo.appendChild(vaga);
     });
 
@@ -2993,7 +3017,7 @@ export class Ui {
     const legenda = this.armario.querySelector<HTMLElement>('.legenda')!;
     legenda.classList.toggle('dica', nova === null);
     legenda.innerHTML = nova
-      ? `<b>${nova.icone} ${nova.nome}</b>${nova.nota ? ` <small>· ${nova.nota}</small>` : ''}`
+      ? `<b>${this.armarioEhDeCasa ? '' : `${nova.icone} `}${nova.nome}</b>${nova.nota ? ` <small>${this.armarioEhDeCasa ? '' : '· '}${nova.nota}</small>` : ''}`
       : 'toque numa peça para vestir · na vaga, para tirar';
 
     // O acervo sai SEPARADO POR PARTE DO CORPO, na mesma ordem das vagas
@@ -3045,6 +3069,7 @@ export class Ui {
         if (item.nota) peca.title = `${item.nome} — ${item.nota}`;
         peca.innerHTML =
           `<span class="icone" style="--cor:${corDaPeca(item)}">${item.icone}</span><b>${item.nome}</b>`;
+        if (this.armarioEhDeCasa) this.retratar(peca, item);
         grade.appendChild(peca);
       }
       secao.appendChild(grade);
@@ -3070,8 +3095,8 @@ export class Ui {
     chave.className = 'modo-conjunto';
     chave.setAttribute('role', 'tablist');
     chave.innerHTML =
-      `<button data-modo="inteira" role="tab"${inteiras.length === 0 ? ' disabled' : ''}>🎭 Conjunto inteiro <span>${inteiras.length}</span></button>` +
-      `<button data-modo="pecas" role="tab">🧩 Peça por peça <span>${soltas}</span></button>`;
+      `<button data-modo="inteira" role="tab"${inteiras.length === 0 ? ' disabled' : ''}>${this.armarioEhDeCasa ? '' : '🎭 '}Conjunto inteiro <span>${inteiras.length}</span></button>` +
+      `<button data-modo="pecas" role="tab">${this.armarioEhDeCasa ? '' : '🧩 '}Peça por peça <span>${soltas}</span></button>`;
     for (const b of chave.querySelectorAll<HTMLElement>('[data-modo]')) {
       const ativo = b.dataset.modo === modo;
       b.classList.toggle('ativo', ativo);
@@ -3092,6 +3117,10 @@ export class Ui {
         `<span class="amostras">${c.pecas.map((p) => `<i style="--cor:${corDaPeca(p)}"></i>`).join('')}</span>` +
         `<b>${c.nome}</b>` +
         `<small>${vestida ? '✓ vestido · tocar tira' : `${c.de} · ${c.pecas.length} peças`}</small>`;
+      if (this.armarioEhDeCasa) {
+        const moldura = cartao.querySelector<HTMLElement>('.icone')!;
+        moldura.textContent = ''; porRetratoDoConjunto(moldura, c.id, c.pecas, this.tintasDoDono);
+      }
       grade.appendChild(cartao);
     }
     secao.appendChild(grade);
@@ -3350,6 +3379,7 @@ export class Ui {
       const peca = alvo.closest('.peca') as HTMLElement | null;
       if (!peca?.dataset.id) return;
       this.recemVestida = peca.dataset.id;
+      aprendeu('guarda-roupa');
       this.conjuntoRecem = null;
       this.onVestirPeca?.(peca.dataset.id);
     });

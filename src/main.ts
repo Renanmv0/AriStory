@@ -15,6 +15,7 @@ import { depuracaoDoTaxi } from './scenes/estradinhaDoTaxi';
 import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
 import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
+import { retratoNaHora, retratosNaFila } from './world/retratoDeRoupa';
 import './ui/style.css';
 import { Game } from './core/Game';
 import { CHAVE_DO_SAVE } from './core/SaveState';
@@ -400,6 +401,8 @@ if (TESTE_DO_AEROPORTO) (window as unknown as { aristoryAeroporto: unknown }).ar
 // tela, e uma moldura que ninguém vê é uma moldura que ninguém conferiu
 (window as unknown as { aristoryCartas: unknown }).aristoryCartas = [...CARTAS, ...CONSOLOS].map(cartaNaTela);
 // o baralho como o LIVRO desenha (sem os consolos), e a ordem dos lugares dele
+// (para o `scripts/guardaRoupa.mjs`) o estúdio dos retratos de roupa
+(window as unknown as { aristoryRetratos: unknown }).aristoryRetratos = { retratoNaHora, retratosNaFila, ITENS };
 (window as unknown as { aristoryCartasNaTela: unknown }).aristoryCartasNaTela = () => CARTAS.map(cartaNaTela);
 (window as unknown as { aristoryOrdemDoLivro: unknown }).aristoryOrdemDoLivro = () =>
   ordemDoLivro(CARTAS.map(cartaNaTela)).map((c) => c.nome);

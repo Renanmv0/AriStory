@@ -1844,7 +1844,7 @@ export class Game implements GameAPI {
       ...this.save.acervo(quem),
       ...this.save.maos(quem).filter((i): i is ItemDef => i !== null && i.tipo === 'vestivel'),
     ];
-    this.ui.renderArmario(vestindo, guardados, this.player.name);
+    this.ui.renderArmario(vestindo, guardados, this.player.name, this.save.tintasDe(quem));
     this.previa.vestir(this.save.loadout(quem), this.save.tintasDe(quem));
     this.previa.pendurar(chaveirosNestaPagina() ? this.save.chaveiroDe(quem) : null);
   }

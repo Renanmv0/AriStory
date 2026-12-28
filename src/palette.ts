@@ -3149,6 +3149,12 @@ export const PALETTE = {
   papelaoEscuro: 0xa57d4c,
   fitaAdesiva: 0xe8d9a8,
   papitaAmarelo: 0xffd25a, // a etiqueta do Papita Delivery
+  // o manequim de linho dos retratos de roupa (`world/retratoDeRoupa.ts`)
+  manequimLinho: 0xe0cfb8,
+  manequimCabelo: 0xcdb798,
+  manequimMadeira: 0x9a6b42,
+  // a porta do guarda-roupa na TELA: o verde do móvel do quarto (`wallMint`), um tom abaixo, para o espelho e as letras saltarem
+  portaDoGuardaRoupa: 0xa9c4ae,
   // o app dos códigos no computador do quarto (as mesmas em `ui/appSecreto.css`)
   appSecretoFundo: 0x1b1430,
   appSecretoMenta: 0x9df0cc,

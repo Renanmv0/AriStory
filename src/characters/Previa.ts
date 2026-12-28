@@ -3,6 +3,7 @@ import { CharacterRig } from './CharacterRig';
 import type { CharacterSpec } from './spec';
 import type { Loadout } from '../core/types';
 import { ITENS } from '../world/itens';
+import { caixaDe } from '../world/medirPeca';
 import type { TintaDaPeca } from '../world/tintas';
 
 /**
@@ -103,6 +104,17 @@ export class Previa {
     // o chapeu de campeao nao e roupa, e peca do RIG (`setCampeao`): sem isto
     // o boneco vestia o chapeu na vaga e aparecia de cabeca vazia
     this.rig?.setCampeao(loadout.cabeca === ITENS.chapeuPingPong.id);
+    this.medirOTopo();
+  }
+
+  /** até onde o que ele veste sobe, do meio do corpo: o chapéu de cozinheiro e o de bruxo eram cortados no alto da moldura */
+  private topo = 0;
+  private topoNaTela = 0;
+  private medirOTopo(): void {
+    if (!this.rig) return;
+    this.rig.group.updateMatrixWorld(true);
+    this.topo = caixaDe([this.rig.pedacos.cabeca]).max.y;
+    if (!this.topoNaTela) this.topoNaTela = this.topo;
   }
 
   /** o chaveiro que ele leva na cintura (`null` tira) */
@@ -180,9 +192,13 @@ export class Previa {
      * altura (`mostrar`) continua mandando.
      */
     const alto = this.spec?.height ?? 1.7;
-    const largura = alto * 0.58;
+    const largura = alto * 0.64;
     const pelaLargura = largura / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect);
-    this.camera.position.z = Math.max(alto * 2.28, pelaLargura);
+    // o chapéu alto: a câmera sobe metade do que falta e recua até caber (deslizando, para o boneco não dar um pulo ao vestir)
+    this.topoNaTela += (this.topo - this.topoNaTela) * 0.18;
+    const sobra = Math.max(0, this.topoNaTela - alto * 0.545);
+    this.camera.position.set(0, alto * 0.04 + sobra / 2, Math.max(alto * 2.28 + sobra * 1.95, pelaLargura));
+    this.camera.lookAt(0, sobra / 2, 0);
     if (this.naCintura) {
       // do peito ao joelho, um pouco de cima
       const perto = Math.max(alto * 1.02, (alto * 0.36) / (2 * Math.tan(THREE.MathUtils.degToRad(this.camera.fov / 2)) * this.camera.aspect));

@@ -5,6 +5,8 @@
   --paper-warm: #fff2e0;
   --accent: #ff7a9c;
   --accent-deep: #e2557c;
+  /* o rosa de onde vai LETRA (branca em cima dele, ou ele em cima do papel): os dois de cima não dão contraste para ler */
+  --accent-letra: #c43862;
   --gold: #ffc94d;
   --shadow: 0 10px 30px rgba(53, 48, 74, 0.22);
   --radius: 18px;
@@ -284,7 +286,7 @@ html, body {
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.7);
   font-size: 12px;
-  color: var(--voz-texto, var(--accent-deep));
+  color: var(--voz-texto, var(--accent-letra));
   font-weight: 800;
   animation: nudge 1.1s ease-in-out infinite;
 }
@@ -348,9 +350,9 @@ html, body {
   font-size: 12px;
   font-weight: 800;
   color: #fff;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.4);
-  opacity: 0.85;
 }
+/* cada dica na sua plaquinha escura: solta, a letra branca sumia no quarto claro e na neve */
+.hints > div { width: max-content; padding: 3px 10px; border-radius: 999px; background: rgba(53, 48, 74, 0.74); }
 .hints.hide { opacity: 0; transition: opacity 0.4s ease; }
 /* no celular a lista de teclas não serve para nada: vale a dica do dedo */
 .hints .toque { display: none; }
@@ -469,7 +471,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   padding: 10px 18px;
   border: none;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -815,7 +817,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   display: none;
 }
 .memorias.tem-mais .folhear { display: block; }
-.memorias .folhear:hover { background: var(--accent); color: #fff; }
+.memorias .folhear:hover { background: var(--accent-letra); color: #fff; }
 .memorias .pontos {
   display: flex;
   gap: 7px;
@@ -846,7 +848,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   padding: 10px 18px;
   border: none;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -965,7 +967,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   font-weight: 800;
   letter-spacing: 0.04em;
   color: #fff;
-  background: var(--accent-deep);
+  background: var(--accent-letra);
   padding: 1px 7px;
   border-radius: 999px;
 }
@@ -1003,12 +1005,12 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   border: 2px solid rgba(226, 85, 124, 0.4);
   border-radius: 999px;
   background: var(--paper);
-  color: var(--accent-deep);
+  color: var(--accent-letra);
   font: inherit;
   font-weight: 800;
   cursor: pointer;
 }
-.mochila .descarte .descartar-sim { display: none; background: var(--accent-deep); color: #fff; border-color: transparent; }
+.mochila .descarte .descartar-sim { display: none; background: var(--accent-letra); color: #fff; border-color: transparent; }
 .mochila .descarte.confirmando .descartar { display: none; }
 .mochila .descarte.confirmando .descartar-sim { display: inline-block; }
 
@@ -1017,7 +1019,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   padding: 10px 18px;
   border: none;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -1454,14 +1456,15 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   padding: 12px 18px;
   border: none;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   font: inherit;
   font-weight: 800;
   cursor: pointer;
 }
-/* o rosa é só do "recomeçar", que é a ação com peso; o resto é neutro */
+/* o rosa é do "voltar pro jogo", que é o que mais se aperta; o resto é neutro, e o recomeçar é uma linha miúda no pé */
 .menu .som-btn,
+body.com-caderno .menu .caderno-btn,
 .menu .controles-btn,
 .menu .backup-btn {
   margin-bottom: 10px;
@@ -1469,14 +1472,33 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   color: var(--ink);
 }
 .menu .som-btn.desligado { color: var(--ink-soft); }
-.menu .close {
-  margin-top: 10px;
-  background: var(--paper-warm);
+.menu .close { margin-bottom: 10px; }
+.menu .recomecar {
+  width: auto;
+  min-height: 44px;
+  margin-top: 2px;
+  padding: 6px 16px;
+  background: none;
   color: var(--ink-soft);
+  font-size: 14px;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+/* no celular deitado: duas colunas, para o "voltar" e o "recomeçar" caberem sem rolar */
+@media (max-height: 520px) and (orientation: landscape) {
+  .menu .sheet { width: min(620px, calc(100% - 24px)); max-height: calc(100% - 16px); padding: 14px 18px; display: grid; grid-template-columns: 1fr 1fr; gap: 8px 10px; }
+  .menu .sheet > * { grid-column: 1 / -1; }
+  .menu .sheet > button:not(.recomecar):not(.close) { grid-column: auto; margin: 0; }
+  .menu .close { margin: 0; }
+  .menu .recomecar { justify-self: center; margin: -4px 0 0; min-height: 36px; }
+  .menu h2 { font-size: 22px; }
+  .menu .sub { margin: -6px 0 2px; }
+  .menu.perguntando .sheet > button:not(.close) { display: none; }
 }
 /* a confirmação toma o lugar do botão: um clique não apaga o diário sozinho */
 .menu .confirma { display: none; }
 .menu.perguntando .recomecar { display: none; }
+.menu.perguntando .close { background: var(--paper-warm); color: var(--ink); }
 .menu.perguntando .confirma { display: block; }
 .menu .confirma p {
   margin: 0 0 12px;
@@ -1490,7 +1512,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
 
 /* a conta na nuvem (ui/painelDaConta.ts): o botão e a vista, como os do backup */
 .menu .conta-btn { margin-bottom: 10px; background: var(--paper-warm); color: var(--ink); }
-.menu .conta-btn.pendente { background: var(--accent); color: #fff; }
+.menu .conta-btn.pendente { background: var(--accent-letra); color: #fff; }
 .menu .conta { display: none; text-align: left; }
 .menu.vendo-conta .som-btn,
 .menu.vendo-conta .controles-btn,
@@ -1508,12 +1530,12 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
 .menu .conta .quem small { color: var(--ink-soft); }
 .menu .conta .estado { margin: 0 0 8px; font-size: 13px; font-weight: 800; color: #2e9a5b; }
 .menu .conta .estado small { font-weight: 700; color: var(--ink-soft); }
-.menu .conta .estado.erro { color: var(--accent-deep); }
+.menu .conta .estado.erro { color: var(--accent-letra); }
 .menu .conta button { margin-bottom: 8px; background: var(--paper-warm); color: var(--ink); }
-.menu .conta button.entrar { background: var(--accent); color: #fff; }
+.menu .conta button.entrar { background: var(--accent-letra); color: #fff; }
 .menu .conta button.entrar b {
   display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 6px;
-  border-radius: 50%; background: #fff; color: var(--accent); font-size: 13px;
+  border-radius: 50%; background: #fff; color: var(--accent-letra); font-size: 13px;
 }
 .menu .conta button:disabled { opacity: 0.55; cursor: default; }
 .menu .conta .pergunta .titulo { margin: 4px 0 6px; font-size: 15px; font-weight: 800; color: var(--ink); }
@@ -1522,7 +1544,7 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
   border-radius: 14px; background: var(--paper-warm); font-size: 13px; font-weight: 700; color: var(--ink);
 }
 .menu .conta .pergunta .lado small { color: var(--ink-soft); font-weight: 700; }
-.menu .conta .pergunta button.usar-conta { background: var(--accent); color: #fff; }
+.menu .conta .pergunta button.usar-conta { background: var(--accent-letra); color: #fff; }
 /* sem resposta "certa" (a primeira vez, a outra conta): nenhum dos dois em destaque */
 .menu .conta .pergunta.neutra button.usar-conta { background: var(--paper-warm); color: var(--ink); }
 /* o "Recomeçar" com conta avisa que a conta continua guardada */
@@ -1544,9 +1566,9 @@ body.touch-device #ui:has(.scene-card.show) .proximo-passo.show { opacity: 0; po
 .menu .backup .aviso { margin: 0 0 10px; font-size: 13px; font-weight: 700; line-height: 1.45; color: var(--ink-soft); }
 .menu .backup .aviso { margin-top: 8px; }
 .menu .backup button { margin-bottom: 8px; background: var(--paper-warm); color: var(--ink); }
-.menu .backup button.restaurar.confirmando { background: var(--accent); color: #fff; }
+.menu .backup button.restaurar.confirmando { background: var(--accent-letra); color: #fff; }
 .menu .backup .estado { margin: 2px 0 6px; min-height: 1em; font-size: 13px; font-weight: 800; color: #2e9a5b; }
-.menu .backup .estado.erro { color: var(--accent-deep); }
+.menu .backup .estado.erro { color: var(--accent-letra); }
 .menu .backup textarea {
   width: 100%;
   box-sizing: border-box;
@@ -1640,6 +1662,16 @@ body.tela-aberta .touch { display: none; }
 .touch button.bag-btn { right: 18px; bottom: 150px; width: 40px; height: 40px; font-size: 16px; }
 .touch button.journal-btn { right: 18px; bottom: 198px; width: 40px; height: 40px; font-size: 16px; }
 
+/* conversando, mochila, diário e trocar não servem para nada (e ficavam em cima da fala e das escolhas): só o ✨ fica */
+.touch button { transition: opacity 0.18s ease; }
+:has(> .dialogue.show) > .touch .swap-btn,
+:has(> .dialogue.show) > .touch .bag-btn,
+:has(> .dialogue.show) > .touch .journal-btn,
+:has(> .dialogue.show) > .touch .caderno-touch { opacity: 0; pointer-events: none; }
+/* e o balão mostra o botão que existe ali, em vez da tecla E */
+body.touch-device .prompt .key { min-width: 32px; padding: 0 4px; border-radius: 50%; font-size: 0; }
+body.touch-device .prompt .key::after { content: '✨'; font-size: 15px; }
+
 /* corredor livre à direita: o texto e os botões de escolha nunca correm por
    baixo dos botões redondos */
 body.touch-device .dialogue { padding-right: 76px; }
@@ -1726,7 +1758,7 @@ body.touch-device .dialogue .next { right: 84px; }
 }
 .dialogue .escolhas button:hover { transform: translateY(-1px); }
 .dialogue .escolhas button.sel {
-  background: var(--accent);
+  background: var(--accent-letra);
   border-color: var(--accent-deep);
   color: #fff;
 }
@@ -1863,7 +1895,7 @@ body.touch-device .dialogue .next { right: 84px; }
   transition: background 0.15s ease, color 0.15s ease;
 }
 .armario .quem button.ativo {
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   box-shadow: 0 2px 8px rgba(226, 85, 124, 0.35);
   cursor: default;
@@ -1884,7 +1916,7 @@ body.touch-device .dialogue .next { right: 84px; }
   white-space: nowrap;
 }
 @media (hover: hover) {
-  .armario .close:hover { background: var(--accent); color: #fff; }
+  .armario .close:hover { background: var(--accent-letra); color: #fff; }
 }
 
 .armario .sub {
@@ -2077,7 +2109,7 @@ body.touch-device .dialogue .next { right: 84px; }
   font-size: 10px;
   font-style: normal;
   font-weight: 800;
-  color: var(--accent-deep);
+  color: var(--accent-letra);
 }
 .armario .parte.cheio {
   border-style: solid;
@@ -2143,7 +2175,7 @@ body.touch-device .dialogue .next { right: 84px; }
 }
 .armario .filtro button.ativo {
   border-color: var(--accent);
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
 }
 .armario .filtro button.ativo span { background: rgba(255, 255, 255, 0.3); }
@@ -2247,7 +2279,7 @@ body.touch-device .dialogue .next { right: 84px; }
 .armario .conjunto b { font-size: 13px; font-weight: 800; text-align: center; line-height: 1.15; }
 .armario .conjunto small { font-size: 11px; font-weight: 700; color: var(--ink-soft); text-align: center; }
 .armario .conjunto.vestida { border-color: var(--accent); background: linear-gradient(180deg, #fff, #fdeef4); }
-.armario .conjunto.vestida small { color: var(--accent-deep); }
+.armario .conjunto.vestida small { color: var(--accent-letra); }
 @media (hover: hover) {
   .armario .conjunto:hover {
     transform: translateY(-2px);
@@ -2418,7 +2450,7 @@ body.touch-device .dialogue .next { right: 84px; }
   font-weight: 800;
   cursor: pointer;
 }
-.armario .traje button.ativo { background: var(--accent); color: #fff; }
+.armario .traje button.ativo { background: var(--accent-letra); color: #fff; }
 
 /* na aba de piscina a prova é o palco e, embaixo dele, a ficha da peça provada */
 .armario.aba-piscina .prova {
@@ -2446,14 +2478,14 @@ body.touch-device .dialogue .next { right: 84px; }
   margin-top: 2px;
   font-size: 22px;
   font-weight: 900;
-  color: var(--accent-deep);
+  color: var(--accent-letra);
 }
 .armario .ficha .agir {
   margin-top: 4px;
   padding: 11px 16px;
   border: none;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -2475,7 +2507,7 @@ body.touch-device .dialogue .next { right: 84px; }
   font-style: normal;
   font-size: 12px;
   font-weight: 900;
-  color: var(--accent-deep);
+  color: var(--accent-letra);
 }
 .armario .produto.provando {
   border-color: var(--accent-deep);
@@ -2692,14 +2724,14 @@ body.touch-device .dialogue .next { right: 84px; }
   margin-top: 2px;
   font-size: 26px;
   font-weight: 900;
-  color: var(--accent-deep);
+  color: var(--accent-letra);
 }
 .loja .comprar {
   margin-top: 6px;
   padding: 11px 16px;
   border: none;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -2747,7 +2779,7 @@ body.touch-device .dialogue .next { right: 84px; }
   font-style: normal;
   font-size: 12px;
   font-weight: 900;
-  color: var(--accent-deep);
+  color: var(--accent-letra);
 }
 .loja .peca:hover { transform: translateY(-2px); border-color: var(--accent-deep); }
 .loja .peca.provando {
@@ -2772,7 +2804,7 @@ body.touch-device .dialogue .next { right: 84px; }
   padding: 10px 18px;
   border: none;
   border-radius: 999px;
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   font: inherit;
   font-weight: 800;
@@ -2834,7 +2866,7 @@ body.touch-device .dialogue .next { right: 84px; }
 }
 .armario .atelie-ficha .nome { font-size: 17px; line-height: 1.2; }
 .armario .atelie-ficha .nota { display: block; color: var(--ink-soft); font-weight: 700; font-size: 12px; line-height: 1.3; }
-.armario .atelie-ficha .preco { font-size: 24px; font-weight: 900; color: var(--accent-deep); }
+.armario .atelie-ficha .preco { font-size: 24px; font-weight: 900; color: var(--accent-letra); }
 .armario .atelie-ficha .dica-atelie { margin: 0; font-size: 12px; font-weight: 700; color: var(--ink-soft); }
 .armario .atelie-ficha .aviso { margin: 0; min-height: 14px; font-size: 12px; font-weight: 800; color: #a8474f; }
 .armario .atelie-ficha .saldo { align-self: flex-start; }
@@ -2917,7 +2949,7 @@ body.touch-device .dialogue .next { right: 84px; }
 .armario .atelie-ficha .vestir-agora { background: #3f9f8f; color: #fff; }
 .armario .atelie-ficha .acoes button:disabled { opacity: 0.55; cursor: default; }
 .armario .atelie-ficha .vestir-agora:disabled { background: rgba(63, 159, 143, 0.18); color: #2f7d70; opacity: 1; }
-.armario .atelie-ficha .outra-peca { flex: 0 0 auto; align-self: flex-start; background: transparent; padding: 2px 4px; color: var(--accent-deep); }
+.armario .atelie-ficha .outra-peca { flex: 0 0 auto; align-self: flex-start; background: transparent; padding: 2px 4px; color: var(--accent-letra); }
 
 /* a lista de peças do ateliê: o cartão pinta a cor de hoje, e o canto o detalhe */
 .armario .peca-tingivel .icone[data-com-detalhe] {
@@ -2927,7 +2959,7 @@ body.touch-device .dialogue .next { right: 84px; }
   font-size: 10px;
   font-style: normal;
   font-weight: 800;
-  color: var(--accent-deep);
+  color: var(--accent-letra);
 }
 .armario .peca-tingivel.pintada { border-color: rgba(255, 122, 156, 0.55); }
 
@@ -3023,7 +3055,7 @@ body.touch-device .dialogue .next { right: 84px; }
   width: 18px;
   height: 18px;
   border-radius: 50%;
-  background: var(--accent);
+  background: var(--accent-letra);
   color: #fff;
   font-size: 11px;
   font-weight: 900;
@@ -3059,7 +3091,7 @@ body.touch-device .dialogue .next { right: 84px; }
 .armario .convite h4 { margin: 0 0 8px; font-size: 18px; }
 .armario .convite p { margin: 0 0 8px; font-size: 14px; font-weight: 600; line-height: 1.45; }
 .armario .convite ul { margin: 0 0 10px; padding-left: 20px; font-size: 13px; line-height: 1.6; }
-.armario .convite .uma-vez { margin: 0; color: var(--accent-deep); font-weight: 800; }
+.armario .convite .uma-vez { margin: 0; color: var(--accent-letra); font-weight: 800; }
 .armario .fita-de-cores {
   display: grid;
   grid-template-columns: repeat(13, 1fr);
@@ -4179,7 +4211,6 @@ body.touch-device .dialogue .next { right: 84px; }
   display: flex;
   flex-direction: column;
   align-items: center;
-  justify-content: center;
   gap: clamp(10px, 2.2vh, 22px);
   padding: 18px 16px;
   overflow-y: auto;
@@ -4297,6 +4328,10 @@ body.touch-device .dialogue .next { right: 84px; }
   padding-top: 16px;
   perspective: 1200px;
 }
+
+/* tela baixa: centralizada por `justify-content`, a sobra de cima ficava fora do alcance da rolagem (a carta cortada em cima) */
+.cartas-do-jardim > :first-child { margin-top: auto; }
+.cartas-do-jardim > :last-child { margin-bottom: auto; }
 
 /* ============================================================ A CARTA */
 .carta-jardim {
@@ -4680,7 +4715,7 @@ body.touch-device .dialogue .next { right: 84px; }
   font-size: 16px;
   font-weight: 900;
   color: #fff;
-  background: var(--accent);
+  background: var(--accent-letra);
   box-shadow: 0 5px 0 var(--accent-deep), 0 8px 18px rgba(0, 0, 0, 0.3);
   cursor: pointer;
   transition: transform 0.12s ease, background 0.2s ease, box-shadow 0.2s ease;
@@ -4742,6 +4777,31 @@ body.touch-device .dialogue .next { right: 84px; }
   .cartas-do-jardim .nivel { font-size: 26px; }
   .cartas-do-jardim .dica { display: none; }
   .cartas-do-jardim.show .carta-jardim.marcada { transform: translateX(6px) scale(1.02); }
+}
+
+/* o celular DEITADO: as três cartas inteiras de uma vez, lado a lado, com o medalhão ao lado do nome */
+@media (max-height: 520px) and (orientation: landscape) {
+  .cartas-do-jardim { gap: 5px; padding: 6px 12px; }
+  .cartas-do-jardim .cabeca { display: flex; align-items: center; gap: 26px; }
+  .cartas-do-jardim .guirlanda, .cartas-do-jardim .subiu, .cartas-do-jardim .dica { display: none; }
+  .cartas-do-jardim .nivel { margin: 0; padding: 3px 16px; font-size: 18px; }
+  .cartas-do-jardim .sub { margin: 0; font-size: 14px; }
+  .cartas-do-jardim .mesa { gap: 10px; padding-top: 7px; }
+  .carta-jardim { width: min(246px, 31.5vw); min-height: 0; padding: 4px; border-radius: 15px; }
+  .carta-jardim .miolo { display: grid; grid-template-columns: 44px minmax(0, 1fr); grid-template-rows: auto auto 1fr auto; column-gap: 8px; align-items: center; padding: 0 8px 5px; border-radius: 11px; }
+  .carta-jardim .canto { display: none; }
+  .carta-jardim .fita { grid-column: 1 / -1; width: calc(100% + 16px); margin: 0 -8px; padding: 2px 8px 3px; font-size: 11px; }
+  .carta-jardim .medalhao { grid-area: 2 / 1; width: 42px; height: 42px; margin: 5px 0 0; }
+  .carta-jardim .emoji { font-size: 22px; }
+  .carta-jardim .corpo { display: contents; }
+  .carta-jardim .nome { grid-area: 2 / 2; margin-top: 5px; text-align: left; font-size: 15px; line-height: 1.1; }
+  .carta-jardim .degraus { display: none; }
+  .carta-jardim .texto { grid-column: 1 / -1; align-self: start; margin-top: 5px; padding: 4px 6px; font-size: 13px; line-height: 1.25; }
+  .carta-jardim .selos { grid-column: 1 / -1; margin-top: 3px; }
+  .carta-jardim .rodape { grid-column: 1 / -1; margin-top: 4px; padding-top: 3px; }
+  .cartas-do-jardim.show .carta-jardim.marcada { transform: translateY(-3px) scale(1.02); }
+  .cartas-do-jardim .pe { flex-direction: row; gap: 12px; }
+  .cartas-do-jardim .pegar { min-height: 40px; padding: 6px 22px; font-size: 15px; }
 }
 
 /* ================================================= A BARRA DE EXPERIÊNCIA
@@ -8469,6 +8529,8 @@ body.portaria-aberta .prompt { display: none !important; }
 /* o 📒: só depois de a Estella dar o caderno, logo acima do 📖 */
 .touch button.caderno-touch { display: none; right: 18px; bottom: 246px; width: 40px; height: 40px; font-size: 16px; }
 body.com-caderno .touch button.caderno-touch { display: block; }
+/* deitado a pilha não tem altura para ele (ficava embaixo do botão de girar): vai para o lado da mochila */
+@media (max-height: 520px) and (orientation: landscape) { .touch button.caderno-touch { right: 68px; bottom: 150px; } }
 .menu .caderno-btn { display: none; }
 body.com-caderno .menu .caderno-btn { display: block; }
 /* no celular em pé, a folha vira uma gaveta embaixo: a metade de cima é o jogo */

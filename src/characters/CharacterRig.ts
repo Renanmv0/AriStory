@@ -1606,6 +1606,20 @@ export class CharacterRig {
     if (mudou) this.assentarChaveiro(); // o pano da cintura é outro
   }
 
+  /**
+   * Os pedaços do corpo, para o ESTÚDIO DE RETRATOS (`world/retratoDeRoupa.ts`) mostrar só a parte que veste a peça: o manequim
+   * sem cabeça de um vestido, só a cabeça de um chapéu, só os pés de um sapato.
+   */
+  get pedacos(): { cabeca: THREE.Group; bracos: THREE.Group[]; pernas: THREE.Group[]; corpo: THREE.Group; rosto: THREE.Object3D[]; cabelo: THREE.Object3D[]; roupa(slot: SlotRoupa): readonly THREE.Object3D[] } {
+    const fora = new Set<THREE.Object3D>([...this.cabelo, ...[...this.extras.values()].flat(), this.chapeu]);
+    return {
+      cabeca: this.head, bracos: [this.armL, this.armR], pernas: [this.legL, this.legR], corpo: this.body, cabelo: this.cabelo,
+      // (os dois primeiros filhos da cabeça são o pescoço e o crânio; o resto é a cara)
+      rosto: this.head.children.slice(2).filter((o) => !fora.has(o)),
+      roupa: (slot) => this.extras.get(slot) ?? [],
+    };
+  }
+
   /** O que este corpo esta vestindo agora. */
   get roupaAtual(): Loadout {
     const l: Loadout = {};

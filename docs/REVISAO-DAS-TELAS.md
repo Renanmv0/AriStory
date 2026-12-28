@@ -6,16 +6,20 @@
 
 ## COMECE AQUI
 
-**Decisão do Renan (2026-12-23): estas são as PRIMEIRAS mudanças a fazer depois do evento de Natal.** Até ele dizer
-que o Natal acabou (ou mandar começar antes), nada daqui é feito. Estado: **só análise, nada implementado.**
+**Decisão do Renan (2026-12-23): estas são as PRIMEIRAS mudanças a fazer depois do evento de Natal.** Em 2026-12-28 ele mandou
+começar ("deixe-as muito bonitas e detalhadas"). Estado: **o item 1 inteiro e a primeira tela do item 2 (o guarda-roupa de casa)
+estão no jogo. O próximo passo é ELE aprovar o estilo do guarda-roupa**; aprovado, seguem os vestiários, o ateliê e as araras, e
+depois os itens 3 a 8.
 
 - A revisão com as fotos e os três rascunhos (armário, menu e diário): abra `docs/revisao-das-telas/index.html` no
   navegador. A mesma página está em https://claude.ai/artifact/5jAqQ8UoYJxGDWLEcEPoUg (só o Renan abre).
 - O pedido dele, literal: "ficar mais visualmente agradável, ficar com menos cara de IA, mas não é necessário, só um
   toque a mais isso". É o jogo inteiro, o normal, e não só o Natal.
 - **Uma tela por vez**, com foto de antes e depois no computador e no celular (em pé e deitado). O estilo ainda NÃO foi
-  aprovado: os rascunhos são sugestão minha, e a primeira tela pronta é que ele aprova.
-- Ele ainda não escolheu por onde começar. A minha sugestão foi o item 1 e depois o 2: pergunte na hora.
+  aprovado: a primeira tela pronta (o guarda-roupa) é que ele aprova.
+- O que já serve às próximas: `--accent-letra` (o rosa de onde vai letra), `ui/primeiraVez.ts` (a frase de ajuda só na primeira
+  visita), os desenhos de cada parte do corpo (`DESENHO_DA_PARTE`), e `porRetrato(moldura, peca, tinta)` para pôr a foto de
+  qualquer roupa em qualquer cartão. Teste: `scripts/guardaRoupa.mjs`.
 
 ## A ideia
 
@@ -27,27 +31,30 @@ primeiras.
 
 ## A ordem sugerida
 
-### 1. Consertar o que atrapalha (pequeno)
+### 1. Consertar o que atrapalha (pequeno) — FEITO em 2026-12-28
 
-- [ ] Celular: os botões 📖 🎒 🔁 ✨ ficam por cima da caixa de fala e das escolhas. Esconder os três primeiros na conversa.
-- [ ] Celular: o balão de interação mostra a tecla "E" e a fala mostra "clique / E", que não existem lá.
-- [ ] As dicas brancas do alto somem em fundo claro (contraste 1,6 no quarto).
-- [ ] Celular deitado: o menu corta no "Recomeçar" e o "voltar pro jogo" fica escondido embaixo.
-- [ ] Celular deitado: as cartas do jardim aparecem cortadas em cima e embaixo na foto (conferir se dá para rolar).
-- [ ] Guarda-roupa: chapéu alto (cozinheiro, bruxo) sai cortado no alto do boneco (`characters/Previa.ts`).
-- [ ] Ateliê: o texto diz que prêmios e uniformes "ficam com as cores deles" (dois lugares em `ui/atelie.ts`). Mudou em
+- [x] Celular: os botões 📖 🎒 🔁 ✨ ficam por cima da caixa de fala e das escolhas. Esconder os três primeiros na conversa.
+- [x] Celular: o balão de interação mostra a tecla "E" e a fala mostra "clique / E", que não existem lá.
+- [x] As dicas brancas do alto somem em fundo claro (contraste 1,6 no quarto).
+- [x] Celular deitado: o menu corta no "Recomeçar" e o "voltar pro jogo" fica escondido embaixo.
+- [x] Celular deitado: as cartas do jardim aparecem cortadas em cima e embaixo na foto (conferir se dá para rolar).
+- [x] Guarda-roupa: chapéu alto (cozinheiro, bruxo) sai cortado no alto do boneco (`characters/Previa.ts`).
+- [x] Ateliê: o texto diz que prêmios e uniformes "ficam com as cores deles" (dois lugares em `ui/atelie.ts`). Mudou em
       2026-12-15: hoje só as peças de `PECAS_SEM_TINTA` (`world/tintas.ts`) ficam de fora.
-- [ ] "Recomeçar o jogo" é o único botão rosa do menu. Destacar o "voltar pro jogo" e deixar o recomeçar pequeno, no fim.
-- [ ] Letra branca no rosa `--accent` tem contraste 2,5 (o recomendado é 4,5): um rosa mais escuro só onde vai letra.
-- [ ] Armário no celular: letras de 9 e 10 px nas vagas, e botões de 28 px de altura (o confortável é ~44).
+- [x] "Recomeçar o jogo" é o único botão rosa do menu. Destacar o "voltar pro jogo" e deixar o recomeçar pequeno, no fim.
+- [x] Letra branca no rosa `--accent` tem contraste 2,5 (o recomendado é 4,5): um rosa mais escuro só onde vai letra.
+- [x] Armário no celular: letras de 9 e 10 px nas vagas, e botões de 28 px de altura (o confortável é ~44).
 
-### 2. Retrato de verdade em cada roupa (grande, o maior ganho)
+### 2. Retrato de verdade em cada roupa (grande, o maior ganho) — o GUARDA-ROUPA DE CASA feito em 2026-12-28
 
 - [ ] Guarda-roupa, vestiários do clube e da escola, ateliê e araras da boutique: a foto do MODELO no lugar do retângulo
       com emoji (são 223 peças no armário cheio). A lojinha da Josefina e o Papita já fazem assim com os enfeites
       (`retratoDaDecoracao`, `world/decoracoes.ts`). Fotografar só o que está na tela e guardar, para não pesar no celular;
       a peça tingida pede foto nova.
-- [ ] Cada lugar com a sua cara: madeira e porta verde no quarto do Ari, armário de metal no clube, azul e amarelo na
+- [x] O guarda-roupa de casa (`ui/guardaRoupa.css`, `ui/armarioDeMadeira.ts`, os retratos em `world/retratoDeRoupa.ts`): o móvel
+      do quarto na tela — a cornija, a porta verde com o espelho em arco, os seis nichos com ícone desenhado, o varão e as
+      prateleiras; as folhas abrem ao entrar. **O Renan ainda vai aprovar este estilo**; só depois os outros lugares.
+- [ ] Cada lugar com a sua cara (os outros): madeira e porta verde no quarto do Ari, armário de metal no clube, azul e amarelo na
       escola, cabide e etiqueta na boutique, potes de tinta no ateliê.
 - [ ] Trocar as seis caixas pontilhadas de "vazio" por ícones pequenos em volta do boneco; "Comprar" e "Vestir" só aparecem
       com uma peça escolhida.

@@ -329,6 +329,15 @@ Peça nova não pede nada disso: o painel se desenha pela ficha.
 Com a moldura alta e fina, o `Previa` recua a câmera até caber a LARGURA do
 boneco (o cabelo do Ari e os braços abertos), não só a altura.
 
+### O guarda-roupa de casa é o MÓVEL, e cada cartão é o retrato da peça
+
+Desde 2026-12-28 (`docs/REVISAO-DAS-TELAS.md`, §2) o modo `casa` tem o próprio estilo (`.armario.modo-casa`, em
+`ui/guardaRoupa.css`; as texturas e os ícones em `ui/armarioDeMadeira.ts`), e o emoji deu lugar à FOTO da peça num manequim de
+linho (`world/retratoDeRoupa.ts`). **Peça nova não pede nada**: a foto sai da ficha, vestida e enquadrada pela vaga (chapéu na
+cabeça, vestido no busto, sapato no pé, `nasCostas` de costas), e a tinta do ateliê ganha foto própria. O que olhar na foto de
+uma peça nova: ela inteira no quadro e lida de primeira. Vestiários, ateliê e araras ainda estão no jeito antigo.
+Teste: `scripts/guardaRoupa.mjs` (`SO=fotos` confere o catálogo inteiro).
+
 ## Pele à mostra: `bracosNus` e `pernasNuas`
 
 A peça não pode dizer "cor de pele" — a pele é do personagem

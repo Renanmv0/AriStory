@@ -339,10 +339,11 @@ ofurô, a rede, a fogueira, a roda de cogumelos). E os CHAVEIROS da cintura (ped
 Natal de 2026 (a história acabada, as roupas dos dois, as memórias, o baú, os reais e o caderno) e as fantasias do Halloween (sem religar o evento). Os
 códigos moram em `src/eventos/codigos/`. **O REPOSITÓRIO É PÚBLICO: o código em si NUNCA é escrito nele** (nem em comentário, teste, documento ou commit), só o
 embaralho; quem sabe os códigos é o Renan. Como criar um: `docs/CODIGOS.md`. **Evento novo que acaba ganha o seu código.**
-**A REVISÃO DAS TELAS (2026-12-23) é a PRIMEIRA coisa a fazer depois do evento de Natal** (decisão do Renan): menus,
-armários, mochila, diário e o resto das telas, em `docs/REVISAO-DAS-TELAS.md` (abre com um "COMECE AQUI", a lista por
-ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/index.html`. Só análise até aqui, nada
-implementado; o estilo ele aprova na primeira tela pronta.
+**A REVISÃO DAS TELAS (2026-12-23)** está EM ANDAMENTO desde 2026-12-28 (o Renan mandou começar: "deixe-as muito bonitas e
+detalhadas"): menus, armários, mochila, diário e o resto, em `docs/REVISAO-DAS-TELAS.md` (abre com um "COMECE AQUI", a lista por
+ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/index.html`. Feitos: os consertos pequenos e o
+GUARDA-ROUPA DE CASA (o móvel de madeira, com o retrato de cada roupa num manequim: `world/retratoDeRoupa.ts`). Uma tela por vez,
+e o estilo ele aprova no guarda-roupa antes das próximas.
 Junto dela, também para DEPOIS do Natal e só no papel: o CALENDÁRIO DE PAREDE (os eventos, reviver os que já passaram e as
 datas dos dois), em `docs/CALENDARIO-DE-EVENTOS.md`, com as perguntas ao Renan.
 `ONIBUS.md` são os PONTOS DE ÔNIBUS e as linhas (pedido do Renan, 2026-12-25, no jogo oficial): cada ônibus anda UMA
@@ -592,6 +593,7 @@ node scripts/banco.mjs   /tmp/bn    # sentar nos bancos: de maos dadas e pernas 
 node scripts/roupas.mjs  /tmp/rp    # guarda-roupa: as vagas sem mexer na animacao
 node scripts/vagas.mjs   /tmp/vg    # as 6 vagas (maos e acessorio no pai certo), a bermuda vestida no parque, o banho no clube, a mochila e o armario com 6, e save antigo de 4 vagas
 node scripts/vestimenta.mjs /tmp/vt # onde cada roupa pode morar, e o armario por parte
+node scripts/guardaRoupa.mjs /tmp/gr # o guarda-roupa de casa (o móvel de madeira) e os RETRATOS das roupas: as 263 peças saem na foto e a tingida ganha outra; a tela no computador, no celular em pé e deitado (só o que aparece é fotografado, letra de 13 px para cima, botão alto o bastante, nada fora da folha, vestir, tirar, o chapéu alto inteiro no espelho, os conjuntos no manequim). SO=fotos|tela
 node scripts/rolagemDoArmario.mjs   # vestir, tirar e provar uma peca no meio da lista nao manda a lista pro topo (guarda-roupa, vestiario e arara da Estella, no celular)
 node scripts/tinta.mjs   /tmp/ti    # o ateliê de tingimento: toda peça oferecida muda de cor (principal e detalhe; a que declara `tintaDoModelo`/`detalheDoModelo` mudando no MODELO), prêmio, uniforme e fantasia dentro (o Renan liberou em 2026-12-15) e só as quatro temáticas fora, os acessórios (pins, óculos, pulseiras, colar, tiara e as duas mochilas — a do Renan e a de casco —, que são acessórios, escondem o capuz e ficam por fora do moletom), o principal sem mexer no detalhe, por pessoa, os R$ 50 uma vez só, o menu (pintar, detalhes, cor original, vestir, sem pular a rolagem), o F5, o balcão no mezanino com a Estella, e o celular
 node scripts/roupasDoJardim.mjs /tmp/rj # a segunda leva da lojinha da Josefina: luvas, pins, pulseiras, vestidos, camisetas e calças largas nos dois (de frente, costas, andando e sentados) e o chapeu joaninha no cabelo do Renan

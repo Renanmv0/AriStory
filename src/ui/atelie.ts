@@ -208,8 +208,8 @@ export class PainelDoAtelie {
 
   private desenharPecas(d: ConteudoDoAtelie): void {
     if (d.pecas.length === 0) {
-      this.pecas.innerHTML = `<p class="nada">Nenhuma roupa para tingir ainda. Os prêmios e os
-        uniformes ficam com as cores deles — compre uma peça na boutique e volte aqui.</p>`;
+      this.pecas.innerHTML = `<p class="nada">Nenhuma roupa para tingir ainda. Compre uma peça na boutique
+        e volte aqui.</p>`;
       return;
     }
     this.pecas.innerHTML = SLOTS_ROUPA.map((slot, i) => {
@@ -260,7 +260,7 @@ export class PainelDoAtelie {
       f.innerHTML = `
         <b class="nome">Escolha uma roupa</b>
         <small class="nota">toque numa peça da lista: ela aparece no boneco, e a cartela de tintas abre</small>
-        <p class="dica-atelie">Os prêmios dos personagens e os uniformes ficam com as cores deles.</p>`;
+        <p class="dica-atelie">Os prêmios e os uniformes também: só umas poucas peças (como o boné da Gina) ficam com a cor delas.</p>`;
       return;
     }
     const pintada = e.cor !== e.corOriginal || (e.detalhe !== null && e.detalhe !== e.detalheOriginal);

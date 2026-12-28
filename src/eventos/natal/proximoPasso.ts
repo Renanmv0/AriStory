@@ -145,7 +145,7 @@ const DEPOIS_DO_CONVITE: readonly (readonly [string, string])[] = [
 function depoisDaCeia(g: Pick<GameAPI, 'flag'>): string | null {
   if (g.flag(MEIA_NOITE)) return '';
   if (g.flag(NOITE_EM_CASA)) return 'Esperar a meia-noite no sofá da sala de casa.';
-  if (g.flag(PRESENTES_DA_ESCOLA)) return 'Ir para casa esperar a meia-noite: na saída da ceia, do lado da plaquinha do Villa-Lobos.';
+  if (g.flag(PRESENTES_DA_ESCOLA)) return 'Ir para casa esperar a meia-noite: na saída da ceia, do lado da plaquinha do Villa-Lobos (quem já saiu volta pela mesa de piquenique do parque).';
   if (g.flag(CEIA_SERVIDA)) return 'Chamar o Papai Noel: no meio da mesa da ceia.';
   if (g.flag(CHEGADA_DO_CAPY)) return 'Servir o globo do Mano no meio da mesa da ceia.';
   return null;
