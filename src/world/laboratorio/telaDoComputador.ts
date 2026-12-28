@@ -89,6 +89,16 @@ function papita(ctx: CanvasRenderingContext2D, x: number, y: number): void {
   ctx.textAlign = 'start';
 }
 
+/** o app dos códigos (`ui/appSecreto.ts`): a janelinha escura com o cadeado de coração */
+function naoAbra(ctx: CanvasRenderingContext2D, x: number, y: number): void {
+  ctx.fillStyle = css(P.appSecretoFundo); ctx.beginPath(); ctx.roundRect(x, y, 34, 30, 5); ctx.fill();
+  ctx.fillStyle = css(P.appSecretoRosa); ctx.fillRect(x + 4, y + 4, 3, 3);
+  ctx.fillStyle = css(P.appSecretoMenta); ctx.fillRect(x + 9, y + 4, 3, 3);
+  ctx.strokeStyle = css(P.appSecretoMenta); ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(x + 17, y + 14, 4, Math.PI, 0); ctx.stroke();
+  ctx.fillStyle = css(P.appSecretoRosa); ctx.beginPath(); ctx.moveTo(x + 17, y + 27); ctx.bezierCurveTo(x + 5, y + 19, x + 10, y + 11, x + 17, y + 16); ctx.bezierCurveTo(x + 24, y + 11, x + 29, y + 19, x + 17, y + 27); ctx.fill();
+  ctx.fillStyle = '#ffffff'; ctx.font = `700 9px ${FONTE}`; ctx.textAlign = 'center'; ctx.fillText('nao_abra.exe', x + 17, y + 40); ctx.textAlign = 'start';
+}
+
 /**
  * A NOTIFICAÇÃO DE NATAL do Papita (o gatilho do Natal, `eventos/natal/pedidoDeNatal.ts`): o balãozinho no canto da
  * área de trabalho, quicando de leve, e a bolinha vermelha no ícone do app — o que chama a dupla até o computador.
@@ -354,7 +364,7 @@ export function telaDoComputador(largura = 0.72, altura = 0.42, comPapita = fals
       pasta(ctx, 14, 12, 'fotos', false);
       pasta(ctx, 14, 62, 'músicas', false);
       pasta(ctx, 14, 112, 'AriStory_teste', true);
-      if (comPapita) papita(ctx, 84, 12);
+      if (comPapita) { papita(ctx, 84, 12); naoAbra(ctx, 84, 62); }
       // a pasta nova pisca uma estrelinha
       if (Math.floor(tempo * 2) % 2 === 0) {
         ctx.fillStyle = css(P.labAmarelo);

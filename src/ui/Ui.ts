@@ -10,6 +10,7 @@ import { CadernoDeFigurinos, type ConteudoDoCaderno } from './cadernoDeFigurinos
 import { PainelDeChaveiros, type ConteudoDosChaveiros } from './painelDeChaveiros';
 import { retratoDoChaveiro } from '../world/chaveiros';
 import { chaveiroPorId } from '../world/chaveirosData';
+import type { CofreDeCodigos } from './appSecreto';
 import { PainelDoQuintal, type ConteudoDoBau, type ConteudoDoComputador, type SaidaDoBau, type SaidaDoComputador } from './painelDoQuintal';
 import { Apostila, type PedidoDaApostila } from './apostila';
 import { BebitoBook, type PedidoDoBebitoBook, type ResultadoDoBebitoBook } from './bebitoBook';
@@ -1770,9 +1771,9 @@ export class Ui {
   }
 
   abrirComputador(
-    conteudo: ConteudoDoComputador, retrato: (id: string) => string, pedir: (id: string) => ConteudoDoComputador,
+    conteudo: ConteudoDoComputador, retrato: (id: string) => string, pedir: (id: string) => ConteudoDoComputador, codigos: CofreDeCodigos,
   ): Promise<SaidaDoComputador> {
-    const pedido = this.painelDoQuintal.abrirComputador(conteudo, retrato, pedir);
+    const pedido = this.painelDoQuintal.abrirComputador(conteudo, retrato, pedir, codigos);
     this.marcarTelaAberta();
     return pedido.then((saida) => {
       this.marcarTelaAberta();

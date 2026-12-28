@@ -14,6 +14,8 @@ import type {
 } from '../minigames/jardim/tela';
 import type { OQueSaiu } from '../minigames/rodaDagua';
 import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
+import type { CofreDeCodigos } from '../ui/appSecreto';
+import type { PontoDeVolta } from './SaveState';
 import type { EstiloDeRegador } from '../world/regador';
 import type { MemoriaPintada } from '../world/memoriasData';
 import type { FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
@@ -832,7 +834,16 @@ export interface GameAPI {
    * a pasta do laboratório e o Papita Delivery. `pedir` compra uma unidade e
    * devolve o conteúdo novo; resolve quando ela fecha (ou abre o laboratório).
    */
-  abrirComputador(conteudo: ConteudoDoComputador, pedir: (id: string) => ConteudoDoComputador): Promise<SaidaDoComputador>;
+  abrirComputador(conteudo: ConteudoDoComputador, pedir: (id: string) => ConteudoDoComputador, codigos: CofreDeCodigos): Promise<SaidaDoComputador>;
+  /** Põe memórias no diário sem o aviso de cada uma; devolve quantas eram novas (`eventos/codigos/`). */
+  guardarMemorias(lista: readonly Memory[]): number;
+  /** esta peça já foi ganha como prêmio? */
+  jaGanhou(id: string): boolean;
+  /** Guarda o progresso de agora, para o código do computador poder ser desfeito. */
+  guardarPonto(nome: string): boolean;
+  pontoDeVolta(flag: (nome: string) => string): PontoDeVolta | null;
+  /** Volta ao progresso guardado e recarrega o jogo; `false` se não deu. */
+  voltarAoPonto(): boolean;
   /** O baú das ferramentas da garagem: colocar um enfeite guardado ou arrumar o quintal. */
   abrirBauDoQuintal(conteudo: ConteudoDoBau): Promise<SaidaDoBau>;
   /**

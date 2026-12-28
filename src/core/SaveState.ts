@@ -436,6 +436,9 @@ export const CHAVE_DO_SAVE = KEY;
  * nuvem): nenhuma troca apaga um progresso sem deixar ele guardado aqui.
  */
 export const CHAVE_DA_COPIA = `${KEY}.antes`;
+/** o progresso de antes do último código do computador do quarto (`eventos/codigos/`), para dar para desfazer */
+const CHAVE_DO_PONTO = `${KEY}.antesDoCodigo`;
+export interface PontoDeVolta { nome: string; quando: number }
 
 /**
  * A EDIÇÃO DO HALLOWEEN no save de verdade (`eventos/Halloween.ts`).
@@ -676,6 +679,29 @@ export class SaveState {
       return false;
     }
     this.congelado = true;
+    return true;
+  }
+
+  /** guarda o progresso de agora para poder voltar a ele (um só: o mais novo) */
+  guardarPonto(nome: string): boolean {
+    try { localStorage.setItem(CHAVE_DO_PONTO, JSON.stringify({ nome, quando: Date.now(), save: this.emTexto() })); return true; } catch { return false; }
+  }
+  private lerPonto(): (PontoDeVolta & { save: string }) | null {
+    try {
+      const p = JSON.parse(localStorage.getItem(CHAVE_DO_PONTO) ?? 'null') as (PontoDeVolta & { save: string }) | null;
+      return p && typeof p.nome === 'string' && Number.isFinite(p.quando) && typeof p.save === 'string' ? p : null;
+    } catch { return null; }
+  }
+  /** o ponto guardado; só vale se o save de agora tem a marca `flag` dele (outra conta no mesmo aparelho não o vê) */
+  pontoDeVolta(flag: (nome: string) => string): PontoDeVolta | null {
+    const p = this.lerPonto();
+    return p && this.flag(flag(p.nome)) ? { nome: p.nome, quando: p.quando } : null;
+  }
+  /** volta ao ponto guardado (o de agora vai para a cópia de sempre); quem chama recarrega a página */
+  voltarAoPonto(): boolean {
+    const p = this.lerPonto();
+    if (!p || !this.substituirPor(p.save)) return false;
+    try { localStorage.removeItem(CHAVE_DO_PONTO); } catch { /* sem espaço ou sem permissão: o progresso já voltou */ }
     return true;
   }
 

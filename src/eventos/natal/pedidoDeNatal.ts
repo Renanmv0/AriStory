@@ -26,7 +26,7 @@ const MEMORIA = 'natal-2026-pedido-do-papita';
  * no fim da montagem (`encomenda.ts`: "Fui eu que pedi… essa é só a roupa"): é o CARTÃO da última noite
  * (`fimDoNatal.ts`), que fecha a promessa no fim do Natal.
  */
-export function pedidoDeNatalNoQuarto(w: WorldBuilder, quarto: { tela: TelaDoComputador; cadeira: { x: number; z: number } }): void {
+export function pedidoDeNatalNoQuarto(w: WorldBuilder, quarto: { tela: TelaDoComputador; cadeira: { x: number; z: number }; usarOComputador: (g: GameAPI) => void | Promise<void> }): void {
   if (!NATAL_NESTA_PAGINA) return;
   const g0 = w.game;
   if (pedidoFeito(g0)) return;
@@ -202,6 +202,9 @@ export function pedidoDeNatalNoQuarto(w: WorldBuilder, quarto: { tela: TelaDoCom
     priority: 5,
     onInteract: async (g) => {
       if (pedidoFeito(g)) { gatilho.enabled = false; tela.aviso = false; return; }
+      // (o computador de sempre continua à mão: a notificação não tranca a área de trabalho)
+      const qual = await g.ask('Chegou uma notificação do Papita Delivery.', ['🎄 Ver a notificação', '💻 Usar o computador']);
+      if (qual !== 0) { if (qual === 1 && ativa) await quarto.usarOComputador(g); return; }
       gatilho.enabled = false;
       tela.aviso = false;
       await rodar(g);

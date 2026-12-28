@@ -127,6 +127,10 @@ const cena = async (comoRenan) => {
   ok(prompt.includes('Ver a notificação'), `  o prompt no computador: "${prompt.trim()}"`);
   await foto('00-prompt' + sufixo);
   if (CEL) await p.locator('.action-btn').tap(); else await p.keyboard.press('KeyE');
+  // a notificação não tranca o computador: dá para ver ela ou só usar a área de trabalho
+  const opcao = p.locator('.escolhas button', { hasText: 'Ver a notificação' });
+  await opcao.waitFor(); ok(await p.locator('.escolhas button', { hasText: 'Usar o computador' }).count() === 1, '  e o computador de sempre continua à mão');
+  await opcao.click();
   let n = 0;
   for (const [quem, trecho, marcados, nomeFoto] of FALAS) {
     const f = await proximaFala();

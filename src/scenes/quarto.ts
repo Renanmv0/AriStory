@@ -1,5 +1,6 @@
 import { pelusaEspiaANeve } from '../eventos/Natal';
 import { natalNoQuarto } from '../eventos/natal/encomenda';
+import { cofreDeCodigos } from '../eventos/codigos';
 import { pedidoDeNatalNoQuarto } from '../eventos/natal/pedidoDeNatal';
 import { montarHalloweenNoQuarto } from '../eventos/halloween/noQuarto';
 import { montarFimDoNatalNoQuarto } from '../eventos/natal/fimDoNatal';
@@ -233,7 +234,7 @@ export const quarto: SceneDef = {
     w.onUpdate((dt) => tela.tique(dt));
     w.aoDesmontar(() => tela.descartar());
     // o começo do Natal: os dois escolhendo os enfeites no Papita Delivery, nesta tela (`eventos/natal/pedidoDeNatal.ts`)
-    pedidoDeNatalNoQuarto(w, { tela, cadeira: { x: x0 + 1.35, z: 2.0 } });
+    pedidoDeNatalNoQuarto(w, { tela, cadeira: { x: x0 + 1.35, z: 2.0 }, usarOComputador: (g) => computador.trigger(g) });
     const travessia = new Travessia(w);
     /** o meio da tela, no mundo: é para lá que os dois são sugados */
     const meioDaTela = (): THREE.Vector3 => {
@@ -547,7 +548,7 @@ export const quarto: SceneDef = {
      * são SUGADOS (a `Travessia`: um clipe de keyframes por âncora). Encolhidos
      * dentro da tela, a cena troca para o laboratório com o véu digital.
      */
-    w.interact({
+    const computador = w.interact({
       id: 'quarto:mesa',
       x: x0 + 1.5, z: 2.0, radius: 1.5,
       label: 'Usar o computador', icon: '💻',
@@ -569,7 +570,9 @@ export const quarto: SceneDef = {
          * pergunta da pasta.
          */
         if (bebitoMobileNestaPagina()) {
-          const saida = await g.abrirComputador(conteudoDoComputador(g), (id) => pedirNoPapita(g, id));
+          const saida = await g.abrirComputador(conteudoDoComputador(g), (id) => pedirNoPapita(g, id), cofreDeCodigos(g));
+          // um código mudou a história: o quarto se refaz já com ela
+          if (saida?.tipo === 'codigo') { g.goTo('quarto', 'da-sala', 'digital'); return; }
           if (saida?.tipo !== 'laboratorio') return;
         } else {
           const abrir = await g.ask('Abrir a pasta AriStory_teste?', ['Abrir', 'Agora não']);

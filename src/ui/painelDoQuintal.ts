@@ -1,4 +1,5 @@
 import type { SomNome } from '../audio/efeitos';
+import { AppSecreto, ICONE_DO_APP, NOME_DO_APP, type CofreDeCodigos } from './appSecreto';
 import { escapar } from './telaDeCartas';
 
 /**
@@ -10,7 +11,8 @@ import { escapar } from './telaDeCartas';
  *   área de trabalho onde escolheríamos onde abrir"), com a pasta
  *   `AriStory_teste` (o laboratório) e o **Papita Delivery**, o app de compras
  *   do quintal, em reais da carteira do casal. Pedir NÃO fecha: o app chama
- *   `agir` e se redesenha (o saldo desce, o "a caminho" sobe).
+ *   `agir` e se redesenha (o saldo desce, o "a caminho" sobe). E o app dos
+ *   códigos (`appSecreto.ts`), que se desenha sozinho dentro da tela.
  * - **o BAÚ das ferramentas da garagem**: o que chegou e está guardado, com
  *   "Colocar", e o "Arrumar o quintal" (o modo de edição do decorador).
  *
@@ -37,8 +39,8 @@ export interface ConteudoDoComputador {
   readonly itens: readonly ItemDoPapita[];
 }
 
-/** como o computador fechou: desligado (`null`) ou abrindo a pasta do laboratório */
-export type SaidaDoComputador = null | { readonly tipo: 'laboratorio' };
+/** como o computador fechou: desligado (`null`), abrindo a pasta do laboratório, ou com um código usado (a cena se refaz) */
+export type SaidaDoComputador = null | { readonly tipo: 'laboratorio' } | { readonly tipo: 'codigo' };
 
 export interface ItemNoBau {
   readonly id: string;
@@ -86,7 +88,9 @@ const ABAS: ReadonlyArray<readonly [Aba, string]> = [['plantas', '🌿 Plantas']
 
 export class PainelDoQuintal {
   private readonly raiz: HTMLDivElement;
-  private modo: 'area-de-trabalho' | 'papita' | 'bau' = 'area-de-trabalho';
+  private modo: 'area-de-trabalho' | 'papita' | 'secreto' | 'bau' = 'area-de-trabalho';
+  private codigos: CofreDeCodigos | null = null;
+  private secreto: AppSecreto | null = null;
   private aba: Aba = 'plantas';
   private computador: ConteudoDoComputador | null = null;
   private bau: ConteudoDoBau | null = null;
@@ -103,11 +107,15 @@ export class PainelDoQuintal {
       e.stopPropagation();
       const acao = alvo.dataset.acao;
       const id = alvo.dataset.id ?? '';
-      if (acao === 'fechar') this.sair(null);
+      if (acao === 'fechar') this.fechar();
       else if (acao === 'laboratorio') this.sair({ tipo: 'laboratorio' });
       else if (acao === 'papita') {
         this.modo = 'papita';
         this.som?.('diario');
+        this.pintar();
+      } else if (acao === 'secreto') {
+        this.modo = 'secreto';
+        this.som?.('clique');
         this.pintar();
       } else if (acao === 'voltar') {
         this.modo = 'area-de-trabalho';
@@ -134,8 +142,9 @@ export class PainelDoQuintal {
 
   /** A tela do computador, na área de trabalho. */
   abrirComputador(
-    conteudo: ConteudoDoComputador, retrato: (id: string) => string, agir: (id: string) => ConteudoDoComputador,
+    conteudo: ConteudoDoComputador, retrato: (id: string) => string, agir: (id: string) => ConteudoDoComputador, codigos: CofreDeCodigos,
   ): Promise<SaidaDoComputador> {
+    this.codigos = codigos;
     this.computador = conteudo;
     this.retrato = retrato;
     this.agir = agir;
@@ -161,12 +170,16 @@ export class PainelDoQuintal {
   }
 
   fechar(): void {
-    this.sair(null);
+    // no meio da entrega ninguém fecha; e, com um código usado, a cena precisa se refazer
+    if (this.secreto?.ocupado) return;
+    this.sair(this.secreto?.usou ? { tipo: 'codigo' } : null);
   }
 
   private sair(saida: SaidaDoComputador | SaidaDoBau): void {
     if (!this.aberto) return;
     this.raiz.classList.remove('show');
+    this.secreto?.desmontar();
+    this.secreto = null;
     this.som?.(saida ? 'confirma' : 'menu');
     const r = this.resolver;
     this.resolver = null;
@@ -175,17 +188,26 @@ export class PainelDoQuintal {
 
   private pintar(): void {
     this.raiz.dataset.modo = this.modo;
+    this.secreto?.desmontar();
+    this.secreto = null;
     if (this.modo === 'bau') this.raiz.innerHTML = this.pintarBau();
     else this.raiz.innerHTML = `
       <div class="monitor">
-        <div class="tela">${this.modo === 'papita' ? this.pintarPapita() : this.pintarAreaDeTrabalho()}</div>
+        <div class="tela">${this.modo === 'papita' ? this.pintarPapita() : this.modo === 'secreto' ? '' : this.pintarAreaDeTrabalho()}</div>
         <div class="barra-de-tarefas">
           <span class="iniciar">✦</span>
           ${this.modo === 'papita' ? '<span class="aberto">🥔 Papita Delivery</span>' : ''}
+          ${this.modo === 'secreto' ? `<span class="aberto">${NOME_DO_APP}</span>` : ''}
           <span class="relogio">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
           <button class="desligar" data-acao="fechar" aria-label="sair do computador">⏻ sair</button>
         </div>
       </div>`;
+    if (this.modo === 'secreto' && this.codigos) {
+      this.secreto = new AppSecreto(this.raiz.querySelector('.tela')!, this.codigos, (nome) => this.som?.(nome), {
+        fechar: () => { this.modo = 'area-de-trabalho'; this.som?.('menu'); this.pintar(); },
+        terminar: () => this.sair({ tipo: 'codigo' }),
+      });
+    }
     const prateleira = this.raiz.querySelector('.prateleira');
     if (prateleira) prateleira.scrollTop = 0;
   }
@@ -200,6 +222,7 @@ export class PainelDoQuintal {
         ${icone('📁', 'músicas', null)}
         ${icone('🗂️', 'AriStory_teste', 'laboratorio', 'pasta-do-lab')}
         ${icone('🥔', 'Papita Delivery', 'papita', 'papita')}
+        ${icone(ICONE_DO_APP, NOME_DO_APP, 'secreto', 'secreto')}
       </div>`;
   }
 

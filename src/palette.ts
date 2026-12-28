@@ -3149,6 +3149,10 @@ export const PALETTE = {
   papelaoEscuro: 0xa57d4c,
   fitaAdesiva: 0xe8d9a8,
   papitaAmarelo: 0xffd25a, // a etiqueta do Papita Delivery
+  // o app dos códigos no computador do quarto (as mesmas em `ui/appSecreto.css`)
+  appSecretoFundo: 0x1b1430,
+  appSecretoMenta: 0x9df0cc,
+  appSecretoRosa: 0xff8fab,
   papitaVerde: 0x4fae6a,
   ferramentaCabo: 0xb7834e, // os cabos de madeira das ferramentas da garagem
   ferramentaMetal: 0x9aa3ab,

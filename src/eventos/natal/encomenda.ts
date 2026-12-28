@@ -19,7 +19,7 @@ export function natalNoQuarto(w: WorldBuilder, xArmario:number, zArmario:number)
   // a campainha só toca depois da casa enfeitada (a montagem é o começo do Natal); em geral ela toca na própria sala,
   // no fim da montagem (`tocarACampainha`) — aqui é a volta de quem saiu antes dela tocar
   w.onUpdate(dt=>{
-    if(tocou || g.emDialogo() || !casaMontada(g))return;
+    if(tocou || g.emDialogo() || !casaMontada(g) || !natalAtivo(g))return;
     tempo+=dt;
     if(tempo<1)return;
     tocou=true;

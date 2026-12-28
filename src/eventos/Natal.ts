@@ -199,7 +199,11 @@ export function ceiaNoParque(g:GameAPI):boolean {
  * tirada e a última noite à espera; `ate=fim`, o Natal acabado.
  */
 export function adiantarNatal(g: GameAPI, ate: string): boolean {
-  if (!TESTE_DE_NATAL) return false;
+  return TESTE_DE_NATAL && marcarNatalAte(g, ate);
+}
+
+/** marca no save a história do Natal até um marco (o atalho de teste e o código do computador, `eventos/codigos/`) */
+export function marcarNatalAte(g: Pick<GameAPI, 'setFlag'>, ate: string): boolean {
   // `ate=caixa`: só o pedido do Papita feito — o jogo abre na sala, com a caixa de enfeites esperando
   if (ate === 'caixa') { g.setFlag(PEDIDO_DE_NATAL); return true; }
   const ATES = ['ceia', 'presentes', 'noite', 'dia', 'foto', 'noite25', 'fim'];

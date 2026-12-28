@@ -1,7 +1,7 @@
 import * as THREE from 'three';
 import { IsoCamera } from './IsoCamera';
 import { Input } from './Input';
-import { SaveState } from './SaveState';
+import { SaveState, type PontoDeVolta } from './SaveState';
 import { matrizSoQuandoMexe } from './matrizSoQuandoMexe';
 import { Ui, type LembreteDoDiario } from '../ui/Ui';
 import { Player } from '../entities/Player';
@@ -53,6 +53,7 @@ import type { ConteudoDoCaderno } from '../ui/cadernoDeFigurinos';
 import { CADERNO_DE_FIGURINOS, FIGURINOS, lookAberto, vestirFigurinos, guardarLook, lookGuardado, nuvemDeBrilho, trocarLook, turmaNaCena } from '../eventos/figurinos';
 import type { Bicho } from '../entities/bichos/Bicho';
 import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
+import type { CofreDeCodigos } from '../ui/appSecreto';
 import { Oclusao, type VigiaDaOclusao } from './Oclusao';
 import { PosProcessamento, type EfeitosDeTela } from './posProcessamento';
 import { Apontador } from './Apontador';
@@ -2192,8 +2193,23 @@ export class Game implements GameAPI {
     return this.ui.abrirLojaDaJosefina(conteudo, retratoDaDecoracao, agir);
   }
 
-  abrirComputador(conteudo: ConteudoDoComputador, pedir: (id: string) => ConteudoDoComputador): Promise<SaidaDoComputador> {
-    return this.ui.abrirComputador(conteudo, retratoDaDecoracao, pedir);
+  abrirComputador(conteudo: ConteudoDoComputador, pedir: (id: string) => ConteudoDoComputador, codigos: CofreDeCodigos): Promise<SaidaDoComputador> {
+    return this.ui.abrirComputador(conteudo, retratoDaDecoracao, pedir, codigos);
+  }
+
+  guardarMemorias(lista: readonly Memory[]): number {
+    const novas = lista.filter((m) => !this.save.hasMemory(m.id));
+    for (const m of novas) this.save.addMemory(m);
+    if (novas.length) this.ui.setMemories(this.save.memories);
+    return novas.length;
+  }
+  jaGanhou(id: string): boolean { return this.save.ganhouPremio(id); }
+  guardarPonto(nome: string): boolean { return this.save.guardarPonto(nome); }
+  pontoDeVolta(flag: (nome: string) => string): PontoDeVolta | null { return this.save.pontoDeVolta(flag); }
+  voltarAoPonto(): boolean {
+    if (!this.save.voltarAoPonto()) return false;
+    setTimeout(() => location.reload(), 900);
+    return true;
   }
 
   abrirBauDoQuintal(conteudo: ConteudoDoBau): Promise<SaidaDoBau> {
