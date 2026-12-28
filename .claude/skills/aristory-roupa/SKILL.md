@@ -338,6 +338,14 @@ cabeça, vestido no busto, sapato no pé, `nasCostas` de costas), e a tinta do a
 uma peça nova: ela inteira no quadro e lida de primeira. Vestiários, ateliê e araras ainda estão no jeito antigo.
 Teste: `scripts/guardaRoupa.mjs` (`SO=fotos` confere o catálogo inteiro).
 
+## A cara de cada armário na tela: um TEMA por lugar
+
+O painel é um só (`.armario` em `Ui.ts`) e veste o móvel do lugar: `vestirOMovel(painel, tema)` (`ui/moveis.ts`) põe a classe
+`tema-<lugar>` e as texturas de canvas como variáveis de CSS (tábua, chapa de ferro, azulejo, painel perfurado, linho, laca). Os
+temas: `casa`, `clube` e `escola` (`ui/guardaRoupa.css`), `atelie` (`ui/atelie.css`), `boutique` e `estufa` (`ui/arara.css`). Lugar
+novo é um tema novo, e não outro painel. A foto de cada peça sai de `world/retratoDeRoupa.ts` (só o que está na tela, uma vez, e de
+novo quando a peça é tingida), então roupa nova já aparece fotografada em todos eles.
+
 ## Pele à mostra: `bracosNus` e `pernasNuas`
 
 A peça não pode dizer "cor de pele" — a pele é do personagem

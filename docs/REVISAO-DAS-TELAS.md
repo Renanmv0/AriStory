@@ -46,29 +46,31 @@ primeiras.
 - [x] Letra branca no rosa `--accent` tem contraste 2,5 (o recomendado é 4,5): um rosa mais escuro só onde vai letra.
 - [x] Armário no celular: letras de 9 e 10 px nas vagas, e botões de 28 px de altura (o confortável é ~44).
 
-### 2. Retrato de verdade em cada roupa (grande, o maior ganho) — o GUARDA-ROUPA DE CASA feito em 2026-12-28
+### 2. Retrato de verdade em cada roupa (grande, o maior ganho) — feito em 2026-12-28
 
-- [ ] Guarda-roupa, vestiários do clube e da escola, ateliê e araras da boutique: a foto do MODELO no lugar do retângulo
-      com emoji (são 223 peças no armário cheio). A lojinha da Josefina e o Papita já fazem assim com os enfeites
-      (`retratoDaDecoracao`, `world/decoracoes.ts`). Fotografar só o que está na tela e guardar, para não pesar no celular;
-      a peça tingida pede foto nova.
-- [x] O guarda-roupa de casa (`ui/guardaRoupa.css`, `ui/moveis.ts`, os retratos em `world/retratoDeRoupa.ts`): o móvel
-      do quarto na tela — a cornija, a porta verde com o espelho em arco, os seis nichos com ícone desenhado, o varão e as
-      prateleiras; as folhas abrem ao entrar. É o modelo dos outros lugares.
-- [ ] Cada lugar com a sua cara (os outros): madeira e porta verde no quarto do Ari, armário de metal no clube, azul e amarelo na
-      escola, cabide e etiqueta na boutique, potes de tinta no ateliê.
-- [ ] Trocar as seis caixas pontilhadas de "vazio" por ícones pequenos em volta do boneco; "Comprar" e "Vestir" só aparecem
-      com uma peça escolhida.
+- [x] Guarda-roupa, vestiários do clube e da escola, ateliê e araras da boutique e da estufa: a foto do MODELO no lugar do
+      retângulo com emoji (`world/retratoDeRoupa.ts`: só o que está na tela, guardado; a peça tingida ganha foto nova).
+- [x] O guarda-roupa de casa (`ui/guardaRoupa.css`, `ui/moveis.ts`): o móvel do quarto na tela — a cornija, a porta verde com o
+      espelho em arco, os seis nichos com ícone desenhado, o varão e as prateleiras; as folhas abrem ao entrar.
+- [x] Cada lugar com a sua cara: ferro e azulejo no vestiário do clube, azul e amarelo dos Gatitos no da escola, a bancada de tinta
+      com os potes nas prateleiras no ateliê (`ui/atelie.css`), o provador de cortina e as peças no cabide na boutique e a treliça
+      na estufa (`ui/arara.css`). O tema é uma palavra: `vestirOMovel(painel, 'casa' | 'clube' | 'escola' | 'atelie' | 'boutique' | 'estufa')`.
+- [x] As seis caixas pontilhadas viraram nichos com ícone; "Comprar" e "Vestir" só aparecem com uma peça escolhida.
 
-### 3. Diário em forma de álbum (médio)
+### 3. Diário em forma de álbum (médio) — feito em 2026-12-28
 
-- [ ] Páginas de papel, fotos coladas, letra de mão, um capítulo por lugar (casa, parque, clube, escola, estrada). O que
-      falta é um espaço vazio na página, sem entregar o que é.
-- [ ] O quadro de memórias do quarto com a moldura de cortiça que ele tem na parede.
+- [x] O álbum (`ui/diario.ts`, `ui/diario.css`): capa de pano, papel, a folha que vira, um capítulo por lugar com a divisória
+      colorida, as fotos coladas com fita e a letra de mão. A foto é a do PRÓPRIO MOMENTO: o jogo a tira quando a memória nasce
+      (`core/fotosDasMemorias.ts`) e guarda no aparelho (IndexedDB, fora do save e da nuvem); a memória de antes do álbum, ou de
+      outro aparelho, ganha o retrato de quem estava lá (`rostoDoElenco`) ou um adesivo. O que falta é uma cantoneira vazia. O
+      próximo passo é um bilhete colado na folha de rosto.
+- [x] O quadro de memórias do quarto é o da parede (`ui/quadroDeMemorias.ts` e `.css`): cortiça, moldura de madeira, tachinha,
+      bilhete e a fileira das outras embaixo. Carta e convite (`g.lerCarta`) abrem só como papel.
 
-### 4. Menu novo (pequeno)
+### 4. Menu novo (pequeno) — feito em 2026-12-28
 
-- [ ] Letreiro com o nome do jogo, botões organizados, e os controles só do aparelho em uso, com as teclas desenhadas.
+- [x] O letreiro de lampadinhas com a placa de ferro do parque pendurada (`ui/menu.css`), botões com ícone desenhado
+      (`ui/icones.ts`), a chavinha do som, e os controles só do aparelho em uso, com as teclas (ou os botões) desenhadas.
 
 ### 5. Mochila de tecido (médio)
 

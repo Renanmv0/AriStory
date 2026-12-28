@@ -1,3 +1,4 @@
+import { chaveDaFoto, guardarFoto } from './fotosDasMemorias';
 import * as THREE from 'three';
 import { IsoCamera } from './IsoCamera';
 import { Input } from './Input';
@@ -651,6 +652,9 @@ export class Game implements GameAPI {
     // saída de teclado além do botão
     if (this.ui.armarioOpen && this.input.justPressed('Escape')) this.ui.fecharArmario();
     if (this.ui.chaveiros.aberto && this.input.justPressed('Escape')) this.ui.chaveiros.fechar();
+    // o diário (a foto na mão devolve antes, em `ui/diario.ts`) e a mochila também
+    else if (this.ui.mochilaOpen && this.input.justPressed('Escape')) this.ui.closeMochila();
+    if (this.ui.journalOpen && this.input.justPressed('Escape')) this.ui.closeJournal();
     // o caderno de figurinos da Estella: o C abre e fecha, o Escape fecha
     this.ui.mostrarCaderno(this.flag(CADERNO_DE_FIGURINOS));
     if (this.ui.cadernoOpen && (this.input.justPressed('KeyC') || this.input.justPressed('Escape'))) this.ui.fecharCaderno();
@@ -843,6 +847,7 @@ export class Game implements GameAPI {
     }
     else this.renderer.render(this.scene, camera);
     // a foto da tela: lida AGORA, no mesmo quadro do desenho (sem `preserveDrawingBuffer` o buffer some depois)
+    for (const chave of this.fotosParaODiario.splice(0)) guardarFoto(chave, this.renderer.domElement);
     if (this.pedidosDeFoto.length) {
       let url = '';
       try { url = this.renderer.domElement.toDataURL('image/jpeg', 0.92); } catch { url = ''; }
@@ -2234,6 +2239,8 @@ export class Game implements GameAPI {
 
   /** quem espera a foto do próximo quadro (`fotografarATela`) */
   private pedidosDeFoto: Array<(url: string) => void> = [];
+  /** as memórias que nasceram agora e esperam a foto (`core/fotosDasMemorias.ts`) */
+  private fotosParaODiario: string[] = [];
   fotografarATela(): Promise<string> {
     return new Promise((pronta) => this.pedidosDeFoto.push(pronta));
   }
@@ -2666,6 +2673,9 @@ export class Game implements GameAPI {
 
   unlock(memory: Memory): void {
     if (this.save.addMemory(memory)) {
+      // a foto deste momento, para o diário: a cena do próximo quadro, sem a tela por cima
+      const m = this.save.memories.find((x) => x.id === memory.id);
+      if (m) this.fotosParaODiario.push(chaveDaFoto(m));
       this.audio.play('memoria');
       this.ui.setMemories(this.save.memories);
       this.ui.toast(`Nova memória: ${memory.title}`, memory.icon);

@@ -27,6 +27,10 @@ import type { SecaoDoCardapio } from '../world/cardapioData';
 import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosData';
 import { CONJUNTOS, PREMIOS_DA_ARENA, ehDeConjunto, fichaDoItem, type ConjuntoDeRoupa } from '../world/itens';
 
+import './menu.css';
+import { comIcone, ICONES } from './icones';
+import { Diario } from './diario';
+import { marcarNoQuadro, montarOQuadro } from './quadroDeMemorias';
 import { DESENHO_DAS_ONDAS, DESENHO_DA_PARTE, DESENHO_DO_CABIDE, DESENHO_DO_CADEADO, DESENHO_DO_CONJUNTO, DESENHO_DO_ESCUDO, vestirOMovel } from './moveis';
 import { porRetrato, porRetratoDoConjunto } from '../world/retratoDeRoupa';
 import type { TintaDaPeca } from '../world/tintas';
@@ -143,7 +147,7 @@ export class Ui {
   private readonly next: HTMLSpanElement;
   private readonly toasts: HTMLDivElement;
   private readonly journal: HTMLDivElement;
-  private readonly journalGrid: HTMLDivElement;
+  private readonly diario: Diario;
   private readonly lembreteDoDiario: HTMLDivElement;
   /** quem diz o lembrete do topo do diário (o próximo passo de um evento); `null` esconde o cartão */
   private lembrete: (() => LembreteDoDiario | null) | null = null;
@@ -246,7 +250,6 @@ export class Ui {
   private pratoMarcado: string | null = null;
   private readonly memorias: HTMLDivElement;
   private readonly quadro: HTMLCanvasElement;
-  private readonly pontos: HTMLDivElement;
   /** o acervo do quadro e qual peca esta na moldura */
   private acervoDoQuadro: readonly MemoriaPintada[] = [];
   private naMoldura = 0;
@@ -330,75 +333,82 @@ export class Ui {
       <div class="prompt"><span class="icon">✨</span><span class="label"></span><span class="key">E</span></div>
       <div class="dialogue"><span class="who"></span><p class="text"></p><div class="escolhas"></div><div class="hora-certa"><i class="zona"></i><i class="agulha"></i></div><span class="next">clique / E ▸</span></div>
       <div class="journal"><div class="sheet">
-        <h2>Diário de memórias</h2>
-        <p class="sub">Os momentos que a gente já viveu — e os que ainda faltam.</p>
+        <nav class="abas-do-diario" aria-label="capítulos"></nav>
+        <button class="close" aria-label="fechar"><span>fechar </span>✕</button>
+        <div class="capa"><div class="paginas"></div></div>
+        <button class="folhear antes" aria-label="página anterior">‹</button>
+        <button class="folhear depois" aria-label="próxima página">›</button>
+        <p class="dica">toque numa foto para ler o que ficou escrito</p>
         <div class="lembrete" hidden><span class="icon"></span><div><b></b><p></p><span class="itens" hidden></span></div></div>
-        <div class="grid"></div>
-        <button class="close">fechar</button>
+        <div class="ampliada" aria-hidden="true"></div>
       </div></div>
       <button class="menu-btn" aria-label="menu"><span></span><span></span><span></span></button>
       <div class="menu"><div class="sheet">
-        <h2>AriStory</h2>
-        <p class="sub">um passeio pelos lugares da gente</p>
-        <button class="close">voltar pro jogo</button>
-        <button class="som-btn">🔊 Som ligado</button>
-        <button class="controles-btn">🎮 Controles</button>
-        <button class="caderno-btn">📒 Caderno de figurinos</button>
-        <button class="backup-btn">💾 Backup do progresso</button>
+        <header class="letreiro"><h2>AriStory</h2><p class="sub">um passeio pelos lugares da gente</p></header>
+        <div class="correntes"><i></i><i></i></div>
+        <div class="placa"><div class="rola">
+        <div class="botoes">
+          <button class="close">${comIcone('voltar', 'Voltar pro jogo')}</button>
+          <button class="som-btn">${comIcone('som', 'Som ligado')}</button>
+          <button class="controles-btn">${comIcone('controles', 'Controles')}</button>
+          <button class="caderno-btn">${comIcone('caderno', 'Caderno de figurinos')}</button>
+          <button class="backup-btn">${comIcone('backup', 'Backup do progresso')}</button>
+        </div>
         <div class="controles">
-          <h3>No teclado</h3>
-          <ul>
-            <li><b>W A S D</b><span>andar (as setas também)</span></li>
-            <li><b>E</b><span>interagir e avançar a fala (espaço também)</span></li>
-            <li><b>T</b><span>trocar de personagem</span></li>
-            <li><b>Q</b> <b>R</b><span>girar a câmera</span></li>
-            <li><b>H</b><span>dar a mão para quem está com você</span></li>
-            <li><b>I</b> <b>Tab</b><span>abrir a mochila</span></li>
-            <li><b>J</b><span>abrir o diário de memórias</span></li>
-            <li><b>C</b><span>abrir o caderno de figurinos (o presente da Estella)</span></li>
-            <li><b>F</b><span>segurar para carregar o frisbee — solte no traço da barra</span></li>
-            <li><b>roda</b><span>aproximar e afastar a câmera</span></li>
-          </ul>
-          <h3>No celular</h3>
-          <ul>
-            <li><b>arrastar</b><span>andar para onde o dedo puxar</span></li>
-            <li><b>✨</b><span>interagir — segure para carregar o frisbee</span></li>
-            <li><b>🔁</b><span>trocar de personagem</span></li>
-            <li><b>🎒</b><span>abrir a mochila</span></li>
-            <li><b>📖</b><span>abrir o diário</span></li>
-            <li><b>📒</b><span>abrir o caderno de figurinos, quando a Estella der</span></li>
-            <li><b>↺ ↻</b><span>girar a câmera — no alto, abaixo do menu</span></li>
-          </ul>
+          <div class="no-teclado"><h3>No teclado</h3><ul>
+            <li><span class="cruz"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd></span><span>andar (as setas também)</span></li>
+            <li><span class="qual"><kbd>E</kbd></span><span>interagir e avançar a fala (espaço também)</span></li>
+            <li><span class="qual"><kbd>T</kbd></span><span>trocar de personagem</span></li>
+            <li><span class="qual"><kbd>Q</kbd><kbd>R</kbd></span><span>girar a câmera</span></li>
+            <li><span class="qual">${ICONES.mouse}</span><span>a rodinha aproxima e afasta a câmera</span></li>
+            <li><span class="qual"><kbd>H</kbd></span><span>dar a mão para quem está com você</span></li>
+            <li><span class="qual"><kbd>I</kbd><kbd>Tab</kbd></span><span>abrir a mochila</span></li>
+            <li><span class="qual"><kbd>J</kbd></span><span>abrir o diário de memórias</span></li>
+            <li class="so-com-caderno"><span class="qual"><kbd>C</kbd></span><span>abrir o caderno de figurinos</span></li>
+            <li><span class="qual"><kbd>F</kbd></span><span>segurar para carregar o frisbee, e soltar no traço da barra</span></li>
+          </ul></div>
+          <div class="no-celular"><h3>No celular</h3><ul>
+            <li><span class="qual">${ICONES.dedo}</span><span>arrastar: andar para onde o dedo puxar</span></li>
+            <li><span class="qual"><i class="botao-redondo">${ICONES.estrela}</i></span><span>interagir (segure para carregar o frisbee)</span></li>
+            <li><span class="qual"><i class="botao-redondo">${ICONES.trocar}</i></span><span>trocar de personagem</span></li>
+            <li><span class="qual"><i class="botao-redondo">${ICONES.mochila}</i></span><span>abrir a mochila</span></li>
+            <li><span class="qual"><i class="botao-redondo">${ICONES.diario}</i></span><span>abrir o diário</span></li>
+            <li class="so-com-caderno"><span class="qual"><i class="botao-redondo">${ICONES.caderno}</i></span><span>abrir o caderno de figurinos</span></li>
+            <li><span class="qual"><i class="botao-redondo">${ICONES.girarEsquerda}</i><i class="botao-redondo">${ICONES.girarDireita}</i></span><span>girar a câmera, no alto da tela</span></li>
+          </ul></div>
           <div class="carinho">
             <h3>Os dois juntos</h3>
-            <p>Perto do outro, sem nada por perto para interagir, o <b>E</b> (ou o <b>✨</b>) vira carinho:</p>
+            <p>Perto do outro, sem nada por perto para interagir, o <span class="no-teclado"><kbd>E</kbd></span><span class="no-celular"><i class="botao-redondo">${ICONES.estrela}</i></span> vira carinho:</p>
             <ul>
-              <li><b>💋</b><span>de frente um para o outro, um beijinho</span></li>
-              <li><b>🤝</b><span>lado a lado, saem de mãos dadas — e a cada tanto sobe um coração</span></li>
+              <li>${ICONES.beijo}<span>de frente um para o outro, um beijinho</span></li>
+              <li>${ICONES.maos}<span>lado a lado, saem de mãos dadas, e a cada tanto sobe um coração</span></li>
             </ul>
             <p>Para soltar as mãos, é só apertar de novo.</p>
           </div>
-          <button class="voltar">voltar</button>
+          <button class="voltar">Voltar</button>
         </div>
         <div class="backup">
           <h3>Backup do progresso</h3>
-          <p class="explica">O progresso fica guardado só neste aparelho, e o navegador pode apagar sozinho (o Safari do iPhone limpa depois de uma semana sem abrir o jogo). De vez em quando, copie o código e guarde numa conversa com você mesmo ou nas notas.</p>
-          <button class="copiar">📋 Copiar o meu progresso</button>
-          <button class="baixar">⬇️ Baixar como arquivo</button>
+          <p class="explica">Sem entrar na conta, o progresso fica só neste aparelho, e o navegador pode apagar sozinho (o Safari do iPhone limpa depois de uma semana sem abrir o jogo). De vez em quando, copie o código e guarde numa conversa com você mesmo ou nas notas.</p>
+          <button class="copiar">${comIcone('copiar', 'Copiar o meu progresso')}</button>
+          <button class="baixar">${comIcone('baixar', 'Baixar como arquivo')}</button>
           <p class="estado" aria-live="polite"></p>
           <h3>Restaurar um backup</h3>
           <textarea class="codigo" rows="3" spellcheck="false" autocomplete="off" placeholder="Cole aqui o código do backup (começa com ARISTORY)"></textarea>
-          <button class="restaurar">♻️ Restaurar este progresso</button>
+          <button class="restaurar">${comIcone('recomecar', 'Restaurar este progresso')}</button>
           <p class="aviso">Isso troca o progresso deste aparelho pelo do código. O de agora fica guardado como cópia.</p>
-          <button class="voltar">voltar</button>
+          <button class="voltar">Voltar</button>
         </div>
-        <button class="recomecar">Recomeçar o jogo do zero</button>
         <div class="confirma">
+          <h3>Recomeçar do zero?</h3>
           <p>Isso apaga o diário de memórias e leva os dois de volta pro começo, na casa do Ari.</p>
           <div class="linha">
             <button class="sim">Recomeçar</button>
             <button class="nao">Cancelar</button>
           </div>
+        </div>
+        </div>
+        <button class="recomecar">${comIcone('recomecar', 'Recomeçar o jogo do zero')}</button>
         </div>
       </div></div>
       <div class="mochila"><div class="sheet">
@@ -524,14 +534,10 @@ export class Ui {
       <div class="bebito-book"></div>
       <div class="posicionador" role="toolbar"></div>
       <div class="memorias"><div class="sheet">
-        <h2></h2>
-        <p class="sub"></p>
-        <div class="moldura">
-          <button class="folhear antes" aria-label="memória anterior">‹</button>
-          <canvas class="quadro"></canvas>
-          <button class="folhear depois" aria-label="próxima memória">›</button>
-        </div>
-        <p class="legenda"></p>
+        <button class="folhear antes" aria-label="memória anterior">‹</button>
+        <button class="folhear depois" aria-label="próxima memória">›</button>
+        <div class="parede"><div class="moldura"><canvas class="quadro"></canvas><h2></h2></div></div>
+        <div class="bilhete"><p class="sub"></p><p class="legenda"></p></div>
         <div class="pontos"></div>
         <button class="close">fechar</button>
       </div></div>
@@ -561,7 +567,8 @@ export class Ui {
     this.next = ui.querySelector('.dialogue .next')!;
     this.toasts = ui.querySelector('.toasts')!;
     this.journal = ui.querySelector('.journal')!;
-    this.journalGrid = ui.querySelector('.journal .grid')!;
+    this.diario = new Diario(this.journal);
+    this.diario.aoVirar = () => this.som?.('folhear');
     this.lembreteDoDiario = ui.querySelector('.journal .lembrete')!;
     this.hints = ui.querySelector('.hints')!;
     this.proximoPasso = ui.querySelector('.proximo-passo')!;
@@ -651,7 +658,6 @@ export class Ui {
     this.secoesDoCardapio = ui.querySelector('.cardapio .secoes')!;
     this.memorias = ui.querySelector('.memorias')!;
     this.quadro = ui.querySelector('.memorias .quadro')!;
-    this.pontos = ui.querySelector('.memorias .pontos')!;
 
     this.dialogue.addEventListener('click', (e) => {
       // clique num botão de escolha não deve avançar a fala junto
@@ -893,7 +899,7 @@ export class Ui {
     let confirmando = false;
     const desconfirmar = (): void => {
       confirmando = false;
-      restaurar.textContent = '♻️ Restaurar este progresso';
+      restaurar.innerHTML = comIcone('recomecar', 'Restaurar este progresso');
       restaurar.classList.remove('confirmando');
     };
     ui.querySelector('.menu .backup-btn')!.addEventListener('click', () => {
@@ -1001,7 +1007,7 @@ export class Ui {
   /** Atualiza o botão de som do menu. */
   setSom(ligado: boolean): void {
     const botao = this.menu.querySelector('.som-btn')!;
-    botao.textContent = ligado ? '🔊 Som ligado' : '🔇 Som desligado';
+    botao.innerHTML = ligado ? comIcone('som', 'Som ligado') : comIcone('mudo', 'Som desligado');
     botao.classList.toggle('desligado', !ligado);
   }
 
@@ -1597,23 +1603,7 @@ export class Ui {
   }
 
   // ---------------------------------------------------------------- diario
-  setMemories(memories: readonly SavedMemory[]): void {
-    if (memories.length === 0) {
-      this.journalGrid.innerHTML = `<p class="empty">Ainda vazio. Explore os cenários e interaja com as coisas — cada momento vira uma memória aqui.</p>`;
-      return;
-    }
-    this.journalGrid.innerHTML = '';
-    for (const m of memories) {
-      const card = document.createElement('div');
-      card.className = 'memory';
-      card.innerHTML = `<div class="icon"></div><b></b><small></small><p></p>`;
-      card.querySelector('.icon')!.textContent = m.icon;
-      card.querySelector('b')!.textContent = m.title;
-      card.querySelector('small')!.textContent = m.place;
-      card.querySelector('p')!.textContent = m.note;
-      this.journalGrid.appendChild(card);
-    }
-  }
+  setMemories(memories: readonly SavedMemory[]): void { this.diario.definirMemorias(memories); }
 
   /**
    * O LEMBRETE do topo do diário: um cartão com o próximo passo de um evento (o caminho do Natal até a ceia), lido de
@@ -1684,6 +1674,7 @@ export class Ui {
     else {
       this.closeMochila();
       this.desenharLembrete();
+      this.diario.abrir();
       this.journal.classList.add('show');
     }
     this.marcarTelaAberta();
@@ -2497,6 +2488,7 @@ export class Ui {
     this.closeMochila();
     this.acervoDoQuadro = acervo;
     this.naMoldura = Math.min(Math.max(indice, 0), acervo.length - 1);
+    montarOQuadro(this.memorias, acervo, (i) => this.folhear(i - this.naMoldura));
     this.mostrarMemoria();
     this.memorias.classList.add('show');
     this.marcarTelaAberta();
@@ -2548,22 +2540,7 @@ export class Ui {
     this.quadro.style.aspectRatio = String(memoria.proporcao);
     this.quadro.style.setProperty('--proporcao', String(memoria.proporcao));
 
-    // com uma peça só, seta e pontinho seriam controle que não leva a lugar
-    // nenhum — some com os dois em vez de deixá-los inertes
-    const varias = this.acervoDoQuadro.length > 1;
-    this.memorias.classList.toggle('tem-mais', varias);
-    this.pontos.innerHTML = '';
-    if (varias) {
-      this.acervoDoQuadro.forEach((m, i) => {
-        const ponto = document.createElement('button');
-        ponto.className = 'ponto';
-        ponto.classList.toggle('agora', i === this.naMoldura);
-        ponto.title = m.titulo;
-        ponto.setAttribute('aria-label', m.titulo);
-        ponto.addEventListener('click', () => this.folhear(i - this.naMoldura));
-        this.pontos.appendChild(ponto);
-      });
-    }
+    marcarNoQuadro(this.memorias, this.naMoldura);
   }
 
   /**

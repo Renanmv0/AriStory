@@ -341,8 +341,11 @@ códigos moram em `src/eventos/codigos/`. **O REPOSITÓRIO É PÚBLICO: o códig
 embaralho; quem sabe os códigos é o Renan. Como criar um: `docs/CODIGOS.md`. **Evento novo que acaba ganha o seu código.**
 **A REVISÃO DAS TELAS (2026-12-23)** está EM ANDAMENTO desde 2026-12-28 (o Renan mandou começar: "deixe-as muito bonitas e
 detalhadas"): menus, armários, mochila, diário e o resto, em `docs/REVISAO-DAS-TELAS.md` (abre com um "COMECE AQUI", a lista por
-ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/index.html`. Feitos: os consertos pequenos e o
-GUARDA-ROUPA DE CASA (o móvel de madeira, com o retrato de cada roupa num manequim: `world/retratoDeRoupa.ts`). Uma tela por vez,
+ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/index.html`. Feitos: os consertos pequenos, o
+GUARDA-ROUPA DE CASA (o móvel de madeira, com o retrato de cada roupa num manequim: `world/retratoDeRoupa.ts`), os vestiários, o
+ateliê e as araras (cada um com a sua cara, `ui/moveis.ts`), o DIÁRIO em forma de álbum com a foto do próprio momento
+(`ui/diario.ts`, `core/fotosDasMemorias.ts`), o quadro de memórias de cortiça e o MENU do letreiro (`ui/menu.css`, ícones em
+`ui/icones.ts`). Uma tela por vez,
 e o Renan mandou seguir o plano inteiro (2026-12-28), com o guarda-roupa de modelo de acabamento.
 Junto dela, também para DEPOIS do Natal e só no papel: o CALENDÁRIO DE PAREDE (os eventos, reviver os que já passaram e as
 datas dos dois), em `docs/CALENDARIO-DE-EVENTOS.md`, com as perguntas ao Renan.
@@ -593,6 +596,7 @@ node scripts/banco.mjs   /tmp/bn    # sentar nos bancos: de maos dadas e pernas 
 node scripts/roupas.mjs  /tmp/rp    # guarda-roupa: as vagas sem mexer na animacao
 node scripts/vagas.mjs   /tmp/vg    # as 6 vagas (maos e acessorio no pai certo), a bermuda vestida no parque, o banho no clube, a mochila e o armario com 6, e save antigo de 4 vagas
 node scripts/vestimenta.mjs /tmp/vt # onde cada roupa pode morar, e o armario por parte
+node scripts/diario.mjs /tmp/di # o diário em forma de álbum (`src/ui/diario.ts`): a folha de rosto, um capítulo por lugar, virar a folha (seta, tecla, divisória, arrastar), a foto de verdade do momento em que a memória nasce, a foto na mão e o Escape, o "nova!", o bilhete do próximo passo, o álbum vazio e as medidas em seis telas. SO=livro|medidas; SEM_FOTOS=1
 node scripts/guardaRoupa.mjs /tmp/gr # o guarda-roupa de casa (o móvel de madeira) e os RETRATOS das roupas: as 263 peças saem na foto e a tingida ganha outra; a tela no computador, no celular em pé e deitado (só o que aparece é fotografado, letra de 13 px para cima, botão alto o bastante, nada fora da folha, vestir, tirar, o chapéu alto inteiro no espelho, os conjuntos no manequim). SO=fotos|tela
 node scripts/rolagemDoArmario.mjs   # vestir, tirar e provar uma peca no meio da lista nao manda a lista pro topo (guarda-roupa, vestiario e arara da Estella, no celular)
 node scripts/tinta.mjs   /tmp/ti    # o ateliê de tingimento: toda peça oferecida muda de cor (principal e detalhe; a que declara `tintaDoModelo`/`detalheDoModelo` mudando no MODELO), prêmio, uniforme e fantasia dentro (o Renan liberou em 2026-12-15) e só as quatro temáticas fora, os acessórios (pins, óculos, pulseiras, colar, tiara e as duas mochilas — a do Renan e a de casco —, que são acessórios, escondem o capuz e ficam por fora do moletom), o principal sem mexer no detalhe, por pessoa, os R$ 50 uma vez só, o menu (pintar, detalhes, cor original, vestir, sem pular a rolagem), o F5, o balcão no mezanino com a Estella, e o celular

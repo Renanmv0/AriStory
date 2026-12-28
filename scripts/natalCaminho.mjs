@@ -93,8 +93,8 @@ try {
     await p.waitForTimeout(ms);
   };
 
-  // SEM o ?natal: o jogo de sempre, sem lembrete
-  await p.goto(url.href); await pronta();
+  // SEM o Natal (`?semNatal`, desde que ele está ligado no link de sempre): o jogo sem lembrete
+  { const sem = new URL(url.href); sem.searchParams.set('semNatal', ''); await p.goto(sem.href); } await pronta();
   const saveDeVerdade = await p.evaluate(() => localStorage.getItem('aristory.save.v1'));
   await abrirDiario();
   ok(await lembrete() === null, 'sem o ?natal, o diário não tem lembrete');

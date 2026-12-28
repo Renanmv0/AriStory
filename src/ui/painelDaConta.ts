@@ -3,11 +3,12 @@
  * progresso está guardado, sair — e A PERGUNTA, quando o aparelho e a conta
  * têm progressos diferentes e o jogo não decide sozinho.
  *
- * Ele se põe sozinho dentro do menu (o botão "☁️ Conta" acima do backup e a
+ * Ele se põe sozinho dentro do menu (o botão "Conta" acima do backup e a
  * vista `.conta`, que toma o lugar dos botões como a do backup). Só existe
  * quando a nuvem existe: sem a configuração do Firebase, o menu é o de antes.
  */
 import type { Ui } from './Ui';
+import { comIcone } from './icones';
 import type { EstadoDaNuvem, Nuvem, PerguntaDaNuvem, ResumoDoSave } from '../core/nuvem/Nuvem';
 
 const esc = (t: string): string =>
@@ -59,7 +60,7 @@ export class PainelDaConta {
 
     this.botao = document.createElement('button');
     this.botao.className = 'conta-btn';
-    sheet.insertBefore(this.botao, sheet.querySelector('.backup-btn'));
+    sheet.querySelector('.backup-btn')!.before(this.botao);
     this.botao.addEventListener('click', () => {
       this.som('escolha');
       this.menu.classList.add('vendo-conta');
@@ -67,7 +68,7 @@ export class PainelDaConta {
 
     this.vista = document.createElement('div');
     this.vista.className = 'conta';
-    sheet.insertBefore(this.vista, sheet.querySelector('.backup'));
+    sheet.querySelector('.backup')!.before(this.vista);
 
     // o "Recomeçar" avisa que a conta continua guardada
     const aviso = document.createElement('p');
@@ -89,11 +90,8 @@ export class PainelDaConta {
     const conta = 'conta' in e ? e.conta : null;
     this.menu.classList.toggle('com-conta', !!conta);
     this.botao.classList.toggle('pendente', e.tipo === 'perguntando');
-    this.botao.textContent =
-      e.tipo === 'perguntando' ? '☁️ Conta — falta escolher' :
-      e.tipo === 'em-dia' || e.tipo === 'guardando' ? '☁️ Conta — guardado' :
-      e.tipo === 'sem-internet' ? '☁️ Conta — sem internet' :
-      conta ? '☁️ Conta' : '☁️ Entrar na conta';
+    const estado = e.tipo === 'perguntando' ? 'falta escolher' : e.tipo === 'em-dia' || e.tipo === 'guardando' ? 'guardado' : e.tipo === 'sem-internet' ? 'sem internet' : '';
+    this.botao.innerHTML = comIcone('conta', conta || e.tipo === 'perguntando' ? 'Conta' : 'Entrar na conta') + (estado ? `<small>${estado}</small>` : '');
 
     const quem = conta
       ? `<p class="quem">Entrou como <b>${esc(conta.nome || conta.email)}</b>${conta.nome && conta.email ? `<br><small>${esc(conta.email)}</small>` : ''}</p>`
@@ -116,7 +114,7 @@ export class PainelDaConta {
         corpo = `${quem}
           <p class="estado">✓ Progresso guardado na conta${e.quando ? ` <small>(${quandoFoi(e.quando)})</small>` : ''}</p>
           <p class="explica">O jogo guarda sozinho enquanto vocês jogam. Em outro aparelho, é só entrar com a mesma conta.</p>
-          <button class="guardar">☁️ Guardar agora</button>
+          <button class="guardar">Guardar agora</button>
           <button class="sair">Sair da conta</button>`;
         break;
       case 'guardando':
@@ -160,7 +158,7 @@ export class PainelDaConta {
         break;
       }
     }
-    this.vista.innerHTML = `<h3>Conta</h3>${corpo}<button class="voltar">voltar</button>`;
+    this.vista.innerHTML = `<h3>Conta</h3>${corpo}<button class="voltar">Voltar</button>`;
 
     this.vista.querySelector('.voltar')!.addEventListener('click', () => {
       this.som('escolha');
