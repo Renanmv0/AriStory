@@ -81,11 +81,3 @@
   .painel-de-chaveiros header { margin-bottom: 8px; }
 }
 
-/* o mini slot, no alto da mochila */
-.mochila .linha-do-chaveiro { display: flex; align-items: center; gap: 12px; width: 100%; margin-bottom: 18px; padding: 0; border: 0; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
-.mochila .linha-do-chaveiro[hidden] { display: none; }
-.mochila .mini-slot { flex: none; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 16px; border: 2px dashed rgba(106, 99, 130, 0.35); background: rgba(255, 242, 224, 0.5); }
-.mochila .cheio .mini-slot { border-style: solid; border-color: rgba(226, 85, 124, 0.35); background: var(--paper); }
-.mochila .mini-slot img { width: 52px; height: 52px; object-fit: contain; }
-.mochila .linha-do-chaveiro b { display: block; font-size: 14px; }
-.mochila .linha-do-chaveiro small { color: var(--ink-soft); font-size: 12px; font-weight: 700; }

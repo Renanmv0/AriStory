@@ -1396,6 +1396,8 @@ export class Game implements GameAPI {
       this.save.slotAtivo(quem),
       this.player.name,
       this.save.carteira,
+      this.parceiro.name,
+      this.save.tintasDe(quem),
     );
     // (o mini slot só aparece quando os chaveiros já fazem sentido: depois que o Gravetinho recebe os dois nos chalés, onde eles
     // moram, ou com o primeiro na coleção. Antes disso seriam 79 sombras de uma coisa de que ninguém falou)

@@ -28,11 +28,12 @@ import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosDat
 import { CONJUNTOS, PREMIOS_DA_ARENA, ehDeConjunto, fichaDoItem, type ConjuntoDeRoupa } from '../world/itens';
 
 import './menu.css';
+import './mochila.css';
 import { comIcone, ICONES } from './icones';
 import { Diario } from './diario';
 import { marcarNoQuadro, montarOQuadro } from './quadroDeMemorias';
 import { DESENHO_DAS_ONDAS, DESENHO_DA_PARTE, DESENHO_DO_CABIDE, DESENHO_DO_CADEADO, DESENHO_DO_CONJUNTO, DESENHO_DO_ESCUDO, vestirOMovel } from './moveis';
-import { porRetrato, porRetratoDoConjunto } from '../world/retratoDeRoupa';
+import { porRetrato, porRetratoDoConjunto, porRetratoDoItem } from '../world/retratoDeRoupa';
 import type { TintaDaPeca } from '../world/tintas';
 import { aprendeu, jaSabe } from './primeiraVez';
 import { PainelDoAtelie, type ConteudoDoAtelie } from './atelie';
@@ -412,19 +413,28 @@ export class Ui {
         </div>
       </div></div>
       <div class="mochila"><div class="sheet">
-        <h2>Mochila <span class="dono"></span></h2>
-        <p class="sub">arraste para trocar de vaga · <b>T</b> vê a do outro</p>
-        <div class="carteira"><span class="moeda">💰</span><b class="saldo">R$ 0</b><small>a carteira é dos dois</small></div>
-        <button class="linha-do-chaveiro" hidden><span class="mini-slot"></span><span><b></b><small></small></span></button>
-        <h3>Na mão <small>toque para escolher o que fica na mão</small></h3>
-        <div class="slots maos"></div>
-        <h3>Vestindo <small>roupa só se troca no guarda-roupa — aqui só dá pra descartar</small></h3>
-        <div class="slots vestiveis"></div>
-        <div class="descarte">
-          <button class="descartar">🗑 Descartar</button>
-          <button class="descartar-sim">Descartar mesmo?</button>
+        <header class="tampa">
+          <h2>Mochila <span class="dono"></span></h2>
+          <div class="quem" role="group" aria-label="de quem é a mochila"></div>
+          <button class="close" aria-label="fechar"><span>fechar </span>✕</button>
+        </header>
+        <div class="ziper"></div>
+        <div class="dentro">
+          <h3>Na mão <small>toque para escolher o que fica na mão</small></h3>
+          <div class="slots maos"></div>
+          <h3>No corpo <small>roupa se troca no guarda-roupa</small></h3>
+          <div class="slots vestiveis"></div>
         </div>
-        <button class="close">voltar pro jogo</button>
+        <div class="bolso">
+          <div class="ficha" aria-live="polite"><b class="nome"></b><p class="nota"></p>
+            <div class="descarte">
+              <button class="descartar">${comIcone('lixo', 'Descartar')}</button>
+              <button class="descartar-sim">Descartar mesmo?</button>
+            </div>
+          </div>
+          <div class="carteira"><b class="saldo">R$ 0</b><small>dos dois</small></div>
+          <button class="linha-do-chaveiro" hidden><span class="mini-slot"></span><b></b><small></small></button>
+        </div>
       </div></div>
       <div class="armario"><div class="sheet">
         <header class="topo">
@@ -793,7 +803,7 @@ export class Ui {
       const parte = (e.target as HTMLElement).closest<HTMLElement>('[data-filtro]')?.dataset.filtro;
       if (parte) this.filtrarArmario(parte as FiltroDoArmario);
     });
-    for (const movel of [this.armario, this.loja]) movel.querySelector('.quem')!.addEventListener('click', (e) => {
+    for (const movel of [this.armario, this.loja, this.mochila]) movel.querySelector('.quem')!.addEventListener('click', (e) => {
       const botao = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
       if (botao && !botao.classList.contains('ativo')) this.onTrocarPessoaNoArmario?.();
     });
@@ -839,6 +849,8 @@ export class Ui {
     // ficam nos dois contêineres e não em cada botão.
     for (const caixa of [this.slotsMao, this.slotsVestivel]) {
       caixa.addEventListener('click', (e) => this.tocarVaga(e));
+      caixa.addEventListener('pointerover', (e) => { if (e.pointerType === 'mouse' && !this.pegou) { const v = (e.target as HTMLElement).closest('.slot.cheio'); this.mostrarFicha(v ? this.endereco(v as HTMLElement) : null); } });
+      caixa.addEventListener('pointerleave', () => { if (!this.pegou) this.mostrarFicha(null); });
       caixa.addEventListener('dragstart', (e) => this.comecarArrasto(e as DragEvent));
       caixa.addEventListener('dragover', (e) => this.arrastarSobre(e as DragEvent));
       caixa.addEventListener('dragleave', (e) => {
@@ -2608,8 +2620,15 @@ export class Ui {
     ativo: number,
     dono: string,
     carteira = 0,
+    outro = '',
+    tintas: Readonly<Record<string, TintaDaPeca>> = {},
   ): void {
-    this.dono.textContent = `de ${dono}`;
+    this.dono.textContent = `do ${dono}`;
+    this.mochila.dataset.dono = dono;
+    if (outro) this.nomesNoAlto(this.mochila, dono, outro);
+    this.mochila.classList.toggle('ja-sabe', jaSabe('mochila'));
+    this.naMochila = { mao: maos, vestivel: vestiveis, ativo };
+    this.mostrarFicha(null);
     /**
      * A CARTEIRA APARECE NAS DUAS MOCHILAS COM O MESMO NÚMERO, porque é uma
      * carteira só (`SaveState.carteira`). Ela fica no alto do painel, antes das
@@ -2653,16 +2672,31 @@ export class Ui {
           delete vaga.dataset.funcional;
         }
         const rotulo = partes ? `<em class="parte">${PARTES[i]}</em>` : '';
+        vaga.title = item?.nome ?? (partes ? PARTES[i] : 'bolso vazio');
         vaga.innerHTML = rotulo + (item
-          ? `<span class="icone">${item.icone}</span><b>${item.nome}</b>` +
-            (item.nota ? `<small>${item.nota}</small>` : '')
-          : `<span class="icone vazio">·</span><b>vazio</b>`);
+          ? `<span class="icone">${item.icone}</span><b>${item.nome}</b>${i === principal ? `<i class="mao">${ICONES.mao}</i>` : ''}`
+          : `<span class="icone vazio">${partes ? DESENHO_DA_PARTE[i] : ''}</span><b>vazio</b>`);
+        const retrato = vaga.querySelector<HTMLElement>('.icone')!;
+        if (item) { if (item.tipo === 'vestivel') porRetrato(retrato, item, tintas[item.id]); else porRetratoDoItem(retrato, item); }
         onde.appendChild(vaga);
       });
     };
     desenhar(this.slotsMao, maos, ativo);
     // acessorio nao tem "principal": vestido e vestido
     desenhar(this.slotsVestivel, vestiveis, -1, true);
+  }
+
+  /** o que está desenhado na mochila agora, para a ficha do bolso da frente */
+  private naMochila: { mao: ReadonlyArray<ItemDef | null>; vestivel: ReadonlyArray<ItemDef | null>; ativo: number } = { mao: [], vestivel: [], ativo: 0 };
+
+  /** A FICHA no bolso da frente: o nome e o que é o item da vaga (sem vaga, o que está na mão). */
+  private mostrarFicha(onde: Vaga | null): void {
+    const { mao, ativo } = this.naMochila, item = onde ? this.naMochila[onde.lista][onde.indice] : mao[ativo];
+    const nome = this.mochila.querySelector('.ficha .nome')!, nota = this.mochila.querySelector('.ficha .nota')!;
+    if (!item) { nome.textContent = 'Mãos livres'; nota.textContent = mao.some(Boolean) ? 'Toque num item para levar na mão.' : 'O que vocês pegarem pelo caminho fica aqui.'; return; }
+    nome.textContent = item.nome;
+    const estado = onde?.lista === 'vestivel' ? 'no corpo' : !onde || onde.indice === ativo ? 'na mão' : 'guardado';
+    nota.textContent = item.nota ? `${item.nota} · ${estado}` : estado;
   }
 
   /** O mini slot do chaveiro, no alto da mochila (no celular, à vista sem rolar); `null` esconde (o jogo sem a viagem). */
@@ -3557,6 +3591,7 @@ export class Ui {
   private tocarVaga(e: Event): void {
     const onde = this.endereco(e.target as HTMLElement);
     if (!onde) return;
+    aprendeu('mochila');
 
     if (this.pegou) {
       const de = this.pegou;
@@ -3599,6 +3634,7 @@ export class Ui {
   private marcarPego(vaga: HTMLElement | null): void {
     for (const el of this.mochila.querySelectorAll('.slot.pego')) el.classList.remove('pego');
     vaga?.classList.add('pego');
+    this.mostrarFicha(vaga ? this.endereco(vaga) : null);
     this.mochila.classList.toggle('movendo', vaga !== null);
     /*
      * O descarte só existe com um item na pinça: sem seleção não há o que

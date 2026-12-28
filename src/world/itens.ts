@@ -3190,6 +3190,8 @@ export function fichaDoItem(id: string): ItemDef | null {
 }
 
 /** Modelo do item para pendurar na mao, ou null se ele nao tem corpo. */
+/** (o retrato da mochila pergunta antes de fotografar) */
+export const temModelo = (id: string): boolean => id in MODELOS;
 export function modeloDoItem(id: string): THREE.Object3D | null {
   const obj = MODELOS[id]?.();
   if (!obj) return null;

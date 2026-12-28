@@ -5,6 +5,7 @@ import type { CharacterSpec } from '../characters/spec';
 import { toon } from '../core/materials';
 import type { ItemDef, SlotRoupa } from '../core/types';
 import { PALETTE as P } from '../palette';
+import { modeloDoItem, temModelo } from './itens';
 import { caixaDe } from './medirPeca';
 import { chaveDaTinta, type TintaDaPeca } from './tintas';
 
@@ -129,6 +130,21 @@ function fotografarConjunto(pecas: readonly ItemDef[], tintas: Readonly<Record<s
   return e.renderer.domElement;
 }
 
+/** um ITEM DE MÃO (o sorvete, o suco, o frisbee), o modelo de verdade sozinho, de três-quartos */
+function fotografarItem(id: string): HTMLCanvasElement {
+  const e = montar(), h = MANEQUIM.height, obj = modeloDoItem(id), suporte = new THREE.Group();
+  if (obj) suporte.add(obj);
+  // o que é chato (o frisbee, a arepita) se mostra de cima
+  const cru = caixaDe([suporte]).getSize(new THREE.Vector3()), chato = cru.y < 0.42 * Math.min(cru.x, cru.z);
+  suporte.rotation.set(chato ? 0.52 : 0.16, -0.5, 0); e.rig.group.visible = false; e.cena.add(suporte); suporte.updateMatrixWorld(true);
+  const caixa = caixaDe([suporte]), centro = caixa.getCenter(new THREE.Vector3()), t = caixa.getSize(new THREE.Vector3());
+  const longe = Math.max(t.y, Math.hypot(t.x, t.z * 0.3), 0.04 * h) * 0.57 / Math.tan(THREE.MathUtils.degToRad(e.camera.fov / 2));
+  e.camera.position.set(centro.x, centro.y + longe * 0.2, centro.z + longe * 0.98); e.camera.lookAt(centro);
+  e.renderer.render(e.cena, e.camera);
+  e.cena.remove(suporte); e.rig.group.visible = true;
+  return e.renderer.domElement;
+}
+
 // ------------------------------------------------------------------ o balcão de fotos: a fila, o guardado e o `<img>`
 
 const prontas = new Map<string, HTMLImageElement>();
@@ -147,6 +163,10 @@ export function porRetrato(moldura: HTMLElement, peca: ItemDef, tinta?: TintaDaP
 /** O retrato do conjunto inteiro, do mesmo jeito. */
 export function porRetratoDoConjunto(moldura: HTMLElement, id: string, pecas: readonly ItemDef[], tintas: Readonly<Record<string, TintaDaPeca>> = {}): void {
   expor(moldura, { chave: `conjunto:${id}|${pecas.map((p) => chaveDaTinta(tintas[p.id])).join('|')}`, tirar: () => fotografarConjunto(pecas, tintas) });
+}
+/** O retrato de um item de mão; sem modelo próprio, fica o ícone que a moldura já tem. */
+export function porRetratoDoItem(moldura: HTMLElement, item: ItemDef): void {
+  if (temModelo(item.id)) expor(moldura, { chave: `item:${item.id}`, tirar: () => fotografarItem(item.id) });
 }
 function expor(moldura: HTMLElement, pedido: Pedido): void {
   const pronta = prontas.get(pedido.chave);
