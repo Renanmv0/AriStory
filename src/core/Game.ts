@@ -62,7 +62,7 @@ import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import type { EstiloDeRegador } from '../world/regador';
 import { MEMORIAS, type MemoriaPintada } from '../world/memoriasData';
 import { retratoDePraga } from '../world/retratoDePraga';
-import { retratoDoFalante } from '../world/retratoDoElenco';
+import { retratoDoFalante, rostoDoElenco } from '../world/retratoDoElenco';
 import type { BebitoBookNoSave, Escritor } from '../minigames/bebitoBook';
 import type { ResultadoDoBebitoBook } from '../ui/bebitoBook';
 import { MODULOS, moduloAtual, moduloDaLicao } from '../minigames/aula/apostila';
@@ -2606,6 +2606,8 @@ export class Game implements GameAPI {
   abrirXadrez(motor: ChessEngine, convite: ConviteDeXadrez): Promise<FimDeXadrez> {
     return this.ui.abrirXadrez(motor, {
       ...convite,
+      retrato: rostoDoElenco(convite.nome),
+      rostoDeQuemJoga: rostoDoElenco(this.playerName()),
       som: (nome) => this.audio.play(
         nome === 'captura' ? 'pegar' : nome === 'fala' ? 'balido' : 'escolha',
       ),

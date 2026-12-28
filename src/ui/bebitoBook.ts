@@ -356,8 +356,8 @@ export class BebitoBook {
         </div>
         <span class="onde"></span>
         <button class="virar depois" aria-label="próxima página">▶</button>
-        <button class="fechar-caderno" aria-label="fechar o caderno"><span class="largo">fechar </span>✕</button>
       </nav>
+      <button class="fechar-caderno fechar-x na-tela" aria-label="fechar o caderno"><span>Fechar</span>✕</button>
     `;
     this.mesa = raiz.querySelector('.mesa')!;
     this.caderno = raiz.querySelector('.caderno')!;

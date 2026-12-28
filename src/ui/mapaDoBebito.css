@@ -64,7 +64,7 @@ body.no-mapa #ui { visibility: hidden; }
 .mb-legenda, .mb-fechar { opacity: 0; }
 .com-folha .mb-legenda, .com-folha .mb-fechar { opacity: 1; transition: opacity 0.2s ease; }
 .mb-quem { display: flex; align-items: center; gap: 14px; }
-.mb-quem > span { font-family: 'Caveat', cursive; font-weight: 700; font-size: 27px; line-height: 1; white-space: nowrap; }
+.mb-quem > span { font-family: 'Caveat', cursive; font-weight: 700; font-size: 26px; line-height: 1; white-space: nowrap; }
 .mb-quem > div { display: flex; gap: 6px; }
 .mb-quem button { position: relative; display: flex; align-items: center; gap: 9px; padding: 4px 12px 4px 4px; border: 0; background: none; border-radius: 40px; }
 .mb-quem i { display: block; width: 62px; height: 62px; border-radius: 50%; overflow: hidden; background: #e6d7b4; border: 4px solid #fffdf8; box-shadow: 0 2px 5px rgba(70, 48, 30, 0.4); filter: saturate(0.72) brightness(0.98); opacity: 0.8; box-sizing: border-box; transition: opacity 0.16s ease, filter 0.16s ease; }
@@ -103,6 +103,6 @@ body.touch-device .mb-placa kbd { display: none; }
 [data-jeito='baixa'] .mb-quem { flex-direction: column; gap: 8px; }
 [data-jeito='baixa'] .mb-quem button { flex-direction: column; gap: 3px; padding: 2px 6px; border-radius: 18px; }
 [data-jeito='baixa'] .mb-quem i { width: 58px; height: 58px; }
-[data-jeito='baixa'].mapa-do-bebito .mb-placa { min-width: 0; min-height: 74px; padding: 8px 14px; font-size: 19px; }
+[data-jeito='baixa'].mapa-do-bebito .mb-placa { min-width: 0; min-height: 74px; padding: 8px 14px; font-size: 18px; }
 
 @media (prefers-reduced-motion: reduce) { .mapa-do-bebito, .mapa-do-bebito * { animation: none !important; transition: none !important; } }

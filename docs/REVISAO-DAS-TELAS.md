@@ -7,10 +7,9 @@
 ## COMECE AQUI
 
 **Decisão do Renan (2026-12-23): estas são as PRIMEIRAS mudanças a fazer depois do evento de Natal.** Em 2026-12-28 ele mandou
-começar ("deixe-as muito bonitas e detalhadas"). Estado: **o item 1 inteiro e a primeira tela do item 2 (o guarda-roupa de casa)
-estão no jogo.** No mesmo dia ele mandou seguir com TODOS os passos do plano, na ordem ("não se esqueça de fazer todos bem
-detalhados, bonitos e polidos. Deixando extremamente bem feitos e ainda intuitivos"): os vestiários, o ateliê e as araras, e
-depois os itens 3 a 7, uma tela por vez, cada uma publicada quando estiver pronta. O item 8 (o calendário) ainda se planeja com ele.
+começar ("deixe-as muito bonitas e detalhadas") e depois seguir com TODOS os passos, na ordem ("não se esqueça de fazer todos bem
+detalhados, bonitos e polidos. Deixando extremamente bem feitos e ainda intuitivos"). Estado: **os itens 1 a 7 estão no jogo.** Falta
+só o item 8 (o calendário), que se planeja com ele pelas perguntas do `CALENDARIO-DE-EVENTOS.md`.
 
 - A revisão com as fotos e os três rascunhos (armário, menu e diário): abra `docs/revisao-das-telas/index.html` no
   navegador. A mesma página está em https://claude.ai/artifact/5jAqQ8UoYJxGDWLEcEPoUg (só o Renan abre).
@@ -72,28 +71,40 @@ primeiras.
 - [x] O letreiro de lampadinhas com a placa de ferro do parque pendurada (`ui/menu.css`), botões com ícone desenhado
       (`ui/icones.ts`), a chavinha do som, e os controles só do aparelho em uso, com as teclas (ou os botões) desenhadas.
 
-### 5. Mochila de tecido (médio)
+### 5. Mochila de tecido (médio) — feito em 2026-12-28
 
-- [ ] Mochila aberta, com costura e bolsos, no lugar do painel meio transparente; retrato do item e só o nome (a
-      descrição ao tocar); as seis vagas de roupa alinhadas (hoje são cinco e o "Acessório" sobra); o dinheiro numa carteirinha.
+- [x] A mochila de lona aberta (`ui/mochila.css`): a etiqueta de couro, o zíper, o forro com os bolsos costurados, o retrato de
+      cada item (`porRetratoDoItem`, `world/retratoDeRoupa.ts`: o modelo da mão, fotografado), só o nome no cartão e a descrição no
+      bolso da frente ao tocar, as seis vagas de roupa alinhadas e a carteira de couro. A do Ari é verde-musgo e a do Renan,
+      grafite.
 
-### 6. Acabamento comum (médio)
+### 6. Acabamento comum (médio) — feito em 2026-12-28 (`ui/acabamento.css`)
 
-- [ ] Ícones desenhados nos botões fixos, no lugar de emoji (o emoji muda de desenho em cada aparelho).
-- [ ] Um jeito só de fechar, no mesmo canto. Hoje são sete: "✕", "fechar ✕", "fechar", "sair", "sair da arara",
-      "voltar pro jogo" e "agora não".
-- [ ] Seis tamanhos de letra, o menor com 13 px (hoje 39 diferentes), e três ou quatro arredondamentos (hoje 53).
-- [ ] A letra de mão que pede Segoe Script/Segoe Print/Bradley Hand (nove lugares do `style.css`) passa a usar a Caveat e
-      a Kalam, que o jogo já carrega.
-- [ ] Frase de ajuda só na primeira visita.
+- [x] Ícones desenhados nos botões fixos do celular (`ui/icones.ts`); o do caderno de figurinos é um vestido no cabide, para não se
+      confundir com o diário. As teclas do canto da tela também são desenhadas.
+- [x] Um jeito só de fechar: a chapinha vermelha com o ✕, no alto à direita (`fechar-x`; `no-canto` para a folha que rola inteira
+      e `na-tela` para o livro aberto na mesa). Com uma tela dessas aberta, o ☰ some. Ficaram de fora, de propósito, o "Voltar pro
+      jogo" do menu (é a ação principal dele) e o ✕ do mapa do carro (já é um ✕ no mesmo canto).
+- [x] Nenhuma letra abaixo de 13 px. Os tamanhos caíram de 46 para 19, e não para seis: placar, título e número grande de minigame
+      pedem os deles; o texto corrido usa 13, 14, 15, 16 e 18. Os cantos do `style.css` têm quatro degraus (6, 10, 14 e 18), mais o
+      24 das folhas grandes.
+- [x] A letra de mão é a Caveat e a Kalam, que o jogo já carrega.
+- [x] A frase de ajuda só na primeira visita: `jaSabe`/`aprendeu` para uma linha, e `ajudaDaTela(tela, html)` para a explicação
+      comprida, que depois vira um "Como funciona" dobrado (`ui/primeiraVez.ts`).
 
-### 7. Detalhes (pequeno)
+**Cuidado com CSS novo:** nome comum de classe (`.capa`, `.paginas`, `.tinta`) existe em mais de uma tela. Regra solta num arquivo novo
+vaza para as outras (o diário desmanchou o livro da estufa assim). Comece toda regra pela classe da tela, ou por `:where(.tela)`.
 
-- [ ] O rostinho de quem fala do lado do nome (`retratoDoFalante`, `world/retratoDoElenco.ts`, já existe). A caixa
-      costurada e a cor de cada um ficam. Tirar o emoji das escolhas simples.
-- [ ] Xadrez: tudo numa mesa, o retrato da Estella, as peças capturadas dos lados, peças desenhadas no lugar das letras.
-- [ ] Computador: papel de parede dos dois, ícones desenhados, um post-it.
-- [ ] Ferramentas da estufa: a silhueta da carta com a cor da raridade no lugar da parede de "?".
+### 7. Detalhes (pequeno) — feito em 2026-12-28
+
+- [x] O rostinho de quem fala do lado do nome (`mostrarRosto`, `Ui.ts`): o modelo de verdade, fotografado na primeira fala de cada um
+      e depois de o texto já estar na tela. Quem não é do elenco (o narrador, a voz do orelhão) fica sem. As escolhas perderam o
+      emoji (ele continua no texto do botão, escondido: é por ele que os testes a acham).
+- [x] Xadrez (`ui/xadrez.css`, `ui/pecasDeXadrez.ts`): uma mesa de madeira só, o retrato da Estella, as canaletas das capturadas dos
+      lados, as peças em SVG, a do último lance deslizando, e o ✕ que pergunta "Desistir mesmo?" no meio da partida.
+- [x] Computador: os dois no papel de parede (`world/papelDeParede.ts`), os ícones desenhados (`ui/iconesDoComputador.ts`), o post-it
+      (o texto é provisório) e a moldura do monitor com o ✕.
+- [x] Ferramentas e livro da estufa: o vulto da carta na moldura da cor da raridade (`desenharVulto`, `ui/telaDeCartas.ts`).
 
 ### 8. O calendário de parede (ideia nova, a planejar)
 

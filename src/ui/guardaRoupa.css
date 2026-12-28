@@ -80,7 +80,7 @@
   border-radius: 14px 14px 0 0;
   z-index: 3;
 }
-.armario.movel h2 { font-size: 27px; font-weight: 800; color: var(--creme); letter-spacing: 0.01em; text-shadow: 0 -1px 0 rgba(var(--sombra), 0.75), 0 2px 5px rgba(var(--sombra), 0.4); }
+.armario.movel h2 { font-size: 26px; font-weight: 800; color: var(--creme); letter-spacing: 0.01em; text-shadow: 0 -1px 0 rgba(var(--sombra), 0.75), 0 2px 5px rgba(var(--sombra), 0.4); }
 .armario.movel .quem { gap: 4px; padding: 4px; border-radius: 12px; background: rgba(var(--sombra), 0.42); box-shadow: inset 0 2px 5px rgba(var(--sombra), 0.5), 0 1px 0 rgba(var(--luz), 0.25); }
 .armario.movel .quem button { min-height: 40px; min-width: 76px; padding: 0 16px; border-radius: 9px; font-size: 15px; color: var(--creme); }
 .armario.movel .quem button.ativo { background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); color: var(--tinta); box-shadow: 0 2px 5px rgba(var(--sombra), 0.45), inset 0 1px 0 #fff; }
@@ -352,7 +352,7 @@
   .armario.movel h2 { font-size: 20px; }
   .armario.movel .quem { padding: 3px; }
   .armario.movel .quem button { min-height: 40px; min-width: 54px; padding: 0 10px; font-size: 14px; }
-  .armario.movel .close { width: 44px; padding: 0; font-size: 17px; }
+  .armario.movel .close { width: 44px; padding: 0; font-size: 16px; }
   .armario.movel .mesa { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(290px, 46%) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
   .armario.movel .prova { grid-template-columns: 70px minmax(0, 1fr) 70px; gap: 4px 6px; padding: 12px 10px 9px; box-shadow: inset 0 0 0 2px var(--porta-risca), inset 0 0 0 5px rgba(255, 255, 255, 0.14), inset 0 0 0 6px rgba(var(--porta-sombra), 0.42), 0 4px 12px rgba(var(--sombra), 0.42); }
   .armario.movel .palco { gap: 6px; }
@@ -384,7 +384,7 @@
   .armario.movel:is(.aba-piscina, .loja) .ficha { padding: 10px 11px; gap: 3px; justify-content: flex-start; }
   .armario.movel:is(.aba-piscina, .loja) .ficha .nome { padding: 0; font-size: 16px; }
   .armario.movel:is(.aba-piscina, .loja) .ficha .nota { font-size: 14px; }
-  .armario.movel:is(.aba-piscina, .loja) .ficha .preco { margin-top: auto; font-size: 17px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha .preco { margin-top: auto; font-size: 16px; }
   .armario.movel:is(.aba-piscina, .loja) .ficha :is(.agir, .comprar) { min-height: 44px; padding: 4px 8px; font-size: 15px; }
   .armario.movel:is(.aba-piscina, .loja) .saldo { position: static; align-self: flex-start; padding: 3px 10px; }
   .armario.movel .traje button { min-height: 40px; padding: 0 12px; }
@@ -416,7 +416,7 @@
 @media (max-height: 520px) and (orientation: landscape) {
   .armario.movel .sheet { width: calc(100% - 12px); height: calc(100% - 10px); padding: 0 10px 8px; }
   .armario.movel .topo { margin: 0 -10px; padding: 4px 12px 6px; }
-  .armario.movel h2 { font-size: 19px; }
+  .armario.movel h2 { font-size: 18px; }
   .armario.movel .quem { padding: 2px; }
   .armario.movel .quem button { min-height: 36px; font-size: 14px; }
   .armario.movel .close { min-height: 40px; }

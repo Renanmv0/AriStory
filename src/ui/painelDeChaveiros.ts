@@ -47,7 +47,7 @@ export class PainelDeChaveiros {
         <header>
           <h2>Chaveiros</h2><span class="conta"></span><span class="moedas"><img alt="" draggable="false"><b></b><i>moedinhas</i></span>
           <div class="quem" role="group" aria-label="de quem é a cintura"></div>
-          <button class="close" data-acao="fechar">fechar</button>
+          <button class="close fechar-x" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
         <div class="corpo-ch">
           <div class="palco-ch">

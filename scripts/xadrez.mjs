@@ -391,29 +391,20 @@ await page.waitForTimeout(900);
  * escura.
  */
 /**
- * OS GLIFOS DE CADA TIME, e esta asserção nasceu de um bug de iPhone.
- *
- * Com o glifo CHEIO nos dois lados, o peão branco saía preto no iOS: U+265F é
- * emoji, e emoji é imagem — ignora `color` e `text-shadow`. Cor de peça não dá
- * para medir num teste headless (o Chromium do CI nem tem a fonte da Apple),
- * mas o CÓDIGO DO CARACTERE dá: branca tem que estar no bloco vazado
- * (U+2654–2659), preta no cheio (U+265A–265F), e toda peça tem que carregar o
- * VS15 (U+FE0E), que é o pedido de "desenha como texto".
+ * O DESENHO DE CADA TIME. As peças já foram símbolos do Unicode, e no iPhone o peão branco saía preto (U+265F é emoji, e emoji
+ * ignora a cor). Agora são SVG nosso: aqui se confere que cada uma aponta para um desenho que existe, que ele aparece do tamanho
+ * da casa, que os dois times têm cores diferentes e que não sobrou nenhum símbolo de texto.
  */
 const glifos = await page.evaluate(() => {
-  const ler = (classe) => [...document.querySelectorAll(`.xadrez .grade .peca.${classe}`)]
-    .map((p) => [...p.textContent].map((c) => c.codePointAt(0)));
-  const brancas = ler('brancas');
-  const pretas = ler('pretas');
-  const erra = (lista, min, max) => lista.filter(
-    (cs) => !(cs[0] >= min && cs[0] <= max) || cs[1] !== 0xfe0e,
-  ).length;
-  return {
-    brancas: brancas.length,
-    pretas: pretas.length,
-    brancasErradas: erra(brancas, 0x2654, 0x2659),
-    pretasErradas: erra(pretas, 0x265a, 0x265f),
-  };
+  const ler = (classe) => [...document.querySelectorAll(`.xadrez .grade .peca.${classe}`)].map((p) => {
+    const svg = p.querySelector('svg'), use = svg?.querySelector('use');
+    const id = use?.getAttribute('href') ?? '', l = svg?.getBoundingClientRect().width ?? 0;
+    return { ok: !!id && !!document.querySelector(id) && l > p.parentElement.clientWidth * 0.7 && !p.textContent.trim(), cor: getComputedStyle(svg).fill };
+  });
+  const brancas = ler('brancas'), pretas = ler('pretas');
+  return { brancas: brancas.length, pretas: pretas.length,
+    brancasErradas: brancas.filter((x) => !x.ok).length, pretasErradas: pretas.filter((x) => !x.ok).length,
+    mesmaCor: brancas[0]?.cor === pretas[0]?.cor };
 });
 
 const cores = await page.evaluate(() => {
@@ -528,6 +519,10 @@ await page.screenshot({ path: `${OUT}-partida.png` });
 
 // e a saída: desistir fecha a mesa, solta o jogador e ela ainda fala
 await page.click('.xadrez .sair');
+// no meio da partida o ✕ pergunta antes ("Desistir mesmo?"): o primeiro toque não fecha
+const perguntou = await page.evaluate(() => !!document.querySelector('.xadrez.show .sair.mesmo'));
+if (perguntou) await page.click('.xadrez .sair');
+const fechouSemPerguntar = !perguntou && !lances.at(-1)?.respondeu?.fim;
 await page.waitForTimeout(900);
 const fechou = await page.evaluate(() => !document.querySelector('.xadrez.show'));
 for (let i = 0; i < 8 && (await page.locator('.dialogue.show').count()); i++) {
@@ -553,6 +548,7 @@ const andou = Math.hypot(depoisDeAndar[0] - antesDeAndar[0], depoisDeAndar[1] - 
 
 // ======================================================================= laudo
 const falhas = [];
+if (fechouSemPerguntar) falhas.push('o ✕ no meio da partida fechou a mesa sem perguntar');
 falhas.push(...regras, ...recusas, ...finais, ...ovelha, ...fuzz.falhas);
 if (fuzz.lances < 3000) falhas.push(`o fuzz jogou pouco: ${fuzz.lances} lances`);
 if (fuzz.mates < 1) falhas.push('nenhuma das 300 partidas terminou em mate — o fim de jogo nao esta sendo exercitado');
@@ -563,8 +559,8 @@ if (!abriu.aberto) falhas.push('o tabuleiro nao abriu');
 if (abriu.casas !== 64) falhas.push(`o tabuleiro tem ${abriu.casas} casas`);
 if (abriu.pecas !== 32) falhas.push(`o tabuleiro comecou com ${abriu.pecas} pecas`);
 if (!abriu.travado) falhas.push('o jogo nao marcou tela-aberta (os botoes de toque continuam clicaveis por baixo)');
-if (glifos.brancasErradas || glifos.pretasErradas) {
-  falhas.push(`os glifos das pecas sairam errados (emoji volta a comer a cor): ${JSON.stringify(glifos)}`);
+if (glifos.brancasErradas || glifos.pretasErradas || glifos.mesmaCor) {
+  falhas.push(`o desenho das pecas saiu errado: ${JSON.stringify(glifos)}`);
 }
 if (glifos.brancas !== 16 || glifos.pretas !== 16) {
   falhas.push(`os times nasceram torto: ${JSON.stringify(glifos)}`);

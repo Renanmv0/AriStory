@@ -1,0 +1,158 @@
+/*
+ * O ACABAMENTO COMUM das telas (`docs/REVISAO-DAS-TELAS.md`, §6): o jeito só de fechar (a chapinha vermelha com o ✕, no alto à
+ * direita, em toda tela), e os botões do celular com ícone desenhado. Os `#ui` nos seletores ganham das regras antigas de cada tela.
+ */
+#ui button.fechar-x {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  width: auto;
+  min-height: 42px;
+  margin: 0;
+  padding: 0 15px;
+  border: 0;
+  border-radius: 12px;
+  font: 800 15px/1 'Nunito', sans-serif;
+  letter-spacing: 0;
+  text-decoration: none;
+  text-transform: none;
+  text-shadow: none;
+  color: #fff;
+  background: linear-gradient(180deg, #bf5d70, #a8485a 60%, #96404f);
+  box-shadow: 0 3px 0 #6f2c39, 0 5px 10px rgba(30, 10, 14, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  opacity: 1;
+  cursor: pointer;
+}
+#ui button.fechar-x:active { transform: translateY(2px); box-shadow: 0 1px 0 #6f2c39, inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+#ui button.fechar-x:focus-visible { outline: 3px solid #ffd978; outline-offset: 2px; }
+/* a folha do caderno de figurinos é estreita: só o ✕ */
+#ui .caderno-de-figurinos button.fechar-x { width: 42px; padding: 0; }
+#ui .caderno-de-figurinos button.fechar-x span { display: none; }
+/* numa folha que rola inteira ele fica grudado no canto, sem empurrar o título */
+#ui button.fechar-x.no-canto { position: sticky; z-index: 7; top: 0; float: right; margin: 0 0 -45px; }
+/* nas telas que são um livro aberto na mesa: no canto da tela, no lugar do ☰ (que some) */
+#ui button.fechar-x.na-tela { position: absolute; z-index: 40; top: calc(12px + env(safe-area-inset-top)); right: calc(14px + env(safe-area-inset-right)); }
+#ui:has(> :is(.apostila, .bebito-book, .painel-do-quintal, .loja-da-josefina, .livro-de-cartas, .cardapio, .quadro-de-inscricoes, .escala-do-walter, .painel-de-chaveiros, .armario, .xadrez).show) .menu-btn { visibility: hidden; }
+@media (hover: hover) { #ui button.fechar-x:hover { filter: brightness(1.08); } }
+@media (max-width: 600px), (max-height: 520px) {
+  #ui button.fechar-x { width: 44px; min-height: 42px; padding: 0; font-size: 16px; }
+  #ui button.fechar-x span { display: none; }
+}
+
+/* ---- os botões do celular: botões de esmalte claro, com o desenho pintado */
+#ui .touch button {
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: #4a3b46;
+  background: radial-gradient(circle at 50% 30%, rgba(255, 254, 249, 0.88), rgba(255, 244, 226, 0.76));
+  box-shadow: 0 5px 13px rgba(53, 48, 74, 0.24), inset 0 0 0 1.5px rgba(255, 255, 255, 0.85), inset 0 -3px 0 rgba(170, 130, 90, 0.18);
+}
+#ui .touch button:active { background: rgba(255, 250, 240, 0.96); transform: scale(0.94); }
+#ui .touch .ic { width: 25px; height: 25px; }
+#ui .touch .action-btn .ic { width: 38px; height: 38px; }
+#ui .touch .swap-btn .ic { width: 31px; height: 31px; }
+#ui .touch .girar-btn .ic { width: 20px; height: 20px; transform: none; }
+#ui .touch .bag-btn, #ui .touch .journal-btn, #ui .touch .caderno-touch { width: 42px; height: 42px; }
+#ui .touch .bag-btn { bottom: 149px; }
+#ui .touch .journal-btn { bottom: 197px; }
+#ui .touch .caderno-touch { display: none; }
+body.com-caderno #ui .touch .caderno-touch { display: grid; }
+#ui .menu-btn { background: radial-gradient(circle at 50% 25%, #fffefa, #fdf1df); box-shadow: 0 5px 13px rgba(53, 48, 74, 0.24), inset 0 0 0 1.5px #fff, inset 0 -3px 0 rgba(170, 130, 90, 0.18); }
+
+/* ---- a moldura de cima do computador do quarto */
+.painel-do-quintal .moldura-de-cima { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 0 2px 9px 6px; }
+.painel-do-quintal .moldura-de-cima .marca { display: inline-flex; align-items: center; gap: 9px; font-size: 14px; font-weight: 800; color: #b9bccb; }
+.painel-do-quintal .moldura-de-cima .marca i { width: 9px; height: 9px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #8fd6ff, #22405e 70%); box-shadow: 0 0 0 2px #14151b; }
+
+/* ---- o papel de parede dos dois, os ícones desenhados e o post-it */
+.painel-do-quintal .papel-de-parede { position: absolute; inset: 0; overflow: hidden; pointer-events: none; animation: papel-chega 0.5s ease-out; }
+@keyframes papel-chega { from { opacity: 0; } }
+.painel-do-quintal .papel-de-parede .sol { position: absolute; right: 24%; bottom: 23%; width: 128px; height: 128px; border-radius: 50%; background: radial-gradient(circle, #ffe7a8 40%, #ffd07e 62%, rgba(255, 190, 120, 0)); box-shadow: 0 0 90px 46px rgba(255, 200, 130, 0.4); }
+.painel-do-quintal .papel-de-parede .morro { position: absolute; border-radius: 50%; }
+.painel-do-quintal .papel-de-parede .longe { left: -12%; bottom: -46%; width: 86%; height: 78%; background: linear-gradient(180deg, #7c62ab, #5b4a92 40%); }
+.painel-do-quintal .papel-de-parede .perto { right: -16%; bottom: -58%; width: 104%; height: 82%; background: linear-gradient(180deg, #4f8a6b, #35674f 34%); }
+.painel-do-quintal .papel-de-parede img { position: absolute; right: 9%; bottom: 7%; height: min(66%, 400px); filter: drop-shadow(0 8px 10px rgba(20, 30, 40, 0.35)); }
+.painel-do-quintal .area-de-trabalho { position: relative; }
+.painel-do-quintal .icone .figura svg { display: block; width: 62px; height: 54px; filter: drop-shadow(0 3px 4px rgba(10, 10, 40, 0.38)); }
+.painel-do-quintal .icone.papita .figura { width: auto; height: auto; background: none; box-shadow: none; }
+.painel-do-quintal .icone.enfeite { opacity: 1; }
+.painel-do-quintal .post-it { position: absolute; left: 22px; bottom: 20px; width: 158px; padding: 15px 14px 12px; transform: rotate(-3.5deg); font: 700 18px/1.12 Caveat, cursive; color: #6a5320; background: linear-gradient(178deg, #f1d95f 0 16px, #fff08e 17px, #ffe97a); box-shadow: 2px 7px 12px rgba(15, 15, 45, 0.4); }
+.painel-do-quintal .post-it b { display: block; margin-top: 3px; font-size: 22px; color: #3d5fa8; }
+.painel-do-quintal .post-it i { position: absolute; right: 12px; bottom: 5px; font-style: normal; font-size: 22px; color: #d2506c; }
+@media (max-width: 640px) {
+  .painel-do-quintal .papel-de-parede img { right: -4%; height: auto; width: 74%; bottom: 5%; }
+  .painel-do-quintal .post-it { left: 12px; bottom: 14px; width: 132px; }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .painel-do-quintal .post-it { left: 12px; bottom: 10px; width: 176px; padding: 9px 30px 7px 12px; font-size: 16px; }
+  .painel-do-quintal .post-it b { margin: 0; font-size: 19px; }
+  .painel-do-quintal .papel-de-parede img { height: 48%; right: 4%; bottom: 3%; }
+  .painel-do-quintal .papel-de-parede .sol { right: 9%; width: 84px; height: 84px; }
+  .painel-do-quintal .moldura-de-cima { padding-bottom: 6px; }
+}
+
+/* ---- o rostinho de quem fala, do lado do nome */
+.dialogue .rosto-da-fala {
+  position: absolute;
+  z-index: 1;
+  left: 14px;
+  top: -55px;
+  width: 68px;
+  height: 68px;
+  overflow: hidden;
+  border-radius: 50%;
+  opacity: 0;
+  transform: scale(0.6) translateY(10px);
+  transition: opacity 0.18s ease, transform 0.26s cubic-bezier(0.2, 1.4, 0.4, 1);
+  background: radial-gradient(circle at 50% 30%, #fff, var(--voz-clara, #ffd5e0));
+  box-shadow: 0 0 0 3px #fff, 0 0 0 6px var(--voz, var(--accent)), 0 7px 15px var(--voz-sombra, rgba(53, 48, 74, 0.3));
+}
+.dialogue .rosto-da-fala img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.dialogue.com-rosto .rosto-da-fala { opacity: 1; transform: none; }
+.dialogue .who { transition: margin-left 0.2s ease; }
+.dialogue.com-rosto .who { margin-left: 74px; }
+@media (max-width: 600px), (max-height: 520px) {
+  .dialogue .rosto-da-fala { left: 12px; top: -44px; width: 56px; height: 56px; }
+  .dialogue.com-rosto .who { margin-left: 58px; }
+}
+@media (prefers-reduced-motion: reduce) { .dialogue .rosto-da-fala, .dialogue .who { transition: none; } }
+
+/* ---- a carta do jardim que ainda não saiu: o vulto na moldura da raridade */
+.carta-jardim.vaga-trancada { --rara: #7fa66b; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px; cursor: default; color: var(--rara);
+  background: radial-gradient(circle at 50% 36%, #fffaf0, #eadfc4 75%); border: 5px solid var(--rara); box-shadow: inset 0 0 0 3px #fff8e8, inset 0 0 0 5px color-mix(in srgb, var(--rara) 45%, transparent), 0 3px 7px rgba(80, 55, 20, 0.2); }
+.carta-jardim.vaga-trancada.r-incomum { --rara: #4c8fc9; }
+.carta-jardim.vaga-trancada.r-raro { --rara: #8c63c4; }
+.carta-jardim.vaga-trancada.r-lendario { --rara: #d29522; }
+.vaga-trancada .medalhao-vulto { display: grid; place-items: center; width: 104px; height: 104px; border-radius: 50%; font-size: 58px; line-height: 1; background: color-mix(in srgb, var(--rara) 24%, #fff6e2); box-shadow: inset 0 3px 8px rgba(60, 40, 10, 0.18); }
+.vaga-trancada .medalhao-vulto span { filter: brightness(0) opacity(0.34); }
+.vaga-trancada .medalhao-vulto span.sinal { filter: none; font-weight: 900; color: rgba(60, 50, 35, 0.36); }
+.vaga-trancada .misterio { font-size: 24px; letter-spacing: 0.12em; }
+.vaga-trancada .traco { width: 62%; height: 7px; border-radius: 4px; background: color-mix(in srgb, var(--rara) 26%, #eadfc4); }
+.vaga-trancada .traco.curto { width: 40%; }
+.vaga-trancada .numero { margin-top: 4px; font-size: 18px; font-weight: 800; color: #8a7350; }
+@media (max-width: 640px) {
+  .carta-jardim.vaga-trancada { flex-flow: row wrap; justify-content: flex-start; align-content: center; gap: 4px 12px; min-height: 84px; padding: 6px 18px 6px 12px; }
+  .vaga-trancada .medalhao-vulto { width: 58px; height: 58px; font-size: 32px; }
+  .vaga-trancada .traco { display: none; }
+  .vaga-trancada .numero { margin: 0 0 0 auto; }
+}
+
+/* ---- a explicação de uma tela: aberta na primeira visita, depois dobrada num "Como funciona" */
+.ajuda-da-tela { margin: 0 0 12px; font-size: 14px; line-height: 1.45; color: #5a4a30; }
+.ajuda-da-tela summary { display: inline-flex; align-items: center; gap: 7px; padding: 5px 13px 5px 6px; border-radius: 999px; font-weight: 800; list-style: none; cursor: pointer; background: rgba(120, 90, 50, 0.13); }
+.ajuda-da-tela summary::-webkit-details-marker { display: none; }
+.ajuda-da-tela summary::before { content: '?'; display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; font-weight: 900; color: #fff; background: #8a6a3a; }
+.ajuda-da-tela[open] summary { background: rgba(120, 90, 50, 0.22); }
+.ajuda-da-tela p { margin: 8px 2px 0; }
+
+/* ---- o ✕ do canto não pode cobrir o título: no celular o cabeçalho abre espaço para ele */
+@media (max-width: 600px) {
+  .cardapio .fechar-x ~ :is(.casa, h2, .sub), .quadro-de-inscricoes .fechar-x ~ :is(.casa, h2, .sub) { padding-inline: 46px; }
+  .cardapio .fechar-x ~ .casa, .quadro-de-inscricoes .fechar-x ~ .casa { letter-spacing: 0.1em; }
+  .escala-do-walter .cabeca { align-items: flex-start; }
+  .escala-do-walter .cabeca .titulo { flex: 1 0 calc(100% - 60px); }
+  .escala-do-walter .cabeca .petiscos { order: 2; margin-right: auto; }
+}

@@ -10,13 +10,13 @@ body.no-orelhao #ui { visibility: hidden; }
 .ot-teclas { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; margin: 13px 0; }
 .orelhao-tela button { font: inherit; touch-action: manipulation; cursor: pointer; user-select: none; -webkit-user-select: none; }
 .ot-teclas button { height: 54px; border: 0; border-radius: 13px; background: #ffd765; color: #3b3222; box-shadow: 0 4px 0 #c8932e, inset 0 1px 0 #fff6; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; }
-.ot-teclas b { font-size: 21px; line-height: 1; }
-.ot-teclas i { font: 700 10px/1 inherit; font-size: 10px; font-style: normal; letter-spacing: 1.5px; min-height: 10px; color: #7a5f26; }
+.ot-teclas b { font-size: 20px; line-height: 1; }
+.ot-teclas i { font: 700 10px/1 inherit; font-size: 13px; font-style: normal; letter-spacing: 1.5px; min-height: 10px; color: #7a5f26; }
 .ot-teclas button:active, .ot-teclas button.bateu { animation: ot-bateu 0.16s ease-out; }
 @keyframes ot-bateu { 0% { transform: translateY(4px); box-shadow: 0 0 0 #c8932e; background: #fff0ae; } 100% { transform: none; } }
 .ot-acoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .ot-acoes button { min-height: 44px; border: 0; border-radius: 13px; font-weight: 800; font-size: 14px; background: #e8eef2; color: #35505f; }
-.ot-acoes [data-a="ligar"] { grid-column: 1 / 3; grid-row: 1; min-height: 50px; font-size: 17px; background: #48b36b; color: #fff; box-shadow: 0 4px 0 #2f8049; }
+.ot-acoes [data-a="ligar"] { grid-column: 1 / 3; grid-row: 1; min-height: 50px; font-size: 16px; background: #48b36b; color: #fff; box-shadow: 0 4px 0 #2f8049; }
 .ot-acoes [data-a="desligar"] { background: #ff8b77; color: #4d1a10; }
 .ot-acoes button:disabled { opacity: 0.45; cursor: default; }
 .orelhao-tela button:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }

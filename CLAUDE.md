@@ -345,8 +345,11 @@ ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/
 GUARDA-ROUPA DE CASA (o móvel de madeira, com o retrato de cada roupa num manequim: `world/retratoDeRoupa.ts`), os vestiários, o
 ateliê e as araras (cada um com a sua cara, `ui/moveis.ts`), o DIÁRIO em forma de álbum com a foto do próprio momento
 (`ui/diario.ts`, `core/fotosDasMemorias.ts`), o quadro de memórias de cortiça e o MENU do letreiro (`ui/menu.css`, ícones em
-`ui/icones.ts`). Uma tela por vez,
-e o Renan mandou seguir o plano inteiro (2026-12-28), com o guarda-roupa de modelo de acabamento.
+`ui/icones.ts`). Também feitos: a mochila de
+lona (`ui/mochila.css`), o acabamento comum (`ui/acabamento.css`: um jeito só de fechar, `fechar-x`; os botões do celular; a ajuda só na
+primeira visita, `ajudaDaTela`), o rostinho de quem fala, o xadrez em mesa de madeira com peças em SVG, o computador com os dois no papel de
+parede e o vulto das cartas da estufa. Só falta o calendário (item 8), que se planeja com o Renan. **CSS novo de tela começa sempre pela
+classe da tela** (ou `:where(.tela)`): nome solto vaza para as outras.
 Junto dela, também para DEPOIS do Natal e só no papel: o CALENDÁRIO DE PAREDE (os eventos, reviver os que já passaram e as
 datas dos dois), em `docs/CALENDARIO-DE-EVENTOS.md`, com as perguntas ao Renan.
 `ONIBUS.md` são os PONTOS DE ÔNIBUS e as linhas (pedido do Renan, 2026-12-25, no jogo oficial): cada ônibus anda UMA

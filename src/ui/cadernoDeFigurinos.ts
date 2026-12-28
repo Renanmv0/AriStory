@@ -98,7 +98,7 @@ export class CadernoDeFigurinos {
       <div class="espiral" aria-hidden="true">${'<i></i>'.repeat(9)}</div>
       <header>
         <div><h2>Caderno de Figurinos</h2><p class="assinatura">com carinho, Estella ✂️</p></div>
-        <button class="fechar" data-acao="fechar" aria-label="fechar o caderno">✕</button>
+        <button class="fechar fechar-x" data-acao="fechar" aria-label="fechar o caderno"><span>Fechar</span>✕</button>
       </header>
       <div class="amostras" aria-hidden="true"><i class="a1"></i><i class="a2"></i><i class="a3"></i><i class="a4"></i></div>
       <div class="folhas">

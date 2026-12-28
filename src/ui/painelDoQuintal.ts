@@ -1,3 +1,6 @@
+import { ajudaDaTela } from './primeiraVez';
+import { ICONES_DO_COMPUTADOR as I } from './iconesDoComputador';
+import { osDoisNoPapelDeParede } from '../world/papelDeParede';
 import type { SomNome } from '../audio/efeitos';
 import { AppSecreto, ICONE_DO_APP, NOME_DO_APP, type CofreDeCodigos } from './appSecreto';
 import { escapar } from './telaDeCartas';
@@ -193,15 +196,17 @@ export class PainelDoQuintal {
     if (this.modo === 'bau') this.raiz.innerHTML = this.pintarBau();
     else this.raiz.innerHTML = `
       <div class="monitor">
+        <div class="moldura-de-cima"><span class="marca" aria-hidden="true"><i></i>computador do Ari</span><button class="desligar fechar-x" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button></div>
         <div class="tela">${this.modo === 'papita' ? this.pintarPapita() : this.modo === 'secreto' ? '' : this.pintarAreaDeTrabalho()}</div>
         <div class="barra-de-tarefas">
           <span class="iniciar">✦</span>
           ${this.modo === 'papita' ? '<span class="aberto">🥔 Papita Delivery</span>' : ''}
           ${this.modo === 'secreto' ? `<span class="aberto">${NOME_DO_APP}</span>` : ''}
           <span class="relogio">${new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })}</span>
-          <button class="desligar" data-acao="fechar" aria-label="sair do computador">⏻ sair</button>
+          
         </div>
       </div>`;
+    if (this.modo !== 'bau') this.porOPapelDeParede();
     if (this.modo === 'secreto' && this.codigos) {
       this.secreto = new AppSecreto(this.raiz.querySelector('.tela')!, this.codigos, (nome) => this.som?.(nome), {
         fechar: () => { this.modo = 'area-de-trabalho'; this.som?.('menu'); this.pintar(); },
@@ -212,18 +217,38 @@ export class PainelDoQuintal {
     if (prateleira) prateleira.scrollTop = 0;
   }
 
+  /** a foto dos dois no papel de parede: tirada na primeira vez, com a tela já aberta, e guardada */
+  private osDois: string | null = null;
+  private porOPapelDeParede(): void {
+    const por = (): void => {
+      const tela = this.raiz.querySelector<HTMLElement>('.tela');
+      if (!tela || tela.querySelector('.papel-de-parede')) return;
+      const papel = document.createElement('div');
+      papel.className = 'papel-de-parede';
+      papel.setAttribute('aria-hidden', 'true');
+      papel.innerHTML = `<i class="sol"></i><i class="morro longe"></i><i class="morro perto"></i><img src="${this.osDois}" alt="" draggable="false">`;
+      tela.prepend(papel);
+    };
+    if (this.osDois) { por(); return; }
+    window.setTimeout(() => {
+      this.osDois ??= osDoisNoPapelDeParede().toDataURL('image/png');
+      por();
+    }, 60);
+  }
+
   private pintarAreaDeTrabalho(): string {
     const icone = (rosto: string, nome: string, acao: string | null, classe = ''): string => acao
       ? `<button class="icone ${classe}" data-acao="${acao}"><span class="figura">${rosto}</span><span class="nome">${nome}</span></button>`
       : `<div class="icone enfeite"><span class="figura">${rosto}</span><span class="nome">${nome}</span></div>`;
     return `
       <div class="area-de-trabalho">
-        ${icone('📁', 'fotos', null)}
-        ${icone('📁', 'músicas', null)}
-        ${icone('🗂️', 'AriStory_teste', 'laboratorio', 'pasta-do-lab')}
-        ${icone('🥔', 'Papita Delivery', 'papita', 'papita')}
+        ${icone(I.fotos, 'fotos', null)}
+        ${icone(I.musicas, 'músicas', null)}
+        ${icone(I.teste, 'AriStory_teste', 'laboratorio', 'pasta-do-lab')}
+        ${icone(I.papita, 'Papita Delivery', 'papita', 'papita')}
         ${icone(ICONE_DO_APP, NOME_DO_APP, 'secreto', 'secreto')}
-      </div>`;
+      </div>
+      <div class="post-it" aria-hidden="true">não esquecer:<b>um beijo no Renan</b><i>♥</i></div>`;
   }
 
   private pintarPapita(): string {
@@ -273,8 +298,8 @@ export class PainelDoQuintal {
         <div class="prateleira">
           ${this.aba === 'casa'
             ? '<p class="em-breve">🏠 Em breve: coisas para a casa por dentro.</p>'
-            : `<p class="dica">Entrega pelo correio: o pedido chega numa caixa no portão de casa. É só abrir a caixa e pegar as ferramentas da garagem para decorar.
-                ${naCaixa ? `<b>📦 ${naCaixa} ${naCaixa === 1 ? 'item a caminho' : 'itens a caminho'}.</b>` : ''}</p>
+            : `${ajudaDaTela('papita', 'Entrega pelo correio: o pedido chega numa caixa no portão de casa. É só abrir a caixa e pegar as ferramentas da garagem para decorar.')}
+              ${naCaixa ? `<p class="dica"><b>📦 ${naCaixa} ${naCaixa === 1 ? 'item a caminho' : 'itens a caminho'}.</b></p>` : ''}
               <div class="grade-produtos">${c.itens.filter((it) => it.categoria === this.aba).map(cartao).join('')}</div>`}
         </div>
       </div>`;
@@ -300,7 +325,7 @@ export class PainelDoQuintal {
         <div class="topo">
           <span class="rosto" aria-hidden="true">🧰</span>
           <div class="titulo"><h2>Ferramentas de jardim</h2><p>o que está guardado para o quintal</p></div>
-          <button class="fechar" data-acao="fechar">fechar</button>
+          <button class="fechar fechar-x" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button>
         </div>
         <div class="prateleira">
           <div class="editar-enfeites">

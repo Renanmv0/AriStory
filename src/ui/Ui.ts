@@ -27,6 +27,8 @@ import type { SecaoDoCardapio } from '../world/cardapioData';
 import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosData';
 import { CONJUNTOS, PREMIOS_DA_ARENA, ehDeConjunto, fichaDoItem, type ConjuntoDeRoupa } from '../world/itens';
 
+import { NOMES_COM_ROSTO, rostoDoElenco } from '../world/retratoDoElenco';
+import './acabamento.css';
 import './menu.css';
 import './mochila.css';
 import { comIcone, ICONES } from './icones';
@@ -307,12 +309,12 @@ export class Ui {
       <div class="scene-card"><b></b><span></span></div>
       <div class="toasts"></div>
       <div class="hints">
-        <div class="teclado">WASD / setas — andar</div>
-        <div class="teclado">E ou espaço — interagir</div>
-        <div class="teclado">T — trocar de personagem</div>
-        <div class="teclado">Q / R — girar a câmera · J — diário</div>
-        <div class="toque">arraste para andar · ✨ interagir</div>
-        <div class="toque">☰ tem a lista de controles</div>
+        <div class="teclado"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> andar</div>
+        <div class="teclado"><kbd>E</kbd> interagir</div>
+        <div class="teclado"><kbd>T</kbd> trocar de personagem</div>
+        <div class="teclado"><kbd>Q</kbd><kbd>R</kbd> girar a câmera <kbd>J</kbd> diário</div>
+        <div class="toque">${ICONES.dedo}arraste para andar</div>
+        <div class="toque">${ICONES.estrela}interagir<i>·</i><b>☰</b>controles</div>
       </div>
       <button class="proximo-passo" aria-label="próximo passo"><span class="icon"></span><span class="corpo"><b></b><span class="texto"></span><span class="curto"></span><span class="itens" hidden></span></span><span class="seta">▸</span></button>
       <div class="carga"><div class="barra"></div><i class="zona"></i><i class="alvo"></i></div>
@@ -332,10 +334,10 @@ export class Ui {
         <div class="bandeja"></div>
       </div>
       <div class="prompt"><span class="icon">✨</span><span class="label"></span><span class="key">E</span></div>
-      <div class="dialogue"><span class="who"></span><p class="text"></p><div class="escolhas"></div><div class="hora-certa"><i class="zona"></i><i class="agulha"></i></div><span class="next">clique / E ▸</span></div>
+      <div class="dialogue"><span class="rosto-da-fala" aria-hidden="true"><img alt="" draggable="false"></span><span class="who"></span><p class="text"></p><div class="escolhas"></div><div class="hora-certa"><i class="zona"></i><i class="agulha"></i></div><span class="next">clique / E ▸</span></div>
       <div class="journal"><div class="sheet">
         <nav class="abas-do-diario" aria-label="capítulos"></nav>
-        <button class="close" aria-label="fechar"><span>fechar </span>✕</button>
+        <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
         <div class="capa"><div class="paginas"></div></div>
         <button class="folhear antes" aria-label="página anterior">‹</button>
         <button class="folhear depois" aria-label="próxima página">›</button>
@@ -416,7 +418,7 @@ export class Ui {
         <header class="tampa">
           <h2>Mochila <span class="dono"></span></h2>
           <div class="quem" role="group" aria-label="de quem é a mochila"></div>
-          <button class="close" aria-label="fechar"><span>fechar </span>✕</button>
+          <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
         <div class="ziper"></div>
         <div class="dentro">
@@ -440,7 +442,7 @@ export class Ui {
         <header class="topo">
           <h2><span class="titulo">Guarda-roupa</span> <span class="dono"></span></h2>
           <div class="quem" role="group" aria-label="quem está se vestindo"></div>
-          <button class="close" aria-label="fechar"><span>fechar </span>✕</button>
+          <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
         <div class="abas" role="tablist">
           <button data-aba="vestir" role="tab">👕 Guarda-roupa</button>
@@ -483,7 +485,7 @@ export class Ui {
         <header class="topo">
           <h2><span class="arara"></span></h2>
           <div class="quem" role="group" aria-label="quem está provando"></div>
-          <button class="close" aria-label="fechar"><span>fechar </span>✕</button>
+          <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
         <div class="mesa">
           <div class="prova">
@@ -505,17 +507,18 @@ export class Ui {
       </div></div>
       <div class="cardapio">
         <div class="papel">
+          <button class="close fechar-x no-canto" aria-label="fechar"><span>Fechar</span>✕</button>
           <p class="casa">Restaurante do Clube</p>
           <h2>Cardápio</h2>
           <p class="sub">a gente lê tudo e pede o de sempre</p>
           <div class="secoes"></div>
           <p class="rodape">serviço não incluso · sorriso incluso</p>
           <button class="pedir" disabled>escolha um prato</button>
-          <button class="close">só olhando, obrigado</button>
         </div>
       </div>
       <div class="quadro-de-inscricoes">
         <div class="tabua">
+          <button class="close fechar-x no-canto" aria-label="fechar"><span>Fechar</span>✕</button>
           <p class="casa">Arena do Villa Lobos</p>
           <h2>Inscrições</h2>
           <p class="sub">quem quiser jogar, prega o papel aqui</p>
@@ -523,7 +526,6 @@ export class Ui {
           <div class="fichas"></div>
           <p class="rodape">a mesa é de todo mundo · cinco pontos</p>
           <button class="desafiar" disabled>escolha um adversário</button>
-          <button class="close">só olhando as fichas</button>
         </div>
       </div>
       <div class="escala-do-walter"></div>
@@ -549,16 +551,16 @@ export class Ui {
         <div class="parede"><div class="moldura"><canvas class="quadro"></canvas><h2></h2></div></div>
         <div class="bilhete"><p class="sub"></p><p class="legenda"></p></div>
         <div class="pontos"></div>
-        <button class="close">fechar</button>
+        <button class="close fechar-x" aria-label="fechar"><span>Fechar</span>✕</button>
       </div></div>
       <div class="touch">
-        <button class="action-btn" aria-label="interagir">✨</button>
-        <button class="swap-btn" aria-label="trocar de personagem">🔁</button>
-        <button class="bag-btn" aria-label="mochila">🎒</button>
-        <button class="journal-btn" aria-label="diário">📖</button>
-        <button class="caderno-touch" aria-label="caderno de figurinos">📒</button>
-        <button class="girar-btn esq" aria-label="girar a câmera para a esquerda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 0 6.2 4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.6v7.6l-4.2-3.8z" fill="currentColor"/></svg></button>
-        <button class="girar-btn dir" aria-label="girar a câmera para a direita"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5.5a6.5 6.5 0 1 0 6.2 4.6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M12 1.6v7.6l-4.2-3.8z" fill="currentColor"/></svg></button>
+        <button class="action-btn" aria-label="interagir">${ICONES.estrela}</button>
+        <button class="swap-btn" aria-label="trocar de personagem">${ICONES.trocar}</button>
+        <button class="bag-btn" aria-label="mochila">${ICONES.mochila}</button>
+        <button class="journal-btn" aria-label="diário">${ICONES.diario}</button>
+        <button class="caderno-touch" aria-label="caderno de figurinos">${ICONES.caderno}</button>
+        <button class="girar-btn esq" aria-label="girar a câmera para a esquerda">${ICONES.girarEsquerda}</button>
+        <button class="girar-btn dir" aria-label="girar a câmera para a direita">${ICONES.girarDireita}</button>
       </div>
     `;
     root.appendChild(ui);
@@ -1023,11 +1025,12 @@ export class Ui {
     botao.classList.toggle('desligado', !ligado);
   }
 
-  /** Mostra as teclas de novo e recomeça a contagem para elas sumirem. */
+  /** As teclas no canto, por doze segundos, só na primeira vez neste aparelho (depois elas moram no menu). */
   showHints(): void {
+    if (jaSabe('teclas')) { this.hints.classList.add('hide'); return; }
     this.hints.classList.remove('hide');
     if (this.hintsTimer) window.clearTimeout(this.hintsTimer);
-    this.hintsTimer = window.setTimeout(() => this.hints.classList.add('hide'), 12000);
+    this.hintsTimer = window.setTimeout(() => { this.hints.classList.add('hide'); aprendeu('teclas'); }, 12000);
   }
 
   hideBoot(): void {
@@ -1414,6 +1417,31 @@ export class Ui {
   vozes: ReadonlyArray<VozDaFala> = [];
 
   /**
+   * O ROSTINHO de quem fala, do lado do nome (`rostoDoElenco`: o modelo de verdade, fotografado uma vez). A primeira foto de cada um é
+   * tirada DEPOIS de a fala aparecer, para o texto nunca esperar por ela; quem não é do elenco (um narrador, a voz do orelhão) fica sem.
+   */
+  private mostrarRosto(quem: string): void {
+    const d = this.dialogue, img = d.querySelector<HTMLImageElement>('.rosto-da-fala img')!;
+    const nome = NOMES_COM_ROSTO.includes(quem) ? quem : NOMES_COM_ROSTO.find((n) => quem.startsWith(`${n} `)) ?? '';
+    d.dataset.rosto = nome;
+    const por = (fonte: string): void => {
+      if (d.dataset.rosto !== nome) return;
+      if (img.getAttribute('src') !== fonte) img.src = fonte;
+      d.classList.add('com-rosto');
+    };
+    if (!nome) { d.classList.remove('com-rosto'); return; }
+    const pronta = this.rostos.get(nome);
+    if (pronta !== undefined) { if (pronta) por(pronta); else d.classList.remove('com-rosto'); return; }
+    d.classList.remove('com-rosto');
+    window.setTimeout(() => {
+      const fonte = this.rostos.get(nome) ?? rostoDoElenco(nome);
+      this.rostos.set(nome, fonte);
+      if (fonte) por(fonte);
+    }, 90);
+  }
+  private readonly rostos = new Map<string, string>();
+
+  /**
    * PINTA A CAIXA DE FALA COM A COR DE QUEM FALA (sugestão do Ari): a etiqueta
    * do nome e o pontilhado em volta do texto. Só isso muda — o vidro, a letra
    * e o resto da interface continuam iguais, para não virar circo.
@@ -1427,6 +1455,7 @@ export class Ui {
    * Gina): contraste com o branco abaixo de 2,3.
    */
   private pintarVoz(quem: string): void {
+    this.mostrarRosto(quem);
     const d = this.dialogue;
     const voz = this.vozes.find((v) => v.nome === quem) ??
       this.vozes.find((v) => quem.startsWith(`${v.nome} `));
@@ -1555,7 +1584,15 @@ export class Ui {
       opcoes.forEach((texto, i) => {
         const botao = document.createElement('button');
         botao.type = 'button';
-        botao.textContent = texto;
+        // escolha simples não leva emoji (ele continua no texto do botão, escondido: é por ele que os testes a acham)
+        const figurinha = /^(?:\p{Extended_Pictographic}|\p{Emoji_Modifier}|\uFE0F|\u200D)+\s+/u.exec(texto)?.[0];
+        if (figurinha && !/^[\u2190-\u21FF\u2B00-\u2B4F]/.test(figurinha)) {
+          const e = document.createElement('span');
+          e.hidden = true;
+          e.textContent = figurinha;
+          botao.append(e, texto.slice(figurinha.length));
+          botao.setAttribute('aria-label', texto);
+        } else botao.textContent = texto;
         botao.addEventListener('click', (e) => {
           /*
            * O clique PARA AQUI. Escolher limpa os botões e resolve a pergunta; se a

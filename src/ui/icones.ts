@@ -10,7 +10,8 @@ export const ICONES = {
   som: ic(`<path fill="${AZUL}" d="M4 12.500h5l7.5-6v19L9 19.500H4v-7Z"/><path d="M20.5 12.200c1.9 2.2 1.9 5.4 0 7.600M24.3 8.800c3.7 4.2 3.7 10.2 0 14.4"/>`),
   mudo: ic(`<path fill="#d9d3e2" d="M4 12.500h5l7.5-6v19L9 19.500H4v-7Z"/><path d="m21 12.5 7 7M28 12.500l-7 7"/>`),
   controles: ic(`<path fill="${LILAS}" d="M10 9.500h12c4 0 6.8 4 7.3 10.5.3 4.3-3.5 5.6-5.8 2.800L21 19.800H11l-2.5 3c-2.3 2.8-6.1 1.5-5.8-2.800C3.2 13.5 6 9.5 10 9.500Z"/><path d="M10.5 12.500v5M8 15h5"/><circle cx="20" cy="16.5" r="1" fill="currentColor"/><circle cx="23" cy="13.5" r="1" fill="currentColor"/>`),
-  caderno: ic(`<path fill="${ROSA}" d="M8 4.500h15c1.4 0 2.5 1.1 2.5 2.500v18c0 1.4-1.1 2.5-2.5 2.500H8v-23Z"/><path d="M5.5 9h4.500M5.5 14h4.500M5.5 19h4.500M5.5 24h4.5"/><path fill="${CREME}" d="m15 10.5 2 1.3 2-1.3 2.7 2-1.3 2.4-1 .1.6 5.500h-6l.6-5.5-1-.1-1.3-2.4 2.7-2Z"/>`),
+  /** o caderno de figurinos: o vestido no cabide (o de livro se confundia com o diário) */
+  caderno: ic(`<path d="M16 8.500V7.800c0-.8.5-1.2 1.100-1.600a2 2 0 1 0-3-1.700M16 8.500l-7 4.200h14L16 8.500Z"/><path fill="#8fc7e8" d="M12.300 12.700h7.400l-1.200 4.800 5.300 9.200c-5 1.900-10.600 1.900-15.600 0l5.300-9.200-1.200-4.800Z"/><path fill="${AMARELO}" d="M13 17h6v2h-6z"/>`),
   conta: ic(`<path fill="${AZUL}" d="M9.5 24.500c-3.6 0-6-2.3-6-5.3 0-2.9 2.2-5 5-5.200C9.3 9.9 12.3 7.5 16 7.500c4 0 7.2 2.7 7.8 6.6 2.7.3 4.7 2.4 4.7 5.1 0 3-2.4 5.3-5.5 5.300H9.500Z"/><path d="m12.5 17.5 2.7 2.7 4.8-5"/>`),
   backup: ic(`<path fill="${MADEIRA}" d="M4.5 13h23v11.500c0 1.4-1 2.5-2.5 2.500H7c-1.5 0-2.5-1.1-2.5-2.500V13Z"/><path fill="${AMARELO}" d="M6.5 13c0-4.5 3-8 9.5-8s9.5 3.5 9.5 8h-19Z"/><path fill="${CREME}" d="M13.5 11.500h5v5.500a2.5 2.5 0 0 1-5 0v-5.500Z"/><path d="M4.5 13h9M18.5 13h9"/>`),
   recomecar: ic('<path d="M7 11.500a10.5 10.5 0 1 1-1.3 7.5"/><path d="M6.5 5v7h7"/>'),

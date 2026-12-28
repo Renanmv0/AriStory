@@ -233,6 +233,20 @@ function colarUnidades(s: string): string {
 }
 
 /**
+ * A CARTA QUE AINDA NÃO SAIU: o vulto dela, na moldura da raridade — a figura em sombra, os dois traços no lugar do texto e o número.
+ * Dá vontade de descobrir, e não entrega o que ela faz.
+ */
+export function desenharVulto(c: CartaNaTela, numero: number): string {
+  // setas e afins são quadradinhos cheios como emoji: em sombra viravam um quadrado, então entram como sinal de texto
+  const sinal = /^[\u2190-\u21FF\u2300-\u23FF\u25A0-\u25FF\u2B00-\u2BFF\u{1F500}-\u{1F506}]/u.test(c.icone);
+  const figura = sinal ? `<span class="sinal">${c.icone.replace(/\uFE0F/g, '')}\uFE0E</span>` : `<span>${c.icone}</span>`;
+  return `<div class="carta-jardim vaga-trancada r-${c.raridade}" title="ainda não descoberta">
+    <span class="medalhao-vulto" aria-hidden="true">${figura}</span>
+    <b class="misterio">???</b><i class="traco" aria-hidden="true"></i><i class="traco curto" aria-hidden="true"></i>
+    <span class="numero">nº ${numero}</span></div>`;
+}
+
+/**
  * O HTML DE UMA CARTA. As classes carregam o desenho inteiro (`style.css`,
  * bloco "TELA DAS TRÊS CARTAS"): `r-*` é a raridade, `f-*` a família.
  *
