@@ -25,6 +25,8 @@ export const DESENHO_DA_PARTE: readonly string[] = [
 ];
 /** o cabide (tudo) e o conjunto inteiro */
 export const DESENHO_DO_CABIDE = traco('<path d="M13 9a3 3 0 1 1 4 2.800c-.7.3-1 .900-1 1.700V15"/><path d="M16 15 3.5 22.500c-1 .7-.6 2.5.8 2.500h23.400c1.4 0 1.8-1.8.8-2.500L16 15Z"/>');
+/** a argola com a chavinha: o gancho dos chaveiros, vazio */
+export const DESENHO_DA_ARGOLA = traco('<circle cx="16" cy="9.500" r="5.500"/><path d="M16 15v11.500M16 21h4.500M16 25h3.500"/>');
 /** as ondas (o traje de banho), o escudo (os uniformes) e o cadeado (a peça que ainda não é de vocês) */
 export const DESENHO_DAS_ONDAS = traco('<path d="M3 12c3-3.500 5.500-3.500 8.700 0s5.500 3.500 8.700 0 5.500-3.500 8.600 0"/><path d="M3 20c3-3.500 5.500-3.500 8.700 0s5.500 3.500 8.700 0 5.500-3.500 8.600 0"/>');
 export const DESENHO_DO_ESCUDO = traco('<path d="M16 4c4 2.500 7 3 11 3 0 10-2 17-11 21C7 24 5 17 5 7c4 0 7-.5 11-3Z"/><path d="m16 11 1.700 3.400 3.800.5-2.800 2.600.7 3.800L16 19.500l-3.400 1.800.7-3.800-2.800-2.600 3.800-.5L16 11Z"/>');

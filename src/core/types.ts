@@ -598,6 +598,8 @@ export interface MedidasCorpo {
    * desenhar esse pedaço na cor certa.
    */
   pele?: number;
+  /** a cor do cabelo de quem veste, para a mecha que escapa de uma peça que cobre o cabelo (a toalha na cabeça) */
+  corDoCabelo?: number;
   /**
    * O QUE ESTÁ POR BAIXO, para a peça que vai POR CIMA da roupa (o avental do
    * Mania, que é acessório preso no corpo e veste com qualquer coisa). A

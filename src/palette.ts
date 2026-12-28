@@ -4159,6 +4159,8 @@ export const PALETTE = {
   vipCedroClaro: 0xe8b47c,
   vipAco: 0x3b3d44,
   vipLinho: 0xf6ecdc,
+  /** o felpudo do roupão e da toalha de peixinho (`world/roupaoDePeixinho.ts`) */
+  roupaoFelpudo: 0xfffaf0,
   vipManta: 0xb5654f,
   vipAgua: 0x7edbe0,
   vipAguaFunda: 0x3fb0bd,

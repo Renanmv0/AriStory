@@ -222,7 +222,7 @@ export class Game implements GameAPI {
     this.ui.chaveiros.aoTrocar = (id) => this.trocarMoedinhas(id);
     this.ui.chaveiros.aoTrocarPessoa = () => this.input.tapSwap();
     this.ui.chaveiros.aoGirar = (d) => this.previaDaCintura?.girar(d);
-    this.ui.chaveiros.aoFechar = () => { this.trocandoMoedinhas = false; this.pintarMochila(); this.ui.telaMudou(); const f = this.fecharamOsChaveiros; this.fecharamOsChaveiros = null; f?.(); };
+    this.ui.chaveiros.aoFechar = () => { this.trocandoMoedinhas = false; this.pintarMochila(); if (this.ui.armarioOpen) this.pintarArmario(); this.ui.telaMudou(); const f = this.fecharamOsChaveiros; this.fecharamOsChaveiros = null; f?.(); };
     this.ui.onAbrirArmario = () => this.pintarArmario();
     this.ui.onGirarBoneco = (d) => this.previa.girar(d);
     // o nome do outro, no alto do guarda-roupa: o T de quem joga no celular
@@ -690,11 +690,12 @@ export class Game implements GameAPI {
     // trocar é como se vê — e se veste — o outro. O subtítulo da mochila já
     // prometia "T vê a do outro" e não funcionava: o `busy` engolia a tecla.
     const emTela =
-      this.ui.mochilaOpen || this.ui.armarioOpen || this.ui.lojaOpen;
+      this.ui.mochilaOpen || this.ui.armarioOpen || this.ui.lojaOpen || this.ui.chaveiros.aberto;
     const podeTrocar = emTela
       ? !this.ui.dialogueOpen && !this.ui.menuOpen && !this.transitioning
       : !busy;
-    if (podeTrocar && !this.trocaBloqueada && !this.player.locked && this.input.justPressed('KeyT')) this.swapCharacters();
+    // (a coleção aberta pelo mural ou pela roda está no meio de uma cena, que trava quem joga: ali a troca vale assim mesmo)
+    if (podeTrocar && !this.trocaBloqueada && (!this.player.locked || this.ui.chaveiros.aberto) && this.input.justPressed('KeyT')) this.swapCharacters();
     if (!busy) {
       if (this.input.justPressed('KeyQ')) this.iso.rotate(-1);
       if (this.input.justPressed('KeyR')) this.iso.rotate(1);
@@ -1417,11 +1418,14 @@ export class Game implements GameAPI {
     );
     // (o mini slot só aparece quando os chaveiros já fazem sentido: depois que o Gravetinho recebe os dois nos chalés, onde eles
     // moram, ou com o primeiro na coleção. Antes disso seriam 127 sombras de uma coisa de que ninguém falou)
-    const conhecem = this.save.flag(RECEBIDOS) || Object.keys(this.save.chaveiros).length > 0 || TESTE_DO_AEROPORTO;
-    this.ui.mostrarMiniSlot(chaveirosNestaPagina() && conhecem ? { usa: this.save.chaveiroDe(quem), temos: Object.keys(this.save.chaveiros).length } : null);
+    this.ui.mostrarMiniSlot(this.conhecemOsChaveiros() ? { usa: this.save.chaveiroDe(quem), temos: Object.keys(this.save.chaveiros).length } : null);
   }
 
   // ------------------------------------------------------- os chaveiros da cintura
+
+  private conhecemOsChaveiros(): boolean {
+    return chaveirosNestaPagina() && (this.save.flag(RECEBIDOS) || Object.keys(this.save.chaveiros).length > 0 || TESTE_DO_AEROPORTO);
+  }
 
   ganharChaveiro(id: string): number {
     const n = this.save.ganharChaveiro(id);
@@ -1871,6 +1875,8 @@ export class Game implements GameAPI {
     this.ui.renderArmario(vestindo, guardados, this.player.name, this.save.tintasDe(quem));
     this.previa.vestir(this.save.loadout(quem), this.save.tintasDe(quem));
     this.previa.pendurar(chaveirosNestaPagina() ? this.save.chaveiroDe(quem) : null);
+    // o gancho no pé do espelho abre a coleção ali mesmo (pedido do Ari, 2026-12-28)
+    this.ui.mostrarGancho(this.conhecemOsChaveiros() ? { usa: this.save.chaveiroDe(quem) } : null);
   }
 
   /**

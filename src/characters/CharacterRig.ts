@@ -383,6 +383,7 @@ export class CharacterRig {
       // e os braços, só para a capa LER a pose (ver `MedidasCorpo.bracos`)
       bracos: [this.armL, this.armR],
       pele: spec.skin,
+      corDoCabelo: spec.hair.color,
     };
 
     const skin = toon(spec.skin);

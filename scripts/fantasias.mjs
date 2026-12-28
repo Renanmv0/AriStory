@@ -41,6 +41,9 @@ const FANTASIAS = {
   cisneNegro: ['capuz-de-cisne-negro', 'vestido-de-cisne-negro', 'asinhas-de-cisne-negro', 'meia-calca-de-cisne-negra', 'botinhas-de-gala-prateadas'],
   paris: ['boina-de-paris-vermelha', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-vermelhas'],
   parisMarinho: ['boina-de-paris-marinho', 'trench-de-paris', 'cachecol-de-paris', 'luvas-sem-dedos-marinho'],
+  // o roupão, as pantufas e a toalha do Villa Koi (`world/roupaoDePeixinho.ts`): o azul e o vermelho
+  peixinho: ['roupao-de-peixinho-azul', 'pantufas-de-peixe-azuis', 'toalha-na-cabeca-azul'],
+  peixinhoVermelho: ['roupao-de-peixinho-vermelho', 'pantufas-de-peixe-vermelhas', 'toalha-na-cabeca-vermelha'],
   // a Estrela da ponta, o prêmio das coelhinhas (`world/natal/estrelaDaPonta.ts`): o pinheiro verde e o nevado
   estrela: ['estrela-da-ponta-dourada', 'arvore-de-natal-verde', 'meias-de-bengala', 'sapatinhos-de-presente', 'festao-dourado'],
   estrelaNevada: ['estrela-da-ponta-prateada', 'arvore-de-natal-nevada', 'meias-de-bengala-de-gelo', 'sapatinhos-de-presente-de-gelo', 'festao-prateado'],

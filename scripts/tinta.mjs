@@ -229,7 +229,7 @@ const mochilaEmTodo = await j(() => {
 });
 ok(mochilaEmTodo.depois.ari && mochilaEmTodo.depois.renan,
   `abrir o guarda-roupa de qualquer lugar repõe a mochila do Renan nos dois (${JSON.stringify(mochilaEmTodo)})`);
-await page.keyboard.press('Escape');
+// (sem Esc aqui: com nada aberto ele PAUSA o jogo, e o corpo e o T param junto)
 await page.waitForTimeout(300);
 
 // ================================================ 3. o principal não mexe no detalhe
@@ -323,7 +323,8 @@ await page.locator('.atelie-cartela .tinta[data-tinta="amareloSol"]').click();
 await page.waitForTimeout(400);
 // vestir pelo ateliê
 await page.locator('.atelie-ficha .vestir-agora').click();
-await page.waitForTimeout(700);
+// (o corpo se repinta no quadro seguinte, e a boutique aqui anda a poucos por segundo: espera acontecer, com teto)
+await page.waitForFunction(() => window.jogo.wearables('ari').some((i) => i?.id === 'vestido-noite') && (() => { const s = new Set(); window.jogo.player.rig.group.traverse((m) => { if (m.isMesh && m.visible) for (const mt of [m.material].flat()) if (mt?.color) s.add(mt.color.getHex()); }); return s.has(0x7fd3c3) && s.has(0xf7cf3c); })(), null, { timeout: 15000 }).catch(() => {});
 const vestido = await j(() => ({
   vestindo: window.jogo.wearables('ari').some((i) => i?.id === 'vestido-noite'),
   cores: (() => { const s = new Set(); window.jogo.player.rig.group.traverse((m) => { if (m.isMesh && m.visible) for (const mt of [m.material].flat()) if (mt?.color) s.add(mt.color.getHex()); }); return s.has(0x7fd3c3) && s.has(0xf7cf3c); })(),
@@ -339,6 +340,7 @@ await page.waitForTimeout(400);
 await page.locator('.atelie-cartela .tinta[data-tinta="vinho"]').click();
 await page.waitForTimeout(500);
 await page.locator('.armario:not(.loja) .quem button:not(.ativo)').click();
+await page.waitForFunction(() => window.jogo.playerId() === 'renan', null, { timeout: 15000 }).catch(() => {});
 await page.waitForTimeout(1200);
 const doRenan = await j(() => ({
   quem: window.jogo.playerId(),

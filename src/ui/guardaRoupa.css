@@ -119,6 +119,21 @@
   /* a moldura do espelho: madeira escura, um filete de latão e a sombra do vidro */
   box-shadow: inset 0 0 0 5px var(--risca), inset 0 0 0 7px var(--latao), inset 0 0 0 8px var(--risca), inset 0 10px 22px rgba(50, 50, 40, 0.34);
 }
+/* ---- o GANCHO dos chaveiros, no pé do espelho: o que está na cintura, e um toque abre a coleção por cima do armário */
+.armario.movel .gancho {
+  position: absolute; z-index: 2; left: 12px; bottom: 14px; display: grid; justify-items: center; width: 74px; font: inherit; min-height: 0; padding: 0; border: 0; background: none; cursor: pointer; color: var(--tinta); transition: transform 0.16s ease; transform-origin: 50% 0;
+}
+.armario.movel .gancho[hidden], .armario.movel:is(.aba-piscina, .loja, .modo-atelie) .gancho { display: none; }
+.armario.movel .gancho i { width: 15px; height: 15px; margin-bottom: -5px; border: 3px solid #b98a2e; border-bottom-color: transparent; border-radius: 50%; box-shadow: 0 -1px 0 #fbe3a0; }
+.armario.movel .gancho .chaveirinho { position: relative; display: grid; place-items: center; width: 58px; height: 58px; border-radius: 50%; background: radial-gradient(circle at 40% 30%, var(--cartao-luz), var(--cartao) 78%); box-shadow: 0 0 0 3px #d5a344, 0 0 0 4px var(--risca), 0 5px 11px rgba(40, 24, 8, 0.45); }
+.armario.movel .gancho .chaveirinho img { width: 50px; height: 50px; object-fit: contain; }
+.armario.movel .gancho .chaveirinho svg { width: 30px; height: 30px; color: var(--tinta-leve); opacity: 0.8; }
+.armario.movel .gancho b { position: relative; margin-top: -7px; padding: 2px 8px 3px; border-radius: 7px; background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); box-shadow: 0 2px 5px rgba(40, 24, 8, 0.4), inset 0 0 0 1px rgba(122, 90, 58, 0.25); font-size: 13px; font-weight: 800; line-height: 1.1; }
+/* (a dica de girar sai de cima do gancho) */
+.armario.movel.aba-vestir .moldura:has(.gancho:not([hidden])) .girar { left: 88px; right: 10px; }
+@media (hover: hover) { .armario.movel .gancho:hover { transform: rotate(-6deg); } }
+.armario.movel .gancho:active { transform: rotate(-6deg) scale(0.96); }
+.armario.movel .gancho:focus-visible { outline: 3px solid var(--latao); outline-offset: 3px; border-radius: 14px; }
 .armario.movel .girar { top: auto; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--tinta-leve); opacity: 0.85; }
 /* o nome do que acabou de entrar no corpo: uma etiqueta de papel */
 .armario.movel .legenda {
@@ -456,4 +471,13 @@
   .armario.movel .traje button { min-height: 36px; padding: 0 11px; }
   .armario.movel .traje button span { display: none; }
   .armario.movel .produtos { --fila: 164px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 8px; }
+}
+/* o gancho dos chaveiros no celular: só a argola, no canto, para não tapar a perna de quem se veste */
+@media (max-width: 760px), (max-height: 520px) {
+  .armario.movel .gancho { left: 9px; bottom: 10px; width: 46px; min-height: 48px; }
+  .armario.movel .gancho i { width: 11px; height: 11px; margin-bottom: -4px; border-width: 2.5px; }
+  .armario.movel .gancho .chaveirinho { width: 38px; height: 38px; box-shadow: 0 0 0 2.5px #d5a344, 0 0 0 3.5px var(--risca), 0 3px 7px rgba(40, 24, 8, 0.4); }
+  .armario.movel .gancho .chaveirinho img { width: 34px; height: 34px; }
+  .armario.movel .gancho .chaveirinho svg { width: 21px; height: 21px; }
+  .armario.movel .gancho b { display: none; }
 }

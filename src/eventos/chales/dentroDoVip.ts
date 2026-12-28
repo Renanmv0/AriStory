@@ -142,6 +142,6 @@ export function dentroDoVip(w: WorldBuilder, { cam, t, vitrola, closet }: { cam:
     cena: () => emPe() ? { dupla: [[G.x + 1.2, G.z + 0.42], [G.x + 1.2, G.z - 0.36]], olham: [G.x, G.z], tomada: { de: V(G.x + 3.5, 3.05, G.z + 0.35), para: V(G.x + 0.1, 1.42, G.z - 0.02), fovEmPe: 58, fixa: true } }
       : { dupla: [[G.x + 1.1, G.z + 1.12], [G.x + 1.5, G.z + 1.8]], olham: [G.x + 0.2, G.z], tomada: { de: V(G.x + 3.15, 1.95, G.z - 0.55), para: V(G.x + 0.4, 1.25, G.z + 0.42), fov: 50, fixa: true } },
     falas: [[A, 'Acendeu sozinho!'], [R, 'Tem dois roupões com peixinho bordado.'], [A, 'O seu Aquino pensou em tudo.'], [R, 'Ele pensou em peixe.'], [A, 'Foi o que eu disse. Em tudo.']],
-    flag: 'chales:vip-guarda-roupa', memoria: { id: 'chales-vip-guarda-roupa', title: 'Roupão de peixinho', place: LUGAR, note: 'Um azul e um cor de barro, com um peixinho no bolso. Ninguém quis tirar a etiqueta.', icon: '🐟' },
+    flag: 'chales:vip-guarda-roupa', memoria: { id: 'chales-vip-guarda-roupa', title: 'Roupão de peixinho', place: LUGAR, note: 'Um azul e um vermelho, com um peixinho no bolso. Ninguém quis tirar a etiqueta.', icon: '🐟' },
   });
 }

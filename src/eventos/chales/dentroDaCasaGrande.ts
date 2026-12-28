@@ -5,6 +5,7 @@ import type { AquarioParede } from '../../world/chales/aquarios';
 import { GABINETE as G, chaveDoCoracao } from '../../world/chales/casaGrandePorDentro';
 import type { Nemesio } from '../../world/chales/peixeSecretario';
 import { Nemesio as PeixeSecretario } from '../../world/chales/peixeSecretario';
+import { roupoesNoCorpo } from './roupoes';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio, type Tomada } from '../aeroporto/ajudantes';
 import { CONHECEU_O_DONO, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO, temPremioParaMostrar } from './acesso';
@@ -105,7 +106,11 @@ export function dentroDaCasaGrande(w: WorldBuilder, { cam, t, aquino, nemesio, p
         cam.cortar(T.dupla); g.soltarCoracoes(3); await conversa(g, [[A, 'Era uma chave DE VERDADE?'], [R, 'Num chaveiro?']]); cam.cortar(T.urso); await cena(g, [[U, 'Eu pus na roda no dia da inauguração. Fiquei anos esperando alguém entrar por aquela porta.', 'emocionado'], [U, 'Hã. O Chalé VIP tem uma regra só.', 'serio'], [U, 'Aproveitem.', 'acenar']]);
         g.setFlag(VIP_LIBERADO); g.unlock({ id: 'chales-vip-liberado', title: 'O prêmio secreto', place: LUGAR, note: 'O Seu Aquino bateu palma de pé. A mesa tremeu e o Nemésio fez onda.', icon: '🏆' });
       } else {
-        await diz(g, U, ['Vocês de novo. Que bom.', 'Sentem. Eu estava fingindo que trabalhava.', 'Algum problema no condomínio?'][oi++ % 3], 'mesa');
+        const deles = roupoesNoCorpo(g);
+        if ((deles.azul || deles.vermelho) && !g.flag('chales:aquino-viu-o-roupao')) {
+          // (foram à audiência de roupão: ele repara, uma vez só)
+          g.setFlag('chales:aquino-viu-o-roupao'); await cena(g, [[U, 'Vocês vieram de ROUPÃO.', 'serio'], [R, 'A gente pode trocar…'], [U, 'NÃO! Fica! Olha o peixinho no bolso, Nemésio!', 'emocionado']]); cam.cortar(T.nemesio); await diz(g, N, 'É meu primo, doutor.'); cam.cortar(T.urso); await cena(g, [[U, 'O meu ficou curto. Virou colete.', 'pensar'], [A, 'E as pantufas?'], [U, 'Elas olham pra mim. A gente conversa.', 'mesa']]);
+        } else await diz(g, U, ['Vocês de novo. Que bom.', 'Sentem. Eu estava fingindo que trabalhava.', 'Algum problema no condomínio?'][oi++ % 3], 'mesa');
         const i = await g.ask('A audiência começou.', ['Perguntar do condomínio', 'Perguntar dos peixes', 'Só vim dar oi']); cam.cortar(T.doisDeLa);
         if (i === 0) await cena(g, CONDOMINIO[cond++ % CONDOMINIO.length]); else if (i === 1) { await cena(g, PEIXES[peix++ % PEIXES.length]); if (!g.flag('chales:fa-de-peixe')) { g.setFlag('chales:fa-de-peixe'); g.unlock({ id: 'chales-fa-de-peixe', title: 'Fã número um', place: LUGAR, note: 'Pergunta de condomínio, ele responde em três palavras. Pergunta de peixe, leva a tarde inteira.', icon: '🐠' }); } } else await cena(g, [[U, 'Oi.', 'serio'], [U, 'Foi um ótimo oi.', 'acenar']]);
       }

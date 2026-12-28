@@ -34,7 +34,7 @@ import './mochila.css';
 import { comIcone, ICONES } from './icones';
 import { Diario } from './diario';
 import { marcarNoQuadro, montarOQuadro } from './quadroDeMemorias';
-import { DESENHO_DAS_ONDAS, DESENHO_DA_PARTE, DESENHO_DO_CABIDE, DESENHO_DO_CADEADO, DESENHO_DO_CONJUNTO, DESENHO_DO_ESCUDO, vestirOMovel } from './moveis';
+import { DESENHO_DA_ARGOLA, DESENHO_DAS_ONDAS, DESENHO_DA_PARTE, DESENHO_DO_CABIDE, DESENHO_DO_CADEADO, DESENHO_DO_CONJUNTO, DESENHO_DO_ESCUDO, vestirOMovel } from './moveis';
 import { porRetrato, porRetratoDoConjunto, porRetratoDoItem } from '../world/retratoDeRoupa';
 import type { TintaDaPeca } from '../world/tintas';
 import { aprendeu, jaSabe } from './primeiraVez';
@@ -463,7 +463,7 @@ export class Ui {
         <div class="mesa">
           <div class="prova">
             <div class="palco">
-              <div class="moldura"><canvas class="boneco"></canvas><span class="girar" aria-hidden="true">⟲ arraste para girar</span></div>
+              <div class="moldura"><canvas class="boneco"></canvas><span class="girar" aria-hidden="true">⟲ arraste para girar</span><button class="gancho" hidden><i></i><span class="chaveirinho"></span><b>Chaveiro</b></button></div>
               <div class="traje" role="group" aria-label="como o boneco aparece">
                 <button data-traje="banho" title="como fica na piscina">${DESENHO_DAS_ONDAS}<span>na piscina</span></button>
                 <button data-traje="normal" title="como fica na rua">${DESENHO_DA_PARTE[1]}<span>na rua</span></button>
@@ -664,6 +664,7 @@ export class Ui {
     this.chaveiros = new PainelDeChaveiros(ui.querySelector('.painel-de-chaveiros')!);
     this.chaveiros.som = (nome) => this.som?.(nome);
     ui.querySelector('.linha-do-chaveiro')!.addEventListener('click', () => this.onAbrirChaveiros?.());
+    ui.querySelector('.gancho')!.addEventListener('click', () => this.onAbrirChaveiros?.());
     this.caderno = new CadernoDeFigurinos(ui.querySelector('.caderno-de-figurinos')!);
     this.caderno.som = (nome) => this.som?.(nome);
     this.apostila = new Apostila(ui.querySelector('.apostila')!);
@@ -2833,6 +2834,16 @@ export class Ui {
     nome.textContent = item.nome;
     const estado = onde?.lista === 'vestivel' ? 'no corpo' : !onde || onde.indice === ativo ? 'na mão' : 'guardado';
     nota.textContent = item.nota ? `${item.nota} · ${estado}` : estado;
+  }
+
+  /** O GANCHO no pé do espelho do guarda-roupa: o chaveiro da cintura, que abre a coleção por cima do armário; `null` esconde. */
+  mostrarGancho(dados: { usa: string | null } | null): void {
+    const g = this.armario.querySelector<HTMLElement>('.gancho')!; g.hidden = dados === null;
+    if (!dados) return;
+    const ficha = chaveiroPorId(dados.usa); g.classList.toggle('cheio', ficha !== null);
+    g.querySelector('.chaveirinho')!.innerHTML = ficha ? `<img alt="" src="${retratoDoChaveiro(ficha.id)}">` : DESENHO_DA_ARGOLA;
+    g.setAttribute('aria-label', ficha ? `Chaveiro na cintura: ${ficha.nome}. Trocar` : 'Pendurar um chaveiro na cintura');
+    g.title = ficha ? ficha.nome : 'Pendurar um chaveiro na cintura';
   }
 
   /** O mini slot do chaveiro, no alto da mochila (no celular, à vista sem rolar); `null` esconde (o jogo sem a viagem). */

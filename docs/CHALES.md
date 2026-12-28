@@ -374,7 +374,22 @@ prêmios e as compras). Peças em `world/chales/guardaRoupas.ts`, o que se faz e
 - na primeira vez, uma conversa curta com a câmera de perto (falas e memórias PROVISÓRIAS: "Meias sem par" e "Roupão de peixinho"); depois,
   abre na hora. O teste é o `scripts/chales.mjs` (`SO=coracao` e `SO=vip`, com `IDS=guarda-roupa` só ele).
 
-Ideia guardada (não feita, perguntar a ele): os roupões de peixinho virarem roupa de verdade, um presente do Seu Aquino.
+**Os roupões viraram roupa de verdade** (pedido do Renan, 2026-12-28: "viram roupas de verdade sim, se for mais de uma peça faça virar um
+conjunto"). São três peças, em azul e em vermelho (`world/roupaoDePeixinho.ts`): o ROUPÃO felpudo (gola xale, cinto amarrado, o peixinho
+saindo do bolso, as duas carpas do resort nas costas), as PANTUFAS que são peixes gordinhos de olhão, e a TOALHA enrolada na cabeça
+(esconde o cabelo e deixa os cachinhos da frente de fora, na cor de quem veste). Dois cartões na aba 👗 Conjuntos (`CONJUNTO_DE_PEIXINHO`),
+e o ateliê pinta as seis.
+
+- **O presente** (`eventos/chales/roupoes.ts`, a flag `chales:roupoes`): no primeiro guarda-roupa de chalé que se abre (também para quem já
+  tinha aberto antes), um bilhete do Seu Aquino no bolso; as seis peças vão para os dois, e a pergunta "Vestir os roupões agora?" já os põe no
+  corpo. A memória é "Oito olhos no chão". O bilhete e as falas são PROVISÓRIOS.
+- **O gancho é de verdade**: o roupão pendurado (e a pantufa na prateleira do VIP) some enquanto alguém está com o daquela cor
+  (os grupos `peixinho-azul` e `peixinho-vermelho`).
+- **O Seu Aquino repara** na primeira audiência em que alguém vai de roupão (`chales:aquino-viu-o-roupao`).
+
+**Trocar o chaveiro no guarda-roupa** (pedido do Ari, 2026-12-28): um GANCHO no pé do espelho mostra o da cintura e abre a coleção por cima do
+armário, em todo guarda-roupa do jogo (`Ui.mostrarGancho`; fica fora da aba de piscina e do ateliê). A lista de roupas não ganhou nada. E, no
+quadro e na roda, o nome do outro (e o T) troca de pessoa: a cena trava quem joga, e a troca ignorava o toque.
 
 ## Os peixes do Seu Aquino (2026-12-25)
 

@@ -1010,6 +1010,19 @@ Os kits 2 e 3 do show do Jean-Luc (o CISNE DE INVERNO, fantasia; o INVERNO EM PA
 
 Teste: `FANTASIA=cisne|cisneNegro|paris|parisMarinho node scripts/fantasias.mjs`.
 
+### `roupaoDePeixinho.ts` — o roupão, a pantufa-peixe e a toalha na cabeça (roupa de banho de hotel)
+
+O presente do Seu Aquino no Villa Koi. O que ficou de kit:
+
+- **`golaXale(m, caminho, larga, gorda, folga)`**: uma faixa ESTOFADA que corre por `(ângulo, altura)` na pele do tronco, dá a volta atrás
+  do pescoço e desce do outro lado (a gola de xale, a estola). No branco, ela vai na cor do vivo: branca, sumia no roupão;
+- **`felpa()`**: a textura de toalha, quase branca (tufinhos claros e escuros fracos). Escura, o felpudo virava saco de estopa;
+- **a toalha na cabeça ESCONDE o cabelo** (`cobreCabelo`), senão vira aba de chapéu na juba do Ari. O volume é MAIOR no meio e cinge na beira
+  (mais largo na beira lê capacete), e os cachinhos da franja, das orelhas e da nuca ficam de fora na cor de quem veste
+  (`MedidasCorpo.corDoCabelo`, novo) — sem eles os dois ficavam carecas;
+- **desenho creme em pano branco some**: as carpas das costas moram num remendo redondo da cor do vivo;
+- **a barra do roupão para no joelho**: comprida até o pé, a pantufa (que é a graça) ficava escondida da câmera de cima.
+
 ### `natal/estrelaDaPonta.ts` — a árvore de vestir (as saias de galho e o que balança)
 
 O prêmio das coelhinhas (a ESTRELA DA PONTA, fantasia, pinheiro verde e nevado). O que ficou de kit:

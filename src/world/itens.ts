@@ -75,6 +75,8 @@ import {
   asinhasDeCisne, boinaDeParis, botinhasDeGala, cachecolDeParis, capuzDeCisne, luvasSemDedos, mangaDoTrenchDeParis,
   meiaDeBailarina, punhoDeCisne, trenchDeParis, vestidoDeCisne,
 } from './natal/roupasDoShow';
+import { mangaDoRoupao, pantufaDePeixe, roupaoDePeixinho, toalhaNaCabeca } from './roupaoDePeixinho';
+import { NOME_DO_RESORT } from './chales/nome';
 import {
   BOLAS_DA_NEVE, BOLAS_DO_PINHEIRO, arvoreDeVestir, estrelaNaCabeca, festaoNoPeito, meiaDeBengala, punhoDePinho,
   sapatinhosDePresente,
@@ -2317,6 +2319,54 @@ export const ITENS = {
     nota: 'do Jean-Luc · de tricô, com o floquinho no dorso',
     extra: luvasSemDedos,
   },
+  /*
+   * ================= O CONJUNTO DE PEIXINHO (`world/roupaoDePeixinho.ts`)
+   *
+   * Os roupões dos guarda-roupas dos chalés, que viraram roupa de verdade (pedido do Renan, 2026-12-28): o presente do Seu
+   * Aquino, em azul e em vermelho. `cor` é o felpudo (na pantufa, o peixe) e `corDetalhe` é o vivo.
+   */
+  roupaoAzul: {
+    id: 'roupao-de-peixinho-azul', nome: 'Roupão azul de peixinho', icone: '🐟',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.roupaoFelpudo, corDetalhe: P.chalePortaAzul, bracosNus: true, pernasNuas: true, peitoNu: true,
+    nota: 'com o peixinho no bolso e as carpas nas costas',
+    extra: roupaoDePeixinho, extraBraco: mangaDoRoupao,
+  },
+  pantufasDePeixeAzuis: {
+    id: 'pantufas-de-peixe-azuis', nome: 'Pantufas azuis de peixe', icone: '🐠',
+    tipo: 'vestivel', slot: 'pes', substituiPe: true,
+    cor: P.chalePortaAzul, corDetalhe: P.koiCreme,
+    nota: 'elas nadam um pouquinho a cada passo',
+    extra: pantufaDePeixe,
+  },
+  toalhaNaCabecaAzul: {
+    id: 'toalha-na-cabeca-azul', nome: 'Toalha na cabeça (azul)', icone: '🛁',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.roupaoFelpudo, corDetalhe: P.chalePortaAzul,
+    nota: 'quem segura é o peixinho',
+    cobreCabelo: true, extra: toalhaNaCabeca,
+  },
+  roupaoVermelho: {
+    id: 'roupao-de-peixinho-vermelho', nome: 'Roupão vermelho de peixinho', icone: '🐟',
+    tipo: 'vestivel', slot: 'tronco',
+    cor: P.roupaoFelpudo, corDetalhe: P.chalePortaVermelha, bracosNus: true, pernasNuas: true, peitoNu: true,
+    nota: 'com o peixinho no bolso e as carpas nas costas',
+    extra: roupaoDePeixinho, extraBraco: mangaDoRoupao,
+  },
+  pantufasDePeixeVermelhas: {
+    id: 'pantufas-de-peixe-vermelhas', nome: 'Pantufas vermelhas de peixe', icone: '🐠',
+    tipo: 'vestivel', slot: 'pes', substituiPe: true,
+    cor: P.chalePortaVermelha, corDetalhe: P.koiCreme,
+    nota: 'elas nadam um pouquinho a cada passo',
+    extra: pantufaDePeixe,
+  },
+  toalhaNaCabecaVermelha: {
+    id: 'toalha-na-cabeca-vermelha', nome: 'Toalha na cabeça (vermelha)', icone: '🛁',
+    tipo: 'vestivel', slot: 'cabeca',
+    cor: P.roupaoFelpudo, corDetalhe: P.chalePortaVermelha,
+    nota: 'quem segura é o peixinho',
+    cobreCabelo: true, extra: toalhaNaCabeca,
+  },
   /* ====================================================================
    *  A ESTRELA DA PONTA, o kit das coelhinhas (`world/natal/estrelaDaPonta.ts`)
    * ====================================================================
@@ -2793,6 +2843,12 @@ export const KIT_ESTRELA_DA_PONTA: readonly ItemDef[] = [
   ITENS.festaoDourado, ITENS.festaoPrateado,
 ];
 
+/** o CONJUNTO DE PEIXINHO, o presente do Seu Aquino nos guarda-roupas dos chalés (`eventos/chales/guardaRoupas.ts`): o azul e o vermelho */
+export const CONJUNTO_DE_PEIXINHO: readonly ItemDef[] = [
+  ITENS.roupaoAzul, ITENS.pantufasDePeixeAzuis, ITENS.toalhaNaCabecaAzul,
+  ITENS.roupaoVermelho, ITENS.pantufasDePeixeVermelhas, ITENS.toalhaNaCabecaVermelha,
+];
+
 /** o UNIFORME DA CABANA, o prêmio da primeira vitória no curling (`eventos/natal/jogoDeCurling.ts`): o vermelho e o verde */
 export const UNIFORME_DA_CABANA: readonly ItemDef[] = [
   ITENS.gorroNordicoVermelho, ITENS.gorroNordicoVerde, ITENS.sueterDaCabanaVermelho, ITENS.sueterDaCabanaVerde,
@@ -2821,11 +2877,13 @@ export interface ConjuntoDeRoupa {
   nome: string;
   icone: string;
   /** de onde ele veio (o subtítulo do cartão) */
-  de: 'Halloween' | 'Natal' | 'Escola' | 'Parque' | 'Boutique' | 'Clube' | 'Estufa' | 'Casa';
+  de: 'Halloween' | 'Natal' | 'Escola' | 'Parque' | 'Boutique' | 'Clube' | 'Estufa' | 'Casa' | typeof NOME_DO_RESORT;
   pecas: readonly ItemDef[];
 }
 
 export const CONJUNTOS: readonly ConjuntoDeRoupa[] = [
+  { id: 'peixinho-azul', nome: 'Roupão de peixinho azul', icone: '🐟', de: NOME_DO_RESORT, pecas: CONJUNTO_DE_PEIXINHO.slice(0, 3) },
+  { id: 'peixinho-vermelho', nome: 'Roupão de peixinho vermelho', icone: '🐠', de: NOME_DO_RESORT, pecas: CONJUNTO_DE_PEIXINHO.slice(3) },
   { id: 'vampiro', nome: 'Vampiro', icone: '🧛', de: 'Halloween', pecas: FANTASIA_DE_VAMPIRO },
   { id: 'morceguinho', nome: 'Morceguinho', icone: '🦇', de: 'Halloween', pecas: FANTASIA_DE_MORCEGUINHO },
   { id: 'abobora', nome: 'Abóbora', icone: '🎃', de: 'Halloween', pecas: FANTASIAS_DA_CACA[2] },

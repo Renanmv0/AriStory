@@ -89,7 +89,7 @@ export class ArmarioDoRancho {
     for (const s of [-1, 1]) por(c, new THREE.SphereGeometry(1, 10, 8).scale(0.055, 0.022, 0.035), P.chalePortaVermelha, 0.42 + s * 0.05, A + 0.306, -0.02).rotation.z = s * 0.35; por(c, new THREE.SphereGeometry(0.02, 8, 6), P.chalePortaVermelha, 0.42, A + 0.304, -0.02);
     por(c, torneado([[0.0001, 0], [0.12, 0], [0.155, 0.13], [0.168, 0.13], [0.168, 0.15], [0.14, 0.15], [0.11, 0.03], [0.0001, 0.02]], 18), P.vimeClaro, 0.0, A + 0.054, -0.02); por(c, quina(0.2, 0.09, 0.2, 0.04), P.chalePortaAmarela, 0.0, A + 0.165, -0.02);
     // ---- de lado, para quem vem do fogareiro: os dois roupões no cabideiro
-    tabua(c, 0.035, 0.09, F - 0.1, P.chaleTabuaClara, M + 0.014, 1.86, 0); for (const [z, vivo, d] of [[-0.09, P.chalePortaAzul, 0.055], [0.1, P.chalePortaVermelha, 0.115]] as const) { tora(c, v3(M + 0.03, 1.86, z), v3(M + d + 0.03, 1.88, z), 0.012, P.chaleLatao, { gomos: 8 }); const r = roupao(vivo); r.scale.setScalar(0.82); r.rotation.y = Math.PI / 2; r.position.set(M + d, 1.865, z); c.add(r); }
+    tabua(c, 0.035, 0.09, F - 0.1, P.chaleTabuaClara, M + 0.014, 1.86, 0); for (const [z, vivo, d] of [[-0.09, P.chalePortaAzul, 0.055], [0.1, P.chalePortaVermelha, 0.115]] as const) { tora(c, v3(M + 0.03, 1.86, z), v3(M + d + 0.03, 1.88, z), 0.012, P.chaleLatao, { gomos: 8 }); const r = roupao(vivo); r.scale.setScalar(0.82); r.rotation.y = Math.PI / 2; r.position.set(M + d, 1.865, z); r.name = `peixinho-${vivo === P.chalePortaAzul ? 'azul' : 'vermelho'}`; c.add(r); }
     fundir(juntarCores(c));
 
     // ---- a PORTA: a dobradiça na beira baixa, o coração furado e o espelho do lado de dentro
@@ -127,9 +127,12 @@ export class ClosetDoVip {
     por(c, torneado([[0.0001, 0], [0.13, 0], [0.145, 0.022], [0.137, 0.022], [0.125, 0.008], [0.0001, 0.008]], 26), P.chaleLatao, vx - 0.27, 0.894, 0.09); por(c, torneado([[0.0001, 0], [0.032, 0], [0.036, 0.05], [0.014, 0.068], [0.014, 0.085], [0.0001, 0.085]], 14), P.vipAguaFunda, vx - 0.31, 0.902, 0.07); por(c, new THREE.SphereGeometry(0.018, 10, 8), P.chaleLatao, vx - 0.31, 1.0, 0.07); por(c, new THREE.TorusGeometry(0.032, 0.008, 6, 18).rotateX(-1.2), P.vipManta, vx - 0.22, 0.925, 0.11);
     for (const [x, y, cor] of [[0.2, 0.935, P.vipLinho], [0.29, 0.935, P.vipManta], [0.245, 1.012, P.vipLinho]] as const) { por(c, new THREE.CylinderGeometry(0.045, 0.045, 0.24, 16).rotateX(Math.PI / 2), cor, vx + x, y, 0.06); por(c, new THREE.TorusGeometry(0.022, 0.006, 5, 14), P.chaleReboco, vx + x, y, 0.181); }
     // ---- os dois roupões de peixinho, de frente, na ponta do varão
-    for (const [x, z, vivo] of [[M - 0.27, -0.07, P.chalePortaAzul], [M - 0.225, 0.06, P.vipManta]] as const) { const r = roupao(vivo); r.scale.setScalar(0.9); r.position.set(x, 1.952, z); c.add(r); }
+    for (const [x, z, vivo] of [[M - 0.27, -0.07, P.chalePortaAzul], [M - 0.225, 0.06, P.chalePortaVermelha]] as const) { const r = roupao(vivo); r.scale.setScalar(0.9); r.position.set(x, 1.952, z); r.name = `peixinho-${vivo === P.chalePortaAzul ? 'azul' : 'vermelho'}`; c.add(r); }
     // as pantufas, na prateleira dos sapatos
-    for (const [k, cor] of [[0, P.chalePortaAzul], [1, P.vipManta]] as const) for (const s of [0, 1]) { const x = M - 0.33 + k * 0.17 + s * 0.075; por(c, new THREE.SphereGeometry(1, 12, 8).scale(0.032, 0.02, 0.09), P.vipLinho, x, 0.142, 0.1); por(c, new THREE.SphereGeometry(1, 12, 8).scale(0.035, 0.036, 0.05), cor, x, 0.152, 0.145); }
+    for (const [k, cor] of [[0, P.chalePortaAzul], [1, P.chalePortaVermelha]] as const) {
+      const par = new THREE.Group(); par.name = `peixinho-${k ? 'vermelho' : 'azul'}`; c.add(par);
+      for (const s of [0, 1]) { const x = M - 0.33 + k * 0.17 + s * 0.075; por(par, new THREE.SphereGeometry(1, 12, 8).scale(0.032, 0.02, 0.09), P.vipLinho, x, 0.142, 0.1); por(par, new THREE.SphereGeometry(1, 14, 10).scale(0.034, 0.034, 0.066), cor, x, 0.153, 0.133); for (const d of [-1, 1]) { por(par, new THREE.SphereGeometry(0.0115, 9, 7), 0xffffff, x + d * 0.015, 0.182, 0.163); por(par, new THREE.SphereGeometry(0.007, 7, 5), P.koiPreto, x + d * 0.015, 0.186, 0.171); } }
+    }
     fundir(juntarCores(c));
 
     // ---- a luz: os fios (em volta do espelho, embaixo da prateleira e em cima dos sapatos), o halo e a poça no chão
