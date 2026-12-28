@@ -294,7 +294,7 @@ try {
   await p.evaluate(() => window.jogo.setFlag('natal:2026:presente-gina')); await p.reload(); await pronta();
   ok((await rotulos()).includes('Falar com a Gina'), '  e depois do álbum, "Falar com a Gina" de novo');
 
-  await p.goto(url.href); await pronta();
+  // (sem reabrir o link de sempre: o Natal está ligado nele, e só abrir já grava)
   ok(await p.evaluate((antes) => localStorage.getItem('aristory.save.v1') === antes, saveDeVerdade), 'o save de verdade intacto');
   ok(erros.length === 0, `sem erro de página (${erros.length})`);
 } finally {
