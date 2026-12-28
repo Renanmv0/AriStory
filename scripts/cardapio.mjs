@@ -195,7 +195,12 @@ const emPe = await onde();
  * corre a uma fração do relógio.
  */
 await page.keyboard.down('KeyS');
-await page.waitForTimeout(1600);
+// anda ATÉ sair do lugar (teto de 15 s): com a máquina cheia, 1,6 s dava dois ou três quadros e o teste dizia "presa"
+for (let t = 0; t < 50; t++) {
+  await page.waitForTimeout(300);
+  const p = await onde();
+  if (Math.hypot(p.jogador[0] - emPe.jogador[0], p.jogador[1] - emPe.jogador[1]) > 0.45) break;
+}
 await page.keyboard.up('KeyS');
 const andou = await onde();
 const soltou =
