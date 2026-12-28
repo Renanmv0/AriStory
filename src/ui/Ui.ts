@@ -25,9 +25,9 @@ import { MesaDeXadrez, type ConviteDeXadrez, type FimDeXadrez } from './mesaDeXa
 import { MesaDaPortaria, type PainelDaPortaria } from './mesaDaPortaria';
 import type { SecaoDoCardapio } from '../world/cardapioData';
 import { retratoDoGrupo, type DesafianteDoQuadro } from '../world/adversariosData';
-import { CONJUNTOS, PREMIOS_DA_ARENA, ehDeConjunto, type ConjuntoDeRoupa } from '../world/itens';
+import { CONJUNTOS, PREMIOS_DA_ARENA, ehDeConjunto, fichaDoItem, type ConjuntoDeRoupa } from '../world/itens';
 
-import { DESENHO_DA_PARTE, DESENHO_DO_CABIDE, DESENHO_DO_CONJUNTO, vestirDeMadeira } from './armarioDeMadeira';
+import { DESENHO_DAS_ONDAS, DESENHO_DA_PARTE, DESENHO_DO_CABIDE, DESENHO_DO_CADEADO, DESENHO_DO_CONJUNTO, DESENHO_DO_ESCUDO, vestirOMovel } from './moveis';
 import { porRetrato, porRetratoDoConjunto } from '../world/retratoDeRoupa';
 import type { TintaDaPeca } from '../world/tintas';
 import { aprendeu, jaSabe } from './primeiraVez';
@@ -431,8 +431,8 @@ export class Ui {
             <div class="palco">
               <div class="moldura"><canvas class="boneco"></canvas><span class="girar" aria-hidden="true">⟲ arraste para girar</span></div>
               <div class="traje" role="group" aria-label="como o boneco aparece">
-                <button data-traje="banho" title="como fica na piscina">🏊<span> na piscina</span></button>
-                <button data-traje="normal" title="como fica na rua">👕<span> na rua</span></button>
+                <button data-traje="banho" title="como fica na piscina">${DESENHO_DAS_ONDAS}<span>na piscina</span></button>
+                <button data-traje="normal" title="como fica na rua">${DESENHO_DA_PARTE[1]}<span>na rua</span></button>
               </div>
               <p class="legenda"></p>
             </div>
@@ -2721,8 +2721,7 @@ export class Ui {
     if (this.armarioOpen) return;
     this.som?.('escolha');
     // o de casa é o MÓVEL: madeira, a porta com espelho, o varão e o retrato de cada peça (`guardaRoupa.css`)
-    this.armario.classList.toggle('modo-casa', modo === 'casa');
-    if (modo === 'casa') vestirDeMadeira(this.armario);
+    vestirOMovel(this.armario, modo === 'casa' ? 'casa' : modo === 'vestiario' ? 'clube' : modo === 'escola' ? 'escola' : null);
     this.armario.classList.toggle('ja-sabe', jaSabe('guarda-roupa'));
     this.armario.classList.toggle('modo-vestiario', modo === 'vestiario' || modo === 'escola');
     this.armario.classList.toggle('modo-escola', modo === 'escola');
@@ -2737,7 +2736,9 @@ export class Ui {
     }
     this.armario.querySelector('.titulo')!.textContent =
       modo === 'casa' ? 'Guarda-roupa' : modo === 'atelie' ? 'Ateliê de tingimento' : 'Vestiário';
-    this.armario.querySelector('.aba-segunda')!.textContent = modo === 'escola' ? '🐱 Uniformes' : '🩳 Roupas de piscina';
+    this.armario.querySelector('[data-aba="vestir"]')!.innerHTML = `${DESENHO_DO_CABIDE}Guarda-roupa`;
+    this.armario.querySelector('.aba-segunda')!.parentElement!.innerHTML = modo === 'escola'
+      ? `${DESENHO_DO_ESCUDO}<span class="aba-segunda">Uniformes</span>` : `${DESENHO_DAS_ONDAS}<span class="aba-segunda">Roupas de piscina</span>`;
     this.filtroArmario = this.filtroNaAbertura ?? 'tudo';
     this.filtroNaAbertura = null;
     this.recemVestida = null;
@@ -2919,7 +2920,7 @@ export class Ui {
     const i = SLOTS_ROUPA.indexOf(this.filtroArmario as SlotRoupa);
     if (i >= 0 && quantas[i] === 0) this.filtroArmario = 'tudo';
     if (this.filtroArmario === 'conjuntos' && conjuntos === 0) this.filtroArmario = 'tudo';
-    const total = quantas.reduce((a, b) => a + b, 0), casa = this.armarioEhDeCasa;
+    const total = quantas.reduce((a, b) => a + b, 0), casa = this.armarioEhMovel;
     this.filtroDoArmario.innerHTML =
       `<button data-filtro="tudo" role="tab">${casa ? DESENHO_DO_CABIDE : ''}Tudo <span>${total}</span></button>` +
       (conjuntos > 0 ? `<button data-filtro="conjuntos" role="tab">${casa ? DESENHO_DO_CONJUNTO : '👗'} Conjuntos <span>${conjuntos}</span></button>` : '') +
@@ -2956,8 +2957,13 @@ export class Ui {
     this.semPerderARolagem(() => this.desenharArmario(vestindo, guardados, dono));
   }
   private tintasDoDono: Readonly<Record<string, TintaDaPeca>> = {};
-  /** O painel é o guarda-roupa de casa (o móvel de madeira)? */
-  private get armarioEhDeCasa(): boolean { return this.armario.classList.contains('modo-casa'); }
+  /** O painel já tem a cara do lugar (o móvel desenhado, com o retrato de cada peça)? */
+  private get armarioEhMovel(): boolean { return this.armario.classList.contains('movel'); }
+  /** O retrato de uma peça das vitrines dos vestiários (elas chegam só com o id). */
+  private retratarProduto(moldura: HTMLElement, id: string): void {
+    const ficha = fichaDoItem(id); if (!ficha) return;
+    moldura.className = 'icone'; porRetrato(moldura, ficha, this.tintasDoDono[id]);
+  }
   /** Troca o quadradinho com emoji pelo retrato da peça. */
   private retratar(dentro: HTMLElement, item: ItemDef): void {
     const moldura = dentro.querySelector<HTMLElement>('.icone')!;
@@ -3007,8 +3013,8 @@ export class Ui {
         `<small>${PARTES[i]}</small>` +
         (item
           ? `<span class="icone" style="--cor:${corDaPeca(item)}">${item.icone}</span><b>${item.nome}</b><em>tirar</em>`
-          : `<span class="icone vazio">${this.armarioEhDeCasa ? DESENHO_DA_PARTE[i] : ICONE_DA_PARTE[i]}</span><b>vazio</b>`);
-      if (item && this.armarioEhDeCasa) this.retratar(vaga, item);
+          : `<span class="icone vazio">${this.armarioEhMovel ? DESENHO_DA_PARTE[i] : ICONE_DA_PARTE[i]}</span><b>vazio</b>`);
+      if (item && this.armarioEhMovel) this.retratar(vaga, item);
       this.corpo.appendChild(vaga);
     });
 
@@ -3017,7 +3023,7 @@ export class Ui {
     const legenda = this.armario.querySelector<HTMLElement>('.legenda')!;
     legenda.classList.toggle('dica', nova === null);
     legenda.innerHTML = nova
-      ? `<b>${this.armarioEhDeCasa ? '' : `${nova.icone} `}${nova.nome}</b>${nova.nota ? ` <small>${this.armarioEhDeCasa ? '' : '· '}${nova.nota}</small>` : ''}`
+      ? `<b>${this.armarioEhMovel ? '' : `${nova.icone} `}${nova.nome}</b>${nova.nota ? ` <small>${this.armarioEhMovel ? '' : '· '}${nova.nota}</small>` : ''}`
       : 'toque numa peça para vestir · na vaga, para tirar';
 
     // O acervo sai SEPARADO POR PARTE DO CORPO, na mesma ordem das vagas
@@ -3069,7 +3075,7 @@ export class Ui {
         if (item.nota) peca.title = `${item.nome} — ${item.nota}`;
         peca.innerHTML =
           `<span class="icone" style="--cor:${corDaPeca(item)}">${item.icone}</span><b>${item.nome}</b>`;
-        if (this.armarioEhDeCasa) this.retratar(peca, item);
+        if (this.armarioEhMovel) this.retratar(peca, item);
         grade.appendChild(peca);
       }
       secao.appendChild(grade);
@@ -3095,8 +3101,8 @@ export class Ui {
     chave.className = 'modo-conjunto';
     chave.setAttribute('role', 'tablist');
     chave.innerHTML =
-      `<button data-modo="inteira" role="tab"${inteiras.length === 0 ? ' disabled' : ''}>${this.armarioEhDeCasa ? '' : '🎭 '}Conjunto inteiro <span>${inteiras.length}</span></button>` +
-      `<button data-modo="pecas" role="tab">${this.armarioEhDeCasa ? '' : '🧩 '}Peça por peça <span>${soltas}</span></button>`;
+      `<button data-modo="inteira" role="tab"${inteiras.length === 0 ? ' disabled' : ''}>${this.armarioEhMovel ? '' : '🎭 '}Conjunto inteiro <span>${inteiras.length}</span></button>` +
+      `<button data-modo="pecas" role="tab">${this.armarioEhMovel ? '' : '🧩 '}Peça por peça <span>${soltas}</span></button>`;
     for (const b of chave.querySelectorAll<HTMLElement>('[data-modo]')) {
       const ativo = b.dataset.modo === modo;
       b.classList.toggle('ativo', ativo);
@@ -3117,7 +3123,7 @@ export class Ui {
         `<span class="amostras">${c.pecas.map((p) => `<i style="--cor:${corDaPeca(p)}"></i>`).join('')}</span>` +
         `<b>${c.nome}</b>` +
         `<small>${vestida ? '✓ vestido · tocar tira' : `${c.de} · ${c.pecas.length} peças`}</small>`;
-      if (this.armarioEhDeCasa) {
+      if (this.armarioEhMovel) {
         const moldura = cartao.querySelector<HTMLElement>('.icone')!;
         moldura.textContent = ''; porRetratoDoConjunto(moldura, c.id, c.pecas, this.tintasDoDono);
       }
@@ -3142,6 +3148,8 @@ export class Ui {
     dono: string;
     saldo: number;
     provando: string | null;
+    /** as peças que a pessoa pintou no ateliê */
+    tintas?: Readonly<Record<string, TintaDaPeca>>;
     /**
      * `uniforme`: a aba dos UNIFORMES do vestiário da escola — a peça não se
      * compra, se GANHA (`comoGanhar` diz onde), e o clique já veste ou tira.
@@ -3154,6 +3162,7 @@ export class Ui {
     }>;
   }): void {
     // vale aqui o mesmo que no guarda-roupa (`semPerderARolagem`)
+    this.tintasDoDono = dados.tintas ?? {};
     this.semPerderARolagem(() => {
       if (dados.uniforme) this.renderUniformes(dados);
       else this.desenharPiscina(dados);
@@ -3164,7 +3173,7 @@ export class Ui {
     this.donoArmario.textContent = `de ${dados.dono}`;
     // o saldo mora no ALTO DA FICHA, que fica grudada ao lado do boneco: no pé
     // da vitrine (depois das 30 peças) ninguém chegava a ver quanto tinha
-    this.armario.querySelector('.saldo')!.innerHTML = `💰 <b>R$ ${dados.saldo}</b> <small>na carteira</small>`;
+    this.armario.querySelector('.saldo')!.innerHTML = `<b>R$ ${dados.saldo}</b> <small>na carteira</small>`;
 
     // a vitrine por parte do corpo, na mesma ordem das vagas (como o acervo)
     this.vitrineDaPiscina.innerHTML = '';
@@ -3190,13 +3199,7 @@ export class Ui {
         botao.classList.toggle('vestida', p.vestida);
         botao.classList.toggle('caro', !p.jaTem && p.preco > dados.saldo);
         const amostra = document.createElement('i');
-        // a amostra é a COR DA PEÇA (a bermuda estampada leva as listras dela)
-        amostra.style.background = p.faixa
-          ? `repeating-linear-gradient(160deg, ${p.cor} 0 12px, ${p.faixa} 12px 18px)`
-          : p.pontos
-            ? `radial-gradient(circle, ${p.pontos} 0 2.5px, transparent 3px) 0 0 / 11px 11px, ${p.cor}`
-            : p.cor;
-        amostra.textContent = p.icone;
+        this.retratarProduto(amostra, p.id);
         botao.appendChild(amostra);
         const nome = document.createElement('b');
         nome.textContent = p.nome;
@@ -3268,14 +3271,14 @@ export class Ui {
         botao.classList.toggle('vestida', p.vestida);
         botao.classList.toggle('trancada', !p.jaTem);
         const amostra = document.createElement('i');
-        amostra.style.background = p.cor;
-        amostra.textContent = p.jaTem ? p.icone : '🔒';
+        this.retratarProduto(amostra, p.id);
         botao.appendChild(amostra);
+        if (!p.jaTem) botao.insertAdjacentHTML('beforeend', `<span class="cadeado">${DESENHO_DO_CADEADO}</span>`);
         const nome = document.createElement('b');
         nome.textContent = p.nome;
         botao.appendChild(nome);
         const etiqueta = document.createElement('em');
-        etiqueta.textContent = p.vestida ? '✓ vestindo · tirar' : p.jaTem ? 'vestir' : (p.comoGanhar ?? 'ainda não é sua');
+        etiqueta.textContent = p.vestida ? '✓ vestindo' : p.jaTem ? 'vestir' : (p.comoGanhar ?? 'ainda não é sua');
         botao.appendChild(etiqueta);
         grade.appendChild(botao);
       }
@@ -3289,7 +3292,7 @@ export class Ui {
     ficha.classList.toggle('vazia', escolhida === null);
     ficha.querySelector('.nome')!.textContent = escolhida?.nome ?? 'Os uniformes da escola';
     ficha.querySelector('.nota')!.textContent = escolhida?.nota ?? 'clique numa peça para vestir ou tirar';
-    ficha.querySelector('.preco')!.textContent = !escolhida ? '' : escolhida.vestida ? '✓ vestindo' : escolhida.jaTem ? '✓ é de vocês' : '🔒';
+    ficha.querySelector('.preco')!.textContent = !escolhida ? '' : escolhida.vestida ? '✓ vestindo' : escolhida.jaTem ? '✓ é de vocês' : '';
     botao.disabled = !escolhida || !escolhida.jaTem;
     botao.classList.toggle('vestir', !!escolhida?.jaTem);
     botao.textContent = !escolhida ? 'Vestir' : !escolhida.jaTem ? 'Ainda não é sua' : escolhida.vestida ? 'Tirar' : 'Vestir agora';

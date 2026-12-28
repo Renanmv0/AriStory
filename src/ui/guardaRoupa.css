@@ -1,6 +1,6 @@
 /*
- * O GUARDA-ROUPA DE CASA (`.armario.modo-casa`): o móvel do quarto do Ari aberto na tela. A madeira, a porta e o fundo são
- * texturas pintadas em `armarioDeMadeira.ts`; as peças são o retrato delas (`world/retratoDeRoupa.ts`). A textura fica na moldura:
+ * O GUARDA-ROUPA DE CASA (`.armario.movel`): o móvel do quarto do Ari aberto na tela. A madeira, a porta e o fundo são
+ * texturas pintadas em `moveis.ts`; as peças são o retrato delas (`world/retratoDeRoupa.ts`). A textura fica na moldura:
  * onde se lê, o papel é liso.
  *
  *   topo ........ a cornija: o nome, quem se veste e o fechar
@@ -12,69 +12,102 @@
 .retrato-de-roupa img.chegando { animation: retrato-chega 0.28s ease-out; }
 @keyframes retrato-chega { from { opacity: 0; transform: translateY(5px) scale(0.95); } }
 
-.armario.modo-casa {
-  --creme: #fdf3df;
-  --cartao: #f6ead4;
+/* ---- o que é de todo móvel, e o que muda de um lugar para o outro (`tema-…`) */
+.armario.movel {
+  --cartao: #f3e6cd;
+  --cartao-pe: #e6d3b2;
   --cartao-luz: #fffaf0;
   --tinta: #4a2f17;
   --tinta-leve: #7a5a3a;
-  --salvia: #55805f;
-  --salvia-funda: #3d6248;
   --latao: #e2b659;
+  --tabuas-lado: 472px 512px; --prateleira-lado: 512px 512px; --porta-lado: 450px 512px; --fundo-lado: 384px 512px;
   background: rgba(35, 22, 12, 0.5);
   backdrop-filter: blur(5px);
   -webkit-backdrop-filter: blur(5px);
 }
-.armario.modo-casa .sheet {
+/* o de casa: a madeira e o verde do armário do quarto do Ari */
+.armario.tema-casa {
+  --creme: #fdf3df;
+  --moldura: #b5793a; --risca: #6d4219; --filete: #d79b55; --tabua: #96622f; --luz: 255, 230, 180; --sombra: 45, 20, 3;
+  --botao-luz: #658f6e; --botao: #55805f; --botao-sombra: #4b7455; --botao-funda: #3d6248; --botao-escuro: 24, 46, 32;
+  --porta-cor: #a9c4ae; --porta-risca: #5f7f68; --porta-letra: #2b4634; --porta-sombra: 45, 72, 54;
+  --vao: #3a2b1f; --letra-no-vao: #f3dfba;
+  --varao: linear-gradient(180deg, #fbe3a0, var(--latao) 42%, #9a6c22);
+}
+/* o do clube: a parede de azulejo, a porta de ferro azul-piscina e o cromado */
+.armario.tema-clube {
+  --creme: #ffffff;
+  --cartao: #e9f0f1; --cartao-pe: #cfdde1; --cartao-luz: #ffffff; --tinta: #1f4454; --tinta-leve: #4d6d7a; --latao: #f2a65e;
+  --moldura: #8ec3dd; --risca: #2f6a80; --filete: #d5eef7; --tabua: #8ea5ae; --luz: 255, 255, 255; --sombra: 12, 48, 66;
+  --botao-luz: #358aa6; --botao: #2a7690; --botao-sombra: #22667e; --botao-funda: #194f63; --botao-escuro: 8, 42, 56;
+  --porta-cor: #9fd0d6; --porta-risca: #3f8593; --porta-letra: #173f4c; --porta-sombra: 24, 82, 96;
+  --vao: #2b4250; --letra-no-vao: #dceff5;
+  --varao: linear-gradient(180deg, #ffffff, #b9c8cf 45%, #6c808a);
+  --tabuas-lado: 160px 160px; --prateleira-lado: 100% 100%; --porta-lado: 100% 100%; --fundo-lado: 25% 512px;
+  background: rgba(10, 40, 54, 0.48);
+}
+/* o da escola: o azul e o amarelo dos Gatitos */
+.armario.tema-escola {
+  --creme: #ffffff;
+  --cartao: #eef1f8; --cartao-pe: #d5dcee; --cartao-luz: #ffffff; --tinta: #1f3466; --tinta-leve: #52649a; --latao: #f0bf45;
+  --moldura: #4677c9; --risca: #1f3b78; --filete: #f0bf45; --tabua: #5572ac; --luz: 214, 228, 255; --sombra: 12, 26, 66;
+  --botao-luz: #4a76cb; --botao: #3a63b6; --botao-sombra: #3258a5; --botao-funda: #213f7e; --botao-escuro: 12, 28, 74;
+  --porta-cor: #f3cd67; --porta-risca: #a97a17; --porta-letra: #2c2f55; --porta-sombra: 120, 82, 8;
+  --vao: #222f55; --letra-no-vao: #ffe9ad;
+  --varao: linear-gradient(180deg, #ffe9a6, #f0bf45 45%, #a87b16);
+  --tabuas-lado: 25% 100%; --prateleira-lado: 100% 100%; --porta-lado: 100% 100%; --fundo-lado: 25% 512px;
+  background: rgba(14, 24, 60, 0.5);
+}
+.armario.movel .sheet {
   position: relative;
   width: min(1160px, calc(100% - 40px));
   height: min(820px, calc(100% - 36px));
   padding: 0 20px 20px;
   border-radius: 14px;
-  background: var(--tabuas) 0 0 / 472px 512px, #b5793a;
-  box-shadow: 0 26px 60px rgba(20, 10, 3, 0.5), inset 0 0 0 2px #6d4219, inset 0 0 0 5px rgba(255, 226, 170, 0.26), inset 0 -40px 60px rgba(60, 28, 4, 0.28);
+  background: var(--tabuas) 0 0 / var(--tabuas-lado), var(--moldura);
+  box-shadow: 0 26px 60px rgba(20, 10, 3, 0.5), inset 0 0 0 2px var(--risca), inset 0 0 0 5px rgba(var(--luz), 0.26), inset 0 -40px 60px rgba(var(--sombra), 0.28);
 }
 /* ---- a cornija */
-.armario.modo-casa .topo {
+.armario.movel .topo {
   position: relative;
   margin: 0 -20px;
   padding: 12px 24px 14px;
   gap: 18px;
-  background: linear-gradient(180deg, rgba(255, 232, 186, 0.34), rgba(255, 232, 186, 0) 42%, rgba(70, 34, 8, 0.24)), var(--prateleira) 0 0 / 512px 512px;
-  box-shadow: inset 0 2px 0 rgba(255, 230, 180, 0.4), 0 3px 0 #6d4219, 0 5px 0 #d79b55, 0 6px 0 #5c3614, 0 12px 16px rgba(50, 24, 4, 0.34);
+  background: linear-gradient(180deg, rgba(var(--luz), 0.34), rgba(var(--luz), 0) 42%, rgba(var(--sombra), 0.24)), var(--prateleira) 0 0 / var(--prateleira-lado);
+  box-shadow: inset 0 2px 0 rgba(var(--luz), 0.4), 0 3px 0 var(--risca), 0 5px 0 var(--filete), 0 6px 0 var(--risca), 0 12px 16px rgba(var(--sombra), 0.34);
   border-radius: 14px 14px 0 0;
   z-index: 3;
 }
-.armario.modo-casa h2 { font-size: 27px; font-weight: 800; color: var(--creme); letter-spacing: 0.01em; text-shadow: 0 -1px 0 rgba(40, 18, 2, 0.75), 0 2px 5px rgba(40, 18, 2, 0.4); }
-.armario.modo-casa .quem { gap: 4px; padding: 4px; border-radius: 12px; background: rgba(48, 24, 6, 0.42); box-shadow: inset 0 2px 5px rgba(30, 12, 0, 0.5), 0 1px 0 rgba(255, 226, 170, 0.25); }
-.armario.modo-casa .quem button { min-height: 40px; min-width: 76px; padding: 0 16px; border-radius: 9px; font-size: 15px; color: var(--creme); }
-.armario.modo-casa .quem button.ativo { background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); color: var(--tinta); box-shadow: 0 2px 5px rgba(30, 12, 0, 0.45), inset 0 1px 0 #fff; }
-.armario.modo-casa .close {
+.armario.movel h2 { font-size: 27px; font-weight: 800; color: var(--creme); letter-spacing: 0.01em; text-shadow: 0 -1px 0 rgba(var(--sombra), 0.75), 0 2px 5px rgba(var(--sombra), 0.4); }
+.armario.movel .quem { gap: 4px; padding: 4px; border-radius: 12px; background: rgba(var(--sombra), 0.42); box-shadow: inset 0 2px 5px rgba(var(--sombra), 0.5), 0 1px 0 rgba(var(--luz), 0.25); }
+.armario.movel .quem button { min-height: 40px; min-width: 76px; padding: 0 16px; border-radius: 9px; font-size: 15px; color: var(--creme); }
+.armario.movel .quem button.ativo { background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); color: var(--tinta); box-shadow: 0 2px 5px rgba(var(--sombra), 0.45), inset 0 1px 0 #fff; }
+.armario.movel .close {
   min-height: 44px;
   padding: 0 18px;
   border-radius: 12px;
   font-size: 15px;
   color: #fff;
-  background: linear-gradient(180deg, #658f6e, var(--salvia) 60%, #4b7455);
-  box-shadow: 0 3px 0 var(--salvia-funda), 0 6px 12px rgba(40, 18, 2, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  background: linear-gradient(180deg, var(--botao-luz), var(--botao) 60%, var(--botao-sombra));
+  box-shadow: 0 3px 0 var(--botao-funda), 0 6px 12px rgba(var(--sombra), 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.35);
   text-transform: capitalize;
 }
-.armario.modo-casa .close:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--salvia-funda), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-.armario.modo-casa .sub { display: none; }
-.armario.modo-casa .mesa { grid-template-columns: minmax(420px, 1fr) minmax(0, 1.22fr); gap: 18px; margin-top: 24px; }
+.armario.movel .close:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--botao-funda), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.armario.movel .sub { display: none; }
+.armario.movel .mesa { grid-template-columns: minmax(420px, 1fr) minmax(0, 1.22fr); gap: 18px; margin-top: 24px; }
 
 /* ---- a porta, com o espelho */
-.armario.modo-casa .prova {
+.armario.movel .prova {
   position: relative;
   grid-template-columns: 104px minmax(0, 1fr) 104px;
   gap: 8px 10px;
   padding: 20px 18px 14px;
   border-radius: 8px;
-  background: var(--porta) center / 450px 512px, #a9c4ae;
-  box-shadow: inset 0 0 0 2px #5f7f68, inset 0 0 0 10px rgba(255, 255, 255, 0.12), inset 0 0 0 11px rgba(60, 90, 68, 0.42), inset 0 0 0 12px rgba(255, 255, 255, 0.34), 0 4px 14px rgba(40, 18, 2, 0.42);
+  background: var(--porta) center / var(--porta-lado), var(--porta-cor);
+  box-shadow: inset 0 0 0 2px var(--porta-risca), inset 0 0 0 10px rgba(255, 255, 255, 0.12), inset 0 0 0 11px rgba(var(--porta-sombra), 0.42), inset 0 0 0 12px rgba(255, 255, 255, 0.34), 0 4px 14px rgba(var(--sombra), 0.42);
 }
-.armario.modo-casa .palco { gap: 10px; }
-.armario.modo-casa .moldura {
+.armario.movel .palco { gap: 10px; }
+.armario.movel .moldura {
   border-radius: 50% 50% 14px 14px / 17% 17% 14px 14px;
   background:
     linear-gradient(115deg, transparent 22%, rgba(255, 255, 255, 0.55) 23%, rgba(255, 255, 255, 0.18) 34%, transparent 35%, transparent 39%, rgba(255, 255, 255, 0.32) 40%, transparent 46%),
@@ -82,11 +115,11 @@
     radial-gradient(ellipse 72% 52% at 50% 46%, #fffdf6, transparent 100%),
     linear-gradient(180deg, #dfe9e8 0%, #eef0e8 60%, #e2d6c1 82%, #d3bf9f 100%);
   /* a moldura do espelho: madeira escura, um filete de latão e a sombra do vidro */
-  box-shadow: inset 0 0 0 5px #7b4a1f, inset 0 0 0 7px var(--latao), inset 0 0 0 8px #6a3f17, inset 0 10px 22px rgba(50, 50, 40, 0.34);
+  box-shadow: inset 0 0 0 5px var(--risca), inset 0 0 0 7px var(--latao), inset 0 0 0 8px var(--risca), inset 0 10px 22px rgba(50, 50, 40, 0.34);
 }
-.armario.modo-casa .girar { top: auto; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--tinta-leve); opacity: 0.85; }
+.armario.movel .girar { top: auto; bottom: 14px; left: 0; right: 0; text-align: center; font-size: 13px; color: var(--tinta-leve); opacity: 0.85; }
 /* o nome do que acabou de entrar no corpo: uma etiqueta de papel */
-.armario.modo-casa .legenda {
+.armario.movel .legenda {
   display: grid;
   align-content: center;
   width: 100%;
@@ -94,70 +127,70 @@
   padding: 6px 12px;
   border-radius: 8px;
   background: linear-gradient(180deg, var(--cartao-luz), var(--cartao));
-  box-shadow: 0 2px 6px rgba(40, 60, 46, 0.35), inset 0 0 0 1px rgba(122, 90, 58, 0.22);
+  box-shadow: 0 2px 6px rgba(var(--porta-sombra), 0.35), inset 0 0 0 1px rgba(122, 90, 58, 0.22);
   color: var(--tinta);
   font-size: 15px;
 }
-.armario.modo-casa .legenda b { font-weight: 800; }
-.armario.modo-casa .legenda small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: 'Kalam', 'Nunito', cursive; font-size: 15px; font-weight: 400; line-height: 1.2; color: var(--tinta-leve); }
-.armario.modo-casa .legenda.dica { visibility: visible; text-wrap: balance; background: none; box-shadow: none; color: var(--salvia-funda); font-size: 14px; }
+.armario.movel .legenda b { font-weight: 800; }
+.armario.movel .legenda small { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-family: 'Kalam', 'Nunito', cursive; font-size: 15px; font-weight: 400; line-height: 1.2; color: var(--tinta-leve); }
+.armario.movel .legenda.dica { visibility: visible; text-wrap: balance; background: none; box-shadow: none; color: var(--botao-funda); font-size: 14px; }
 
 /* quem já vestiu uma peça não precisa mais da frase de ajuda (o lugar dela fica, para o espelho não mudar de tamanho) */
-.armario.modo-casa.ja-sabe .legenda.dica, .armario.modo-casa.ja-sabe .girar { visibility: hidden; }
+.armario.movel.ja-sabe .legenda.dica, .armario.movel.ja-sabe .girar { visibility: hidden; }
 
 /* ---- o que está no corpo: um nicho por parte */
-.armario.modo-casa .parte { position: relative; align-self: center; height: auto; max-height: 100%; gap: 5px; padding: 0; border: 0; border-radius: 12px; background: none; overflow: visible; }
-.armario.modo-casa .parte small { order: 2; font-size: 13px; letter-spacing: 0; text-transform: none; color: #2f4d39; }
-.armario.modo-casa .parte .icone {
+.armario.movel .parte { position: relative; align-self: center; height: auto; max-height: 100%; gap: 5px; padding: 0; border: 0; border-radius: 12px; background: none; overflow: visible; }
+.armario.movel .parte small { order: 2; font-size: 13px; letter-spacing: 0; text-transform: none; color: var(--porta-letra); }
+.armario.movel .parte .icone {
   order: 1;
   width: 82px;
   height: 82px;
   border-radius: 14px;
   background: radial-gradient(circle at 50% 38%, var(--cartao-luz), var(--cartao) 78%);
-  box-shadow: 0 3px 8px rgba(40, 62, 48, 0.4), inset 0 0 0 1px rgba(122, 90, 58, 0.28), inset 0 1px 0 #fff;
+  box-shadow: 0 3px 8px rgba(var(--porta-sombra), 0.4), inset 0 0 0 1px rgba(122, 90, 58, 0.28), inset 0 1px 0 #fff;
 }
-.armario.modo-casa .parte .icone.vazio { opacity: 1; filter: none; color: rgba(47, 77, 57, 0.62); background: rgba(70, 104, 80, 0.16); box-shadow: inset 0 2px 5px rgba(45, 72, 54, 0.32), 0 1px 0 rgba(255, 255, 255, 0.45); }
-.armario.modo-casa .parte .icone.vazio .desenho { width: 40px; height: 40px; }
-.armario.modo-casa .parte b { order: 3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.12; color: #22392a; }
-.armario.modo-casa .parte.cheio small { display: none; }
-.armario.modo-casa .parte:not(.cheio) b { display: none; }
+.armario.movel .parte .icone.vazio { opacity: 1; filter: none; color: rgba(var(--porta-sombra), 0.62); background: rgba(var(--porta-sombra), 0.16); box-shadow: inset 0 2px 5px rgba(var(--porta-sombra), 0.32), 0 1px 0 rgba(255, 255, 255, 0.45); }
+.armario.movel .parte .icone.vazio .desenho { width: 40px; height: 40px; }
+.armario.movel .parte b { order: 3; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; font-size: 13px; line-height: 1.12; color: var(--porta-letra); }
+.armario.movel .parte.cheio small { display: none; }
+.armario.movel .parte:not(.cheio) b { display: none; }
 /* o × de tirar, no canto do nicho */
-.armario.modo-casa .parte em { position: absolute; z-index: 2; top: -6px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--salvia); box-shadow: 0 2px 5px rgba(30, 50, 36, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); font-size: 0; }
-.armario.modo-casa .parte em::before, .armario.modo-casa .parte em::after { content: ''; position: absolute; top: 12px; left: 7px; width: 12px; height: 2px; border-radius: 1px; background: #fff; transform: rotate(45deg); }
-.armario.modo-casa .parte em::after { transform: rotate(-45deg); }
-.armario.modo-casa .parte.nova .icone { animation: veste 0.42s cubic-bezier(0.2, 1.5, 0.4, 1); }
+.armario.movel .parte em { position: absolute; z-index: 2; top: -6px; right: 4px; width: 26px; height: 26px; border-radius: 50%; background: var(--botao); box-shadow: 0 2px 5px rgba(var(--porta-sombra), 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3); font-size: 0; }
+.armario.movel .parte em::before, .armario.movel .parte em::after { content: ''; position: absolute; top: 12px; left: 7px; width: 12px; height: 2px; border-radius: 1px; background: #fff; transform: rotate(45deg); }
+.armario.movel .parte em::after { transform: rotate(-45deg); }
+.armario.movel .parte.nova .icone { animation: veste 0.42s cubic-bezier(0.2, 1.5, 0.4, 1); }
 @keyframes veste { from { transform: scale(0.82); } 60% { box-shadow: 0 0 0 4px var(--latao); } }
 
 /* ---- o lado de dentro */
-.armario.modo-casa .lista {
+.armario.movel .lista {
   position: relative;
   padding: 0;
   border-radius: 8px;
-  background: var(--fundo) 0 0 / 384px 512px, #3a2b1f;
-  box-shadow: 0 0 0 3px #7b4a1f, 0 0 0 4px rgba(255, 226, 170, 0.3), inset 0 14px 34px rgba(12, 5, 0, 0.62), inset 0 0 22px rgba(12, 5, 0, 0.5);
-  scrollbar-color: #a97a45 transparent;
+  background: var(--fundo) 0 0 / var(--fundo-lado), var(--vao);
+  box-shadow: 0 0 0 3px var(--risca), 0 0 0 4px rgba(var(--luz), 0.3), inset 0 14px 34px rgba(12, 5, 0, 0.62), inset 0 0 22px rgba(12, 5, 0, 0.5);
+  scrollbar-color: var(--filete) transparent;
   scrollbar-width: thin;
 }
-.armario.modo-casa .filtro {
+.armario.movel .filtro {
   gap: 7px;
   margin: 0 0 20px;
   padding: 10px 12px 12px;
-  background: linear-gradient(180deg, rgba(255, 232, 186, 0.16), rgba(70, 34, 8, 0.2)), var(--prateleira) 0 0 / 512px 512px;
-  box-shadow: 0 2px 0 #5c3614, 0 5px 10px rgba(10, 4, 0, 0.5);
+  background: linear-gradient(180deg, rgba(var(--luz), 0.16), rgba(var(--sombra), 0.2)), var(--prateleira) 0 0 / var(--prateleira-lado);
+  box-shadow: 0 2px 0 var(--risca), 0 5px 10px rgba(10, 4, 0, 0.5);
 }
 /* o varão de latão, embaixo das etiquetas */
-.armario.modo-casa .filtro::after {
+.armario.movel .filtro::after {
   content: '';
   position: absolute;
   left: 0;
   right: 0;
   bottom: -13px;
   height: 8px;
-  background: linear-gradient(180deg, #fbe3a0, var(--latao) 42%, #9a6c22);
+  background: var(--varao);
   box-shadow: 0 5px 8px rgba(8, 3, 0, 0.55);
   pointer-events: none;
 }
-.armario.modo-casa .filtro button {
+.armario.movel .filtro button {
   min-height: 44px;
   gap: 6px;
   padding: 0 12px 0 9px;
@@ -165,21 +198,21 @@
   border-radius: 10px;
   font-size: 14px;
   color: #fff;
-  background: linear-gradient(180deg, #658f6e, var(--salvia) 60%, #4b7455);
-  box-shadow: 0 2px 0 var(--salvia-funda), 0 4px 8px rgba(30, 12, 0, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+  background: linear-gradient(180deg, var(--botao-luz), var(--botao) 60%, var(--botao-sombra));
+  box-shadow: 0 2px 0 var(--botao-funda), 0 4px 8px rgba(var(--sombra), 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.3);
 }
-.armario.modo-casa .filtro .desenho { width: 22px; height: 22px; }
-.armario.modo-casa .filtro button span { min-width: 22px; padding: 1px 6px; font-size: 13px; background: rgba(24, 46, 32, 0.36); color: #fff; }
-.armario.modo-casa .filtro button.ativo { color: var(--tinta); background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); box-shadow: 0 2px 0 #b89a6c, 0 4px 8px rgba(30, 12, 0, 0.38), inset 0 1px 0 #fff; }
-.armario.modo-casa .filtro button.ativo span { background: rgba(122, 90, 58, 0.18); color: var(--tinta); }
-.armario.modo-casa .filtro button:disabled { opacity: 1; color: rgba(255, 255, 255, 0.55); background: rgba(60, 40, 22, 0.5); box-shadow: inset 0 1px 3px rgba(20, 8, 0, 0.4); }
-.armario.modo-casa .acervo { padding: 0 14px 6px; }
-.armario.modo-casa .grupo + .grupo { margin-top: 14px; }
-.armario.modo-casa .grupo h4 { margin: 0 0 9px; font-size: 15px; letter-spacing: 0; text-transform: none; color: #f3dfba; text-shadow: 0 1px 3px #000; }
-.armario.modo-casa .grupo h4 span { padding: 1px 8px; font-size: 13px; color: #f3dfba; background: rgba(243, 223, 186, 0.16); }
-.armario.modo-casa .grupo h4::after { background: linear-gradient(90deg, rgba(243, 223, 186, 0.3), transparent); }
+.armario.movel .filtro .desenho { width: 22px; height: 22px; }
+.armario.movel .filtro button span { min-width: 22px; padding: 1px 6px; font-size: 13px; background: rgba(var(--botao-escuro), 0.36); color: #fff; }
+.armario.movel .filtro button.ativo { color: var(--tinta); background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); box-shadow: 0 2px 0 var(--cartao-pe), 0 4px 8px rgba(var(--sombra), 0.38), inset 0 1px 0 #fff; }
+.armario.movel .filtro button.ativo span { background: rgba(122, 90, 58, 0.18); color: var(--tinta); }
+.armario.movel .filtro button:disabled { opacity: 1; color: rgba(255, 255, 255, 0.55); background: rgba(var(--sombra), 0.5); box-shadow: inset 0 1px 3px rgba(20, 8, 0, 0.4); }
+.armario.movel .acervo, .armario.movel .vitrine-piscina { padding: 0 14px 6px; }
+.armario.movel .grupo + .grupo { margin-top: 14px; }
+.armario.movel .grupo h4 { margin: 0 0 9px; font-size: 15px; letter-spacing: 0; text-transform: none; color: var(--letra-no-vao); text-shadow: 0 1px 3px #000; }
+.armario.movel .grupo h4 span { padding: 1px 8px; font-size: 13px; color: var(--letra-no-vao); background: rgba(243, 223, 186, 0.16); }
+.armario.movel .grupo h4::after { background: linear-gradient(90deg, rgba(243, 223, 186, 0.3), transparent); }
 /* cada fileira da grade tem a sua prateleira: a peça fica em pé em cima da tábua */
-.armario.modo-casa .pecas, .armario.modo-casa .conjuntos-inteiros {
+.armario.movel .pecas, .armario.movel .produtos, .armario.movel .conjuntos-inteiros {
   --fila: 172px;
   grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
   grid-auto-rows: var(--fila);
@@ -187,10 +220,10 @@
   margin: 0 -14px;
   padding: 0 14px;
   background:
-    repeating-linear-gradient(180deg, transparent 0 calc(var(--fila) - 21px), rgba(255, 226, 170, 0.55) calc(var(--fila) - 21px) calc(var(--fila) - 20px), rgba(120, 70, 28, 0.28) calc(var(--fila) - 20px) calc(var(--fila) - 11px), rgba(0, 0, 0, 0.62) calc(var(--fila) - 11px) calc(var(--fila) - 10px), rgba(0, 0, 0, 0.34) calc(var(--fila) - 10px) calc(var(--fila) - 4px), transparent var(--fila)),
-    repeating-linear-gradient(180deg, transparent 0 calc(var(--fila) - 21px), #96622f calc(var(--fila) - 21px) calc(var(--fila) - 11px), transparent calc(var(--fila) - 11px) var(--fila));
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--fila) - 21px), rgba(var(--luz), 0.55) calc(var(--fila) - 21px) calc(var(--fila) - 20px), rgba(var(--sombra), 0.12) calc(var(--fila) - 20px) calc(var(--fila) - 11px), rgba(0, 0, 0, 0.62) calc(var(--fila) - 11px) calc(var(--fila) - 10px), rgba(0, 0, 0, 0.34) calc(var(--fila) - 10px) calc(var(--fila) - 4px), transparent var(--fila)),
+    repeating-linear-gradient(180deg, transparent 0 calc(var(--fila) - 21px), var(--tabua) calc(var(--fila) - 21px) calc(var(--fila) - 11px), transparent calc(var(--fila) - 11px) var(--fila));
 }
-.armario.modo-casa .peca, .armario.modo-casa .conjunto {
+.armario.movel .peca, .armario.movel .produto, .armario.movel .conjunto {
   height: calc(var(--fila) - 20px);
   gap: 3px;
   padding: 4px 6px 7px;
@@ -198,14 +231,14 @@
   border: 0;
   border-radius: 10px 10px 5px 5px;
   color: var(--tinta);
-  background: radial-gradient(ellipse 80% 60% at 50% 36%, var(--cartao-luz), transparent 100%), linear-gradient(180deg, #f3e6cd, #e6d3b2);
+  background: radial-gradient(ellipse 80% 60% at 50% 36%, var(--cartao-luz), transparent 100%), linear-gradient(180deg, var(--cartao), var(--cartao-pe));
   box-shadow: 0 3px 7px rgba(8, 3, 0, 0.5), inset 0 1px 0 rgba(255, 255, 255, 0.9), inset 0 0 0 1px rgba(122, 90, 58, 0.24);
   transition: transform 0.16s ease, box-shadow 0.16s ease;
 }
-.armario.modo-casa .peca .icone, .armario.modo-casa .conjunto .icone { flex: 1 1 0; min-height: 0; width: 100%; height: auto; border-radius: 0; background: none; box-shadow: none; }
-.armario.modo-casa .peca b, .armario.modo-casa .conjunto b { flex: 0 0 auto; display: grid; align-content: center; min-height: 2.24em; font-size: 13px; line-height: 1.12; }
+.armario.movel .peca .icone, .armario.movel .produto .icone, .armario.movel .conjunto .icone { flex: 1 1 0; min-height: 0; width: 100%; height: auto; border-radius: 0; background: none; box-shadow: none; }
+.armario.movel .peca b, .armario.movel .produto b, .armario.movel .conjunto b { flex: 0 0 auto; display: grid; align-content: center; min-height: 2.24em; font-size: 13px; line-height: 1.12; }
 /* enquanto a foto não sai: o cabide vazio */
-.armario.modo-casa .retrato-de-roupa:not(.pronto)::before {
+.armario.movel .retrato-de-roupa:not(.pronto)::before {
   content: '';
   position: absolute;
   inset: 26% 22%;
@@ -214,32 +247,80 @@
   mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M13 9a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.7V15'/%3E%3Cpath d='M16 15 3.5 22.5c-1 .7-.6 2.5.8 2.5h23.400c1.400 0 1.800-1.800.8-2.500L16 15Z'/%3E%3C/svg%3E") center / contain no-repeat;
 }
 @media (hover: hover) {
-  .armario.modo-casa .quem button:not(.ativo):hover { background: rgba(255, 236, 200, 0.18); color: #fff; }
-  .armario.modo-casa .close:hover, .armario.modo-casa .filtro button:not(.ativo):not(:disabled):hover { background: linear-gradient(180deg, #74a07e, #608c6a); }
-  .armario.modo-casa .parte:hover { transform: none; }
-  .armario.modo-casa .parte:hover .icone { box-shadow: 0 0 0 3px var(--latao), 0 5px 12px rgba(40, 62, 48, 0.45); }
-  .armario.modo-casa .peca:hover, .armario.modo-casa .conjunto:hover { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--latao), 0 10px 16px rgba(8, 3, 0, 0.55); }
+  .armario.movel .quem button:not(.ativo):hover { background: rgba(var(--luz), 0.18); color: #fff; }
+  .armario.movel .close:hover, .armario.movel .filtro button:not(.ativo):not(:disabled):hover { background: linear-gradient(180deg, var(--botao-luz), var(--botao)); }
+  .armario.movel .parte:hover { transform: none; }
+  .armario.movel .parte:hover .icone { box-shadow: 0 0 0 3px var(--latao), 0 5px 12px rgba(var(--porta-sombra), 0.45); }
+  .armario.movel .peca:hover, .armario.movel .produto:hover, .armario.movel .conjunto:hover { transform: translateY(-4px); box-shadow: 0 0 0 3px var(--latao), 0 10px 16px rgba(8, 3, 0, 0.55); }
 }
-.armario.modo-casa button:focus-visible { outline: 3px solid #ffd978; outline-offset: 2px; }
-.armario.modo-casa .nada { padding: 20px 4px; color: #f3dfba; }
+.armario.movel button:focus-visible { outline: 3px solid #ffd978; outline-offset: 2px; }
+.armario.movel .nada { padding: 20px 4px; color: var(--letra-no-vao); }
 
 /* ---- os conjuntos inteiros, no manequim */
-.armario.modo-casa .grupo.conjuntos + .grupo { margin-top: 0; }
-.armario.modo-casa .modo-conjunto { margin: 2px 0 14px; border-radius: 12px; background: rgba(10, 4, 0, 0.42); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5); }
-.armario.modo-casa .modo-conjunto button { min-height: 44px; border-radius: 9px; font-size: 14px; color: #f3dfba; }
-.armario.modo-casa .modo-conjunto button span { font-size: 13px; background: rgba(243, 223, 186, 0.18); }
-.armario.modo-casa .modo-conjunto button.ativo { background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); color: var(--tinta); }
-.armario.modo-casa .conjuntos-inteiros { --fila: 246px; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
-.armario.modo-casa .conjunto small { flex: 0 0 auto; font-size: 13px; line-height: 1.15; color: var(--tinta-leve); }
+.armario.movel .grupo.conjuntos + .grupo { margin-top: 0; }
+.armario.movel .modo-conjunto { margin: 2px 0 14px; border-radius: 12px; background: rgba(10, 4, 0, 0.42); box-shadow: inset 0 2px 5px rgba(0, 0, 0, 0.5); }
+.armario.movel .modo-conjunto button { min-height: 44px; border-radius: 9px; font-size: 14px; color: var(--letra-no-vao); }
+.armario.movel .modo-conjunto button span { font-size: 13px; background: rgba(243, 223, 186, 0.18); }
+.armario.movel .modo-conjunto button.ativo { background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); color: var(--tinta); }
+.armario.movel .conjuntos-inteiros { --fila: 246px; grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); }
+.armario.movel .conjunto small { flex: 0 0 auto; font-size: 13px; line-height: 1.15; color: var(--tinta-leve); }
 /* (a foto é quadrada e a pessoa é estreita: encaixa pela ALTURA, e o que sobra dos lados é papel) */
-.armario.modo-casa .conjunto .icone { overflow: hidden; }
-.armario.modo-casa .conjunto .icone img { inset: 0 auto 0 50%; width: auto; max-width: none; translate: -50% 0; }
-.armario.modo-casa .conjunto .amostras { display: none; }
-.armario.modo-casa .conjunto.vestida { box-shadow: 0 0 0 3px var(--latao), 0 3px 7px rgba(8, 3, 0, 0.5); }
-.armario.modo-casa .conjunto.vestida small { color: var(--salvia-funda); font-weight: 800; }
+.armario.movel .conjunto .icone { overflow: hidden; }
+.armario.movel .conjunto .icone img { inset: 0 auto 0 50%; width: auto; max-width: none; translate: -50% 0; }
+.armario.movel .conjunto .amostras { display: none; }
+.armario.movel .conjunto.vestida { box-shadow: 0 0 0 3px var(--latao), 0 3px 7px rgba(8, 3, 0, 0.5); }
+.armario.movel .conjunto.vestida small { color: var(--botao-funda); font-weight: 800; }
+
+/* ---- as duas abas dos vestiários: duas plaquinhas parafusadas na cornija */
+.armario.movel .abas { gap: 6px; margin: 18px 0 0; padding: 5px; border-radius: 12px; background: rgba(var(--sombra), 0.34); box-shadow: inset 0 2px 5px rgba(var(--sombra), 0.5), 0 1px 0 rgba(var(--luz), 0.4); }
+.armario.movel .abas button { display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 44px; border-radius: 9px; font-size: 16px; color: #fff; text-shadow: 0 1px 2px rgba(var(--sombra), 0.6); }
+.armario.movel .abas .desenho { width: 24px; height: 24px; }
+.armario.movel .abas button.ativa { color: var(--tinta); text-shadow: none; background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); box-shadow: 0 2px 5px rgba(var(--sombra), 0.45), inset 0 1px 0 #fff; }
+.armario.movel.modo-vestiario .mesa { margin-top: 14px; }
+/* o traje do boneco: de banho ou de rua */
+.armario.movel .traje { gap: 3px; padding: 4px; border-radius: 12px; background: rgba(var(--porta-sombra), 0.24); box-shadow: inset 0 2px 4px rgba(var(--porta-sombra), 0.35); }
+.armario.movel .traje button { display: flex; align-items: center; gap: 5px; min-height: 38px; padding: 0 12px; border-radius: 9px; font-size: 14px; color: var(--porta-letra); }
+.armario.movel .traje .desenho { width: 21px; height: 21px; }
+.armario.movel .traje button.ativo { color: var(--tinta); background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); box-shadow: 0 2px 4px rgba(var(--porta-sombra), 0.4); }
+
+/* ---- a vitrine de piscina e a dos uniformes: o mesmo cartão, com a etiqueta embaixo */
+.armario.movel .produtos { --fila: 192px; }
+.armario.movel .produto { position: relative; }
+.armario.movel .produto em { flex: 0 0 auto; padding: 2px 10px; border-radius: 7px; font-size: 13px; line-height: 1.2; font-weight: 800; color: #fff; background: var(--botao); }
+.armario.movel .produto.ja-tem em { color: var(--botao-funda); background: rgba(var(--sombra), 0.1); }
+.armario.movel .produto.vestida { border: 0; box-shadow: 0 0 0 3px var(--latao), 0 3px 7px rgba(8, 3, 0, 0.5); }
+.armario.movel .produto.vestida em { color: var(--tinta); background: var(--latao); }
+.armario.movel .produto.caro em { color: #a03a34; background: rgba(160, 58, 52, 0.12); }
+.armario.movel .produto.provando { box-shadow: 0 0 0 4px var(--botao-luz), 0 6px 12px rgba(8, 3, 0, 0.5); }
+.armario.movel .produto.trancada { opacity: 1; }
+.armario.movel .produto.trancada .icone { filter: grayscale(1) opacity(0.42); }
+.armario.movel .produto.trancada b { color: var(--tinta-leve); }
+.armario.movel .produto.trancada em { display: grid; align-content: center; width: 100%; padding: 2px 3px; font-weight: 700; color: var(--tinta-leve); background: none; }
+.armario.movel .cadeado { position: absolute; top: 8px; right: 8px; width: 28px; height: 28px; padding: 5px; border-radius: 8px; color: #fff; background: var(--botao); }
+
+/* na vitrine quem explica é a ficha: a dica das seis vagas não vale ali, e o espelho fica maior */
+.armario.movel.aba-piscina .legenda { display: none; }
+
+/* ---- a ficha da peça provada: a etiqueta de papel pendurada na porta, com a carteira em cima */
+.armario.movel .ficha { position: relative; gap: 3px; padding: 12px 16px; border: 0; border-radius: 10px; color: var(--tinta); background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); box-shadow: 0 3px 8px rgba(var(--porta-sombra), 0.45), inset 0 0 0 1px rgba(var(--porta-sombra), 0.2); }
+.armario.movel.aba-piscina .prova { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'palco' 'ficha'; gap: 12px; }
+.armario.movel.aba-piscina .moldura { max-width: 300px; }
+.armario.movel .ficha .nome { padding-right: 130px; font-size: 18px; font-weight: 800; }
+.armario.movel .ficha .nota { min-height: 1.2em; font-family: 'Kalam', 'Nunito', cursive; font-size: 15px; font-weight: 400; line-height: 1.2; color: var(--tinta-leve); }
+.armario.movel .ficha .preco { margin: 0; font-size: 18px; color: var(--botao-funda); }
+.armario.movel .ficha .agir { min-height: 46px; margin-top: 4px; border-radius: 11px; font-size: 16px; background: linear-gradient(180deg, var(--botao-luz), var(--botao) 60%, var(--botao-sombra)); box-shadow: 0 3px 0 var(--botao-funda), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.armario.movel .ficha .agir:disabled { color: var(--tinta-leve); background: rgba(var(--sombra), 0.12); box-shadow: none; }
+.armario.movel .ficha .aviso { font-size: 13px; }
+.armario.movel .ficha .aviso:empty { display: none; }
+.armario.movel .ficha.vazia > :not(.saldo) { opacity: 1; }
+/* sem peça escolhida não há o que pagar nem vestir: o botão e o preço só aparecem com ela */
+.armario.movel .ficha.vazia .agir, .armario.movel .ficha .preco:empty, .armario.movel .ficha.vazia .preco { display: none; }
+.armario.movel .saldo { position: absolute; top: 10px; right: 12px; margin: 0; padding: 4px 11px; border: 0; border-radius: 8px; color: #6b4a08; background: #ffe9ad; box-shadow: inset 0 0 0 1.5px #dcb14c; }
+.armario.movel .saldo small { display: none; }
+.armario.movel.modo-escola .ficha .nome { padding-right: 0; }
 
 /* ---- abrir: as duas folhas do móvel giram e saem da frente (só enfeite: o toque passa por elas) */
-.armario.modo-casa .sheet::before, .armario.modo-casa .sheet::after {
+.armario.movel .sheet::before, .armario.movel .sheet::after {
   content: '';
   position: absolute;
   top: 74px;
@@ -247,89 +328,130 @@
   width: calc(50% - 12px);
   z-index: 6;
   border-radius: 8px;
-  background: radial-gradient(circle at var(--macaneta) 50%, #fff2c4 0 3px, var(--latao) 4px 8px, #8b611f 9px 10px, transparent 11px), var(--porta) center / 450px 512px, #a9c4ae;
-  box-shadow: inset 0 0 0 2px #5f7f68, inset 0 0 0 26px rgba(255, 255, 255, 0.1), inset 0 0 0 28px rgba(60, 90, 68, 0.42), inset 0 0 0 30px rgba(255, 255, 255, 0.3), 0 8px 20px rgba(30, 12, 0, 0.5);
+  background: radial-gradient(circle at var(--macaneta) 50%, #fff 0 3px, var(--latao) 4px 8px, var(--risca) 9px 10px, transparent 11px), var(--folha, var(--porta)) center top / var(--folha-lado, 450px 512px), var(--porta-cor);
+  box-shadow: inset 0 0 0 2px var(--porta-risca), inset 0 0 0 26px rgba(255, 255, 255, 0.1), inset 0 0 0 28px rgba(var(--porta-sombra), 0.42), inset 0 0 0 30px rgba(255, 255, 255, 0.3), 0 8px 20px rgba(var(--sombra), 0.5);
   visibility: hidden;
   pointer-events: none;
 }
-.armario.modo-casa .sheet::before { --macaneta: calc(100% - 15px); left: 12px; transform-origin: left center; }
-.armario.modo-casa .sheet::after { --macaneta: 15px; right: 12px; transform-origin: right center; }
-.armario.modo-casa.show .sheet::before { animation: folha-esquerda 0.72s cubic-bezier(0.5, 0, 0.3, 1) 0.06s both; }
-.armario.modo-casa.show .sheet::after { animation: folha-direita 0.72s cubic-bezier(0.5, 0, 0.3, 1) 0.06s both; }
+.armario.movel .sheet::before { --macaneta: calc(100% - 15px); left: 12px; transform-origin: left center; }
+.armario.movel .sheet::after { --macaneta: 15px; right: 12px; transform-origin: right center; }
+.armario.movel.show .sheet::before { animation: folha-esquerda 0.72s cubic-bezier(0.5, 0, 0.3, 1) 0.06s both; }
+.armario.movel.show .sheet::after { animation: folha-direita 0.72s cubic-bezier(0.5, 0, 0.3, 1) 0.06s both; }
 @keyframes folha-esquerda { from { visibility: visible; transform: perspective(1500px) rotateY(0); } 99% { visibility: visible; } to { visibility: hidden; transform: perspective(1500px) rotateY(-96deg); } }
 @keyframes folha-direita { from { visibility: visible; transform: perspective(1500px) rotateY(0); } 99% { visibility: visible; } to { visibility: hidden; transform: perspective(1500px) rotateY(96deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .armario.modo-casa.show .sheet::before, .armario.modo-casa.show .sheet::after, .armario.modo-casa .parte.nova .icone, .retrato-de-roupa img.chegando { animation: none; }
+  .armario.movel.show .sheet::before, .armario.movel.show .sheet::after, .armario.movel .parte.nova .icone, .retrato-de-roupa img.chegando { animation: none; }
 }
 
 /* ------------------------------------------------ no celular em pé: a porta em cima, as prateleiras embaixo */
 @media (max-width: 720px) and (orientation: portrait), (max-width: 520px) {
-  .armario.modo-casa .sheet { width: calc(100% - 10px); height: calc(100% - 10px); padding: 0 8px 8px; }
-  .armario.modo-casa .topo { margin: 0 -8px; padding: 7px 8px 9px 12px; gap: 8px; }
-  .armario.modo-casa h2 { font-size: 20px; }
-  .armario.modo-casa .quem { padding: 3px; }
-  .armario.modo-casa .quem button { min-height: 40px; min-width: 54px; padding: 0 10px; font-size: 14px; }
-  .armario.modo-casa .close { width: 44px; padding: 0; font-size: 17px; }
-  .armario.modo-casa .mesa { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(290px, 46%) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
-  .armario.modo-casa .prova { grid-template-columns: 70px minmax(0, 1fr) 70px; gap: 4px 6px; padding: 12px 10px 9px; box-shadow: inset 0 0 0 2px #5f7f68, inset 0 0 0 5px rgba(255, 255, 255, 0.14), inset 0 0 0 6px rgba(60, 90, 68, 0.42), 0 4px 12px rgba(40, 18, 2, 0.42); }
-  .armario.modo-casa .palco { gap: 6px; }
-  .armario.modo-casa .moldura { border-radius: 50% 50% 10px 10px / 15% 15% 10px 10px; }
-  .armario.modo-casa .legenda { width: 100%; min-height: 40px; padding: 3px 6px; font-size: 13px; }
-  .armario.modo-casa .legenda small { display: none; }
-  .armario.modo-casa .legenda.dica { min-height: 32px; font-size: 13px; }
-  .armario.modo-casa .parte { gap: 3px; }
-  .armario.modo-casa .parte .icone { width: 60px; height: 60px; border-radius: 12px; }
-  .armario.modo-casa .parte .icone.vazio .desenho { width: 32px; height: 32px; }
-  .armario.modo-casa .parte.cheio small { display: block; }
-  .armario.modo-casa .parte.cheio b { display: none; }
-  .armario.modo-casa .parte em { display: block; right: -2px; width: 22px; height: 22px; }
-  .armario.modo-casa .parte em::before, .armario.modo-casa .parte em::after { top: 10px; left: 6px; width: 10px; }
-  .armario.modo-casa .filtro { gap: 6px; margin-bottom: 17px; padding: 7px 8px 8px; }
-  .armario.modo-casa .filtro::after { width: max(100%, 940px); height: 6px; bottom: -9px; }
-  .armario.modo-casa .acervo { padding: 0 9px 4px; }
-  .armario.modo-casa .pecas, .armario.modo-casa .conjuntos-inteiros { --fila: 160px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 7px; margin: 0 -9px; padding: 0 9px; }
-  .armario.modo-casa .peca { padding: 3px 4px 6px; }
-  .armario.modo-casa .conjuntos-inteiros { --fila: 226px; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
-  .armario.modo-casa .sheet::before, .armario.modo-casa .sheet::after { top: 62px; }
+  .armario.movel .sheet { width: calc(100% - 10px); height: calc(100% - 10px); padding: 0 8px 8px; }
+  .armario.movel .topo { margin: 0 -8px; padding: 7px 8px 9px 12px; gap: 8px; }
+  .armario.movel h2 { font-size: 20px; }
+  .armario.movel .quem { padding: 3px; }
+  .armario.movel .quem button { min-height: 40px; min-width: 54px; padding: 0 10px; font-size: 14px; }
+  .armario.movel .close { width: 44px; padding: 0; font-size: 17px; }
+  .armario.movel .mesa { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(290px, 46%) minmax(0, 1fr); gap: 12px; margin-top: 16px; }
+  .armario.movel .prova { grid-template-columns: 70px minmax(0, 1fr) 70px; gap: 4px 6px; padding: 12px 10px 9px; box-shadow: inset 0 0 0 2px var(--porta-risca), inset 0 0 0 5px rgba(255, 255, 255, 0.14), inset 0 0 0 6px rgba(var(--porta-sombra), 0.42), 0 4px 12px rgba(var(--sombra), 0.42); }
+  .armario.movel .palco { gap: 6px; }
+  .armario.movel .moldura { border-radius: 50% 50% 10px 10px / 15% 15% 10px 10px; }
+  .armario.movel .legenda { width: 100%; min-height: 40px; padding: 3px 6px; font-size: 13px; }
+  .armario.movel .legenda small { display: none; }
+  .armario.movel .legenda.dica { min-height: 32px; font-size: 13px; }
+  .armario.movel .parte { gap: 3px; }
+  .armario.movel .parte .icone { width: 60px; height: 60px; border-radius: 12px; }
+  .armario.movel .parte .icone.vazio .desenho { width: 32px; height: 32px; }
+  .armario.movel .parte.cheio small { display: block; }
+  .armario.movel .parte.cheio b { display: none; }
+  .armario.movel .parte em { display: block; right: -2px; width: 22px; height: 22px; }
+  .armario.movel .parte em::before, .armario.movel .parte em::after { top: 10px; left: 6px; width: 10px; }
+  .armario.movel .filtro { gap: 6px; margin-bottom: 17px; padding: 7px 8px 8px; }
+  .armario.movel .filtro::after { width: max(100%, 940px); height: 6px; bottom: -9px; }
+  .armario.movel .acervo, .armario.movel .vitrine-piscina { padding: 0 9px 4px; }
+  .armario.movel .pecas, .armario.movel .produtos, .armario.movel .conjuntos-inteiros { --fila: 160px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 7px; margin: 0 -9px; padding: 0 9px; }
+  .armario.movel .peca, .armario.movel .produto { padding: 3px 4px 6px; }
+  .armario.movel .conjuntos-inteiros { --fila: 226px; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
+  .armario.movel .sheet::before, .armario.movel .sheet::after { top: 62px; }
+}
+@media (max-width: 720px) and (orientation: portrait), (max-width: 520px) {
+  .armario.movel .abas { margin-top: 12px; padding: 4px; }
+  .armario.movel .abas button { min-height: 42px; padding: 0 6px; font-size: 14px; gap: 6px; }
+  .armario.movel .abas .desenho { width: 20px; height: 20px; }
+  .armario.movel.modo-vestiario .mesa { grid-template-rows: minmax(236px, 40%) minmax(0, 1fr); gap: 10px; margin-top: 9px; }
+  .armario.movel.aba-piscina .prova { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: 'palco ficha'; gap: 10px; }
+  .armario.movel.aba-piscina .ficha { padding: 10px 11px; gap: 3px; justify-content: flex-start; }
+  .armario.movel.aba-piscina .ficha .nome { padding: 0; font-size: 16px; }
+  .armario.movel.aba-piscina .ficha .nota { font-size: 14px; }
+  .armario.movel.aba-piscina .ficha .preco { margin-top: auto; font-size: 17px; }
+  .armario.movel.aba-piscina .ficha .agir { min-height: 44px; padding: 4px 8px; font-size: 15px; }
+  .armario.movel.aba-piscina .saldo { position: static; align-self: flex-start; padding: 3px 10px; }
+  .armario.movel .traje button { min-height: 40px; padding: 0 12px; }
+  .armario.movel .traje button span { display: none; }
+  .armario.movel .produtos { --fila: 182px; }
+  /* na aba do guarda-roupa o traje mora dentro do espelho, em pé, e o boneco fica com a altura toda */
+  .armario.movel.aba-vestir .palco { position: relative; }
+  .armario.movel.aba-vestir .traje { position: absolute; z-index: 2; right: 7px; bottom: 44px; flex-direction: column; background: rgba(var(--porta-sombra), 0.3); }
+  .armario.movel.aba-vestir .traje button { min-width: 40px; padding: 0 8px; }
 }
 /* em pé com a barra do navegador aberta (o iPhone: 390 × 664): a porta encolhe para caber mais de uma fileira de roupa */
 @media (max-width: 720px) and (orientation: portrait) and (max-height: 700px) {
-  .armario.modo-casa .topo { padding: 5px 8px 7px 12px; }
-  .armario.modo-casa .mesa { grid-template-rows: minmax(236px, 42%) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
-  .armario.modo-casa .prova { gap: 2px 6px; padding: 9px 10px 6px; }
-  .armario.modo-casa .palco { gap: 3px; }
-  .armario.modo-casa .parte { gap: 1px; }
-  .armario.modo-casa .parte .icone { width: 52px; height: 52px; }
-  .armario.modo-casa .legenda { min-height: 26px; }
-  .armario.modo-casa .filtro { padding: 5px 8px 6px; }
-  .armario.modo-casa .pecas { --fila: 144px; }
-  .armario.modo-casa .conjuntos-inteiros { --fila: 208px; }
+  .armario.movel .topo { padding: 5px 8px 7px 12px; }
+  .armario.movel .mesa { grid-template-rows: minmax(236px, 42%) minmax(0, 1fr); gap: 10px; margin-top: 14px; }
+  .armario.movel .prova { gap: 2px 6px; padding: 9px 10px 6px; }
+  .armario.movel .palco { gap: 3px; }
+  .armario.movel .parte { gap: 1px; }
+  .armario.movel .parte .icone { width: 52px; height: 52px; }
+  .armario.movel .legenda { min-height: 26px; }
+  .armario.movel .filtro { padding: 5px 8px 6px; }
+  .armario.movel.modo-vestiario .mesa { grid-template-rows: minmax(222px, 39%) minmax(0, 1fr); gap: 8px; }
+  .armario.movel .abas { margin-top: 9px; padding: 3px; }
+  .armario.movel .abas button { min-height: 40px; }
+  .armario.movel .pecas { --fila: 144px; }
+  .armario.movel .produtos { --fila: 166px; }
+  .armario.movel .conjuntos-inteiros { --fila: 208px; }
 }
 /* ------------------------------------------------ no celular deitado: tudo mais baixo, a prateleira continua inteira */
 @media (max-height: 520px) and (orientation: landscape) {
-  .armario.modo-casa .sheet { width: calc(100% - 12px); height: calc(100% - 10px); padding: 0 10px 8px; }
-  .armario.modo-casa .topo { margin: 0 -10px; padding: 4px 12px 6px; }
-  .armario.modo-casa h2 { font-size: 19px; }
-  .armario.modo-casa .quem { padding: 2px; }
-  .armario.modo-casa .quem button { min-height: 36px; font-size: 14px; }
-  .armario.modo-casa .close { min-height: 40px; }
-  .armario.modo-casa .mesa { grid-template-columns: minmax(290px, 0.85fr) minmax(0, 1.2fr); gap: 12px; margin-top: 14px; }
-  .armario.modo-casa .prova { grid-template-columns: 66px minmax(0, 1fr) 66px; gap: 3px 6px; padding: 9px 9px 7px; box-shadow: inset 0 0 0 2px #5f7f68, inset 0 0 0 5px rgba(255, 255, 255, 0.14), inset 0 0 0 6px rgba(60, 90, 68, 0.42); }
-  .armario.modo-casa .palco { gap: 4px; }
-  .armario.modo-casa .moldura { border-radius: 50% 50% 10px 10px / 15% 15% 10px 10px; }
-  .armario.modo-casa .legenda { width: 100%; min-height: 24px; padding: 2px 6px; font-size: 13px; }
-  .armario.modo-casa .legenda small, .armario.modo-casa .legenda.dica { display: none; }
-  .armario.modo-casa .parte { gap: 1px; }
-  .armario.modo-casa .parte .icone { width: 54px; height: 54px; border-radius: 11px; }
-  .armario.modo-casa .parte .icone.vazio .desenho { width: 28px; height: 28px; }
-  .armario.modo-casa .parte.cheio small { display: block; }
-  .armario.modo-casa .parte.cheio b { display: none; }
-  .armario.modo-casa .parte em { display: block; right: -1px; width: 21px; height: 21px; }
-  .armario.modo-casa .parte em::before, .armario.modo-casa .parte em::after { top: 9.5px; left: 5.5px; width: 10px; }
-  .armario.modo-casa .filtro { gap: 6px; margin-bottom: 15px; padding: 5px 8px 6px; }
-  .armario.modo-casa .filtro button { min-height: 40px; }
-  .armario.modo-casa .filtro::after { width: max(100%, 940px); height: 6px; bottom: -9px; }
-  .armario.modo-casa .pecas { --fila: 146px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 8px; }
-  .armario.modo-casa .conjuntos-inteiros { --fila: 204px; }
-  .armario.modo-casa .sheet::before, .armario.modo-casa .sheet::after { top: 54px; }
+  .armario.movel .sheet { width: calc(100% - 12px); height: calc(100% - 10px); padding: 0 10px 8px; }
+  .armario.movel .topo { margin: 0 -10px; padding: 4px 12px 6px; }
+  .armario.movel h2 { font-size: 19px; }
+  .armario.movel .quem { padding: 2px; }
+  .armario.movel .quem button { min-height: 36px; font-size: 14px; }
+  .armario.movel .close { min-height: 40px; }
+  .armario.movel .mesa { grid-template-columns: minmax(290px, 0.85fr) minmax(0, 1.2fr); gap: 12px; margin-top: 14px; }
+  .armario.movel .prova { grid-template-columns: 66px minmax(0, 1fr) 66px; gap: 3px 6px; padding: 9px 9px 7px; box-shadow: inset 0 0 0 2px var(--porta-risca), inset 0 0 0 5px rgba(255, 255, 255, 0.14), inset 0 0 0 6px rgba(var(--porta-sombra), 0.42); }
+  .armario.movel .palco { gap: 4px; }
+  .armario.movel .moldura { border-radius: 50% 50% 10px 10px / 15% 15% 10px 10px; }
+  .armario.movel .legenda { width: 100%; min-height: 24px; padding: 2px 6px; font-size: 13px; }
+  .armario.movel .legenda small, .armario.movel .legenda.dica { display: none; }
+  .armario.movel .parte { gap: 1px; }
+  .armario.movel .parte .icone { width: 54px; height: 54px; border-radius: 11px; }
+  .armario.movel .parte .icone.vazio .desenho { width: 28px; height: 28px; }
+  .armario.movel .parte.cheio small { display: block; }
+  .armario.movel .parte.cheio b { display: none; }
+  .armario.movel .parte em { display: block; right: -1px; width: 21px; height: 21px; }
+  .armario.movel .parte em::before, .armario.movel .parte em::after { top: 9.5px; left: 5.5px; width: 10px; }
+  .armario.movel .filtro { gap: 6px; margin-bottom: 15px; padding: 5px 8px 6px; }
+  .armario.movel .filtro button { min-height: 40px; }
+  .armario.movel .filtro::after { width: max(100%, 940px); height: 6px; bottom: -9px; }
+  .armario.movel .pecas { --fila: 146px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 8px; }
+  .armario.movel .conjuntos-inteiros { --fila: 204px; }
+  .armario.movel .sheet::before, .armario.movel .sheet::after { top: 54px; }
+  .armario.movel .topo { min-height: 46px; }
+  /* deitado não sobra altura para outra faixa: as abas sobem para a cornija, entre os nomes e o fechar */
+  .armario.movel .abas { position: absolute; z-index: 4; top: 5px; left: 292px; right: 122px; margin: 0; padding: 3px; }
+  .armario.movel .abas button { min-height: 34px; padding: 0 6px; font-size: 13px; gap: 5px; }
+  .armario.movel .abas .desenho { width: 18px; height: 18px; }
+  .armario.movel.modo-vestiario .quem button { min-width: 54px; padding: 0 9px; }
+  .armario.movel.modo-vestiario .mesa { margin-top: 12px; }
+  .armario.movel.aba-piscina .prova { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: 'palco ficha'; gap: 8px; }
+  .armario.movel.aba-piscina .ficha { padding: 8px 10px; gap: 2px; justify-content: flex-start; }
+  .armario.movel.aba-piscina .ficha .nome { padding: 0; font-size: 15px; }
+  .armario.movel.aba-piscina .ficha .nota { font-size: 13px; }
+  .armario.movel.aba-piscina .ficha .preco { margin-top: auto; font-size: 16px; }
+  .armario.movel.aba-piscina .ficha .agir { min-height: 40px; padding: 4px 8px; font-size: 14px; }
+  .armario.movel.aba-piscina .saldo { position: static; align-self: flex-start; padding: 2px 9px; }
+  .armario.movel .traje button { min-height: 36px; padding: 0 11px; }
+  .armario.movel .traje button span { display: none; }
+  .armario.movel .produtos { --fila: 164px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 8px; }
 }

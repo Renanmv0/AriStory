@@ -1912,6 +1912,7 @@ export class Game implements GameAPI {
     this.ui.renderPiscina({
       dono: this.player.name,
       saldo: this.save.carteira,
+      tintas: this.save.tintasDe(quem),
       provando: this.provandoNaPiscina?.id ?? null,
       uniforme: true,
       pecas: UNIFORMES_DA_ESCOLA.map(({ peca: p, comoGanhar }) => ({
@@ -1970,6 +1971,7 @@ export class Game implements GameAPI {
     this.ui.renderPiscina({
       dono: this.player.name,
       saldo: this.save.carteira,
+      tintas: this.save.tintasDe(quem),
       provando: this.provandoNaPiscina?.id ?? null,
       pecas: MODA_PRAIA.map((p) => ({
         id: p.id,

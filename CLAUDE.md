@@ -343,7 +343,7 @@ embaralho; quem sabe os códigos é o Renan. Como criar um: `docs/CODIGOS.md`. *
 detalhadas"): menus, armários, mochila, diário e o resto, em `docs/REVISAO-DAS-TELAS.md` (abre com um "COMECE AQUI", a lista por
 ordem com caixinhas) e, com as fotos e os rascunhos, em `docs/revisao-das-telas/index.html`. Feitos: os consertos pequenos e o
 GUARDA-ROUPA DE CASA (o móvel de madeira, com o retrato de cada roupa num manequim: `world/retratoDeRoupa.ts`). Uma tela por vez,
-e o estilo ele aprova no guarda-roupa antes das próximas.
+e o Renan mandou seguir o plano inteiro (2026-12-28), com o guarda-roupa de modelo de acabamento.
 Junto dela, também para DEPOIS do Natal e só no papel: o CALENDÁRIO DE PAREDE (os eventos, reviver os que já passaram e as
 datas dos dois), em `docs/CALENDARIO-DE-EVENTOS.md`, com as perguntas ao Renan.
 `ONIBUS.md` são os PONTOS DE ÔNIBUS e as linhas (pedido do Renan, 2026-12-25, no jogo oficial): cada ônibus anda UMA

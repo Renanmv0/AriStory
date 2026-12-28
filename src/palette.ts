@@ -3155,6 +3155,12 @@ export const PALETTE = {
   manequimMadeira: 0x9a6b42,
   // a porta do guarda-roupa na TELA: o verde do móvel do quarto (`wallMint`), um tom abaixo, para o espelho e as letras saltarem
   portaDoGuardaRoupa: 0xa9c4ae,
+  // os armários dos vestiários na TELA: o ferro azul-piscina do clube e a porta amarela da escola
+  vestiarioFerro: 0x9fd0d6,
+  vestiarioCornija: 0x4f93a8,
+  vestiarioFundo: 0x2b4250,
+  escolaPortaDoArmario: 0xf3cd67,
+  escolaArmarioFundo: 0x222f55,
   // o app dos códigos no computador do quarto (as mesmas em `ui/appSecreto.css`)
   appSecretoFundo: 0x1b1430,
   appSecretoMenta: 0x9df0cc,

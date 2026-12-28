@@ -190,7 +190,8 @@ if (!(await telaAberta(page))) {
 
   // --- E pega
   await page.keyboard.press('KeyE');
-  await page.waitForTimeout(1200);
+  // a tela sai quando a carta chega na mão: espera por isso (com teto), e não por um tempo fixo
+  for (let k = 0; k < 40 && await telaAberta(page); k++) await page.waitForTimeout(250);
   if (await telaAberta(page)) problemas.push('o E não pegou a carta marcada');
   const depois = await estado(page);
   console.log(`na mão: ${depois.mao.join(', ') || '(nada)'} · pegou "${idEsperado}"`);

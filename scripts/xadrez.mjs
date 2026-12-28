@@ -538,8 +538,12 @@ const antesDeAndar = await page.evaluate(() => {
   const p = window.jogo.playerPosition();
   return [+p.x.toFixed(2), +p.z.toFixed(2)];
 });
+// segura até ela sair do lugar (com teto): sem placa de vídeo, 2,2 s de relógio são dois ou três quadros de jogo
 await page.keyboard.down('KeyW');
-await page.waitForTimeout(2200);
+await page.waitForFunction(([x, z]) => {
+  const p = window.jogo.playerPosition();
+  return Math.hypot(p.x - x, p.z - z) > 0.6;
+}, antesDeAndar, { timeout: 15000 }).catch(() => {});
 await page.keyboard.up('KeyW');
 const depoisDeAndar = await page.evaluate(() => {
   const p = window.jogo.playerPosition();

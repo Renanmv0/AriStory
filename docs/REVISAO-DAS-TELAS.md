@@ -8,15 +8,16 @@
 
 **Decisão do Renan (2026-12-23): estas são as PRIMEIRAS mudanças a fazer depois do evento de Natal.** Em 2026-12-28 ele mandou
 começar ("deixe-as muito bonitas e detalhadas"). Estado: **o item 1 inteiro e a primeira tela do item 2 (o guarda-roupa de casa)
-estão no jogo. O próximo passo é ELE aprovar o estilo do guarda-roupa**; aprovado, seguem os vestiários, o ateliê e as araras, e
-depois os itens 3 a 8.
+estão no jogo.** No mesmo dia ele mandou seguir com TODOS os passos do plano, na ordem ("não se esqueça de fazer todos bem
+detalhados, bonitos e polidos. Deixando extremamente bem feitos e ainda intuitivos"): os vestiários, o ateliê e as araras, e
+depois os itens 3 a 7, uma tela por vez, cada uma publicada quando estiver pronta. O item 8 (o calendário) ainda se planeja com ele.
 
 - A revisão com as fotos e os três rascunhos (armário, menu e diário): abra `docs/revisao-das-telas/index.html` no
   navegador. A mesma página está em https://claude.ai/artifact/5jAqQ8UoYJxGDWLEcEPoUg (só o Renan abre).
 - O pedido dele, literal: "ficar mais visualmente agradável, ficar com menos cara de IA, mas não é necessário, só um
   toque a mais isso". É o jogo inteiro, o normal, e não só o Natal.
-- **Uma tela por vez**, com foto de antes e depois no computador e no celular (em pé e deitado). O estilo ainda NÃO foi
-  aprovado: a primeira tela pronta (o guarda-roupa) é que ele aprova.
+- **Uma tela por vez**, com foto de antes e depois no computador e no celular (em pé e deitado). O guarda-roupa
+  de casa é o modelo de acabamento das outras.
 - O que já serve às próximas: `--accent-letra` (o rosa de onde vai letra), `ui/primeiraVez.ts` (a frase de ajuda só na primeira
   visita), os desenhos de cada parte do corpo (`DESENHO_DA_PARTE`), e `porRetrato(moldura, peca, tinta)` para pôr a foto de
   qualquer roupa em qualquer cartão. Teste: `scripts/guardaRoupa.mjs`.
@@ -51,9 +52,9 @@ primeiras.
       com emoji (são 223 peças no armário cheio). A lojinha da Josefina e o Papita já fazem assim com os enfeites
       (`retratoDaDecoracao`, `world/decoracoes.ts`). Fotografar só o que está na tela e guardar, para não pesar no celular;
       a peça tingida pede foto nova.
-- [x] O guarda-roupa de casa (`ui/guardaRoupa.css`, `ui/armarioDeMadeira.ts`, os retratos em `world/retratoDeRoupa.ts`): o móvel
+- [x] O guarda-roupa de casa (`ui/guardaRoupa.css`, `ui/moveis.ts`, os retratos em `world/retratoDeRoupa.ts`): o móvel
       do quarto na tela — a cornija, a porta verde com o espelho em arco, os seis nichos com ícone desenhado, o varão e as
-      prateleiras; as folhas abrem ao entrar. **O Renan ainda vai aprovar este estilo**; só depois os outros lugares.
+      prateleiras; as folhas abrem ao entrar. É o modelo dos outros lugares.
 - [ ] Cada lugar com a sua cara (os outros): madeira e porta verde no quarto do Ari, armário de metal no clube, azul e amarelo na
       escola, cabide e etiqueta na boutique, potes de tinta no ateliê.
 - [ ] Trocar as seis caixas pontilhadas de "vazio" por ícones pequenos em volta do boneco; "Comprar" e "Vestir" só aparecem
