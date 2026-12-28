@@ -525,7 +525,7 @@ for (let i = 0; i < 10 && (await page.locator('.dialogue.show').count()); i++) {
   await page.waitForTimeout(430);
 }
 await page.waitForTimeout(900);
-const espelhoAbreArmario = await page.locator('.armario.show').count();
+const espelhoAbreArmario = await page.locator('.armario.show:not(.loja)').count();
 const noArmario = await page.evaluate(() =>
   [...document.querySelectorAll('.armario .acervo .peca')].map((n) => n.dataset.id));
 await page.screenshot({ path: `${OUT}-armario.png` });
@@ -733,7 +733,7 @@ if (compra.gastou !== compra.preco) {
 if (compra.acervo.length !== 1) {
   falhas.push(`a peca comprada nao foi para o guarda-roupa: ${JSON.stringify(compra.acervo)}`);
 }
-if (!/já é seu|ja e seu/i.test(compra.botao)) {
+if (!/no guarda-roupa/i.test(compra.botao)) {
   falhas.push(`da para comprar de novo a mesma peca: "${compra.botao}"`);
 }
 if (!araraFechou) falhas.push('o Escape nao fecha a arara');

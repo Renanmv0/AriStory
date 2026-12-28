@@ -332,13 +332,13 @@ ok(vestido.vestindo && vestido.cores, 'vestir no ateliê põe o vestido pintado 
 
 // ================================================ 4. por pessoa
 console.log('\n4. a tinta é de cada um');
-await page.locator('.atelie-ficha .outra-peca').click();
+await page.locator('.atelie-cartela .voltar').click();
 await page.waitForTimeout(400);
 await page.locator('.atelie-pecas .peca-tingivel[data-id="calca-jeans"]').click();
 await page.waitForTimeout(400);
 await page.locator('.atelie-cartela .tinta[data-tinta="vinho"]').click();
 await page.waitForTimeout(500);
-await page.locator('.armario .quem button:not(.ativo)').click();
+await page.locator('.armario:not(.loja) .quem button:not(.ativo)').click();
 await page.waitForTimeout(1200);
 const doRenan = await j(() => ({
   quem: window.jogo.playerId(),

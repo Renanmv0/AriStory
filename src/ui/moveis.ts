@@ -1,4 +1,5 @@
 import './guardaRoupa.css';
+import './arara.css';
 import { PALETTE as P } from '../palette';
 import { veioDeMadeira } from '../world/texturasDeCasa';
 
@@ -27,6 +28,7 @@ export const DESENHO_DO_CABIDE = traco('<path d="M13 9a3 3 0 1 1 4 2.800c-.7.3-1
 /** as ondas (o traje de banho), o escudo (os uniformes) e o cadeado (a peça que ainda não é de vocês) */
 export const DESENHO_DAS_ONDAS = traco('<path d="M3 12c3-3.500 5.500-3.500 8.700 0s5.500 3.500 8.700 0 5.500-3.500 8.600 0"/><path d="M3 20c3-3.500 5.500-3.500 8.700 0s5.500 3.500 8.700 0 5.500-3.500 8.600 0"/>');
 export const DESENHO_DO_ESCUDO = traco('<path d="M16 4c4 2.500 7 3 11 3 0 10-2 17-11 21C7 24 5 17 5 7c4 0 7-.5 11-3Z"/><path d="m16 11 1.700 3.400 3.800.5-2.800 2.600.7 3.800L16 19.500l-3.400 1.800.7-3.800-2.800-2.600 3.800-.5L16 11Z"/>');
+export const DESENHO_DE_VOLTAR = traco('<path d="M7 13h13a6.500 6.500 0 0 1 0 13h-8"/><path d="m12 7-6 6 6 6"/>');
 export const DESENHO_DO_CADEADO = traco('<path d="M8 14h16v13H8z"/><path d="M11 14V10a5 5 0 0 1 10 0v4"/><path d="M16 19v3"/>');
 export const DESENHO_DO_CONJUNTO = traco('<path d="M12.5 4.5 8 7l1.5 5L7 24h18l-2.5-12L24 7l-4.5-2.500c-.7 2.5-6.3 2.5-7 0Z"/><path d="M9.5 12h13"/><path d="M12 24v4M20 24v4"/>');
 
@@ -99,8 +101,63 @@ function azulejos(cor: number, rejunte: number, lado: number): string {
   return `url(${c.toDataURL('image/png')})`;
 }
 
+/** O painel perfurado do ateliê (o de pendurar ferramenta): os furinhos com a sombra e a luz na beira. */
+function perfurado(cor: number): string {
+  const c = document.createElement('canvas'), L = 192; c.width = c.height = L;
+  const ctx = c.getContext('2d')!; ctx.fillStyle = css(cor); ctx.fillRect(0, 0, L, L);
+  for (let i = 0; i < 4; i++) for (let j = 0; j < 4; j++) {
+    const x = 24 + i * 48, y = 24 + j * 48;
+    ctx.fillStyle = 'rgba(255,255,255,.75)'; ctx.beginPath(); ctx.arc(x, y + 1.6, 5, 0, 7); ctx.fill();
+    ctx.fillStyle = 'rgba(96,62,32,.42)'; ctx.beginPath(); ctx.arc(x, y, 4.4, 0, 7); ctx.fill();
+  }
+  return `url(${c.toDataURL('image/png')})`;
+}
+
+/** Linho esticado, com a trama à mostra; `gotas` são os respingos de tinta de quem trabalha ali. */
+function linho(cor: number, gotas: readonly number[] = []): string {
+  const c = document.createElement('canvas'), L = 512; c.width = c.height = L;
+  const ctx = c.getContext('2d')!; ctx.fillStyle = css(cor); ctx.fillRect(0, 0, L, L);
+  let r = 41; const sorte = (): number => (r = (r * 16807) % 2147483647) / 2147483647;
+  for (let k = 0; k < L; k += 4) {
+    ctx.fillStyle = `rgba(${sorte() > 0.5 ? '255,255,255' : '96,62,40'},${0.03 + sorte() * 0.055})`; ctx.fillRect(0, k, L, 2);
+    ctx.fillStyle = `rgba(${sorte() > 0.5 ? '255,255,255' : '96,62,40'},${0.03 + sorte() * 0.055})`; ctx.fillRect(k, 0, 2, L);
+  }
+  // os respingos moram na beira: o meio é do espelho
+  gotas.forEach((g, i) => {
+    const lado = i % 2 ? 0.86 + sorte() * 0.1 : 0.04 + sorte() * 0.1, x = lado * L, y = (0.08 + ((i * 0.37) % 0.86)) * L, t = 6 + sorte() * 9;
+    ctx.globalAlpha = 0.82; ctx.fillStyle = css(g);
+    ctx.beginPath(); ctx.ellipse(x, y, t, t * 0.86, sorte() * 3, 0, 7); ctx.fill();
+    for (let k = 0; k < 5; k++) { const a = sorte() * 6.3, d = t * (1.35 + sorte() * 0.9); ctx.beginPath(); ctx.arc(x + Math.cos(a) * d, y + Math.sin(a) * d, 1 + sorte() * 2.4, 0, 7); ctx.fill(); }
+    ctx.globalAlpha = 1;
+  });
+  return `url(${c.toDataURL('image/png')})`;
+}
+
+/** Parede de moldura (a boiserie da boutique): um quadro por azulejo, com o filete de luz e de sombra. */
+function molduras(cor: number, largura: number, altura: number, fio: number, detalhe: number): string {
+  const c = document.createElement('canvas'); c.width = largura; c.height = altura;
+  const ctx = c.getContext('2d')!; ctx.fillStyle = css(cor); ctx.fillRect(0, 0, largura, altura);
+  const quadro = (m: number, estilo: string, l: number, dy = 0): void => { ctx.strokeStyle = estilo; ctx.lineWidth = l; ctx.beginPath(); ctx.roundRect(m, m + dy, largura - 2 * m, altura - 2 * m, 5); ctx.stroke(); };
+  quadro(20, 'rgba(120,60,72,.2)', 3, 1.5); quadro(20, 'rgba(255,255,255,.9)', 2);
+  quadro(28, css(detalhe), fio); quadro(33, 'rgba(120,60,72,.13)', 2, 1); quadro(33, 'rgba(255,255,255,.7)', 1);
+  return `url(${c.toDataURL('image/png')})`;
+}
+
+/** Laca da cornija: lisa, com o brilho deitado e os dois fios dourados. */
+function laca(cor: number, ouro: number): string {
+  const c = document.createElement('canvas'), W = 64, A = 256; c.width = W; c.height = A;
+  const ctx = c.getContext('2d')!; ctx.fillStyle = css(cor); ctx.fillRect(0, 0, W, A);
+  const luz = ctx.createLinearGradient(0, 0, 0, A); luz.addColorStop(0, 'rgba(255,255,255,.75)'); luz.addColorStop(0.45, 'rgba(255,255,255,.1)'); luz.addColorStop(1, 'rgba(120,60,72,.16)');
+  ctx.fillStyle = luz; ctx.fillRect(0, 0, W, A); ctx.fillStyle = css(ouro); ctx.fillRect(0, 16, W, 4); ctx.fillRect(0, A - 26, W, 7);
+  return `url(${c.toDataURL('image/png')})`;
+}
+
+/** O cabide de madeira da arara, em desenho. */
+const cabide = (madeira: number, ferro: number): string => `url("data:image/svg+xml,${encodeURIComponent(
+  `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 208 80"><path d="M104 46V31c0-4 2-6 5-8 7-4 6-15-4-15-6 0-10 4-10 9" fill="none" stroke="${css(ferro)}" stroke-width="4.500" stroke-linecap="round"/><path d="M104 42c8 0 14 3 22 8l66 21c10 3 9 9 0 9H16c-9 0-10-6 0-9l66-21c8-5 14-8 22-8Z" fill="${css(madeira)}"/><path d="M104 46c8 0 13 3 21 7l60 19" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="3" stroke-linecap="round"/><path d="M104 46c-8 0-13 3-21 7L23 72" fill="none" stroke="#fff" stroke-opacity=".42" stroke-width="3" stroke-linecap="round"/><circle cx="104" cy="44" r="5" fill="${css(ferro)}"/></svg>`)}")`;
+
 /** de que lugar é o móvel: cada um tem os seus materiais e as suas cores (`.tema-…` no CSS) */
-export type TemaDoMovel = 'casa' | 'clube' | 'escola';
+export type TemaDoMovel = 'casa' | 'clube' | 'escola' | 'atelie' | 'boutique' | 'estufa';
 const PINTURA: Record<TemaDoMovel, () => Record<string, string>> = {
   casa: () => ({
     '--tabuas': tabuas(P.wood, 4, 118, 0.9), '--fundo': tabuas(P.armarioFundo, 4, 96, 0.55),
@@ -114,9 +171,21 @@ const PINTURA: Record<TemaDoMovel, () => Record<string, string>> = {
     '--tabuas': chapa(P.escolaArmarioAzul, 236), '--fundo': chapa(P.escolaArmarioFundo, 192, false, 0, 0, true),
     '--porta': chapa(P.escolaPortaDoArmario, 512), '--prateleira': chapa(P.escolaArmarioPorta, 1160), '--folha': chapa(P.escolaArmarioAzul, 270, true, 67, P.escolaArmarioAmarelo),
   }),
+  atelie: () => ({
+    '--tabuas': tabuas(P.boutiqueCarvalho, 4, 118, 0.9), '--fundo': perfurado(P.ateliePainel), '--porta': linho(P.atelieLinho, [P.tintaTurquesa, P.tintaVinho, P.tintaMostarda, P.tintaCeleste, P.tintaPessego, P.tintaVerdeFolha]),
+    '--prateleira': tabuas(P.ateliePrateleira, 2, 256, 0.9),
+  }),
+  boutique: () => ({
+    '--tabuas': molduras(P.boutiqueRosaClaro, 380, 760, 2, P.boutiqueOuro), '--fundo': molduras(P.boutiqueFundoDaArara, 300, 420, 1.2, P.boutiqueOuro),
+    '--porta': linho(P.boutiqueNicho), '--prateleira': laca(P.boutiqueParede, P.boutiqueOuro), '--cabide': cabide(P.boutiqueCabide, P.boutiqueOuroEscuro),
+  }),
+  estufa: () => ({
+    '--tabuas': tabuas(P.wood, 4, 118, 0.9), '--fundo': tabuas(P.estufaFundoDaArara, 4, 96, 0.35), '--porta': linho(P.estufaPortaDaArara),
+    '--prateleira': tabuas(P.woodDark, 2, 256, 0.9), '--cabide': cabide(P.boutiqueCabide, P.woodDark),
+  }),
 };
 const pintado = new Map<TemaDoMovel, Record<string, string>>();
-const TEXTURAS = ['--tabuas', '--fundo', '--porta', '--prateleira', '--folha'];
+const TEXTURAS = ['--tabuas', '--fundo', '--porta', '--prateleira', '--folha', '--cabide'];
 
 /** Veste o painel com os materiais de um lugar (as texturas são pintadas na primeira vez que ele abre). */
 export function vestirOMovel(painel: HTMLElement, tema: TemaDoMovel | null): void {

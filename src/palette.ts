@@ -3159,6 +3159,13 @@ export const PALETTE = {
   vestiarioFerro: 0x9fd0d6,
   vestiarioCornija: 0x4f93a8,
   vestiarioFundo: 0x2b4250,
+  // o ateliê e as araras na TELA: o painel perfurado, o linho, a parede de moldura e o verde da Josefina
+  ateliePainel: 0xe9dcc7,
+  atelieLinho: 0xefe0d2,
+  ateliePrateleira: 0x9a6a3f,
+  boutiqueFundoDaArara: 0xf9eeeb,
+  estufaFundoDaArara: 0xdfe8d2,
+  estufaPortaDaArara: 0xcfe0bd,
   escolaPortaDoArmario: 0xf3cd67,
   escolaArmarioFundo: 0x222f55,
   // o app dos códigos no computador do quarto (as mesmas em `ui/appSecreto.css`)

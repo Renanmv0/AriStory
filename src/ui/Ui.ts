@@ -459,22 +459,29 @@ export class Ui {
         </div>
         <p class="sub"></p>
       </div></div>
-      <div class="loja"><div class="sheet">
-        <h2><span class="arara"></span> <span class="dono"></span></h2>
-        <p class="sub">clique numa peça para <b>provar no corpo</b> · comprar guarda no guarda-roupa · <b>T</b> troca de pessoa</p>
-        <div class="prova">
-          <div class="moldura"><canvas class="boneco"></canvas></div>
-          <div class="ficha">
-            <b class="nome"></b>
-            <small class="nota"></small>
-            <span class="preco"></span>
-            <button class="comprar"></button>
-            <p class="aviso"></p>
+      <div class="armario loja"><div class="sheet">
+        <header class="topo">
+          <h2><span class="arara"></span></h2>
+          <div class="quem" role="group" aria-label="quem está provando"></div>
+          <button class="close" aria-label="fechar"><span>fechar </span>✕</button>
+        </header>
+        <div class="mesa">
+          <div class="prova">
+            <div class="palco">
+              <div class="moldura"><canvas class="boneco"></canvas><span class="girar" aria-hidden="true">⟲ arraste para girar</span></div>
+              <i class="cortina esquerda"></i><i class="cortina direita"></i><i class="sanefa"></i>
+            </div>
+            <div class="ficha">
+              <p class="saldo"></p>
+              <b class="nome"></b>
+              <small class="nota"></small>
+              <span class="preco"></span>
+              <button class="comprar"></button>
+              <p class="aviso"></p>
+            </div>
           </div>
+          <div class="lista"><div class="vitrine"></div></div>
         </div>
-        <div class="vitrine"></div>
-        <p class="saldo"></p>
-        <button class="close">sair da arara</button>
       </div></div>
       <div class="cardapio">
         <div class="papel">
@@ -780,7 +787,7 @@ export class Ui {
       const parte = (e.target as HTMLElement).closest<HTMLElement>('[data-filtro]')?.dataset.filtro;
       if (parte) this.filtrarArmario(parte as FiltroDoArmario);
     });
-    this.armario.querySelector('.quem')!.addEventListener('click', (e) => {
+    for (const movel of [this.armario, this.loja]) movel.querySelector('.quem')!.addEventListener('click', (e) => {
       const botao = (e.target as HTMLElement).closest<HTMLButtonElement>('button');
       if (botao && !botao.classList.contains('ativo')) this.onTrocarPessoaNoArmario?.();
     });
@@ -2721,7 +2728,7 @@ export class Ui {
     if (this.armarioOpen) return;
     this.som?.('escolha');
     // o de casa é o MÓVEL: madeira, a porta com espelho, o varão e o retrato de cada peça (`guardaRoupa.css`)
-    vestirOMovel(this.armario, modo === 'casa' ? 'casa' : modo === 'vestiario' ? 'clube' : modo === 'escola' ? 'escola' : null);
+    vestirOMovel(this.armario, ({ casa: 'casa', vestiario: 'clube', escola: 'escola', atelie: 'atelie' } as const)[modo]);
     this.armario.classList.toggle('ja-sabe', jaSabe('guarda-roupa'));
     this.armario.classList.toggle('modo-vestiario', modo === 'vestiario' || modo === 'escola');
     this.armario.classList.toggle('modo-escola', modo === 'escola');
@@ -2842,9 +2849,14 @@ export class Ui {
    * as travas dela valem igual.
    */
   pessoasDoArmario(atual: string, outro: string): void {
-    const quem = this.armario.querySelector<HTMLElement>('.quem')!;
+    this.nomesNoAlto(this.armario, atual, outro);
+  }
+
+  /** Os dois nomes no alto de um móvel, sempre na mesma ordem: trocar de pessoa acende o outro, sem os botões pularem de lugar. */
+  private nomesNoAlto(movel: HTMLElement, atual: string, outro: string): void {
+    const quem = movel.querySelector<HTMLElement>('.quem')!;
     quem.innerHTML = '';
-    for (const [nome, ativo] of [[atual, true], [outro, false]] as const) {
+    for (const [nome, ativo] of ([[atual, true], [outro, false]] as [string, boolean][]).sort((a, b) => a[0].localeCompare(b[0]))) {
       const b = document.createElement('button');
       b.classList.toggle('ativo', ativo);
       b.setAttribute('aria-pressed', String(ativo));
@@ -3427,27 +3439,30 @@ export class Ui {
   renderLoja(dados: {
     arara: string;
     dono: string;
+    /** quem espera a vez de provar (o outro nome no alto) */
+    outro: string;
+    /** de quem é a loja: a boutique da Estella ou a banca da Josefina */
+    loja: 'boutique' | 'estufa';
     saldo: number;
     provando: string | null;
-    pecas: ReadonlyArray<{
-      id: string; nome: string; icone: string; nota?: string;
-      preco: number; cor: string; jaTem: boolean;
-    }>;
+    tintas?: Readonly<Record<string, TintaDaPeca>>;
+    pecas: ReadonlyArray<{ id: string; nome: string; nota?: string; preco: number; jaTem: boolean }>;
   }): void {
-    // provar redesenha a vitrine inteira: a folha guarda onde estava, como o
+    // provar redesenha a vitrine inteira: a lista guarda onde estava, como o
     // guarda-roupa (`semPerderARolagem`) — senão provar a peça de baixo
     // levava a arara de volta para o alto
-    const folha = this.loja.querySelector<HTMLElement>('.sheet')!;
-    const rolagem = folha.scrollTop;
+    const lista = this.loja.querySelector<HTMLElement>('.lista')!;
+    const outraArara = this.loja.querySelector('.arara')!.textContent !== dados.arara;
+    const rolagem = outraArara ? 0 : lista.scrollTop;
     this.desenharLoja(dados);
-    folha.scrollTop = rolagem;
+    lista.scrollTop = rolagem;
   }
 
   private desenharLoja(dados: Parameters<Ui['renderLoja']>[0]): void {
+    vestirOMovel(this.loja, dados.loja);
+    this.nomesNoAlto(this.loja, dados.dono, dados.outro);
     this.loja.querySelector('.arara')!.textContent = dados.arara;
-    this.loja.querySelector('.dono')!.textContent = `— provando em ${dados.dono}`;
-    this.loja.querySelector('.saldo')!.innerHTML =
-      `Na carteira do casal: <b>R$ ${dados.saldo}</b>`;
+    this.loja.querySelector('.saldo')!.innerHTML = `<b>R$ ${dados.saldo}</b> <small>na carteira</small>`;
 
     this.vitrine.innerHTML = '';
     for (const p of dados.pecas) {
@@ -3456,15 +3471,18 @@ export class Ui {
       botao.classList.toggle('provando', p.id === dados.provando);
       botao.classList.toggle('ja-tem', p.jaTem);
       botao.classList.toggle('caro', !p.jaTem && p.preco > dados.saldo);
+      botao.setAttribute('aria-pressed', String(p.id === dados.provando));
       botao.dataset.id = p.id;
       const amostra = document.createElement('i');
-      amostra.style.background = p.cor;
+      const ficha = fichaDoItem(p.id);
+      amostra.className = 'icone';
+      if (ficha) porRetrato(amostra, ficha, dados.tintas?.[p.id]);
       botao.appendChild(amostra);
       const nome = document.createElement('b');
       nome.textContent = p.nome;
       botao.appendChild(nome);
       const etiqueta = document.createElement('em');
-      etiqueta.textContent = p.jaTem ? 'já é seu' : `R$ ${p.preco}`;
+      etiqueta.textContent = p.jaTem ? '✓ é de vocês' : `R$ ${p.preco}`;
       botao.appendChild(etiqueta);
       this.vitrine.appendChild(botao);
     }
@@ -3475,22 +3493,22 @@ export class Ui {
     ficha.classList.toggle('vazia', escolhida === null);
     this.loja.querySelector('.nome')!.textContent = escolhida?.nome ?? 'Escolha uma peça';
     this.loja.querySelector('.nota')!.textContent =
-      escolhida?.nota ?? 'clique numa da arara para ver no corpo';
+      escolhida?.nota ?? (escolhida ? '' : 'provar é de graça: toque numa peça e ela aparece no espelho');
     this.loja.querySelector('.preco')!.textContent =
-      escolhida ? `R$ ${escolhida.preco}` : '';
+      !escolhida ? '' : escolhida.jaTem ? '✓ é de vocês' : `R$ ${escolhida.preco}`;
 
     const falta = escolhida ? escolhida.preco - dados.saldo : 0;
     comprar.disabled = !escolhida || escolhida.jaTem || falta > 0;
     comprar.textContent = !escolhida
       ? 'Comprar'
       : escolhida.jaTem
-        ? 'Já é seu'
+        ? 'No guarda-roupa'
         : falta > 0
           ? `Faltam R$ ${falta}`
           : `Comprar por R$ ${escolhida.preco}`;
     this.loja.querySelector('.aviso')!.textContent =
       escolhida && !escolhida.jaTem && falta > 0
-        ? 'A Estella não fia. Nem para vocês.'
+        ? (dados.loja === 'estufa' ? 'A Josefina não fia. Nem para vocês.' : 'A Estella não fia. Nem para vocês.')
         : '';
   }
 

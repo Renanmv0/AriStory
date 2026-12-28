@@ -60,6 +60,8 @@
 }
 .armario.movel .sheet {
   position: relative;
+  overflow: clip; /* nem por foco a folha rola: quem rola é a lista */
+  min-height: 0;
   width: min(1160px, calc(100% - 40px));
   height: min(820px, calc(100% - 36px));
   padding: 0 20px 20px;
@@ -303,24 +305,24 @@
 
 /* ---- a ficha da peça provada: a etiqueta de papel pendurada na porta, com a carteira em cima */
 .armario.movel .ficha { position: relative; gap: 3px; padding: 12px 16px; border: 0; border-radius: 10px; color: var(--tinta); background: linear-gradient(180deg, var(--cartao-luz), var(--cartao)); box-shadow: 0 3px 8px rgba(var(--porta-sombra), 0.45), inset 0 0 0 1px rgba(var(--porta-sombra), 0.2); }
-.armario.movel.aba-piscina .prova { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'palco' 'ficha'; gap: 12px; }
-.armario.movel.aba-piscina .moldura { max-width: 300px; }
+.armario.movel:is(.aba-piscina, .loja) .prova { grid-template-columns: minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto; grid-template-areas: 'palco' 'ficha'; gap: 12px; }
+.armario.movel:is(.aba-piscina, .loja) .moldura { max-width: 300px; }
 .armario.movel .ficha .nome { padding-right: 130px; font-size: 18px; font-weight: 800; }
 .armario.movel .ficha .nota { min-height: 1.2em; font-family: 'Kalam', 'Nunito', cursive; font-size: 15px; font-weight: 400; line-height: 1.2; color: var(--tinta-leve); }
 .armario.movel .ficha .preco { margin: 0; font-size: 18px; color: var(--botao-funda); }
-.armario.movel .ficha .agir { min-height: 46px; margin-top: 4px; border-radius: 11px; font-size: 16px; background: linear-gradient(180deg, var(--botao-luz), var(--botao) 60%, var(--botao-sombra)); box-shadow: 0 3px 0 var(--botao-funda), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
-.armario.movel .ficha .agir:disabled { color: var(--tinta-leve); background: rgba(var(--sombra), 0.12); box-shadow: none; }
+.armario.movel .ficha :is(.agir, .comprar) { border: 0; font: inherit; font-weight: 800; color: #fff; cursor: pointer; min-height: 46px; margin-top: 4px; border-radius: 11px; font-size: 16px; background: linear-gradient(180deg, var(--botao-luz), var(--botao) 60%, var(--botao-sombra)); box-shadow: 0 3px 0 var(--botao-funda), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.armario.movel .ficha :is(.agir, .comprar):disabled { color: var(--tinta-leve); background: rgba(var(--sombra), 0.12); box-shadow: none; }
 .armario.movel .ficha .aviso { font-size: 13px; }
 .armario.movel .ficha .aviso:empty { display: none; }
 .armario.movel .ficha.vazia > :not(.saldo) { opacity: 1; }
 /* sem peça escolhida não há o que pagar nem vestir: o botão e o preço só aparecem com ela */
-.armario.movel .ficha.vazia .agir, .armario.movel .ficha .preco:empty, .armario.movel .ficha.vazia .preco { display: none; }
+.armario.movel .ficha.vazia :is(.agir, .comprar), .armario.movel .ficha .preco:empty, .armario.movel .ficha.vazia .preco { display: none; }
 .armario.movel .saldo { position: absolute; top: 10px; right: 12px; margin: 0; padding: 4px 11px; border: 0; border-radius: 8px; color: #6b4a08; background: #ffe9ad; box-shadow: inset 0 0 0 1.5px #dcb14c; }
 .armario.movel .saldo small { display: none; }
 .armario.movel.modo-escola .ficha .nome { padding-right: 0; }
 
 /* ---- abrir: as duas folhas do móvel giram e saem da frente (só enfeite: o toque passa por elas) */
-.armario.movel .sheet::before, .armario.movel .sheet::after {
+.armario.movel:not(.loja) .sheet::before, .armario.movel:not(.loja) .sheet::after {
   content: '';
   position: absolute;
   top: 74px;
@@ -335,12 +337,12 @@
 }
 .armario.movel .sheet::before { --macaneta: calc(100% - 15px); left: 12px; transform-origin: left center; }
 .armario.movel .sheet::after { --macaneta: 15px; right: 12px; transform-origin: right center; }
-.armario.movel.show .sheet::before { animation: folha-esquerda 0.72s cubic-bezier(0.5, 0, 0.3, 1) 0.06s both; }
-.armario.movel.show .sheet::after { animation: folha-direita 0.72s cubic-bezier(0.5, 0, 0.3, 1) 0.06s both; }
+.armario.movel.show:not(.loja) .sheet::before { animation: folha-esquerda 0.72s cubic-bezier(0.5, 0, 0.3, 1) 0.06s both; }
+.armario.movel.show:not(.loja) .sheet::after { animation: folha-direita 0.72s cubic-bezier(0.5, 0, 0.3, 1) 0.06s both; }
 @keyframes folha-esquerda { from { visibility: visible; transform: perspective(1500px) rotateY(0); } 99% { visibility: visible; } to { visibility: hidden; transform: perspective(1500px) rotateY(-96deg); } }
 @keyframes folha-direita { from { visibility: visible; transform: perspective(1500px) rotateY(0); } 99% { visibility: visible; } to { visibility: hidden; transform: perspective(1500px) rotateY(96deg); } }
 @media (prefers-reduced-motion: reduce) {
-  .armario.movel.show .sheet::before, .armario.movel.show .sheet::after, .armario.movel .parte.nova .icone, .retrato-de-roupa img.chegando { animation: none; }
+  .armario.movel.show:not(.loja) .sheet::before, .armario.movel.show:not(.loja) .sheet::after, .armario.movel .parte.nova .icone, .retrato-de-roupa img.chegando { animation: none; }
 }
 
 /* ------------------------------------------------ no celular em pé: a porta em cima, as prateleiras embaixo */
@@ -371,20 +373,20 @@
   .armario.movel .pecas, .armario.movel .produtos, .armario.movel .conjuntos-inteiros { --fila: 160px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 7px; margin: 0 -9px; padding: 0 9px; }
   .armario.movel .peca, .armario.movel .produto { padding: 3px 4px 6px; }
   .armario.movel .conjuntos-inteiros { --fila: 226px; grid-template-columns: repeat(auto-fill, minmax(116px, 1fr)); }
-  .armario.movel .sheet::before, .armario.movel .sheet::after { top: 62px; }
+  .armario.movel:not(.loja) .sheet::before, .armario.movel:not(.loja) .sheet::after { top: 62px; }
 }
 @media (max-width: 720px) and (orientation: portrait), (max-width: 520px) {
   .armario.movel .abas { margin-top: 12px; padding: 4px; }
   .armario.movel .abas button { min-height: 42px; padding: 0 6px; font-size: 14px; gap: 6px; }
   .armario.movel .abas .desenho { width: 20px; height: 20px; }
   .armario.movel.modo-vestiario .mesa { grid-template-rows: minmax(236px, 40%) minmax(0, 1fr); gap: 10px; margin-top: 9px; }
-  .armario.movel.aba-piscina .prova { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: 'palco ficha'; gap: 10px; }
-  .armario.movel.aba-piscina .ficha { padding: 10px 11px; gap: 3px; justify-content: flex-start; }
-  .armario.movel.aba-piscina .ficha .nome { padding: 0; font-size: 16px; }
-  .armario.movel.aba-piscina .ficha .nota { font-size: 14px; }
-  .armario.movel.aba-piscina .ficha .preco { margin-top: auto; font-size: 17px; }
-  .armario.movel.aba-piscina .ficha .agir { min-height: 44px; padding: 4px 8px; font-size: 15px; }
-  .armario.movel.aba-piscina .saldo { position: static; align-self: flex-start; padding: 3px 10px; }
+  .armario.movel:is(.aba-piscina, .loja) .prova { grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: 'palco ficha'; gap: 10px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha { padding: 10px 11px; gap: 3px; justify-content: flex-start; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha .nome { padding: 0; font-size: 16px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha .nota { font-size: 14px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha .preco { margin-top: auto; font-size: 17px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha :is(.agir, .comprar) { min-height: 44px; padding: 4px 8px; font-size: 15px; }
+  .armario.movel:is(.aba-piscina, .loja) .saldo { position: static; align-self: flex-start; padding: 3px 10px; }
   .armario.movel .traje button { min-height: 40px; padding: 0 12px; }
   .armario.movel .traje button span { display: none; }
   .armario.movel .produtos { --fila: 182px; }
@@ -436,7 +438,7 @@
   .armario.movel .filtro::after { width: max(100%, 940px); height: 6px; bottom: -9px; }
   .armario.movel .pecas { --fila: 146px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 8px; }
   .armario.movel .conjuntos-inteiros { --fila: 204px; }
-  .armario.movel .sheet::before, .armario.movel .sheet::after { top: 54px; }
+  .armario.movel:not(.loja) .sheet::before, .armario.movel:not(.loja) .sheet::after { top: 54px; }
   .armario.movel .topo { min-height: 46px; }
   /* deitado não sobra altura para outra faixa: as abas sobem para a cornija, entre os nomes e o fechar */
   .armario.movel .abas { position: absolute; z-index: 4; top: 5px; left: 292px; right: 122px; margin: 0; padding: 3px; }
@@ -444,13 +446,13 @@
   .armario.movel .abas .desenho { width: 18px; height: 18px; }
   .armario.movel.modo-vestiario .quem button { min-width: 54px; padding: 0 9px; }
   .armario.movel.modo-vestiario .mesa { margin-top: 12px; }
-  .armario.movel.aba-piscina .prova { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: 'palco ficha'; gap: 8px; }
-  .armario.movel.aba-piscina .ficha { padding: 8px 10px; gap: 2px; justify-content: flex-start; }
-  .armario.movel.aba-piscina .ficha .nome { padding: 0; font-size: 15px; }
-  .armario.movel.aba-piscina .ficha .nota { font-size: 13px; }
-  .armario.movel.aba-piscina .ficha .preco { margin-top: auto; font-size: 16px; }
-  .armario.movel.aba-piscina .ficha .agir { min-height: 40px; padding: 4px 8px; font-size: 14px; }
-  .armario.movel.aba-piscina .saldo { position: static; align-self: flex-start; padding: 2px 9px; }
+  .armario.movel:is(.aba-piscina, .loja) .prova { grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr); grid-template-rows: minmax(0, 1fr); grid-template-areas: 'palco ficha'; gap: 8px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha { padding: 8px 10px; gap: 2px; justify-content: flex-start; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha .nome { padding: 0; font-size: 15px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha .nota { font-size: 13px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha .preco { margin-top: auto; font-size: 16px; }
+  .armario.movel:is(.aba-piscina, .loja) .ficha :is(.agir, .comprar) { min-height: 40px; padding: 4px 8px; font-size: 14px; }
+  .armario.movel:is(.aba-piscina, .loja) .saldo { position: static; align-self: flex-start; padding: 2px 9px; }
   .armario.movel .traje button { min-height: 36px; padding: 0 11px; }
   .armario.movel .traje button span { display: none; }
   .armario.movel .produtos { --fila: 164px; grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); gap: 0 8px; }

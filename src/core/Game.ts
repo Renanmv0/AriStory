@@ -1688,6 +1688,7 @@ export class Game implements GameAPI {
     const vestida = (id: string): boolean => vestindo.some((v) => v?.id === id);
     const desbloqueado = this.save.flag(FLAG_DO_ATELIE);
     this.ui.renderAtelie({
+      tintas,
       dono: this.player.name,
       saldo: this.save.carteira,
       preco: PRECO_DO_ATELIE,
@@ -2074,21 +2075,19 @@ export class Game implements GameAPI {
   private pintarLoja(): void {
     if (!this.arara) return;
     const quem = this.playerId();
-    const css = (cor: number): string => `#${cor.toString(16).padStart(6, '0')}`;
     this.ui.renderLoja({
       arara: this.arara.titulo,
       dono: this.player.name,
+      outro: this.parceiro.name,
+      loja: this.arara.titulo === 'Roupas da Josefina' ? 'estufa' : 'boutique',
       saldo: this.save.carteira,
       provando: this.provando?.id ?? null,
+      tintas: this.save.tintasDe(quem),
       pecas: this.arara.pecas.map((p) => ({
         id: p.id,
         nome: p.nome,
-        icone: p.icone,
         nota: p.nota,
         preco: p.preco ?? 0,
-        // a amostra da grade tem a COR DA PEÇA, como as bermudas do vestiário:
-        // numa arara o que se escolhe é a cor, então ela tem que ser o botão
-        cor: css(p.cor ?? p.corBanho ?? p.amostra ?? 0xcccccc),
         // "já é seu" é PAGOU, não "está no inventário agora": descartar a peça
         // do corpo não pode fazer a arara cobrar de novo por ela
         jaTem: this.save.comprou(p.id) || this.save.achouItem(quem, p.id),
