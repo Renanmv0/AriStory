@@ -51,6 +51,11 @@ for (let i = 0; i < 4; i++) {
   await page.keyboard.press('KeyE');
   await page.waitForTimeout(700);
 }
+// o J não abre o diário por cima de uma fala: ela acaba antes
+for (let i = 0; i < 30 && !(await page.evaluate(() => !window.jogo.ui.dialogueOpen && !window.jogo.player.locked)); i++) {
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(400);
+}
 await page.keyboard.press('KeyJ'); // diário
 await page.waitForTimeout(400);
 await page.keyboard.press('KeyJ');

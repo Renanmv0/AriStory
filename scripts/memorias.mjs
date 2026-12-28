@@ -164,7 +164,7 @@ for (const m of travadas) {
     window.jogo.abrirMemoria(id);
     return document.querySelectorAll('.memorias.show').length;
   }, m.id);
-  await page.keyboard.press('Escape');
+  if (antesDaFlag) await page.keyboard.press('Escape'); // (sem nada aberto, o Esc pausa o jogo)
   await page.waitForTimeout(400);
   await page.evaluate((flag) => window.jogo.setFlag(flag), m.trava);
   await page.evaluate((id) => window.jogo.abrirMemoria(id), m.id);
