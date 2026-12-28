@@ -258,7 +258,7 @@ export const aeroporto: SceneDef = {
       g.unlock({ id: 'viagem-malas', title: 'Boa viagem, malinhas', place: 'Aeroporto', note: 'Duas malas cheias de adesivo sumindo pela cortininha de borracha.', icon: '🧳' });
       await turma.elogiarOTiao(g); tiao.conversando = false; tiao.encarar(xb + 3, z0 + 5);
       await conversa(g, [[A, 'E se a gente tivesse mandado o passaporte dentro?'], [R, '…'], [A, 'Brincadeira! Tá aqui.']]);
-      await cam.voltar(); g.lockPlayer(false);
+      await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
       g.toast('Mãos livres! O embarque fica do outro lado do saguão', '✈️');
     }
 
@@ -357,7 +357,7 @@ export const aeroporto: SceneDef = {
         g.visorDeFoto(false);
         await conversa(g, [[R, 'Eu pisquei em tres.'], [A, 'E na quarta você tá olhando pra mim.'], [R, 'Então ficou boa.']]);
         g.unlock({ id: 'viagem-cabine', title: 'Quatro caras', place: 'Aeroporto', note: 'A tirinha da cabine: séria, língua, apaixonados e beijinho.', icon: '📸' });
-        await cam.voltar(); g.lockPlayer(false);
+        await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
       },
     });
 
