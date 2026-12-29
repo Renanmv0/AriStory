@@ -377,6 +377,25 @@ Um morador por dia deixa um recado na **caixinha da entrada**, pede uma coisinha
   da prosa de sempre. Pedido novo: uma ficha em `PEDIDOS` (três por morador, para o rodízio de quinze fechar) e, se for coisa nova, uma peça.
 - **Provisório**: todos os textos dos quinze, o nome "Lurdes" da carpa da fonte e as memórias "Boa vizinhança" e "Já são de casa".
 
+### O que fazer: a caderneta de carimbos (feita em 2026-12-29)
+
+Pedido do Renan: um menu do que há para fazer, começando pela Villa Koi ("para ver como vai ficar com os minigames de lá"). O plano
+dele é maior: um menu em que se escolhe a REGIÃO, com tarefas diárias em cada lugar que rendam prêmios a quem quiser. Por ora há uma
+região só, e a tela abre direto nela.
+
+- **O objeto:** uma caderneta de carimbos, capa de pano azul com ondas. Na página **Hoje**, as quatro coisas do dia (a ficha do vovô,
+  o pedido do dia, a missão da cachoeira e a do ofurô), cada uma com o que ela dá; feita, ganha um carimbo vermelho com a data, que
+  bate uma vez só. Na página **Minigames**, os quatro, com a figurinha do modelo de verdade, como se joga, o recorde e onde ficam.
+- **Onde abre:** depois da recepção do Gravetinho, em todas as cenas do resort: o botão do canto (a conta do dia, "2/4"), a tecla
+  **O** e "O que fazer" no menu da pausa. O **Mostrar** leva a câmera até o lugar, com um alfinete, e volta.
+- **Não muda prêmio nenhum:** ela só lê o que já existia. Sem relógio, sem contagem e sem "vocês perderam". O que os dois ainda não
+  descobriram é "???" com a pista do lugar. Os textos são provisórios.
+- **O código:** a tela em `ui/caderneta.ts` (e `.css`), os carimbos em `ui/carimbos.ts`, as figurinhas em
+  `world/chales/figurinhasDosJogos.ts`. O CONTEÚDO de cada região é um arquivo em `eventos/oQueFazer/`: `villaKoi.ts` é o molde, e
+  região nova entra na lista de `regioes.ts`. Os carimbos já vistos são um número que só cresce, com a data na frente
+  (`caderneta:villa-koi`), para juntar dois aparelhos sem erro.
+- **Falta (com o Renan):** a escolha da região, quando houver a segunda, e as tarefas diárias dos outros lugares.
+
 ### O Chalé VIP (parte 3, o lugar feito)
 
 - **por fora** (`src/world/chales/chaleVip.ts`, medidas em `VIP` na `planta.ts`), no alto do lado de lá, perto da cachoeira: a

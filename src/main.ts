@@ -15,6 +15,7 @@ import { depuracaoDoOfuro } from './eventos/chales/ofuro/partida';
 import { depuracaoDosDestinos } from './scenes/salaDosDestinos';
 import { depuracaoDoAeroportinho } from './scenes/aeroportinho';
 import { depuracaoDoTaxi } from './scenes/estradinhaDoTaxi';
+import { abrirOQueFazer, resumoDoQueFazer, temOQueFazer } from './eventos/oQueFazer/regioes';
 import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
 import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
@@ -111,6 +112,9 @@ const LICOES_EM_ORDEM = [
 // o próximo passo, no topo do diário: o caminho do Natal e, acabado ele, as férias do Capy (a questzinha que leva ao
 // aeroporto). Um de cada vez: o Capy só arruma a mala depois do Natal (`feriasDoCapy/fase.ts`)
 game.definirLembreteDoDiario(() => proximoPassoDoNatal(game) ?? proximoPassoDoCapy(game, game.cenaNoAr) ?? proximoPassoDoPedido(game, game.cenaNoAr));
+
+// o menu do que fazer: a caderneta de carimbos da região (hoje, só a do resort)
+game.definirOQueFazer({ resumo: () => resumoDoQueFazer(game, game.cenaNoAr), tem: () => temOQueFazer(game), abrir: () => abrirOQueFazer(game, game.cenaNoAr) });
 
 // ?cena=villa-lobos&entrada=roda abre direto num ponto do cenario, util pra testar
 const params = new URLSearchParams(location.search);

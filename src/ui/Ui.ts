@@ -6,6 +6,7 @@ import { LivroDeCartas, TelaDoFim } from './livroDeCartas';
 import { Arsenal } from './arsenal';
 import { EscalaDoWalter, type ConteudoDaEscala } from './escalaDoWalter';
 import { LojaDaJosefina } from './lojaDaJosefina';
+import { Caderneta, type ConteudoDaCaderneta } from './caderneta';
 import { CadernoDeFigurinos, type ConteudoDoCaderno } from './cadernoDeFigurinos';
 import { PainelDeChaveiros, type ConteudoDosChaveiros } from './painelDeChaveiros';
 import { retratoDoChaveiro } from '../world/chaveiros';
@@ -228,6 +229,12 @@ export class Ui {
   private readonly caderno: CadernoDeFigurinos;
   /** a coleção de chaveiros, que abre pelo mini slot da mochila */
   readonly chaveiros: PainelDeChaveiros;
+  /** a caderneta de carimbos: o que fazer na região (`caderneta.ts`) */
+  readonly caderneta: Caderneta;
+  private readonly botaoDaCaderneta: HTMLButtonElement;
+  private lidoOQueFazerEm = -Infinity;
+  /** a tecla O, o botão do canto e o menu pedem a caderneta (o jogo monta o conteúdo) */
+  onAbrirCaderneta: (() => void) | null = null;
   /** tocaram no mini slot da mochila */
   onAbrirChaveiros: (() => void) | null = null;
   /** a tecla C, o 📒 e o menu pedem o caderno de figurinos (o jogo monta o conteúdo) */
@@ -352,6 +359,8 @@ export class Ui {
         <div class="ampliada" aria-hidden="true"></div>
       </div></div>
       <button class="menu-btn" aria-label="menu" title="Pausar (Esc)"><span></span><span></span><span></span></button>
+      <button class="caderneta-btn"><i>${ICONES.carimbado}</i><b></b><kbd>O</kbd></button>
+      <div class="alfinete"><b></b></div>
       <div class="menu"><div class="sheet">
         <header class="letreiro"><h2>AriStory</h2><p class="sub">um passeio pelos lugares da gente</p></header>
         <div class="correntes"><i></i><i></i></div>
@@ -364,6 +373,7 @@ export class Ui {
             <span class="trilho"><input type="range" min="0" max="100" step="5" aria-label="Volume do jogo"></span>
             <output></output>
           </div>
+          <button class="oquefazer-btn">${comIcone('oQueFazer', 'O que fazer')}</button>
           <button class="controles-btn">${comIcone('controles', 'Controles')}</button>
           <button class="caderno-btn">${comIcone('caderno', 'Caderno de figurinos')}</button>
           <button class="backup-btn">${comIcone('backup', 'Backup do progresso')}</button>
@@ -379,6 +389,7 @@ export class Ui {
             <li><span class="qual"><kbd>H</kbd></span><span>dar a mão para quem está com você</span></li>
             <li><span class="qual"><kbd>I</kbd><kbd>Tab</kbd></span><span>abrir a mochila</span></li>
             <li><span class="qual"><kbd>J</kbd></span><span>abrir o diário de memórias</span></li>
+            <li class="so-com-caderneta"><span class="qual"><kbd>O</kbd></span><span>ver o que fazer no resort</span></li>
             <li class="so-com-caderno"><span class="qual"><kbd>C</kbd></span><span>abrir o caderno de figurinos</span></li>
             <li><span class="qual"><kbd>F</kbd></span><span>segurar para carregar o frisbee, e soltar no traço da barra</span></li>
           </ul></div>
@@ -565,6 +576,7 @@ export class Ui {
         <div class="pontos"></div>
         <button class="close fechar-x" title="Fechar (Esc)" aria-label="fechar"><span>Fechar</span>✕</button>
       </div></div>
+      <div class="caderneta"></div>
       <div class="touch">
         <button class="action-btn" aria-label="interagir">${ICONES.estrela}</button>
         <button class="swap-btn" aria-label="trocar de personagem">${ICONES.trocar}</button>
@@ -665,6 +677,11 @@ export class Ui {
     this.chaveiros.som = (nome) => this.som?.(nome);
     ui.querySelector('.linha-do-chaveiro')!.addEventListener('click', () => this.onAbrirChaveiros?.());
     ui.querySelector('.gancho')!.addEventListener('click', () => this.onAbrirChaveiros?.());
+    this.caderneta = new Caderneta(ui.querySelector('.caderneta')!);
+    this.caderneta.som = (nome) => this.som?.(nome);
+    this.botaoDaCaderneta = ui.querySelector('.caderneta-btn')!;
+    this.botaoDaCaderneta.addEventListener('click', () => { this.botaoDaCaderneta.blur(); this.onAbrirCaderneta?.(); });
+    ui.querySelector('.menu .oquefazer-btn')!.addEventListener('click', () => { this.closeMenu(); this.onAbrirCaderneta?.(); });
     this.caderno = new CadernoDeFigurinos(ui.querySelector('.caderno-de-figurinos')!);
     this.caderno.som = (nome) => this.som?.(nome);
     this.apostila = new Apostila(ui.querySelector('.apostila')!);
@@ -1084,7 +1101,7 @@ export class Ui {
       this.memoriasOpen || this.cardapioOpen || this.xadrezOpen ||
       this.lojaOpen || this.quadroOpen || this.cartasOpen || this.livroOpen || this.fimOpen ||
       this.lojaJosefinaOpen || this.apostilaOpen || this.bebitoOpen || this.quintalOpen || this.mesaPortaria.aberta ||
-      this.cadernoOpen || this.chaveiros.aberto,
+      this.cadernoOpen || this.chaveiros.aberto || this.caderneta.aberta,
     );
   }
 
@@ -1909,6 +1926,19 @@ export class Ui {
   fecharCaderno(): void {
     this.caderno.fechar();
   }
+
+  // ---------------------- a caderneta do que fazer (`caderneta.ts`)
+
+  abrirCaderneta(c: ConteudoDaCaderneta): void { this.closeMenu(); this.closeJournal(); this.closeMochila(); this.caderneta.abrir(c, () => this.marcarTelaAberta()); }
+  /** o botão do canto: só dentro da região e com o jogo livre; as contas são lidas a cada meio segundo */
+  mostrarBotaoDaCaderneta(livre: boolean, ler: () => { feitas: number; total: number } | null, tem: () => boolean): void {
+    const agora = performance.now(), b = this.botaoDaCaderneta; if (agora - this.lidoOQueFazerEm > 500) {
+      this.lidoOQueFazerEm = agora; const r = ler(), t = r ? `${r.feitas} de ${r.total}` : ''; document.body.classList.toggle('com-caderneta', tem()); if (b.dataset.conta !== t) { b.dataset.conta = t; b.querySelector('b')!.textContent = t.replace(' de ', '/'); b.title = 'O que fazer (O)'; b.setAttribute('aria-label', `O que fazer: ${t} carimbos hoje`); }
+    }
+    b.classList.toggle('show', livre && !!b.dataset.conta);
+  }
+  /** o alfinete no meio da tela, com o nome do lugar que a câmera foi mostrar */
+  alfinetar(nome: string | null): void { const a = document.querySelector('#ui .alfinete')!; a.classList.toggle('show', !!nome); if (nome) a.querySelector('b')!.textContent = nome; }
 
   // ---------------------- o computador do quarto e o baú da garagem (o quintal)
 

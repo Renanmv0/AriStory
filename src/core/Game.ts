@@ -51,6 +51,7 @@ import type {
   AcaoNaLoja, BotaoDoPosicionador, CartaNaTela, ConteudoDaLoja, ConteudoDoArsenal, ConteudoDoLivro, ContextoDaEscolha,
   EstadoDoPosicionador, FimDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
+import type { ConteudoDaCaderneta } from '../ui/caderneta';
 import type { ConteudoDoCaderno } from '../ui/cadernoDeFigurinos';
 import { CADERNO_DE_FIGURINOS, FIGURINOS, lookAberto, vestirFigurinos, guardarLook, lookGuardado, nuvemDeBrilho, trocarLook, turmaNaCena } from '../eventos/figurinos';
 import type { Bicho } from '../entities/bichos/Bicho';
@@ -212,6 +213,8 @@ export class Game implements GameAPI {
     this.ui.onTouchAction = () => this.input.tapAction();
     this.ui.onTouchSwap = () => this.input.tapSwap();
     this.ui.onAbrirCaderno = () => this.abrirCaderno();
+    this.ui.onAbrirCaderneta = () => this.abrirCaderneta();
+    this.ui.caderneta.aoMostrar = (ponto, nome) => void this.mostrarLugar(ponto, nome);
     this.ui.aoPedirAjuda = () => { if (this.jardimNaTela) this.ajudaPedida = true; };
     this.ui.onTouchGirar = (dir) => this.input.tapGirar(dir);
     // clique numa vaga da mochila escolhe qual item fica na mao
@@ -651,10 +654,13 @@ export class Game implements GameAPI {
       this.ui.bebitoOpen ||
       this.ui.cadernoOpen ||
       this.ui.chaveiros.aberto ||
+      this.ui.caderneta.aberta ||
       this.transitioning;
     this.ocupado = busy;
     this.input.blocked = busy || this.player.locked;
     this.ui.mostrarProximoPasso(!busy && !this.player.locked && !this.cameraDeCena());
+
+    this.ui.mostrarBotaoDaCaderneta(!busy && !this.player.locked && !this.cameraDeCena(), () => this.oQueFazer?.resumo() ?? null, () => this.oQueFazer?.tem() ?? false);
 
     if (this.input.justPressed('Escape')) this.aoEsc();
     // o J e o I abrem com o jogo livre e trocam um pelo outro; por cima de uma fala, de um livro ou de uma loja, não
@@ -669,6 +675,8 @@ export class Game implements GameAPI {
       else if (this.ui.mochilaOpen) this.ui.closeMochila();
       else this.abrirMochila();
     }
+    // a caderneta do que fazer: o O abre e fecha
+    if (this.input.justPressed('KeyO')) { if (this.ui.caderneta.aberta) this.ui.caderneta.fechar(); else if (!busy) this.abrirCaderneta(); }
     // o caderno de figurinos da Estella: o C abre e fecha
     this.ui.mostrarCaderno(this.flag(CADERNO_DE_FIGURINOS));
     if (this.ui.cadernoOpen && this.input.justPressed('KeyC')) this.ui.fecharCaderno();
@@ -769,6 +777,7 @@ export class Game implements GameAPI {
       [ui.armarioOpen, () => ui.fecharArmario()],
       [ui.mochilaOpen, () => ui.closeMochila()],
       [ui.cadernoOpen, () => ui.fecharCaderno()],
+      [ui.caderneta.aberta, () => ui.caderneta.fechar()],
       [ui.memoriasOpen, () => ui.fecharMemorias()],
       // quem espera pelo cardápio, pelo quadro e pela mesa é uma cutscene: sem esta saída a dupla ficava presa
       [ui.cardapioOpen, () => ui.fecharCardapio()],
@@ -923,6 +932,17 @@ export class Game implements GameAPI {
    * e, se a pessoa está aqui (e a cena é um lugar onde a roupa vale), troca na
    * hora, com a nuvenzinha de brilho.
    */
+  /** o menu do que fazer: quem sabe o que há em cada região é `eventos/oQueFazer/` (ligado no `main.ts`) */
+  private oQueFazer: { resumo(): { feitas: number; total: number } | null; tem(): boolean; abrir(): ConteudoDaCaderneta | null } | null = null;
+  definirOQueFazer(o: NonNullable<Game['oQueFazer']>): void { this.oQueFazer = o; }
+  private abrirCaderneta(): void { if (this.transitioning || this.player.locked || this.cameraDeCena() || this.ui.caderneta.aberta) return; const c = this.oQueFazer?.abrir(); if (c) this.ui.abrirCaderneta(c); }
+  /** a câmera vai até uma interação da cena, mostra com o alfinete e volta para a dupla */
+  private async mostrarLugar(ponto: string, nome: string): Promise<void> {
+    const mundo = this.current?.world, it = mundo?.interactables.find((q) => q.id === ponto); if (!it || this.player.locked || this.transitioning) return;
+    const alvo = new THREE.Object3D(); alvo.position.set(it.x, 0.6, it.z); alvo.updateMatrixWorld(); this.lockPlayer(true); this.focusCamera(alvo); await this.wait(0.55); this.ui.alfinetar(nome); await this.wait(2.3); this.ui.alfinetar(null);
+    if (this.current?.world !== mundo) return; this.focusCamera(null); await this.wait(0.45); this.lockPlayer(false);
+  }
+
   private abrirCaderno(): void {
     if (!this.flag(CADERNO_DE_FIGURINOS) || this.transitioning || this.player.locked || this.ui.cadernoOpen) return;
     // só nos passeios: no meio da rodada do jardim, do turno do Mania ou da estrada a

@@ -8,6 +8,8 @@ tela nova estar aprovado: o calendário já nasce nesse estilo.
 
 - **O pedido dele:** alguns jogos têm eventos sazonais e eventos de vez em quando; "sera que seria legal ter uma aba com
   um menu de eventos que nem tem nesses outros jogos?".
+- **Em 2026-12-29** ele pediu o menu do que fazer por região, com tarefas diárias; a primeira, a Villa Koi, está feita (a caderneta de
+  carimbos, em `CHALES.md`). O calendário fica com os eventos e as datas dos dois.
 - **A resposta que ele aprovou guardar:** sim, mas como um objeto da casa, e não como o menu desses jogos.
 
 ## A ideia
