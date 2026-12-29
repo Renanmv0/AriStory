@@ -37,6 +37,7 @@ import { PILASTRAS_DA_PONTE, boiaDeDois, caisDaBoia, pedrasDePular, ponteDosChal
 import { fundirComoFundo } from '../world/fundir';
 import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../world/moveisDeUsar';
 import { NOME_DO_RESORT } from '../world/chales/nome';
+import { pedidoNosChales } from '../eventos/chales/pedidoDoDia/noResort';
 import { osPeixesDoAquino } from '../eventos/chales/osPeixes';
 import { DE_VOLTA, noPeDaCachoeira } from '../eventos/chales/cachoeira/noPe';
 import { DE_VOLTA_DO_OFURO, naBeiraDoOfuroLotado } from '../eventos/chales/ofuro/naBeira';
@@ -93,13 +94,15 @@ export const chales: SceneDef = {
     const turma = castores(w, rio.agua); depuracaoDosChales.turma = turma;
     // ---------------------------------------------------------------- o que se faz
     const t0 = relogio(w), cam = new CameraDePerto(g, t0), comuns = { cam, t: t0, turma, agua: rio.agua };
-    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), capy = oCapyDeMolho(w, cam, t0), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group, noOfuro: capy.respeitar }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }), sorteDaVovo = rodaDaSorteNosChales(w, { roda: daVovo, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
+    // o pedido do dia: a caixinha de recados da entrada, e quem pediu
+    const pedido = pedidoNosChales(w, { cam, t: t0, turma });
+    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida, pedido }), capy = oCapyDeMolho(w, cam, t0), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group, noOfuro: capy.respeitar }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }), sorteDaVovo = rodaDaSorteNosChales(w, { roda: daVovo, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
     chaleVipPorFora(w, { cam, t: t0 });
     // a tina do Ofurô Lotado, atrás do ofurô
     const lotado = naBeiraDoOfuroLotado(w, { cam, t: t0 });
     const chegada = chegadaDosChales(w, { ...comuns, boia, balcao: recepcao, lotado: lotado.tina });
     // o táxi espera do lado de fora do pórtico, no estacionamento de terra
-    osPeixesDoAquino(w, { cam, t: t0, fonte, carpas });
+    osPeixesDoAquino(w, { cam, t: t0, fonte, carpas, pedido });
     const taxi = taxiNoEstacionamento(w, { cam, t: t0 });
     // o pé da Cachoeira Acima, no rio de baixo
     const cachoeira = noPeDaCachoeira(w, { cam, t: t0, vento });
@@ -110,7 +113,7 @@ export const chales: SceneDef = {
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); carpas.update(dt); fonte.update(dt); capy.update(dt); animarFogueira(fogo, t); turma.update(dt);
-      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); sorteDaVovo.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt); lotado.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); sorteDaVovo.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt); lotado.update(dt); pedido.update(dt);
     });
   },
 };

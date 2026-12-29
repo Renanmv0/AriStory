@@ -40,6 +40,8 @@ export class Nemesio {
   empolgado = false;
   private readonly peixe = new THREE.Group(); private readonly rabo = new THREE.Group(); private readonly nadadeiras: THREE.Group[] = []; private readonly boca = new THREE.Group();
   private readonly bolhas: Bolhas; private readonly borbulhas: THREE.InstancedMesh; private atende = 0; private quer = 0; private t = 0; private abre = 0; private giro = 0; private volta = 0; private ax = 0; private az = 0;
+  /** à parte: tem dia em que ele perde (o pedido do dia) */
+  monoculo!: THREE.Mesh;
   private readonly m = new THREE.Matrix4();
 
   constructor() {
@@ -87,9 +89,9 @@ export class Nemesio {
     // o bigodinho fino, enrolado nas pontas
     for (const s of [-1, 1]) f.tubo(P.nemesioGravata, [[s * 0.004, -0.014, 0.122], [s * 0.022, -0.02, 0.121], [s * 0.044, -0.014, 0.11], [s * 0.056, 0.0, 0.1], [s * 0.05, 0.007, 0.104]], 0.0052, 12, 6, 0.0026);
     // o monóculo com o cordão, e a gravata-borboleta
-    const mo = naCasca([0, 0, 0], R, 0.6, 0.24, 0.03); f.peca(new THREE.TorusGeometry(0.041, 0.0052, 7, 26), P.ursaoOuro, mo.onde, mo.giro); f.tubo(P.ursaoOuro, [[mo.onde[0] + 0.03, mo.onde[1] - 0.026, mo.onde[2] - 0.012], [0.102, -0.03, 0.05], [0.098, -0.055, 0.01], [0.078, -0.05, -0.02]], 0.0024, 14, 5);
+    const mo = naCasca([0, 0, 0], R, 0.6, 0.24, 0.03), lente = new Forja(false); lente.peca(new THREE.TorusGeometry(0.041, 0.0052, 7, 26), P.ursaoOuro, mo.onde, mo.giro); lente.tubo(P.ursaoOuro, [[mo.onde[0] + 0.03, mo.onde[1] - 0.026, mo.onde[2] - 0.012], [0.102, -0.03, 0.05], [0.098, -0.055, 0.01], [0.078, -0.05, -0.02]], 0.0024, 14, 5);
     for (const s of [-1, 1]) f.peca(new THREE.ConeGeometry(0.03, 0.045, 12).rotateZ(s * Math.PI / 2), P.nemesioGravata, [s * 0.026, -0.082, 0.082], [0.5, 0, 0], [1, 1, 0.55]); f.bola(P.ursaoColete, [0.013, 0.013, 0.012], [0, -0.081, 0.092], undefined, 10);
-    const corpo = por(x, f.geometria(), pintado()); corpo.name = 'corpo-do-nemesio';
+    const corpo = por(x, f.geometria(), pintado()); corpo.name = 'corpo-do-nemesio'; this.monoculo = por(x, lente.geometria(), pintado()); this.monoculo.name = 'monoculo';
     // o rabo de véu, duas folhas, num pivô
     const r = new Forja(false); for (const s of [-1, 1]) r.peca(leque(-1.15, 1.15, (k) => 0.19 * (0.62 + 0.38 * Math.pow(Math.abs(Math.sin((k - 0.5) * Math.PI)), 0.8) - (k < 0.04 || k > 0.96 ? 0.12 : 0)), 0.007), corDoVeu(0.19), [0, 0, 0], [0, Math.PI / 2 + s * 0.22, 0]); this.rabo.name = 'rabo'; this.rabo.position.set(0, 0.004, -0.108); x.add(this.rabo); por(this.rabo, r.geometria(), pintado());
     // as nadadeiras: são os braços dele

@@ -89,7 +89,7 @@ export function carpaDeFerro(): THREE.BufferGeometry {
 export class Koinobori {
   readonly group = new THREE.Group(); private readonly voo = new THREE.Group(); private readonly bola: THREE.Group; private t = 0;
   /** as três numa malha só (cada uma com o seu pedaço dos vértices e a sua faixa da pele) */ private readonly pano: THREE.BufferGeometry; private readonly carpas: Array<{ centro: (k: number, p: THREE.Vector3) => THREE.Vector3; perfil: Perfil }> = [];
-  static readonly ALTO = 5.1; private static readonly S = 15; private static readonly G = 12;
+  static readonly ALTO = 5.1; /** quantas nadam nele (o censo do Nemésio pergunta) */ static readonly QUANTAS = 3; private static readonly S = 15; private static readonly G = 12;
   constructor() {
     const g = this.group, H = Koinobori.ALTO, fixo = new THREE.Group(); g.userData.peca = 'koinobori'; g.add(fixo);
     tora(fixo, v3(0, -0.2, 0), v3(0, H, 0), 0.085, P.chaleTora, { r2: 0.05, gomos: 10, semPontas: true }); por(fixo, new THREE.SphereGeometry(0.1, 14, 10), P.chaleLatao, 0, H + 0.08, 0); for (const y of [0.5, 1.4, 2.3, 3.2]) por(fixo, new THREE.CylinderGeometry(0.088 - y * 0.007, 0.09 - y * 0.007, 0.05, 10), P.chaleToraEscura, 0, y, 0);

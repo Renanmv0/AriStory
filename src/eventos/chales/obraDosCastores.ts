@@ -12,6 +12,7 @@ import { Particulas } from '../../world/particulas';
 import { A, R, conversa, suave, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
 import { prosaDePerto } from '../aeroporto/prosa';
 import { DIQUE_DA_TORA, type TurmaDosCastores } from './castores';
+import type { PedidoNosChales } from './pedidoDoDia/noResort';
 import { NOME_DO_RESORT } from '../../world/chales/nome';
 
 /**
@@ -29,8 +30,8 @@ export const GRAVETOS: ReadonlyArray<readonly [number, number]> = [[-18.0, 24.6]
 /** a dupla de pé na beira, do lado da Dona Tora: [x, z] de cada um */
 const naBeira = (ds: number, fora: number): readonly [number, number] => { const s = S.barragem + ds, p = noRio(s), q = naAgua(s, p.meia + fora); return [q.x, q.z]; };
 
-export function obraDosCastores(w: WorldBuilder, o: { cam: CameraDePerto; t: Relogio; turma: TurmaDosCastores; agua: AguaDoRio; arvore: THREE.Object3D }): { update(dt: number): void } {
-  const { cam, t, turma, agua } = o, g0 = w.game, { toco, tora, gravetinho } = turma, dePe = o.arvore.getObjectByName('de-pe');
+export function obraDosCastores(w: WorldBuilder, o: { cam: CameraDePerto; t: Relogio; turma: TurmaDosCastores; agua: AguaDoRio; arvore: THREE.Object3D; pedido: PedidoNosChales }): { update(dt: number): void } {
+  const { cam, t, turma, agua, pedido } = o, g0 = w.game, { toco, tora, gravetinho } = turma, dePe = o.arvore.getObjectByName('de-pe');
   const catados = (g: GameAPI): number => GRAVETOS.filter((_q, i) => g.flag(OBRA.graveto(i))).length;
   const folhas = new Particulas(40, 0.1, 1, 4); folhas.malha.userData.semSombra = true; w.root.add(folhas.malha);
 
@@ -57,6 +58,7 @@ export function obraDosCastores(w: WorldBuilder, o: { cam: CameraDePerto; t: Rel
   w.interact({
     id: 'chales:toco', x: T.x - 0.9, z: T.z + 0.75, radius: 1.7, label: 'Falar com o castor de capacete', icon: '🪵', highlight: toco.group,
     onInteract: async (g) => prosaDePerto(g, cam, comOToco, async () => {
+      if (await pedido.conversar(g, 'toco', toco)) return;
       if (!g.flag('chales:conheceu-o-toco')) {
         await conversa(g, [[TOCO, 'Bom dia, bom dia. Capacete todo mundo? Não? Então fica desse lado aqui.'], [A, 'O senhor vai derrubar essa árvore com o DENTE?'], [TOCO, 'Com o que mais, menino?'], [R, 'Faz sentido.']]);
         await madeira(g); g.setFlag('chales:conheceu-o-toco'); return;
@@ -133,6 +135,7 @@ export function obraDosCastores(w: WorldBuilder, o: { cam: CameraDePerto; t: Rel
     id: 'chales:tora', x: (a[0] + b[0]) / 2, z: (a[1] + b[1]) / 2, radius: 1.7, label: 'Falar com a castora do lenço', icon: '🦫', highlight: tora.group,
     onInteract: async (g) => prosaDePerto(g, cam, comATora, async () => {
       tora.encarar(a[0] * 0.3 + olho.x * 0.7, a[1] * 0.3 + olho.z * 0.7); // três-quartos: o rosto para eles e para a câmera
+      if (await pedido.conversar(g, 'tora', tora)) return;
       if (g.flag(OBRA.pronta)) await conversa(g, outrasDaTora[vezDaTora++ % outrasDaTora.length]);
       else if (!g.flag(OBRA.pedida)) await falas(g);
       else if (catados(g) < GRAVETOS.length) await conversa(g, [[TORA, catados(g) === 0 ? 'Achou algum? Olha perto dos troncos caídos.' : `Já são ${catados(g)}! Falta ${GRAVETOS.length - catados(g) === 1 ? 'um só' : `${['', '', 'dois', 'três', 'quatro'][GRAVETOS.length - catados(g)]}`}.`]]);
@@ -144,6 +147,7 @@ export function obraDosCastores(w: WorldBuilder, o: { cam: CameraDePerto; t: Rel
   const PR = LUGARES.prainha, s0 = S.remanso - 3.2, beira = noRio(s0), perto = naAgua(s0, -(beira.meia - 1.15)), gente = [naAgua(s0 - 0.35, -(beira.meia + 0.35)), naAgua(s0 + 0.75, -(beira.meia + 0.35))] as const; void PR;
   let vezDoFilhote = 0;
   const chamar = async (g: GameAPI): Promise<void> => {
+    if (pedido.escondido()) { g.som('assobio'); await conversa(g, [[A, 'GRAVETINHO!'], [GRAVETINHO, 'O GRAVETINHO NÃO TÁ!'], [R, 'Ele respondeu.'], [A, 'De onde veio?']]); return; }
     g.lockPlayer(true); const G = gravetinho.group;
     const paraEle = (q: { x: number; z: number }): number => Math.atan2(perto.x - q.x, perto.z - q.z); g.releasePlayer(gente[0].x, gente[0].z, paraEle(gente[0])); g.releaseCompanion(gente[1].x, gente[1].z, paraEle(gente[1])); g.lockPlayer(true); g.holdCompanion(perto.x, perto.z); g.mirarJogador({ x: perto.x, z: perto.z });
     g.som('assobio'); turma.soltar(false); gravetinho.tarefa = 'nadar'; gravetinho.galhoNaBoca.visible = false;
@@ -152,7 +156,7 @@ export function obraDosCastores(w: WorldBuilder, o: { cam: CameraDePerto; t: Rel
     await t.durante(Math.min(6, 1.2 + dist / 2.6), (k) => { const q = suave(k); G.position.set(de.x + (perto.x - de.x) * q, NIVEL.alto, de.z + (perto.z - de.z) * q); G.rotation.y = giro0 + dg * Math.min(1, k * 5); agua.rastro(0, G.position.x, G.position.z, G.rotation.y, 0.8 * Math.sin(k * Math.PI), 0.9); });
     const olhar = Math.atan2((gente[0].x + olha.x) / 2 - perto.x, (gente[0].z + olha.z) / 2 - perto.z), g1 = G.rotation.y, d2 = Math.atan2(Math.sin(olhar - g1), Math.cos(olhar - g1)); await t.durante(0.5, (k) => { G.rotation.y = g1 + d2 * suave(k); G.position.y = NIVEL.alto + 0.13 * suave(k); });
     agua.rastro(0, 0, 0, 0, 0, 0);
-    if (!g.flag('chales:conheceu-o-gravetinho')) {
+    if (await pedido.conversar(g, 'gravetinho', gravetinho)) { /* (a conversa do dia já foi) */ } else if (!g.flag('chales:conheceu-o-gravetinho')) {
       await conversa(g, [[GRAVETINHO, 'Agora eu tô de folga da recepção. Eu sei ficar DEZ MINUTOS embaixo d’água!'], [A, 'Mentira. Mostra!']]);
       agua.marola(G.position.x, G.position.z, 0.8); g.som('ploft'); const x = G.position.x, z = G.position.z;
       await t.durante(0.45, (k) => { G.position.y = NIVEL.alto + 0.13 - 0.88 * suave(k); }); for (let i = 0; i < 4; i++) { await t.esperar(0.7); agua.marola(x + (Math.random() - 0.5) * 0.3, z + (Math.random() - 0.5) * 0.3, 0.22); g.som('gluglu'); }

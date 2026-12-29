@@ -9,6 +9,10 @@ import { roupoesNoCorpo } from './roupoes';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio, type Tomada } from '../aeroporto/ajudantes';
 import { CONHECEU_O_DONO, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO, temPremioParaMostrar } from './acesso';
+import { NOME_NA_FALA, conversaDoPedido, pedidoDeHoje, rotuloDe, vezDe } from './pedidoDoDia/estado';
+import type { Morador } from './pedidoDoDia/pedidos';
+import { coisaDoPedido } from '../../world/chales/pedidoDoDia';
+import { naPalma } from './pedidoDoDia/noResort';
 import { CURIOSIDADES } from './curiosidades';
 import { NOME_DO_RESORT, RESORT } from '../../world/chales/nome';
 
@@ -82,6 +86,23 @@ export function dentroDaCasaGrande(w: WorldBuilder, { cam, t, aquino, nemesio, p
     })();
   });
 
+  // ------------------------------------------------------------ o pedido do dia: a mesma audiência, com a câmera em quem fala
+  const atenderOPedido = async (g: GameAPI, m: Morador): Promise<boolean> => {
+    if (!vezDe(g, m)) return false; aSerio(true); aquino.tarefa = 'mesa'; g.lockPlayer(true); sentar(g); g.som('sentar'); await cam.ir(T.sala, 1.3); let ultimo = '';
+    const v = await conversaDoPedido(g, m, async (linhas) => { const lente = vezDe(g, m) === 'entrega' && pedidoDeHoje(g)?.pedido.id === 'monoculo'; for (const [q, f, pose] of linhas) { if (lente && q === 'nemesio' && !nemesio.monoculo.visible) { nemesio.monoculo.visible = true; g.som('moeda'); } const onde = q === 'A' || q === 'R' ? 'dupla' : q === 'nemesio' ? 'nemesio' : 'urso'; if (onde !== ultimo) { cam.cortar(T[onde]); ultimo = onde; } await cena(g, [[NOME_NA_FALA(q), f, pose as TarefaDoAquino] as Passo]); } });
+    if (v === 'entrega' || v === 'conta') { cam.cortar(T.doisDeLa); nemesio.empolgado = true; aquino.tarefa = 'aplaudir'; await t.esperar(1.5); nemesio.empolgado = false; }
+    arrumar(g); levantar(g); await cam.voltar(); aSerio(false); g.freeCompanion(); g.lockPlayer(false); return v !== null;
+  };
+  /** o que muda na sala com o pedido: a mão de quem joga, o monóculo que caiu pela janela, os rótulos */
+  let naMao = '', olha = 0; const deSempre = new Map<string, { label: string; icon: string }>();
+  const arrumar = (g: GameAPI): void => {
+    const h = pedidoDeHoje(g), p = h?.pedido, leva = !!h && !!p && h.fase === 'aceito' && h.achados > 0 && 'peca' in p, qual = leva ? `${p.id}/${g.playerId()}` : '';
+    if (qual !== naMao) { if (naMao) for (const id of [g.playerId(), g.companionId()]) g.segurarNaCena(id, null); naMao = qual; if (leva) g.segurarNaCena(g.playerId(), naPalma(coisaDoPedido(p.peca, 0)), 'upright'); }
+    nemesio.monoculo.visible = !(p?.id === 'monoculo' && h!.fase !== 'feito');
+    for (const [id, m] of [['casa-grande:dono', 'aquino'], ['casa-grande:nemesio', 'nemesio']] as const) { const it = w.interactables.find((q) => q.id === id); if (!it) continue; if (!deSempre.has(id)) deSempre.set(id, { label: it.label, icon: it.icon }); const r = (m === 'aquino' && temPremioParaMostrar(g) ? null : rotuloDe(g, m)) ?? deSempre.get(id)!; it.label = r.label; it.icon = r.icon; }
+  };
+  w.onUpdate((dt) => { if ((olha -= dt) > 0) return; olha = 0.4; if (w.game.flag(CONHECEU_O_DONO)) arrumar(w.game); });
+
   // ------------------------------------------------------------ a audiência de sempre
   const CONDOMINIO: ReadonlyArray<readonly Passo[]> = [
     [[R, `Por que o lugar se chama ${NOME_DO_RESORT}?`], [U, RESORT.dono[0], 'serio'], [U, RESORT.dono[1], 'pensar'], [N, `A propósito! ${RESORT.curiosidade}`], ...RESORT.fecho.map(([q, f]): Passo => (q === 'dono' ? [U, f, 'emocionado'] : [q, f]))],
@@ -98,7 +119,7 @@ export function dentroDaCasaGrande(w: WorldBuilder, { cam, t, aquino, nemesio, p
   w.interact({
     id: 'casa-grande:dono', x: M.x, z: G.poltronaZ + 1.05, radius: 1.25, label: 'Falar com o Seu Aquino', icon: '🐻', priority: 1,
     onInteract: async (g) => {
-      const premio = temPremioParaMostrar(g); aSerio(true); aquino.tarefa = 'mesa'; g.lockPlayer(true); sentar(g); g.som('sentar'); await cam.ir(T.sala, 1.3);
+      const premio = temPremioParaMostrar(g); if (!premio && await atenderOPedido(g, 'aquino')) return; aSerio(true); aquino.tarefa = 'mesa'; g.lockPlayer(true); sentar(g); g.som('sentar'); await cam.ir(T.sala, 1.3);
       if (premio) {
         await cena(g, [[R, 'Seu Aquino, a gente tirou isso aqui na roda d\'água.'], [A, 'É uma chave. Pequenininha.']]); cam.cortar(T.urso); aquino.tarefa = 'encostar'; await t.esperar(1.6); await cena(g, [[U, '…', 'pensar'], [U, 'Nemésio. Anota a hora.', 'serio']]);
         cam.cortar(T.nemesio); await diz(g, N, 'Anotado! São… eu não uso relógio, doutor.'); nemesio.empolgado = true; void t.esperar(1.1).then(() => { nemesio.empolgado = false; }); await diz(g, N, 'A propósito! O tubarão-da-Groenlândia vive mais de duzentos e cinquenta anos! Também sem relógio!');
@@ -123,6 +144,7 @@ export function dentroDaCasaGrande(w: WorldBuilder, { cam, t, aquino, nemesio, p
   w.interact({
     id: 'casa-grande:nemesio', x: 3.1, z: -0.72, radius: 0.95, label: 'Falar com o peixe', icon: '🐟', priority: 2,
     onInteract: async (g) => {
+      if (await atenderOPedido(g, 'nemesio')) return;
       ocupado = true; aquino.tarefa = 'mesa'; aquino.encarar(G.nemesio.x + 0.5, 1); nemesio.atender(true, 0.42); g.lockPlayer(true); g.releasePlayer(3.15, -1.5, -0.95); g.releaseCompanion(3.35, -0.35, -1.3); g.lockPlayer(true); g.holdCompanion(2.3, -0.5);
       await cam.ir(emPe() ? { de: V(0.2, 2.2, 3.6), para: V(2.7, 1.2, -0.7), fov: 62, fixa: true } : { de: V(1.0, 1.8, 1.3), para: V(2.85, 1.24, -1.06), fov: 39, fixa: true }, 1.3); await cena(g, PERGUNTAS[papo % PERGUNTAS.length]); await curiosidade(g); await cena(g, DEPOIS[papo++ % DEPOIS.length]);
       if (g.stat('chales:curiosidades') >= 3 && !g.flag('chales:nemesio')) { g.setFlag('chales:nemesio'); g.unlock({ id: 'chales-nemesio', title: 'A propósito!', place: LUGAR, note: 'O Nemésio já esqueceu três recados, mas ensinou três coisas sobre peixe. Ninguém reclamou.', icon: '🐟' }); }

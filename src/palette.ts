@@ -4365,6 +4365,8 @@ export const PALETTE = {
   ofuroOlhoFundo: 0x6d5560, ofuroBoca: 0x8a3446, ofuroLingua: 0xff8f9f, ofuroToalha: 0xfffaf0,
   ofuroPatinhoClaro: 0xffeaa6, ofuroPatinhoAsa: 0xf7bd36, ofuroBicoEmbaixo: 0xcf9f4f, ofuroLente: 0x8fd6ee, ofuroTouca: 0xff9db8, ofuroToucaBabado: 0xffc4d4, ofuroBarba: 0xf2ede6, ofuroPibbleOrelha: 0x9a8875, ofuroPibbleClaro: 0xe3d3c2,
   ofuroAguaRasa: 0x5fd8d2, ofuroAguaFunda: 0x1c8fa8, ofuroAguaLuz: 0xeafff4, ofuroEspuma: 0xffffff,
+// O PEDIDO DO DIA (`world/chales/pedidoDoDia.ts`): a caixinha de recados e as coisas que os moradores perdem
+  recadoTelha: 0xd05a4c, recadoPapel: 0xfff3d6, marmitaVerde: 0x86c9a8, marmitaLata: 0xe9e4d4, barroMolhado: 0x6b4a36, pedraMagica: 0x8fe0f0, gravataDePeixinhos: 0x2f5f8f,
   hinoki: 0xe6bd86, hinokiClaro: 0xf3d3a2, hinokiEscuro: 0xc99860, hinokiFundo: 0xecc994, hinokiFundo2: 0xe6c08a, ofuroCobre: 0xd08a52, ofuroPlaca: 0x6f4327, ofuroPlacaLetra: 0xffe9c2,
   ofuroCeuAlto: 0x7d8fd6, ofuroCeuMeio: 0xf7b7a3, ofuroCeuBaixo: 0xffe3b0, ofuroSol: 0xfff1c4, ofuroSerra1: 0xc7a7cf, ofuroSerra2: 0xa795cc, ofuroSerra3: 0x86a7b4, ofuroNuvem: 0xfff0e4,
   ofuroLanterna: 0xffb35c, ofuroLanternaClara: 0xffd08a, ofuroCorda: 0xf5ead2, ofuroCordaVermelha: 0xd8453f, ofuroDeque: 0xb98052, ofuroDequeClaro: 0xcf9a68, ofuroDequeEscuro: 0x94623d,

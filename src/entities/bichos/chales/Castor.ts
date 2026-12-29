@@ -36,7 +36,7 @@ function xadrezDoLenco(): THREE.CanvasTexture {
   return novaTextura('castor-lenco', 0.09, (c, s) => { c.fillStyle = '#ffffff'; c.fillRect(0, 0, s, s); c.fillStyle = 'rgba(216,88,76,0.55)'; c.fillRect(0, 0, s / 2, s); c.fillRect(0, 0, s, s / 2); }, 64);
 }
 
-export type TarefaDoCastor = 'esperar' | 'roer' | 'barro' | 'carregar' | 'acenar' | 'feliz' | 'nadar' | 'empurrar' | 'pensar' | 'discursar' | 'apontar' | 'grande' | 'puxar-ar' | 'folego' | 'emburrado' | 'continencia';
+export type TarefaDoCastor = 'esperar' | 'roer' | 'barro' | 'carregar' | 'acenar' | 'feliz' | 'nadar' | 'empurrar' | 'pensar' | 'discursar' | 'apontar' | 'grande' | 'puxar-ar' | 'folego' | 'emburrado' | 'continencia' | 'escondido';
 
 export class Castor extends Funcionario {
   readonly nome: string;
@@ -208,6 +208,8 @@ export class Castor extends Funcionario {
       case 'puxar-ar': this.pressaDoCorpo = 4; this.levarMao(0, [-0.42, 0.55, -0.02]); this.levarMao(1, [0.42, 0.55, -0.02]); this.dobra = -0.16; this.olhar.x = -0.3; this.ergue = 0.03; break;
       case 'folego': { const f = Math.sin(t * 8.5); this.dobra = 0.4 + f * 0.05; this.levarMao(0, [-0.15, 0.24, 0.34]); this.levarMao(1, [0.15, 0.24, 0.34]); this.olhar.x = -0.2 + f * 0.05; break; }
       case 'emburrado': this.levarMao(0, [-0.38, 0.46, 0.12]); this.levarMao(1, [0.38, 0.46, 0.12]); this.olhar.x = 0.3; this.olhar.y = Math.sin(t * 1.6) * 0.42; this.olhar.z = -0.1; break;
+      // o esconde-esconde: as mãos nos olhos ("se eu não vejo, ninguém me vê"), e uma espiadinha de vez em quando
+      case 'escondido': { const c = t % 6, espia = c > 4.4 && c < 5.3 ? 1 : 0; this.pressaDoCorpo = 9; this.levarMao(0, [-0.075, 0.755 - espia * 0.09, 0.27]); this.levarMao(1, [0.075, 0.755, 0.27]); this.olhar.x = 0.1; this.olhar.y = espia * 0.25; this.dobra = 0.05; break; }
       case 'continencia': this.pressaDoCorpo = 12; this.levarMao(0, [-0.24, 0.93, 0.2]); this.levarMao(1, [0.27, 0.36, 0.02]); this.olhar.x = -0.12; this.ergue = 0.02; break;
       default: { const c = t % 11; if (c > 7 && c < 8.8) { this.levarMao(0, [-0.13, 0.55, 0.22]); this.levarMao(1, [0.13, 0.55 + Math.sin(t * 12) * 0.03, 0.22]); this.olhar.x = 0.2; } else if (c > 3 && c < 4.6) this.olhar.y = 0.6; }
     }

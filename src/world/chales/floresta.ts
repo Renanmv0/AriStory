@@ -13,6 +13,7 @@ import { noEstacionamento } from './estacionamentoDeTerra';
 import { noPocoDaSubida } from './pocoDaSubidaPlanta';
 import { PESQUEIRO } from './pesqueiro';
 import { LAMPIOES, TRILHA, naFrente } from './trilhas';
+import { CAIXINHA } from './pedidoDoDiaPlanta';
 
 /**
  * A FLORESTA em volta dos chalés: pinheiro alto fechando o fundo, bétula de casca branca, arbusto, samambaia,
@@ -179,7 +180,7 @@ function espalhar(semente: number, quantos: number, [x0, z0, x1, z1]: readonly [
     lista.push({ x, z, e, giro, tipo });
   }
   // (o que cairia em cima das carpas de pano, da fonte e da tina do Ofurô Lotado é sorteado, e só não nasce: o resto da mata não anda)
-  return lista.filter((q) => Math.hypot(q.x - LUGARES.carpas.x, q.z - LUGARES.carpas.z) > 0.75 && Math.hypot(q.x - LUGARES.fonte.x, q.z - LUGARES.fonte.z) > 1.75 && Math.hypot(q.x - LUGARES.lotado.x - 0.4, q.z - LUGARES.lotado.z - 0.5) > 1.95 && !noPocoDaSubida(q.x, q.z, 0.15));
+  return lista.filter((q) => Math.hypot(q.x - LUGARES.carpas.x, q.z - LUGARES.carpas.z) > 0.75 && Math.hypot(q.x - LUGARES.fonte.x, q.z - LUGARES.fonte.z) > 1.75 && Math.hypot(q.x - LUGARES.lotado.x - 0.4, q.z - LUGARES.lotado.z - 0.5) > 1.95 && Math.hypot(q.x - CAIXINHA.x, q.z - CAIXINHA.z) > 0.8 && !noPocoDaSubida(q.x, q.z, 0.15));
 }
 
 // ================================================================== a floresta montada
