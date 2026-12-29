@@ -175,12 +175,13 @@ export const PRIMEIRA_LEVA: Record<FiguraDaPrimeiraLeva, Monta> = {
     for (const s of [-1, 1]) {
       f.bola(P.pibblePelo, [0.13, 0.11, 0.05], [s * 0.33, 0.16, -0.02], [0, -s * 0.3, s * 0.45], 12); f.bola(P.pibbleRosa, [0.085, 0.07, 0.03], [s * 0.335, 0.15, 0.022], [0, -s * 0.3, s * 0.45], 10);
       f.bola(P.pibblePelo, [0.135, 0.125, 0.12], [s * 0.105, -0.17, 0.23], undefined, 14); // as bochechas de bulldog
-      f.tubo(P.pibbleTraco, [[0, -0.095, 0.345], [s * 0.1, -0.12, 0.352], [s * 0.2, -0.2, 0.3], [s * 0.21, -0.25, 0.25]], 0.0095, 8, 4);
+      // o sorriso, subindo pelas bochechas (o risco que caía do nariz para os lados lia como boca triste)
+      f.tubo(P.pibbleTraco, ([[0.002, -0.17], [0.035, -0.205], [0.085, -0.22], [0.135, -0.2], [0.17, -0.15]] as const).map(([x, y]): P3 => [s * x, y, 0.234 + 0.12 * Math.sqrt(Math.max(0, 1 - ((x - 0.105) / 0.135) ** 2 - ((y + 0.17) / 0.125) ** 2))]), 0.0095, 12, 5);
     }
     // o olhão molhado, com os dois brilhos
     for (const s of [-1, 1]) { const q = naCasca(C, R, s * 0.52, 0.06); f.bola(P.chaveiroOlho, [0.085, 0.08, 0.034], q.onde, q.giro, 14); const a = naCasca(C, R, s * 0.52 - 0.07, 0.14, 0.03), b = naCasca(C, R, s * 0.52 + 0.09, -0.04, 0.028); f.bola(0xffffff, [0.03, 0.03, 0.012], a.onde, a.giro, 8); f.bola(0xffffff, [0.016, 0.016, 0.008], b.onde, b.giro, 6); }
     f.bola(P.pibblePeloEscuro, [0.066, 0.045, 0.045], [0, -0.075, 0.345], undefined, 12);
-    f.bola(P.chaveiroBlush, [0.045, 0.055, 0.03], [0, -0.275, 0.29], [0.4, 0, 0], 10);
+    f.tubo(P.pibbleTraco, [[0, -0.11, 0.345], [0, -0.14, 0.325], [0, -0.172, 0.312]], 0.0085, 4, 5); f.bola(P.chaveiroBlush, [0.04, 0.05, 0.028], [0, -0.225, 0.306], [0.2, 0, 0], 12);
     if (!rara) { // de gravata de diretor, no peito rosa
       f.bola(P.pibblePelo, [0.27, 0.24, 0.21], [0, -0.48, 0], undefined, 18); f.bola(P.pibbleRosa, [0.2, 0.19, 0.12], [0, -0.5, 0.115], undefined, 16);
       const g = new THREE.Shape(); g.moveTo(-0.03, 0.1); g.lineTo(0.03, 0.1); g.lineTo(0.06, -0.09); g.lineTo(0, -0.14); g.lineTo(-0.06, -0.09); g.closePath(); f.chapa(P.aeroCoral, g, 0.03, 0.006, [0, -0.46, 0.232], [-0.12, 0, 0]); f.bola(P.aeroCoral, [0.04, 0.032, 0.028], [0, -0.345, 0.245], undefined, 8);

@@ -149,13 +149,20 @@ const MOLDES: Record<QuemEntra, Molde> = {
       f.bola(P.pibblePelo, BOLA, O, undefined, 34); f.bola(P.ofuroPibbleClaro, [0.15, 0.36, 0.06], [0, 0.42, 0.825], [-0.45, 0, 0], 16); f.bola(P.pibbleRosa, [0.62, 0.52, 0.32], [0, -0.52, 0.62], [0.42, 0, 0], 22);
       for (const s of [-1, 1]) {
         f.bola(P.ofuroPibbleOrelha, [0.2, 0.17, 0.2], [s * 0.7, 0.68, 0.05], [0, 0, -s * 0.5], 16); f.rolo(P.ofuroPibbleOrelha, [[s * 0.68, 0.74, 0.08], [s * 0.9, 0.62, 0.14], [s * 1.0, 0.4, 0.2], [s * 0.98, 0.2, 0.24]], 0.17, 0.07, 10, 12); f.bola(P.ofuroPibbleClaro, [0.35, 0.28, 0.24], [s * 0.255, -0.24, 0.74], undefined, 20);
-        f.tubo(P.pibbleTraco, [[0, -0.09, 0.985], [s * 0.2, -0.12, 1.0], [s * 0.42, -0.27, 0.93], [s * 0.47, -0.4, 0.82]], 0.02, 12, 6); for (const [x, y] of [[0.2, -0.24], [0.3, -0.31], [0.15, -0.34]] as const) f.bola(P.pibblePeloEscuro, [0.018, 0.018, 0.012], [s * x, y, 0.965], undefined, 6);
+        for (const [x, y] of [[0.2, -0.13], [0.29, -0.12], [0.24, -0.195]] as const) f.bola(P.pibblePeloEscuro, [0.017, 0.017, 0.012], naBochechaDoPibble(s, x, y, 0.002), undefined, 6);
       }
+      f.bola(P.ofuroPibbleClaro, FOCINHO.R, FOCINHO.C, undefined, 20);
       f.bola(P.pibblePeloEscuro, [0.17, 0.115, 0.1], [0, -0.03, 0.965], undefined, 18); f.bola(0xffffff, [0.05, 0.024, 0.016], [-0.05, 0.03, 1.045], undefined, 8);
       pezinhos(f, P.pibblePata, P.pibbleRosa, 0.38, 0.2); espuma(f, [[0, 0.98, 0.08, 0.27], [-0.25, 0.92, 0.16, 0.2], [0.25, 0.93, 0.1, 0.21], [0.08, 1.16, 0.06, 0.17], [-0.12, 1.12, 0.12, 0.13], [-0.4, 0.8, 0.24, 0.12], [0.42, 0.82, 0.2, 0.11], [0.02, 0.88, 0.36, 0.15]]);
     },
     braco: () => bracinho(P.pibblePelo, 0.4, 0.155, (f) => { f.bola(P.pibblePata, [0.165, 0.14, 0.165], [0, -0.42, 0.05], undefined, 12); }, P.pibbleRosa),
-    rosto: { R: BOLA, ax: 0.5, ay: 0.12, tam: 0.15, blush: null, boca: { C: [0, -0.3, 0.7], R: [0.4, 0.26, 0.27], ay: -0.5, l: 0.36, lingua: true, cor: P.pibbleTraco, r: 0.018 } },
+    rosto: { R: BOLA, ax: 0.5, ay: 0.12, tam: 0.15, blush: null, boca: (f, h) => {
+      // o sorriso de cachorro: o fio do nariz e as duas curvas subindo pelas bochechas (caindo para os lados, liam como boca triste)
+      const feliz = h === 'feliz', k = h === 'sono' ? 0.84 : 1, na = (x: number, y: number, folga: number): P3 => naBochechaDoPibble(1, x, y, folga); f.tubo(P.pibbleTraco, [na(0, -0.12, 0), na(0, -0.17, 0.004), na(0, -0.228, 0.008)], 0.016, 6, 6);
+      if (h === 'susto') { f.bola(P.ofuroBoca, [0.07, 0.08, 0.04], na(0, -0.295, 0), [0.3, 0, 0], 14); return; }
+      if (h !== 'sono') { f.bola(P.ofuroBoca, feliz ? [0.15, 0.13, 0.05] : [0.1, 0.085, 0.045], [0, feliz ? -0.325 : -0.29, 1.015], [0.25, 0, 0], 18); f.bola(P.ofuroLingua, feliz ? [0.095, 0.1, 0.045] : [0.066, 0.075, 0.04], [0, feliz ? -0.385 : -0.325, 1.04], [0.2, 0, 0], 14); }
+      for (const s of [-1, 1]) f.tubo(P.pibbleTraco, ([[0.004, -0.225], [0.05, -0.272], [0.12, -0.292], [0.2, -0.288], [0.285, -0.25], [0.35, -0.185], [0.38, -0.115]] as const).map(([x, y]) => naBochechaDoPibble(s, x * k, y + (1 - k) * -0.1, 0.01)), 0.018, 20, 6);
+    } },
   },
 
   // o Noel: o leque de penas aberto atrás, a pelanca, a viseira do bar de sucos e o avental
@@ -278,6 +285,14 @@ const MOLDES: Record<QuemEntra, Molde> = {
 
 const prontos = new Map<QuemEntra, Bichinho>();
 /** `leve`: a versão da tina que fica na mata (vista de longe, com menos gomos; não entra na lista dos prontos) */
+/** o focinho do Pibble, entre as duas bochechas */
+const FOCINHO = { C: [0, -0.22, 0.88] as P3, R: [0.22, 0.17, 0.17] as P3 };
+/** um ponto na pele das bochechas e do focinho do Pibble (as sardas e o sorriso assentam nela) */
+function naBochechaDoPibble(s: number, x: number, y: number, folga: number): P3 {
+  const pele = (cx: number, cy: number, cz: number, a: number, b: number, c: number): number => { const q = 1 - ((x - cx) / a) ** 2 - ((y - cy) / b) ** 2; return q > 0 ? cz + c * Math.sqrt(q) : 0; }, { C, R } = FOCINHO;
+  return [s * x, y, Math.max(pele(0.255, -0.24, 0.74, 0.35, 0.28, 0.24), pele(C[0], C[1], C[2], R[0], R[1], R[2])) + folga];
+}
+
 export function bichinho(quem: QuemEntra, leve = 1): Bichinho {
   const ja = leve === 1 ? prontos.get(quem) : undefined; if (ja) return ja; const m = MOLDES[quem], k = DETALHE[HOSPEDES.indexOf(quem)] * leve, f = new ForjaDoOfuro(k); forjaDosBracos = k; m.corpo(f);
   const b: Bichinho = { corpo: f.geometria(), braco: m.braco(), rosto: Object.fromEntries(HUMORES.map((h) => [h, carinha(m.rosto, h, k)])) as Record<Humor, THREE.BufferGeometry>, ombro: m.ombro ?? [0.86, -0.16, 0.28], repouso: m.repouso ?? 0.5, topo: m.topo }; if (leve === 1) prontos.set(quem, b); return b;

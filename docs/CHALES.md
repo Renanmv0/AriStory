@@ -521,6 +521,9 @@ pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/
 
 ## O que já custou foto
 
+- **Risco de bochecha que cai do nariz para os lados vira BOCA TRISTE** (o Ari reparou no Pibble do chaveiro e do ofurô). A
+  bochecha de buldogue só se lê com o risco dando a volta inteira nela, como no Pibble do aeroporto; em figura pequena, o fio do
+  nariz e o sorriso subindo pelas bochechas.
 - **Castor não pode lembrar rato** (o Ari tem fobia): cara larga de bochecha gorda, os dois dentões, a orelha miúda e, na
   frente de tudo, o RABO DE REMO xadrez. Foto de perto a cada mudança.
 - **Árvore alta só no `−X` e no `−Z`**: uma bétula de 4 m tapava o Seu Toco dali a 7 m. A árvore que ele rói é nova e baixa
