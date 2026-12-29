@@ -20,7 +20,7 @@ O destino da viagem dos bebitos.
 > onde nós pegaríamos um táxi para esse chalé. Ainda não decidi o nome do condomínio de chalés, ou do resort no caso.
 
 **Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas, a pescaria, a CACHOEIRA
-ACIMA e o OFURÔ LOTADO); o CHALÉ VIP, a CASA GRANDE com o dono do
+ACIMA e o OFURÔ LOTADO) e o PEDIDO DO DIA; o CHALÉ VIP, a CASA GRANDE com o dono do
 condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** NO JOGO desde 2026-12-25, junto com a viagem
 (`docs/VIAGEM-DOS-BEBITOS.md`). Os atalhos do ambiente de teste continuam:
 
@@ -29,6 +29,7 @@ condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** NO JOGO desde 2026
 - `…/?aeroporto&chales&chegada` toca a **cena de abertura** outra vez (sem isso ela só toca uma vez por save); `&semChegada` pula;
 - `…/?aeroporto&chales&vip` abre dentro do Chalé VIP; `…/?aeroporto&chales&chaveiros` dá um de cada chaveiro (a chave junto);
 - `…/?aeroporto&ofuro` abre direto no Ofurô Lotado;
+- `…/?aeroporto&chales&semChegada&pedido=esconde` abre com o **pedido do dia** que se quer ver (os ids estão em `pedidoDoDia/pedidos.ts`);
 - `…/?aeroporto&cachoeira` abre direto na subida da Cachoeira Acima; `…/?aeroporto&chales&semChegada&em=-0.7,34.2`, no pé dela;
 - a chave é a da viagem (`VIAGEM_NO_JOGO = true` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
 - chega-se de táxi, vindo do aeroportinho da cidade de lá (`docs/AEROPORTINHO.md`): o táxi para no estacionamento de terra, e a cena de
@@ -348,6 +349,30 @@ gosta), a Rubina (a melhor amiga dele, a partir de fotos que ficam FORA do repos
 - **No celular o dedo é lido pelos eventos de TOQUE**, e não pelos de ponteiro: segurar parado para mirar é um toque longo, que o Safari cancela.
 - **Provisório**: todas as falas, os gritos em balão, a placa, as missões e as memórias "Cabe mais um" e "De terno no ofurô".
 
+### O pedido do dia (feito em 2026-12-29)
+
+Pedido dele: "Por enquanto, quem faz pedido são os 5 moradores, ou o Nemésio, ou o Aquino, ou o Gravetinho, ou a Dona Tora, ou o seu Toco."
+Um morador por dia deixa um recado na **caixinha da entrada**, pede uma coisinha simples e paga **uma ficha**: sempre há um motivo para passar lá.
+
+- **Quinze pedidos, três de cada um**: *Seu Toco* (os óculos, a marmita que está com a Dona Tora, os três cones), *Dona Tora* (a colher de pau, os três
+  lenços que o vento levou, o pão de mel para o Seu Aquino), *Gravetinho* (o barquinho de papel, as três pedras mágicas, o **esconde-esconde** com ele),
+  *Nemésio* (o monóculo que caiu pela janela, o censo do resort — olhar, contar e voltar com o número —, o memorando para o Seu Aquino, que está na
+  mesma mesa) e *Seu Aquino* (a gravata de peixinhos, dar bom dia para a Lurdes, a carpa da fonte, e as três folhas do relatório).
+- **As contas**: os cinco se revezam, então cada um pede uma vez a cada cinco dias, e o mesmo pedido só volta em quinze (com a coisa noutro lugar). O dia
+  vira à meia-noite do aparelho. Antes de conhecer o Seu Aquino, só os três castores pedem. Uma ficha por dia, uma vez só, nos dois aparelhos: o save
+  guarda números que só crescem, com a data na frente (`estado.ts`), porque os progressos de dois aparelhos se juntam pelo maior. Aparelho com o relógio
+  atrasado vale pelo último dia que o save viu.
+- **Dois jeitos de começar**: ler o recado (a bandeirinha da caixinha fica em pé quando há um novo) ou falar direto com quem pede (o rótulo dele muda).
+  O próximo passo aparece no cartãozinho do canto e no diário, só dentro do resort.
+- **Cada recado é um papel**, na letra de quem escreveu (`recados.ts`, com o pintor das cartinhas da árvore dos desejos): o do Seu Toco foi mordido, o da
+  Dona Tora tem florzinha, o do Gravetinho é o mapa do resort do avesso, o do Nemésio molhou e o do Seu Aquino tem o carimbo "É SÉRIO".
+- **O que se procura brilha** no chão, no vão entre as trilhas (`LOCAIS`, em `world/chales/pedidoDoDiaPlanta.ts`), e depois vai na mão de quem joga até a entrega.
+- **Fica até o fim do dia**: o Seu Toco de óculos, os cones em volta da árvore. O Nemésio fica sem o monóculo até ele voltar.
+- **Onde está o código**: `src/eventos/chales/pedidoDoDia/` (`pedidos` os textos e as regras, `estado` o save e a conversa, `recados` os papéis, `noResort` a
+  caixinha, as coisas e o esconde-esconde) e `src/world/chales/pedidoDoDia.ts` (as peças). As cenas de cada morador perguntam `conversar(g, quem, …)` antes
+  da prosa de sempre. Pedido novo: uma ficha em `PEDIDOS` (três por morador, para o rodízio de quinze fechar) e, se for coisa nova, uma peça.
+- **Provisório**: todos os textos dos quinze, o nome "Lurdes" da carpa da fonte e as memórias "Boa vizinhança" e "Já são de casa".
+
 ### O Chalé VIP (parte 3, o lugar feito)
 
 - **por fora** (`src/world/chales/chaleVip.ts`, medidas em `VIP` na `planta.ts`), no alto do lado de lá, perto da cachoeira: a
@@ -469,6 +494,7 @@ pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/
 `node scripts/cachoeiraCena.mjs /tmp/ca`, ela na tela (`SO=fora|pe|jogar|subir|lugares`, `CEL=1` com toque de verdade, `SEMENTE=`, `QUEM=renan`).
 `node scripts/ofuro.mjs`, a física e o balanço do Ofurô Lotado sem navegador (`N=` partidas por robô), e `node scripts/ofuroCena.mjs /tmp/of`, ele na tela
 (`SO=fora|beira|jogar|robo|fotos`, `CEL=1` em pé, `CEL=deitado`).
+`node scripts/pedidoDoDia.mjs /tmp/pd`, o pedido do dia (`SO=regras|lugares|jogar|recados`, `QUAIS=esconde,censo`, `CEL=1`, `QUEM=renan`).
 
 ## O que já custou foto
 

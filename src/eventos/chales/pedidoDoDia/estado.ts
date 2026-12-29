@@ -19,7 +19,7 @@ import { CHAMADO, DO, MORADORES, PRO, indiceDoDia, montarOPedido, numeroDoDia, t
 const QUAL = 'pedido:qual', FASE = 'pedido:fase', ACHADOS = 'pedido:achados', FEITOS = 'pedido:feitos';
 export type Fase = 'novo' | 'aceito' | 'feito'; const FASES: readonly Fase[] = ['novo', 'aceito', 'feito'];
 /** o que o teste mexe: o dia do calendário e qual dos quinze */
-export const depuracaoDoPedido = { dia: null as string | null, indice: null as number | null };
+export const depuracaoDoPedido = { dia: null as string | null, indice: null as number | null, /** o teste das outras conversas do resort o cala */ desligado: false };
 
 type Contas = Pick<GameAPI, 'stat' | 'bump' | 'flag'>;
 const subirAte = (g: Contas, k: string, v: number): void => { const d = v - g.stat(k); if (d > 0) g.bump(k, d); };
@@ -28,7 +28,7 @@ let guardado: { chave: string; p: PedidoDeHoje } | null = null;
 
 /** o pedido de hoje (`null` antes de o Gravetinho receber os dois) */
 export function pedidoDeHoje(g: Pick<GameAPI, 'stat' | 'flag'>): Hoje | null {
-  if (!g.flag(RECEBIDOS)) return null;
+  if (depuracaoDoPedido.desligado || !g.flag(RECEBIDOS)) return null;
   const q = g.stat(QUAL), f = g.stat(FASE), m = g.stat(ACHADOS); let dia = depuracaoDoPedido.dia ?? hoje(), data = Number(dia.replace(/-/g, ''));
   // (o relógio deste aparelho está atrás do outro, ou voltou: vale o último dia que o save viu, senão o pedido nunca seria aceito)
   const visto = Math.floor(f / 10); if (visto > data) { data = visto; const t = String(visto); dia = `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6)}`; }
@@ -57,7 +57,10 @@ export const NOME_NA_FALA = (q: Linha[0]): string => (q === 'A' ? A : q === 'R' 
 
 /** o que esta pessoa tem a ver com o pedido AGORA (`null`: a conversa de sempre) */
 export type Vez = 'pede' | 'pega' | 'entrega' | 'conta' | null;
+/** quem nunca conversou com ele ouve primeiro a apresentação de sempre: ninguém pede favor a quem não conhece */
+export const APRESENTADO: Readonly<Record<Morador, string>> = { toco: 'chales:conheceu-o-toco', tora: 'chales:obra-pedida', gravetinho: 'chales:conheceu-o-gravetinho', nemesio: CONHECEU_O_DONO, aquino: CONHECEU_O_DONO };
 export function vezDe(g: GameAPI, m: Morador): Vez {
+  if (!g.flag(APRESENTADO[m])) return null;
   const h = pedidoDeHoje(g); if (!h || h.fase === 'feito') return null; const p = h.pedido;
   if (h.fase === 'novo') return p.de === m ? 'pede' : null;
   if (p.jeito === 'levar') return !h.achados ? (p.origem === m ? 'pega' : null) : p.destino === m ? 'entrega' : null;

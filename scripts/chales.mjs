@@ -38,6 +38,8 @@ p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.
 const abrir = async (q = '/?aeroporto&chales&semChegada', cena = 'chales') => {
   await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction((c) => window.jogo?.current?.def?.id === c && !window.jogo.transitioning, cena); await p.waitForTimeout(cena === 'chales' ? 500 : 50);
   await p.evaluate((quem) => {
+    // (o pedido do dia muda a conversa de quem é a vez: ele tem teste próprio, o `pedidoDoDia.mjs`)
+    if (window.aristoryAeroporto?.pedido) window.aristoryAeroporto.pedido.dep.desligado = true;
     const j = window.jogo; if (quem === 'renan' && j.playerName() !== 'Renan') j.swapCharacters();
     // ---- o relógio na mão: ninguém desenha fora da foto
     j.renderer.setAnimationLoop(null); const desenha = j.renderer.render.bind(j.renderer); let agora = false, passo = 0.05; j.renderer.render = (a, c) => { if (agora) desenha(a, c); }; j.clock.getDelta = () => passo;

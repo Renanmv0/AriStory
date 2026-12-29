@@ -4,6 +4,8 @@ import { FASES_DO_PRESENTE, FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO,
 import { CAPY_CONVIDOU, CAPY_DE_MOLHO, CAPY_EMBARCOU, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA } from './feriasDoCapy/fase';
 import { pedirViagem } from '../bebitoMobile/rota';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, CONHECEU_O_DONO, RECEBIDOS, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO } from '../chales/acesso';
+import { APRESENTADO, depuracaoDoPedido } from '../chales/pedidoDoDia/estado';
+import { TODOS } from '../chales/pedidoDoDia/pedidos';
 import { FORAM_AO_AEROPORTO, CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CENA_DA_CACHOEIRA, CENA_DO_OFURO, CENA_DOS_DESTINOS, DESTINO_VISTO, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
 
 /** o que a questzinha do zero desliga: ninguém convidou, ninguém viajou */
@@ -69,6 +71,8 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     return params.has('salinha') ? CENA_DA_SALINHA : CENA_DO_AEROPORTINHO;
   }
   if (params.has('chales') || params.has('cachoeira') || params.has('ofuro')) {
+    // `&pedido=esconde`: o pedido do dia que se quer ver (os ids em `pedidoDoDia/pedidos.ts`)
+    const pedido = TODOS.findIndex((p) => p.id === params.get('pedido')); if (pedido >= 0) { depuracaoDoPedido.indice = pedido; for (const f of Object.values(APRESENTADO)) g.setFlag(f); }
     // (quem abre direto no destino já voou até lá: o táxi de volta leva a um aeroportinho com avião)
     g.setFlag(VOANDO, false); g.setFlag(LA_NO_DESTINO); g.setFlag(CHEGARAM_NA_CIDADEZINHA); g.setFlag(CARIMBADOS); g.setFlag(MALAS_DESPACHADAS, false);
     if (params.has('chegada') || params.has('semChegada')) g.setFlag(RECEBIDOS, params.has('semChegada'));
