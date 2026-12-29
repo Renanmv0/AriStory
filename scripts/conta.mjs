@@ -12,7 +12,11 @@
  *   ninguém apertar nada;
  * - OUTRO APARELHO: B, do zero, entra e recebe o progresso de A sem pergunta;
  * - VAI E VOLTA: B joga, A volta para a aba e recebe o de B;
- * - OS DOIS MUDARAM: A joga sem internet, B joga com — o A pergunta (com o
+ * - ENQUANTO A CONTA RESPONDE: outro aparelho jogou, a internet demora, e as
+ *   fichas que se ganha nesse meio-tempo ficam (ao abrir e ao voltar para a
+ *   aba); no meio de um minigame nada recarrega;
+ * - OS DOIS MUDARAM: A joga sem internet, B joga com — o jogo JUNTA os dois
+ *   (`juntar.mjs` tem as contas); sem a base, o A pergunta (com o
  *   resumo dos dois); "o deste aparelho" vai para a conta e o de B fica no
  *   `anterior`; B, que não mexeu, recebe sozinho;
  * - ABA VELHA: A muda, B grava antes, e o A NÃO grava por cima — pergunta;
@@ -205,7 +209,24 @@ ok(await novaPagina(A), 'a página recarregou');
 ok(await carteira(A) === 117, `A agora tem R$ ${await carteira(A)} (o de B)`);
 await esperarEstado(A, 'em-dia');
 
+// ------------------------------------------------------------ enquanto a conta responde
+console.log('· enquanto a conta responde');
+const fichas = (page) => page.evaluate(() => window.jogo.roda().fichas);
+const outroJoga = (page) => page.evaluate((k) => { const t = JSON.parse(localStorage.getItem(k)), d = t.teste, s = JSON.parse(d.save); s.flags[`teste:la:${d.revisao}`] = true; d.save = JSON.stringify(s); d.revisao++; localStorage.setItem(k, JSON.stringify(t)); }, NUVEM);
+const demora = (page, ms) => page.evaluate((v) => (v ? localStorage.setItem('aristory.nuvemFalsa.demora', String(v)) : localStorage.removeItem('aristory.nuvemFalsa.demora')), ms);
+{
+  await A.evaluate(() => window.jogo.ganharFichas(3)); await A.evaluate(() => window.aristoryNuvem.enviar()); await outroJoga(A); await demora(A, 7000);
+  await A.goto(`${BASE}/?semNatal&cena=casa&contaFalsa&ritmo=600`); await A.waitForFunction(() => window.jogo?.roda && window.aristoryNuvem?.estado.tipo === 'carregando'); await A.evaluate(() => window.jogo.ganharFichas(5)); await marcar(A); await demora(A, 0);
+  ok(await novaPagina(A) && await fichas(A) === 8 && await A.evaluate(() => Object.keys(JSON.parse(localStorage.getItem('aristory.save.v1.conta')).flags).some((f) => f.startsWith('teste:la'))), `as fichas ganhas antes de a conta responder ficam, junto com o que veio de lá (${await fichas(A)})`);
+  await esperarEstado(A, 'em-dia'); await outroJoga(A); await A.evaluate(() => { window.jogo.lockPlayer(true); }); await marcar(A); await A.evaluate(() => window.aristoryNuvem.conferir()); e = await esperarEstado(A, 'esperando');
+  await A.evaluate(() => window.jogo.ganharFichas(4)); await espera(A, 2500); ok(e?.tipo === 'esperando' && (await estado(A))?.tipo === 'esperando' && await A.evaluate(() => window.__paginaVelha === true), 'no meio de um minigame nada troca, nada recarrega e nenhuma pergunta abre');
+  await A.evaluate(() => window.jogo.lockPlayer(false)); ok(await novaPagina(A) && await fichas(A) === 12, `acabou o minigame: junta, e as fichas dele ficam (${await fichas(A)})`); await esperarEstado(A, 'em-dia');
+  await levarNuvem(A, B); await marcar(B); await B.evaluate(() => window.aristoryNuvem.conferir()); ok(await novaPagina(B) && await fichas(B) === 12, `e o outro aparelho recebe (${await fichas(B)})`); await esperarEstado(B, 'em-dia'); await usar(A);
+}
+
 // ------------------------------------------------------------ os dois mudaram
+// (sem a BASE — um aparelho de antes dela — o jogo não sabe juntar, e pergunta)
+const semBase = (page) => page.evaluate((k) => { localStorage.removeItem(`${k}.nuvem.base`); localStorage.removeItem(`${k}.nuvem.indo`); const m = JSON.parse(localStorage.getItem(`${k}.nuvem`)); localStorage.setItem(`${k}.nuvem`, JSON.stringify({ ...m, hash: 'de-antes' })); }, SAVE);
 console.log('· os dois mudaram');
 await A.evaluate(() => localStorage.setItem('aristory.nuvemFalsa.semInternet', '1'));
 await A.evaluate(() => window.jogo.ganhar(1));
@@ -217,7 +238,7 @@ await usar(B);
 await B.evaluate(() => window.jogo.ganhar(2));
 await B.evaluate(() => window.aristoryNuvem.enviar());
 await levarNuvem(B, A);
-await A.evaluate(() => localStorage.removeItem('aristory.nuvemFalsa.semInternet'));
+await A.evaluate(() => localStorage.removeItem('aristory.nuvemFalsa.semInternet')); await semBase(A);
 await A.evaluate(() => window.aristoryNuvem.tique());
 e = await esperarEstado(A, 'perguntando');
 ok(e?.tipo === 'perguntando' && e.pergunta.motivo === 'os-dois-mudaram', `com a internet de volta, A pergunta (${e?.tipo} ${e?.pergunta?.motivo})`);
@@ -233,7 +254,7 @@ ok(doc?.anterior && JSON.parse(doc.anterior).carteira === 119, 'e o da conta fic
 await A.evaluate(() => window.jogo.setFlag('teste:conta:depois', true));
 await A.evaluate(() => window.aristoryNuvem.enviar());
 doc = (await nuvem(A)).teste;
-ok(doc?.revisao === 6 && doc?.anterior && JSON.parse(doc.anterior).carteira === 119,
+ok(doc?.anterior && JSON.parse(doc.anterior).carteira === 119,
   `o "anterior" continua guardado na gravação seguinte (revisão ${doc?.revisao})`);
 await levarNuvem(A, B);
 await marcar(B);
@@ -248,7 +269,7 @@ await esperarEstado(B, 'em-dia');
 // (a aba fecha depois de a conta guardar e antes de o jogo saber: a marca fica para trás)
 console.log('· o envio sem resposta');
 await usar(A);
-await A.evaluate(async (k) => { const m = localStorage.getItem(`${k}.nuvem`); window.jogo.setFlag('teste:indo'); await window.aristoryNuvem.enviar(); localStorage.setItem(`${k}.nuvem`, m); window.jogo.setFlag('teste:depois'); await window.aristoryNuvem.conferir(); }, SAVE);
+await A.evaluate(async (k) => { const m = localStorage.getItem(`${k}.nuvem`); window.jogo.setFlag('teste:indo'); let ida = null; const n = window.aristoryNuvem, anota = n.anotarQueVai.bind(n); n.anotarQueVai = (...x) => { anota(...x); ida = localStorage.getItem(`${k}.nuvem.indo`); }; await n.enviar(); n.anotarQueVai = anota; localStorage.setItem(`${k}.nuvem`, m); localStorage.setItem(`${k}.nuvem.indo`, ida); window.jogo.setFlag('teste:depois'); await window.aristoryNuvem.conferir(); }, SAVE);
 e = await esperarEstado(A, ['em-dia', 'perguntando']);
 doc = (await nuvem(A)).teste;
 ok(e?.tipo === 'em-dia' && JSON.parse(doc.save).flags['teste:depois'], `o jogo reconhece o que ele mesmo mandou, sem perguntar, e manda o resto (${e?.tipo})`);
@@ -261,7 +282,7 @@ await A.evaluate(() => window.jogo.ganhar(5));
 await usar(B);
 await B.evaluate(() => window.jogo.ganhar(50));
 await B.evaluate(() => window.aristoryNuvem.enviar());
-await levarNuvem(B, A);
+await levarNuvem(B, A); await semBase(A);
 await A.evaluate(() => window.aristoryNuvem.enviar());
 e = await esperarEstado(A, 'perguntando');
 doc = (await nuvem(A)).teste;

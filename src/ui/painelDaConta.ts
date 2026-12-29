@@ -28,7 +28,8 @@ function quandoFoi(ms: number): string {
 function resumoEmTexto(r: ResumoDoSave): string {
   if (r.vazio) return 'do começo, sem nada jogado';
   const memorias = r.memorias === 1 ? '1 memória' : `${r.memorias} memórias`;
-  return `${memorias} · R$ ${r.carteira.toLocaleString('pt-BR')} na carteira`;
+  const daRoda = r.fichas || r.chaveiros ? ` · ${r.fichas === 1 ? '1 ficha' : `${r.fichas} fichas`} · ${r.chaveiros === 1 ? '1 chaveiro' : `${r.chaveiros} chaveiros`}` : '';
+  return `${memorias} · R$ ${r.carteira.toLocaleString('pt-BR')} na carteira${daRoda}`;
 }
 
 const TITULO_DA_PERGUNTA: Record<PerguntaDaNuvem['motivo'], string> = {
@@ -127,7 +128,12 @@ export class PainelDaConta {
           <button class="sair">Sair da conta</button>`;
         break;
       case 'trazendo':
-        corpo = `${quem}<p class="estado">Trazendo o progresso da conta… o jogo vai recomeçar daqui a pouco.</p>`;
+        corpo = `${quem}<p class="estado">Trazendo o que vocês jogaram em outro aparelho… o jogo já volta.</p>`;
+        break;
+      case 'esperando':
+        corpo = `${quem}
+          <p class="estado">Outro aparelho também jogou.</p>
+          <p class="explica">Assim que vocês pararem um pouquinho, o jogo junta os dois progressos.</p>`;
         break;
       case 'erro':
         corpo = `${quem}

@@ -7,7 +7,8 @@
  *   navegador para o outro;
  * - quem entrou NESTE aparelho fica em `aristory.nuvemFalsa.conta`;
  * - `aristory.nuvemFalsa.semInternet` = '1' faz toda chamada falhar como sem
- *   internet.
+ *   internet;
+ * - `aristory.nuvemFalsa.demora` são os milissegundos de cada chamada.
  *
  * `?contaFalsa=ari` entra como outra conta (o uid é o nome dado).
  */
@@ -17,7 +18,10 @@ const NUVEM = 'aristory.nuvemFalsa';
 const CONTA = 'aristory.nuvemFalsa.conta';
 const SEM_INTERNET = 'aristory.nuvemFalsa.semInternet';
 
-const esperar = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, ms));
+/** a internet do celular na rua: cada conversa com a "nuvem" leva estes milissegundos (o teste escreve; de fábrica, 50) */
+const DEMORA = 'aristory.nuvemFalsa.demora';
+
+const esperar = (ms: number): Promise<void> => new Promise((r) => setTimeout(r, Number(localStorage.getItem(DEMORA)) || ms));
 
 function nuvem(): Record<string, DocDaNuvem> {
   try {
@@ -50,9 +54,11 @@ export function backendFalso(quem: string): BackendDaNuvem {
       localStorage.removeItem(CONTA);
     },
     async ler(id) {
+      // (o documento é o de quando o pedido chegou lá: a resposta é que demora)
+      const doc = nuvem()[id] ?? null;
       await esperar(50);
       conferirInternet();
-      return nuvem()[id] ?? null;
+      return doc;
     },
     async transacao(id, decidir) {
       await esperar(50);

@@ -142,6 +142,8 @@ export class Game implements GameAPI {
   private hot: Interactable | null = null;
   private cameraTarget: THREE.Object3D | null = null;
   private transitioning = false;
+  /** algum painel ou fala por cima do jogo, no último quadro */
+  private ocupado = false;
   /** o beijo esta ao alcance neste frame (checado no fim do frame anterior) */
   private podeBeijar = false;
   /**
@@ -393,6 +395,15 @@ export class Game implements GameAPI {
     return this.save.substituirPor(texto, guardarCopia);
   }
 
+  /**
+   * Ninguém no meio de nada? Só nessa hora a conta na nuvem troca o save (a página recarrega) ou abre a pergunta dela. O menu
+   * aberto vale, desde que não seja a pausa de um minigame ou de uma cena.
+   */
+  horaCalma(): boolean {
+    if (this.transitioning || !this.current || this.player.locked || this.trocaBloqueada || this.cameraDeCena()) return false;
+    return this.ui.menuOpen || !this.ocupado;
+  }
+
   /** outra aba do jogo gravou por cima desta? (`SaveState.outraAbaGravou`) */
   get abaVelha(): boolean { return this.save.abaVelha; }
   outraAbaGravou(): boolean { return this.save.outraAbaGravou(); }
@@ -641,6 +652,7 @@ export class Game implements GameAPI {
       this.ui.cadernoOpen ||
       this.ui.chaveiros.aberto ||
       this.transitioning;
+    this.ocupado = busy;
     this.input.blocked = busy || this.player.locked;
     this.ui.mostrarProximoPasso(!busy && !this.player.locked && !this.cameraDeCena());
 

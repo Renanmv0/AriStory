@@ -18,6 +18,8 @@ import type { BackendDaNuvem } from './tipos';
 export interface JogoDaNuvem {
   trocarSaveDaNuvem(texto: string, guardarCopia?: boolean): boolean;
   ligarPainelDaConta(nuvem: Nuvem): void;
+  /** ninguém no meio de um minigame, de uma cena ou de uma fala */
+  horaCalma(): boolean;
 }
 
 export function ligarNuvem(jogo: JogoDaNuvem, textoNaAbertura: string | null): Nuvem | null {
@@ -39,9 +41,11 @@ export function ligarNuvem(jogo: JogoDaNuvem, textoNaAbertura: string | null): N
       trocarSave: (texto, guardarCopia) => jogo.trocarSaveDaNuvem(texto, guardarCopia),
       saveDoZero: () => SaveState.textoDoZero(),
       recarregar: () => location.reload(),
+      calmo: () => jogo.horaCalma(),
     },
     carregar,
   );
+  try { nuvem.aberto = localStorage.getItem(CHAVE_DO_SAVE); } catch { /* sem storage */ }
   jogo.ligarPainelDaConta(nuvem);
   void nuvem.iniciar();
 

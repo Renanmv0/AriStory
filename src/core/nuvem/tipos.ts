@@ -17,7 +17,10 @@ export interface DocDaNuvem {
   revisao: number;
   /** quando foi gravado (ms) — só para mostrar na pergunta */
   quando: number;
-  /** em que aparelho foi gravado ("iPhone · Safari") — só para mostrar */
+  /**
+   * em que aparelho foi gravado ("iPhone · Safari"), e depois de um `#` a TRILHA: o fim do hash dos últimos saves que passaram
+   * pela conta, do mais novo ao mais velho. Mora aqui porque as regras do Firestore não aceitam campo novo.
+   */
   aparelho: string;
   /** o save que estava na nuvem antes de uma escolha "ficar com o deste aparelho" */
   anterior?: string;

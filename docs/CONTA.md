@@ -26,13 +26,20 @@
   "☁️ Conta — guardado".
 - Em outro aparelho, é só entrar com a mesma conta: o progresso vem, e o jogo
   recomeça já com ele.
-- **O jogo nunca troca um progresso por outro sem perguntar** quando os dois
-  lados têm coisa nova: jogou no celular sem internet e no computador; o
-  aparelho encontra a conta pela primeira vez com um progresso diferente; ou
-  o aparelho tem MENOS que a conta (o "Recomeçar", um save estragado). A
-  pergunta abre o menu sozinha, mostra os dois lados (memórias, carteira, de
+- **Jogou em dois aparelhos? O jogo JUNTA os dois** (desde 2026-12-29,
+  `core/nuvem/juntar.ts`): as fichas, o dinheiro e os chaveiros somam o que
+  cada um ganhou e gastou, as memórias e as compras são as dos dois, recorde
+  é o maior, e a roupa do corpo é a do aparelho na mão. Ele parte da BASE, o
+  save da última vez em que os dois estavam iguais (`…nuvem.base`).
+- **O jogo só pergunta quando não sabe juntar**: o aparelho encontra a conta
+  pela primeira vez com um progresso diferente; não há base; ou um dos lados
+  tem MENOS (o "Recomeçar", um save estragado). A pergunta abre o menu
+  sozinha, mostra os dois lados (memórias, carteira, fichas e chaveiros, de
   que aparelho e quando) e quem perde fica guardado: o do aparelho na cópia
   `…antes` (a mesma do backup), o da conta no campo `anterior` do documento.
+- **Nada disso acontece no meio de um minigame, de uma cena ou de uma fala**
+  (`Game.horaCalma`): o jogo espera a dupla parar, e só então recarrega ou
+  pergunta.
 - **Aparelho emprestado**: se uma conta NOVA (sem save) entra num aparelho
   que estava com outra conta, o jogo pergunta se o progresso é dela ("é meu:
   levar para a minha conta" ou "não é: começar do zero"). Assim o celular do
@@ -108,6 +115,7 @@ trocar de plano.
 |---|---|
 | `src/core/nuvem/Nuvem.ts` | o motor: quando vai, quando vem, quando pergunta |
 | `src/core/nuvem/tipos.ts` | o documento, a conta e o que o motor pede de um banco |
+| `src/core/nuvem/juntar.ts` | junta dois progressos que saíram do mesmo ponto (teste: `scripts/juntar.mjs`) |
 | `src/core/nuvem/firebase.ts` | o banco de verdade — o ÚNICO arquivo que importa o Firebase (entra por `import()` dinâmico; sem configuração, nem entra no build) |
 | `src/core/nuvem/nuvemFalsa.ts` | o banco de mentira dos testes (`?contaFalsa`) |
 | `src/core/nuvem/config.ts` | a configuração do Firebase (`null` = conta escondida) |
@@ -135,6 +143,16 @@ trocar de plano.
   (`…nuvem.indo`). Se o save da conta é esse mesmo, fui eu: a marca se acerta
   sem pergunta (antes, o jogo achava que era outro aparelho e parava de guardar
   até alguém responder).
+- **O DEFEITO DAS FICHAS QUE SUMIAM** (o Ari na Cachoeira Acima, 2026-12-29):
+  ao abrir o jogo e ao voltar para a aba, ele perguntava à conta e, quando a
+  resposta chegava, decidia com o save de ANTES da pergunta. Se outro aparelho
+  tinha jogado e a internet demorava, o progresso da conta entrava por cima do
+  que se ganhou no meio-tempo, sem aviso. Regra: depois de qualquer conversa
+  com a conta, o save do aparelho é lido DE NOVO.
+- **A TRILHA**: o campo `aparelho` do documento leva, depois de um `#`, o fim
+  do hash dos últimos oito saves (as regras do Firestore não aceitam campo
+  novo). Por ela o aparelho sabe que um envio sem resposta chegou, mesmo que
+  outro já tenha gravado depois — senão as mesmas fichas contariam duas vezes.
 - **Duas abas no MESMO aparelho** (`SaveState.outraAbaGravou`): elas dividem o
   save do navegador, e a antiga apagava o que se jogou na nova. Agora a que
   ficou para trás para de gravar, e recarrega com o progresso novo no primeiro
