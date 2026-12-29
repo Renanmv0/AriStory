@@ -1158,6 +1158,13 @@ body.touch-device .dialogue .next { right: 84px; }
   opacity: 0.85;
 }
 
+/* piscar os olhos (a viagem rápida): duas pálpebras curvas se fecham e se abrem depressa */
+.veil.pisca { background: none; opacity: 1; overflow: hidden; }
+.veil.pisca::before, .veil.pisca::after { content: ''; position: absolute; left: -30%; right: -30%; height: 76%; background: #1d1b2a; transition: transform 0.16s ease-in-out; }
+.veil.pisca::before { top: -14%; border-radius: 0 0 50% 50% / 0 0 26% 26%; transform: translateY(-101%); }
+.veil.pisca::after { bottom: -14%; border-radius: 50% 50% 0 0 / 26% 26% 0 0; transform: translateY(101%); }
+.veil.pisca.on::before, .veil.pisca.on::after { transform: none; }
+
 /* ------------------------------------------------- a dica da peça apontada */
 .dica-3d {
   position: fixed;

@@ -97,7 +97,7 @@ if (faz('onde')) {
 
 if (faz('vulto')) {
   const casa = { 'bebito:acharam-o-mapa': true, 'bebito:figurinha-casa': true, 'bebito:figurinha-parque': true, 'bebito:figurinha-clube': true };
-  await abrir(garagem(), 'frente-da-casa', { ...casa, 'escola-aberta': false }); await irAoCarro('frente:sair-de-carro'); await pronto(); let r = await ler(); await foto('vultos');
+  await abrir(garagem(), 'frente-da-casa', { ...casa, 'escola-aberta': false, 'viagem:capy-convidou': false }); await irAoCarro('frente:sair-de-carro'); await pronto(); let r = await ler(); await foto('vultos');
   ok(r.pode.join() === 'parque,clube' && r.vultos.join() === 'escola,aeroporto' && r.interroga === '???,???' && !/aeroporto|escola|gatito|férias|lição/i.test(r.texto + await p.evaluate(() => [...document.querySelectorAll('.mapa-do-bebito [aria-label]')].map((e) => e.getAttribute('aria-label')).join())), `antes do convite e da escola: ${r.vultos.join(' e ')} em vulto, ${r.interroga}, sem toque e sem nome`); await aperta('.mb-fechar');
   await abrir(garagem(), 'frente-da-casa', { 'escola-aberta': true, 'viagem:capy-convidou': true }); await irAoCarro('frente:sair-de-carro'); await pronto(); r = await ler(); ok(r.vultos.join() === 'aeroporto' && r.pode.includes('aeroporto') && r.pode.includes('escola'), 'com o convite, dá para ir ao vulto; e a escola, aberta, ganhou a figurinha');
   await aperta('.mb-lugar[data-lugar=aeroporto]'); await p.waitForTimeout(1000); ok((await ler()).placa === 'Vamos pro aeroporto', 'escolhido o vulto, a placa diz aonde vai'); await foto('vulto-escolhido'); await aperta('.mb-fechar');

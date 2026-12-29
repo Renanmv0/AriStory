@@ -6,6 +6,7 @@
  * As estradas saem todas de uma rotatória: qualquer viagem é a estrada de um lugar, a volta na rotatória e a estrada do outro.
  */
 import type { DestinoDeCarro } from '../eventos/bebitoMobile/rota';
+import type { LugarDoMapa } from '../eventos/viagemRapida';
 
 export interface Ponto { x: number; y: number }
 /** a folha na tela: larga (computador, celular deitado) ou em pé */
@@ -20,15 +21,17 @@ export interface Folha {
   dobras: number;
   /** os que já têm estrada, e os que ainda são só uma trilha pontilhada */
   lugares: readonly DestinoDeCarro[]; trilhas: readonly DestinoDeCarro[];
+  /** o postal da Villa Koi está colado na folha (`eventos/viagemRapida.ts`) */
+  postal?: boolean;
 }
 
 // em fração do mapa: [x, y, o quanto a estrada entorta]
-type Planta = { trevo: readonly [number, number]; rosa: readonly [number, number] } & Record<DestinoDeCarro, readonly [number, number, number]>;
-const LARGA: Planta = { trevo: [0.41, 0.53], casa: [0.155, 0.72, -0.16], parque: [0.2, 0.29, 0.2], escola: [0.525, 0.235, 0.14], clube: [0.62, 0.74, 0.2], aeroporto: [0.86, 0.27, 0.2], rosa: [0.9, 0.82] };
-const EM_PE: Planta = { trevo: [0.52, 0.5], casa: [0.34, 0.865, 0.14], parque: [0.755, 0.655, 0.14], escola: [0.27, 0.335, 0.16], clube: [0.235, 0.59, -0.1], aeroporto: [0.665, 0.155, 0.2], rosa: [0.86, 0.92] };
+type Planta = { trevo: readonly [number, number]; rosa: readonly [number, number] } & Record<LugarDoMapa, readonly [number, number, number]>;
+const LARGA: Planta = { trevo: [0.41, 0.53], casa: [0.155, 0.72, -0.16], parque: [0.2, 0.29, 0.2], escola: [0.525, 0.235, 0.14], clube: [0.62, 0.74, 0.2], aeroporto: [0.86, 0.27, 0.2], koi: [0.875, 0.775, 0], rosa: [0.9, 0.82] };
+const EM_PE: Planta = { trevo: [0.52, 0.5], casa: [0.34, 0.865, 0.14], parque: [0.755, 0.655, 0.14], escola: [0.27, 0.335, 0.16], clube: [0.235, 0.59, -0.1], aeroporto: [0.665, 0.155, 0.2], koi: [0.78, 0.405, 0], rosa: [0.86, 0.92] };
 const planta = (f: Folha): Planta => f.emPe ? EM_PE : LARGA;
 export const noMapa = (f: Folha, [x, y]: readonly number[]): Ponto => ({ x: f.mapa.x + x * f.mapa.w, y: f.mapa.y + y * f.mapa.h });
-export const lugarNoMapa = (f: Folha, l: DestinoDeCarro): Ponto => noMapa(f, planta(f)[l]);
+export const lugarNoMapa = (f: Folha, l: LugarDoMapa): Ponto => noMapa(f, planta(f)[l]);
 const raioDoTrevo = (f: Folha): number => Math.max(11, f.figura * 0.085);
 export const larguraDaEstrada = (f: Folha): number => Math.max(8, f.figura * 0.058);
 
@@ -39,7 +42,18 @@ function estrada(f: Folha, l: DestinoDeCarro): Ponto[] {
   for (let i = 0; i <= 48; i++) { const t = i / 48, u = 1 - t, a = u * u * u, q = 3 * u * u * t, s = 3 * u * t * t, z = t * t * t; r.push({ x: a * o.x + q * c1.x + s * c2.x + z * b.x, y: a * o.y + q * c1.y + s * c2.y + z * b.y }); }
   return r;
 }
-/** o caminho inteiro de um lugar ao outro, com a volta na rotatória pelo lado certo (o da direita) */
+/** o voo do aeroporto até o postal: um arco por cima do papel, da esquerda ou da direita conforme onde ele está colado */
+export function vooAteOPostal(f: Folha): Ponto[] {
+  const a = lugarNoMapa(f, 'aeroporto'), b = lugarNoMapa(f, 'koi'), lado = f.emPe ? 0.62 : -0.62, c = { x: (a.x + b.x) / 2 + f.figura * lado, y: (a.y + b.y) / 2 }, r: Ponto[] = [];
+  for (let i = 0; i <= 40; i++) { const t = i / 40, u = 1 - t; r.push({ x: u * u * a.x + 2 * u * t * c.x + t * t * b.x, y: u * u * a.y + 2 * u * t * c.y + t * t * b.y }); }
+  return r;
+}
+/** o caminho inteiro de um lugar ao outro, com a volta na rotatória pelo lado certo (o da direita); `voo` é de onde até onde ele é de avião */
+export function caminhoDoMapa(f: Folha, de: LugarDoMapa, para: LugarDoMapa): { pontos: Ponto[]; voo: readonly [number, number] | null } {
+  if (de !== 'koi' && para !== 'koi') return { pontos: caminho(f, de, para), voo: null };
+  const ar = vooAteOPostal(f), outro = de === 'koi' ? para as DestinoDeCarro : de as DestinoDeCarro, chao = outro === 'aeroporto' ? [] : caminho(f, outro, 'aeroporto'), tudo = [...chao, ...ar];
+  return de === 'koi' ? { pontos: tudo.reverse(), voo: [0, ar.length - 1] } : { pontos: tudo, voo: [chao.length, tudo.length - 1] };
+}
 export function caminho(f: Folha, de: DestinoDeCarro, para: DestinoDeCarro): Ponto[] {
   const o = noMapa(f, planta(f).trevo), r = raioDoTrevo(f), fora = (p: Ponto): boolean => Math.hypot(p.x - o.x, p.y - o.y) > r, ida = estrada(f, de).filter(fora).reverse(), volta = estrada(f, para).filter(fora);
   const ang = (p: Ponto): number => Math.atan2(p.y - o.y, p.x - o.x), a0 = ang(ida[ida.length - 1]); let a1 = ang(volta[0]); while (a1 > a0) a1 -= Math.PI * 2;
@@ -98,8 +112,11 @@ export function pintarOMapa(c: CanvasRenderingContext2D, f: Folha): void {
   const pes: Array<[number, number, number]> = [[o.x, o.y + R * 0.3, R * 0.75]]; for (const [x, y, rx, ry] of verde) for (let i = 0; i < 15; i++) { const a = rnd() * 6.283, r = Math.sqrt(rnd()) * 0.95, p = P(x + Math.cos(a) * rx * r, y + Math.sin(a) * ry * r); if (longeDe(p.x, p.y, passo * 0.8)) pes.push([p.x, p.y, passo * (0.6 + rnd() * 0.3)]); }
   pes.sort((a, b) => a[1] - b[1]).forEach((p) => copa(...p));
 
+  // ---- a linha tracejada do avião até o postal (que fica colado por cima da rosa dos ventos)
+  if (f.postal) { c.strokeStyle = '#5b8fc4'; c.lineWidth = Math.max(2, L * 0.26); c.setLineDash([L * 0.7, L * 0.62]); linha(c, vooAteOPostal(f)); c.stroke(); c.setLineDash([]); }
+
   // ---- a rosa dos ventos
-  const z = noMapa(f, planta(f).rosa), s = f.figura * 0.2; c.save(); c.translate(z.x, z.y); c.fillStyle = 'rgba(250, 243, 224, 0.86)'; c.strokeStyle = T.tinta; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, s * 1.06, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(0, 0, s * 0.93, 0, 7); c.globalAlpha = 0.5; c.stroke(); c.globalAlpha = 1;
+  const z = noMapa(f, planta(f).rosa), s = f.postal && !f.emPe ? 0 : f.figura * 0.2; c.save(); c.translate(z.x, z.y); c.fillStyle = 'rgba(250, 243, 224, 0.86)'; c.strokeStyle = T.tinta; c.lineWidth = 1.2; c.beginPath(); c.arc(0, 0, s * 1.06, 0, 7); c.fill(); c.stroke(); c.beginPath(); c.arc(0, 0, s * 0.93, 0, 7); c.globalAlpha = 0.5; c.stroke(); c.globalAlpha = 1;
   for (const [n, r] of [[4, 0.52], [0, 0.84]] as const) for (let i = 0; i < 4; i++) { c.save(); c.rotate(i * Math.PI / 2 + n * Math.PI / 16); for (const d of [-1, 1]) { c.beginPath(); c.moveTo(0, -s * r); c.lineTo(d * s * 0.15, -s * 0.15); c.lineTo(0, 0); c.closePath(); c.fillStyle = d < 0 ? (i === 0 && !n ? '#d8566f' : T.tinta) : T.bordaClara; c.fill(); c.lineWidth = 0.8; c.stroke(); } c.restore(); } c.restore();
   c.restore();
 

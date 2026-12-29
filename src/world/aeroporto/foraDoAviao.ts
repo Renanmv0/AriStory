@@ -26,7 +26,7 @@ import { embasamento } from './patio';
 export type Lugar = 'chao' | 'pista' | 'voo';
 const SOLO = -AVIAO.porta.soleira;
 
-function marDeNuvens(): THREE.CanvasTexture {
+export function marDeNuvens(): THREE.CanvasTexture {
   return novaTextura('aero-mar-de-nuvens', 44, (c, s) => {
     const r = sorteio(808); c.fillStyle = '#a9cbe6'; c.fillRect(0, 0, s, s);
     const mancha = (x: number, y: number, t: number, cor: string, a: number): void => { for (const dx of [-s, 0, s]) for (const dy of [-s, 0, s]) { if (x + dx < -t || x + dx > s + t || y + dy < -t || y + dy > s + t) continue; const g = c.createRadialGradient(x + dx, y + dy, 0, x + dx, y + dy, t); g.addColorStop(0, cor.replace('A', String(a))); g.addColorStop(1, cor.replace('A', '0')); c.fillStyle = g; c.fillRect(x + dx - t, y + dy - t, t * 2, t * 2); } };
@@ -35,7 +35,7 @@ function marDeNuvens(): THREE.CanvasTexture {
 }
 
 /** uma nuvem fofa: bolotas numa malha só, chata embaixo */
-function geoNuvem(): THREE.BufferGeometry {
+export function geoNuvem(): THREE.BufferGeometry {
   const l: THREE.BufferGeometry[] = []; for (const [x, y, z, r] of [[0, 0.25, 0, 1.15], [1.15, 0.05, 0.2, 0.85], [-1.2, 0.0, -0.15, 0.9], [2.0, -0.2, 0, 0.55], [-2.05, -0.22, 0.1, 0.6], [0.45, 0.0, 0.85, 0.75], [-0.5, 0.05, -0.8, 0.8]] as const) l.push(new THREE.SphereGeometry(r, 14, 10).scale(1, 0.78, 1).translate(x, y, z)); const g = juntas(l), p = g.attributes.position; for (let i = 0; i < p.count; i++) if (p.getY(i) < -0.35) p.setY(i, -0.35 + (p.getY(i) + 0.35) * 0.25); g.computeVertexNormals(); return g;
 }
 

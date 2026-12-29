@@ -13,7 +13,7 @@ import { montarACorrida } from '../eventos/aeroporto/corridaDeCarrinho';
 import { montarOCeo } from '../eventos/aeroporto/ceo';
 import { oCapyNaFila } from '../eventos/aeroporto/feriasDoCapy/naViagem';
 import { montarTurmaDoSaguao, type TurmaDoSaguao } from '../eventos/aeroporto/turmaDoSaguao';
-import { CENA_DOS_DESTINOS, CHECKIN_FEITO, DESTINO_VISTO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, VOANDO } from '../eventos/ViagemDosBebitos';
+import { CENA_DOS_DESTINOS, CHECKIN_FEITO, DESTINO_VISTO, EMBARCADOS, MALAS_DESPACHADAS, NA_PORTA_DO_AVIAO, PASSOU_NA_SEGURANCA, TESTE_DO_AEROPORTO, VOANDO } from '../eventos/ViagemDosBebitos';
 import { PALETTE as P } from '../palette';
 import { carroElegante } from '../world/aeroporto/carrosElegantes';
 import { fundir, fundirComoFundo } from '../world/fundir';
@@ -146,7 +146,7 @@ export const aeroporto: SceneDef = {
       onInteract: async (g) => {
         // (na primeira vez que os dois pensam em sair)
         if (!g.flag('viagem:quase-saiu')) { g.setFlag('viagem:quase-saiu'); await conversa(g, [[A, 'Ainda dá tempo de voltar pra casa e esquecer tudo.'], [R, 'Esquecer a viagem?'], [A, 'Não! Esquecer o que eu esqueci de pôr na mala.']]); }
-        const deNovo = g.flag(CHECKIN_FEITO) || g.flag(MALAS_DESPACHADAS);
+        const deNovo = TESTE_DO_AEROPORTO && (g.flag(CHECKIN_FEITO) || g.flag(MALAS_DESPACHADAS));
         const i = await g.ask('Sair pro estacionamento?', ['Sair', 'Ficar', ...(deNovo ? ['(Teste) Começar o aeroporto de novo'] : [])]);
         if (i === 0) { g.som('porta'); g.goTo('estacionamento-do-aeroporto', 'do-saguao'); return; }
         if (i !== 2) return;

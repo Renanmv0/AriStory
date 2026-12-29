@@ -17,6 +17,7 @@ const DO_ZERO = [CAPY_CONVIDOU, CAPY_EMBARCOU, CAPY_DE_MOLHO, FALOU_NA_FILA, FAL
  *   ?aeroporto&estrada            a viagem de carro, de casa até o aeroporto (dirige quem o jogador controla)
  *   ?aeroporto&mapa               a garagem de casa, do lado do carro, com tudo aberto: o mapa de destinos desde a primeira vez,
  *                                 com o aeroporto ainda em "???" (o Capy já convidou; a figurinha dele vem na volta de lá)
+ *   ?aeroporto&rapida             a garagem, com a viagem rápida aberta no mapa (já foram à Villa Koi)
  *   ?aeroporto&estacionamento     o estacionamento, com o carro na vaga do coração
  *   ?aeroporto&destinos           a sala dos destinos, com a ilhinha ainda embrulhada em nuvem; `&visto`, já aberta
  *   ?aeroporto&chales             o destino: os chalés do rio (`docs/CHALES.md`)
@@ -52,6 +53,10 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
   if (params.has('mapa')) {
     for (const f of [...DO_ZERO, 'bebito:acharam-o-mapa']) g.setFlag(f, false);
     g.setFlag('escola-aberta'); g.setFlag(CAPY_CONVIDOU); carroNoAeroporto(false); return 'frente-da-casa';
+  }
+  if (params.has('rapida')) {
+    for (const f of [RECEBIDOS, CAPY_CONVIDOU, FORAM_AO_AEROPORTO, CHEGARAM_NA_CIDADEZINHA, CARIMBADOS, DESTINO_VISTO, 'escola-aberta']) g.setFlag(f);
+    g.setFlag(LA_NO_DESTINO, false); g.setFlag(VOANDO, false); carroNoAeroporto(false); return 'frente-da-casa';
   }
   if (params.has('estrada')) {
     carroNoAeroporto(false);

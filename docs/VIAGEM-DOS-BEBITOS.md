@@ -413,3 +413,22 @@ folheto e a explicação do Seu Aquino leem dali.
 **O que já custou foto:** o vão de um portal que TOCA a borda da forma não é `hole` (a triangulação falha e a parede sai maciça): é o
 contorno em ferradura. Janela aberta numa parede pintada precisa do furo NA PAREDE, e a vista mora para lá dela. E, na cena de assoprar, as
 nuvens subiam na frente do Renan: a câmera foi para o alto, a ~125° dos dois.
+
+## A viagem rápida
+
+O Ari pediu um jeito de ir e voltar depressa, "sem ficar muito fora do que é o jogo"; o jeito é do Renan (2026-12-29): "uma
+cutscene super rápida, mostrando 1 segundo no táxi, 1 no avião e um no Bebito Mobile… essa seria a opção de viagem rápida, mas
+ainda poderíamos ir pelo caminho normal".
+
+- **Abre** quando os dois são recebidos na Villa Koi (`RECEBIDOS`): a primeira ida é sempre a inteira. Vale para todo lugar que
+  eles já conhecem, também do parque ao clube (só o corte do Bebito), e do aeroporto direto para qualquer um.
+- **Onde se escolhe**: no mapa do carro, a placa laranja "Viagem rápida" ao lado da verde (tecla R), e a Villa Koi num postal com
+  a linha tracejada do avião (para lá só há a rápida: a de sempre é ir ao aeroporto). Nos chalés, com o Caramelo do táxi: ele
+  abre o mesmo mapa.
+- **A cena** (`scenes/viagemRapida.ts`, ~5,5 s): táxi, avião e Bebito de verdade, com a dupla dentro. Indo, tudo passa da esquerda
+  para a direita; voltando, ao contrário: os cortes emendam. Entre um e outro os olhos piscam (o véu `'pisca'`, `Ui.fade`), e é
+  de olhos fechados que o corte seguinte se prepara. O fundo e a placa verde do corte do Bebito são do lugar aonde vão.
+- **O save muda na partida** (`partirRapido`): quem recarrega no meio abre a página já no destino (`chegadaRapida`). O Bebito vai
+  junto: indo para a Villa Koi, fica na vaga do aeroporto.
+- As falas são PROVISÓRIAS: "Dá pra ir num piscar de olhos" / "Pisquei. Chegamos?" e a do primo do atalho, do Caramelo.
+- O teste: `node scripts/viagemRapida.mjs /tmp/vr`; para ver, `?aeroporto&rapida`.

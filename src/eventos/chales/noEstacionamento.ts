@@ -8,6 +8,9 @@ import { Particulas } from '../../world/particulas';
 import type { CameraDePerto, Relogio, Tomada } from '../aeroporto/ajudantes';
 import { A, CARAMELO as C, prosaDePerto, R } from '../aeroporto/prosa';
 import { EmCena, type Passo } from '../aeroportinho/oCaramelo';
+import { escolherAVolta } from '../bebitoMobile/partida';
+import { mapaDoBebitoNestaPagina } from '../BebitoMobile';
+import { viagemRapidaLiberada } from '../viagemRapida';
 import { CENA_DO_TAXI, CHEGANDO_DE_TAXI, CHEGARAM_NA_CIDADEZINHA, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA } from '../ViagemDosBebitos';
 
 /**
@@ -43,7 +46,7 @@ export function taxiNoEstacionamento(w: WorldBuilder, { cam, t }: { cam: CameraD
   const prompt = w.interact({
     id: 'chales:taxi', x: DELE.x - 0.3, z: DELE.z + 0.9, radius: 1.35, label: 'Falar com o Caramelo do táxi', icon: '🚕', highlight: taxi.group, priority: 1,
     onInteract: async (g) => {
-      let vai = false; await prosaDePerto(g, cam, { bicho: c, x: DELE.x, z: DELE.z, rosto: 0.98, giro: DELE.giro, frente: -0.75, longe: 1.1, lado: 1 }, async () => { await ele.falas(g, PAPO[papos++ % 2]); vai = await g.ask('Voltar pro aeroportinho de táxi?', ['Voltar', 'Ficar mais um pouco']) === 0; if (vai) await ele.falas(g, [[A, 'Tchau, rio.'], [C, 'Ele volta. Ele só sabe passar.', 'esperar']]); else await ele.falas(g, [[C, 'Isso! Fica! Eu também fico!', 'orgulho']]); }); c.tarefa = 'esperar'; if (!vai) return;
+      let vai = false, rapida = false; await prosaDePerto(g, cam, { bicho: c, x: DELE.x, z: DELE.z, rosto: 0.98, giro: DELE.giro, frente: -0.75, longe: 1.1, lado: 1 }, async () => { await ele.falas(g, PAPO[papos++ % 2]); const pode = viagemRapidaLiberada(g) && mapaDoBebitoNestaPagina(), i = await g.ask('Voltar pro aeroportinho de táxi?', ['Voltar', ...(pode ? ['Viagem rápida'] : []), 'Ficar mais um pouco']); rapida = pode && i === 1; vai = i === 0; if (rapida) await ele.falas(g, [[C, 'Rápida? Eu tenho um primo que conhece um atalho!', 'orgulho']]); else if (vai) await ele.falas(g, [[A, 'Tchau, rio.'], [C, 'Ele volta. Ele só sabe passar.', 'esperar']]); else await ele.falas(g, [[C, 'Isso! Fica! Eu também fico!', 'orgulho']]); }); c.tarefa = 'esperar'; if (rapida) { await escolherAVolta(g); return; } if (!vai) return;
       g.lockPlayer(true); await g.escurecerTela(true); g.setFlag(LA_NO_DESTINO); g.setFlag(CHEGARAM_NA_CIDADEZINHA); g.setFlag(MALAS_DESPACHADAS, false); g.setFlag(TAXI_DE_VOLTA); g.setCameraOmbro(null); g.goTo(CENA_DO_TAXI);
     },
   });

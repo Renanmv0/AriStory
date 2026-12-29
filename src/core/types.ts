@@ -679,7 +679,7 @@ export interface GameAPI {
    * a cortina da troca: `'digital'` é o clarão de tela de computador, o de
    * entrar e sair do laboratório.
    */
-  goTo(sceneId: string, entry?: string, veu?: 'digital'): void;
+  goTo(sceneId: string, entry?: string, veu?: 'digital' | 'pisca'): void;
   /** camera passa a seguir outro objeto; null volta pro jogador */
   focusCamera(target: THREE.Object3D | null): void;
   /**
@@ -1346,7 +1346,7 @@ export interface GameAPI {
    * estilo `'sono'` é o de dormir — devagar, com a luazinha e o "zzz" — e é
    * por baixo dele que a cena faz a noite passar.
    */
-  escurecerTela(escuro: boolean, estilo?: 'sono'): Promise<void>;
+  escurecerTela(escuro: boolean, estilo?: 'sono' | 'pisca'): Promise<void>;
   releaseCompanion(x: number, z: number, facing?: number): void;
   /** troca quem o jogador controla */
   swapCharacters(): void;

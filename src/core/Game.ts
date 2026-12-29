@@ -1126,11 +1126,11 @@ export class Game implements GameAPI {
     this.audio.play(nome, qual);
   }
 
-  goTo(sceneId: string, entry?: string, veu?: 'digital'): void {
+  goTo(sceneId: string, entry?: string, veu?: 'digital' | 'pisca'): void {
     if (this.transitioning) return;
     this.transitioning = true;
     // o clarão digital tem o som dele, que a cena toca; a porta é das portas
-    if (veu !== 'digital') this.audio.play('porta');
+    if (!veu) this.audio.play('porta');
     void (async () => {
       await this.ui.fade(true, veu);
       this.build(sceneId, entry);
@@ -3079,7 +3079,7 @@ export class Game implements GameAPI {
     return this.dancaLentaDaDupla.voltinha();
   }
 
-  escurecerTela(escuro: boolean, estilo?: 'sono'): Promise<void> {
+  escurecerTela(escuro: boolean, estilo?: 'sono' | 'pisca'): Promise<void> {
     return this.ui.fade(escuro, estilo);
   }
 
