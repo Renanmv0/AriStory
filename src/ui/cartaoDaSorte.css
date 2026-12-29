@@ -47,6 +47,8 @@
 /* enquanto dá para pular, os botões de andar e agir saem do caminho do dedo; e o aviso de memória desce para baixo da bolsa */
 body.touch-device:has(.pular-a-bolota) .touch { display: none; }
 body:has(.bolsa-da-sorte) .toasts { top: calc(68px + env(safe-area-inset-top)); }
+/* a bolsa de passagem mora mais embaixo: os avisos descem com ela */
+body:has(.bolsa-da-sorte.de-passagem) .toasts { top: calc(140px + env(safe-area-inset-top)); }
 .clarao-da-sorte { position: fixed; inset: 0; z-index: 30; pointer-events: none; background: radial-gradient(circle at 50% 46%, #fffdf6 0%, #fff3d2 55%, #ffe6b0 100%); animation: clarear 0.62s ease-out forwards; }
 @keyframes clarear { 0%, 28% { opacity: 1; } to { opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .cartao-da-sorte, .cartao-da-sorte i, .bolsa-da-sorte .mudou img { animation: none; } }

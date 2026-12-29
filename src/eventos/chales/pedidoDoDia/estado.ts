@@ -29,11 +29,13 @@ let guardado: { chave: string; p: PedidoDeHoje } | null = null;
 /** o pedido de hoje (`null` antes de o Gravetinho receber os dois) */
 export function pedidoDeHoje(g: Pick<GameAPI, 'stat' | 'flag'>): Hoje | null {
   if (!g.flag(RECEBIDOS)) return null;
-  const dia = depuracaoDoPedido.dia ?? hoje(), data = Number(dia.replace(/-/g, '')), n = numeroDoDia(dia), q = g.stat(QUAL);
+  const q = g.stat(QUAL), f = g.stat(FASE), m = g.stat(ACHADOS); let dia = depuracaoDoPedido.dia ?? hoje(), data = Number(dia.replace(/-/g, ''));
+  // (o relógio deste aparelho está atrás do outro, ou voltou: vale o último dia que o save viu, senão o pedido nunca seria aceito)
+  const visto = Math.floor(f / 10); if (visto > data) { data = visto; const t = String(visto); dia = `${t.slice(0, 4)}-${t.slice(4, 6)}-${t.slice(6)}`; }
+  const n = numeroDoDia(dia);
   const indice = depuracaoDoPedido.indice ?? (Math.floor(q / 100) === data ? q % 100 : indiceDoDia(n, g.flag(CONHECEU_O_DONO))), chave = `${dia}/${indice}`;
   if (guardado?.chave !== chave) guardado = { chave, p: montarOPedido(n, indice) };
-  const f = g.stat(FASE), m = g.stat(ACHADOS);
-  return { ...guardado.p, data, fase: Math.floor(f / 10) === data ? FASES[f % 10] : 'novo', achados: Math.floor(m / 100) === data ? m % 100 : 0 };
+  return { ...guardado.p, data, fase: visto === data ? FASES[f % 10] : 'novo', achados: Math.floor(m / 100) === data ? m % 100 : 0 };
 }
 export const quantosFaltam = (h: Hoje): number => h.locais.filter((_l, i) => !(h.achados & (1 << i))).length;
 /** já dá para entregar? (o censo não tem o que juntar: é só voltar com o número) */
@@ -44,7 +46,7 @@ export function achar(g: GameAPI, i: number): void { const h = pedidoDeHoje(g); 
 /** a ficha: uma só por dia, gravada antes de qualquer festa */
 export function pagar(g: GameAPI): void {
   const h = pedidoDeHoje(g); if (!h || h.fase !== 'aceito') return;
-  subirAte(g, FASE, h.data * 10 + 2); g.bump(FEITOS); g.setFlag(`pedido:de-${h.pedido.de}`); g.ganharFichas(1); mostrarBolsaUmPouco(g.roda()); g.som('fichaDaSubida'); g.toast('1 ficha pra roda', '📬'); g.soltarCoracoes(3);
+  subirAte(g, FASE, h.data * 10 + 2); g.bump(FEITOS); g.setFlag(`pedido:de-${h.pedido.de}`); g.ganharFichas(1); mostrarBolsaUmPouco(g.roda()); g.som('fichaDaSubida'); g.soltarCoracoes(3);
   if (g.stat(FEITOS) === 1) g.unlock({ id: 'chales-pedido', title: 'Boa vizinhança', place: NOME_DO_RESORT, note: 'Alguém deixou um recado na caixinha da entrada, e os dois resolveram. Amanhã tem outro.', icon: '📬' });
   else if (MORADORES.every((m) => g.flag(`pedido:de-${m}`))) g.unlock({ id: 'chales-pedidos-todos', title: 'Já são de casa', place: NOME_DO_RESORT, note: 'Os castores, o peixe e o urso: todo mundo do condomínio já pediu um favor pra eles dois.', icon: '🏡' });
 }

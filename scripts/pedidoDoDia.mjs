@@ -68,7 +68,7 @@ if (faz('regras')) {
 }
 const liberar = () => p.evaluate(() => { const j = window.jogo; j.setFlag('chales:recebidos'); j.setFlag('chales:dono'); });
 /** o dia e o pedido que o teste quer (um dia novo para cada um: a conta do save só cresce) */
-const marcar = (i) => p.evaluate(async (i) => { const d = window.aristoryAeroporto.pedido.dep; d.indice = i; d.dia = `2027-02-${String(i + 1).padStart(2, '0')}`; await window.andar(14); const h = window.aristoryAeroporto.pedido.hoje(); return { id: h.pedido.id, jeito: h.pedido.jeito, de: h.pedido.de, origem: h.pedido.origem, destino: h.pedido.destino, fase: h.fase, locais: h.locais }; }, i);
+let mes = '02'; const marcar = (i) => p.evaluate(async ([i, mes]) => { const d = window.aristoryAeroporto.pedido.dep; d.indice = i; d.dia = `2027-${mes}-${String(i + 1).padStart(2, '0')}`; await window.andar(14); const h = window.aristoryAeroporto.pedido.hoje(); return { id: h.pedido.id, jeito: h.pedido.jeito, de: h.pedido.de, origem: h.pedido.origem, destino: h.pedido.destino, fase: h.fase, locais: h.locais }; }, [i, mes]);
 const situacao = () => p.evaluate(() => { const j = window.jogo, h = window.aristoryAeroporto.pedido.hoje(); return { fase: h.fase, achados: h.achados, fichas: j.roda().fichas, mao: ['ari', 'renan'].length, rotulos: Object.fromEntries(j.current.world.interactables.filter((i) => /toco|tora|gravetinho$|fonte|recados|dono|nemesio/.test(i.id)).map((i) => [i.id.replace(/.*:/, ''), i.label])) }; });
 
 if (faz('lugares')) {
@@ -81,12 +81,13 @@ if (faz('lugares')) {
 
 if (faz('recados')) {
   await abrir(); await liberar();
-  for (const i of [0, 3, 6, 9, 12, ...(process.env.TODOS ? [1, 2, 4, 5, 7, 8, 10, 11, 13, 14] : [])]) { const h = await marcar(i); if (h.fase !== 'novo') continue; const foi = await viver('chales:recados', { fotos: /carta/ }); const s = await situacao(); ok(foi && s.fase === 'aceito', `o recado de ${h.de} (${h.id}) abre na tela e fica combinado`); if (!process.env.SEM_FOTOS) await p.screenshot({ path: `${OUT}/depois-${h.id}.png` }); const { rename } = await import('node:fs/promises'); if (!process.env.SEM_FOTOS) await rename(`${OUT}/recados-carta${CEL ? '-cel' : ''}.png`, `${OUT}/recado-${h.id}${CEL ? '-cel' : ''}.png`).catch(() => {}); }
+  for (const i of process.env.TODOS ? Array.from({ length: 15 }, (_, k) => k) : [0, 3, 6, 9, 12]) { const h = await marcar(i); if (h.fase !== 'novo') continue; const foi = await viver('chales:recados', { fotos: /carta/ }); const s = await situacao(); ok(foi && s.fase === 'aceito', `o recado de ${h.de} (${h.id}) abre na tela e fica combinado`); if (!process.env.SEM_FOTOS) await p.screenshot({ path: `${OUT}/depois-${h.id}.png` }); const { rename } = await import('node:fs/promises'); if (!process.env.SEM_FOTOS) await rename(`${OUT}/recados-carta${CEL ? '-cel' : ''}.png`, `${OUT}/recado-${h.id}${CEL ? '-cel' : ''}.png`).catch(() => {}); }
 }
 
 if (faz('jogar')) {
+  mes = '03';
   const ONDE = { toco: 'chales:toco', tora: 'chales:tora', gravetinho: 'chales:gravetinho', nemesio: 'casa-grande:nemesio', aquino: 'casa-grande:dono' }, dentro = (m) => m === 'nemesio' || m === 'aquino';
-  await abrir(); await liberar(); const DE_SEMPRE = (await situacao()).rotulos; let fichas = (await situacao()).fichas, feitos = 0;
+  await abrir(); await liberar(); await p.evaluate(async () => { const d = window.aristoryAeroporto.pedido.dep; d.dia = '2027-02-28'; d.indice = 4; await window.andar(14); }); const DE_SEMPRE = (await situacao()).rotulos; let fichas = (await situacao()).fichas, feitos = 0;
   const cena = () => p.evaluate(() => window.jogo.current.def.id), ir = async (m) => { const quer = dentro(m) ? 'casa-grande' : 'chales'; if ((await cena()) === quer) return; await p.evaluate(([c, e]) => { void window.jogo.goTo(c, e); }, [quer, quer === 'chales' ? 'casa-grande' : undefined]); for (let i = 0; i < 60; i++) { if (await p.evaluate(async (c) => { await window.andar(4); return window.jogo.current?.def?.id === c && !window.jogo.transitioning; }, quer)) break; await p.waitForTimeout(40); } await p.evaluate(() => window.andar(20)); };
   const falar = async (m, op = {}) => { await ir(m); return viver(ONDE[m], { fotos: /./, ...op }); };
   for (let i = 0; i < 15; i++) {
@@ -99,9 +100,11 @@ if (faz('jogar')) {
     if (h.jeito === 'levar') foi &&= await falar(h.destino); else if (h.jeito === 'esconde') { foi &&= await viver('chales:gravetinho', { fotos: null }); await p.evaluate(() => window.andar(40)); foi &&= await viver('chales:achei-o-gravetinho'); }
     else if (h.jeito === 'contar') { const cs = await p.evaluate(() => window.aristoryAeroporto.pedido.certo()); foi &&= await falar(h.de, { quer: [String(cs + 1), String(cs - 1)].slice(0, 1) }); s = await situacao(); if (s.fase === 'feito') t += ' PAGOU O NÚMERO ERRADO'; foi &&= await falar(h.de, { quer: [String(cs)] }); } else foi &&= await falar(h.de);
     s = await situacao(); feitos++; ok(foi && !t && s.fase === 'feito' && s.fichas === fichas + 1, `${h.id} (${h.de}, ${h.jeito}, ${pelaCaixa ? 'pela caixinha' : 'falando direto'}): ${fichas} → ${s.fichas} ficha${t}`); await devolvido(`depois de ${h.id}`, true); fichas = s.fichas;
+    if (['oculos', 'cones'].includes(h.id) && !process.env.SEM_FOTOS) { await viver('chales:toco', { fotos: /01/ }); await (await import('node:fs/promises')).rename(`${OUT}/toco-fala-01${CEL ? '-cel' : ''}.png`, `${OUT}/depois-${h.id}${CEL ? '-cel' : ''}.png`); }
     await p.evaluate(() => window.andar(14)); s = await situacao(); const mudou = Object.entries(s.rotulos).filter(([k, v]) => DE_SEMPRE[k] && v !== DE_SEMPRE[k] && k !== 'recados'); if (mudou.length) ok(false, `os prompts de sempre voltam (${JSON.stringify(mudou)})`);
   }
-  if (!QUAIS) { ok(await memoria('chales-pedido') && await memoria('chales-pedidos-todos'), 'as duas memórias: o primeiro favor, e os cinco ajudados'); await ir('toco'); await viver('chales:toco', { fotos: null }); ok((await situacao()).fichas === fichas, 'falar de novo com quem já foi ajudado não paga outra ficha'); const h = await p.evaluate(async () => { const d = window.aristoryAeroporto.pedido.dep; d.dia = '2027-03-20'; d.indice = null; await window.andar(14); return window.aristoryAeroporto.pedido.hoje().fase; }); ok(h === 'novo', 'e no dia seguinte tem recado novo'); }
+  { const r = await p.evaluate(async () => { const d = window.aristoryAeroporto.pedido.dep; d.dia = '2027-01-05'; d.indice = 0; await window.andar(14); return window.aristoryAeroporto.pedido.hoje().fase; }); ok(r === 'feito', `o relógio do aparelho atrasado não abre outro pedido (${r})`); }
+  if (!QUAIS) { ok(await memoria('chales-pedido') && await memoria('chales-pedidos-todos'), 'as duas memórias: o primeiro favor, e os cinco ajudados'); await ir('toco'); await viver('chales:toco', { fotos: null }); ok((await situacao()).fichas === fichas, 'falar de novo com quem já foi ajudado não paga outra ficha'); const h = await p.evaluate(async () => { const d = window.aristoryAeroporto.pedido.dep; d.dia = '2027-04-20'; d.indice = null; await window.andar(14); return window.aristoryAeroporto.pedido.hoje().fase; }); ok(h === 'novo', 'e no dia seguinte tem recado novo'); }
 }
 ok(!erros.length, `nenhum erro no console${erros.length ? ': ' + [...new Set(erros)].slice(0, 4).join(' | ') : ''}`);
 await browser.close(); console.log(falhas.length ? `\n${falhas.length} FALHA(S)` : '\nTudo certo.'); process.exit(falhas.length ? 1 : 0);
