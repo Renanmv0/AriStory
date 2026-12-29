@@ -178,8 +178,8 @@ function espalhar(semente: number, quantos: number, [x0, z0, x1, z1]: readonly [
     if (!pode(x, z) || lista.some((q) => Math.hypot(q.x - x, q.z - z) < min) || ja.some((q) => Math.hypot(q.x - x, q.z - z) < min * 0.8)) continue;
     lista.push({ x, z, e, giro, tipo });
   }
-  // (o que cairia em cima das carpas de pano e da fonte é sorteado, e só não nasce: o resto da mata não anda)
-  return lista.filter((q) => Math.hypot(q.x - LUGARES.carpas.x, q.z - LUGARES.carpas.z) > 0.75 && Math.hypot(q.x - LUGARES.fonte.x, q.z - LUGARES.fonte.z) > 1.75 && !noPocoDaSubida(q.x, q.z, 0.15));
+  // (o que cairia em cima das carpas de pano, da fonte e da tina do Ofurô Lotado é sorteado, e só não nasce: o resto da mata não anda)
+  return lista.filter((q) => Math.hypot(q.x - LUGARES.carpas.x, q.z - LUGARES.carpas.z) > 0.75 && Math.hypot(q.x - LUGARES.fonte.x, q.z - LUGARES.fonte.z) > 1.75 && Math.hypot(q.x - LUGARES.lotado.x - 0.4, q.z - LUGARES.lotado.z - 0.5) > 1.95 && !noPocoDaSubida(q.x, q.z, 0.15));
 }
 
 // ================================================================== a floresta montada

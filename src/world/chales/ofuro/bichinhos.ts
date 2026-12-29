@@ -277,9 +277,10 @@ const MOLDES: Record<QuemEntra, Molde> = {
 };
 
 const prontos = new Map<QuemEntra, Bichinho>();
-export function bichinho(quem: QuemEntra): Bichinho {
-  const ja = prontos.get(quem); if (ja) return ja; const m = MOLDES[quem], k = DETALHE[HOSPEDES.indexOf(quem)], f = new ForjaDoOfuro(k); forjaDosBracos = k; m.corpo(f);
-  const b: Bichinho = { corpo: f.geometria(), braco: m.braco(), rosto: Object.fromEntries(HUMORES.map((h) => [h, carinha(m.rosto, h, k)])) as Record<Humor, THREE.BufferGeometry>, ombro: m.ombro ?? [0.86, -0.16, 0.28], repouso: m.repouso ?? 0.5, topo: m.topo }; prontos.set(quem, b); return b;
+/** `leve`: a versão da tina que fica na mata (vista de longe, com menos gomos; não entra na lista dos prontos) */
+export function bichinho(quem: QuemEntra, leve = 1): Bichinho {
+  const ja = leve === 1 ? prontos.get(quem) : undefined; if (ja) return ja; const m = MOLDES[quem], k = DETALHE[HOSPEDES.indexOf(quem)] * leve, f = new ForjaDoOfuro(k); forjaDosBracos = k; m.corpo(f);
+  const b: Bichinho = { corpo: f.geometria(), braco: m.braco(), rosto: Object.fromEntries(HUMORES.map((h) => [h, carinha(m.rosto, h, k)])) as Record<Humor, THREE.BufferGeometry>, ombro: m.ombro ?? [0.86, -0.16, 0.28], repouso: m.repouso ?? 0.5, topo: m.topo }; if (leve === 1) prontos.set(quem, b); return b;
 }
 /** um hóspede inteiro e solto (para o retrato da fila e para a porta do ofurô) */
 export function bichinhoSolto(n: number, material: THREE.Material, humor: Humor = 'normal', abre = 0): THREE.Group {

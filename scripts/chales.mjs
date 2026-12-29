@@ -125,9 +125,9 @@ if (faz('visita')) {
     }
     return { paradas, maior, subiu, alem: alem[0] };
   };
-  const v = await visitar('visita', false); console.log(v.paradas.map((f) => `    ${f}`).join('\n')); ok(v.paradas.length === 7 && /PULANDO/.test(v.paradas[5]) && /barragem/.test(v.paradas[6]), `sete paradas, a cachoeira antes da barragem`);
+  const v = await visitar('visita', false); console.log(v.paradas.map((f) => `    ${f}`).join('\n')); ok(v.paradas.length === 8 && /LOTADO/.test(v.paradas[4]) && /PULANDO/.test(v.paradas[6]) && /barragem/.test(v.paradas[7]), `oito paradas, o ofurô lotado no meio e a cachoeira antes da barragem`);
   ok(v.subiu > 1.4 && v.maior < 0.3, `ele sobe ${v.subiu?.toFixed(2)} m de água aos pulos, sem estalo (o maior passo: ${v.maior.toFixed(2)} m)`); await devolvido('a visita', true);
-  const a = await visitar('pressa', true); ok(a.paradas.length === 7 && a.alem < 0.05, `passando a fala no meio do pulo, ele fica quieto na barragem (andou ${a.alem?.toFixed(3)} m)`); await devolvido('a visita com pressa', true);
+  const a = await visitar('pressa', true); ok(a.paradas.length === 8 && a.alem < 0.05, `passando a fala no meio do pulo, ele fica quieto na barragem (andou ${a.alem?.toFixed(3)} m)`); await devolvido('a visita com pressa', true);
 }
 
 if (faz('boia')) {

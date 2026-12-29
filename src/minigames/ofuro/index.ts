@@ -40,6 +40,8 @@ export class Ofuro {
   naVez: number; proximo: number; naVezTemFicha = false; proximoTemFicha = false;
   pontos = 0; t = 0; maior = 0; espera = 0; soltos = 0; abracos = 0; seguidos = 0; acabou = false; rabadas: number = RABADAS.comeca;
   readonly contas = { fichas: 0, porNivel: new Array<number>(MAIOR + 2).fill(0), sequencia: 0, rabadas: 0, ursos: 0 };
+  /** (soltar correndo não chama ficha mais depressa: entre uma e outra passa um tempo) */
+  private fichaDepoisDe = 0;
   private avisou = -9; private readonly sorte: () => number; private proximaFicha: number;
 
   constructor(readonly semente: number) { this.sorte = sorteio(semente); this.naVez = 0; this.proximo = this.sortear(0); this.proximaFicha = 9 + Math.floor(this.sorte() * 6); }
@@ -57,7 +59,7 @@ export class Ofuro {
   soltar(x: number): boolean {
     if (this.acabou || this.espera > 0) return false; const n = this.naVez, b = this.por(n, this.prende(x), NUVEM, this.naVezTemFicha); b.vy = -1.2; b.a = (this.sorte() - 0.5) * 0.25;
     this.soltos++; this.seguidos = 0; this.espera = ESPERA; this.naVez = this.proximo; this.naVezTemFicha = this.proximoTemFicha; this.proximo = this.sortear(this.soltos); this.proximoTemFicha = false;
-    if (this.soltos >= this.proximaFicha) { this.proximoTemFicha = true; this.proximaFicha = this.soltos + 24 + Math.floor(this.sorte() * 10); }
+    if (this.soltos >= this.proximaFicha && this.t >= this.fichaDepoisDe) { this.proximoTemFicha = true; this.fichaDepoisDe = this.t + 38; this.proximaFicha = this.soltos + 24 + Math.floor(this.sorte() * 10); }
     this.avisos.push({ tipo: 'soltou', b }); return true;
   }
   private por(n: number, x: number, y: number, ficha: boolean, comeca?: number): Hospede { const b = this.f.nova(n, x, y, RAIOS[n], comeca) as Hospede; b.ficha = ficha; b.fora = 0; b.nasceu = this.t; return b; }

@@ -60,6 +60,8 @@ export class Castor extends Funcionario {
   /** o barquinho na cabeça do filhote: a cena pode mandar um PULINHO nele (`pularOChapeu`) */
   private readonly chapeu = new THREE.Group();
   private pulo = 1; private ergue = 0; private readonly boca = new THREE.Group();
+  /** uma pancada só, já (a rabada do Ofurô Lotado): `aoBater` toca quando o rabo chega */
+  baterORabo(): void { this.batida = 1; }
   aoBater: (() => void) | null = null;
   aoRoer: (() => void) | null = null;
   private mordida = 0;

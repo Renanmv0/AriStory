@@ -86,6 +86,7 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   const F = LUGARES.fogueira; w.blockCircle(F.x, F.z, 0.62); for (const [x, z, giro, comp] of RODA) w.blockBox(F.x + x, F.z + z, comp / 2, 0.24, -giro); w.blockCircle(F.x + 1.75, F.z + 1.55, 0.28);
   const Mu = LUGARES.mural; w.blockBox(Mu.x, Mu.z, 2.55, 0.42, -Mu.giro);
   w.blockCircle(LUGARES.ofuro.x, LUGARES.ofuro.z, 1.3);
+  { const L = LUGARES.lotado, c = Math.cos(L.giro), s = Math.sin(L.giro); w.blockBox(L.x, L.z, 1.24, 0.8, -L.giro); w.blockCircle(L.x + c * 1.98 + s * 0.35, L.z - s * 1.98 + c * 0.35, 0.16); } // (a tina do Ofurô Lotado e o poste da plaquinha)
   w.blockBox(LUGARES.rede.x, LUGARES.rede.z, 1.75, 0.55, -LUGARES.rede.giro);
   // ---- a roda d'água: a beira do deque com a corda, o castor de madeira, o poste do caracol, o ninho e o lampião
   // (e a da vovó, a mesma máquina noutro trecho do rio)

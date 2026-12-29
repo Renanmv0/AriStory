@@ -68,6 +68,9 @@ const assentar = (p) => p.waitForTimeout(350);
 }
 for (const [nome, l, a] of [['em-pe', 390, 844], ['estreito', 320, 568], ['deitado', 740, 360]]) {
   const p = await pagina(l, a, true);
+  // com o menu FECHADO nada invisível pode pegar o dedo (o trilho já ficou vivo no meio da tela, mudando o volume e engolindo o manche)
+  const vivos = await p.evaluate(() => [...document.querySelectorAll('#ui *')].filter((e) => { const t = getComputedStyle(e), r = e.getBoundingClientRect(); if (t.pointerEvents === 'none' || t.visibility === 'hidden' || r.width < 2 || r.bottom < 0 || r.top > innerHeight) return false; let o = 1; for (let q = e; q; q = q.parentElement) o *= +getComputedStyle(q).opacity; return o < 0.05; }).map((e) => `${e.tagName}.${e.className}`));
+  ok(!vivos.length, `${nome}: com o menu fechado, nada invisível pega o dedo`, vivos);
   await p.tap('.menu-btn'); await p.waitForTimeout(700);
   const c = await p.locator('.menu .volume input').boundingBox(), x = (k) => c.x + 14 + (c.width - 28) * k, y = c.y + c.height / 2;
   const cdp = await p.context().newCDPSession(p), toque = (type, k) => cdp.send('Input.dispatchTouchEvent', { type, touchPoints: type === 'touchEnd' ? [] : [{ x: x(k), y }] });

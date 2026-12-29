@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import type { AguaDoRio } from '../../core/aguaDoRio';
 import type { GameAPI } from '../../core/types';
+import { naTina } from './ofuro/naBeira';
 import { misturar, pose } from '../../characters/poseLivre';
 import type { TarefaDoCastor } from '../../entities/bichos/chales/Castor';
 import { PALETTE as P } from '../../palette';
@@ -41,8 +42,8 @@ const PARADO = pose({}), TOCA = pose({ bracoD: { frente: 1.34, abre: -0.04 }, tr
 /** atrás do balcão: abaixado (só o chapéu passa do tampo), e em cima do caixote */
 const ABAIXADO = 0.0, EM_CIMA = RECEPCAO.caixote;
 
-export interface DaChegada { cam: CameraDePerto; t: Relogio; turma: TurmaDosCastores; agua: AguaDoRio; boia: THREE.Object3D; balcao: THREE.Object3D }
-export function chegadaDosChales(w: WorldBuilder, { cam, t, turma, agua, boia, balcao }: DaChegada): { update(dt: number): void } {
+export interface DaChegada { cam: CameraDePerto; t: Relogio; turma: TurmaDosCastores; agua: AguaDoRio; boia: THREE.Object3D; balcao: THREE.Object3D; /** a tina do Ofurô Lotado (a turma de molho se sacode quando ele a mostra) */ lotado: { oi(): void } }
+export function chegadaDosChales(w: WorldBuilder, { cam, t, turma, agua, boia, balcao, lotado }: DaChegada): { update(dt: number): void } {
   const G = turma.gravetinho, tora = turma.tora, sino = balcao.getObjectByName('sininho'), no = naRecepcao;
   const folhas = new Particulas(48, 0.1, 1, 4); folhas.malha.userData.semSombra = true; w.root.add(folhas.malha);
 
@@ -104,9 +105,13 @@ export function chegadaDosChales(w: WorldBuilder, { cam, t, turma, agua, boia, b
     const q3 = noPesqueiro(0.95, 0.32), p3 = noPesqueiro(2.0, 0.55), r3 = noPesqueiro(2.25, -0.5), c3 = noPesqueiro(-2.0, 1.15), o3 = noPesqueiro(-2, 0.4), a3 = noPesqueiro(1.0, 0); por(g, p3, r3, o3); porEle(q3[0], 0.035, q3[1], Math.atan2(c3[0] - q3[0], c3[1] - q3[1]), 'discursar'); corte({ de: V(c3[0], 0.72, c3[1]), para: V(a3[0], 0.72, a3[1]), fov: 50, fovEmPe: 66, fixa: true });
     await diz(g, [G_, 'Tem pescaria SEM ANZOL! O peixe come e dá tchau!'], true);
     // 4. o ofurô
-    const F = LUGARES.ofuro, f = { x: Math.sin(0.7), z: Math.cos(0.7) }, l = { x: f.z, z: -f.x }, noOfuro = (a: number, b: number, y: number): THREE.Vector3 => V(F.x + f.x * a + l.x * b, y, F.z + f.z * a + l.z * b);
+    const F = LUGARES.ofuro, L_LOTADO = LUGARES.lotado, f = { x: Math.sin(0.7), z: Math.cos(0.7) }, l = { x: f.z, z: -f.x }, noOfuro = (a: number, b: number, y: number): THREE.Vector3 => V(F.x + f.x * a + l.x * b, y, F.z + f.z * a + l.z * b);
     por(g, de(noOfuro(-1.95, 0.7, 0)), de(noOfuro(-2.0, -0.45, 0)), [F.x, F.z]); porEle(F.x + f.x * 0.25, 0.36, F.z + f.z * 0.25, 0.7, 'puxar-ar'); corte({ de: noOfuro(3.0, 0.7, 1.75), para: noOfuro(-0.2, 0, 0.98), fov: 46, fovEmPe: 62, fixa: true });
     await diz(g, [G_, 'Tem uma banheira quente no meio do MATO!'], true);
+    // 4b. a tina do Ofurô Lotado: ele em cima da beirada, e todo mundo lá dentro se sacode
+    const noLotado = (x: number, z: number, y: number): THREE.Vector3 => { const [a, b] = naTina(x, z); return V(a, y, b); }; lotado.oi(); g.som('ploft');
+    por(g, de(noLotado(-1.85, 1.3, 0)), de(noLotado(-0.95, 1.62, 0)), naTina(0, 0.4)); const bl = noLotado(0.62, 1.28, 0); porEle(bl.x, 0.02, bl.z, L_LOTADO.giro + 0.35, 'grande'); corte({ de: noLotado(1.0, 5.2, 1.7), para: noLotado(-0.25, 0.4, 1.02), fov: 44, fovEmPe: 64, fixa: true });
+    await diz(g, [G_, 'Tem um ofurô LOTADO que sempre cabe mais UM!'], true);
     // 5. o pai e a árvore
     const T0 = LUGARES.roendo; por(g, [T0.x - 2.95, T0.z - 0.3], [T0.x - 2.1, T0.z - 0.85], [T0.x, T0.z]); porEle(T0.x + 0.5, 0, T0.z + 0.66, 0.35, 'apontar'); corte({ de: V(T0.x + 2.2, 1.0, T0.z + 3.4), para: V(T0.x - 0.4, 0.95, T0.z + 0.1), fov: 50, fovEmPe: 64, fixa: true });
     await diz(g, [G_, 'Tem o meu PAI derrubando uma árvore! Faz tempo!'], true);

@@ -39,6 +39,7 @@ import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../world/moveisD
 import { NOME_DO_RESORT } from '../world/chales/nome';
 import { osPeixesDoAquino } from '../eventos/chales/osPeixes';
 import { DE_VOLTA, noPeDaCachoeira } from '../eventos/chales/cachoeira/noPe';
+import { DE_VOLTA_DO_OFURO, naBeiraDoOfuroLotado } from '../eventos/chales/ofuro/naBeira';
 import { POCO } from '../world/chales/pocoDaSubidaPlanta';
 
 /**
@@ -60,7 +61,7 @@ export const chales: SceneDef = {
   ambient: AMBIENTE,
   spawn: { x: LUGARES.portico.x + 1.4, z: LUGARES.portico.z, facing: Math.PI / 2 },
   // (quem sai do Chalé VIP pisa no deque, de costas para a porta)
-  entries: { 'da-cachoeira': DE_VOLTA, 'do-taxi': { x: DESCIDA.x, z: DESCIDA.z, facing: Math.PI / 2 }, 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
+  entries: { 'da-cachoeira': DE_VOLTA, 'do-ofuro': DE_VOLTA_DO_OFURO, 'do-taxi': { x: DESCIDA.x, z: DESCIDA.z, facing: Math.PI / 2 }, 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
   build(w) {
     const g = w.game, vento = new Vento();
     w.setBounds(LOTE.x0, LIMITES.z0, LIMITES.x1, POCO.z1);
@@ -94,7 +95,9 @@ export const chales: SceneDef = {
     const t0 = relogio(w), cam = new CameraDePerto(g, t0), comuns = { cam, t: t0, turma, agua: rio.agua };
     const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida }), capy = oCapyDeMolho(w, cam, t0), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group, noOfuro: capy.respeitar }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }), sorteDaVovo = rodaDaSorteNosChales(w, { roda: daVovo, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
     chaleVipPorFora(w, { cam, t: t0 });
-    const chegada = chegadaDosChales(w, { ...comuns, boia, balcao: recepcao });
+    // a tina do Ofurô Lotado, atrás do ofurô
+    const lotado = naBeiraDoOfuroLotado(w, { cam, t: t0 });
+    const chegada = chegadaDosChales(w, { ...comuns, boia, balcao: recepcao, lotado: lotado.tina });
     // o táxi espera do lado de fora do pórtico, no estacionamento de terra
     osPeixesDoAquino(w, { cam, t: t0, fonte, carpas });
     const taxi = taxiNoEstacionamento(w, { cam, t: t0 });
@@ -107,7 +110,7 @@ export const chales: SceneDef = {
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); carpas.update(dt); fonte.update(dt); capy.update(dt); animarFogueira(fogo, t); turma.update(dt);
-      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); sorteDaVovo.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); sorteDaVovo.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt); lotado.update(dt);
     });
   },
 };

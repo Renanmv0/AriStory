@@ -4,7 +4,7 @@ import { FASES_DO_PRESENTE, FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO,
 import { CAPY_CONVIDOU, CAPY_DE_MOLHO, CAPY_EMBARCOU, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA } from './feriasDoCapy/fase';
 import { pedirViagem } from '../bebitoMobile/rota';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, CONHECEU_O_DONO, RECEBIDOS, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO } from '../chales/acesso';
-import { FORAM_AO_AEROPORTO, CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CENA_DA_CACHOEIRA, CENA_DOS_DESTINOS, DESTINO_VISTO, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
+import { FORAM_AO_AEROPORTO, CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CENA_DA_CACHOEIRA, CENA_DO_OFURO, CENA_DOS_DESTINOS, DESTINO_VISTO, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
 
 /** o que a questzinha do zero desliga: ninguém convidou, ninguém viajou */
 const DO_ZERO = [CAPY_CONVIDOU, CAPY_EMBARCOU, CAPY_DE_MOLHO, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA, CHECKIN_FEITO, MALAS_DESPACHADAS, EMBARCADOS, VOANDO, LA_NO_DESTINO, CHEGARAM_NA_CIDADEZINHA, DESTINO_VISTO, FORAM_AO_AEROPORTO, 'viagem:carro-posto', 'bebito:figurinha-aeroporto'];
@@ -68,11 +68,12 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     if (params.has('taxi')) { g.setFlag(JA_FORAM_DE_TAXI, params.has('ja')); g.setFlag(TAXI_DE_VOLTA, params.has('volta')); return CENA_DO_TAXI; }
     return params.has('salinha') ? CENA_DA_SALINHA : CENA_DO_AEROPORTINHO;
   }
-  if (params.has('chales') || params.has('cachoeira')) {
+  if (params.has('chales') || params.has('cachoeira') || params.has('ofuro')) {
     // (quem abre direto no destino já voou até lá: o táxi de volta leva a um aeroportinho com avião)
     g.setFlag(VOANDO, false); g.setFlag(LA_NO_DESTINO); g.setFlag(CHEGARAM_NA_CIDADEZINHA); g.setFlag(CARIMBADOS); g.setFlag(MALAS_DESPACHADAS, false);
     if (params.has('chegada') || params.has('semChegada')) g.setFlag(RECEBIDOS, params.has('semChegada'));
     if (params.has('cachoeira')) return CENA_DA_CACHOEIRA;
+    if (params.has('ofuro')) return CENA_DO_OFURO;
     if (params.has('vip')) { g.setFlag(VIP_LIBERADO); return CENA_DO_VIP; }
     if (params.has('coracao')) { g.setFlag(CONHECEU_O_DONO); g.setFlag(TEM_A_CHAVE_DO_CORACAO); return CENA_DO_NOSSO_CHALE; }
     return params.has('casa') ? CENA_DA_CASA_GRANDE : CENA_DOS_CHALES;

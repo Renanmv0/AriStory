@@ -77,7 +77,7 @@ body.com-caderno .menu .botoes .caderno-btn { display: flex; }
 .menu .volume .trilho::before, .menu .volume .trilho::after { content: ''; position: absolute; inset: 14px 0; clip-path: polygon(0 58%, 1% 46%, 99% 2%, 100% 12%, 100% 88%, 99% 98%, 1% 66%); background: #dccbaa; }
 .menu .volume .trilho::after { background: linear-gradient(90deg, #7cc08a, #58a86c 55%, #e0a53a 78%, #d95a5f); -webkit-mask: linear-gradient(90deg, #000 var(--cheio), transparent 0); mask: linear-gradient(90deg, #000 var(--cheio), transparent 0); }
 .menu .volume.desligado .trilho::after { opacity: 0; }
-.menu .volume input { -webkit-appearance: none; appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; background: none; cursor: pointer; pointer-events: auto; touch-action: pan-y; }
+.menu .volume input { -webkit-appearance: none; appearance: none; position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; margin: 0; background: none; cursor: pointer; touch-action: pan-y; } /* sem `pointer-events: auto` aqui: ele herda do menu aberto; escrito, o trilho seguia vivo e invisível com o menu FECHADO, no meio da tela do celular, mudando o volume e engolindo o manche */
 .menu .volume input:focus-visible { outline: 3px solid #ffd978; outline-offset: 1px; border-radius: 12px; }
 .menu .volume input::-webkit-slider-runnable-track { height: 28px; background: none; }
 .menu .volume input::-moz-range-track { background: none; }

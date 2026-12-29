@@ -19,8 +19,8 @@ O destino da viagem dos bebitos.
 > personagens. Ainda quero adicionar coisas ao aeroporto […] Claro que no destino a gente vai chegar em um aeroporto menor,
 > onde nós pegaríamos um táxi para esse chalé. Ainda não decidi o nome do condomínio de chalés, ou do resort no caso.
 
-**Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas, a pescaria e a CACHOEIRA
-ACIMA); o CHALÉ VIP, a CASA GRANDE com o dono do
+**Estado: a etapa 1, o LUGAR; o gacha (os chaveiros, a roda d'água, as moedinhas, a pescaria, a CACHOEIRA
+ACIMA e o OFURÔ LOTADO); o CHALÉ VIP, a CASA GRANDE com o dono do
 condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** NO JOGO desde 2026-12-25, junto com a viagem
 (`docs/VIAGEM-DOS-BEBITOS.md`). Os atalhos do ambiente de teste continuam:
 
@@ -28,6 +28,7 @@ condomínio e o CHALÉ DO CORAÇÃO, por fora e por dentro.** NO JOGO desde 2026
 - `…/?aeroporto&chales&casa` abre dentro da casa grande (a primeira visita ao dono); `…&coracao`, no chalé dos dois, já com a chave;
 - `…/?aeroporto&chales&chegada` toca a **cena de abertura** outra vez (sem isso ela só toca uma vez por save); `&semChegada` pula;
 - `…/?aeroporto&chales&vip` abre dentro do Chalé VIP; `…/?aeroporto&chales&chaveiros` dá um de cada chaveiro (a chave junto);
+- `…/?aeroporto&ofuro` abre direto no Ofurô Lotado;
 - `…/?aeroporto&cachoeira` abre direto na subida da Cachoeira Acima; `…/?aeroporto&chales&semChegada&em=-0.7,34.2`, no pé dela;
 - a chave é a da viagem (`VIAGEM_NO_JOGO = true` em `src/eventos/ViagemDosBebitos.ts`): sem ela a cena nem é registrada;
 - chega-se de táxi, vindo do aeroportinho da cidade de lá (`docs/AEROPORTINHO.md`): o táxi para no estacionamento de terra, e a cena de
@@ -315,6 +316,38 @@ gosta), a Rubina (a melhor amiga dele, a partir de fotos que ficam FORA do repos
   segurada continua pulando.
 - **Provisório**: todas as falas, os gritos em balão, as missões, a marca da pista e as memórias "De baixo parecia pequena" e "A carpa que virou dragão".
 
+### Ofurô Lotado (o minigame, feito em 2026-12-29)
+
+**O pedido, palavra por palavra:**
+
+> Agora pode começar pelo minigame do ofurô lotado. Eu quero que seja extremamente bem feito, que tenha uma boa física, que seja muito detalhado e
+> bonitinho e intuitivo de se jogar. Quero que a premiação de fichas seja correta e que faça sentido, não seja tão poucas, não sejam muitas. E que os
+> desenhos das pessoinhas no ofurô seja muito bem feito. E os personagens que mais gostamos.
+
+- **O jogo**: um hóspede por vez, na nuvem de vapor em cima da tina. Arrasta (ou move o mouse, ou ← →) e solta: ele cai na água. **Dois iguais que se
+  encostam se abraçam e viram o hóspede seguinte, maior.** Transbordou, todo mundo pula para fora rindo e a partida acaba. Ninguém se machuca nem some.
+- **A ordem** (`HOSPEDES`, em `src/minigames/ofuro/index.ts`): patinho, Gravetinho, Pelusa, Josefina, Pibble, Noel, Gatito, Walter, Capy (com a boia de
+  unicórnio), Cookie e o Seu Aquino de touquinha. Dois Seu Aquinos se abraçam, a tina esvazia inteira e vem o prêmio grande.
+- **Onde**: na mata, atrás do ofurô redondo (`LUGARES.lotado`), uma tina de verdade com dez hóspedes de molho e a placa "LOTADO (cabe mais um)".
+  "🛁 Encher o ofurô" leva à cena dela (`ofuro-lotado`), que não pesa nos chalés. O Gravetinho mostra o lugar na visita-relâmpago.
+- **A física** (`src/minigames/ofuro/fisica.ts`): bolas macias num passo fixo de 1/120 s, com peso por tamanho, atrito, rolar, e a ÁGUA: o nível sobe com quem
+  entra, empurra para cima e freia. A mesma semente dá a mesma partida.
+- **A RABADA do Seu Toco** (F, ou o botão): sacode a tina e junta quem estava quase se encostando. Começa com uma, ganha outra a cada 18 hóspedes, guarda duas.
+- **O que ajuda a ler**: a linha pontilhada até onde ele cai, o anel que fica rosa quando vai haver abraço, quem vem depois, e a família inteira do lado,
+  com "?" em quem ainda não entrou. Nada de apertar na hora certa: dá para pensar o tempo que quiser.
+- **A tina FICA GUARDADA** (`aristory.ofuro-no-meio`): sair no meio, fechar o jogo ou recarregar, e ela está do jeito que ficou.
+- **Fichas**: na cabeça de um hóspede de vez em quando (paga no abraço dele), uma por hóspede grande que estreia na partida (do Gatito em diante), uma pelo
+  recorde e duas pela missão do dia (sete missões, `missoes.ts`). **Cada uma entra no save na hora.** A partida normal rende ~6 em ~3 min: ~2 por minuto, um pouco menos
+  que a pescaria com calma (~3), porque ninguém tem pressa aqui; quem solta correndo ganha menos (há um tempo mínimo entre duas fichas de cabeça).
+- **O balanço** (`scripts/ofuro.mjs`, partidas de cinco robôs): afobado ~3 fichas e ~520 pontos; normal ~6 e ~960; bom ~7 e ~1200; mestre ~8 e ~1400. O Seu
+  Aquino é raro de propósito.
+- **O código**: as regras em `src/minigames/ofuro/` (`fisica`, `index`, `missoes`, `piloto`), sem three; a cena em `src/scenes/ofuroLotado.ts`; quem a toca em
+  `src/eventos/chales/ofuro/` (`partida` manda, `hospedes` desenha os bichinhos em lote, `dupla` põe os dois e o Seu Toco, `naBeira` a entrada e a volta); as
+  peças em `src/world/chales/ofuro/` (`bichinhos`, `cenario`, `naMata`); a água em `src/core/aguaDoOfuro.ts`; o placar em `src/ui/placarDoOfuro.ts`.
+- **A água são três folhas**: o fundo saturado ATRÁS dos hóspedes, um véu fino na frente e a tampa. Uma folha só, na frente, lavava os rostos.
+- **No celular o dedo é lido pelos eventos de TOQUE**, e não pelos de ponteiro: segurar parado para mirar é um toque longo, que o Safari cancela.
+- **Provisório**: todas as falas, os gritos em balão, a placa, as missões e as memórias "Cabe mais um" e "De terno no ofurô".
+
 ### O Chalé VIP (parte 3, o lugar feito)
 
 - **por fora** (`src/world/chales/chaleVip.ts`, medidas em `VIP` na `planta.ts`), no alto do lado de lá, perto da cachoeira: a
@@ -434,6 +467,8 @@ e só a foto desenha — por isso a descida de um minuto roda em segundos.
 pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/pescariaCena.mjs /tmp/pc`, a pescaria na tela
 (`SO=primeira|manche`, `CEL=1`); `node scripts/cachoeira.mjs`, as regras da Cachoeira Acima sem navegador; e
 `node scripts/cachoeiraCena.mjs /tmp/ca`, ela na tela (`SO=fora|pe|jogar|subir|lugares`, `CEL=1` com toque de verdade, `SEMENTE=`, `QUEM=renan`).
+`node scripts/ofuro.mjs`, a física e o balanço do Ofurô Lotado sem navegador (`N=` partidas por robô), e `node scripts/ofuroCena.mjs /tmp/of`, ele na tela
+(`SO=fora|beira|jogar|robo|fotos`, `CEL=1` em pé, `CEL=deitado`).
 
 ## O que já custou foto
 

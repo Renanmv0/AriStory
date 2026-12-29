@@ -29,6 +29,7 @@ import { estradinhaDoTaxi } from './estradinhaDoTaxi';
 import { viagemRapida } from './viagemRapida';
 import { chales } from './chales';
 import { cachoeiraAcima } from './cachoeiraAcima';
+import { ofuroLotado } from './ofuroLotado';
 import { chaleVip } from './chaleVip';
 import { casaGrande } from './casaGrande';
 import { nossoChale } from './nossoChale';
@@ -46,7 +47,7 @@ export const SCENES: Record<string, SceneDef> = {
   [villaLobos.id]: villaLobos,
   ...(NATAL_NESTA_PAGINA ? {[ceiaDeNatal.id]:ceiaDeNatal} : {}),
   // a viagem dos bebitos: o aeroporto, a cidade de lá e os chalés (a chave em eventos/ViagemDosBebitos.ts)
-  ...(viagemNestaPagina() ? { [cachoeiraAcima.id]: cachoeiraAcima, [aeroporto.id]: aeroporto, [estacionamentoDoAeroporto.id]: estacionamentoDoAeroporto, [salaDosDestinos.id]: salaDosDestinos, [salaDeEmbarque.id]: salaDeEmbarque, [corredorDoAviao.id]: corredorDoAviao, [dentroDoAviao.id]: dentroDoAviao, [aeroportinho.id]: aeroportinho, [aeroportinhoPorDentro.id]: aeroportinhoPorDentro, [estradinhaDoTaxi.id]: estradinhaDoTaxi, [viagemRapida.id]: viagemRapida, [chales.id]: chales, [chaleVip.id]: chaleVip, [casaGrande.id]: casaGrande, [nossoChale.id]: nossoChale } : {}),
+  ...(viagemNestaPagina() ? { [cachoeiraAcima.id]: cachoeiraAcima, [ofuroLotado.id]: ofuroLotado, [aeroporto.id]: aeroporto, [estacionamentoDoAeroporto.id]: estacionamentoDoAeroporto, [salaDosDestinos.id]: salaDosDestinos, [salaDeEmbarque.id]: salaDeEmbarque, [corredorDoAviao.id]: corredorDoAviao, [dentroDoAviao.id]: dentroDoAviao, [aeroportinho.id]: aeroportinho, [aeroportinhoPorDentro.id]: aeroportinhoPorDentro, [estradinhaDoTaxi.id]: estradinhaDoTaxi, [viagemRapida.id]: viagemRapida, [chales.id]: chales, [chaleVip.id]: chaleVip, [casaGrande.id]: casaGrande, [nossoChale.id]: nossoChale } : {}),
   // a frente da casa do Ari (o jardim e a garagem do Bebito Mobile). Só se chega com a
   // chave do carro ligada (`eventos/BebitoMobile.ts`): sem ela, a porta da casa sai no parque
   [frenteDaCasa.id]: frenteDaCasa,

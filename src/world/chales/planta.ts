@@ -159,6 +159,8 @@ export const LUGARES = {
   portico: { x: -26.5, z: 21.5, giro: Math.PI / 2 },
   fogueira: { x: 12.2, z: 6.6 },
   ofuro: { x: -11.9, z: -7.6 },
+  /** a tina do Ofurô Lotado (o minigame), na clareirinha atrás do ofurô: de frente para a trilha e para a câmera */
+  lotado: { x: -14.3, z: -11.2, giro: 0.72 },
   rede: { x: -20.2, z: 8.0, giro: 0.72 },
   /** a prainha do remanso, de onde se vê a barragem */
   prainha: { x: -7.4, z: 21.6 },
