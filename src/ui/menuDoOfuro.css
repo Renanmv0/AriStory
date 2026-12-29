@@ -1,0 +1,75 @@
+/* o menu do Ofurô Lotado (`menuDoOfuro.ts`): o noren na porta, a plaquinha da missão, o que dá ficha e quem já entrou */
+.menu-do-ofuro { position: fixed; inset: 0; z-index: 70; display: flex; align-items: center; justify-content: center; box-sizing: border-box; padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); background: rgba(52, 32, 22, 0.42); color: #4a2f22; font-family: inherit; animation: menu-do-ofuro-fundo 0.2s ease-out; }
+.menu-do-ofuro *, .menu-do-ofuro *::before { box-sizing: border-box; }
+.menu-do-ofuro .casa { position: relative; display: flex; flex-direction: column; width: min(860px, 100%); max-height: 100%; padding: 15px; border-radius: 20px; background: repeating-linear-gradient(91deg, rgba(120, 70, 34, 0) 0 21px, rgba(120, 70, 34, 0.12) 22px 23px, rgba(120, 70, 34, 0) 24px 38px), #cf9a62; box-shadow: 0 18px 50px rgba(38, 20, 12, 0.45), inset 0 2px 0 #e9bf8c, inset 0 -4px 0 #a8713f; animation: menu-do-ofuro-sobe 0.34s cubic-bezier(0.25, 1.3, 0.5, 1); }
+@keyframes menu-do-ofuro-fundo { from { opacity: 0; } }
+@keyframes menu-do-ofuro-sobe { from { opacity: 0; transform: translateY(26px) scale(0.97); } }
+
+/* o noren: cinco panos pendurados numa vara, com as fendas entre eles */
+.menu-do-ofuro .noren { position: relative; z-index: 2; flex: none; display: flex; align-items: center; justify-content: center; height: 76px; margin: 0 18px -24px; border-radius: 3px 3px 0 0; border-top: 6px solid #7a4d2b; color: #fdf6e6; background: #2f5673; -webkit-mask: linear-gradient(#000 0 0) top / 100% 70% no-repeat, repeating-linear-gradient(90deg, #000 0 calc(20% - 4px), transparent calc(20% - 4px) 20%) left / calc(100% + 4px) 100%; mask: linear-gradient(#000 0 0) top / 100% 70% no-repeat, repeating-linear-gradient(90deg, #000 0 calc(20% - 4px), transparent calc(20% - 4px) 20%) left / calc(100% + 4px) 100%; }
+.menu-do-ofuro .noren::after { content: ''; position: absolute; inset: auto 0 7px; height: 4px; background: #fdf6e6; opacity: 0.75; }
+.menu-do-ofuro h2 { margin: 0 0 21px; font-size: 27px; font-weight: 900; line-height: 1; letter-spacing: -0.01em; }
+.menu-do-ofuro .fecha { position: absolute; z-index: 3; top: 10px; right: 10px; width: 44px; height: 44px; border: 0; border-radius: 13px; background: #a8485a; box-shadow: 0 3px 0 #6f2c39; color: #fff; font: 800 17px/1 'Nunito', sans-serif; cursor: pointer; }
+.menu-do-ofuro .fecha:active { transform: translateY(2px); box-shadow: 0 1px 0 #6f2c39; }
+
+.menu-do-ofuro .dentro { flex: 1 1 auto; min-height: 0; overflow: auto; display: grid; grid-template-columns: 1fr 1.12fr; gap: 0 26px; padding: 36px 24px 22px; border-radius: 9px; background: #fff8ea; box-shadow: inset 0 3px 9px rgba(120, 70, 34, 0.24); }
+.menu-do-ofuro .coluna { display: flex; flex-direction: column; min-width: 0; }
+.menu-do-ofuro p, .menu-do-ofuro h3 { margin: 0; }
+.menu-do-ofuro h3 { font-size: 16px; font-weight: 900; }
+.menu-do-ofuro .como { font-size: 15px; font-weight: 700; line-height: 1.35; }
+
+/* a plaquinha de madeira das casas de banho, de telhadinho, pendurada no cordão vermelho */
+.menu-do-ofuro .plaquinha { position: relative; margin: 21px 2px 0; filter: drop-shadow(0 4px 0 #b57b45) drop-shadow(0 7px 8px rgba(96, 54, 26, 0.3)); }
+.menu-do-ofuro .plaquinha .cordao { position: absolute; z-index: 1; left: 50%; top: -15px; width: 30px; height: 31px; margin-left: -15px; border: 4px solid #c9493f; border-bottom: 0; border-radius: 16px 16px 0 0; }
+.menu-do-ofuro .madeira { position: relative; padding: 33px 20px 15px; clip-path: polygon(50% 0, 100% 24px, 100% 100%, 0 100%, 0 24px); background: repeating-linear-gradient(3deg, rgba(150, 92, 44, 0) 0 12px, rgba(150, 92, 44, 0.13) 13px 14px, rgba(150, 92, 44, 0) 15px 25px), linear-gradient(#f2cf9a, #e8bd82); }
+.menu-do-ofuro .madeira h3 { text-align: center; color: #9b3a32; }
+.menu-do-ofuro .oque { display: flex; align-items: center; justify-content: center; gap: 12px; min-height: 66px; margin: 3px 0 7px; }
+.menu-do-ofuro .oque img { width: 66px; height: 66px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(94, 52, 38, 0.35)); }
+.menu-do-ofuro .oque p { max-width: 210px; font-size: 20px; font-weight: 900; line-height: 1.15; text-wrap: balance; }
+.menu-do-ofuro .barra { height: 15px; padding: 3px; border-radius: 9px; background: #8a5530; box-shadow: inset 0 2px 3px rgba(50, 24, 10, 0.45); }
+.menu-do-ofuro .barra i { display: block; height: 100%; border-radius: 6px; background: #6cc3c9; box-shadow: inset 0 3px 0 rgba(255, 255, 255, 0.45); }
+.menu-do-ofuro .feita .barra i { background: #f4b93c; }
+.menu-do-ofuro .pe { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 7px; font-size: 16px; font-variant-numeric: tabular-nums; }
+.menu-do-ofuro .pe b { font-weight: 900; }
+.menu-do-ofuro .premio { display: flex; align-items: center; font-weight: 800; white-space: nowrap; } .menu-do-ofuro .premio img { width: 27px; height: 27px; margin-right: -6px; } .menu-do-ofuro .premio span { margin-left: 13px; }
+.menu-do-ofuro .carimbo { position: absolute; right: 12px; top: 29px; padding: 3px 7px 2px; border: 3px solid #c3392f; border-radius: 8px; color: #c3392f; font-size: 18px; font-weight: 900; line-height: 1; transform: rotate(9deg); opacity: 0.86; animation: menu-do-ofuro-carimba 0.32s 0.25s cubic-bezier(0.3, 1.4, 0.5, 1) backwards; }
+.menu-do-ofuro .feita .oque { margin-top: 9px; }
+@keyframes menu-do-ofuro-carimba { from { opacity: 0; transform: rotate(3deg) scale(2.1); } }
+
+.menu-do-ofuro ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.menu-do-ofuro li { display: grid; grid-template-columns: 46px 1fr auto; align-items: center; gap: 11px; min-height: 56px; padding: 4px 0; border-bottom: 2px dashed rgba(150, 100, 60, 0.26); font-size: 16px; font-weight: 700; line-height: 1.22; }
+.menu-do-ofuro li:last-child { border-bottom: 0; }
+.menu-do-ofuro li > img { width: 46px; height: 46px; object-fit: contain; }
+.menu-do-ofuro .com-ficha { position: relative; width: 46px; height: 46px; } .menu-do-ofuro .com-ficha img { width: 40px; height: 40px; margin: 7px 3px 0; object-fit: contain; } .menu-do-ofuro .com-ficha .na-cabeca { position: absolute; left: 13px; top: -4px; width: 20px; height: 20px; margin: 0; }
+.menu-do-ofuro .trofeu { width: 38px; height: 38px; margin: 0 4px; border-radius: 50%; background: #f4b93c; box-shadow: inset 0 -3px 0 #cf8f22; color: #fff8ea; font-size: 21px; font-weight: 900; line-height: 37px; text-align: center; } .menu-do-ofuro .trofeu.quem { background: #b99a80; box-shadow: inset 0 -3px 0 #9a7b62; }
+.menu-do-ofuro .vale { display: flex; align-items: center; justify-content: flex-end; gap: 4px; min-width: 56px; padding: 3px 9px 3px 5px; border-radius: 16px; font-size: 17px; font-variant-numeric: tabular-nums; } .menu-do-ofuro .vale b { font-weight: 900; } .menu-do-ofuro .vale img { width: 27px; height: 27px; }
+.menu-do-ofuro li.ja .vale { background: #ffe3a1; color: #8c4c14; }
+
+.menu-do-ofuro .quem-entrou { margin-top: auto; padding-top: 11px; }
+.menu-do-ofuro .fila { display: grid; grid-template-columns: repeat(11, minmax(0, 1fr)); gap: 2px; margin-top: 5px; }
+.menu-do-ofuro .fila > * { width: 100%; aspect-ratio: 1; object-fit: contain; } .menu-do-ofuro .fila span { display: flex; align-items: center; justify-content: center; border-radius: 50%; background: #ead9c0; color: #9a7b62; font-size: 16px; font-weight: 900; transform: scale(0.86); }
+
+.menu-do-ofuro .botoes { display: flex; flex-direction: column; gap: 9px; margin-top: auto; padding-top: 20px; }
+.menu-do-ofuro .botoes button { display: flex; align-items: center; justify-content: center; flex-wrap: wrap; gap: 0 9px; min-height: 46px; padding: 8px 16px; border: 0; border-radius: 15px; background: transparent; color: #7a4a2c; font: inherit; font-size: 17px; font-weight: 800; cursor: pointer; }
+.menu-do-ofuro .botoes small { font-size: 14px; font-weight: 700; opacity: 0.85; }
+.menu-do-ofuro .botoes .principal { min-height: 60px; background: #c4682f; box-shadow: 0 4px 0 #8d451a; color: #fff; font-size: 22px; font-weight: 900; } .menu-do-ofuro .botoes .principal:active { transform: translateY(3px); box-shadow: 0 1px 0 #8d451a; }
+.menu-do-ofuro .botoes .outra { background: #f3e2c6; }
+.menu-do-ofuro button:focus-visible { outline: 3px solid #2f8fa3; outline-offset: 2px; }
+@media (hover: hover) { .menu-do-ofuro .botoes button:hover, .menu-do-ofuro .fecha:hover { filter: brightness(1.05); } }
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .menu-do-ofuro .casa { padding: 9px; border-radius: 17px; } .menu-do-ofuro .noren { height: 66px; margin: 0 52px -19px 10px; } .menu-do-ofuro h2 { font-size: 23px; } .menu-do-ofuro .fecha { top: 8px; right: 8px; }
+  .menu-do-ofuro .dentro { display: flex; flex-direction: column; padding: 29px 15px 13px; } .menu-do-ofuro .coluna { display: contents; }
+  .menu-do-ofuro .plaquinha { flex: none; } .menu-do-ofuro .da-ficha { flex: none; order: 1; margin-top: 17px; } .menu-do-ofuro .quem-entrou { flex: none; order: 2; margin-top: 0; padding-top: 7px; }
+  .menu-do-ofuro .botoes { order: 3; position: sticky; bottom: -13px; margin: auto -15px -13px; padding: 13px 15px 13px; flex-direction: row; align-items: stretch; background: linear-gradient(rgba(255, 248, 234, 0), #fff8ea 13px); }
+  .menu-do-ofuro .botoes button { flex: 1; flex-direction: column; flex-wrap: nowrap; padding: 6px 8px; font-size: 16px; line-height: 1.15; } .menu-do-ofuro .botoes .principal { flex: 1.35; font-size: 20px; }
+  .menu-do-ofuro li { grid-template-columns: 40px 1fr auto; min-height: 47px; padding: 2px 0; font-size: 15px; } .menu-do-ofuro li > img { width: 40px; height: 40px; } .menu-do-ofuro .com-ficha { transform: scale(0.88); transform-origin: left; }
+}
+@media (max-height: 460px) {
+  .menu-do-ofuro { padding-top: 6px; padding-bottom: 6px; } .menu-do-ofuro .casa { padding: 7px; width: min(820px, 100%); } .menu-do-ofuro .noren { height: 43px; margin: 0 58px -10px 14px; border-top-width: 4px; } .menu-do-ofuro .noren::after { height: 2px; bottom: 4px; } .menu-do-ofuro h2 { margin-bottom: 12px; font-size: 19px; } .menu-do-ofuro .fecha { top: 5px; right: 5px; }
+  .menu-do-ofuro .dentro { gap: 0 20px; padding: 17px 16px 9px; } .menu-do-ofuro .como { padding-right: 0; font-size: 13px; line-height: 1.25; } .menu-do-ofuro .plaquinha { margin-top: 13px; } .menu-do-ofuro .plaquinha .cordao { top: -10px; height: 22px; width: 24px; margin-left: -12px; border-width: 3px; }
+  .menu-do-ofuro .madeira { padding: 19px 14px 8px; clip-path: polygon(50% 0, 100% 15px, 100% 100%, 0 100%, 0 15px); } .menu-do-ofuro .madeira h3 { font-size: 14px; } .menu-do-ofuro .oque { min-height: 42px; margin: 0 0 4px; } .menu-do-ofuro .oque img { width: 42px; height: 42px; } .menu-do-ofuro .oque p { max-width: none; font-size: 16px; } .menu-do-ofuro .barra { height: 11px; padding: 2px; } .menu-do-ofuro .pe { margin-top: 3px; font-size: 14px; } .menu-do-ofuro .premio img { width: 21px; height: 21px; } .menu-do-ofuro .carimbo { top: 17px; font-size: 14px; border-width: 2px; } .menu-do-ofuro .feita .oque { margin-top: 3px; }
+  .menu-do-ofuro .botoes { flex-direction: row; gap: 8px; padding-top: 11px; } .menu-do-ofuro .botoes button { flex: 1; min-height: 44px; padding: 4px 8px; flex-direction: column; flex-wrap: nowrap; font-size: 14px; line-height: 1.1; } .menu-do-ofuro .botoes .principal { flex: 1.3; min-height: 44px; font-size: 16px; } .menu-do-ofuro .botoes small { font-size: 13px; }
+  .menu-do-ofuro li { grid-template-columns: 34px 1fr auto; min-height: 41px; padding: 1px 0; font-size: 14px; } .menu-do-ofuro li > img { width: 34px; height: 34px; } .menu-do-ofuro .com-ficha { width: 34px; transform: scale(0.76); transform-origin: left; } .menu-do-ofuro .trofeu { width: 30px; height: 30px; margin: 0 2px; font-size: 16px; line-height: 29px; } .menu-do-ofuro .vale { font-size: 15px; min-width: 48px; } .menu-do-ofuro .vale img { width: 22px; height: 22px; } .menu-do-ofuro h3 { font-size: 14px; } .menu-do-ofuro .quem-entrou { padding-top: 4px; }
+}
+@media (prefers-reduced-motion: reduce) { .menu-do-ofuro, .menu-do-ofuro .casa, .menu-do-ofuro .carimbo { animation: none; } }

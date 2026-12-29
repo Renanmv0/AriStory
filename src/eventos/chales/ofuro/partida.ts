@@ -4,6 +4,7 @@ import { ESPERA, HOSPEDES, MAIOR, NOMES, NUVEM, Ofuro, TINA, type AvisoDoOfuro }
 import { PREMIO_DA_MISSAO, missaoDoOfuro, type MissaoDoOfuro } from '../../../minigames/ofuro/missoes';
 import { JEITOS, PilotoDoOfuro } from '../../../minigames/ofuro/piloto';
 import { hoje } from '../../../minigames/rodaDagua';
+import { abrirMenuDoOfuro, quantoDaMissao } from '../../../ui/menuDoOfuro';
 import { PALETTE as P } from '../../../palette';
 import { PlacarDoOfuro, type ResultadoDoOfuro } from '../../../ui/placarDoOfuro';
 import { CenarioDoOfuro, VIDRO } from '../../../world/chales/ofuro/cenario';
@@ -12,6 +13,7 @@ import { Particulas } from '../../../world/particulas';
 import type { WorldBuilder } from '../../../world/WorldBuilder';
 import { ritmoDoAeroporto } from '../../aeroporto/ajudantes';
 import { DuplaDoOfuro } from './dupla';
+import { CONHECE, MISSAO_FEITA, PARTIDAS, RECORDE, diaDoOfuro, esquecerTina, guardarTina, missaoFeitaHoje, paraOMenu, tinaGuardada, type TinaGuardada } from './guardada';
 import { HospedesNaTela } from './hospedes';
 
 /**
@@ -23,15 +25,12 @@ import { HospedesNaTela } from './hospedes';
  *
  * Os gritos são PROVISÓRIOS (meus, até o Renan mandar os dele).
  */
-export const RECORDE = 'ofuro.recorde', PARTIDAS = 'ofuro.partidas', MISSAO_FEITA = 'ofuro.missao', CONHECE = 'ofuro.maior';
 export const depuracaoDoOfuro = { jogo: null as Ofuro | null, partida: null as Partida | null, piloto: null as keyof typeof JEITOS | null, semente: 0, /** a tela não anda sozinha: o teste dá os passos */ parado: false, /** começa com esta tina (o texto de `guardar`) */ tina: '', fase: '' as string };
 const limite = THREE.MathUtils.clamp, SEGUIDOS = ['', '', 'DUPLO!', 'TRIPLO!', 'QUÁDRUPLO!', 'ABRAÇAÇO!'], PASSO = 1 / 60;
 /** a voz de quem chega (só de quem tem uma) */
 const VOZ: Partial<Record<(typeof HOSPEDES)[number], Parameters<GameAPI['som']>[0]>> = { patinho: 'piado', pelusa: 'miado', pibble: 'pibbleFeliz', gatito: 'miado', walter: 'latido', cookie: 'cornetaDoCookie' };
-const ONDE_GUARDA = (): string => `aristory.ofuro-no-meio${/[?&]aeroporto/.test(location.search) ? '.teste' : ''}`;
-interface TinaGuardada { tina: string; pagas: number; recorde: number; dia: number }
 
-type Fase = 'fora' | 'jogando' | 'transbordando' | 'conta';
+type Fase = 'fora' | 'jogando' | 'menu' | 'transbordando' | 'conta';
 
 export class Partida {
   readonly cenario = new CenarioDoOfuro();
@@ -58,17 +57,16 @@ export class Partida {
     w.root.add(this.cenario.grupo, this.hospedes.grupo, this.gotas.malha, this.foco, ...this.gritos.map((q) => q.sprite)); this.gotas.malha.castShadow = false; this.dupla = new DuplaDoOfuro(g, w.root); this.missao = missaoDoOfuro(hoje()); this.foco.position.set(0, 1.4, 0); depuracaoDoOfuro.partida = this;
     w.onUpdate((dt) => { if (this.fase !== 'fora' && !depuracaoDoOfuro.parado) this.quadro(Math.min(0.05, dt) * ritmoDoAeroporto.vezes); });
   }
-  private dia(): number { return Number(hoje().replace(/-/g, '')); }
 
   // ================================================================== do começo ao "chega por hoje"
 
   async jogar(): Promise<{ pontos: number; maior: number }> {
-    const g = this.g; this.toque = matchMedia('(pointer: coarse)').matches; g.lockPlayer(true); document.body.classList.add('no-ofuro'); this.placar = new PlacarDoOfuro(() => this.rabada(), () => this.sair(), this.toque); this.dupla.montar(); g.focusCamera(this.foco); let pontos = 0, maior = 0; this.aprendeu = g.stat(PARTIDAS) ? 9 : 0;
+    const g = this.g; this.toque = matchMedia('(pointer: coarse)').matches; g.lockPlayer(true); document.body.classList.add('no-ofuro'); this.placar = new PlacarDoOfuro(() => this.rabada(), () => void this.abrirOMenu(), this.toque); this.dupla.montar(); g.focusCamera(this.foco); let pontos = 0, maior = 0; this.aprendeu = g.stat(PARTIDAS) ? 9 : 0;
     // (no dedo quem manda são os eventos de TOQUE, e não os de ponteiro: segurar parado para mirar é um toque longo, e o Safari
     // cancela o ponteiro no meio dele — ver `core/Input.ts`)
     const ouvidos: Array<[string, (e: never) => void]> = [['pointerdown', (e: PointerEvent) => this.mouse(e, 'desce')], ['pointermove', (e: PointerEvent) => this.mouse(e, 'anda')], ['pointerup', (e: PointerEvent) => this.mouse(e, 'sobe')], ['touchstart', (e: TouchEvent) => this.encostou(e)], ['touchmove', (e: TouchEvent) => this.arrastou(e)], ['touchend', (e: TouchEvent) => this.levantou(e)], ['touchcancel', (e: TouchEvent) => { if (this.oDedo(e)) this.dedo = null; }], ['pagehide', () => this.guardarATina()], ['visibilitychange', () => { if (document.hidden) this.guardarATina(); }]];
     for (const [q, f] of ouvidos) (q === 'visibilitychange' ? document : window).addEventListener(q, f as EventListener);
-    let guardada = this.tinaGuardada();
+    let guardada = tinaGuardada();
     for (;;) {
       this.preparar(guardada); guardada = null; const foi = await new Promise<boolean>((pronto) => { this.terminou = pronto; }); pontos = Math.max(pontos, this.j.pontos); maior = Math.max(maior, this.j.maior);
       if (foi) break; const outra = await this.placar.fim(this.fecharAConta()); if (!outra) break; g.som('ploft');
@@ -79,7 +77,7 @@ export class Partida {
 
   private preparar(guardada: TinaGuardada | null): void {
     const D = depuracaoDoOfuro, g = this.g, semente = D.semente || 1 + Math.floor(Math.random() * 1e6), de = guardada ? Ofuro.abrir(guardada.tina) : D.tina ? Ofuro.abrir(D.tina) : null; this.j = D.jogo = de ?? new Ofuro(semente); this.piloto = D.piloto ? new PilotoDoOfuro(this.j, JEITOS[D.piloto], semente) : null;
-    this.recorde = de && guardada ? guardada.recorde : g.stat(RECORDE); this.pagas = de && guardada ? guardada.pagas : 0; this.jaFeita = g.stat(MISSAO_FEITA) === this.dia(); this.fezAMissao = false; this.conhecia = g.stat(CONHECE) - 1; this.batendo = false; this.indoEmbora = []; this.hospedes.limpar(); this.hospedes.naNuvem.some = false; this.depois.length = 0; this.sobra = 0; this.alvo = this.hospedes.naNuvem.x = 0; this.veloc = 0; this.dedo = null; this.dupla.aperto = 0; this.placar?.zerar(); this.mudar('jogando');
+    this.recorde = de && guardada ? guardada.recorde : g.stat(RECORDE); this.pagas = de && guardada ? guardada.pagas : 0; this.jaFeita = missaoFeitaHoje(g); this.fezAMissao = false; this.conhecia = g.stat(CONHECE) - 1; this.batendo = false; this.indoEmbora = []; this.hospedes.limpar(); this.hospedes.naNuvem.some = false; this.depois.length = 0; this.sobra = 0; this.alvo = this.hospedes.naNuvem.x = 0; this.veloc = 0; this.dedo = null; this.dupla.aperto = 0; this.placar?.zerar(); this.mudar('jogando');
     if (!de) g.bump(PARTIDAS); this.placar?.aMissao(this.jaFeita ? null : this.missao.texto); this.some(() => this.placar?.aMissao(null), 5); if (guardada && de) { this.placar?.dizer('A tina ficou do jeito que vocês deixaram'); this.some(() => this.ensinar(), 3); } else this.ensinar(); this.quadro(0);
   }
   private mudar(f: Fase): void { this.fase = f; this.naFase = 0; depuracaoDoOfuro.fase = f; }
@@ -91,11 +89,13 @@ export class Partida {
 
   // ================================================================== a tina guardada
 
-  private tinaGuardada(): TinaGuardada | null { try { const d = JSON.parse(localStorage.getItem(ONDE_GUARDA()) ?? 'null') as TinaGuardada | null; return d && typeof d.tina === 'string' && Number.isFinite(d.pagas) && Number.isFinite(d.recorde) ? d : null; } catch { return null; } }
   private guardarATina(): void {
-    if (this.fase !== 'jogando') return; try { if (this.j.acabou || this.j.soltos < 1) localStorage.removeItem(ONDE_GUARDA()); else localStorage.setItem(ONDE_GUARDA(), JSON.stringify({ tina: this.j.guardar(), pagas: this.pagas - (this.fezAMissao ? PREMIO_DA_MISSAO : 0), recorde: this.recorde, dia: this.dia() } satisfies TinaGuardada)); } catch { /* sem lugar para guardar: a partida só não continua depois */ }
+    if (this.fase !== 'jogando') return; if (this.j.acabou || this.j.soltos < 1) esquecerTina(); else guardarTina({ tina: this.j.guardar(), pagas: this.pagas - (this.fezAMissao ? PREMIO_DA_MISSAO : 0), recorde: this.recorde, dia: diaDoOfuro() } satisfies TinaGuardada);
   }
-  private esquecerATina(): void { try { localStorage.removeItem(ONDE_GUARDA()); } catch { /* nada a fazer */ } }
+  /** o menu no meio do jogo: a tina espera parada, e já fica guardada (o jogo pode fechar com ele aberto) */
+  async abrirOMenu(): Promise<void> {
+    if (this.fase !== 'jogando' || this.batendo) return; this.guardarATina(); this.dedo = null; this.mudar('menu'); this.g.som('clique'); const q = await abrirMenuDoOfuro(paraOMenu(this.g, { j: this.j, recorde: this.recorde })); this.mudar('jogando'); this.g.som('clique'); if (q === 'sair') this.sair();
+  }
   /** sair no meio: a tina fica guardada */
   sair(): void { if (this.fase !== 'jogando') return; this.guardarATina(); this.guardarORecorde(); this.mudar('conta'); const f = this.terminou; this.terminou = null; f?.(true); }
 
@@ -103,13 +103,13 @@ export class Partida {
 
   /** PAGA NA HORA: cada ficha entra no save no instante em que é ganha; quem fecha o jogo no meio leva tudo o que já ganhou */
   private pagar(): void {
-    const j = this.j, p = j.premio(this.recorde); if (!this.jaFeita && !this.fezAMissao && this.missao.quanto(j) >= this.missao.meta) { this.fezAMissao = true; this.g.bump(MISSAO_FEITA, this.dia() - this.g.stat(MISSAO_FEITA)); this.placar?.aMissao(this.missao.texto, true); this.g.som('acertou'); this.some(() => this.placar?.aMissao(null), 3); }
+    const j = this.j, p = j.premio(this.recorde); if (!this.jaFeita && !this.fezAMissao && this.missao.quanto(j) >= this.missao.meta) { this.fezAMissao = true; this.g.bump(MISSAO_FEITA, diaDoOfuro() - this.g.stat(MISSAO_FEITA)); this.placar?.aMissao(this.missao.texto, true); this.g.som('acertou'); this.some(() => this.placar?.aMissao(null), 3); }
     const devidas = p.total + (this.fezAMissao ? PREMIO_DA_MISSAO : 0); if (devidas > this.pagas) { this.g.ganharFichas(devidas - this.pagas); this.pagas = devidas; this.guardarORecorde(); }
   }
   private guardarORecorde(): void { const g = this.g, j = this.j; if (j.pontos > g.stat(RECORDE)) g.bump(RECORDE, j.pontos - g.stat(RECORDE)); if (j.maior + 1 > g.stat(CONHECE)) g.bump(CONHECE, j.maior + 1 - g.stat(CONHECE)); }
 
   private fecharAConta(): ResultadoDoOfuro {
-    const g = this.g, j = this.j; this.pagar(); this.guardarORecorde(); this.esquecerATina(); const p = j.premio(this.recorde), bateu = j.pontos > this.recorde, fichas: Array<{ quantas: number; porque: string }> = [];
+    const g = this.g, j = this.j; this.pagar(); this.guardarORecorde(); esquecerTina(); const p = j.premio(this.recorde), bateu = j.pontos > this.recorde, fichas: Array<{ quantas: number; porque: string }> = [];
     if (p.cabeca) fichas.push({ quantas: p.cabeca, porque: p.cabeca > 1 ? 'nas cabeças' : 'na cabeça' }); if (p.estreias) fichas.push({ quantas: p.estreias, porque: p.estreias > 1 ? 'hóspedes grandes' : 'Gatito chegou' }); if (p.ursos) fichas.push({ quantas: p.ursos, porque: 'ursos abraçados' }); if (p.recorde) fichas.push({ quantas: 1, porque: 'recorde' }); if (this.fezAMissao) fichas.push({ quantas: PREMIO_DA_MISSAO, porque: 'missão' }); if (!fichas.length) { g.ganharFichas(1); fichas.push({ quantas: 1, porque: 'pelo banho' }); }
     const agora = this.fezAMissao; if (agora) this.jaFeita = true; const falta = this.recorde - j.pontos, quanto = Math.min(this.missao.meta, this.missao.quanto(j)); g.som(bateu ? 'surpresa' : 'moedinhas');
     return { pontos: j.pontos, recorde: Math.max(this.recorde, j.pontos), bateu, maior: j.maior, estreou: j.maior > this.conhecia && j.maior > 3, fichas, naBolsa: g.roda().fichas, missao: { texto: this.missao.texto, feita: this.jaFeita, agora, quanto: this.jaFeita ? `${PREMIO_DA_MISSAO} fichas` : `${quanto} de ${this.missao.meta}` }, quase: !bateu && falta >= 0 && falta < Math.max(60, this.recorde * 0.12) ? `Faltaram ${falta + 1} pontos para o recorde` : '' };
@@ -150,6 +150,7 @@ export class Partida {
   }
   private contar(dt: number): void {
     const j = this.j, falta = this.recorde - j.pontos; this.placar?.mostrar(dt, { pontos: j.pontos, fichas: this.pagas, proximo: j.proximo, temFicha: j.proximoTemFicha, rabadas: j.rabadas - (this.batendo ? 1 : 0), conhece: Math.max(4, this.conhecia, j.maior), naVez: j.naVez });
+    const m = this.missao; this.placar?.naPlaca(quantoDaMissao({ tem: Math.min(m.meta, m.quanto(j)), meta: m.meta, feita: this.jaFeita || this.fezAMissao }), this.jaFeita || this.fezAMissao);
     this.placar?.alvo(!this.recorde ? 'pontos' : falta < 0 ? 'recorde novo!' : falta < Math.max(60, this.recorde * 0.15) ? `faltam ${falta + 1} pro recorde` : `recorde: ${this.recorde.toLocaleString('pt-BR')}`);
   }
 
@@ -189,7 +190,7 @@ export class Partida {
 
   /** a água passa da borda, e todo mundo pula para fora, um por um, rindo */
   private transbordar(): void {
-    this.mudar('transbordando'); this.pagar(); this.guardarORecorde(); this.esquecerATina(); this.g.som('transbordou'); this.treme = 0.9; this.hospedes.naNuvem.some = true; this.placar?.dizer(null); this.placar?.aMissao(null); this.gritar('TRANSBORDOU!', 0, 4.7, 1.9, 2.7); this.dupla.comemorar(2.4); const j = this.j; j.f.agua.tranco(0, 1.4, 7); for (let i = 0; i < 9; i++) this.respinga(-1.9 + i * 0.47, TINA.alto, 11, 1.4);
+    this.mudar('transbordando'); this.pagar(); this.guardarORecorde(); esquecerTina(); this.g.som('transbordou'); this.treme = 0.9; this.hospedes.naNuvem.some = true; this.placar?.dizer(null); this.placar?.aMissao(null); this.gritar('TRANSBORDOU!', 0, 4.7, 1.9, 2.7); this.dupla.comemorar(2.4); const j = this.j; j.f.agua.tranco(0, 1.4, 7); for (let i = 0; i < 9; i++) this.respinga(-1.9 + i * 0.47, TINA.alto, 11, 1.4);
     this.indoEmbora = [...j.hospedes].sort((a, b) => b.y - a.y).map((b) => b.id);
   }
   private todosPraFora(): void {

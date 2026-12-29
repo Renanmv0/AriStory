@@ -27,20 +27,23 @@ export class PlacarDoOfuro {
   private readonly familia = el('div', 'familia-do-ofuro');
   private readonly rostos: HTMLElement[] = [];
   private readonly rabo = el('button', 'rabada-do-ofuro') as HTMLButtonElement;
-  private readonly saida = el('button', 'sair-do-ofuro', 'Sair') as HTMLButtonElement;
+  /** o botão do menu, com a missão do dia andando nele */
+  private readonly placa = el('button', 'placa-do-ofuro') as HTMLButtonElement;
+  private readonly quanto = el('b', '');
   private readonly dica = el('div', 'dica-da-cachoeira dica-do-ofuro some');
   private readonly missao = el('div', 'missao-da-cachoeira missao-do-ofuro some');
   private readonly painel = el('div', 'fim-da-cachoeira fim-do-ofuro');
   private antes = { p: -1, f: -1, n: -1, temFicha: false, r: -1, maior: -2, naVez: -1 };
   private mostrados = 0;
 
-  constructor(aoBater: () => void, aoSair: () => void, toque: boolean) {
+  constructor(aoBater: () => void, aoAbrirOMenu: () => void, toque: boolean) {
     const meio = el('div', 'meio'); meio.append(this.pontos, this.sub); this.doProximo.append(el('small', '', 'Depois'), this.vem); this.fichas.append(foto(retratoDaFicha()), this.conta); this.e.append(this.doProximo, meio, this.fichas);
     HOSPEDES.forEach((_, i) => { const r = el('span', 'rosto desconhecido'); r.style.setProperty('--i', String(i)); this.rostos.push(r); this.familia.append(r); });
     this.rabo.type = 'button'; const cargas = el('span', 'cargas'); cargas.append(el('i', ''), el('i', '')); this.rabo.append(el('b', '', 'Rabada!'), cargas); if (!toque) this.rabo.append(el('kbd', '', 'F')); this.rabo.onclick = (e) => { e.stopPropagation(); this.rabo.blur(); aoBater(); };
-    this.saida.type = 'button'; this.saida.title = 'A tina fica guardada'; this.saida.onclick = (e) => { e.stopPropagation(); aoSair(); };
-    document.body.append(this.e, this.familia, this.rabo, this.saida, this.dica, this.missao);
+    this.placa.type = 'button'; const quem = el('span', 'missao-dela'); quem.append(el('small', '', 'Missão'), this.quanto); this.placa.append(el('span', 'nome', 'Menu'), quem); this.placa.onclick = (e) => { e.stopPropagation(); this.placa.blur(); aoAbrirOMenu(); };
+    document.body.append(this.e, this.familia, this.rabo, this.placa, this.dica, this.missao);
   }
+  naPlaca(quanto: string, feita: boolean): void { if (this.quanto.textContent === quanto) return; const antes = this.quanto.textContent; this.quanto.textContent = quanto; this.placa.classList.toggle('feita', feita); this.placa.setAttribute('aria-label', `Menu. Missão do dia: ${quanto}`); if (antes) this.bate(this.placa); }
   alvo(texto: string): void { if (this.sub.textContent !== texto) this.sub.textContent = texto; }
   /** `conhece` é o maior que a dupla já viu, contando esta partida */
   mostrar(dt: number, d: { pontos: number; fichas: number; proximo: number; temFicha: boolean; rabadas: number; conhece: number; naVez: number }): void {
@@ -69,5 +72,5 @@ export class PlacarDoOfuro {
       addEventListener('keydown', tecla, { capture: true }); sim.onclick = () => sai(true); nao.onclick = () => sai(false); sim.focus({ preventScroll: true });
     });
   }
-  fechar(): void { document.body.classList.remove('fim-do-banho'); for (const e of [this.e, this.familia, this.rabo, this.saida, this.dica, this.missao, this.painel]) e.remove(); }
+  fechar(): void { document.body.classList.remove('fim-do-banho'); for (const e of [this.e, this.familia, this.rabo, this.placa, this.dica, this.missao, this.painel]) e.remove(); }
 }

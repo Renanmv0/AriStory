@@ -1,20 +1,22 @@
 import * as THREE from 'three';
 import type { GameAPI } from '../../../core/types';
 import type { WorldBuilder } from '../../../world/WorldBuilder';
+import { abrirMenuDoOfuro } from '../../../ui/menuDoOfuro';
 import { mostrarBolsa, mostrarBolsaUmPouco } from '../../../ui/cartaoDaSorte';
 import { NOME_DO_RESORT } from '../../../world/chales/nome';
 import { OfuroLotadoNaMata } from '../../../world/chales/ofuro/naMata';
 import { LUGARES } from '../../../world/chales/planta';
+import { esquecerTina, paraOMenu } from './guardada';
 import { CENA_DO_OFURO } from '../../ViagemDosBebitos';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio, type Tomada } from '../../aeroporto/ajudantes';
 
 /**
  * A TINA DO OFURÔ LOTADO na cena dos chalés (`docs/CHALES.md`), atrás do ofurô: o "Encher o ofurô", a conversa da primeira vez, e
- * o que os dois dizem quando voltam. Só a primeira vez tem conversa antes: depois é chegar, apertar e jogar.
+ * o que os dois dizem quando voltam. Só a primeira vez tem conversa antes; depois é direto o MENU (`ui/menuDoOfuro.ts`), com a missão do dia.
  *
  * As falas são todas PROVISÓRIAS (minhas, até o Renan mandar as dele).
  */
-export const JA_ENCHEU = 'chales:ofuro-lotado', FALOU_DO_URSO = 'chales:ofuro-lotado-urso';
+export const JA_ENCHEU = 'chales:ofuro-lotado', JA_EXPLICARAM = 'chales:ofuro-lotado-visto', FALOU_DO_URSO = 'chales:ofuro-lotado-urso';
 /** quem volta do minigame (a cena dele avisa aqui; não vai para o save: recarregar a página não repete a conversa) */
 export const voltaDoOfuro = { pontos: -1, maior: 0 };
 
@@ -37,11 +39,13 @@ export function naBeiraDoOfuroLotado(w: WorldBuilder, { cam, t }: { cam: CameraD
     id: 'chales:ofuro-lotado', x: ix, z: iz, radius: 1.45, label: 'Encher o ofurô', icon: '🛁',
     onInteract: async (g) => {
       mostrarBolsa(null);
-      if (!g.flag(JA_ENCHEU)) {
+      const primeira = !g.flag(JA_ENCHEU) && !g.flag(JA_EXPLICARAM); if (primeira) {
         g.lockPlayer(true); const chega = cam.ir(innerWidth / innerHeight < 0.8 ? T.chegaEmPe : T.chega, 1.3); posicionar(g, DE_COSTAS - 0.75, DE_COSTAS + 0.75); await chega; tina.oi(); g.som('ploft');
-        await conversa(g, [[A, 'Bebito. Esse ofurô tem um Walter.'], [R, 'Tem um Walter, um Gatito, um Noel…'], [A, 'Tá escrito LOTADO.'], [R, 'E embaixo: cabe mais um.'], [A, 'Cabe ONDE?'], [R, 'Olha aqueles dois patinhos. Se eles se encostarem, eles se abraçam.'], [A, 'E daí?'], [R, 'Abraçado ocupa menos.'], [A, 'Essa é a melhor física que eu já ouvi. Bora encher.']]);
+        await conversa(g, [[A, 'Bebito. Esse ofurô tem um Walter.'], [R, 'Tem um Walter, um Gatito, um Noel…'], [A, 'Tá escrito LOTADO.'], [R, 'E embaixo: cabe mais um.'], [A, 'Cabe ONDE?'], [R, 'Olha aqueles dois patinhos. Se eles se encostarem, eles se abraçam.'], [A, 'E daí?'], [R, 'Abraçado ocupa menos.'], [A, 'Essa é a melhor física que eu já ouvi. Bora encher.']]); g.setFlag(JA_EXPLICARAM);
       }
-      g.lockPlayer(true); g.som('caiNoOfuro', 7); g.goTo(CENA_DO_OFURO);
+      g.lockPlayer(true); g.som('confirma'); const quer = await abrirMenuDoOfuro(paraOMenu(g, null));
+      if (quer === 'sair') { g.som('clique'); if (primeira) { await cam.voltar(0.9); g.freeCompanion(); } g.lockPlayer(false); return; }
+      if (quer === 'nova') esquecerTina(); g.som('caiNoOfuro', 7); g.goTo(CENA_DO_OFURO);
     },
   });
 

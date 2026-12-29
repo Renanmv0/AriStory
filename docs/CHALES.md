@@ -331,6 +331,10 @@ gosta), a Rubina (a melhor amiga dele, a partir de fotos que ficam FORA do repos
   unicórnio), Cookie e o Seu Aquino de touquinha. Dois Seu Aquinos se abraçam, a tina esvazia inteira e vem o prêmio grande.
 - **Onde**: na mata, atrás do ofurô redondo (`LUGARES.lotado`), uma tina de verdade com dez hóspedes de molho e a placa "LOTADO (cabe mais um)".
   "🛁 Encher o ofurô" leva à cena dela (`ofuro-lotado`), que não pesa nos chalés. O Gravetinho mostra o lugar na visita-relâmpago.
+- **O MENU** (2026-12-29, pedido do Renan: "não ficou muito claro quais missões que tínhamos para fazer"; `src/ui/menuDoOfuro.ts`): interagir com a tina
+  abre a missão do dia numa plaquinha de madeira (quanto falta, o prêmio, o carimbo "FEITA"), o que dá ficha, o recorde e quem já entrou, com "Encher a tina"
+  ou, se ficou uma no meio, "Continuar a tina" e "Começar outra". Dentro do jogo, o botão do canto (no lugar do "Sair") mostra a missão andando e abre o mesmo
+  menu com a tina parada; é por ele que se sai. Só a primeira vez tem a conversa antes. As contas do menu: `eventos/chales/ofuro/guardada.ts`.
 - **A física** (`src/minigames/ofuro/fisica.ts`): bolas macias num passo fixo de 1/120 s, com peso por tamanho, atrito, rolar, e a ÁGUA: o nível sobe com quem
   entra, empurra para cima e freia. A mesma semente dá a mesma partida.
 - **A RABADA do Seu Toco** (F, ou o botão): sacode a tina e junta quem estava quase se encostando. Começa com uma, ganha outra a cada 18 hóspedes, guarda duas.
@@ -493,7 +497,7 @@ pescaria sem navegador (cinco jeitos de jogar, 300 rodadas cada); `node scripts/
 (`SO=primeira|manche`, `CEL=1`); `node scripts/cachoeira.mjs`, as regras da Cachoeira Acima sem navegador; e
 `node scripts/cachoeiraCena.mjs /tmp/ca`, ela na tela (`SO=fora|pe|jogar|subir|lugares`, `CEL=1` com toque de verdade, `SEMENTE=`, `QUEM=renan`).
 `node scripts/ofuro.mjs`, a física e o balanço do Ofurô Lotado sem navegador (`N=` partidas por robô), e `node scripts/ofuroCena.mjs /tmp/of`, ele na tela
-(`SO=fora|beira|jogar|robo|fotos`, `CEL=1` em pé, `CEL=deitado`).
+(`SO=fora|menu|beira|jogar|robo|fotos`, `CEL=1` em pé, `CEL=deitado`).
 `node scripts/pedidoDoDia.mjs /tmp/pd`, o pedido do dia (`SO=regras|lugares|jogar|recados`, `QUAIS=esconde,censo`, `CEL=1`, `QUEM=renan`).
 
 ## O que já custou foto

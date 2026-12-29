@@ -28,12 +28,17 @@ body.no-ofuro canvas { touch-action: none; }
 .rabada-do-ofuro kbd { min-width: 14px; padding: 2px 6px; border-radius: 6px; background: #fff3d8; color: #5c331d; font: inherit; font-size: 14px; text-align: center; }
 .rabada-do-ofuro.sem { background: #a58b78; box-shadow: 0 5px 0 #80685a; color: #efe4d6; cursor: default; }
 .rabada-do-ofuro:focus-visible { outline: 3px solid #ffe07a; outline-offset: 3px; }
-.sair-do-ofuro { position: fixed; left: calc(18px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 41; min-width: 68px; min-height: 44px; padding: 0 18px; border: 0; border-radius: 14px; background: rgba(92, 51, 29, 0.55); color: #fff3d8; font: inherit; font-size: 16px; font-weight: 800; cursor: pointer; }
-.sair-do-ofuro:focus-visible { outline: 3px solid #ffe07a; outline-offset: 3px; }
+.placa-do-ofuro { position: fixed; left: calc(18px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 41; display: flex; align-items: center; gap: 13px; min-height: 56px; padding: 6px 17px 8px; border: 0; border-radius: 16px; background: #e8bd82; box-shadow: 0 5px 0 #a8713f, 0 9px 16px rgba(60, 34, 22, 0.3); color: #5c331d; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; touch-action: manipulation; }
+.placa-do-ofuro:active { transform: translateY(4px); box-shadow: 0 1px 0 #a8713f; }
+.placa-do-ofuro .missao-dela { display: flex; flex-direction: column; align-items: flex-start; padding-left: 13px; border-left: 2px solid rgba(92, 51, 29, 0.28); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.placa-do-ofuro small { font-size: 13px; font-weight: 800; } .placa-do-ofuro b { font-size: 17px; font-weight: 900; color: #9b3a32; }
+.placa-do-ofuro.feita b { color: #3f6f3a; } .placa-do-ofuro.feita b::after { content: ' ✓'; }
+.placa-do-ofuro.bate { animation: bate-no-ofuro 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.placa-do-ofuro:focus-visible { outline: 3px solid #ffe07a; outline-offset: 3px; }
 .dica-da-cachoeira.dica-do-ofuro { bottom: calc(34px + env(safe-area-inset-bottom)); }
 /* a missão e a dica moram dentro da tina, que está vazia na largada: em cima, a missão tapava quem está na nuvem */
 .missao-da-cachoeira.missao-do-ofuro { top: 44%; }
-body.fim-do-banho .familia-do-ofuro, body.fim-do-banho .rabada-do-ofuro, body.fim-do-banho .sair-do-ofuro { opacity: 0; pointer-events: none; }
+body.fim-do-banho .familia-do-ofuro, body.fim-do-banho .rabada-do-ofuro, body.fim-do-banho .placa-do-ofuro { opacity: 0; pointer-events: none; }
 
 .fim-do-ofuro .ate-quem { display: flex; flex-direction: column; align-items: center; margin-bottom: 4px; font-size: 16px; font-weight: 800; }
 .fim-do-ofuro .ate-quem img { width: 104px; height: 104px; object-fit: contain; animation: bate-no-ofuro 0.7s 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
