@@ -110,7 +110,7 @@ export function chegadaDosChales(w: WorldBuilder, { cam, t, turma, agua, boia, b
     await diz(g, [G_, 'Tem uma banheira quente no meio do MATO!'], true);
     // 4b. a tina do Ofurô Lotado: ele em cima da beirada, e todo mundo lá dentro se sacode
     const noLotado = (x: number, z: number, y: number): THREE.Vector3 => { const [a, b] = naTina(x, z); return V(a, y, b); }; lotado.oi(); g.som('ploft');
-    por(g, de(noLotado(-1.85, 1.3, 0)), de(noLotado(-0.95, 1.62, 0)), naTina(0, 0.4)); const bl = noLotado(0.62, 1.28, 0); porEle(bl.x, 0.02, bl.z, L_LOTADO.giro + 0.35, 'grande'); corte({ de: noLotado(1.0, 5.2, 1.7), para: noLotado(-0.25, 0.4, 1.02), fov: 44, fovEmPe: 64, fixa: true });
+    por(g, de(noLotado(-1.85, 1.3, 0)), de(noLotado(-0.95, 1.62, 0)), naTina(0, 0.4)); const bl = noLotado(0.62, 1.28, 0); porEle(bl.x, 0.02, bl.z, L_LOTADO.giro + 0.35, 'grande'); corte({ de: noLotado(1.0, 5.2, 1.7), para: noLotado(innerWidth / innerHeight < 0.8 ? -0.62 : -0.25, 0.4, 1.02), fov: 44, fovEmPe: 72, fixa: true });
     await diz(g, [G_, 'Tem um ofurô LOTADO que sempre cabe mais UM!'], true);
     // 5. o pai e a árvore
     const T0 = LUGARES.roendo; por(g, [T0.x - 2.95, T0.z - 0.3], [T0.x - 2.1, T0.z - 0.85], [T0.x, T0.z]); porEle(T0.x + 0.5, 0, T0.z + 0.66, 0.35, 'apontar'); corte({ de: V(T0.x + 2.2, 1.0, T0.z + 3.4), para: V(T0.x - 0.4, 0.95, T0.z + 0.1), fov: 50, fovEmPe: 64, fixa: true });
