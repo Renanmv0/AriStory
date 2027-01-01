@@ -2,7 +2,7 @@
 
 ## COMECE AQUI
 
-**Estado: etapas 1, 2, 3 e 4 feitas, só no link de teste.** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
+**Estado: etapas 1 a 5 feitas, só no link de teste. Falta a 6 (o final).** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
 
 > Agora queria voltar para aquela ideia de tom misterioso, então vamos pensar em algo pra quando completarmos todos os chaveiros, uma
 > conversa com seu aquino e o nemesio, onde eles dizem que somos os primeiros a pegar todos do quadro […] eu pensei em usar o circulo
@@ -87,7 +87,29 @@ Quem tirou o cogumelo não é dito. Endereços: `&koisa` abre lá com a históri
 
 Medido com robôs: a primeira tina dura ~34 s, e quem joga normal ganha ~1,8 a 2 koisinhas por minuto. Endereços: `&koisa&fechada&koisinhas=20` (com a
 bolsa cheia, na frente do Cogumelão em poucos passos) e `&vazio` (direto no Ofurô Vazio). Testes: `koisinhas.mjs`, `vazio.mjs`, `vazioCena.mjs` e
-`SO=esquisitos` do `chaveiros.mjs`. **Próxima: a etapa 5.**
+`SO=esquisitos` do `chaveiros.mjs`.
+
+**A etapa 5 (2027-01-01; o Renan: "pode ir pra parte 5"):**
+
+| o quê | onde |
+|---|---|
+| a Cachoeira no Escuro: a trilha, o guia, a luz do chaveiro que se gasta, os quatro andares; as regras e os robôs | `minigames/cachoeiraNoEscuro/` |
+| a descida na tela (cena `cachoeira-no-escuro`), o morrinho com a água subindo, a pedra da carpa de ponta-cabeça e as conversas | `eventos/avesso/noEscuro/`, `world/avesso/noEscuro/`, `scenes/cachoeiraNoEscuro.ts` |
+| a Pescaria que Dança: a roda, a estrelinha que espera, as quatro danças, o trenzinho dos bolotinhas, o baile; as regras e os robôs | `minigames/pescariaQueDanca/` |
+| a dança na tela, no pesqueiro da própria Villa Koisa: o céu dentro do lago, o globo, os quatro achados, o Senhor Graveto no registro | `eventos/avesso/pescariaQueDanca/`, `world/avesso/pescariaQueDanca.ts` |
+| o que as duas pescarias dividem: as tomadas, o balde, os dois sentados na beira | `eventos/chales/naBeiraDoPesqueiro.ts` |
+| a caderneta com os quatro jogos e as quatro coisas do dia, os carimbos e as figurinhas | `eventos/oQueFazer/villaDoAvesso.ts`, `ui/carimbos.ts`, `world/chales/figurinhasDosJogos.ts` |
+
+Como se joga. **No escuro:** um toque, uma pedra. Quem acompanha vai na frente e acende cada pedra que pisa; seguir é repetir a melodia dele. A
+luz acabou, deu sono, e uma bolha leva os dois para cima. **Na dança:** levar a cestinha em roda do peixe, atrás da estrelinha. Ela espera quem
+ficou para trás, então ninguém erra, só dança mais devagar. Três danças bonitas seguidas chamam o baile (duas músicas a mais e uma koisinha). A noite
+acaba quando acabam as músicas; não há relógio nem hora certa. Medido com robôs: ~2 a 3 koisinhas por minuto nos dois.
+
+**Para a etapa 6:** a primeira vez que cada jogo chega ao fim, como quer que tenha sido, já fica marcada: `avesso:fim-do-escuro` e
+`avesso:fim-da-danca`. O Ofurô Vazio ainda não tem a dele (ver `eventos/avesso/ofuroVazio/guardada.ts`).
+
+Endereços: `&escuro` (direto na descida) e `&danca` (a Villa Koisa, já no tablado). Testes: `noEscuro.mjs`, `noEscuroCena.mjs`, `danca.mjs`,
+`dancaCena.mjs`. Falas, nomes das danças e gritos são PROVISÓRIOS. **Próxima: a etapa 6.**
 
 **Antes disso:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
 chaveiros esquisitos estão modelados (`world/chaveiros/esquisitos.ts`): a Drooling Capy, a Bunni, e os dois de bobo da corte e de rainha. Eles ficam
@@ -412,7 +434,7 @@ passo dos cogumelinhos; o espirro; o ronco da rede; o *nhec* do carrinho; o sil�
 2. ✅ **A travessia e o lugar** (§5 e §6), com os cogumelinhos.
 3. ✅ **Os moradores e a primeira visita** (§7 e §8).
 4. ✅ **A koisinha, o Cogumelão, os 24 chaveiros e o Ofurô Vazio** (o primeiro minigame).
-5. **A Cachoeira no Escuro e a Pescaria que Dança.**
+5. ✅ **A Cachoeira no Escuro e a Pescaria que Dança.**
 6. **As carpas, a chave e o final** (§9 e §10). Ligar tudo.
 
 ## 14. Perguntas ao Renan

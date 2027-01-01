@@ -59,3 +59,5 @@ body.subindo .touch, body.subindo .hints, body.subindo .prompt, body.subindo .sc
   .fim-da-cachoeira .cartao { width: min(620px, 100%); padding: 10px 20px 12px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 20px; align-items: center; } .fim-da-cachoeira .numero b { font-size: 54px; } .fim-da-cachoeira .cartao > .recorde { grid-column: 1; } .fim-da-cachoeira .ganhos { grid-column: 2; grid-row: 1 / 3; margin: 0; } .fim-da-cachoeira .missao { margin-top: 8px; } .fim-da-cachoeira .botoes { margin-top: 8px; gap: 3px; }
 }
 @media (prefers-reduced-motion: reduce) { .fim-da-cachoeira .cartao, .fim-da-cachoeira .ganhos li, .placar-da-cachoeira .bate { animation: none; } }
+/* deitado, a conta do fim sobe por cima do número grande: ele sai de trás dela (o número já está escrito no cartão) */
+@media (max-height: 460px) { body:has(.fim-da-cachoeira .cartao) .placar-da-cachoeira .meio { visibility: hidden; } }
