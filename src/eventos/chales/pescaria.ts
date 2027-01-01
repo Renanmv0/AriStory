@@ -1,5 +1,4 @@
 import * as THREE from 'three';
-import { pose, type PoseLivre } from '../../characters/poseLivre';
 import type { AguaDoRio } from '../../core/aguaDoRio';
 import type { GameAPI } from '../../core/types';
 import { DURA_A_TROCA, MIGALHAS, PEIXES, Pescaria, SUBIDA, pilotoDelicado, POCO, POCO_EM_PE, type Carga, type Peixe, type Tralha } from '../../minigames/pescaria';
@@ -8,13 +7,14 @@ import { mostrarBolsa } from '../../ui/cartaoDaSorte';
 import { PlacarDaPescaria } from '../../ui/placarDaPescaria';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { Cardume, PULO } from '../../world/chales/peixes';
-import { PESQUEIRO, POCO_DO_PESQUEIRO as Q, TOPO_DO_PESQUEIRO, doPoco, noPesqueiro } from '../../world/chales/pesqueiro';
+import { PESQUEIRO, POCO_DO_PESQUEIRO as Q, doPoco, noPesqueiro } from '../../world/chales/pesqueiro';
 import { NIVEL } from '../../world/chales/planta';
 import { VaraDeCestinha, modeloDaCarga } from '../../world/chales/varaDeCestinha';
 import { GritoNoAr } from '../../world/natal/faixaDaTorcida';
 import { Particulas } from '../../world/particulas';
-import { A, CameraDePerto, R, conversa, relogio, ritmoDoAeroporto, suave, type Fala, type Tomada } from '../aeroporto/ajudantes';
+import { A, CameraDePerto, R, conversa, relogio, ritmoDoAeroporto, suave, type Fala } from '../aeroporto/ajudantes';
 import type { TurmaDosCastores } from './castores';
+import { BALDE, DEITADA, DuplaNaBeira, GIRO, MOSTRA, NO_FUNDO, POTE, TOMADAS as T, emPe } from './naBeiraDoPesqueiro';
 import { GRAVETINHO, TORA } from './obraDosCastores';
 import { NOME_DO_RESORT } from '../../world/chales/nome';
 
@@ -31,28 +31,8 @@ import { NOME_DO_RESORT } from '../../world/chales/nome';
 const v3 = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 export const depuracaoDaPescaria = { jogo: null as Pescaria | null, piloto: null as 'delicado' | 'apressado' | 'parado' | null, acaso: null as (() => number) | null, rodadas: 0, subida: -1, cardume: null as Cardume | null, noPoco: (u: number, v: number): { x: number; z: number } => { const p = doPoco(u, v); return { x: p.x, z: p.z }; } };
 
-// ---------------------------------------------------------------- as tomadas (no quadro do poço: a câmera olha os dois de frente, por cima da água)
-const T = {
-  chegada: { de: doPoco(2.6, 2.4, 1.9), para: doPoco(-2.3, 0.1, 0.55), fov: 44, fovEmPe: 58 },
-  poco: { de: doPoco(3.35, 0.75, 4.75), para: doPoco(-0.95, 0.0, -0.05), fov: 48 },
-  pocoEmPe: { de: doPoco(4.4, 0.35, 6.7), para: doPoco(-0.25, 0.0, -0.3), fov: 51, fixa: true },
-  prosa: { de: doPoco(1.1, 1.55, 1.2), para: doPoco(-2.2, 0.0, 0.62), fov: 46, fovEmPe: 62 },
-} satisfies Record<string, Tomada>;
-
-const NO_FUNDO = NIVEL.alto - 0.33, MOSTRA = doPoco(-1.42, 0.04, 0.32), BALDE = ((): THREE.Vector3 => { const [x, z] = noPesqueiro(0.42, -1.03); return v3(x, 0.34, z); })(), POTE = ((): THREE.Vector3 => { const [x, z] = noPesqueiro(0.36, 1.02); return v3(x, 0.32, z); })();
-const GIRO = Math.atan2(Q.nx, Q.nz), ACHOU: Record<Tralha, string> = { bota: 'UMA BOTA!', colher: 'UMA COLHER?', patinho: 'UM PATINHO!', oculos: 'UNS ÓCULOS!', xicara: 'UMA XÍCARA!', 'guarda-chuvinha': 'GUARDA-CHUVINHA!' };
+const ACHOU: Record<Tralha, string> = { bota: 'UMA BOTA!', colher: 'UMA COLHER?', patinho: 'UM PATINHO!', oculos: 'UNS ÓCULOS!', xicara: 'UMA XÍCARA!', 'guarda-chuvinha': 'GUARDA-CHUVINHA!' };
 const SUSTOS = ['DEVAGARINHO…', 'SHHH…', 'SEM PRESSA!', 'ELE É TÍMIDO!'] as const, DA_FICHA = ['FICHA!', 'MAIS UMA!', 'VALEU, PEIXE!', 'QUE BONZINHO!'] as const;
-/** a ficha e a moedinha vão deitadas no nariz, com a face para cima: de pé, vistas de cima, seriam um risco */
-const DEITADA = -1.15;
-/**
- * SENTADOS NA BEIRA: a perna do chibi é reta, sem joelho, então quem senta para dentro do tablado enfia a perna na tábua (foi
- * assim na primeira versão, e o Renan viu na foto). O quadril fica quase em cima da borda, alto como quem está na almofada,
- * e a coxa sai por cima dela. A conta, com o quadril a `NA_BEIRA` da borda e `QUADRIL` acima do tampo: a borda fica a
- * `QUADRIL·sen(coxa) − NA_BEIRA·cos(coxa)` do meio da perna, e isso tem que passar da grossura dela (~8 cm) no ponto mais
- * baixo do balanço. O `scripts/pescariaCena.mjs` mede.
- */
-const NA_BEIRA = 0.15, QUADRIL = 0.165, COXA = 1.2, BALANCO = 0.09;
-const emPe = (): boolean => innerWidth / innerHeight < 0.8;
 const lerp = THREE.MathUtils.lerp, limita = THREE.MathUtils.clamp;
 
 export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: TurmaDosCastores }): { update(dt: number): void } {
@@ -60,8 +40,8 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
   const cardume = new Cardume(agua), vara = new VaraDeCestinha(agua), gotas = new Particulas(80, 0.35, 1, 5), brilhos = new Particulas(70, 0.22, 1, 5); D.cardume = cardume;
   gotas.malha.userData.semSombra = brilhos.malha.userData.semSombra = true; w.root.add(cardume.group, vara.group, gotas.malha, brilhos.malha);
   const grito = new GritoNoAr(P.boiaCoral); w.root.add(grito.sprite);
-  const bancos = [0.46, -0.46].map((v) => { const q = new THREE.Object3D(), p = doPoco(-Q.adiante - NA_BEIRA, v, TOPO_DO_PESQUEIRO); q.position.copy(p); q.rotation.y = GIRO; w.root.add(q); return q; });
-  const punho = new THREE.Object3D(), mao = v3(0, 0, 0), alvo = v3(0, NO_FUNDO, 0), mira = v3(0, 0, 0), corre = v3(0, 0, 0), a = v3(0, 0, 0), b = v3(0, 0, 0);
+  const dupla = new DuplaNaBeira(w), { bancos, punho } = dupla;
+  const mao = v3(0, 0, 0), alvo = v3(0, NO_FUNDO, 0), mira = v3(0, 0, 0), corre = v3(0, 0, 0), a = v3(0, 0, 0), b = v3(0, 0, 0);
   let alem = 0, jogo: Pescaria | null = null, placar: PlacarDaPescaria | null = null, parado = true, sobra = 0, vezes = 0, gritou = 0, ondinha = 0, tempo = 0;
   /** o que cada peixe carrega, e o que está subindo na cestinha */
   const cargas = new Map<number, THREE.Group>(); let subindo: { item: THREE.Group; carga: Carga; fez: number; de: THREE.Vector3 } | null = null, ultima = 0, terminou: (() => void) | null = null;
@@ -70,31 +50,11 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
   const respingar = (p: THREE.Vector3, n: number, forca: number): void => { for (let i = 0; i < n; i++) { const c = Math.random() * 6.283; gotas.emitir({ x: p.x, y: NIVEL.alto + 0.05, z: p.z, vx: Math.cos(c) * forca * 0.6, vy: (0.8 + Math.random()) * forca, vz: Math.sin(c) * forca * 0.6, vida: 0.65, tamanho: 0.017 + Math.random() * 0.016, cor: Math.random() < 0.4 ? P.rioEspuma : P.rioRaso, esticar: 0.05 }); } };
   const brilhar = (p: THREE.Vector3, n: number, cores: readonly number[]): void => { for (let i = 0; i < n; i++) { const c = Math.random() * 6.283, f = 0.5 + Math.random() * 0.7; brilhos.emitir({ x: p.x, y: p.y, z: p.z, vx: Math.cos(c) * f, vy: 0.5 + Math.random() * 1.1, vz: Math.sin(c) * f, vida: 0.7 + Math.random() * 0.4, tamanho: 0.014 + Math.random() * 0.012, cor: cores[i % cores.length], gravidade: 2.4, arrasto: 1.4 }); } };
 
-  // ---------------------------------------------------------------- os dois sentados na beira
-  const quemPesca = pose({ noAr: 1, sobe: QUADRIL }), quemAjuda = pose({ noAr: 1, sobe: QUADRIL });
-  let ergue = 0, estica = 0, vibra = 0, calma = 0;
-  const chegar = (x: number, y: number, k: number): number => x + (y - x) * k;
-  const corpos = (dt: number): void => {
-    const k = 1 - Math.exp(-dt * 8), s = tempo, sub = jogo && jogo.vazia > 0 ? 1 - jogo.vazia / SUBIDA : -1;
-    ergue += ((sub >= 0 && sub < 0.68 ? 1 : 0) - ergue) * k; estica += ((sub > 0.26 && sub < 0.66 ? 1 : 0) - estica) * k; vibra = Math.max(0, vibra - dt); calma = Math.max(0, calma - dt);
-    const lado = jogo && !parado ? limita(jogo.cesta.v * 0.2, -0.45, 0.45) : 0, p = quemPesca, q = quemAjuda;
-    const olha = (c: PoseLivre, v: number, baixo: number): void => { c.cabeca.torce = chegar(c.cabeca.torce, v, k); c.cabeca.frente = chegar(c.cabeca.frente, baixo + Math.sin(s * 1.1 + v) * 0.012, k); };
-    olha(p, -(lado - 0.12), jogo ? 0.27 - ergue * 0.34 : 0.04); olha(q, -(lado + 0.12), jogo ? 0.27 - ergue * 0.34 : 0.04);
-    // a mão da vara vai um tico para o lado da cestinha, e sobe quando ela sobe
-    p.bracoD.frente = chegar(p.bracoD.frente, 1.2 + ergue * 0.42, k); p.bracoD.abre = chegar(p.bracoD.abre, -0.05 + lado * 0.35, k); p.bracoE.frente = chegar(p.bracoE.frente, 1.1 + ergue * 0.42, k); p.bracoE.abre = chegar(p.bracoE.abre, -0.36, k); p.tronco.frente = chegar(p.tronco.frente, 0.09 - ergue * 0.14, k); p.tronco.torce = chegar(p.tronco.torce, -lado * 0.3, k);
-    // quem ajuda: a mão no colo; pega o que veio; pede calma; vibra
-    const vivas = vibra > 0 ? 1 : 0, psiu = calma > 0 ? 1 : 0; q.bracoE.frente = chegar(q.bracoE.frente, 0.42 + estica * 0.9 + vivas * 2.1, k); q.bracoE.abre = chegar(q.bracoE.abre, 0.04 + vivas * 0.4, k); q.bracoD.frente = chegar(q.bracoD.frente, 0.42 + estica * 1.02 + vivas * 2.1 + psiu * 1.0 + psiu * Math.sin(s * 11) * 0.16, k); q.bracoD.abre = chegar(q.bracoD.abre, 0.04 + vivas * 0.4 - estica * 0.16 + psiu * 0.2, k);
-    q.tronco.frente = chegar(q.tronco.frente, 0.09 + estica * 0.16 - vivas * 0.12, k); q.tronco.torce = chegar(q.tronco.torce, -lado * 0.2, k);
-    // o pé brincando na água
-    for (const [c, f] of [[p, 0], [q, 1.9]] as const) { c.pernaE.frente = COXA + Math.sin(s * 1.5 + f) * BALANCO; c.pernaD.frente = COXA - Math.sin(s * 1.5 + f) * BALANCO; c.pernaE.abre = c.pernaD.abre = 0.05; }
-  };
   const sentar = (g: GameAPI): void => {
-    g.ridePlayer(bancos[0], v3(0, 0, 0), 1, 0); g.rideCompanion(bancos[1], v3(0, 0, 0), 1, 0); g.poseLivreNaCena('jogador', quemPesca); g.poseLivreNaCena('parceiro', quemAjuda); g.segurarNaCena(g.playerId(), punho, 'none');
-    vara.group.visible = cardume.group.visible = true; vara.miolo.visible = true; vara.miolo.scale.setScalar(1);
+    dupla.sentar(g); vara.group.visible = cardume.group.visible = true; vara.miolo.visible = true; vara.miolo.scale.setScalar(1);
   };
   const levantar = (g: GameAPI): void => {
-    g.segurarNaCena(g.playerId(), null); g.poseLivreNaCena('jogador', null); g.poseLivreNaCena('parceiro', null); const [x, z] = noPesqueiro(1.5, -0.45), [X, Z] = noPesqueiro(1.7, 0.5);
-    g.releasePlayer(x, z, GIRO); g.releaseCompanion(X, Z, GIRO); g.lockPlayer(true); vara.group.visible = cardume.group.visible = false; limparCargas(); cardume.esquecer(); jogo = D.jogo = null;
+    dupla.levantar(g); vara.group.visible = cardume.group.visible = false; limparCargas(); cardume.esquecer(); jogo = D.jogo = null;
   };
   const limparCargas = (): void => { for (const c of cargas.values()) w.root.remove(c); cargas.clear(); if (subindo) { w.root.remove(subindo.item); subindo = null; } };
 
@@ -110,7 +70,7 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
     if (!jogo) return;
     for (const s of jogo.avisos.splice(0)) {
       const p = s.peixe;
-      if (s.tipo === 'susto') { g0.som('peixinhoSusto'); doPoco(p.u + alem, p.v, 0, b); agua.marola(b.x, b.z, 0.55); respingar(b, 5, 0.7); calma = 1.3; if (jogo.sustos === 1 || jogo.sustos % 3 === 0) dizer(SUSTOS[jogo.sustos % SUSTOS.length]); }
+      if (s.tipo === 'susto') { g0.som('peixinhoSusto'); doPoco(p.u + alem, p.v, 0, b); agua.marola(b.x, b.z, 0.55); respingar(b, 5, 0.7); dupla.calma = 1.3; if (jogo.sustos === 1 || jogo.sustos % 3 === 0) dizer(SUSTOS[jogo.sustos % SUSTOS.length]); }
       else if (s.tipo === 'encostou') g0.som('peixinhoTroca');
       else if (s.tipo === 'trocou') comecarASubir(p);
     }
@@ -122,8 +82,8 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
   /** o que veio, na hora em que ele aparece fora d'água: já é da dupla (sair no meio não perde nada) */
   const ganhar = (c: Carga): void => {
     placar?.achou(c); brilhar(b.copy(MOSTRA).setY(0.72), c.tipo === 'ficha' ? 16 : 8, c.tipo === 'tralha' ? [P.rioEspuma, P.rioRaso] : [P.raioDourado, P.boiaBranca, P.boiaCoral]);
-    if (c.tipo === 'ficha') { g0.ganharFichas(c.quantas); g0.som(c.quantas > 1 ? 'sorteRara' : 'pegar'); vibra = 0.9; dizer(c.quantas > 1 ? 'O BIGODUDO!!!' : DA_FICHA[vezes++ % DA_FICHA.length], c.quantas > 1 ? 2 : 1.4); }
-    else if (c.tipo === 'moedinha') { g0.ganharMoedinhas(1); g0.som('moeda'); vibra = 0.6; dizer('MOEDINHA!'); } else { g0.som('pegar'); dizer(ACHOU[c.qual], 1.7); }
+    if (c.tipo === 'ficha') { g0.ganharFichas(c.quantas); g0.som(c.quantas > 1 ? 'sorteRara' : 'pegar'); dupla.vibra = 0.9; dizer(c.quantas > 1 ? 'O BIGODUDO!!!' : DA_FICHA[vezes++ % DA_FICHA.length], c.quantas > 1 ? 2 : 1.4); }
+    else if (c.tipo === 'moedinha') { g0.ganharMoedinhas(1); g0.som('moeda'); dupla.vibra = 0.6; dizer('MOEDINHA!'); } else { g0.som('pegar'); dizer(ACHOU[c.qual], 1.7); }
   };
   const subir = (): void => {
     if (!jogo || !subindo) return; const k = 1 - Math.max(0, jogo.vazia) / SUBIDA, s = subindo, volta = doPoco(jogo.cesta.u + alem, jogo.cesta.v, NO_FUNDO, b), acabou = jogo.migalhas <= 0; D.subida = k;
@@ -238,8 +198,8 @@ export function pescariaSemAnzol(w: WorldBuilder, o: { agua: AguaDoRio; turma: T
         }
         if (j.acabou && terminou && !parado) terminou();
       }
-      corpos(dt); punho.updateWorldMatrix(true, false); punho.getWorldPosition(mao); corre.set(0, 0, 0); if (j && !subindo) { corre.set(Q.nx * j.cesta.vu + Q.tx * j.cesta.vv, 0, Q.nz * j.cesta.vu + Q.tz * j.cesta.vv); }
-      mira.copy(alvo).lerp(mao, 0.16); mira.y = 1.25 + ergue * 0.75; vara.update(dt, mao, alvo, mira, corre);
+      dupla.quadro(dt, tempo, { lado: j && !parado ? j.cesta.v : 0, vazia: j ? j.vazia : 0, jogando: !!j }); punho.updateWorldMatrix(true, false); punho.getWorldPosition(mao); corre.set(0, 0, 0); if (j && !subindo) { corre.set(Q.nx * j.cesta.vu + Q.tx * j.cesta.vv, 0, Q.nz * j.cesta.vu + Q.tz * j.cesta.vv); }
+      mira.copy(alvo).lerp(mao, 0.16); mira.y = 1.25 + dupla.ergue * 0.75; vara.update(dt, mao, alvo, mira, corre);
     },
   };
 }

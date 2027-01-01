@@ -61,6 +61,23 @@ export function apertoEntre(p: Peixe, o: Peixe, r = { quanto: 0, x: 0, y: 0 }): 
   return r;
 }
 
+/** um passo de nado até `(au, av)`: a curva, o embalo, o empurrãozinho de quem está perto e a beira do poço (`c` é a cestinha, se ela ocupa lugar) */
+export function nadar(p: Peixe, alvo: { au: number; av: number; quer: number; curva: number }, dt: number, peixes: readonly Peixe[], c: { u: number; v: number } | null, poco: Poco, u0 = p.u, v0 = p.v): void {
+  const j = PEIXES[p.especie], { au, av, quer } = alvo; let curva = alvo.curva;
+  const rumo = Math.atan2(av - p.v, au - p.u); let g = rumo - p.rumo; while (g > Math.PI) g -= Math.PI * 2; while (g < -Math.PI) g += Math.PI * 2;
+  curva *= Math.min(1, 0.7 + 0.075 / j.tam - 0.05 * j.tam); // (o grandão vira mais devagar)
+  p.vira += (Math.max(-curva, Math.min(curva, g * 6)) - p.vira) * (1 - Math.exp(-dt * 11)); p.rumo += p.vira * dt;
+  // virando muito, anda menos (senão orbita o alvo)
+  p.vel += (quer * (1 - Math.min(0.75, Math.abs(g) * 0.45)) - p.vel) * (1 - Math.exp(-dt * 3.2)); p.u += Math.cos(p.rumo) * p.vel * dt; p.v += Math.sin(p.rumo) * p.vel * dt;
+  // ninguém passa por dentro de ninguém, nem da cestinha
+  let eu = 0, ev = 0; for (const o of peixes) if (o !== p && p.estado !== 'trocando') { const a = apertoEntre(p, o, APERTO); if (a.quanto > 0) { const e = Math.min(1.1, a.quanto * 13 + 0.05); eu += a.x * e; ev += a.y * e; } }
+  const x = p.u - (c?.u ?? 9), y = p.v - (c?.v ?? 9), q = Math.hypot(x, y) || 0.01, folga = j.tam + 0.15; if (q < folga) { const e = Math.min(1.2, (folga - q) * 12); eu += (x / q) * e; ev += (y / q) * e; }
+  const f = Math.min(1, 1.2 / (Math.hypot(eu, ev) || 1)), s = 1 - Math.exp(-dt * 13); p.pu += (eu * f - p.pu) * s; p.pv += (ev * f - p.pv) * s; p.u += p.pu * dt; p.v += p.pv * dt;
+  if (p.estado !== 'feliz') { const r = Math.hypot(p.u / (poco.ru * 1.05), p.v / (poco.rv * 1.05)); if (r > 1 && p.t > 0.4 && Math.abs(p.v) < poco.rv * 1.3) { const e = 1 - (1 - 1 / r) * Math.min(1, dt * 2.5); p.u *= e; p.v *= e; } }
+  // (o empurrão de todos somados nunca passa de um nado depressa)
+  const mu = p.u - u0, mv = p.v - v0, anda = Math.hypot(mu, mv), teto = 2.0 * dt; if (anda > teto) { p.u = u0 + (mu / anda) * teto; p.v = v0 + (mv / anda) * teto; }
+}
+
 export class Pescaria {
   readonly peixes: Peixe[] = [];
   readonly cesta = { u: -0.2, v: 0, vu: 0, vv: 0 };
@@ -156,18 +173,7 @@ export class Pescaria {
       }
       case 'assustado': { quer = 1.7 * Math.exp(-p.t * 1.1) + 0.3; curva = 6; if (p.t > 2.0) { p.estado = 'passeando'; p.t = 0; const q = this.passeio(p.especie); p.alvoU = q.u; p.alvoV = q.v; } break; }
     }
-    const rumo = Math.atan2(av - p.v, au - p.u); let g = rumo - p.rumo; while (g > Math.PI) g -= Math.PI * 2; while (g < -Math.PI) g += Math.PI * 2;
-    curva *= Math.min(1, 0.7 + 0.075 / j.tam - 0.05 * j.tam); // (o grandão vira mais devagar)
-    p.vira += (Math.max(-curva, Math.min(curva, g * 6)) - p.vira) * (1 - Math.exp(-dt * 11)); p.rumo += p.vira * dt;
-    // virando muito, anda menos (senão orbita o alvo)
-    p.vel += (quer * (1 - Math.min(0.75, Math.abs(g) * 0.45)) - p.vel) * (1 - Math.exp(-dt * 3.2)); p.u += Math.cos(p.rumo) * p.vel * dt; p.v += Math.sin(p.rumo) * p.vel * dt;
-    // ninguém passa por dentro de ninguém, nem da cestinha
-    let eu = 0, ev = 0; for (const o of this.peixes) if (o !== p && p.estado !== 'trocando') { const a = apertoEntre(p, o, APERTO); if (a.quanto > 0) { const e = Math.min(1.1, a.quanto * 13 + 0.05); eu += a.x * e; ev += a.y * e; } }
-    const x = p.u - c.u, y = p.v - c.v, q = Math.hypot(x, y) || 0.01, folga = j.tam + 0.15; if (q < folga && this.vazia <= 0.6) { const e = Math.min(1.2, (folga - q) * 12); eu += (x / q) * e; ev += (y / q) * e; }
-    const f = Math.min(1, 1.2 / (Math.hypot(eu, ev) || 1)), s = 1 - Math.exp(-dt * 13); p.pu += (eu * f - p.pu) * s; p.pv += (ev * f - p.pv) * s; p.u += p.pu * dt; p.v += p.pv * dt;
-    if (p.estado !== 'feliz') { const r = Math.hypot(p.u / (this.poco.ru * 1.05), p.v / (this.poco.rv * 1.05)); if (r > 1 && p.t > 0.4 && Math.abs(p.v) < this.poco.rv * 1.3) { const e = 1 - (1 - 1 / r) * Math.min(1, dt * 2.5); p.u *= e; p.v *= e; } }
-    // (o empurrão de todos somados nunca passa de um nado depressa)
-    const mu = p.u - u0, mv = p.v - v0, anda = Math.hypot(mu, mv), teto = 2.0 * dt; if (anda > teto) { p.u = u0 + (mu / anda) * teto; p.v = v0 + (mv / anda) * teto; }
+    nadar(p, { au, av, quer, curva }, dt, this.peixes, this.vazia <= 0.6 ? c : null, this.poco, u0, v0);
   }
 
   /** quem estava só olhando se afasta: um de cada vez na cestinha, e a conversa recomeça */
