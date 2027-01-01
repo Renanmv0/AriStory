@@ -48,7 +48,9 @@ const ladoDeLa = uniaoSuave(1.5,
   ...caminho(0.72, naFrente(cogumelo, 4.2), [20.9, -10.2], [23.4, -12.2], doVip(VIP.escada.x, 8.2)), disco(...doVip(VIP.escada.x, 8.3), 1.7),
   ...caminho(0.68, no.dir, [15.6, 1.8], [22.6, 3.6], naFrente(flor, 4.2)),
   disco(LUGARES.fogueira.x, LUGARES.fogueira.z, 3.1), ...caminho(0.7, no.dir, [LUGARES.fogueira.x, LUGARES.fogueira.z]),
-  ...caminho(0.68, [LUGARES.fogueira.x, LUGARES.fogueira.z], [15.4, 13.4], [19.4, 19.6], naFrente(castor, 4.3)),
+  ...caminho(0.68, [LUGARES.fogueira.x, LUGARES.fogueira.z], [15.4, 13.4]),
+  // (a do último chalé: sai da fogueira, entra no mato e dá a volta nele; sem lampião nenhum, só a janela dele lá no fim)
+  ...caminho(0.54, [15.4, 13.4], [17.4, 18.0], [19.3, 21.6], [20.9, 25.6], [22.7, 29.0], naFrente(castor, 4.3)),
   ...caminho(0.58, [15.4, 13.4], [13.6, 18.2], [LUGARES.roendo.x - 1.4, LUGARES.roendo.z - 1.6]),
 );
 /** a conta das trilhas (negativa dentro) */

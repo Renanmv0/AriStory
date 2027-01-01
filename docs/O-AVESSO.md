@@ -26,8 +26,21 @@ sozinha em roda, como meia lua. Os três minigames do avesso trazem a companheir
 Dentro há uma xícara quente e uma chave com um nome: **IRA**. Na volta, o último chalé de cá está apagado. O hóspede fechou a conta, e quem abriu
 a passagem para ele, sem saber, foram os dois.
 
-**Espera o Renan:** o nome do lugar (§2), se o final pode ir até onde o §10 vai, e a ordem das etapas (§13). Todas as falas daqui são
-provisórias. As duas imagens de estudo estão em `docs/o-avesso/`.
+**As respostas dele (2027-01-01), palavra por palavra:**
+
+> 1. Villa Koisa ficou engraçado, gostei. Koisinha tambem
+> 2. Sim ele é o hospede mas não vemos ele, não vi a fala do Caramelo mas quero q ele so faça uma piadinha que viu alguem parecido mas meio
+> serio demais, algo do tipo.
+> 3. Sim! Mas se for mudar, deixe falas bem vagas, sem dar muitas informações, unico lugar onde realmente veremos o nome dele é no chaveiro no
+> chale dele, inclusive coloque aquele chale um pouco mais afastado de forma que de curiosidade de ir la ver, Nao muito distante, so um pouco
+> mais afastado
+> 4. Nos gostamos bastante dos personagens Drooling capy e bunny, mandei a foto como referência mas procure na internet mais sobre esses
+> personagens e faça chaveiros deles
+
+**Já feito:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
+chaveiros esquisitos estão modelados (`world/chaveiros/esquisitos.ts`): a Drooling Capy, a Bunni, e os dois de bobo da corte e de rainha. Eles ficam
+fora das rodas, do quadro e da conta dos 127 até o Cogumelão existir. Todas as falas daqui são provisórias. As duas imagens de estudo estão em
+`docs/o-avesso/`.
 
 ## 1. O tom
 
@@ -38,19 +51,17 @@ Sonho esquisito. Quase tudo é engraçado, e de vez em quando uma coisa fica par
   explicação: a câmera mostra e segue.
 - **Nunca:** susto, perseguição, sangue, bicho machucado, escuridão em que não se enxerga, contagem regressiva. **Nenhum rato**, nem nada que
   lembre um. Ninguém fica preso: dá para ir embora sempre.
-- **O Ira:** nunca aparece, nunca fala, e ninguém diz o que ele é. No lugar inteiro há **uma** coisa com o nome dele, a chave, e mais nada escrito.
+- **O Ira:** nunca aparece, nunca fala, e ninguém diz o que ele é. No jogo inteiro há **uma** coisa com o nome dele, o chaveiro da
+  chave, no chalé dele, e mais nada escrito (regra do Renan).
 
 ## 2. O nome
 
 Na primeira vez o cartão da cena diz só **"???"**, e continua assim até o fim da história. O nome aparece quando a lua se completa.
 
-| nome | por que |
-|---|---|
-| **Villa Koisa** (o que eu escolheria) | "que coisa é essa?". A prancha do pórtico de lá diz VILLA KOI, e no fim duas letras que estavam apagadas acendem: SA. E a ficha do lugar ganha nome sozinha: **a koisinha** |
-| **Villa Kadê** | "cadê?". Engraçado, e combina com um hóspede que some |
-| **Iok Alliv** | o nosso ao contrário, como Ari e Ira. O mais misterioso, e o mais difícil de falar |
+**VILLA KOISA** (escolha do Renan): "que coisa é essa?". A prancha do pórtico de lá diz VILLA KOI, e no fim duas letras que estavam apagadas
+acendem: **SA**. A ficha do lugar é **a koisinha**.
 
-Enquanto ele não escolhe, a prancha de lá pode estar espelhada (`iok alliV`): ensina o olho a ler ao contrário antes da chave, sem ninguém
+A prancha de lá está espelhada (`iok alliV`) até a lua se completar: ensina o olho a ler ao contrário antes da chave, sem ninguém
 apontar. O nome mora num arquivo só, como o do resort (`world/chales/nome.ts`).
 
 ## 3. Antes: os cogumelos acordam (enquanto a coleção cresce)
@@ -233,21 +244,22 @@ Os dois voltam pela roda. É dia, o rio corre para o lado certo, tudo normal. A�
 2. o último chalé, que esteve sempre aceso, está **apagado**;
 3. no balcão, o Seu Aquino, ajeitando papéis: "O hóspede do último chalé fechou a conta hoje cedo." "Quem era?" "Pagou em dia." O Nemésio abre a
    boca, e **não diz curiosidade nenhuma**. É a primeira vez;
-4. no estacionamento, o Caramelo olha para o Ari e coça a cabeça:
+4. no estacionamento, o Caramelo olha para o Ari e coça a cabeça (só uma piadinha, pedido do Renan: ele nem desconfia):
 
 | quem | fala |
 |---|---|
-| Caramelo | Ué. Eu não acabei de levar você? |
-| Ari | Eu? |
-| Caramelo | De manhãzinha. Não falou nada o caminho todo. Deu gorjeta boa. |
-| *(silêncio. A burrinha zurra.)* | |
+| Caramelo | Levei um moço hoje cedo que era a sua cara. |
+| Ari | A minha? |
+| Caramelo | Igualzinho. Só que sério. Mas SÉRIO. Contei a da vaca e nada. |
+| Renan | Então não era o Ari. |
+| *(a burrinha zurra. Os três olham para a estrada um segundo a mais.)* | |
 | Renan | Dizem que quem entra numa roda de cogumelo… |
 | Ari | …troca de lugar. |
 
 A memória do diário: **"A frase tem fim"**, com a foto da chave. E para aí. O que ele faz do lado de cá é a próxima história.
 
-**Para o futuro, de graça** (nada obrigatório, tudo só depois deste final): a Estella, "Você já levou essa, não foi ontem?"; a Gina, com o nome
-do Ari assinado duas vezes na lista; o orelhão, que no 0000 agora só chama; o livro de visitas, com a última linha riscada: "Vim por uma noite.
+**Para o futuro, de graça** (nada obrigatório, tudo só depois deste final): a Estella, "Você já levou essa, não foi ontem?"; o orelhão, que no 0000
+(a voz é dele: o Renan confirmou) agora só chama, ou diz uma coisa bem vaga e desliga, sem nunca informar nada; o livro de visitas, com a última linha riscada: "Vim por uma noite.
 Já faz tempo" vira "Já fui".
 
 ## 11. O motivo de voltar: os minigames, a koisinha e o Cogumelão
@@ -298,13 +310,17 @@ gorro voa, e uma bolota preta cai de ponta-cabeça e abre por baixo.
 | Frisbee quadrado | Cinnamoroll de costas (gira e continua de costas) | **Nada** (a corrente, sem chaveiro) |
 | Bebito Mobile de roda quadrada | Gina sem pescoço | **Nós dois trocados** (o Ari com o cabelo do Renan, e vice-versa) |
 | Seven Six | Raquete de boina | |
-| Meia | A outra meia | |
-| Cogumelo com joelho | Cookie com duas trombas | |
-| Pão que olha | Orelhão tocando (toca mesmo, baixinho) | |
+| **Drooling Capy** (pronto) | **Drooling Capy bobo da corte** (pronto) | |
+| Cogumelo com joelho | **Bunni rainha** (pronta) | |
+| **Bunni** (pronta) | Orelhão tocando (toca mesmo, baixinho) | |
 | Patinho que boia de cabeça para baixo | | |
 | Xícara quente (sai fumaça) | | |
 | Abóbora envergonhada | | |
 | Chave que não abre nada | | |
+
+A Drooling Capy e a Bunni (@droolingcapy) são um casal de desenho de que os dois gostam: ele, a capivara babona; ela, a coelha rosa de orelha enorme
+e laço. As piadas deles são de casal, e "Humour me jester!" / "Yez my queen" é a da rainha e do bobo. (Uma versão dela mordendo ele foi feita e
+**tirada**: o Renan achou feia.)
 
 Eles vão no quadro de lá, e não no de cá, e se usam dos dois lados: a coleção ganha uma terceira aba. Cada um tem **um movimento bobo próprio** na
 cintura (o Cinnamoroll vira de costas, a Koisa pisca, o orelhão toca).
@@ -347,8 +363,5 @@ passo dos cogumelinhos; o espirro; o ronco da rede; o *nhec* do carrinho; o sil�
 
 ## 14. Perguntas ao Renan
 
-1. O nome: Villa Koisa, Villa Kadê, Iok Alliv, ou outro?
-2. O Ira é o hóspede do último chalé, o que sempre esteve lá com a luz acesa? O plano supõe que sim. E o Caramelo confundir ele com o Ari, no
-   final, é a medida certa ou já conta demais?
-3. A voz do 0000, no orelhão do aeroporto, é ele também?
-4. Dos 24 chaveiros, quais saem e quais piadas de vocês dois entram no lugar?
+As quatro primeiras ele respondeu (acima). Fica a de sempre: se aparecer outra piada de vocês dois que mereça um chaveiro, ela entra no lugar de um dos que
+ainda não foram modelados.

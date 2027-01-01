@@ -4143,6 +4143,7 @@ export const PALETTE = {
   chaleReboco: 0xf3e6cd,
   chaleCaixilho: 0xfff6e4,
   chaleVidroAceso: 0xffd58a,
+  /** a janela de quem apagou a luz (o último chalé) */ chaleJanelaApagada: 0x2b3142,
   chaleVidro: 0x9fd0da,
   chalePortaVermelha: 0xc9584a,
   chalePortaVerde: 0x4f8a63,
@@ -4231,6 +4232,10 @@ export const PALETTE = {
   chaveiroOuro: 0xe0a02e,
   chaveiroOuroClaro: 0xffe9a3,
   chaveiroOlho: 0x2b2430,
+  /** a Drooling Capy e a Bunni (os de desenho, com o traço preto em volta) */
+  capyTraco: 0x17110f, capyMarrom: 0xc8874a, capyEscuro: 0x8f5a2c, capyAmarelo: 0xffd248, bunniRosa: 0xffd6e4, bunniLaco: 0xff4f8b, babaClara: 0xbdeaff, bunniBoca: 0xa52c44,
+  /** de rainha e de bobo da corte */
+  capyVermelho: 0xdb3a2c, capyCreme: 0xffedc2, bunniManto: 0xf4472f, bunniLacoClaro: 0xff8dbb,
   chaveiroBlush: 0xf6a5a5,
   chaveiroVidro: 0x4a6f92,
   chaveiroCoracao: 0xe2495f,

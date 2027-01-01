@@ -13,7 +13,7 @@ import type {
   EstadoDoPosicionador, FimDoJardim, PainelDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
 import type { OQueSaiu } from '../minigames/rodaDagua';
-import type { RodaDoChaveiro } from '../world/chaveirosData';
+import type { RodaDagua } from '../world/chaveirosData';
 import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
 import type { CofreDeCodigos } from '../ui/appSecreto';
 import type { PontoDeVolta } from './SaveState';
@@ -813,7 +813,7 @@ export interface GameAPI {
   /** a ficha da casa, uma por dia: `true` se a de hoje ainda não tinha sido pega */
   pegarFichaDoDia(): boolean;
   /** gasta uma ficha e já guarda o que saiu; `null` sem ficha. A animação é da cena, depois */
-  girarARoda(qual?: RodaDoChaveiro): OQueSaiu | null;
+  girarARoda(qual?: RodaDagua): OQueSaiu | null;
   /** já pagaram por esta peça (ou ela já está com quem joga)? */
   jaTemPeca(id: string): boolean;
   /**

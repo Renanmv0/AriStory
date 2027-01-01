@@ -173,10 +173,13 @@ const guardaRoupa = async (id, flag, veste = false) => {
   const t = await p.evaluate(async (i) => { const j = window.jogo, q = window.acha(i); j.releasePlayer(q.x + 0.3, q.z + 0.1, 0.7); await window.andar(6); let n = 0; j.current.world.root.traverse((o) => { if (o.name === 'roupas-da-dupla') n = o.userData.pecas; }); return n; }, id); ok(t >= 5, `${id}: o varão se refaz com a roupa da dupla (${t} peças)`); await devolvido(id, true);
   ok(await viver(id, { fotos: null }) && await aberto() && (await estado()).falas.length === 0, `${id}: da segunda vez abre na hora`); await p.keyboard.press('Escape'); await p.evaluate(() => window.andar(4)); await devolvido(`${id} (outra vez)`, !(await aberto()));
 };
-const TODAS = { 'chales:carpas': {}, 'chales:fonte': {}, 'chales:vip-porta': {}, 'chales:vip-sofa': { quer: ['Ficar'] }, 'chales:vip-banheira': {}, 'chales:foto': { quer: [] }, 'chales:ponte': {}, 'chales:ofuro': { quer: ['Entrar', 'Ficar'] }, 'chales:cogumelos': {}, 'chales:toco': {}, 'chales:gravetinho': {}, 'chales:rede': { quer: ['Ficar'] }, 'chales:fogueira': { quer: ['Sentar'] }, 'chales:tronco-dos-chales': {}, 'chales:tronco-da-fogueira': {}, 'chales:tronco-do-remanso': {}, 'chales:nosso-chale': {} };
+const TODAS = {
+  'chales:ultimo-chale': {}, 'chales:carpas': {}, 'chales:fonte': {}, 'chales:vip-porta': {}, 'chales:vip-sofa': { quer: ['Ficar'] }, 'chales:vip-banheira': {}, 'chales:foto': { quer: [] }, 'chales:ponte': {}, 'chales:ofuro': { quer: ['Entrar', 'Ficar'] }, 'chales:cogumelos': {}, 'chales:toco': {}, 'chales:gravetinho': {}, 'chales:rede': { quer: ['Ficar'] }, 'chales:fogueira': { quer: ['Sentar'] }, 'chales:tronco-dos-chales': {}, 'chales:tronco-da-fogueira': {}, 'chales:tronco-do-remanso': {}, 'chales:nosso-chale': {} };
 if (faz('fazer')) {
   await abrir();
   for (const [id, o] of Object.entries(TODAS)) { if (IDS && !IDS.some((i) => id.includes(i))) continue; await devolvido(id, await viver(id, o)); await devolvido(`${id} (outra vez)`, await viver(id, { ...o, fotos: null })); }
+  // o último chalé: a primeira batida é a da luz, a segunda a da resposta, a terceira a da xícara; no fim a luz está acesa
+  if (!IDS || IDS.some((i) => 'chales:ultimo-chale'.includes(i))) { await devolvido('o último chalé (a xícara)', await viver('chales:ultimo-chale')); const u = await p.evaluate(() => { const g = window.jogo.current.world.root.children.find((o) => o.userData.peca === 'ultimo-chale'), nomes = window.falas.join(' '); return { luz: g.children[0].visible, breu: g.children[1].visible, toc: window.jogo.audio?.contagem?.get('tocToc') ?? 0, nomes }; }); ok(u.luz && !u.breu, 'a luz dele fica acesa no fim'); ok(/quente/.test(u.nomes) && !/\bira\b/i.test(u.nomes), 'fala da xícara, e de nome nenhum'); ok(await memoria('chales-ultimo'), 'a memória "O último chalé"'); }
   if (!IDS) for (const m of ['chales-foto', 'chales-ofuro']) ok(await memoria(m), `a memória ${m}`);
 }
 

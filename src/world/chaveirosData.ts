@@ -20,9 +20,12 @@ export type CoisaDoJogo =
 export type FiguraDaTurma =
   | 'noel' | 'noel-natal' | 'noel-prova' | 'hello-kitty' | 'rubina' | 'mano' | 'estella' | 'gina' | 'gatito' | 'flynn' | 'valentina'
   | 'tia-liz' | 'luna' | 'sol' | 'estrella' | 'aquino';
-export type FiguraDoChaveiro = FiguraDaPrimeiraLeva | CoisaDoJogo | FiguraDaTurma;
-/** qual das duas rodas d'água pesca a figura: a do vovô (a primeira coleção e a chave) ou a da vovó (a segunda) */
-export type RodaDoChaveiro = 'vovô' | 'vovó';
+/** os ESQUISITOS, a coleção do avesso (`docs/O-AVESSO.md`): os primeiros, pedido do Renan (2027-01-01) */
+export type FiguraEsquisita = 'drooling-capy' | 'bunni' | 'bunni-rainha' | 'drooling-capy-bobo';
+export type FiguraDoChaveiro = FiguraDaPrimeiraLeva | CoisaDoJogo | FiguraDaTurma | FiguraEsquisita;
+/** quem dá a figura: a roda do vovô (a primeira coleção e a chave), a da vovó (a segunda) ou o Cogumelão do avesso, que ainda não existe */
+export type RodaDoChaveiro = RodaDagua | 'avesso';
+export type RodaDagua = 'vovô' | 'vovó';
 
 export interface FichaDeChaveiro {
   readonly id: string;
@@ -100,7 +103,13 @@ export const CHAVEIROS: readonly FichaDeChaveiro[] = [
 
 export const CHAVE_DO_CHALE = 'chave-do-chale';
 
-const POR_ID = new Map(CHAVEIROS.map((c) => [c.id, c]));
+/**
+ * OS ESQUISITOS ficam FORA de `CHAVEIROS` e de `COLECAO`: nenhuma roda os dá, o quadro e a conta dos 127 não sabem deles. Cada um
+ * é uma figura só (sem rara nem dourada). Entram no jogo com o Cogumelão.
+ */
+export const ESQUISITOS: readonly FichaDeChaveiro[] = ([['drooling-capy', 'Drooling Capy', 'comum'], ['bunni', 'Bunni', 'comum'], ['bunni-rainha', 'Bunni rainha', 'rara'], ['drooling-capy-bobo', 'Drooling Capy bobo da corte', 'rara']] as const).map(([figura, nome, raridade]) => ({ id: figura, figura, nome, raridade, roda: 'avesso' }));
+
+const POR_ID = new Map([...CHAVEIROS, ...ESQUISITOS].map((c) => [c.id, c]));
 export function chaveiroPorId(id: string | null | undefined): FichaDeChaveiro | null {
   return (id && POR_ID.get(id)) || null;
 }

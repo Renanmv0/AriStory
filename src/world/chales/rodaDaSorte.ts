@@ -10,7 +10,7 @@ import { toon } from '../../core/materials';
 import { LoteDeBolotas, RAIO_DA_BOLOTA, fichaDeMadeira } from './bolotas';
 import { Obra, coracao, lampiao } from './construcao';
 import { madeira, tabua, tora, v3 } from './kit';
-import type { RodaDoChaveiro } from '../chaveirosData';
+import type { RodaDagua } from '../chaveirosData';
 import { NIVEL, RODA_DA_SORTE as M, RODA_DA_VOVO } from './planta';
 
 /**
@@ -89,7 +89,7 @@ const FLORES = [P.florDaMataRosa, P.florDaMataBranca, P.florDaMataAmarela, P.cha
 /** as pás pintadas, das cores das portas do condomínio */
 const PAS = [P.chalePortaVermelha, P.chaleCaixilho, P.chalePortaAzul, P.chalePortaAmarela, P.chalePortaVerde] as const;
 /** o que muda de uma roda para a outra: as pás, a roseta, a engrenagem do meio e as pétalas do cata-vento */
-const TEMA: Record<RodaDoChaveiro, { pas: readonly number[]; roseta: number; roda2: number; petalas: readonly [number, number]; beira: number }> = {
+const TEMA: Record<RodaDagua, { pas: readonly number[]; roseta: number; roda2: number; petalas: readonly [number, number]; beira: number }> = {
   'vovô': { pas: PAS, roseta: P.chalePortaVermelha, roda2: P.chalePortaVermelha, petalas: [P.chalePortaVermelha, P.chaleCaixilho], beira: P.chaleTora },
   'vovó': { pas: [P.vovoRosa, P.chaleCaixilho, P.vovoLilas, P.vovoManteiga, P.vovoMenta], roseta: P.vovoRosa, roda2: P.vovoLilas, petalas: [P.vovoRosa, P.vovoManteiga], beira: P.chaleTabuaClara },
 };
@@ -138,7 +138,7 @@ export class RodaDaSorte {
   private readonly m = new THREE.Matrix4(); private readonly p = v3(0, 0, 0); private readonly q = new THREE.Quaternion(); private readonly e = new THREE.Euler(); private readonly s = v3(1, 1, 1); private readonly c = new THREE.Color();
   private readonly apagada = new THREE.Color(P.luzinhaDaRodaApagada);
 
-  constructor(readonly qual: RodaDoChaveiro = 'vovô') {
+  constructor(readonly qual: RodaDagua = 'vovô') {
     const o = new Obra(), g = o.group;
     this.montarARoda(g); this.montarOCavalete(g); this.montarOTrilho(g); this.montarONinho(o); this.fichaDoDia = this.montarOTotem(o); this.montarODeque(o);
     // ---- as bolotas boiando dentro da corda de rolhas

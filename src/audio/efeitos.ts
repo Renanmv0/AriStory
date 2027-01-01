@@ -88,6 +88,7 @@ export type SomNome =
   | 'escolha'
   | 'confirma'
   | 'porta'
+  | 'tocToc'
   | 'memoria'
   | 'toast'
   | 'trocar'
@@ -703,6 +704,15 @@ export const EFEITOS: Record<SomNome, Receita> = {
   },
 
   // -------------------------------------------------------------- mundo
+  // três batidinhas numa porta de tábua; `n` ímpar é a resposta, de DENTRO: mais devagar, abafada, mais longe
+  tocToc: ({ ctx, destino, t, n }) => {
+    const dentro = n % 2 === 1;
+    for (let i = 0; i < 3; i++) {
+      const q = t + i * (dentro ? 0.34 : 0.19), v = dentro ? 0.075 : 0.12 - i * 0.008;
+      tom(ctx, destino, { freq: dentro ? 118 : 196, glide: dentro ? 84 : 138, quando: q, dur: 0.1, vol: v, tipo: 'triangle' });
+      chiado(ctx, destino, { quando: q, dur: 0.045, vol: dentro ? 0.05 : 0.13, freq: dentro ? 420 : 1150, glide: dentro ? 260 : 620 });
+    }
+  },
   porta: ({ ctx, destino, t }) => {
     chiado(ctx, destino, { quando: t, dur: 0.3, vol: 0.11, freq: 900, glide: 320, q: 0.8 });
     tom(ctx, destino, { freq: 180, glide: 90, quando: t + 0.16, dur: 0.2, vol: 0.09, tipo: 'sine' });

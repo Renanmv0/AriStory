@@ -20,7 +20,7 @@ import { Previa } from '../characters/Previa';
 import { TESTE_DO_AEROPORTO, chaveirosNestaPagina } from '../eventos/ViagemDosBebitos';
 import { RECEBIDOS } from '../eventos/chales/acesso';
 import { hoje, type OQueSaiu } from '../minigames/rodaDagua';
-import type { RodaDoChaveiro } from '../world/chaveirosData';
+import type { RodaDagua } from '../world/chaveirosData';
 import { VOZES } from '../characters/vozes';
 import {
   FLAG_DO_ATELIE, PRECO_DO_ATELIE, chaveDaTinta, corAtual, podeTingir, temDetalhe, type ParteDaTinta,
@@ -1489,7 +1489,7 @@ export class Game implements GameAPI {
   ganharMoedinhas(n: number): number { return this.save.ganharMoedinhas(n); }
   pegarFichaDoDia(): boolean { return this.save.pegarFichaDoDia(); }
 
-  girarARoda(qual: RodaDoChaveiro = 'vovô'): OQueSaiu | null {
+  girarARoda(qual: RodaDagua = 'vovô'): OQueSaiu | null {
     const saiu = this.save.girarARoda(qual);
     this.repintarMochila();
     return saiu;

@@ -1,4 +1,4 @@
-import { CHAVE_DO_CHALE, CHAVEIROS, chaveiroPorId, type RaridadeDoChaveiro, type RodaDoChaveiro } from '../../world/chaveirosData';
+import { CHAVE_DO_CHALE, CHAVEIROS, chaveiroPorId, type RaridadeDoChaveiro, type RodaDagua } from '../../world/chaveirosData';
 
 /**
  * AS CONTAS DA RODA D'ÁGUA (`docs/CHALES.md`), sem three: o que ela tira, as garantias, as fichas e as moedinhas.
@@ -59,14 +59,14 @@ export const hoje = (d = new Date()): string => `${d.getFullYear()}-${String(d.g
 export interface OQueSaiu { id: string; raridade: RaridadeDoChaveiro; novo: boolean; moedinhas: number }
 
 /** quais ids de cada raridade em cada roda (a secreta fica de fora: tem a conta dela) */
-const DE: Record<RodaDoChaveiro, Record<'comum' | 'rara' | 'dourada', string[]>> = { 'vovô': { comum: [], rara: [], dourada: [] }, 'vovó': { comum: [], rara: [], dourada: [] } };
-for (const c of CHAVEIROS) if (c.raridade !== 'secreta') DE[c.roda][c.raridade].push(c.id);
+const DE: Record<RodaDagua, Record<'comum' | 'rara' | 'dourada', string[]>> = { 'vovô': { comum: [], rara: [], dourada: [] }, 'vovó': { comum: [], rara: [], dourada: [] } };
+for (const c of CHAVEIROS) if (c.raridade !== 'secreta' && c.roda !== 'avesso') DE[c.roda][c.raridade].push(c.id);
 
 /**
  * UM GIRO: decide o que sai e atualiza as contas da roda (`r` muda; a ficha e a coleção são de quem chama). `tem` é a
  * coleção de agora, `acaso` devolve de 0 a 1, `qual` é a roda (a chave só sai da do vovô).
  */
-export function girar(r: RodaNoSave, tem: Readonly<Record<string, number>>, acaso: () => number = Math.random, qual: RodaDoChaveiro = 'vovô'): OQueSaiu {
+export function girar(r: RodaNoSave, tem: Readonly<Record<string, number>>, acaso: () => number = Math.random, qual: RodaDagua = 'vovô'): OQueSaiu {
   const c: ContasDaRoda = qual === 'vovô' ? r : (r.vovo ??= { giros: 0, semRara: 0, semDourada: 0 });
   c.giros++; c.semRara++; c.semDourada++;
   if (qual === 'vovô' && !tem[CHAVE_DO_CHALE] && (r.giros >= SORTE.chaveAte || (r.giros >= SORTE.chaveDe && acaso() < SORTE.chaveChance))) return { id: CHAVE_DO_CHALE, raridade: 'secreta', novo: true, moedinhas: 0 };

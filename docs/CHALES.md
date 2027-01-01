@@ -163,7 +163,9 @@ Por partes, nesta ordem:
 
    **Em 2027-01-01 ele decidiu o grande momento:** o segredo de quem completa os 127 chaveiros, o avesso da Villa Koi, com o plano inteiro em
    `docs/O-AVESSO.md` (nada no jogo ainda). Até lá, e fora dele, continua sem dizer quem é. **A regra:** todo lugar NOVO da viagem ganha uma pista com a MESMA marca, sem ninguém explicar. As pistas
-   de hoje: a luz do último chalé, sempre acesa (e a da maquete da casa grande, que pisca sem ter fio); o Seu Aquino mudando de assunto
+   de hoje: o ÚLTIMO CHALÉ, que desde 2027-01-01 fica um pouco afastado dos outros, no fim de uma trilha sem lampião (pedido do Renan: "de forma
+   que de curiosidade de ir la ver"), com a luz mais forte do condomínio, uma xícara quente no degrau e a porta em que se bate (`eventos/chales/ultimoChale.ts`:
+   a luz apaga e volta; respondem de dentro; a xícara); a luz dele, sempre acesa (e a da maquete da casa grande, que pisca sem ter fio); o Seu Aquino mudando de assunto
    ("Paga em dia."); e o livro de visitas ("Vim por uma noite. Já faz tempo."); e a lanterna acesa com a xícara
    quente na beira da Cachoeira Acima, aos 35 m (já com a marca abaixo). **A marca que eu sugeri, à espera dele:** uma luzinha acesa que
    ninguém acendeu, com uma xícara ainda quente do lado (ele acabou de sair).

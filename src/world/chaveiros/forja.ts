@@ -1,5 +1,5 @@
 import * as THREE from 'three';
-import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { brilhoEmLote } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 
@@ -25,11 +25,26 @@ function dourar(cor: THREE.Color): void {
 /** junta pedaços pintados numa malha só */
 export class Forja {
   private readonly partes: THREE.BufferGeometry[] = [];
+  /** o TRAÇO DE DESENHO: com ele, cada pedaço ganha em volta uma casca preta virada do avesso, desta grossura */
+  contorno = 0;
   constructor(private readonly ouro: boolean) {}
+
+  /** a casca do traço: o pedaço estufado pela normal, do avesso (de frente só se vê o que sobra em volta dele) */
+  private casca(geo: THREE.BufferGeometry, m: THREE.Matrix4, t: number): void {
+    const c = new THREE.BufferGeometry(); c.setAttribute('position', geo.attributes.position.clone()); if (geo.index) c.setIndex(geo.index.clone());
+    c.applyMatrix4(m); const g = mergeVertices(c, 1e-4); g.computeVertexNormals(); const p = g.attributes.position, n = g.attributes.normal, i = g.index!;
+    for (let k = 0; k < p.count; k++) p.setXYZ(k, p.getX(k) + n.getX(k) * t, p.getY(k) + n.getY(k) * t, p.getZ(k) + n.getZ(k) * t);
+    for (let k = 0; k < i.count; k += 3) { const a = i.getX(k); i.setX(k, i.getX(k + 1)); i.setX(k + 1, a); }
+    g.computeVertexNormals(); const de = this.contorno; this.contorno = 0; this.peca(g, P.capyTraco); this.contorno = de;
+  }
+  /** uma figura inteira de outra forja, no lugar dela */
+  juntar(outra: Forja, m: THREE.Matrix4): this { for (const p of outra.partes) this.partes.push(p.clone().applyMatrix4(m)); return this; }
 
   peca(geo: THREE.BufferGeometry, cor: Pinta, onde: P3 = [0, 0, 0], giro: P3 = [0, 0, 0], escala: P3 = [1, 1, 1]): this {
     const g = geo.index ? geo.toNonIndexed() : geo;
     for (const nome of Object.keys(g.attributes)) if (nome !== 'position' && nome !== 'normal') g.deleteAttribute(nome);
+    _m.compose(new THREE.Vector3(...onde), _q.setFromEuler(_e.set(...giro)), new THREE.Vector3(...escala));
+    if (this.contorno) this.casca(geo, _m.clone(), this.contorno);
     _m.compose(new THREE.Vector3(...onde), _q.setFromEuler(_e.set(...giro)), new THREE.Vector3(...escala));
     g.applyMatrix4(_m);
     const p = g.attributes.position, tinta = new Float32Array(p.count * 3);

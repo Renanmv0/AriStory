@@ -12,7 +12,7 @@ import { BolotaDaVez, RAIO_DA_BOLOTA, fichaDeMadeira } from '../../world/chales/
 import { NIVEL, RODA_DA_SORTE as M, RODA_DA_VOVO, daVovo } from '../../world/chales/planta';
 import { SOLTA_EM, type RodaDaSorte } from '../../world/chales/rodaDaSorte';
 import { chaveiro } from '../../world/chaveiros';
-import { CHAVEIROS, chaveiroPorId, type FiguraDoChaveiro, type RaridadeDoChaveiro, type RodaDoChaveiro } from '../../world/chaveirosData';
+import { CHAVEIROS, chaveiroPorId, type FiguraDoChaveiro, type RaridadeDoChaveiro, type RodaDagua } from '../../world/chaveirosData';
 import { GritoNoAr } from '../../world/natal/faixaDaTorcida';
 import { NOITE, POR_DO_SOL, luzDoMomento, misturarMomentos, momentoDoDia, momentoEmBranco } from '../../world/noite';
 import { Particulas } from '../../world/particulas';
@@ -91,7 +91,7 @@ const lerp = THREE.MathUtils.lerp, limita = THREE.MathUtils.clamp;
 const giroPara = (de: { x: number; z: number }, x: number, z: number): number => Math.atan2(x - de.x, z - de.z);
 
 /** o que muda na história de uma roda para a outra */
-const DE_QUEM: Record<RodaDoChaveiro, { ficha: string; id: string; flag: string; memoria: Memory; boca: string }> = {
+const DE_QUEM: Record<RodaDagua, { ficha: string; id: string; flag: string; memoria: Memory; boca: string }> = {
   'vovô': { ficha: 'Dar uma ficha para o vovô', id: 'chales:roda', flag: 'chales:roda', boca: 'O vovô está de boca aberta', memoria: { id: 'chales-roda', title: 'A roda que pesca bolotas', place: NOME_DO_RESORT, note: 'Uma ficha para o vovô de madeira, um puxão no rabo dele, e o rio devolve um chaveiro.', icon: '🎡' } },
   'vovó': { ficha: 'Dar uma ficha para a vovó', id: 'chales:roda-da-vovo', flag: 'chales:roda-da-vovo', boca: 'A vovó está de boca aberta', memoria: { id: 'chales-roda-da-vovo', title: 'A roda da vovó', place: NOME_DO_RESORT, note: 'Do outro lado da ponte, a vovó pesca outra coleção. É nela que o Noel vem dentro da bolota.', icon: '🎡' } },
 };

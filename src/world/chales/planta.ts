@@ -120,14 +120,17 @@ export const CASA = {
 export const PONTE = { meia: 7.3, largura: 2.3, arco: 0.95 } as const;
 
 export interface LugarDoChale { x: number; z: number; giro: number; nome: string }
-/** os chalezinhos (o primeiro é o dos bebitos) */
+/**
+ * os chalezinhos: o primeiro é o dos bebitos, e o ÚLTIMO é o do hóspede que ninguém vê, um pouco afastado dos outros, no fim
+ * de uma trilha só dele (pedido do Renan, 2027-01-01: "um pouco mais afastado, de forma que dê curiosidade de ir lá ver")
+ */
 export const CHALES: readonly LugarDoChale[] = [
   { x: -16.4, z: -4.6, giro: 0.86, nome: 'bebitos' },
   { x: -25.6, z: -13.5, giro: 0.7, nome: 'pinha' },
   { x: -26.4, z: 6.4, giro: 0.98, nome: 'folha' },
   { x: 16.2, z: -11.9, giro: 0.42, nome: 'cogumelo' },
   { x: 26.0, z: -1.6, giro: 0.5, nome: 'flor' },
-  { x: 24.6, z: 15.6, giro: 0.36, nome: 'castor' },
+  { x: 26.0, z: 25.6, giro: 0.36, nome: 'castor' },
 ];
 /** o tamanho do chalezinho por fora (com a varandinha da frente) */
 export const CHALE = { largura: 5.4, fundura: 5.2, varanda: 1.9, altura: 5.5 } as const;
