@@ -37,9 +37,11 @@ a passagem para ele, sem saber, foram os dois.
 > 4. Nos gostamos bastante dos personagens Drooling capy e bunny, mandei a foto como referência mas procure na internet mais sobre esses
 > personagens e faça chaveiros deles
 
-**ETAPA 1 FEITA (2027-01-01).** Os **cogumelos acordando** estão NO JOGO (`eventos/chales/aRodaDeCogumelos.ts`, a luz em
-`world/chales/rodaDeCogumelos.ts`). A **conversa do quadro completo** (`eventos/chales/osPrimeiros.ts`, o carrinho de chá em
-`world/chales/carrinhoDeCha.ts`) está pronta e GUARDADA atrás de `AVESSO_NO_JOGO = false` (`eventos/Avesso.ts`): sem a Villa Koisa, quem completasse a
+**TUDO NO LINK DE TESTE ATÉ TERMINAR** (pedido do Renan, 2027-01-01: "Vamos mantes em um link de teste ate terminarmos tudo"). A chave é
+`AVESSO_NO_JOGO = false` (`eventos/Avesso.ts`).
+
+**ETAPA 1 FEITA (2027-01-01).** Os **cogumelos acordando** (`eventos/chales/aRodaDeCogumelos.ts`, a luz em `world/chales/rodaDeCogumelos.ts`) e a
+**conversa do quadro completo** (`eventos/chales/osPrimeiros.ts`, o carrinho de chá em `world/chales/carrinhoDeCha.ts`), os dois atrás da chave: sem a Villa Koisa, quem completasse a
 coleção ganharia um mistério sem aonde ir. Para ver: `?aeroporto&chales&avesso&chaveiros` (o Seu Aquino espera no quadro toda vez que se abre). O teste é o
 `scripts/villaKoisa.mjs`. **Próxima: a etapa 2** (a travessia e o lugar), com as pistas da entrada (§4, 2 a 4).
 
@@ -362,7 +364,7 @@ passo dos cogumelinhos; o espirro; o ronco da rede; o *nhec* do carrinho; o sil�
 
 **As etapas** (cada uma testada e fotografada; tudo escondido até a última):
 
-1. ✅ **Os cogumelos acordando** e a **conversa do quadro** (§3 e §4). Os cogumelos podem ir ao jogo já, sozinhos: o mistério começa antes.
+1. ✅ **Os cogumelos acordando** e a **conversa do quadro** (§3 e §4). Tudo no link de teste (Renan).
 2. **A travessia e o lugar** (§5 e §6), com os cogumelinhos.
 3. **Os moradores e a primeira visita** (§7 e §8).
 4. **A koisinha, o Cogumelão, os 24 chaveiros e o Ofurô Vazio** (o primeiro minigame).

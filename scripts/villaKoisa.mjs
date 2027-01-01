@@ -1,7 +1,7 @@
 /**
  * A VILLA KOISA (`docs/O-AVESSO.md`), a etapa 1, com o relógio na mão do teste (a página só desenha na foto).
  *
- * - COGUMELOS (no jogo): a conta (nenhum com 8 chaveiros, um com 9, catorze com 126, os quinze só com os 127; chaveiro esquisito não
+ * - COGUMELOS: a conta (nenhum com 8 chaveiros, um com 9, catorze com 126, os quinze só com os 127; chaveiro esquisito não
  *   conta), de longe ninguém acende, perto acendem um por um com o som, recarregar guarda, a fala de cada faixa, e a brincadeira
  *   devolvendo os que já estavam;
  * - FORA: sem o `&avesso`, com os 127, ninguém espera no quadro e não há plaquinha;
@@ -21,7 +21,7 @@ const falhas = [], erros = [], ok = (c, m) => { console.log(`${c ? '✓' : '✗'
 const p = await browser.newPage(CEL ? { viewport: { width: 390, height: 844 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true } : { viewport: { width: 1100, height: 700 } }); p.setDefaultTimeout(60000);
 p.on('pageerror', (e) => erros.push(e.message)); p.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 300)); });
 const DE_TESTE = 'aristory.save.v1.aeroporto';
-const abrir = async (q = '/?aeroporto&chales&semChegada', limpo = false) => {
+const abrir = async (q = '/?aeroporto&chales&semChegada&avesso', limpo = false) => {
   if (limpo) { await p.goto(new URL('/?aeroporto', BASE).href, { waitUntil: 'domcontentloaded' }); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); }
   await p.goto(new URL(q, BASE).href, { waitUntil: 'domcontentloaded' }); await p.waitForFunction(() => window.jogo?.current?.def?.id === 'chales' && !window.jogo.transitioning);
   await p.addStyleTag({ content: '*{transition:none!important;animation-duration:0s!important}' });
@@ -67,7 +67,8 @@ const noQuadro = () => p.evaluate(() => { const r = window.jogo.current.world.ro
 const completar = () => p.evaluate(() => { const j = window.jogo; for (const id of window.aristoryAeroporto.chales.cogumelos.ids) if (!j.quantosChaveiros(id)) j.save.ganharChaveiro(id); j.setFlag('chales:dono'); });
 
 if (faz('fora')) {
-  await abrir(undefined, true); await completar(); await abrir(); await p.evaluate(() => { const j = window.jogo; j.releasePlayer(-22.6, 17.6, 3.9); return window.andar(120); });
+  await abrir('/?aeroporto&chales&semChegada', true); ok(await p.evaluate(() => { const { ids, conta } = window.aristoryAeroporto.chales.cogumelos; for (const id of ids) window.jogo.save.ganharChaveiro(id); return conta(window.jogo) === 0; }), 'sem o &avesso, com os 127: nenhum cogumelo acorda');
+  await abrir(undefined, true); await completar(); await abrir('/?aeroporto&chales&semChegada'); await p.evaluate(() => { const j = window.jogo; j.releasePlayer(-22.6, 17.6, 3.9); return window.andar(120); });
   ok((await noQuadro()).length === 0 && !(await p.evaluate(() => window.jogo.emCameraDeCena())), 'sem o &avesso, com os 127: ninguém no quadro, nenhuma cena, nenhuma plaquinha');
 }
 

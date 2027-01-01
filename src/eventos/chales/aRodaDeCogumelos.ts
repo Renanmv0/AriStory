@@ -4,6 +4,7 @@ import { CHAVEIROS } from '../../world/chaveirosData';
 import { ANEL, type CogumeloDaRoda } from '../../world/chales/floresta';
 import { RodaDeCogumelos } from '../../world/chales/rodaDeCogumelos';
 import type { WorldBuilder } from '../../world/WorldBuilder';
+import { avessoNestaPagina } from '../Avesso';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
 
 /**
@@ -14,7 +15,8 @@ import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../
  * As falas são PROVISÓRIAS (minhas, até o Renan mandar as dele).
  */
 const VISTOS = 'chales:cogumelos-acesos', N = RodaDeCogumelos.QUANTOS;
-export const cogumelosAcordados = (g: GameAPI): number => Math.floor((CHAVEIROS.reduce((n, c) => n + (g.quantosChaveiros(c.id) > 0 ? 1 : 0), 0) * N) / CHAVEIROS.length);
+/** (nenhum, enquanto a Villa Koisa está guardada: `eventos/Avesso.ts`) */
+export const cogumelosAcordados = (g: GameAPI): number => !avessoNestaPagina() ? 0 : Math.floor((CHAVEIROS.reduce((n, c) => n + (g.quantosChaveiros(c.id) > 0 ? 1 : 0), 0) * N) / CHAVEIROS.length);
 
 /** o que os dois dizem ao entrar, por quantos já estão acesos (a primeira vez de todas é à parte) */
 const FALAS: ReadonlyArray<{ de: number; antes: readonly Fala[]; depois: readonly Fala[] }> = [
@@ -26,7 +28,7 @@ const FALAS: ReadonlyArray<{ de: number; antes: readonly Fala[]; depois: readonl
 ];
 
 export function aRodaDeCogumelos(w: WorldBuilder, { cam, t, postos }: { cam: CameraDePerto; t: Relogio; postos: readonly CogumeloDaRoda[] }): { roda: RodaDeCogumelos; update(dt: number): void } {
-  const roda = new RodaDeCogumelos(postos); w.root.add(roda.group);
+  const roda = new RodaDeCogumelos(postos, !avessoNestaPagina()); w.root.add(roda.group);
   const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
   w.interact({
     id: 'chales:cogumelos', x: ANEL.x, z: ANEL.z, radius: 1.1, label: 'Entrar na roda de cogumelos', icon: '🍄',

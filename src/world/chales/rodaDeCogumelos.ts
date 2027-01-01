@@ -26,7 +26,8 @@ export class RodaDeCogumelos {
   private readonly cores = [new THREE.Color(P.cogumeloAzul), new THREE.Color(P.cogumeloLilas)];
   private t = 0;
 
-  constructor(private readonly postos: readonly CogumeloDaRoda[]) {
+  /** `soBrilho`: a brincadeira de sempre, com o brilho de vaga-lume e mais nada (enquanto a Villa Koisa está guardada) */
+  constructor(private readonly postos: readonly CogumeloDaRoda[], soBrilho = false) {
     const n = RodaDeCogumelos.QUANTOS, lote = (geo: THREE.BufferGeometry, mat: THREE.Material, quantos: number, ordem = 0): THREE.InstancedMesh => {
       const l = new THREE.InstancedMesh(geo, mat, quantos); l.frustumCulled = false; l.userData.semSombra = true; l.renderOrder = ordem; this.group.add(l); return l;
     };
@@ -38,6 +39,7 @@ export class RodaDeCogumelos {
     this.chao = lote(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), luzNoChao(0xffffff, 0.5), n + 1, 3);
     this.halos = lote(new THREE.PlaneGeometry(1, 1), brilhoEmLote(0xffffff, 0.75), n, 4);
     this.po = lote(new THREE.PlaneGeometry(1, 1), brilhoEmLote(0xffffff, 0.9), n * PO, 5);
+    if (soBrilho) { this.cores.forEach((c) => c.set(P.vagaLume)); for (const l of [...this.chapeus, this.pintas, this.chao, this.po]) l.visible = false; }
     this.group.name = 'luz-dos-cogumelos'; this.group.visible = false; this.escrever();
   }
 
