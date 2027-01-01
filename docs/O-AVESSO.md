@@ -1,0 +1,354 @@
+# O avesso da Villa Koi (o segredo de quem completa os chaveiros)
+
+## COMECE AQUI
+
+**Estado: PLANO. Nada disto está no jogo.** Escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
+
+> Agora queria voltar para aquela ideia de tom misterioso, então vamos pensar em algo pra quando completarmos todos os chaveiros, uma
+> conversa com seu aquino e o nemesio, onde eles dizem que somos os primeiros a pegar todos do quadro […] eu pensei em usar o circulo
+> de cogumelo para entrar em uma versão diferente do villa koi, uma versao meio doida, pra acessar la temos que ter completado os
+> chaveiros, usar o chaveiro de cogumelo, qualquer um deles, e acender os cogumelos.
+
+> 1. Esquisito e engraçado, que tudo a villa fique com um tom azul e roxo no ar, mas a ideia é que as coisas estejam esquisitas porem
+> estranhas mesmo.
+> 2. Nos temos uma piada interna nossa de que o nome dele ao contrario "Ira" seria a versao do mal dele, então podemos deixar uma pista
+> como o uma chave de chale com o nome Ira escrito e só, e depois fazermos com que pareça que ele conseguiu usar os cogumelos pra voltar
+> pro mundo normal, inclusive vamos pensar em um nome divertido e misterioso pra dar pra esse lugar, a primeira vez que entramos so
+> aparece "???" como nome
+> 3. Pode ser a historia para acharmos o chaveiro, que acho legal um chaveiro especial que sao duas carpas que rodam em si […] Mas tambem
+> gostaria de um motivo dele vir a esse lugar, como os mingames, vamos mudar coisas neles e dar uma ficha diferente onde podemos gastar
+> para pegar chaveiros diferentes e esquisitos, mas ainda engraçados.
+
+**A história em seis linhas.** Os dois completam o quadro. O Seu Aquino e o Nemésio dizem que eles são os primeiros, e o peixe quase se
+entrega. Com o chaveiro de cogumelo na cintura, a roda da mata acende e os derruba para cima, num resort igual ao nosso e todo errado. A roda
+de cogumelos de lá sai correndo, e é preciso juntá-la para voltar; falta um, e quem tapa o buraco é o chaveiro. No céu, uma carpa preta nada
+sozinha em roda, como meia lua. Os três minigames do avesso trazem a companheira dela, a lua se completa, e a porta do último chalé se abre.
+Dentro há uma xícara quente e uma chave com um nome: **IRA**. Na volta, o último chalé de cá está apagado. O hóspede fechou a conta, e quem abriu
+a passagem para ele, sem saber, foram os dois.
+
+**Espera o Renan:** o nome do lugar (§2), se o final pode ir até onde o §10 vai, e a ordem das etapas (§13). Todas as falas daqui são
+provisórias. As duas imagens de estudo estão em `docs/o-avesso/`.
+
+## 1. O tom
+
+Sonho esquisito. Quase tudo é engraçado, e de vez em quando uma coisa fica parada um segundo a mais do que devia.
+
+- **A regra do lugar:** lá as coisas funcionam ao contrário. Ninguém explica isso; aprende-se vendo.
+- **A conta das piadas:** três engraçadas para cada uma estranha de verdade. As estranhas não têm som de susto, nem comentário, nem
+  explicação: a câmera mostra e segue.
+- **Nunca:** susto, perseguição, sangue, bicho machucado, escuridão em que não se enxerga, contagem regressiva. **Nenhum rato**, nem nada que
+  lembre um. Ninguém fica preso: dá para ir embora sempre.
+- **O Ira:** nunca aparece, nunca fala, e ninguém diz o que ele é. No lugar inteiro há **uma** coisa com o nome dele, a chave, e mais nada escrito.
+
+## 2. O nome
+
+Na primeira vez o cartão da cena diz só **"???"**, e continua assim até o fim da história. O nome aparece quando a lua se completa.
+
+| nome | por que |
+|---|---|
+| **Villa Koisa** (o que eu escolheria) | "que coisa é essa?". A prancha do pórtico de lá diz VILLA KOI, e no fim duas letras que estavam apagadas acendem: SA. E a ficha do lugar ganha nome sozinha: **a koisinha** |
+| **Villa Kadê** | "cadê?". Engraçado, e combina com um hóspede que some |
+| **Iok Alliv** | o nosso ao contrário, como Ari e Ira. O mais misterioso, e o mais difícil de falar |
+
+Enquanto ele não escolhe, a prancha de lá pode estar espelhada (`iok alliV`): ensina o olho a ler ao contrário antes da chave, sem ninguém
+apontar. O nome mora num arquivo só, como o do resort (`world/chales/nome.ts`).
+
+## 3. Antes: os cogumelos acordam (enquanto a coleção cresce)
+
+Completar os 127 pede umas 320 fichas (metade sai com ~75). O mistério não pode esperar tudo isso calado:
+
+- **A roda da mata tem 15 cogumelos de luz.** A cada ~8 chaveiros, um fica aceso para sempre. O último acende com o 127º. O Ari vai
+  reparar sozinho; ninguém comenta, e a caderneta também não.
+- Entrar na roda continua a brincadeira de hoje. Com 5, 10 e 14 acesos a fala muda: "Tem mais um aceso." / "Você contou?" / "Eu conto toda vez."
+- **Contam só os 127 de hoje** (as duas rodas e a chave). Chaveiro novo que a gente criar depois não fecha a porta de quem já abriu.
+
+## 4. Ato 1: os primeiros
+
+**Quando:** na primeira vez em que os dois chegam perto do quadro com os 127. **Onde:** no próprio quadro, na entrada.
+
+O Seu Aquino está lá, de costas, mãos para trás, e o Nemésio do lado, no aquário em cima de um **carrinho de chá** com uma roda que
+guincha. Os 127 balançam juntos uma vez, como sinos, da esquerda para a direita.
+
+| quem | fala |
+|---|---|
+| Seu Aquino | Cento e vinte e sete. |
+| Seu Aquino | Eu mandei fazer este quadro achando que ia sobrar prego. |
+| Renan | A gente gosta de chaveiro. |
+| Seu Aquino | Vocês são os primeiros. |
+| Nemésio | Os primeiros… desta vez. |
+| *(bolhas. O Seu Aquino olha para o peixe. O peixe olha para o outro lado.)* | |
+| Ari | Como assim, desta vez? |
+| Nemésio | Curiosidade! Uma roda de cogumelos cresce um pouco todo ano, sempre para fora. Há rodas com séculos. |
+| Ari | E a daqui? |
+| Nemésio | A daqui cresce para dentro. |
+| Seu Aquino | Nemésio. A reunião. |
+| Nemésio | Que reunião, senhor? |
+| Seu Aquino | A reunião. |
+
+Ele empurra o carrinho embora, *nhec, nhec, nhec*. O peixe vai de costas, olhando para os dois até sumir.
+
+- **O prêmio na hora:** a plaquinha de latão "Ari e Renan, todos os 127" no alto do quadro, e a memória "Sobrou prego nenhum".
+- **Um detalhe que não se comenta:** embaixo da plaquinha nova há dois furinhos de parafuso, mais velhos. Já houve outra ali.
+- A curiosidade do cogumelo é verdadeira (as rodas crescem para fora, e algumas têm séculos). A segunda frase não é.
+
+**Como se descobre a entrada.** Ninguém manda ir. As pistas vêm em degraus, e só se os dois demorarem:
+
+1. dali em diante os cogumelos brilham de dia, e dá para ver o clarão da trilha;
+2. os três chaveiros de cogumelo ganham um brilho que respira, na cintura e na coleção, mais forte perto da roda;
+3. um dia depois, o Gravetinho: "Vocês também escutam os cogumelos? O meu chaveiro não escuta nada. O de vocês escuta?";
+4. na caderneta, uma linha "???" com a pista "Onde ninguém nunca voltou pra terminar a frase", que é a fala que o Ari já diz na roda.
+
+**A condição:** os 127, e **um** dos dois com um dos três chaveiros de cogumelo. Cada um muda só a cor da passagem: o comum, azul; o que
+acende, lilás com pó de luz; o de ouro, dourada.
+
+## 5. A travessia (a animação mais importante)
+
+~14 s na primeira vez, ~4 s nas outras, com o botão **Pular**. Num relógio só, o do jogo.
+
+| tempo | o que se vê |
+|---|---|
+| 0 s | Os dois pisam na roda. Os cogumelos acendem **ao contrário** do que sempre fizeram. |
+| 2 s | O chaveiro sobe na corrente e fica apontando para cima (o pêndulo dele com a gravidade virada). Depois o cabelo, o laço, as folhas do chão. |
+| 4 s | O som some, como dentro d'água. Sobra um sininho. |
+| 5 s | A grama dentro da roda escurece e vira água parada com estrelas. Os dois olham para baixo e veem o reflexo. |
+| 7 s | O reflexo repete tudo **meio segundo atrasado**. O Renan acena; o de lá acena depois. O do Ari sorri **antes** dele. Ninguém comenta. |
+| 9 s | "Dizem que quem entra numa roda de cogumelo…" "O quê?" E a câmera gira de ponta-cabeça: eles caem **para cima**, para dentro do reflexo. |
+| 12 s | Do outro lado: um cogumelo enorme estufa, e os dois quicam nele. Uma, duas vezes. Sentados. |
+| 14 s | O cartão da cena: **???** |
+
+A frase fica sem final de novo. Ela só se completa no §10.
+
+## 6. O lugar
+
+**A mesma planta do resort, errada.** O Ari conhece cada canto, e é isso que deixa estranho: a ponte está onde devia, e nada mais está.
+
+**O ar azul e roxo.** Testei no resort de verdade (`docs/o-avesso/clima.jpg`): só com a luz, a água vira anil e as casas ficam do outro
+mundo, mas a grama continua verde-escura e a pele dos dois fica lilás demais. Então o azul e o roxo vêm de quatro coisas: o chão e a mata
+**repintados** (grama azul-petróleo, copas violeta e rosa-choque), a névoa lilás rasteira, a luz do céu, e os pontos acesos. Os dois levam o
+chaveiro aceso como lanterna, com a luz morna em volta, e o rosto fica da cor certa.
+
+**O que há de estranho em cada canto:**
+
+| lugar | lá |
+|---|---|
+| O céu | sem sol. Uma carpa preta gigante nada em roda, devagar, numa meia lua; a outra metade da roda está vazia |
+| O rio | corre para trás, e a cachoeira sobe |
+| As carpas de pano | soltas do mastro, nadando no ar por cima da ponte, em fila |
+| A fonte | a carpa não cospe: ela bebe, e a fonte nunca esvazia |
+| A fogueira | azul e fria. O marshmallow congela no palito |
+| Os lampiões | fazem escuro: uma poça de noite embaixo de cada um |
+| A rede | balança com o peso de alguém que ronca. Não tem ninguém |
+| O ofurô | cheio de céu, com estrelas. Dá para mexer com a mão |
+| A árvore | dá xícaras. Todas vazias, menos uma |
+| O quadro | os ganchos de ponta-cabeça, os chaveiros pendurados para cima, e um **128º gancho**, vazio |
+| A placa da recepção | "RECEPÇÃO", escrita certo. É a coisa mais assustadora do lugar |
+| O último chalé | apagado e trancado. Lá o lampião faz escuro, então **apagado quer dizer que tem gente**. Quem entender isso sozinho vai gelar |
+| Os convites na tela | em três lugares dizem o contrário: "Não sentar", "Não olhar". Nunca na saída, nem no que gasta ficha |
+
+## 7. Quem mora lá
+
+Todos com modelo próprio. Ninguém é mau: são só o contrário.
+
+- **Os cogumelinhos** (novos; 15). São a roda. Cogumelos de dois palmos com pé, meia e joelho, tímidos. Quando se olha, param e fingem ser
+  cogumelo; quando se vira de costas, vêm atrás na ponta do pé. Andando pelo lugar, a fila atrás dos dois vai crescendo. *Animações:* congelar
+  no meio do passo, espiar por baixo do chapéu, cochichar, tropeçar em fila, espirrar pó de luz.
+- **O Doutor Nemésio.** O chefe. Um terno de 2,40 m com um aquário redondo no lugar da cabeça, e o peixe lá dentro, minúsculo e soberano. Anda
+  com a água balançando e para para ela assentar. Diz curiosidades **falsas** com total certeza: "Curiosidade: urso é um boato." "A água foi
+  inventada em março." "Todo peixe tem um tio em Bauru."
+- **O Aquininho.** O Seu Aquino com quinze centímetros, dentro de um aquário na mesa, de snorkel e gravata, carimbando papel molhado. Muito
+  eficiente, e sem querer solta curiosidades **verdadeiras** de urso: "O urso-polar tem a pele preta, por baixo do pelo."
+- **O Senhor Graveto.** O Gravetinho adulto, da mesma altura, de maleta, óculos e o barquinho dobrado em gravata. Fala devagar e com ponto
+  final. "Boa noite. Motivo da saída?" "A gente acabou de chegar." "É o que todos respondem. Em seguida saem."
+- **Seu Toco e Dona Tora** desconstroem a barragem, com muito cuidado, e devolvem cada graveto à árvore. "Está quase no começo."
+- **Os patos** andam de costas, a mãe por último, e pedem desculpa a quem passa.
+- **Os dois**, do nosso lado, são os únicos normais. É o papel do Renan: reparar. E o do Ari: gostar.
+
+## 8. Ato 2: a roda saiu andando (a primeira visita, ~10 min)
+
+Os dois levantam. Atrás deles, os quinze cogumelos da chegada se entreolham, criam pé e saem correndo, cada um para um lado.
+
+| quem | fala |
+|---|---|
+| Renan | Aquilo era o nosso caminho de volta. |
+| Ari | Ele tinha PERNA. |
+
+Dez voltam sozinhos, de curiosidade, só de os dois andarem pelo lugar. **Quatro são teimosos**, e cada um ensina a regra do avesso:
+
+1. **O tímido** (na ponte). Foge de quem chega perto. Só vem com os dois **indo embora** de costas para ele.
+2. **O dorminhoco** (embaixo do lampião de escuro). Não se acha com a luz acesa. Os dois **apagam o lampião**, e aí clareia.
+3. **O importante** (na mesa do Doutor Nemésio, em cima da papelada). Pedir não adianta: "Indeferido." É preciso dizer que **não querem**.
+   "Não queremos o cogumelo." "Não QUEREM?! Pois vão levar. Assine aqui."
+4. **O medroso** (no alto da cachoeira que sobe). Não desce. Os dois se sentam, e quem **desce é a cachoeira**.
+
+**Falta um.** Na roda há quatorze e um buraco redondo na terra, com a marca de alguém que puxou com a mão. O Senhor Graveto confere a lista:
+"Quinze. Um foi retirado. Não consta devolução." "Por quem?" "Está ilegível." Ele fecha a maleta depressa demais.
+
+O chaveiro da cintura acende e aponta para o buraco. Encaixado ali, ele fecha a roda. **É por isso que precisa do chaveiro de cogumelo:** a roda
+está incompleta, dos dois lados, desde que alguém levou um.
+
+Eles podem voltar para casa. A história não obriga a mais nada: o lugar fica aberto.
+
+## 9. Ato 3: a carpa que ficou sozinha
+
+Da segunda visita em diante. O Aquininho levanta uma plaquinha molhada: "Ela não come desde que a outra foi".
+
+**A lenda** (riscada na pedra do avesso, como a da carpa dourada): duas carpas nadavam em roda no céu, uma preta e uma vermelha, e era essa
+roda que deixava aberta a passagem entre os dois lados. Um dia alguém arrancou um cogumelo para atravessar. A passagem quebrou no meio: quem
+passou foi a carpa vermelha, e a preta ficou girando sozinha, com o espaço da outra guardado. De quem arrancou, a pedra não diz nada.
+
+**O que se faz:** cada minigame do avesso (§11), na **primeira vez em que se chega ao fim dele, do jeito que for**, dá uma pérola. Não precisa
+ganhar nem bater recorde. Cada pérola acende um terço da meia lua vazia. Com as três, os dois voltam à Villa Koi e olham a fonte: a carpa de
+pedra pisca. Ela é a vermelha. Sai da pedra numa chuva de lasquinhas, dá três voltas neles, entra na roda de cogumelos e mergulha no chão.
+
+**O reencontro** (a cena mais bonita do plano): as duas se acham no céu, erram a volta, batem nariz com nariz, e acertam. A roda se fecha, a lua
+fica cheia, metade preta e metade vermelha, e a luz desce pelo resort inteiro pintando cada coisa um instante da cor certa. As letras da prancha
+acendem, e o cartão da cena diz pela primeira vez **o nome do lugar**. Do céu cai uma coisinha girando, e para no 128º gancho.
+
+**O chaveiro das duas carpas.** Só há este, e é dos dois. Na cintura, as carpas giram uma em volta da outra: devagar com a pessoa parada, depressa
+quando anda, e quando os dois estão de mãos dadas elas brilham. O estudo (`docs/o-avesso/carpas.jpg`) parte da imagem que o Renan mandou, com
+desenho próprio. Do lado de cá, o quadro também ganha o gancho 128.
+
+**O último chalé.** A luz da lua cheia para em cima dele. A janela, que esteve escura a história inteira, **acende**, e a porta se abre sozinha.
+Lá, aceso quer dizer que saíram. Por dentro é o chalé do coração, o dos dois, com **uma**
+cadeira, **uma** escova de dente e o fogo apagado. Na mesa, uma xícara. Ainda quente.
+
+E um gancho na parede, com uma chave de chalé. Na etiqueta está escrito:
+
+> **IRA**
+
+A câmera chega perto e fica. O Ari pega a chave, vira do outro lado, e não tem nada. O Renan olha para ele. Ninguém fala. *(O que o Ari
+responde de verdade vai ser dele, no sofá.)*
+
+**O detalhe para quem repara:** na parede há um espelho. Com a chave na mão, quem passa na frente dele lê a etiqueta ao contrário.
+
+**A verdade por trás** (para quem constrói; **o jogo nunca conta**). Quem arrancou o cogumelo foi ele. Ficou preso do lado de lá, no último
+chalé, com o cogumelo guardado, e a luz que sempre se viu acesa do nosso lado era ele em casa. Faltava a roda do céu voltar a girar. Os dois
+fizeram isso por ele. Enquanto olhavam as carpas se acharem, ele saiu pela roda.
+
+## 10. Ato 4: quem fechou a conta
+
+Os dois voltam pela roda. É dia, o rio corre para o lado certo, tudo normal. Aí, um de cada vez, sem música:
+
+1. na roda de cá há **um cogumelo a mais**, com terra fresca em volta. E um rastro de pés molhados, de uma pessoa só, saindo para a trilha;
+2. o último chalé, que esteve sempre aceso, está **apagado**;
+3. no balcão, o Seu Aquino, ajeitando papéis: "O hóspede do último chalé fechou a conta hoje cedo." "Quem era?" "Pagou em dia." O Nemésio abre a
+   boca, e **não diz curiosidade nenhuma**. É a primeira vez;
+4. no estacionamento, o Caramelo olha para o Ari e coça a cabeça:
+
+| quem | fala |
+|---|---|
+| Caramelo | Ué. Eu não acabei de levar você? |
+| Ari | Eu? |
+| Caramelo | De manhãzinha. Não falou nada o caminho todo. Deu gorjeta boa. |
+| *(silêncio. A burrinha zurra.)* | |
+| Renan | Dizem que quem entra numa roda de cogumelo… |
+| Ari | …troca de lugar. |
+
+A memória do diário: **"A frase tem fim"**, com a foto da chave. E para aí. O que ele faz do lado de cá é a próxima história.
+
+**Para o futuro, de graça** (nada obrigatório, tudo só depois deste final): a Estella, "Você já levou essa, não foi ontem?"; a Gina, com o nome
+do Ari assinado duas vezes na lista; o orelhão, que no 0000 agora só chama; o livro de visitas, com a última linha riscada: "Vim por uma noite.
+Já faz tempo" vira "Já fui".
+
+## 11. O motivo de voltar: os minigames, a koisinha e o Cogumelão
+
+### A koisinha (a ficha de lá)
+
+A ficha nossa é uma rodela de madeira com um coração. A de lá é a mesma rodela, em laca azul-noite, com o coração de ponta-cabeça e um olho
+fechado no meio, que **às vezes abre**. Não se mistura com a ficha comum, e uma não compra a outra. A primeira do dia é da casa, entregue por um
+cogumelinho que se arrepende no meio do caminho. Cada uma entra no save na hora.
+
+### Os três minigames do avesso
+
+Cada um usa o jogo que já existe, com **uma** regra virada do avesso e cenário próprio. Nada de apertar na hora certa.
+
+**1. O Ofurô Vazio.** A tina começa **cheia**, e o objetivo é esvaziar. Lá a água puxa para cima: os hóspedes flutuam e se amontoam no teto. Dois
+iguais que se encostam se abraçam e viram **um menor**: o Seu Aquino vira Cookie, o Cookie vira Capy, até o patinho, que com outro patinho faz
+*pof* e sai pela janela numa bolha. Tina vazia é vitória, e é uma coisa que o ofurô de cá não tem. Os bichinhos são os mesmos, de olheira e touca do avesso.
+
+**2. A Cachoeira no Escuro.** A água sobe e os dois **descem**. Está escuro, e não se vê onde pisar. Quem vai na frente agora é **o outro**: cada
+pedra que ele toca acende e vai apagando devagar, e quem joga segue as pegadas de luz. Ele para, espera, chama, às vezes escolhe o caminho bonito
+em vez do curto. De cá o parceiro é a rede de quem joga; de lá é o guia. A cada 50 m, um andar: as raízes acesas, a biblioteca de bolhas, o
+quarto das nuvens, e um pedaço de céu com a cidade de cá, lá embaixo.
+
+**3. A Pescaria que Dança.** O lago é o céu, e os peixes nadam entre as estrelas. De cá, pressa assusta. De lá o peixe se aborrece com calma e
+**gosta de dança**: a cestinha tem que passear em roda em volta dele, no ritmo que ele pedir balançando o rabo. Ele gira junto, fica tonto de
+feliz e troca o que achou. Os achados são esquisitos: a outra meia, um patinho que diz "mu", a colher que entortou de vergonha, um número 7.
+
+Cada um tem a sua **missão do dia** e o seu recorde, como os de cá, no mesmo ritmo de ganho (2 a 3 por minuto jogado).
+
+### O Cogumelão (onde se gasta)
+
+No lugar da roda d'água há um cogumelo de três metros dormindo sentado, de gorro. Dá-se a koisinha na mão dele, e um dos dois faz cócega no nariz
+com a pena. Ele começa a espirrar: "a… a… **A**…", e para. "Passou." Dorme. **Aí** espirra. O vento joga os dois para trás com o cabelo em pé, o
+gorro voa, e uma bolota preta cai de ponta-cabeça e abre por baixo.
+
+- **O suspense é no nariz:** as pintas do chapéu vão acendendo. Azul, esquisito; roxo, esquisitíssimo; e quando as pintas viram olhos, é um dos quatro últimos.
+- Botão **Pular** desde o primeiro dia. O chaveiro já está no save antes do espirro.
+- **A conta** (simulada em 4 mil coleções): com 24 chaveiros, a máquina puxando 75% das vezes para os que faltam e três repetidos valendo mais uma
+  cócega, a coleção inteira pede **~32 koisinhas** (de 27 a 40), e metade sai com 13. Bem mais leve que a de cá, de propósito: quem chegou até ali já
+  colecionou 127.
+
+### Os 24 chaveiros esquisitos
+
+| esquisito (12) | esquisitíssimo (8) | o que é isso? (4) |
+|---|---|---|
+| Pibble em cubo | Peixe de sapato social | **Koisa** (ninguém sabe; ela pisca) |
+| Casquinha derretendo para cima | Unicórnio com boia de capivara | **Cadeira** (só uma cadeira; é o mais raro) |
+| Frisbee quadrado | Cinnamoroll de costas (gira e continua de costas) | **Nada** (a corrente, sem chaveiro) |
+| Bebito Mobile de roda quadrada | Gina sem pescoço | **Nós dois trocados** (o Ari com o cabelo do Renan, e vice-versa) |
+| Seven Six | Raquete de boina | |
+| Meia | A outra meia | |
+| Cogumelo com joelho | Cookie com duas trombas | |
+| Pão que olha | Orelhão tocando (toca mesmo, baixinho) | |
+| Patinho que boia de cabeça para baixo | | |
+| Xícara quente (sai fumaça) | | |
+| Abóbora envergonhada | | |
+| Chave que não abre nada | | |
+
+Eles vão no quadro de lá, e não no de cá, e se usam dos dois lados: a coleção ganha uma terceira aba. Cada um tem **um movimento bobo próprio** na
+cintura (o Cinnamoroll vira de costas, a Koisa pisca, o orelhão toca).
+
+## 12. A lista do que é novo
+
+**Cenas:** a travessia; o avesso ao ar livre; o escritório do Doutor Nemésio; o último chalé por dentro; os três minigames (variações das cenas que existem).
+
+**Modelos:** os cogumelinhos (4 chapéus, com pé e meia, em lote); o Doutor Nemésio (terno com aquário); o Aquininho; o Senhor Graveto; o carrinho
+de chá do Nemésio; as duas carpas do céu (e a de pedra que acorda); o Cogumelão; o lampião de escuro; a fogueira fria; a árvore de xícaras; a chave
+com a etiqueta; as árvores-cogumelo gigantes; a koisinha; o chaveiro das duas carpas; os 24 esquisitos.
+
+**Animações:** a travessia; o reflexo atrasado; os cogumelinhos (sete gestos); a água balançando na cabeça do Doutor; as carpas de pano soltas; a
+rede com ninguém; a carpa saindo da pedra; o reencontro; o falso espirro; as carpas girando na cintura.
+
+**Som:** a música da Villa Koi com a melodia **de trás para frente**, na mesma harmonia, em caixinha de vidro; o sino debaixo d'água da travessia; o
+passo dos cogumelinhos; o espirro; o ronco da rede; o *nhec* do carrinho; o silêncio do §10, que é som também.
+
+## 13. Como construir (o mapa)
+
+- **Uma chave:** `AVESSO_NO_JOGO`, em `src/eventos/Avesso.ts`, e um atalho de teste com save à parte. Enquanto está desligada, o Ari não vê nada
+  e nada muda. O repositório é público: nenhum texto de dentro do jogo entrega o final antes da hora.
+- **O lugar** é uma cena nova (`villa-do-avesso`) que usa a mesma `planta.ts` e as mesmas peças, repintadas depois de prontas (o molde é
+  `world/halloween/repintar.ts`). Ela não pesa no resort de sempre. O rio para trás é o relógio da água com o sinal trocado.
+- **Os chaveiros:** uma terceira "roda" em `chaveirosData.ts` (`'avesso'`), fora da conta dos 127. O quadro e a coleção já leem dali.
+- **Os minigames:** as regras novas em `src/minigames/` (sem three), cada uma com os robôs que medem o balanço antes de haver tela. O Ofurô Vazio
+  reaproveita a física; a Cachoeira, as fileiras; a Pescaria, o cardume.
+- **O menu do que fazer:** a segunda região de `eventos/oQueFazer/regioes.ts`. Lá ela se chama "O que não fazer".
+- **No save:** só nasce com a travessia, e junta entre dois aparelhos pelas mesmas regras (números que só crescem).
+- **O celular:** noite com muitos pontos acesos é lote (`brilhoEmLote`), sem luz de verdade e sem filtro de tela. Medido antes e depois.
+
+**As etapas** (cada uma testada e fotografada; tudo escondido até a última):
+
+1. **Os cogumelos acordando** e a **conversa do quadro** (§3 e §4). Os cogumelos podem ir ao jogo já, sozinhos: o mistério começa antes.
+2. **A travessia e o lugar** (§5 e §6), com os cogumelinhos.
+3. **Os moradores e a primeira visita** (§7 e §8).
+4. **A koisinha, o Cogumelão, os 24 chaveiros e o Ofurô Vazio** (o primeiro minigame).
+5. **A Cachoeira no Escuro e a Pescaria que Dança.**
+6. **As carpas, a chave e o final** (§9 e §10). Ligar tudo.
+
+## 14. Perguntas ao Renan
+
+1. O nome: Villa Koisa, Villa Kadê, Iok Alliv, ou outro?
+2. O Ira é o hóspede do último chalé, o que sempre esteve lá com a luz acesa? O plano supõe que sim. E o Caramelo confundir ele com o Ari, no
+   final, é a medida certa ou já conta demais?
+3. A voz do 0000, no orelhão do aeroporto, é ele também?
+4. Dos 24 chaveiros, quais saem e quais piadas de vocês dois entram no lugar?

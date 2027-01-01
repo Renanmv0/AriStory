@@ -161,7 +161,8 @@ Por partes, nesta ordem:
    > lembre ele. Então, tipo, em cada lugar que a gente for, vai ter uma pista que você saiba que é esse personagem secreto, mas ainda
    > não vamos revelar, só num grande momento.
 
-   Quem é, ele ainda não disse. **A regra:** todo lugar NOVO da viagem ganha uma pista com a MESMA marca, sem ninguém explicar. As pistas
+   **Em 2027-01-01 ele decidiu o grande momento:** o segredo de quem completa os 127 chaveiros, o avesso da Villa Koi, com o plano inteiro em
+   `docs/O-AVESSO.md` (nada no jogo ainda). Até lá, e fora dele, continua sem dizer quem é. **A regra:** todo lugar NOVO da viagem ganha uma pista com a MESMA marca, sem ninguém explicar. As pistas
    de hoje: a luz do último chalé, sempre acesa (e a da maquete da casa grande, que pisca sem ter fio); o Seu Aquino mudando de assunto
    ("Paga em dia."); e o livro de visitas ("Vim por uma noite. Já faz tempo."); e a lanterna acesa com a xícara
    quente na beira da Cachoeira Acima, aos 35 m (já com a marca abaixo). **A marca que eu sugeri, à espera dele:** uma luzinha acesa que
