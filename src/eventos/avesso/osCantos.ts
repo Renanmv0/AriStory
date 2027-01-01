@@ -35,7 +35,7 @@ export function pecasDosCantos(w: WorldBuilder) {
   return { mastro, fonte, ofuro, rede };
 }
 
-export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosCantos> & { cam: CameraDePerto; t: Relogio }): { update(dt: number): void; mural: MuralDeChaveiros } {
+export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosCantos> & { cam: CameraDePerto; t: Relogio }): { update(dt: number): void; mural: MuralDeChaveiros; pe: PeDeXicara } {
   const { cam, t, fonte, ofuro, rede } = o, g0 = w.game, L = LUGARES;
   /** uma conversa num canto: os dois no lugar, a câmera vai, e tudo volta */
   const canto = (d: { id: string; x: number; z: number; raio: number; label: string; icon: string; a: THREE.Vector3; b: THREE.Vector3; olha: { x: number; z: number }; tomada: Tomada | (() => Tomada); cena: (g: GameAPI, vez: number) => Promise<void> }): void => {
@@ -108,7 +108,7 @@ export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosC
     cena: async (g, n) => { if (n) { await conversa(g, [[R, 'Ainda apagado.'], [A, 'Então ainda tá aí.']]); return; } await conversa(g, [[R, 'Tá tudo apagado. Não tem ninguém.'], [A, 'Aqui é ao contrário.'], [R, '…']]); await t.esperar(0.9); g.som('tocToc', 1); await t.esperar(1.5); await conversa(g, [[A, 'A gente nem bateu.'], [R, 'Outro dia a gente volta.']]); } });
 
   const soltas = new CarpasSoltas(); w.root.add(soltas.group); let s = 0;
-  return { mural, update(dt) {
+  return { mural, pe, update(dt) {
     s += dt; const p = g0.playerPosition(), perto = Math.hypot(p.x - RE.x, p.z - RE.z); mural.update(dt, Math.hypot(p.x - M.x, p.z - M.z) < 14); soltas.update(dt); fonte.update(-dt); ofuro.update(dt); o.mastro.update(-dt); pe.update(dt); animarFogueira(fogo, s * 0.45); ofuro.agua.rotation.y += dt * 0.03;
     // o ronco: o pano enche e murcha no mesmo compasso
     acordou = Math.max(0, acordou - dt); fase += dt * (acordou > 0 ? 0 : 1.55); const ar = Math.sin(fase); pano.rotation.x = Math.sin(s * 0.9) * 0.09 * (acordou > 0 ? 0.3 : 1); pano.scale.y = 1.1 + ar * 0.06; zes.forca += ((acordou > 0 ? 0 : 1) - zes.forca) * (1 - Math.exp(-dt * 6)); zes.update(dt); if ((sopro -= dt) <= 0) { sopro = (Math.PI * 2) / 1.55; if (acordou <= 0 && perto < 7.5) g0.som('roncoNoCarro'); }

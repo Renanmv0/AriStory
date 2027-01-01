@@ -4,6 +4,8 @@ import type { SceneAmbient, SceneDef } from '../core/types';
 import { PALETTE as P } from '../palette';
 import { colisoresDosChales, pisoDoAvesso } from '../eventos/chales/colisores';
 import { CeuDoAvesso } from '../world/avesso/ceu';
+import { comONarizEm } from '../world/avesso/carpaDoCeu';
+import { Lurdes } from '../world/avesso/lurdes';
 import { doAvesso } from '../world/avesso/cores';
 import { MataDoAvesso } from '../world/avesso/mata';
 import { Barragem, OBSTACULOS_DA_BARRAGEM } from '../world/chales/barragem';
@@ -36,6 +38,7 @@ import { oQuadroDosEsquisitos } from '../eventos/avesso/oQuadro';
 import { DE_VOLTA_DO_VAZIO, naBeiraDoVazio } from '../eventos/avesso/ofuroVazio/naBeira';
 import { DE_VOLTA_DO_ESCURO, naBeiraDoEscuro } from '../eventos/avesso/noEscuro/naBeira';
 import { NO_PESQUEIRO, pescariaQueDanca } from '../eventos/avesso/pescariaQueDanca';
+import { quemGuardaOLugar } from '../eventos/avesso/asCarpas/naVillaKoisa';
 import { osMoradores } from '../eventos/avesso/osMoradores';
 import { osCantosDoAvesso, pecasDosCantos } from '../eventos/avesso/osCantos';
 
@@ -61,7 +64,7 @@ export const villaDoAvesso: SceneDef = {
     const rio = rioDosChales([...PEDRAS_DE_PULAR.map(([s, l, r]) => ({ s, l, r, esteira: 0.42 })), ...PILASTRAS_DA_PONTE.map((l) => ({ s: S.ponte, l, r: 0.62, esteira: 0.7 })), ...OBSTACULOS_DA_BARRAGEM]);
     const queda = new Cachoeira(rio.agua.uniforms.uTempo), dique = new Barragem(rio.agua.uniforms.uTempo), panos = queda.panos; panos.removeFromParent(); w.add(fundirComoFundo(w.place(queda.group, 3.2, 0, -33.2))); w.add(w.place(fundirComoFundo(panos), 3.2, 0, -33.2)); w.add(dique.group);
     const casa = new CasaGrande(vento); w.add(w.place(casa.group, CASA.x, 0, CASA.z));
-    const casinhas = CHALES.map((c) => { const k = new Chalezinho(JEITOS[c.nome]); w.add(w.place(k.group, c.x, 0, c.z, c.giro)); return k; }), vip = new ChaleVip(vento); w.add(w.place(vip.group, VIP.x, 0, VIP.z, VIP.giro));
+    const casinhas = CHALES.map((c, i) => { const k = new Chalezinho(i === CHALES.length - 1 ? { ...JEITOS[c.nome], semPorta: true } : JEITOS[c.nome]); w.add(w.place(k.group, c.x, 0, c.z, c.giro)); return k; }), vip = new ChaleVip(vento); w.add(w.place(vip.group, VIP.x, 0, VIP.z, VIP.giro));
     w.add(ponteDosChales()); w.add(pedrasDePular()); w.add(caisDaBoia()); w.add(pesqueiro());
     const mata = floresta(vento); w.root.add(mata.grupo, mata.longe);
     // a prancha do pórtico nasce espelhada: a placa é lida do outro lado
@@ -74,7 +77,7 @@ export const villaDoAvesso: SceneDef = {
     const u = rio.agua.uniforms; for (const [k, c] of [['uRaso', P.avessoRioRaso], ['uMeio', P.avessoRioMeio], ['uFundo', P.avessoRioFundo], ['uMaisFundo', P.avessoRioMaisFundo], ['uCrista', P.avessoRioCrista], ['uEspuma', P.avessoRioEspuma], ['uCeu', P.avessoHorizonte], ['uMata', P.avessoCeu]] as const) (u[k].value as THREE.Color).setHex(c);
     w.root.add(rio.malha); u.uTempo.value = 900; depuracaoDoAvesso.tempoDoRio = () => u.uTempo.value;
     // ---------------------------------------------------------------- o que só existe do lado de lá
-    const nova = new MataDoAvesso(), ceu = new CeuDoAvesso(); w.root.add(nova.group, ceu.group, ceu.carpa.sombra); for (const [x, z, r] of nova.troncos) w.blockCircle(x, z, r);
+    const nova = new MataDoAvesso(), ceu = new CeuDoAvesso(); depuracaoDoAvesso.ceu = ceu; w.root.add(nova.group, ceu.group, ceu.carpa.sombra); for (const [x, z, r] of nova.troncos) w.blockCircle(x, z, r);
     const lampioes = lampioesDoAvesso(LAMPIOES); w.add(lampioes);
     aoContrario(queda); aoContrario(casa); aoContrario(vip); casinhas.forEach((c) => aoContrario(c));
     // a luz morna que anda com os dois: o rosto continua da cor certa
@@ -84,7 +87,7 @@ export const villaDoAvesso: SceneDef = {
     const turma = new Cogumelinhos(CANTEIROS, pisoDoAvesso, [...ORDEM, VAZIO].map((i) => mata.anelDeCogumelos[i])); w.root.add(turma.group); depuracaoDoAvesso.turma = turma;
     const SONS = { passinho: 'passinhoDeCogumelo', plantou: 'cogumeloPlantou', espirro: 'espirrinho', cochicho: 'cochicho', tropeco: 'tropecinho' } as const; turma.aoSoar = (q, longe) => { if (longe < 8) g.som(SONS[q]); };
     const moradores = osMoradores(w, { cam, t });
-    const acesos = new RodaDeCogumelos(mata.anelDeCogumelos); w.root.add(acesos.group); const visita = aPrimeiraVisita(w, { turma, mata, acesos, lampioes, moradores, panos }), recepcao = naRecepcaoDoAvesso(w, { cam, t, moradores }), cogumelao = oCogumelaoNoAvesso(w, { turma, piso: pisoDoAvesso }), vazio = naBeiraDoVazio(w, { cam, t }), quadro = oQuadroDosEsquisitos(w, { cam, t }), danca = pescariaQueDanca(w, { agua: rio.agua, cam, t, moradores }), escuro = naBeiraDoEscuro(w, { cam, t, vento });
+    const acesos = new RodaDeCogumelos(mata.anelDeCogumelos); w.root.add(acesos.group); const visita = aPrimeiraVisita(w, { turma, mata, acesos, lampioes, moradores, panos }), recepcao = naRecepcaoDoAvesso(w, { cam, t, moradores }), cogumelao = oCogumelaoNoAvesso(w, { turma, piso: pisoDoAvesso }), vazio = naBeiraDoVazio(w, { cam, t }), quadro = oQuadroDosEsquisitos(w, { cam, t }), danca = pescariaQueDanca(w, { agua: rio.agua, cam, t, moradores }), escuro = naBeiraDoEscuro(w, { cam, t, vento }), final = quemGuardaOLugar(w, { cam, t, ceu, turma, pe: cantos.pe });
     // (quem chega pela primeira vez vê a roda sair andando assim que desce do cogumelão; quem nasce aqui, no primeiro quadro)
     const roda = aRodaDoAvesso(w, (q) => visita.fugir(q)); let fugiu = roda.chegando || g.flag(RODA_FUGIU);
     w.door({ x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 0.9, radius: 1.3, to: CENA_DO_ESCRITORIO, entry: 'porta', label: 'Entrar', icon: '🚪' });
@@ -93,9 +96,9 @@ export const villaDoAvesso: SceneDef = {
       if (primeiro) { primeiro = false; g.relevo(pisoDoAvesso); } else if (!fugiu) { fugiu = true; void visita.fugir(g).then((foi) => { if (foi) { g.setCameraOmbro(null); g.freeCompanion(); g.lockPlayer(false); } }); }
       const p = g.playerPosition(), q = g.companionPosition(); luz.position.set((p.x + q.x) / 2 + 0.9, p.y + 2.5, (p.z + q.z) / 2 + 1.1);
       mata.longe.visible = g.emCameraDeCena(); ceu.update(dt, g.emCameraDeCena()); nova.update(dt);
-      rio.agua.tique(-dt); vento.tique(dt); queda.update(-dt); casa.update(-dt); vip.update(-dt); for (const c of casinhas) c.update(-dt); cantos.update(dt); moradores.update(dt); cogumelao.update(dt); vazio.update(dt); escuro.update(dt); danca.update(dt); quadro.update(dt); roda.update(dt); visita.update(dt); recepcao.update(); acesos.update(dt); turma.quietos = g.emCameraDeCena() && !depuracaoDoAvesso.filmar; turma.update(dt, { x: p.x, z: p.z, giro: g.playerFacing() });
+      rio.agua.tique(-dt); vento.tique(dt); queda.update(-dt); casa.update(-dt); vip.update(-dt); for (const c of casinhas) c.update(-dt); cantos.update(dt); moradores.update(dt); cogumelao.update(dt); vazio.update(dt); escuro.update(dt); danca.update(dt); quadro.update(dt); roda.update(dt); visita.update(dt); recepcao.update(); final.update(dt); acesos.update(dt); turma.quietos = g.emCameraDeCena() && !depuracaoDoAvesso.filmar; turma.update(dt, { x: p.x, z: p.z, giro: g.playerFacing() });
     });
   },
 };
 /** o que o teste lê */
-export const depuracaoDoAvesso = { repintura: 0, turma: null as Cogumelinhos | null, /** (para filmar) eles vivem mesmo com a câmera de cena */ filmar: false, tempoDoRio: (): number => 0, /** (para olhar de perto) um morador solto */ modelo: (q: 'doutor' | 'aquininho') => (q === 'doutor' ? new DoutorNemesio({ minX: 0, maxX: 0.1, minZ: 0, maxZ: 0.1 }) : new Aquininho({ minX: 0, maxX: 0.1, minZ: 0, maxZ: 0.1 })) };
+export const depuracaoDoAvesso = { repintura: 0, turma: null as Cogumelinhos | null, ceu: null as CeuDoAvesso | null, comONarizEm, /** (para filmar) eles vivem mesmo com a câmera de cena */ filmar: false, tempoDoRio: (): number => 0, /** (para olhar de perto) um morador solto */ modelo: (q: 'doutor' | 'aquininho' | 'lurdes') => (q === 'lurdes' ? new Lurdes() : q === 'doutor' ? new DoutorNemesio({ minX: 0, maxX: 0.1, minZ: 0, maxZ: 0.1 }) : new Aquininho({ minX: 0, maxX: 0.1, minZ: 0, maxZ: 0.1 })) };

@@ -16,7 +16,7 @@ import { CHALE } from './planta';
  * O quadro: a frente para `+Z`, o chão em `y = 0`, centrado na casa (a varanda passa dela).
  */
 export type Simbolo = 'coracao' | 'pinha' | 'folha' | 'cogumelo' | 'flor' | 'castor';
-export interface JeitoDoChale { telha: number; porta: number; veneziana: number; parede?: 'tabua' | 'clara' | 'reboco'; flores: readonly number[]; simbolo: Simbolo; chamine?: boolean; musgo?: number; semente: number }
+export interface JeitoDoChale { telha: number; porta: number; veneziana: number; parede?: 'tabua' | 'clara' | 'reboco'; flores: readonly number[]; simbolo: Simbolo; chamine?: boolean; musgo?: number; semente: number; /** sem a folha da porta: quem usa põe uma que abre (o último chalé da Villa Koisa) */ semPorta?: boolean }
 
 export const JEITOS: Readonly<Record<string, JeitoDoChale>> = {
   bebitos: { telha: P.chaleTelhaVinho, porta: P.chalePortaVermelha, veneziana: P.chalePortaVermelha, flores: [P.florDaMataRosa, P.florDaMataBranca, P.chalePortaVermelha], simbolo: 'coracao', chamine: true, musgo: 0.15, semente: 1 },
@@ -65,7 +65,7 @@ export class Chalezinho {
       tabua(f, borda(2.72) * 2 + 0.1, 0.16, 0.07, P.chaleViga, 0, 2.72, 0.02); tabua(f, 0.13, 2.4, 0.065, P.chaleViga, -0.02, 1.52, 0.016);
       for (const s of [-1, 1]) { tabua(f, 0.12, 1.7, 0.06, P.chaleViga, s * 1.72, 1.15, 0.014); tabua(f, 0.1, 1.05, 0.055, P.chaleViga, s * 0.86, 3.2, 0.012, [0, 0, s * 0.5]); }
     } else tabua(f, borda(2.72) * 2 + 0.05, 0.14, 0.07, P.chaleViga, 0, 2.72, 0.02);
-    porta(f, -0.82, DEQUE, 0.98, 1.98, j.porta);
+    porta(f, -0.82, DEQUE, 0.98, 1.98, j.porta, true, !j.semPorta);
     janela(o, f, 0.92, DEQUE + 0.78, { largura: 1.0, alto: 1.1, jeito: j.semente % 2, folhas: j.parede === 'reboco' ? null : j.veneziana, flores: j.flores, semente: j.semente * 3 });
     janela(o, f, 0, 3.08, { largura: 0.92, alto: 0.95, jeito: (j.semente + 1) % 2, flores: j.flores, semente: j.semente * 3 + 1 });
     por(f, coracao(0.13), j.simbolo === 'coracao' ? P.chalePortaVermelha : P.chaleViga, 0, 4.55, 0.01);

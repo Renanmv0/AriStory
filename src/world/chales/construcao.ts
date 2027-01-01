@@ -146,16 +146,20 @@ export function coracao(r: number, fundo = 0.012): THREE.BufferGeometry {
   return new THREE.ExtrudeGeometry(f, { depth: fundo, bevelEnabled: false, curveSegments: 7 });
 }
 
-/** a PORTA de tábuas no quadro, com o pé em `y`: o batente de tora, a folha com o Z de travessas, o coração recortado, a maçaneta e o capacho */
-export function porta(q: THREE.Object3D, x: number, y: number, l: number, a: number, cor: number, tapete = true): void {
-  for (const s of [-1, 1]) tabua(q, 0.14, a + 0.02, 0.16, P.chaleViga, x + s * (l / 2 + 0.07), y + a / 2, 0.06);
-  tabua(q, l + 0.42, 0.17, 0.19, P.chaleViga, x, y + a + 0.075, 0.07);
+/** só a FOLHA: as tábuas, as travessas, o coração aceso e a maçaneta (`x` é o meio dela; `l` a largura) */
+export function folhaDePorta(q: THREE.Object3D, x: number, y: number, l: number, a: number, cor: number): void {
   const n = 5, w = l / n;
   for (let i = 0; i < n; i++) tabua(q, w - 0.014, a - 0.02, 0.05, cor, x - l / 2 + w * (i + 0.5), y + a / 2, 0.025 + (i % 2) * 0.005);
   for (const yy of [0.16, 0.84]) tabua(q, l - 0.06, 0.12, 0.03, cor, x, y + a * yy, 0.065);
   const dy = a * 0.68 - 0.14, dx = l - 0.12; tabua(q, Math.hypot(dx, dy), 0.1, 0.024, cor, x, y + a / 2, 0.062, [0, 0, Math.atan2(dy, dx)]);
   por(q, coracao(0.11), toon(P.chaleVidroAceso, { glow: 0.5 }), x, y + a * 0.71, 0.078);
   por(q, new THREE.SphereGeometry(0.04, 10, 8), P.chaleLatao, x + l * 0.36, y + a * 0.46, 0.115); por(q, torneado([[0.045, 0], [0.045, 0.02], [0.0001, 0.02]], 12).rotateX(Math.PI / 2), P.chaleLatao, x + l * 0.36, y + a * 0.46, 0.07);
+}
+/** a PORTA de tábuas no quadro, com o pé em `y`: o batente de tora, a folha com o Z de travessas, o coração recortado, a maçaneta e o capacho */
+export function porta(q: THREE.Object3D, x: number, y: number, l: number, a: number, cor: number, tapete = true, folha = true): void {
+  for (const s of [-1, 1]) tabua(q, 0.14, a + 0.02, 0.16, P.chaleViga, x + s * (l / 2 + 0.07), y + a / 2, 0.06);
+  tabua(q, l + 0.42, 0.17, 0.19, P.chaleViga, x, y + a + 0.075, 0.07);
+  if (folha) folhaDePorta(q, x, y, l, a, cor);
   if (tapete) { por(q, new THREE.BoxGeometry(l * 0.94, 0.03, 0.5), P.agulhasSecas, x, y + 0.016, 0.44); por(q, coracao(0.1, 0.006).rotateX(-Math.PI / 2), P.chalePortaVermelha, x, y + 0.031, 0.46); }
 }
 

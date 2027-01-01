@@ -23,6 +23,7 @@ import { DedoNaTina } from '../../chales/ofuro/dedo';
 import { DuplaDoOfuro } from '../../chales/ofuro/dupla';
 import { diaDoOfuro } from '../../chales/ofuro/guardada';
 import { HospedesNaTela } from '../../chales/ofuro/hospedes';
+import { JA_TOCOU } from '../../../minigames/ofuroVazio/marca';
 import { MISSAO_FEITA, PARTIDAS, RECORDE, esquecerVazio, guardarVazio, menuDoVazio, missaoFeitaHoje, tinas, vazioGuardado, type VazioGuardado } from './guardada';
 
 /**
@@ -95,7 +96,7 @@ export class PartidaVazia {
   }
   private guardarORecorde(): void { const g = this.g; if (this.j.tinas > g.stat(RECORDE)) g.bump(RECORDE, this.j.tinas - g.stat(RECORDE)); }
   private fecharAConta(): CartaoDoFim {
-    const g = this.g, j = this.j; this.pagar(); this.guardarORecorde(); esquecerVazio(); const p = j.premio(this.recorde), bateu = j.tinas > this.recorde, ganhos: Array<{ quantas: number; porque: string }> = [];
+    const g = this.g, j = this.j; g.setFlag(JA_TOCOU); this.pagar(); this.guardarORecorde(); esquecerVazio(); const p = j.premio(this.recorde), bateu = j.tinas > this.recorde, ganhos: Array<{ quantas: number; porque: string }> = [];
     if (p.tinas) ganhos.push({ quantas: p.tinas, porque: p.tinas > 1 ? 'tinas vazias' : 'tina vazia' }); if (p.cabeca) ganhos.push({ quantas: p.cabeca, porque: p.cabeca > 1 ? 'nas testas' : 'na testa' }); if (p.recorde) ganhos.push({ quantas: 1, porque: 'recorde' }); if (this.fezAMissao) ganhos.push({ quantas: PREMIO_DA_MISSAO_DE_LA, porque: 'missão' }); if (!ganhos.length) { g.ganharKoisinhas(1); this.pagas++; ganhos.push({ quantas: 1, porque: 'pelo banho' }); }
     const agora = this.fezAMissao, quanto = Math.min(this.missao.meta, this.missao.quanto(j)), n = g.avesso().koisinhas; if (agora) this.jaFeita = true; g.som(bateu ? 'surpresa' : 'moedinhas');
     return { retrato: retratoDoAvesso(0), legenda: j.contas.pofs ? `${j.contas.pofs * 2} patinhos foram embora` : 'Nenhum patinho foi embora', numero: String(j.tinas), unidade: j.tinas === 1 ? 'tina vazia' : 'tinas vazias', recorde: { novo: bateu, texto: bateu ? 'Recorde novo!' : `O recorde é ${tinas(Math.max(this.recorde, j.tinas))}` }, ganhos, naBolsa: `Na bolsa: ${n} ${n === 1 ? 'koisinha' : 'koisinhas'}`, missao: { texto: this.missao.texto, feita: this.jaFeita, agora, quanto: this.jaFeita ? `${PREMIO_DA_MISSAO_DE_LA} koisinhas` : `${quanto} de ${this.missao.meta}` } };
@@ -156,7 +157,7 @@ export class PartidaVazia {
       case 'mudouDeIdeia': if (a.qual === 'naVez') { this.troca = 0; g.som('cochicho'); } break;
       case 'balanco': g.som('rabadaNoOfuro'); g.bump('vazio.usouRabada'); this.treme = 1; this.cenario.empurrar(-a.lado * 0.55); for (let i = 0; i < 7; i++) { const x = -1.8 + i * 0.6; this.respinga(x, agua.em(x), 7, 1.3); } this.gritar('SPLASH!', -a.lado * 0.8, 2.3, 1, 1.9); for (const b of j.hospedes) H.sente(b.id, 'susto', 0.55); break;
       case 'vazia': this.gritar('VAZIA!', 0, 4.2, 1.7, 3); this.dupla.comemorar(2.2); this.guardarORecorde(); g.som('surpresa'); this.some(() => g.som('tinaFoiEmbora'), 1.1); for (let i = 0; i < 9; i++) this.respinga(-1.9 + i * 0.47, agua.em(0), 6, 1.2, P.avessoBruma); this.mao.dedo = null; break;
-      case 'tina': this.descendo = 0; g.som('caiNoOfuro', 7); if (a.tinas === 1) this.placar?.dizer('Essa já veio cheia também'); if (a.tinas === 1) this.some(() => this.ensinar(), 2.6); break;
+      case 'tina': g.setFlag(JA_TOCOU); this.descendo = 0; g.som('caiNoOfuro', 7); if (a.tinas === 1) this.placar?.dizer('Essa já veio cheia também'); if (a.tinas === 1) this.some(() => this.ensinar(), 2.6); break;
       case 'quaseFora': g.som('quaseTransborda'); if (j.balancos && g.stat('vazio.usouRabada') < 2) { this.placar?.dizer(this.mao.toque ? 'Tá escorrendo! Use a rabada' : 'Tá escorrendo! F: rabada'); this.some(() => this.ensinar(), 2.6); } break;
       case 'escorreu': this.escorrer(); break;
     }

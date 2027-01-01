@@ -275,68 +275,64 @@ está incompleta, dos dois lados, desde que alguém levou um.
 
 Eles podem voltar para casa. A história não obriga a mais nada: o lugar fica aberto.
 
-## 9. Ato 3: a carpa que ficou sozinha
+## 9. Ato 3: quem guarda o lugar
 
-Da segunda visita em diante. O Aquininho levanta uma plaquinha molhada: "Ela não come desde que a outra foi".
+> Pode fazer a ultima parte, deixe tudo bem animado e uma boa historia, deixe a historia de um jeito que nos sentimos entrosados na
+> historia. Tambem queria que o Ira simbolizasse algo, ele é um personagem misterioso mas pode simbolizar ansiedade, medo de estar longe de
+> casa, mas deixe algo sutil. Deixe como uma historia bem escrita, mas ainda engraçada e misteriosa (Renan, 2027-01-01)
 
-**A lenda** (riscada na pedra do avesso, como a da carpa dourada): duas carpas nadavam em roda no céu, uma preta e uma vermelha, e era essa
-roda que deixava aberta a passagem entre os dois lados. Um dia alguém arrancou um cogumelo para atravessar. A passagem quebrou no meio: quem
-passou foi a carpa vermelha, e a preta ficou girando sozinha, com o espaço da outra guardado. De quem arrancou, a pedra não diz nada.
+**O que o Ira é, para quem constrói (o jogo NUNCA diz).** É o medo de estar longe de casa. Chegou por uma noite, com a mala pronta, e nunca
+desfez a mala: portanto nunca chegou. Não dorme, anda da janela até a porta, confere a fechadura três vezes, vê todo mundo lá fora e acha que
+ia atrapalhar. Ninguém o derrota e ninguém o expulsa: os dois deixam um chá, ficam um pouco, e ele consegue ir. E, para o mistério continuar
+inteiro, quem saiu pela roda é igual ao Ari, só que sério, e ninguém sabe o que ele foi fazer em casa.
 
-**O que se faz:** cada minigame do avesso (§11), na **primeira vez em que se chega ao fim dele, do jeito que for**, dá uma pérola. Não precisa
-ganhar nem bater recorde. Cada pérola acende um terço da meia lua vazia. Com as três, os dois voltam à Villa Koi e olham a fonte: a carpa de
-pedra pisca. Ela é a vermelha. Sai da pedra numa chuva de lasquinhas, dá três voltas neles, entra na roda de cogumelos e mergulha no chão.
+**As três coisas que se repetem** (é nelas que mora a história, nunca numa explicação):
+- **guardar o lugar**: a carpa preta guarda o lado da outra "igual no cinema, com o casaco"; a pedra da fonte é o casaco da vermelha; os dois
+  deixam a luz acesa no chalé dele;
+- **"avisa quando chegar"**: o Seu Aquino diz para a Lurdes; a água da fonte volta, e é ela avisando; o Ari diz para a estrada; e no dia
+  seguinte chega um postal em branco;
+- **ir e ficar ao mesmo tempo**: a fechadura que tranca e destranca, os passos, o tapete gasto num caminho só.
 
-**O reencontro** (a cena mais bonita do plano): as duas se acham no céu, erram a volta, batem nariz com nariz, e acertam. A roda se fecha, a lua
-fica cheia, metade preta e metade vermelha, e a luz desce pelo resort inteiro pintando cada coisa um instante da cor certa. As letras da prancha
-acendem, e o cartão da cena diz pela primeira vez **o nome do lugar**. Do céu cai uma coisinha girando, e para no 128º gancho.
+**Os passos** (`eventos/avesso/asCarpas/passos.ts`; todos pelo "próximo passo", nenhum com pressa):
 
-**O chaveiro das duas carpas.** Só há este, e é dos dois. Na cintura, as carpas giram uma em volta da outra: devagar com a pessoa parada, depressa
-quando anda, e quando os dois estão de mãos dadas elas brilham. O estudo (`docs/o-avesso/carpas.jpg`) parte da imagem que o Renan mandou, com
-desenho próprio. Do lado de cá, o quadro também ganha o gancho 128.
+| o que os dois fazem | o que se descobre |
+|---|---|
+| leem o papel molhado do Aquininho e olham a lua da ponte | ela só nada do lado dela: está guardando o da outra |
+| vão até o fim de um minigame, e uma pérola esquenta no bolso | sobe sozinha; um terço da roda do céu acende |
+| escutam a porta do último chalé (*clec, clec, clec*), colhem a xícara quente, deixam no degrau e **viram de costas** | a regra dos cogumelinhos vale para todo mundo: quem tem vergonha só sai se ninguém olha |
+| outro minigame, outra pérola (com farelo de bolinho: a carpa, que não comia, come o farelo) | |
+| acham a xícara lavada e um biscoito partido no meio; **sentam na varanda e ficam** | os passos lá dentro vão parando; alguém senta do outro lado da porta; na hora de ir, ele tranca **uma vez só** |
+| a terceira pérola, que um cogumelinho estava escondendo | a forma do vazio é a da carpa que cospe no Renan |
+| contam para a Lurdes, na fonte, que tem gente guardando o lugar dela | ela acorda, sai da pedra e cospe no Renan |
+| **levam a Lurdes a pé até a roda**, com ela nadando no ar atrás | a ponte por baixo, as carpas de pano, o Seu Aquino ("Avisa quando chegar") |
+| na beira da roda ela para, com medo; eles escolhem como ajudar | |
 
-**O último chalé.** A luz da lua cheia para em cima dele. A janela, que esteve escura a história inteira, **acende**, e a porta se abre sozinha.
-Lá, aceso quer dizer que saíram. Por dentro é o chalé do coração, o dos dois, com **uma**
-cadeira, **uma** escova de dente e o fogo apagado. Na mesa, uma xícara. Ainda quente.
+**O reencontro:** a subida, as duas batendo o nariz, a dança de corredor ("passa você"), a roda que fecha, a lua cheia, as cores voltando por
+um instante pelo resort inteiro, o Senhor Graveto pondo na cabeça o barquinho que "está guardado", as duas letras que faltavam na prancha, o
+nome do lugar, e o chaveiro das duas carpas caindo na testa do Renan.
 
-E um gancho na parede, com uma chave de chalé. Na etiqueta está escrito:
+**O último chalé** acende, e a porta se abre sozinha. Por dentro (cena `ultimo-chale`) se anda e se olha, e cada coisa diz uma: o tapete, a
+janela (dela se vê o lado de cá, com os dois na fogueira), os dois relógios, a cama sem uma dobra e a cadeira com a manta, a mala que ele nunca
+desfez, o vaso de onde saiu o décimo quinto cogumelo, a xícara ainda quente, o espelho. Por último, a chave no gancho, com a etiqueta:
 
 > **IRA**
 
-A câmera chega perto e fica. O Ari pega a chave, vira do outro lado, e não tem nada. O Renan olha para ele. Ninguém fala. *(O que o Ari
-responde de verdade vai ser dele, no sofá.)*
-
-**O detalhe para quem repara:** na parede há um espelho. Com a chave na mão, quem passa na frente dele lê a etiqueta ao contrário.
-
-**A verdade por trás** (para quem constrói; **o jogo nunca conta**). Quem arrancou o cogumelo foi ele. Ficou preso do lado de lá, no último
-chalé, com o cogumelo guardado, e a luz que sempre se viu acesa do nosso lado era ele em casa. Faltava a roda do céu voltar a girar. Os dois
-fizeram isso por ele. Enquanto olhavam as carpas se acharem, ele saiu pela roda.
+Ninguém fala. O Ari devolve a chave ao gancho. *(O que ele responde de verdade vai ser dele, no sofá.)* No espelho, com a chave na mão, a
+etiqueta se lê ao contrário, e ninguém comenta. Eles deixam a luz acesa. Na saída, o Senhor Graveto tem uma resposta para a pergunta que faz
+desde o primeiro dia: "Motivo da saída?" "Casa." "Casa de quem?" "Não há campo para isso."
 
 ## 10. Ato 4: quem fechou a conta
 
-Os dois voltam pela roda. É dia, o rio corre para o lado certo, tudo normal. Aí, um de cada vez, sem música:
+Dia, tudo certo, sem música. Na roda de cá há **um cogumelo a mais**, o que faltava. Pegadas molhadas de uma pessoa só: os dois **seguem as
+pegadas**. Na casa grande, a água da fonte voltou ("Ela avisou!") e o hóspede fechou a conta ("Pediu desculpa pela luz"); o Nemésio não tem
+curiosidade nenhuma, pela primeira vez. O último chalé está apagado, e a xícara, pela primeira vez, fria. No estacionamento, o Caramelo levou um
+moço que era a cara do Ari, só que sério, e que riu da piada atrasado, como o reflexo na água. A frase termina: quem entra numa roda de
+cogumelo **troca de lugar**. E o Renan confere: "Ari? Você é o meu, né?" "Tô com fome." "É o meu."
 
-1. na roda de cá há **um cogumelo a mais**, com terra fresca em volta. E um rastro de pés molhados, de uma pessoa só, saindo para a trilha;
-2. o último chalé, que esteve sempre aceso, está **apagado**;
-3. no balcão, o Seu Aquino, ajeitando papéis: "O hóspede do último chalé fechou a conta hoje cedo." "Quem era?" "Pagou em dia." O Nemésio abre a
-   boca, e **não diz curiosidade nenhuma**. É a primeira vez;
-4. no estacionamento, o Caramelo olha para o Ari e coça a cabeça (só uma piadinha, pedido do Renan: ele nem desconfia):
+No dia seguinte, um postal em branco na caixinha. Quem manda postal em branco? Quem chegou.
 
-| quem | fala |
-|---|---|
-| Caramelo | Levei um moço hoje cedo que era a sua cara. |
-| Ari | A minha? |
-| Caramelo | Igualzinho. Só que sério. Mas SÉRIO. Contei a da vaca e nada. |
-| Renan | Então não era o Ari. |
-| *(a burrinha zurra. Os três olham para a estrada um segundo a mais.)* | |
-| Renan | Dizem que quem entra numa roda de cogumelo… |
-| Ari | …troca de lugar. |
-
-A memória do diário: **"A frase tem fim"**, com a foto da chave. E para aí. O que ele faz do lado de cá é a próxima história.
-
-**Para o futuro, de graça** (nada obrigatório, tudo só depois deste final): a Estella, "Você já levou essa, não foi ontem?"; o orelhão, que no 0000
-(a voz é dele: o Renan confirmou) agora só chama, ou diz uma coisa bem vaga e desliga, sem nunca informar nada; o livro de visitas, com a última linha riscada: "Vim por uma noite.
-Já faz tempo" vira "Já fui".
+**Para o futuro, de graça** (nada obrigatório, tudo só depois deste final): a Estella, "Você já levou essa, não foi ontem?"; o orelhão, que no
+0000 (a voz é dele: o Renan confirmou) agora só chama; o livro de visitas, com a última linha riscada.
 
 ## 11. O motivo de voltar: os minigames, a koisinha e o Cogumelão
 
