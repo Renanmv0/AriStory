@@ -45,7 +45,7 @@ export class OfuroVazioNaMata {
       q.name = `no-teto-${HOSPEDES[n]}`; q.position.set(x, y, (1.25 - r) * 0.24); q.rotation.z = Math.PI + a; q.scale.setScalar(r);
       const inteiro = (rosto: THREE.BufferGeometry): THREE.Mesh => { const m = new THREE.Mesh(tintaDoAvesso(mergeGeometries(simples([...corpo, rosto]))), pinta); m.castShadow = m.receiveShadow = true; return m; }, aberto = inteiro(b.rosto[i % 3 ? 'feliz' : 'normal']), fechado = inteiro(b.rosto.sono); fechado.visible = false; q.add(aberto, fechado); T.add(q); this.gente.push({ g: q, aberto, fechado, y, a: Math.PI + a, i });
     });
-    this.vapor = new LoteVivo(new THREE.PlaneGeometry(1, 1), brilhoEmLote(P.avessoBruma, 0.14), 8, { sombra: false, cor: true }); this.cordas = new LoteVivo(new THREE.CylinderGeometry(1, 1, 1, 6), toon(P.esqLiga), 4, { nome: 'cordas' }); g.add(this.vapor.malha, this.cordas.malha); this.update(0);
+    this.vapor = new LoteVivo(new THREE.PlaneGeometry(1, 1), brilhoEmLote(P.avessoBruma, 0.14), 8, { sombra: false, cor: true }); this.cordas = new LoteVivo(new THREE.CylinderGeometry(1, 1, 1, 6), toon(P.esqLiga), 4, { nome: 'cordas' }); for (const l of [this.vapor, this.cordas]) { l.malha.frustumCulled = true; l.malha.boundingSphere = new THREE.Sphere(v3(0, 1.7, 0), 2.8); } g.add(this.vapor.malha, this.cordas.malha); this.update(0);
   }
   oi(): void { this.tranco = 1; }
 

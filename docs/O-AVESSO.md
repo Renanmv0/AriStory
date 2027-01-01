@@ -2,7 +2,7 @@
 
 ## COMECE AQUI
 
-**Estado: etapas 1, 2 e 3 feitas, só no link de teste.** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
+**Estado: etapas 1, 2, 3 e 4 feitas, só no link de teste.** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
 
 > Agora queria voltar para aquela ideia de tom misterioso, então vamos pensar em algo pra quando completarmos todos os chaveiros, uma
 > conversa com seu aquino e o nemesio, onde eles dizem que somos os primeiros a pegar todos do quadro […] eu pensei em usar o circulo
@@ -71,7 +71,23 @@ A cena usa o cartão "???" (`semCartao`), e **o nome Villa Koisa ainda não apar
 Como se joga: virar as costas chama os curiosos, e a fila que passa a menos de 6 m da roda se planta sozinha. Nada se perde ao sair ou
 recarregar. Fechada a roda, o chaveiro fica plantado no lugar do décimo quinto **e continua na cintura** ("Também.", diz o Senhor Graveto).
 Quem tirou o cogumelo não é dito. Endereços: `&koisa` abre lá com a história no começo, e `&koisa&fechada` com a roda já inteira.
-**Próxima: a etapa 4.**
+
+**A etapa 4 (2027-01-01; o Renan: "Pode seguir para a parte 4."):**
+
+| o quê | onde |
+|---|---|
+| os 24 chaveiros esquisitos, fora da conta dos 127 (`ESQUISITOS`, `grauDe`) | `world/chaveirosData.ts`, modelos em `world/chaveiros/esquisitos.ts` e `esquisitices.ts` |
+| a koisinha no save (`.roda.avesso`), a da casa por dia, o sorteio e os repetidos | `minigames/cogumelao/`, a moeda em `world/avesso/koisinha.ts` |
+| o Cogumelão: a moeda na mão, a cócega, "a… a… A…", "Passou.", o espirro, a bolota preta; Pular em qualquer ponto | `eventos/avesso/oCogumelao.ts`, `world/avesso/cogumelao.ts` |
+| o Ofurô Vazio: regras, robôs e missões; a cena de ponta-cabeça; a tina pendurada na mata e a conversa | `minigames/ofuroVazio/`, `eventos/avesso/ofuroVazio/`, `scenes/ofuroVazio.ts`, `world/avesso/ofuroVazio.ts` e `vazioNaMata.ts` |
+| o que os dois ofurôs dividem: o dedo na tina, os hóspedes, a dupla, o placar e o menu | `eventos/chales/ofuro/{dedo,hospedes,dupla}.ts`, `ui/placarDoOfuro.ts`, `ui/menuDoOfuro.ts` |
+| o quadro torto dos 24 ("ISTO NÃO É UM QUADRO"), do lado do Cogumelão | `eventos/avesso/oQuadro.ts`, `world/avesso/quadroDosEsquisitos.ts` |
+| a aba "Esquisitos" da coleção, que só aparece para quem já sabe deles (`conheceOsEsquisitos`) | `ui/painelDeChaveiros.ts` |
+| a caderneta "O que não fazer em ???", aberta depois que a roda se fecha | `eventos/oQueFazer/villaDoAvesso.ts`, `ui/caderneta.ts` (`deLa`) |
+
+Medido com robôs: a primeira tina dura ~34 s, e quem joga normal ganha ~1,8 a 2 koisinhas por minuto. Endereços: `&koisa&fechada&koisinhas=20` (com a
+bolsa cheia, na frente do Cogumelão em poucos passos) e `&vazio` (direto no Ofurô Vazio). Testes: `koisinhas.mjs`, `vazio.mjs`, `vazioCena.mjs` e
+`SO=esquisitos` do `chaveiros.mjs`. **Próxima: a etapa 5.**
 
 **Antes disso:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
 chaveiros esquisitos estão modelados (`world/chaveiros/esquisitos.ts`): a Drooling Capy, a Bunni, e os dois de bobo da corte e de rainha. Eles ficam
@@ -395,7 +411,7 @@ passo dos cogumelinhos; o espirro; o ronco da rede; o *nhec* do carrinho; o sil�
 1. ✅ **Os cogumelos acordando** e a **conversa do quadro** (§3 e §4). Tudo no link de teste (Renan).
 2. ✅ **A travessia e o lugar** (§5 e §6), com os cogumelinhos.
 3. ✅ **Os moradores e a primeira visita** (§7 e §8).
-4. **A koisinha, o Cogumelão, os 24 chaveiros e o Ofurô Vazio** (o primeiro minigame).
+4. ✅ **A koisinha, o Cogumelão, os 24 chaveiros e o Ofurô Vazio** (o primeiro minigame).
 5. **A Cachoeira no Escuro e a Pescaria que Dança.**
 6. **As carpas, a chave e o final** (§9 e §10). Ligar tudo.
 

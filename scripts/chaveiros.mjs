@@ -14,7 +14,7 @@
  *   passeio passa por todos), escolher um dali, a memória e tudo devolvido.
  *
  * O relógio é do teste: a página só desenha na foto.
- * Uso: node scripts/chaveiros.mjs /tmp/chv   (SO=fora|save|painel|corpo|fotos|mural; CEL=1)
+ * Uso: node scripts/chaveiros.mjs /tmp/chv   (SO=fora|save|painel|corpo|fotos|mural|esquisitos; CEL=1)
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -40,8 +40,8 @@ const abrir = async (q = '/?aeroporto&chales&semChegada', cena = 'chales') => {
     // quanto a figura entra nas pernas: cada vértice (um em cinco) no quadro de cada perna, uma cápsula
     window.entra = (q) => {
       const r = window.rigDe(q), ch = r.chaveiroNaCintura, m = r.medidas, V = j.player.position.constructor, v = new V(), w = new V(); let pior = 0; r.group.updateMatrixWorld(true);
-      const malha = ch.grupo.getObjectByName('pingente').children.find((o) => o.isMesh && !o.isInstancedMesh), pos = malha.geometry.attributes.position, raio = m.h * 0.042 * m.w;
-      for (const perna of m.pernas) { const inv = perna.matrixWorld.clone().invert(); for (let i = 0; i < pos.count; i += 5) { v.fromBufferAttribute(pos, i).applyMatrix4(malha.matrixWorld); w.copy(v).applyMatrix4(inv); if (w.y < 0 && w.y > -m.legH * 0.8) pior = Math.max(pior, raio - Math.hypot(w.x, w.z)); } }
+      const raio = m.h * 0.042 * m.w, malhas = []; ch.grupo.getObjectByName('pingente').traverse((o) => { if (o.isMesh && !o.isInstancedMesh && o.name !== 'halo') malhas.push(o); });
+      for (const perna of m.pernas) { const inv = perna.matrixWorld.clone().invert(); for (const malha of malhas) { const pos = malha.geometry.attributes.position; for (let i = 0; i < pos.count; i += 5) { v.fromBufferAttribute(pos, i).applyMatrix4(malha.matrixWorld); w.copy(v).applyMatrix4(inv); if (w.y < 0 && w.y > -m.legH * 0.8) pior = Math.max(pior, raio - Math.hypot(w.x, w.z)); } } }
       return pior;
     };
   });
@@ -77,12 +77,12 @@ if (faz('painel')) {
   await p.evaluate(async () => { const j = window.jogo; j.ui.toggleMochila(); await window.andar(2); }); await foto('mochila-vazia');
   ok((await p.textContent('.linha-do-chaveiro')).includes('ainda não têm'), 'sem nenhum, o mini slot diz isso'); await p.click('.linha-do-chaveiro'); ok(await p.evaluate(() => window.jogo.ui.chaveiros.aberto), 'e mesmo assim abre a coleção');
   await p.evaluate(() => { for (const id of ['pelusa', 'pelusa', 'walter-raro', 'josefina-dourado', 'cogumelo-raro', 'bebito', 'meio-coracao-raro']) window.jogo.ganharChaveiro(id); window.jogo.ui.chaveiros.fechar(); }); await p.click('.linha-do-chaveiro');
-  const c = await p.evaluate(() => { const b = [...document.querySelectorAll('.painel-de-chaveiros .ch')]; return { n: b.length, falta: b.filter((x) => x.classList.contains('falta')).length, conta: document.querySelector('.painel-de-chaveiros .conta').textContent, vezes: document.querySelector('.ch[data-id=pelusa] .vezes').textContent, segredo: document.querySelector('.ch[data-id=chave-do-chale] b').textContent }; });
+  const c = await p.evaluate(() => { const b = [...document.querySelectorAll('.painel-de-chaveiros .nossos .ch')]; return { n: b.length, falta: b.filter((x) => x.classList.contains('falta')).length, conta: document.querySelector('.painel-de-chaveiros .conta').textContent, vezes: document.querySelector('.ch[data-id=pelusa] .vezes').textContent, segredo: document.querySelector('.ch[data-id=chave-do-chale] b').textContent }; });
   ok(c.n === 127 && c.falta === 121 && c.conta === '6 de 127' && c.vezes === '×2' && c.segredo === '???', `127 cartões, ${c.falta} em sombra, "${c.conta}", o repetido ${c.vezes}, e o secreto sem nome`);
   await p.click('.ch[data-id=walter]'); ok(await p.evaluate(() => window.jogo.save.chaveiroDe('ari') === null), 'tocar num que falta não faz nada');
   await p.click('.ch[data-id=josefina-dourado]'); await p.evaluate(() => window.andar(3));
   ok(await p.evaluate(() => window.rigDe('ari').chaveiroNaCintura?.id === 'josefina-dourado' && window.jogo.previaDaCintura.corpo.chaveiroNaCintura.id === 'josefina-dourado'), 'um toque pendura, no corpo e no boneco');
-  await p.waitForFunction(() => [...document.querySelectorAll('.painel-de-chaveiros .ch img')].every((i) => i.src)); await p.evaluate(() => window.andar(30)); await foto('painel');
+  await p.waitForFunction(() => [...document.querySelectorAll('.painel-de-chaveiros .nossos .ch img')].every((i) => i.src)); await p.evaluate(() => window.andar(30)); await foto('painel');
   const l = await p.evaluate(() => { const s = document.querySelector('.painel-de-chaveiros .sheet').getBoundingClientRect(), w = innerWidth, h = innerHeight; const fora = [...document.querySelectorAll('.painel-de-chaveiros .sheet *')].filter((e) => { const r = e.getBoundingClientRect(); return r.width && (r.left < s.left - 1 || r.right > s.right + 1); }).length; const cv = document.querySelector('.moldura-ch').getBoundingClientRect(); return { fora, cabe: s.top >= -1 && s.bottom <= h + 1 && s.right <= w + 1, alto: Math.round(cv.height), larg: Math.round(cv.width), corta: [...document.querySelectorAll('.painel-de-chaveiros .ch b')].filter((e) => e.scrollWidth > e.clientWidth + 1).length }; });
   ok(l.fora === 0 && l.cabe && l.corta === 0 && l.alto > 150, `nada passa da folha, e o boneco tem ${l.larg}×${l.alto}`);
   await p.click('.painel-de-chaveiros [data-acao=trocar]'); await p.evaluate(() => window.andar(3)); ok(await p.evaluate(() => window.jogo.playerName() === 'Renan' && document.querySelector('.ch[data-id=josefina-dourado] small').textContent.startsWith('com ')), 'o nome do outro troca de pessoa, e o que o Ari usa aparece "com Ari"');
@@ -106,10 +106,11 @@ if (faz('corpo') || faz('fotos')) {
 const dePerto = (dist = 2.1, alto = 0.62) => p.evaluate(([d, a]) => { const j = window.jogo, V = j.player.position.constructor, q = j.player.position, f = j.player.rig.facing + 0.1; j.setCameraOmbro(new V(q.x + Math.sin(f) * d, q.y + a + 0.42, q.z + Math.cos(f) * d), new V(q.x, q.y + a, q.z), 34); return window.andar(3); }, [dist, alto]);
 const deLonge = () => p.evaluate(() => { window.jogo.setCameraOmbro(null); return window.andar(2); });
 
+const medir = async (nome, passos, prepara, teto = 0.03) => { if (prepara) await prepara(); const r = await p.evaluate(async (n) => { let pior = 0, vai = 0, k = 0; const c = () => window.rigDe('ari').chaveiroNaCintura; const V = window.jogo.player.position.constructor, a = new V(); await window.andar(n, () => { if (++k % 2) return; pior = Math.max(pior, window.entra('ari')); vai = Math.max(vai, Math.abs(c().medida(a).lado), c().medida(a).fora); }); return { pior, vai, fora: c().medida(a).fora, lado: c().medida(a).lado }; }, passos); ok(r.pior <= teto, `${nome}: a figura entra no máximo ${(r.pior * 100).toFixed(1)} cm na perna; abriu até ${(r.vai * 57.3).toFixed(0)}°`); return r; };
+
 if (faz('corpo')) {
   const lista = await p.evaluate(() => { const j = window.jogo, ids = Object.keys(j.save.chaveiros), out = []; for (const id of ids) { const r = window.rigDe('ari'); r.setChaveiro(id); let t = 0, n = 0; r.chaveiroNaCintura.grupo.traverse((o) => { if (o.isMesh) { n++; const g = o.geometry; t += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } }); out.push([id, Math.round(t), n]); } return out; });
   const maior = lista.reduce((a, b) => (b[1] > a[1] ? b : a)); ok(lista.length === 127 && lista.every(([, t, n]) => t > 1500 && t < 24000 && n <= 5), `os 127 montam: o mais pesado é ${maior[0]} (${maior[1]} triângulos), no máximo ${Math.max(...lista.map((l) => l[2]))} desenhos cada`);
-  const medir = async (nome, passos, prepara, teto = 0.03) => { if (prepara) await prepara(); const r = await p.evaluate(async (n) => { let pior = 0, vai = 0, k = 0; const c = () => window.rigDe('ari').chaveiroNaCintura; const V = window.jogo.player.position.constructor, a = new V(); await window.andar(n, () => { if (++k % 2) return; pior = Math.max(pior, window.entra('ari')); vai = Math.max(vai, Math.abs(c().medida(a).lado), c().medida(a).fora); }); return { pior, vai, fora: c().medida(a).fora, lado: c().medida(a).lado }; }, passos); ok(r.pior <= teto, `${nome}: a figura entra no máximo ${(r.pior * 100).toFixed(1)} cm na perna; abriu até ${(r.vai * 57.3).toFixed(0)}°`); return r; };
   for (const id of process.env.IDS?.split(',') ?? ['pelusa', 'bebito', 'josefina', 'capy-raro', 'chave-do-chale', 'cinnamoroll-raro', 'barraca', 'radinho-raro']) {
     await p.evaluate((i) => { window.jogo.save.pendurarChaveiro('ari', i); return window.andar(30); }, id);
     await p.keyboard.down('KeyS'); const anda = await medir(`${id}, andando`, 40); await p.keyboard.up('KeyS'); if (id === 'pelusa') ok(anda.vai > 0.12, 'andando ele balança');
@@ -127,6 +128,19 @@ if (faz('corpo')) {
   ok(Object.values(salto).every((v) => v < 0.45), `nenhum estalo de um passo para o outro (${Object.entries(salto).map(([k, v]) => `${k} ${(v * 57.3).toFixed(0)}°`).join(', ')})`);
   const banho = await p.evaluate(() => { const r = window.rigDe('ari'); r.setOutfit('banho'); const a = r.chaveiroNaCintura.grupo.visible; r.setOutfit('normal'); return [a, r.chaveiroNaCintura.grupo.visible]; }); ok(!banho[0] && banho[1], 'no traje de banho ele some, e volta com a roupa');
   const pulo = await p.evaluate(async () => { const j = window.jogo, V = j.player.position.constructor; await window.andar(60); j.releasePlayer(6, 8, 0); let m = 0; await window.andar(20, () => { m = Math.max(m, Math.abs(window.rigDe('ari').chaveiroNaCintura.medida(new V()).lado)); }); j.releasePlayer(-8.6, -0.4, 0.78); j.releaseCompanion(-9.8, 0.4, 0.78); await window.andar(60); return m; }); ok(pulo < 0.6, `trocar de lugar de uma vez não é um tranco (${(pulo * 57.3).toFixed(0)}°)`);
+}
+
+const ESQUISITOS = ['pibble-cubo', 'casquinha-pra-cima', 'frisbee-quadrado', 'bebito-de-roda-quadrada', 'seven-six', 'drooling-capy', 'cogumelo-com-joelho', 'bunni', 'patinho-de-ponta-cabeca', 'xicara-quente', 'abobora-envergonhada', 'chave-de-nada', 'peixe-de-sapato', 'unicornio-de-capivara', 'cinnamoroll-de-costas', 'gina-sem-pescoco', 'raquete-de-boina', 'drooling-capy-bobo', 'bunni-rainha', 'orelhona', 'koisa', 'cadeira', 'nada', 'nos-dois-trocados'];
+/** OS ESQUISITOS (a coleção do avesso, `docs/O-AVESSO.md` §11): os 24 na cintura. METADE=1|2 mede só metade deles */
+if (SO?.includes('esquisitos')) {
+  await p.goto(new URL('/?aeroporto&chales&avesso&chaveiros&semChegada', BASE).href); await p.evaluate((k) => localStorage.removeItem(k), DE_TESTE); await abrir('/?aeroporto&chales&avesso&chaveiros&semChegada');
+  const todos = await p.evaluate((ids) => { const j = window.jogo; for (const i of ids) j.save.ganharChaveiro(i); j.releasePlayer(-8.6, -0.4, 0.78); j.releaseCompanion(-9.8, 0.4, 0.78); return ids.map((id) => { const r = window.rigDe('ari'); r.setChaveiro(id); let t = 0, n = 0; r.chaveiroNaCintura.grupo.traverse((o) => { if (o.isMesh) { n++; const g = o.geometry; t += (g.index ? g.index.count : g.attributes.position.count) / 3 * (o.isInstancedMesh ? o.count : 1); } }); return [id, Math.round(t), n]; }); }, ESQUISITOS), pesado = todos.reduce((a, b) => (b[1] > a[1] ? b : a));
+  ok(todos.length === 24 && todos.every(([, t, n]) => t < 25000 && n <= 6), `os 24 montam: o mais pesado é ${pesado[0]} (${pesado[1]} triângulos), no máximo ${Math.max(...todos.map((l) => l[2]))} desenhos cada`);
+  const meus = process.env.METADE ? todos.filter((_t, i) => i % 2 === Number(process.env.METADE) - 1) : todos;
+  for (const [id] of meus) {
+    await p.evaluate((i) => { window.jogo.save.pendurarChaveiro('ari', i); return window.andar(20); }, id); await p.keyboard.down('KeyS'); await medir(`${id}, andando`, 26, null, 0.042); await p.keyboard.up('KeyS'); await p.keyboard.down('KeyW'); await p.evaluate(() => window.andar(26)); await p.keyboard.up('KeyW'); if (!process.env.SEM_FOTOS) { await p.evaluate(() => window.andar(20)); await dePerto(1.7, 0.56); await foto(`esq-${id}`); await deLonge(); }
+    await medir(`${id}, sentado`, 20, () => p.evaluate(() => { window.jogo.setSitting(true); return window.andar(40); }), 0.04); await p.evaluate(() => { window.jogo.setSitting(false); return window.andar(20); });
+  }
 }
 
 if (faz('fotos')) {
