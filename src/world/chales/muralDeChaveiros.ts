@@ -42,7 +42,7 @@ const VAGAS: readonly Vaga[] = [
 // ================================================================== a tela com os retratos (uma para o jogo inteiro)
 const NA_LINHA = 14, LADO = 146, POR_VEZ = 8, ATLAS = { l: 2048, a: 1536 } as const;
 interface Tela { c: CanvasRenderingContext2D; textura: THREE.CanvasTexture; /** como cada vaga está pintada: 0 nada, 1 sombra, 2 colorido */ como: Uint8Array; /** o retrato de cada vaga: o colorido e o da sombra (sem halo nem faísca, que sujariam o contorno) */ fotos: Map<string, { foto: HTMLImageElement; caixa: Caixa }> }
-type Caixa = readonly [x: number, y: number, l: number, a: number, pino: number];
+export type Caixa = readonly [x: number, y: number, l: number, a: number, pino: number];
 let telaDoMural: Tela | null = null;
 function tela(): Tela {
   if (telaDoMural) return telaDoMural;
@@ -53,7 +53,7 @@ function tela(): Tela {
 const css = (cor: number, a = 1): string => { const c = new THREE.Color(cor).getRGB({ r: 0, g: 0, b: 0 }, THREE.SRGBColorSpace); return `rgba(${Math.round(c.r * 255)},${Math.round(c.g * 255)},${Math.round(c.b * 255)},${a})`; };
 
 /** onde está o chaveiro dentro do retrato, sem o mosquetão (o pino do mural entra no elo): a caixa e o `x` do pino */
-function medir(foto: HTMLImageElement): Caixa {
+export function medir(foto: HTMLImageElement): Caixa {
   const n = foto.naturalWidth, m = foto.naturalHeight, t = document.createElement('canvas'); t.width = n; t.height = m;
   const c = t.getContext('2d', { willReadFrequently: true })!; c.drawImage(foto, 0, 0);
   const d = c.getImageData(0, 0, n, m).data; let x0 = n, x1 = 0, y0 = m, y1 = 0;

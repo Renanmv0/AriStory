@@ -99,3 +99,17 @@ body.com-caderneta .menu .so-com-caderneta { display: grid; }
   .caderneta .pagina { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 9px 13px; } .caderneta .hoje li { grid-template-columns: 60px 1fr; gap: 10px; } .caderneta .hoje .corpo { padding-right: 68px; } .caderneta .carimbo { width: 60px; height: 60px; } .caderneta .jogos li { grid-template-columns: 78px 1fr; gap: 10px; } .caderneta .figurinha { width: 78px; height: 74px; } .caderneta ul { flex: none; } .caderneta li { flex: none; padding: 7px 0; } .caderneta h3 { font-size: 19px; } .caderneta h4 { font-size: 15px; } .caderneta li p { font-size: 14px; } .caderneta .rodape { font-size: 14px; }
 }
 @media (prefers-reduced-motion: reduce) { #ui .caderneta.show, .caderneta .capa-da-caderneta, .caderneta .carimbo.bate, .caderneta .figurinha canvas, #ui .alfinete.show { animation: none; } #ui .alfinete.show { translate: 0 -26px; } }
+
+/* a do avesso: a mesma caderneta, com a capa roxa, o papel lilás e o rótulo colado torto */
+.caderneta.do-avesso { --tinta: #a01f86; }
+.caderneta.do-avesso .capa-da-caderneta { background-color: #43277e; }
+.caderneta.do-avesso h2 { rotate: -1.3deg; background: #ece6ff; box-shadow: 0 2px 4px rgba(16, 8, 44, 0.4), inset 0 0 0 3px #ece6ff, inset 0 0 0 4.5px rgba(160, 31, 134, 0.7); }
+.caderneta.do-avesso .paginas-da-caderneta { background: #ece6ff; color: #2b1f55; }
+.caderneta.do-avesso :is(h3 small, .onde, .segredo h4, .segredo p) { color: #5d4b96; }
+.caderneta.do-avesso li { border-bottom-color: rgba(93, 75, 150, 0.32); }
+.caderneta.do-avesso .carimbo { color: #a394cf; } .caderneta.do-avesso .feita .carimbo { color: var(--tinta); }
+.caderneta.do-avesso .segredo .carimbo { border-color: #b6a8de; }
+.caderneta.do-avesso .onde button { background: #d3c6f7; box-shadow: 0 2px 0 #a794dc; color: #43277e; }
+.caderneta.do-avesso .feita .premio { background: #bdf3ea; color: #12635b; }
+.caderneta.do-avesso .rodape { border-top-color: rgba(160, 31, 134, 0.4); }
+.caderneta.do-avesso ul { justify-content: flex-start; } .caderneta.do-avesso li { flex: 0 1 auto; padding: 16px 0; }

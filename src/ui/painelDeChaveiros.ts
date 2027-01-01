@@ -2,8 +2,8 @@ import './painelDeChaveiros.css';
 import type { SomNome } from '../audio/efeitos';
 import { retratoDoChaveiro, sombraDoChaveiro } from '../world/chaveiros';
 import { PRECO_EM_MOEDINHAS } from '../minigames/rodaDagua';
-import { CHAVEIROS, COLECAO, NOME_DA_RARIDADE, chaveiroPorId } from '../world/chaveirosData';
-import { retratoDaFicha, retratoDaMoedinha } from './cartaoDaSorte';
+import { CHAVEIROS, COLECAO, ESQUISITOS, NOME_DA_RARIDADE, chaveiroPorId, grauDe } from '../world/chaveirosData';
+import { retratoDaFicha, retratoDaKoisinha, retratoDaMoedinha } from './cartaoDaSorte';
 
 /**
  * A COLEÇÃO DE CHAVEIROS: abre pelo mini slot da mochila. À esquerda o boneco, de perto na cintura, com o chaveiro
@@ -26,7 +26,14 @@ export interface ConteudoDosChaveiros {
   moedinhas: number; trocando: boolean;
   /** as fichas da roda d'água */
   fichas: number;
+  /** quantas koisinhas, ou `null` enquanto os ESQUISITOS não existem para os dois (a aba nem aparece) */
+  koisinhas: number | null;
 }
+
+/** a aba dos de lá (`docs/O-AVESSO.md`, §11): três punhados, do esquisito ao que ninguém sabe o que é */
+const PUNHADOS = [['Esquisitos', 'comum'], ['Esquisitíssimos', 'rara'], ['O que é isso?', 'secreta']] as const;
+const botaoDo = (id: string, classe: string): string => `
+            <button class="ch ${classe}" data-id="${id}"><img alt="" draggable="false"><b></b><small></small><i class="vezes"></i></button>`;
 
 const esc = (s: string): string => s.replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]!);
 
@@ -50,6 +57,7 @@ export class PainelDeChaveiros {
       <div class="sheet" role="dialog" aria-label="chaveiros">
         <header>
           <h2>Chaveiros</h2><span class="conta"></span><span class="moedas das-fichas"><img alt="" draggable="false"><b></b><i>fichas</i></span><span class="moedas das-moedinhas"><img alt="" draggable="false"><b></b><i>moedinhas</i></span>
+          <span class="moedas das-koisinhas"><img alt="" draggable="false"><b></b><i>koisinhas</i></span>
           <div class="quem" role="group" aria-label="de quem é a cintura"></div>
           <button class="close fechar-x" title="Fechar (Esc)" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button>
         </header>
@@ -58,8 +66,9 @@ export class PainelDeChaveiros {
             <div class="moldura-ch"><canvas></canvas></div>
             <div class="na-cintura"><b></b><button data-acao="tirar">Tirar da cintura</button><button data-acao="comprar" class="compra"></button></div>
           </div>
-          <div class="colecao">${COLECAO.map((bloco) => `<h3>${bloco.titulo}${bloco.roda ? `<small>na roda ${bloco.roda === 'vovó' ? 'da vovó' : 'do vovô'}</small>` : ''}</h3>${bloco.figuras.map((c) => `<div class="figura${c.fichas.length === 1 ? ' unica' : ''}">${c.fichas.map((f) => `
-            <button class="ch ${f.raridade}" data-id="${f.id}"><img alt="" draggable="false"><b></b><small></small><i class="vezes"></i></button>`).join('')}</div>`).join('')}`).join('')}</div>
+          <div class="prateleiras"><nav class="abas-ch" role="group" aria-label="qual coleção"><button data-aba="nossos">Das rodas</button><button data-aba="esquisitos">Esquisitos</button></nav>
+          <div class="colecao nossos">${COLECAO.map((bloco) => `<h3>${bloco.titulo}${bloco.roda ? `<small>na roda ${bloco.roda === 'vovó' ? 'da vovó' : 'do vovô'}</small>` : ''}</h3>${bloco.figuras.map((c) => `<div class="figura${c.fichas.length === 1 ? ' unica' : ''}">${c.fichas.map((f) => botaoDo(f.id, f.raridade)).join('')}</div>`).join('')}`).join('')}</div>
+          <div class="colecao esquisitos">${PUNHADOS.map(([titulo, r]) => `<h3>${titulo}</h3><div class="figura">${ESQUISITOS.filter((e) => e.raridade === r).map((e) => botaoDo(e.id, e.raridade)).join('')}</div>`).join('')}</div></div>
         </div>
       </div>`;
     raiz.addEventListener('click', (e) => {
@@ -67,6 +76,7 @@ export class PainelDeChaveiros {
       if (alvo === raiz || acao === 'fechar') { this.fechar(); return; }
       if (acao === 'tirar') { this.aoEscolher?.(null); return; }
       if (acao === 'trocar') { this.aoTrocarPessoa?.(); return; }
+      const aba = alvo.closest<HTMLElement>('[data-aba]')?.dataset.aba as 'nossos' | 'esquisitos' | undefined; if (aba && this.conteudo) { if (aba !== this.aba) { this.aba = aba; this.querendo = this.ganhou = null; this.som?.('folhear'); this.pintar(this.conteudo); this.revelar(); } return; }
       if (acao === 'comprar') { this.trocar(); return; }
       if (!id || !this.conteudo) return;
       if (!this.conteudo.tem[id]) { this.querendo = this.querendo === id ? null : id; this.ganhou = null; this.som?.('escolha'); this.pintar(this.conteudo); return; }
@@ -81,6 +91,10 @@ export class PainelDeChaveiros {
     for (const ev of ['pointerdown', 'touchstart', 'wheel'] as const) raiz.addEventListener(ev, (e) => e.stopPropagation(), { passive: true });
   }
 
+  private aba: 'nossos' | 'esquisitos' = 'nossos';
+  /** por qual aba ele abre da próxima vez */
+  comecarNos(aba: 'nossos' | 'esquisitos'): void { this.aba = aba; }
+
   get canvas(): HTMLCanvasElement { return this.raiz.querySelector('canvas')!; }
   get aberto(): boolean { return this.raiz.classList.contains('show'); }
 
@@ -89,13 +103,13 @@ export class PainelDeChaveiros {
     if (this.aberto) { this.revelar(); return; }
     this.som?.('menu');
     this.raiz.classList.add('show');
-    this.raiz.querySelector('.colecao')!.scrollTop = 0;
+    for (const c of this.raiz.querySelectorAll('.colecao')) c.scrollTop = 0;
     this.revelar();
   }
 
   /** os retratos que mudaram de sombra para cor (ou nunca foram tirados) */
   private revelar(): void {
-    this.fila = [...this.raiz.querySelectorAll<HTMLImageElement>('.ch img')].filter((i) => i.dataset.como !== this.como(i));
+    this.fila = [...this.raiz.querySelectorAll<HTMLImageElement>(`.colecao.${this.aba} .ch img`)].filter((i) => i.dataset.como !== this.como(i));
     this.fotografar();
   }
 
@@ -116,18 +130,19 @@ export class PainelDeChaveiros {
   pintar(c: ConteudoDosChaveiros): void {
     this.conteudo = c;
     const q = <T extends HTMLElement>(s: string): T => this.raiz.querySelector<T>(s)!;
-    const temos = CHAVEIROS.filter((f) => c.tem[f.id]).length;
-    q('.conta').textContent = `${temos} de ${CHAVEIROS.length}`;
+    if (c.koisinhas === null) this.aba = 'nossos'; const deLa = this.aba === 'esquisitos', todos = deLa ? ESQUISITOS : CHAVEIROS, temos = todos.filter((f) => c.tem[f.id]).length;
+    this.raiz.classList.toggle('com-esquisitos', c.koisinhas !== null); this.raiz.classList.toggle('nos-esquisitos', deLa); for (const b of this.raiz.querySelectorAll<HTMLElement>('[data-aba]')) b.setAttribute('aria-pressed', String(b.dataset.aba === this.aba));
+    q('.conta').textContent = `${temos} de ${todos.length}`;
     q('.quem').innerHTML = `<button class="ativo" aria-pressed="true">${esc(c.atual)}</button><button data-acao="trocar" aria-pressed="false">${esc(c.outro)}</button>`;
-    for (const [onde, n, um, retrato] of [['.das-fichas', c.fichas, 'ficha', retratoDaFicha], ['.das-moedinhas', c.moedinhas, 'moedinha', retratoDaMoedinha]] as const) {
-      q(`${onde} b`).textContent = String(n); q(`${onde} i`).textContent = n === 1 ? um : `${um}s`; q(onde).title = n === 1 ? um : `${um}s`; const img = q<HTMLImageElement>(`${onde} img`); if (!img.src) img.src = retrato();
+    for (const [onde, n, um, retrato] of [['.das-fichas', c.fichas, 'ficha', retratoDaFicha], ['.das-moedinhas', c.moedinhas, 'moedinha', retratoDaMoedinha], ['.das-koisinhas', c.koisinhas ?? 0, 'koisinha', retratoDaKoisinha]] as const) {
+      q(`${onde} b`).textContent = String(n); q(`${onde} i`).textContent = n === 1 ? um : `${um}s`; q(onde).title = n === 1 ? um : `${um}s`; const img = q<HTMLImageElement>(`${onde} img`); if (!img.src && (onde !== '.das-koisinhas' || deLa)) img.src = retrato();
     }
     this.raiz.classList.toggle('trocando', c.trocando);
-    const usando = chaveiroPorId(c.usa), quer = chaveiroPorId(this.querendo), veio = chaveiroPorId(this.ganhou), preco = quer ? PRECO_EM_MOEDINHAS[quer.raridade] : null, compra = q<HTMLButtonElement>('.compra');
+    const usando = chaveiroPorId(c.usa), quer = chaveiroPorId(this.querendo), veio = chaveiroPorId(this.ganhou), preco = quer && quer.roda !== 'avesso' ? PRECO_EM_MOEDINHAS[quer.raridade] : null, compra = q<HTMLButtonElement>('.compra');
     // a linha de baixo do boneco: o que acabou de vir, a sombra escolhida, ou o que está na cintura
     q('.na-cintura b').textContent = veio ? `${veio.nome} é de vocês!`
-      : quer ? (preco === null ? 'Esse só a roda d’água dá.' : c.trocando ? `??? (${NOME_DA_RARIDADE[quer.raridade]})` : `??? A troca é no mural e na roda d’água, por ${preco} moedinhas.`)
-        : c.trocando ? 'Escolha uma sombra para trocar' : usando ? usando.nome : temos ? 'Toque num chaveiro para pendurar' : 'Vocês ainda não têm nenhum';
+      : quer?.roda === 'avesso' ? `??? (${grauDe(quer)}). Esse só vem num espirro.` : quer ? (preco === null ? 'Esse só a roda d’água dá.' : c.trocando ? `??? (${NOME_DA_RARIDADE[quer.raridade]})` : `??? A troca é no mural e na roda d’água, por ${preco} moedinhas.`)
+        : c.trocando ? 'Escolha uma sombra para trocar' : usando ? usando.nome : temos || deLa ? 'Toque num chaveiro para pendurar' : 'Vocês ainda não têm nenhum';
     q('[data-acao="tirar"]').hidden = !usando || !!quer || !!veio || c.trocando;
     compra.hidden = !c.trocando || !quer || preco === null;
     if (preco !== null) { compra.disabled = c.moedinhas < preco; compra.textContent = c.moedinhas < preco ? `Faltam ${preco - c.moedinhas}` : `Trocar por ${preco}`; }
@@ -137,7 +152,7 @@ export class PainelDeChaveiros {
       b.classList.toggle('falta', !n); b.classList.toggle('usando', usa); b.classList.toggle('chama', !!c.chama?.includes(f.id)); b.classList.toggle('querendo', this.querendo === f.id); b.classList.toggle('ganhou', this.ganhou === f.id); b.classList.toggle('da', c.trocando && !n && custa !== null && c.moedinhas >= custa);
       b.setAttribute('aria-pressed', String(usa));
       b.querySelector('b')!.textContent = n ? f.nome : '???';
-      b.querySelector('small')!.textContent = c.trocando && !n ? (custa === null ? 'só na roda' : `${custa} moedinhas`) : usa ? 'na cintura' : c.usaOOutro === f.id ? `com ${c.outro}` : NOME_DA_RARIDADE[f.raridade];
+      b.querySelector('small')!.textContent = c.trocando && !n ? (custa === null ? 'só na roda' : `${custa} moedinhas`) : usa ? 'na cintura' : c.usaOOutro === f.id ? `com ${c.outro}` : grauDe(f);
       b.querySelector('.vezes')!.textContent = n > 1 ? `×${n}` : '';
     }
   }

@@ -69,7 +69,35 @@
 .painel-de-chaveiros .ch.ganhou img { animation: ganhou-cor 0.7s cubic-bezier(0.2, 1.5, 0.4, 1); }
 @keyframes ganhou-cor { from { transform: scale(0.5) rotate(-14deg); } }
 @media (prefers-reduced-motion: reduce) { .painel-de-chaveiros .ch.ganhou img { animation: none; } }
-@media (hover: hover) { .painel-de-chaveiros .ch:not(.falta):not(.usando):hover { background: #fff7ec; } }
+/* as duas coleções: a das rodas e a dos esquisitos, que só aparece para quem já foi lá. A de lá escurece a folha inteira */
+.painel-de-chaveiros .prateleiras { display: flex; flex-direction: column; min-height: 0; }
+.painel-de-chaveiros .prateleiras .colecao { flex: 1; min-height: 0; }
+.painel-de-chaveiros .abas-ch { display: none; gap: 8px; margin-bottom: 10px; }
+.painel-de-chaveiros.com-esquisitos .abas-ch { display: flex; }
+.painel-de-chaveiros .abas-ch button { flex: 1; min-height: 44px; padding: 8px 14px; border: 0; border-radius: 12px; background: rgba(106, 99, 130, 0.13); font-weight: 800; }
+.painel-de-chaveiros .abas-ch button[aria-pressed='true'] { background: var(--ink); color: #fff; }
+.painel-de-chaveiros .abas-ch [data-aba='esquisitos'] { rotate: -1.6deg; }
+.painel-de-chaveiros .abas-ch [data-aba='esquisitos'][aria-pressed='true'] { background: #6a3fb8; }
+.painel-de-chaveiros .colecao.esquisitos, .painel-de-chaveiros.nos-esquisitos .colecao.nossos, .painel-de-chaveiros .das-koisinhas, .painel-de-chaveiros.nos-esquisitos :is(.das-fichas, .das-moedinhas) { display: none; }
+.painel-de-chaveiros.nos-esquisitos .colecao.esquisitos { display: block; }
+.painel-de-chaveiros.nos-esquisitos .das-koisinhas { display: flex; }
+.painel-de-chaveiros.nos-esquisitos .sheet { background: #2b1f55; color: #ece6ff; }
+.painel-de-chaveiros.nos-esquisitos :is(.conta, .moedas i, .colecao h3, .quem button) { color: #c3b6ee; }
+.painel-de-chaveiros.nos-esquisitos .quem .ativo { color: #fff; border-color: #58f0e0; }
+.painel-de-chaveiros.nos-esquisitos :is(.close, .na-cintura button, .abas-ch [aria-pressed='false']) { background: rgba(236, 230, 255, 0.14); }
+.painel-de-chaveiros.nos-esquisitos .moldura-ch { background: linear-gradient(180deg, #7a5bd0, #3f46c8); }
+.painel-de-chaveiros.nos-esquisitos .ch { --metal: #8a78d8; background: #ece6ff; color: #2b1f55; }
+.painel-de-chaveiros.nos-esquisitos .ch.rara { --metal: #c45ae0; }
+.painel-de-chaveiros.nos-esquisitos .ch.secreta { --metal: #54e6d4; }
+.painel-de-chaveiros.nos-esquisitos .ch :is(small, .vezes) { color: #5d4b96; }
+.painel-de-chaveiros.nos-esquisitos .ch.usando { background: #fff; box-shadow: inset 0 0 0 3px #1f9c90; }
+.painel-de-chaveiros.nos-esquisitos .ch.usando small { color: #14736a; }
+.painel-de-chaveiros.nos-esquisitos .ch.falta { background: rgba(236, 230, 255, 0.1); }
+.painel-de-chaveiros.nos-esquisitos .ch.falta :is(b, small) { color: #c3b6ee; }
+.painel-de-chaveiros.nos-esquisitos .ch.falta img { opacity: 0.55; }
+.painel-de-chaveiros.nos-esquisitos .ch.querendo { box-shadow: inset 0 0 0 3px #58f0e0; }
+@media (hover: hover) { .painel-de-chaveiros.nos-esquisitos .ch:not(.falta):not(.usando):hover { background: #fff; } }
+@media (hover: hover) { .painel-de-chaveiros:not(.nos-esquisitos) .ch:not(.falta):not(.usando):hover { background: #fff7ec; } }
 
 @media (max-width: 720px) and (orientation: portrait), (max-width: 520px) {
   .painel-de-chaveiros .sheet { width: 100%; height: 100%; border-radius: 0; padding: calc(12px + env(safe-area-inset-top)) 12px calc(10px + env(safe-area-inset-bottom)); }

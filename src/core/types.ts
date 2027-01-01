@@ -818,7 +818,8 @@ export interface GameAPI {
   /** quantos deste chaveiro vocês têm */
   quantosChaveiros(id: string): number;
   /** abre a coleção de chaveiros (a do mini slot da mochila) e resolve quando ela fecha; `trocando` é a troca de moedinhas */
-  abrirColecaoDeChaveiros(trocando?: boolean): Promise<void>;
+  /** `esquisitos`: já na aba dos de lá (`docs/O-AVESSO.md`) */
+  abrirColecaoDeChaveiros(trocando?: boolean, esquisitos?: boolean): Promise<void>;
   /** pendura (ou tira, com `null`) um chaveiro da coleção na cintura de quem joga */
   pendurarNaCintura(id: string | null): void;
   /** A RODA D'ÁGUA dos chalés (`minigames/rodaDagua`): as fichas que a giram, as moedinhas dos repetidos e quantos giros já foram */

@@ -22,7 +22,7 @@ import { RECEBIDOS } from '../eventos/chales/acesso';
 import { hoje, type OQueSaiu } from '../minigames/rodaDagua';
 import type { OQueEspirrou } from '../minigames/cogumelao';
 import type { RodaDagua } from '../world/chaveirosData';
-import { chaveirosQueChamam } from '../eventos/Avesso';
+import { chaveirosQueChamam, conheceOsEsquisitos } from '../eventos/Avesso';
 import { VOZES } from '../characters/vozes';
 import {
   FLAG_DO_ATELIE, PRECO_DO_ATELIE, chaveDaTinta, corAtual, podeTingir, temDetalhe, type ParteDaTinta,
@@ -1479,8 +1479,8 @@ export class Game implements GameAPI {
   private fecharamOsChaveiros: (() => void) | null = null;
   /** a coleção aberta para TROCAR moedinhas (no mural e na roda), e não para pendurar */
   private trocandoMoedinhas = false;
-  abrirColecaoDeChaveiros(trocando = false): Promise<void> {
-    return new Promise((pronto) => { this.trocandoMoedinhas = trocando; this.fecharamOsChaveiros = pronto; this.abrirChaveiros(); });
+  abrirColecaoDeChaveiros(trocando = false, esquisitos = false): Promise<void> {
+    return new Promise((pronto) => { this.trocandoMoedinhas = trocando; this.ui.chaveiros.comecarNos(esquisitos ? 'esquisitos' : 'nossos'); this.fecharamOsChaveiros = pronto; this.abrirChaveiros(); });
   }
 
   pendurarNaCintura(id: string | null): void {
@@ -1518,6 +1518,7 @@ export class Game implements GameAPI {
       atual: this.player.name, outro: this.companionName(), tem: this.save.chaveiros, chama: chaveirosQueChamam(this),
       usa: this.save.chaveiroDe(quem), usaOOutro: this.save.chaveiroDe(this.companionId()),
       fichas: this.save.roda.fichas, moedinhas: this.save.roda.moedinhas, trocando: this.trocandoMoedinhas,
+      koisinhas: conheceOsEsquisitos(this) && !this.trocandoMoedinhas ? this.save.avesso.koisinhas : null,
     });
   }
 

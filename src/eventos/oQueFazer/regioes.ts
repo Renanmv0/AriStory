@@ -1,6 +1,7 @@
 import type { GameAPI } from '../../core/types';
 import { hoje } from '../../minigames/rodaDagua';
 import type { ConteudoDaCaderneta, MinigameNaCaderneta, TarefaNaCaderneta } from '../../ui/caderneta';
+import { VILLA_DO_AVESSO } from './villaDoAvesso';
 import { VILLA_KOI } from './villaKoi';
 
 /**
@@ -21,8 +22,10 @@ export interface Regiao {
   minigames(g: GameAPI): readonly MinigameNaCaderneta[];
   /** a linha de "???", enquanto ela existir */
   segredo?(g: GameAPI): string | undefined;
+  /** a do avesso: outras palavras, outra tinta, e a bolsa é de koisinhas */
+  deLa?: { titulo: string; jogos: string; cheia: string; faltam(n: number, total: number): string; bolsa(g: GameAPI): number };
 }
-export const REGIOES: readonly Regiao[] = [VILLA_KOI];
+export const REGIOES: readonly Regiao[] = [VILLA_KOI, VILLA_DO_AVESSO];
 
 const daCena = (g: GameAPI, cena: string): Regiao | null => REGIOES.find((r) => r.cenas.includes(cena) && r.aberta(g)) ?? null;
 /** o botão do canto: quantas de quantas, só dentro da região */
@@ -36,5 +39,5 @@ export function abrirOQueFazer(g: GameAPI, cena: string): ConteudoDaCaderneta | 
   const r = daCena(g, cena) ?? REGIOES.find((q) => q.aberta(g)); if (!r) return null;
   const dia = hoje(), n = Number(dia.replace(/-/g, '')) * 100, chave = `caderneta:${r.id}`, visto = g.stat(chave), antes = visto >= n ? visto - n : 0, tarefas = r.hoje(g), agora = tarefas.reduce((m, t, i) => m | (t.feita ? 1 << i : 0), 0);
   if (n + (antes | agora) > visto) g.bump(chave, n + (antes | agora) - visto); const s = g.roda();
-  return { nome: r.nome, dia, tarefas, novos: tarefas.map((_t, i) => !!(agora & ~antes & (1 << i))), minigames: r.minigames(g), segredo: r.segredo?.(g), fichas: s.fichas, mostra: cena === r.cenaDoMapa };
+  return { nome: r.nome, dia, tarefas, novos: tarefas.map((_t, i) => !!(agora & ~antes & (1 << i))), minigames: r.minigames(g), segredo: r.segredo?.(g), fichas: r.deLa?.bolsa(g) ?? s.fichas, deLa: r.deLa, mostra: cena === r.cenaDoMapa };
 }

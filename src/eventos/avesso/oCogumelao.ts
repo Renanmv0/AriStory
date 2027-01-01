@@ -108,15 +108,15 @@ export function oCogumelaoNoAvesso(w: WorldBuilder, o: { turma: Cogumelinhos; pi
       marco('pena'); cam.cortar(T.nariz); pena.position.set(0, -0.05, 0.02); pena.rotation.set(Math.PI - 0.42, 0, 0); g.segurarNaCena(par, pena, 'none'); mirando = true; fincada.visible = false; await ate(paraAPose(g, 0.35, ASSISTE, COCEGA(0)));
       cog.quer.coceira = 1; let fez = 0; const cocegar = (s: number): Promise<void> => t.durante(s, (_k, dt) => { const a = fez; fez += dt * 15; posar(g, 'parceiro', COCEGA(fez)); if (Math.floor(fez / 4.2) !== Math.floor(a / 4.2)) som('cocega'); }); await ate(cocegar(curta ? 0.7 : 1.3));
       // ---------------------------------------------------- 3. a… a… A…
-      const boca = no(0.62, 2.0, 1.2), A3: ReadonlyArray<readonly [string, number, number, number]> = [['a…', 0.34, 0.45, 0.3], ['a…', 0.66, 0.65, 0.62], ['AAA…', 1, 0.95, 1]]; cog.pressa = 7;
+      const emPe = innerWidth / innerHeight < 0.8, boca = emPe ? no(0.2, 2.3, 1.3) : no(0.62, 2.0, 1.2), A3: ReadonlyArray<readonly [string, number, number, number]> = [['a…', 0.34, 0.45, 0.3], ['a…', 0.66, 0.65, 0.62], ['AAA…', 1, 0.95, 1]]; cog.pressa = 7;
       for (const [i, [texto, ar, abre, quanto]] of A3.entries()) {
         marco(`a${i + 1}`); if (i === 1) { void cam.ir(T.sobe, curta ? 0.7 : 1.2); void paraAPose(g, 0.5, AFASTA, AFASTA); mirando = false; g.segurarNaCena(par, null); fincada.visible = true; }
-        if (i === 2) cog.quer.aperta = 1; cog.quer.ar = ar; cog.quer.boca = abre; som('puxaOAr', i); gritar(grito, i ? no(0.9, 2.15, 1.0) : boca, texto, 0.85 + i * 0.3, 0.8 + i * 0.22);
+        if (i === 2) cog.quer.aperta = 1; cog.quer.ar = ar; cog.quer.boca = abre; som('puxaOAr', i); gritar(grito, i ? (emPe ? no(0.55, 2.45, 1.0) : no(0.9, 2.15, 1.0)) : boca, texto, 0.85 + i * 0.3, 0.8 + i * 0.22);
         // as pintas: azuis primeiro; se for dos mais esquisitos, roxas; se for dos quatro, elas abrem os olhos
         cog.acender(i === 0 || cor === 'azul' ? 'azul' : i === 1 || cor === 'roxa' ? 'roxa' : 'olho', quanto); if (i < 2) { cog.quer.coceira = 1; await ate(i === 0 ? cocegar(curta ? 0.5 : 0.75) : t.esperar(curta ? 0.55 : 0.95)); cog.quer.ar = ar * 0.72; await ate(t.esperar(curta ? 0.08 : 0.2)); } else await ate(t.esperar(curta ? 0.7 : 1.25));
       }
       // ---------------------------------------------------- 4. …e para. "Passou."
-      marco('parou'); cog.quer.coceira = 0; await ate(t.esperar(curta ? 0.3 : 0.7)); marco('passou'); cam.cortar(T.passou); cog.pressa = 2.2; Object.assign(cog.quer, { ar: 0, boca: 0.16, aperta: 0 }); cog.acender('dormindo'); som('passou'); gritar(grito, no(0.95, 1.55, 1.2), 'Passou.', 1.5, 0.8);
+      marco('parou'); cog.quer.coceira = 0; await ate(t.esperar(curta ? 0.3 : 0.7)); marco('passou'); cam.cortar(T.passou); cog.pressa = 2.2; Object.assign(cog.quer, { ar: 0, boca: 0.16, aperta: 0 }); cog.acender('dormindo'); som('passou'); gritar(grito, emPe ? no(0.25, 2.2, 1.3) : no(0.95, 1.55, 1.2), 'Passou.', 1.5, 0.8);
       await ate(t.esperar(curta ? 0.7 : 1.1)); void paraAPose(g, 0.5, PARADO, PARADO); if (!curta) { som('roncoDoCogumelao'); void t.durante(0.6, (k) => { ancoras.jogador.rotation.y = lerp(ancoras.jogador.rotation.y, L.giro - Math.PI / 2, k * 0.3); ancoras.parceiro.rotation.y = lerp(ancoras.parceiro.rotation.y, L.giro + Math.PI / 2, k * 0.3); }); await ate(t.esperar(1.5)); } else await ate(t.esperar(0.45));
       // ---------------------------------------------------- 5. ENTÃO ele espirra
       marco('espirro'); cam.cortar(T.espirro); noLugar(); cog.acender(cor); cog.quer.boca = 1; cog.quer.aperta = 1; cog.pressa = 30; cog.espirrar(); cog.perderATouca(); som('espirrao'); soprar(95); gritar(grito, no(0.15, 2.5, 1.6), 'ATCHIM!', 1.6, 2.5); void cam.tremer(0.8, 2.4);

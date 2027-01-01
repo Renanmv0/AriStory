@@ -2,7 +2,7 @@ import './caderneta.css';
 import type { SomNome } from '../audio/efeitos';
 import { figurinhaDoJogo, type FiguraDoJogo } from '../world/chales/figurinhasDosJogos';
 import { TINTA_FALHADA, carimbo, type NomeDoCarimbo } from './carimbos';
-import { retratoDaFicha } from './cartaoDaSorte';
+import { retratoDaFicha, retratoDaKoisinha } from './cartaoDaSorte';
 
 /**
  * A CADERNETA DE CARIMBOS: o menu do que fazer de uma região (pedido do Renan, 2026-12-29; o conteúdo vem de `eventos/oQueFazer/`). É a
@@ -13,11 +13,12 @@ import { retratoDaFicha } from './cartaoDaSorte';
  */
 export interface TarefaNaCaderneta { carimbo: NomeDoCarimbo; titulo: string; texto: string; nota?: string; onde: string | null; /** a interação que a câmera mostra */ ponto: string | null; feita: boolean; fichas: number; sabe: boolean }
 export interface MinigameNaCaderneta { figura: FiguraDoJogo; nome: string; como: string; da: string | null; marca: string | null; onde: string; ponto: string; sabe: boolean }
-export interface ConteudoDaCaderneta { nome: string; /** aaaa-mm-dd */ dia: string; tarefas: readonly TarefaNaCaderneta[]; /** os carimbos que batem agora */ novos: readonly boolean[]; minigames: readonly MinigameNaCaderneta[]; /** uma linha de "???" no pé da página (a Villa Koisa) */ segredo?: string; fichas: number; mostra: boolean }
+export interface ConteudoDaCaderneta { nome: string; /** aaaa-mm-dd */ dia: string; tarefas: readonly TarefaNaCaderneta[]; /** os carimbos que batem agora */ novos: readonly boolean[]; minigames: readonly MinigameNaCaderneta[]; /** uma linha de "???" no pé da página (a Villa Koisa) */ segredo?: string; fichas: number; /** a do avesso (`docs/O-AVESSO.md`) fala ao contrário e conta koisinhas */ deLa?: { titulo: string; jogos: string; cheia: string; faltam(n: number, total: number): string }; mostra: boolean }
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const el = (tag: string, classe = '', texto = ''): HTMLElement => { const e = document.createElement(tag); e.className = classe; e.textContent = texto; return e; };
-const ficha = (): HTMLImageElement => { const g = new Image(); g.src = retratoDaFicha(); g.alt = ''; g.draggable = false; return g; };
+let deLa = false;
+const ficha = (): HTMLImageElement => { const g = new Image(); g.src = deLa ? retratoDaKoisinha() : retratoDaFicha(); g.alt = ''; g.draggable = false; return g; };
 /** o que ainda não descobriram diz só onde procurar */
 const pista = (onde: string | null): string => (onde ? `Pista: ${onde[0].toLowerCase()}${onde.slice(1)}.` : '');
 
@@ -38,13 +39,13 @@ export class Caderneta {
   get aberta(): boolean { return this.raiz.classList.contains('show'); }
 
   abrir(c: ConteudoDaCaderneta, aoMudar: () => void): void {
-    this.aoMudar = aoMudar; this.vez++; const [, mes, dia] = c.dia.split('-'), feitas = c.tarefas.filter((t) => t.feita).length, capa = el('div', 'capa-da-caderneta'); capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-label', `O que fazer: ${c.nome}`);
-    capa.innerHTML = `${TINTA_FALHADA}<header><h2><span>O que fazer em</span><b></b></h2><button class="close fechar-x" title="Fechar (Esc)" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button></header><nav><button data-acao="pagina" data-pagina="hoje">Hoje</button><button data-acao="pagina" data-pagina="jogos">Minigames</button></nav><div class="paginas-da-caderneta"><section class="pagina hoje"></section><section class="pagina jogos"></section></div>`;
+    deLa = !!c.deLa; this.raiz.classList.toggle('do-avesso', deLa); const dizer = c.deLa?.titulo ?? 'O que fazer em'; this.aoMudar = aoMudar; this.vez++; const [, mes, dia] = c.dia.split('-'), feitas = c.tarefas.filter((t) => t.feita).length, capa = el('div', 'capa-da-caderneta'); capa.setAttribute('role', 'dialog'); capa.setAttribute('aria-label', `${dizer} ${c.nome}`);
+    capa.innerHTML = `${TINTA_FALHADA}<header><h2><span>${dizer}</span><b></b></h2><button class="close fechar-x" title="Fechar (Esc)" data-acao="fechar" aria-label="fechar"><span>Fechar</span>✕</button></header><nav><button data-acao="pagina" data-pagina="hoje">Hoje</button><button data-acao="pagina" data-pagina="jogos">${c.deLa?.jogos ?? 'Minigames'}</button></nav><div class="paginas-da-caderneta"><section class="pagina hoje"></section><section class="pagina jogos"></section></div>`;
     capa.querySelector('h2 b')!.textContent = c.nome; const H = capa.querySelector('.hoje')!, J = capa.querySelector('.jogos')!;
-    const alto = el('div', 'alto'), bolsa = el('span', 'bolsa'); bolsa.append(ficha(), el('b', '', String(c.fichas))); bolsa.title = 'Fichas na bolsa'; const t = el('h3', '', 'Hoje'); t.append(el('small', '', `${Number(dia)} de ${MESES[Number(mes) - 1]}`)); alto.append(t, bolsa); H.append(alto);
+    const alto = el('div', 'alto'), bolsa = el('span', 'bolsa'); bolsa.append(ficha(), el('b', '', String(c.fichas))); bolsa.title = deLa ? 'Koisinhas na bolsa' : 'Fichas na bolsa'; const t = el('h3', '', 'Hoje'); t.append(el('small', '', `${Number(dia)} de ${MESES[Number(mes) - 1]}`)); alto.append(t, bolsa); H.append(alto);
     const lista = el('ul'); let novos = 0; c.tarefas.forEach((q, i) => lista.append(this.tarefa(q, `${dia}/${mes}`, c.novos[i] ? novos++ : -1, c.mostra))); H.append(lista);
-    H.append(el('p', 'rodape', feitas === c.tarefas.length ? 'Caderneta cheia! Amanhã tem página nova.' : `${feitas} de ${c.tarefas.length} carimbos. Sem pressa nenhuma.`));
-    const a2 = el('div', 'alto'); a2.append(el('h3', '', 'Minigames')); J.append(a2); const l2 = el('ul'), espera: Array<() => void> = []; for (const m of c.minigames) l2.append(this.minigame(m, c.mostra, espera)); J.append(l2); if (c.segredo) { const q = el('p', 'linha-do-segredo'); q.append(el('b', '', '???'), el('span', '', c.segredo)); J.append(q); }
+    H.append(el('p', 'rodape', feitas === c.tarefas.length ? c.deLa?.cheia ?? 'Caderneta cheia! Amanhã tem página nova.' : c.deLa?.faltam(feitas, c.tarefas.length) ?? `${feitas} de ${c.tarefas.length} carimbos. Sem pressa nenhuma.`));
+    const a2 = el('div', 'alto'); a2.append(el('h3', '', c.deLa?.jogos ?? 'Minigames')); J.append(a2); const l2 = el('ul'), espera: Array<() => void> = []; for (const m of c.minigames) l2.append(this.minigame(m, c.mostra, espera)); J.append(l2); if (c.segredo) { const q = el('p', 'linha-do-segredo'); q.append(el('b', '', '???'), el('span', '', c.segredo)); J.append(q); }
     this.raiz.replaceChildren(capa); this.virar('hoje'); this.raiz.classList.add('show'); this.som?.('folhear'); addEventListener('keydown', this.tecla, { capture: true }); aoMudar();
     // as figurinhas são fotografadas uma por quadro, com a caderneta já na tela
     const vez = this.vez, cola = (): void => { if (vez !== this.vez) return; espera.shift()?.(); if (espera.length) requestAnimationFrame(cola); }; requestAnimationFrame(() => requestAnimationFrame(cola));
