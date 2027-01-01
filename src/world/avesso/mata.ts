@@ -21,7 +21,7 @@ const pinta = (g: THREE.BufferGeometry, f: (x: number, y: number, z: number) => 
 const girado = (perfil: ReadonlyArray<readonly [number, number]>, gomos = 26): THREE.LatheGeometry => new THREE.LatheGeometry(perfil.map(([r, y]) => new THREE.Vector2(r, y)), gomos);
 
 /** o cogumelo-árvore de altura 1 (o pé torto, a saia, o chapéu de sino com as pintas) */
-function gigante(cor: number): { corpo: THREE.BufferGeometry; lamelas: THREE.BufferGeometry } {
+export function gigante(cor: number): { corpo: THREE.BufferGeometry; lamelas: THREE.BufferGeometry } {
   const c = new THREE.Color(), pe = new THREE.Color(P.avessoPe), ch = new THREE.Color(cor), claro = new THREE.Color(P.avessoLamela), torto = (g: THREE.BufferGeometry): THREE.BufferGeometry => { const p = g.getAttribute('position'); for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + Math.sin(y * 3.1) * 0.035 * Math.min(1, y * 1.4)); } g.computeVertexNormals(); return g; };
   const partes = [
     pinta(torto(girado([[0.0001, -0.02], [0.13, -0.02], [0.105, 0.05], [0.07, 0.2], [0.058, 0.42], [0.062, 0.62], [0.085, 0.74]], 18)), (_x, y) => c.copy(pe).multiplyScalar(0.5 + Math.min(1, y * 1.3) * 0.5)),

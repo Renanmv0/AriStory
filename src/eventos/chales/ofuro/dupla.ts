@@ -21,9 +21,9 @@ export class DuplaDoOfuro {
   /** o aperto da tina (0 a 1), e para onde a nuvem está */
   aperto = 0; nuvem = 0;
 
-  constructor(private readonly g: GameAPI, raiz: THREE.Object3D) {
+  constructor(private readonly g: GameAPI, raiz: THREE.Object3D, /** (do lado de lá) a tinta do Seu Toco */ pinta?: (castor: THREE.Object3D) => void) {
     this.gente = (['jogador', 'parceiro'] as const).map((quem) => { const ancora = new THREE.Object3D(); raiz.add(ancora); return { quem, ancora, p: pose({}) }; });
-    raiz.add(this.toco.group); this.toco.entrarEmServico(); this.toco.group.scale.multiplyScalar(1.12);
+    pinta?.(this.toco.group); raiz.add(this.toco.group); this.toco.entrarEmServico(); this.toco.group.scale.multiplyScalar(1.12);
   }
   montar(): void { const g = this.g; g.ridePlayer(this.gente[0].ancora, new THREE.Vector3(), 1, 0); g.rideCompanion(this.gente[1].ancora, new THREE.Vector3(), 1, 0); for (const q of this.gente) g.poseLivreNaCena(q.quem, q.p); }
   soltar(): void { for (const q of this.gente) this.g.poseLivreNaCena(q.quem, null); }

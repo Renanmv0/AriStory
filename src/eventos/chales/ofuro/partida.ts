@@ -12,6 +12,7 @@ import { GritoNoAr } from '../../../world/natal/faixaDaTorcida';
 import { Particulas } from '../../../world/particulas';
 import type { WorldBuilder } from '../../../world/WorldBuilder';
 import { ritmoDoAeroporto } from '../../aeroporto/ajudantes';
+import { DedoNaTina } from './dedo';
 import { DuplaDoOfuro } from './dupla';
 import { CONHECE, MISSAO_FEITA, PARTIDAS, RECORDE, diaDoOfuro, esquecerTina, guardarTina, missaoFeitaHoje, paraOMenu, tinaGuardada, type TinaGuardada } from './guardada';
 import { HospedesNaTela } from './hospedes';
@@ -45,8 +46,8 @@ export class Partida {
   private placar: PlacarDoOfuro | null = null;
   fase: Fase = 'fora';
   private sobra = 0; private t = 0; private naFase = 0; private treme = 0;
-  /** para onde a nuvem vai, e o que o dedo está fazendo */
-  private alvo = 0; private veloc = 0; private dedo: number | null = null; private largura = 4; private toque = false;
+  private largura = 4;
+  private readonly mao: DedoNaTina;
   private batendo = false; private falou = -9;
   private missao: MissaoDoOfuro; private jaFeita = false; private fezAMissao = false; private pagas = 0; private recorde = 0; private conhecia = -1; private aprendeu = 9;
   private terminou: ((sai: boolean) => void) | null = null; private indoEmbora: number[] = [];
@@ -54,6 +55,7 @@ export class Partida {
   private readonly depois: Array<{ quando: number; f: () => void }> = [];
 
   constructor(w: WorldBuilder, private readonly g: GameAPI) {
+    this.mao = new DedoNaTina(g, { largura: () => this.largura, prende: (x) => this.j.prende(x), jogando: () => this.fase === 'jogando', temRobo: () => !!this.piloto, soltar: (x) => this.soltar(x), rabada: () => this.rabada(), guardar: () => this.guardarATina() });
     w.root.add(this.cenario.grupo, this.hospedes.grupo, this.gotas.malha, this.foco, ...this.gritos.map((q) => q.sprite)); this.gotas.malha.castShadow = false; this.dupla = new DuplaDoOfuro(g, w.root); this.missao = missaoDoOfuro(hoje()); this.foco.position.set(0, 1.4, 0); depuracaoDoOfuro.partida = this;
     w.onUpdate((dt) => { if (this.fase !== 'fora' && !depuracaoDoOfuro.parado) this.quadro(Math.min(0.05, dt) * ritmoDoAeroporto.vezes); });
   }
@@ -61,29 +63,24 @@ export class Partida {
   // ================================================================== do começo ao "chega por hoje"
 
   async jogar(): Promise<{ pontos: number; maior: number }> {
-    const g = this.g; this.toque = matchMedia('(pointer: coarse)').matches; g.lockPlayer(true); document.body.classList.add('no-ofuro'); this.placar = new PlacarDoOfuro(() => this.rabada(), () => void this.abrirOMenu(), this.toque); this.dupla.montar(); g.focusCamera(this.foco); let pontos = 0, maior = 0; this.aprendeu = g.stat(PARTIDAS) ? 9 : 0;
-    // (no dedo quem manda são os eventos de TOQUE, e não os de ponteiro: segurar parado para mirar é um toque longo, e o Safari
-    // cancela o ponteiro no meio dele — ver `core/Input.ts`)
-    const ouvidos: Array<[string, (e: never) => void]> = [['pointerdown', (e: PointerEvent) => this.mouse(e, 'desce')], ['pointermove', (e: PointerEvent) => this.mouse(e, 'anda')], ['pointerup', (e: PointerEvent) => this.mouse(e, 'sobe')], ['touchstart', (e: TouchEvent) => this.encostou(e)], ['touchmove', (e: TouchEvent) => this.arrastou(e)], ['touchend', (e: TouchEvent) => this.levantou(e)], ['touchcancel', (e: TouchEvent) => { if (this.oDedo(e)) this.dedo = null; }], ['pagehide', () => this.guardarATina()], ['visibilitychange', () => { if (document.hidden) this.guardarATina(); }]];
-    for (const [q, f] of ouvidos) (q === 'visibilitychange' ? document : window).addEventListener(q, f as EventListener);
-    let guardada = tinaGuardada();
+    const g = this.g; g.lockPlayer(true); document.body.classList.add('no-ofuro'); this.placar = new PlacarDoOfuro(() => this.rabada(), () => void this.abrirOMenu(), this.mao.toque); this.dupla.montar(); g.focusCamera(this.foco); let pontos = 0, maior = 0; this.aprendeu = g.stat(PARTIDAS) ? 9 : 0;
+    this.mao.ligar(); let guardada = tinaGuardada();
     for (;;) {
       this.preparar(guardada); guardada = null; const foi = await new Promise<boolean>((pronto) => { this.terminou = pronto; }); pontos = Math.max(pontos, this.j.pontos); maior = Math.max(maior, this.j.maior);
       if (foi) break; const outra = await this.placar.fim(this.fecharAConta()); if (!outra) break; g.som('ploft');
     }
-    for (const [q, f] of ouvidos) (q === 'visibilitychange' ? document : window).removeEventListener(q, f as EventListener);
-    this.placar.fechar(); this.placar = null; document.body.classList.remove('no-ofuro'); this.mudar('fora'); this.dupla.soltar(); g.focusCamera(null); return { pontos, maior };
+    this.mao.desligar(); this.placar.fechar(); this.placar = null; document.body.classList.remove('no-ofuro'); this.mudar('fora'); this.dupla.soltar(); g.focusCamera(null); return { pontos, maior };
   }
 
   private preparar(guardada: TinaGuardada | null): void {
     const D = depuracaoDoOfuro, g = this.g, semente = D.semente || 1 + Math.floor(Math.random() * 1e6), de = guardada ? Ofuro.abrir(guardada.tina) : D.tina ? Ofuro.abrir(D.tina) : null; this.j = D.jogo = de ?? new Ofuro(semente); this.piloto = D.piloto ? new PilotoDoOfuro(this.j, JEITOS[D.piloto], semente) : null;
-    this.recorde = de && guardada ? guardada.recorde : g.stat(RECORDE); this.pagas = de && guardada ? guardada.pagas : 0; this.jaFeita = missaoFeitaHoje(g); this.fezAMissao = false; this.conhecia = g.stat(CONHECE) - 1; this.batendo = false; this.indoEmbora = []; this.hospedes.limpar(); this.hospedes.naNuvem.some = false; this.depois.length = 0; this.sobra = 0; this.alvo = this.hospedes.naNuvem.x = 0; this.veloc = 0; this.dedo = null; this.dupla.aperto = 0; this.placar?.zerar(); this.mudar('jogando');
+    this.recorde = de && guardada ? guardada.recorde : g.stat(RECORDE); this.pagas = de && guardada ? guardada.pagas : 0; this.jaFeita = missaoFeitaHoje(g); this.fezAMissao = false; this.conhecia = g.stat(CONHECE) - 1; this.batendo = false; this.indoEmbora = []; this.hospedes.limpar(); this.hospedes.naNuvem.some = false; this.depois.length = 0; this.sobra = 0; this.hospedes.naNuvem.x = 0; this.mao.zerar(); this.dupla.aperto = 0; this.placar?.zerar(); this.mudar('jogando');
     if (!de) g.bump(PARTIDAS); this.placar?.aMissao(this.jaFeita ? null : this.missao.texto); this.some(() => this.placar?.aMissao(null), 5); if (guardada && de) { this.placar?.dizer('A tina ficou do jeito que vocês deixaram'); this.some(() => this.ensinar(), 3); } else this.ensinar(); this.quadro(0);
   }
   private mudar(f: Fase): void { this.fase = f; this.naFase = 0; depuracaoDoOfuro.fase = f; }
   /** as três coisas que se aprende jogando: soltar, juntar dois iguais, e a rabada */
   private ensinar(): void {
-    const a = this.aprendeu; this.placar?.dizer(a < 3 ? (this.toque ? 'Arraste o dedo e solte' : 'Mova o mouse e clique') : a < 5 ? 'Dois iguais se abraçam e viram outro' : null);
+    const a = this.aprendeu; this.placar?.dizer(a < 3 ? (this.mao.toque ? 'Arraste o dedo e solte' : 'Mova o mouse e clique') : a < 5 ? 'Dois iguais se abraçam e viram outro' : null);
   }
   private some(f: () => void, s: number): void { this.depois.push({ quando: this.t + s, f }); }
 
@@ -94,7 +91,7 @@ export class Partida {
   }
   /** o menu no meio do jogo: a tina espera parada, e já fica guardada (o jogo pode fechar com ele aberto) */
   async abrirOMenu(): Promise<void> {
-    if (this.fase !== 'jogando' || this.batendo) return; this.guardarATina(); this.dedo = null; this.mudar('menu'); this.g.som('clique'); const q = await abrirMenuDoOfuro(paraOMenu(this.g, { j: this.j, recorde: this.recorde })); this.mudar('jogando'); this.g.som('clique'); if (q === 'sair') this.sair();
+    if (this.fase !== 'jogando' || this.batendo) return; this.guardarATina(); this.mao.dedo = null; this.mudar('menu'); this.g.som('clique'); const q = await abrirMenuDoOfuro(paraOMenu(this.g, { j: this.j, recorde: this.recorde })); this.mudar('jogando'); this.g.som('clique'); if (q === 'sair') this.sair();
   }
   /** sair no meio: a tina fica guardada */
   sair(): void { if (this.fase !== 'jogando') return; this.guardarATina(); this.guardarORecorde(); this.mudar('conta'); const f = this.terminou; this.terminou = null; f?.(true); }
@@ -115,23 +112,9 @@ export class Partida {
     return { pontos: j.pontos, recorde: Math.max(this.recorde, j.pontos), bateu, maior: j.maior, estreou: j.maior > this.conhecia && j.maior > 3, fichas, naBolsa: g.roda().fichas, missao: { texto: this.missao.texto, feita: this.jaFeita, agora, quanto: this.jaFeita ? `${PREMIO_DA_MISSAO} fichas` : `${quanto} de ${this.missao.meta}` }, quase: !bateu && falta >= 0 && falta < Math.max(60, this.recorde * 0.12) ? `Faltaram ${falta + 1} pontos para o recorde` : '' };
   }
 
-  // ================================================================== o dedo, o mouse e as teclas
+  // ================================================================== soltar e a rabada
 
-  private noMundo(clientX: number): number { return (clientX / innerWidth - 0.5) * this.largura; }
-  private vale(e: Event): boolean { return this.fase === 'jogando' && !this.piloto && e.target instanceof HTMLCanvasElement && !this.g.emDialogo(); }
-  private mouse(e: PointerEvent, oQue: 'desce' | 'anda' | 'sobe'): void {
-    if (e.pointerType === 'touch') return; if (oQue === 'sobe') { if (this.dedo !== -1) return; this.dedo = null; if (this.fase === 'jogando') this.soltar(this.alvo); return; }
-    if (!this.vale(e) || (oQue === 'desce' && e.button > 0)) return; this.alvo = this.noMundo(e.clientX); this.veloc = 0; if (oQue === 'desce') this.dedo = -1;
-  }
-  private oDedo(e: TouchEvent): Touch | undefined { return this.dedo === null ? undefined : [...e.changedTouches].find((t) => t.identifier === this.dedo); }
-  private encostou(e: TouchEvent): void { if (this.dedo !== null || !this.vale(e)) return; const t = e.changedTouches[0]; this.dedo = t.identifier; this.alvo = this.noMundo(t.clientX); }
-  private arrastou(e: TouchEvent): void { const t = this.oDedo(e); if (t) this.alvo = this.noMundo(t.clientX); }
-  private levantou(e: TouchEvent): void { const t = this.oDedo(e); if (!t) return; this.dedo = null; if (this.fase === 'jogando' && !this.piloto) { this.alvo = this.noMundo(t.clientX); this.soltar(this.alvo); } }
   private soltar(x: number): void { if (this.batendo) return; const N = this.hospedes.naNuvem; if (this.j.soltar(x)) { N.x = this.j.prende(x, this.j.hospedes[this.j.hospedes.length - 1].n); this.aprendeu++; if (this.aprendeu < 8) this.ensinar(); } }
-  private teclas(dt: number): void {
-    const g = this.g; if (g.emDialogo()) return; /* (o manche cru: chega com o jogador travado; com o dedo na tela quem manda é o dedo) */ const d = this.dedo === null ? g.olharLivre().x : 0; if (d) { this.veloc += (d * 4.6 - this.veloc) * (1 - Math.exp(-dt * 9)); this.alvo = this.j.prende(this.alvo + this.veloc * dt); } else this.veloc = 0;
-    for (const t of ['Space', 'Enter', 'KeyE', 'ArrowDown', 'KeyS']) if (g.keyPressed(t, true)) { this.soltar(this.alvo); break; } if (g.keyPressed('KeyF', true)) this.rabada();
-  }
   /** o Seu Toco vira, ergue o rabo, e a tina sacode quando ele bate */
   rabada(): void { if (this.fase !== 'jogando' || this.batendo || !this.j.rabadas || !this.j.hospedes.length) return; this.batendo = true; this.dupla.bater(() => { this.batendo = false; if (this.fase === 'jogando') this.j.rabada(); }); }
 
@@ -139,10 +122,9 @@ export class Partida {
 
   quadro(dt: number): void {
     const j = this.j, N = this.hospedes.naNuvem; this.t += dt; this.naFase += dt; this.sobra = Math.min(0.1, this.sobra + dt);
-    if (this.fase === 'jogando') this.teclas(dt); while (this.sobra >= PASSO) { this.sobra -= PASSO; if (this.fase === 'jogando') this.piloto?.passo(PASSO); if (this.fase === 'jogando' || this.fase === 'transbordando' || this.fase === 'conta') j.passo(PASSO); this.ouvir(); }
-    if (this.piloto) this.alvo = this.piloto.x;
-    if (this.piloto) this.alvo = this.piloto.x;
-    const antes = N.x, chega = 1 - j.espera / ESPERA; N.x += (j.prende(this.alvo) - N.x) * (1 - Math.exp(-dt * 26)); N.chega = limite((chega - 0.35) / 0.65, 0, 1); N.tomba += (limite((antes - N.x) * 6, -0.45, 0.45) - N.tomba) * (1 - Math.exp(-dt * 9));
+    if (this.fase === 'jogando') this.mao.teclas(dt); while (this.sobra >= PASSO) { this.sobra -= PASSO; if (this.fase === 'jogando') this.piloto?.passo(PASSO); if (this.fase === 'jogando' || this.fase === 'transbordando' || this.fase === 'conta') j.passo(PASSO); this.ouvir(); }
+    if (this.piloto) this.mao.alvo = this.piloto.x;
+    const antes = N.x, chega = 1 - j.espera / ESPERA; N.x += (j.prende(this.mao.alvo) - N.x) * (1 - Math.exp(-dt * 26)); N.chega = limite((chega - 0.35) / 0.65, 0, 1); N.tomba += (limite((antes - N.x) * 6, -0.45, 0.45) - N.tomba) * (1 - Math.exp(-dt * 9));
     const cai = this.fase === 'jogando' && j.espera <= 0 && !this.batendo ? j.ondeCai(N.x) : null; this.hospedes.quadro(j, dt, cai && { x: N.x, y: cai.y, igual: cai.em?.n === j.naVez });
     const agua = j.f.agua; this.cenario.quadro(dt, (x) => agua.em(x), limite(agua.agito() * 0.7, 0, 1), j.aperto); this.dupla.aperto = this.fase === 'jogando' ? j.aperto : 0; this.dupla.nuvem = N.x; this.dupla.quadro(dt); this.gotas.update(dt); for (const q of this.gritos) q.update(dt); this.olhar(dt);
     if (this.fase === 'jogando') { this.pagar(); this.contar(dt); } else if (this.fase === 'transbordando') this.todosPraFora();
@@ -181,8 +163,8 @@ export class Partida {
       }
       case 'estreia': if (a.n < 4) break; this.gritar(`${NOMES[HOSPEDES[a.n]].toLocaleUpperCase('pt-BR')}!`, 0, 4.4, 1.7, 2 + a.n * 0.06); this.dupla.comemorar(1 + a.n * 0.12); this.guardarORecorde(); if (a.n > 5) g.som('surpresa'); if (HOSPEDES[a.n] === 'pibble' && a.n > this.conhecia) this.some(() => g.som('washMyBelly'), 0.5); break;
       case 'rabada': g.som('rabadaNoOfuro'); this.treme = 1; for (let i = 0; i < 7; i++) { const x = -1.8 + i * 0.6; this.respinga(x, agua.em(x), 7, 1.3); } this.gritar('SPLASH!', a.lado * 0.8, 4.2, 1, 1.9); for (const b of j.hospedes) H.sente(b.id, 'susto', 0.55); break;
-      case 'ganhouRabada': g.som('raboNoBarro'); this.dupla.toco.tarefa = 'feliz'; this.placar?.dizer(this.toque ? 'O Seu Toco ganhou fôlego: tem rabada!' : 'O Seu Toco ganhou fôlego: tem rabada (F)!'); this.some(() => this.ensinar(), 2.6); break;
-      case 'quaseFora': g.som('quaseTransborda'); if (j.rabadas && this.g.stat('ofuro.usouRabada') < 2) { this.placar?.dizer(this.toque ? 'Tá transbordando! Use a rabada' : 'Tá transbordando! F: rabada'); this.some(() => this.ensinar(), 2.6); } break;
+      case 'ganhouRabada': g.som('raboNoBarro'); this.dupla.toco.tarefa = 'feliz'; this.placar?.dizer(this.mao.toque ? 'O Seu Toco ganhou fôlego: tem rabada!' : 'O Seu Toco ganhou fôlego: tem rabada (F)!'); this.some(() => this.ensinar(), 2.6); break;
+      case 'quaseFora': g.som('quaseTransborda'); if (j.rabadas && this.g.stat('ofuro.usouRabada') < 2) { this.placar?.dizer(this.mao.toque ? 'Tá transbordando! Use a rabada' : 'Tá transbordando! F: rabada'); this.some(() => this.ensinar(), 2.6); } break;
       case 'transbordou': this.transbordar(); break;
     }
     if (a.tipo === 'rabada') g.bump('ofuro.usouRabada');

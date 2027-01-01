@@ -65,6 +65,11 @@ class Pulou extends Error {}
 export function oCogumelaoNoAvesso(w: WorldBuilder, o: { turma: Cogumelinhos; piso: (x: number, z: number) => number }): { update(dt: number): void; cogumelao: Cogumelao } {
   const g0 = w.game, { turma } = o, cog = new Cogumelao(); w.add(w.place(cog.group, L.x, 0, L.z, L.giro));
   { const c = no(0, 0, 0), p = no(0, 0, 1.38); w.blockCircle(c.x, c.z, COGUMELAO.corpo + 0.05); w.blockBox(p.x, p.z, 0.74, 0.66, -L.giro); }
+  /** na cócega, a ponta da pena fica NO NARIZ, e a mão escorrega um pouco pelo cabo (de um quadro para o outro o braço anda) */
+  let mirando = false, mexe = 0; const PONTA = v(0.1, 0.78, 0.03), RUMO = PONTA.clone().normalize(), alvo = v(0, 0, 0), giroDaMao = new THREE.Quaternion();
+  const mirarAPena = (dt: number): void => {
+    const mao = pena.parent; if (!mirando || !mao || mao === w.root) return; mexe += dt * 15; cog.group.localToWorld(alvo.set(Math.sin(mexe * 0.5) * 0.05, 1.02 + Math.sin(mexe) * 0.035, 1.02)); mao.updateWorldMatrix(true, false); mao.worldToLocal(alvo); alvo.sub(pena.position.set(0, -0.05, 0.02)); const l = alvo.length() || 1; alvo.divideScalar(l); pena.quaternion.copy(giroDaMao.setFromUnitVectors(RUMO, alvo)); pena.position.addScaledVector(alvo, THREE.MathUtils.clamp(l - PONTA.length(), -0.45, 0.1));
+  };
   let pressa: Pressa | null = null; const vezes = (): number => pressa?.vezes ?? 1, som = (n: SomNome, qual?: number): void => { if (!pressa?.pulando) g0.som(n, qual); };
   const t = relogio(w, vezes), cam = new CameraDePerto(g0, t), po = new Particulas(170, 0.3, 1, 5), grito = new GritoNoAr(P.pintaRoxa), gritoB = new GritoNoAr(P.gritoContorno); po.malha.userData.semSombra = true; w.root.add(po.malha, grito.sprite, gritoB.sprite);
   const bolota = new BolotaDaVez(), moeda = koisinha(0.13), pena = penaDeCocega(), fincada = penaDeCocega(); bolota.group.scale.setScalar(1.3); w.root.add(bolota.group); { const q = no(-1.5, 0, 0.55); fincada.position.copy(q).setY(0.1); fincada.rotation.set(0.1, L.giro, 0.22); w.add(fincada); }
@@ -100,12 +105,12 @@ export function oCogumelaoNoAvesso(w: WorldBuilder, o: { turma: Cogumelinhos; pi
       // (o olho da moeda abre, vê onde foi parar, e a mão fecha)
       await ate(t.durante(0.3, (k) => moeda.userData.olho(suave(k)))); await ate(t.esperar(curta ? 0.15 : 0.5)); cog.quer.mao = 0; void paraAPose(g, 0.4, ASSISTE, poses.parceiro); await ate(t.durante(0.5, (k) => { moeda.scale.setScalar(Math.max(0.001, 1 - suave(k))); })); moeda.removeFromParent();
       // ---------------------------------------------------- 2. a pena no nariz
-      marco('pena'); cam.cortar(T.nariz); pena.position.set(0, -0.05, 0.02); pena.rotation.set(Math.PI - 0.42, 0, 0); g.segurarNaCena(par, pena, 'none'); fincada.visible = false; await ate(paraAPose(g, 0.35, ASSISTE, COCEGA(0)));
+      marco('pena'); cam.cortar(T.nariz); pena.position.set(0, -0.05, 0.02); pena.rotation.set(Math.PI - 0.42, 0, 0); g.segurarNaCena(par, pena, 'none'); mirando = true; fincada.visible = false; await ate(paraAPose(g, 0.35, ASSISTE, COCEGA(0)));
       cog.quer.coceira = 1; let fez = 0; const cocegar = (s: number): Promise<void> => t.durante(s, (_k, dt) => { const a = fez; fez += dt * 15; posar(g, 'parceiro', COCEGA(fez)); if (Math.floor(fez / 4.2) !== Math.floor(a / 4.2)) som('cocega'); }); await ate(cocegar(curta ? 0.7 : 1.3));
       // ---------------------------------------------------- 3. a… a… A…
       const boca = no(0.62, 2.0, 1.2), A3: ReadonlyArray<readonly [string, number, number, number]> = [['a…', 0.34, 0.45, 0.3], ['a…', 0.66, 0.65, 0.62], ['AAA…', 1, 0.95, 1]]; cog.pressa = 7;
       for (const [i, [texto, ar, abre, quanto]] of A3.entries()) {
-        marco(`a${i + 1}`); if (i === 1) { void cam.ir(T.sobe, curta ? 0.7 : 1.2); void paraAPose(g, 0.5, AFASTA, AFASTA); g.segurarNaCena(par, null); fincada.visible = true; }
+        marco(`a${i + 1}`); if (i === 1) { void cam.ir(T.sobe, curta ? 0.7 : 1.2); void paraAPose(g, 0.5, AFASTA, AFASTA); mirando = false; g.segurarNaCena(par, null); fincada.visible = true; }
         if (i === 2) cog.quer.aperta = 1; cog.quer.ar = ar; cog.quer.boca = abre; som('puxaOAr', i); gritar(grito, i ? no(0.9, 2.15, 1.0) : boca, texto, 0.85 + i * 0.3, 0.8 + i * 0.22);
         // as pintas: azuis primeiro; se for dos mais esquisitos, roxas; se for dos quatro, elas abrem os olhos
         cog.acender(i === 0 || cor === 'azul' ? 'azul' : i === 1 || cor === 'roxa' ? 'roxa' : 'olho', quanto); if (i < 2) { cog.quer.coceira = 1; await ate(i === 0 ? cocegar(curta ? 0.5 : 0.75) : t.esperar(curta ? 0.55 : 0.95)); cog.quer.ar = ar * 0.72; await ate(t.esperar(curta ? 0.08 : 0.2)); } else await ate(t.esperar(curta ? 0.7 : 1.25));
@@ -174,7 +179,7 @@ export function oCogumelaoNoAvesso(w: WorldBuilder, o: { turma: Cogumelinhos; pi
   return {
     cogumelao: cog,
     update(quadro) {
-      const dt = quadro * ritmoDoAeroporto.vezes * vezes(); cog.update(dt); po.update(dt); grito.update(dt); gritoB.update(dt);
+      const dt = quadro * ritmoDoAeroporto.vezes * vezes(); cog.update(dt); mirarAPena(dt); po.update(dt); grito.update(dt); gritoB.update(dt);
       if (mostra) { const m = mostra; m.t += dt; m.p.rotation.y = m.rumo + Math.sin(m.t * 1.25) * 0.4; m.p.position.y = m.base.y + Math.sin(m.t * 1.7) * 0.018; (m.p.userData.bobo as ((t: number) => void) | undefined)?.(m.t); raios.position.copy(m.base).addScaledVector(olho.copy(m.base).sub(cam.vista.de).normalize(), 1.6); raios.position.y -= 0.15; raios.lookAt(cam.vista.de); raios.quaternion.multiply(vira.setFromAxisAngle(eixo, (giroDosRaios += dt * 0.24))); }
     },
   };

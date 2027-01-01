@@ -6,7 +6,7 @@ export interface MissaoDoVazio { id: string; texto: string; /** o hóspede dela,
 const MISSOES: readonly MissaoDoVazio[] = [
   { id: 'duas', texto: 'Esvaziar duas tinas', meta: 2, quanto: (j) => j.tinas }, { id: 'tres', texto: 'Esvaziar três tinas', meta: 3, quanto: (j) => j.tinas },
   { id: 'pof', texto: 'Mandar dez patinhos embora', quem: 0, meta: 10, quanto: (j) => j.contas.pofs * 2 }, { id: 'seguidos', texto: 'Três abraços seguidos soltando um só', meta: 3, quanto: (j) => j.contas.sequencia },
-  { id: 'cabeca', texto: 'Pegar três koisinhas das cabeças', meta: 3, quanto: (j) => j.contas.koisinhas }, { id: 'grandes', texto: 'Encolher quatro dos grandes (do Noel em diante)', quem: 5, meta: 4, quanto: (j) => j.contas.grandes },
+  { id: 'cabeca', texto: 'Pegar três koisinhas das testas', meta: 3, quanto: (j) => j.contas.koisinhas }, { id: 'grandes', texto: 'Encolher quatro dos grandes (do Noel em diante)', quem: 5, meta: 4, quanto: (j) => j.contas.grandes },
 ];
 export const PREMIO_DA_MISSAO_DE_LA = 2;
 export function missaoDoVazio(dia: string): MissaoDoVazio { let h = 53; for (const c of dia) h = (h * 33 + c.charCodeAt(0)) >>> 0; return MISSOES[Math.floor(sorteio(h)() * MISSOES.length)]; }

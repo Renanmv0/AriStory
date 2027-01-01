@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { polido, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
+import { pintada } from '../chales/kit';
 import { disco } from '../chales/bolotas';
 import { fundir } from '../fundir';
 import { por } from '../moveisDaBoutique';
@@ -33,4 +34,10 @@ export function koisinha(r = 0.105, comOlho = true): Koisinha {
   });
   const olho = (k: number): void => { for (const b of bolas) { b.visible = k > 0.03; b.scale.y = Math.max(0.03, k); } for (const p of palpebras) p.visible = k < 0.5; }; olho(0);
   g.name = 'koisinha'; fora.add(fundir(g)); fora.name = 'koisinha'; fora.userData.olho = olho; return fora;
+}
+
+/** a koisinha de ir na cabeça dos hóspedes do Ofurô Vazio: uma malha só, pintada nos vértices, de 46 cm (o tamanho da ficha de cá) */
+export function geoKoisinha(): THREE.BufferGeometry {
+  const r = 0.23, t = [pintada(new THREE.CylinderGeometry(r, r, 0.075, 20).rotateX(Math.PI / 2), P.koisinha), pintada(new THREE.TorusGeometry(r * 0.93, r * 0.1, 7, 24), P.esqMetal)]; for (const lado of [0, Math.PI]) t.push(pintada(coracaoGordo(r * 0.5, 0.03).translate(0, -r * 0.03, 0.034), P.koisinhaCoracao).rotateY(lado));
+  return mergeGeometries(t.map((q) => { const n = q.index ? q.toNonIndexed() : q; n.deleteAttribute('uv'); return n; })).rotateZ(Math.PI); // (ela mora dentro da tina virada)
 }

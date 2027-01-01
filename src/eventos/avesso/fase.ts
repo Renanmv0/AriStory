@@ -10,7 +10,7 @@ import { FOI_AO_AVESSO } from '../Avesso';
  * Dali se sai SEMPRE: com a roda incompleta, o Senhor Graveto ensina a saída de piscar.
  */
 type Save = Pick<GameAPI, 'flag' | 'stat'>;
-export const CENA_DO_AVESSO = 'villa-do-avesso', CENA_DO_ESCRITORIO = 'escritorio-do-avesso';
+export const CENA_DO_AVESSO = 'villa-do-avesso', CENA_DO_ESCRITORIO = 'escritorio-do-avesso', CENA_DO_VAZIO = 'ofuro-vazio';
 export const RODA_FUGIU = 'avesso:a-roda-fugiu', RODA_FECHADA = 'avesso:a-roda-fechada', CURIOSOS = 'avesso:curiosos', FALOU_COM_O_GRAVETO = 'avesso:graveto', ASSINADO = 'avesso:importante-assinado', CONHECEU_O_DOUTOR = 'avesso:doutor';
 export const DE_CURIOSOS = 10;
 export const TEIMOSOS = ['timido', 'dorminhoco', 'importante', 'medroso'] as const;

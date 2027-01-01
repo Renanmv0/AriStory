@@ -31,6 +31,7 @@ import { ORDEM, VAZIO, aPrimeiraVisita } from '../eventos/avesso/aPrimeiraVisita
 import { CENA_DO_ESCRITORIO, RODA_FUGIU } from '../eventos/avesso/fase';
 import { naRecepcaoDoAvesso } from '../eventos/avesso/naRecepcao';
 import { oCogumelaoNoAvesso } from '../eventos/avesso/oCogumelao';
+import { DE_VOLTA_DO_VAZIO, naBeiraDoVazio } from '../eventos/avesso/ofuroVazio/naBeira';
 import { osMoradores } from '../eventos/avesso/osMoradores';
 import { osCantosDoAvesso, pecasDosCantos } from '../eventos/avesso/osCantos';
 
@@ -49,7 +50,7 @@ function aoContrario<T extends { update(dt: number): void }>(peca: T, muito = 90
 export const villaDoAvesso: SceneDef = {
   id: 'villa-do-avesso', name: '???', subtitle: '', semCartao: true, ambient: AMBIENTE,
   spawn: { x: ANEL.x + 0.5, z: ANEL.z + 0.5, facing: Math.PI / 4 },
-  entries: { 'do-escritorio': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 } },
+  entries: { 'do-vazio': DE_VOLTA_DO_VAZIO, 'do-escritorio': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 } },
   build(w) {
     const g = w.game, vento = new Vento(); w.setBounds(LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
     w.root.add(gramadoDasMargens(), barranco()); pintarAsTrilhas(w, vento, (x, z) => livreNaMata(x, z, -0.4));
@@ -79,7 +80,7 @@ export const villaDoAvesso: SceneDef = {
     const turma = new Cogumelinhos(CANTEIROS, pisoDoAvesso, [...ORDEM, VAZIO].map((i) => mata.anelDeCogumelos[i])); w.root.add(turma.group); depuracaoDoAvesso.turma = turma;
     const SONS = { passinho: 'passinhoDeCogumelo', plantou: 'cogumeloPlantou', espirro: 'espirrinho', cochicho: 'cochicho', tropeco: 'tropecinho' } as const; turma.aoSoar = (q, longe) => { if (longe < 8) g.som(SONS[q]); };
     const moradores = osMoradores(w, { cam, t });
-    const acesos = new RodaDeCogumelos(mata.anelDeCogumelos); w.root.add(acesos.group); const visita = aPrimeiraVisita(w, { turma, mata, acesos, lampioes, moradores, panos }), recepcao = naRecepcaoDoAvesso(w, { cam, t, moradores }), cogumelao = oCogumelaoNoAvesso(w, { turma, piso: pisoDoAvesso });
+    const acesos = new RodaDeCogumelos(mata.anelDeCogumelos); w.root.add(acesos.group); const visita = aPrimeiraVisita(w, { turma, mata, acesos, lampioes, moradores, panos }), recepcao = naRecepcaoDoAvesso(w, { cam, t, moradores }), cogumelao = oCogumelaoNoAvesso(w, { turma, piso: pisoDoAvesso }), vazio = naBeiraDoVazio(w, { cam, t });
     // (quem chega pela primeira vez vê a roda sair andando assim que desce do cogumelão; quem nasce aqui, no primeiro quadro)
     const roda = aRodaDoAvesso(w, (q) => visita.fugir(q)); let fugiu = roda.chegando || g.flag(RODA_FUGIU);
     w.door({ x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 0.9, radius: 1.3, to: CENA_DO_ESCRITORIO, entry: 'porta', label: 'Entrar', icon: '🚪' });
@@ -88,7 +89,7 @@ export const villaDoAvesso: SceneDef = {
       if (primeiro) { primeiro = false; g.relevo(pisoDoAvesso); } else if (!fugiu) { fugiu = true; void visita.fugir(g).then((foi) => { if (foi) { g.setCameraOmbro(null); g.freeCompanion(); g.lockPlayer(false); } }); }
       const p = g.playerPosition(), q = g.companionPosition(); luz.position.set((p.x + q.x) / 2 + 0.9, p.y + 2.5, (p.z + q.z) / 2 + 1.1);
       mata.longe.visible = g.emCameraDeCena(); ceu.update(dt, g.emCameraDeCena()); nova.update(dt);
-      rio.agua.tique(-dt); vento.tique(dt); queda.update(-dt); casa.update(-dt); vip.update(-dt); for (const c of casinhas) c.update(-dt); cantos.update(dt); moradores.update(dt); cogumelao.update(dt); roda.update(dt); visita.update(dt); recepcao.update(); acesos.update(dt); turma.quietos = g.emCameraDeCena() && !depuracaoDoAvesso.filmar; turma.update(dt, { x: p.x, z: p.z, giro: g.playerFacing() });
+      rio.agua.tique(-dt); vento.tique(dt); queda.update(-dt); casa.update(-dt); vip.update(-dt); for (const c of casinhas) c.update(-dt); cantos.update(dt); moradores.update(dt); cogumelao.update(dt); vazio.update(dt); roda.update(dt); visita.update(dt); recepcao.update(); acesos.update(dt); turma.quietos = g.emCameraDeCena() && !depuracaoDoAvesso.filmar; turma.update(dt, { x: p.x, z: p.z, giro: g.playerFacing() });
     });
   },
 };

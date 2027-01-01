@@ -5,7 +5,7 @@ import { CAPY_CONVIDOU, CAPY_DE_MOLHO, CAPY_EMBARCOU, FALOU_NA_FILA, FALOU_NO_AV
 import { pedirViagem } from '../bebitoMobile/rota';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, CONHECEU_O_DONO, RECEBIDOS, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO } from '../chales/acesso';
 import { QUADRO_COMPLETO } from '../Avesso';
-import { RODA_FECHADA, RODA_FUGIU } from '../avesso/fase';
+import { CENA_DO_VAZIO, RODA_FECHADA, RODA_FUGIU } from '../avesso/fase';
 import { APRESENTADO, depuracaoDoPedido } from '../chales/pedidoDoDia/estado';
 import { TODOS } from '../chales/pedidoDoDia/pedidos';
 import { FORAM_AO_AEROPORTO, CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CENA_DA_CACHOEIRA, CENA_DO_OFURO, CENA_DOS_DESTINOS, DESTINO_VISTO, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
@@ -86,6 +86,8 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     if (params.has('avesso') && params.has('fechada')) { g.setFlag(RODA_FUGIU); g.setFlag(RODA_FECHADA); }
     // `&koisinhas=20`: a bolsa cheia, para testar o Cogumelão e os minigames de lá
     if (params.has('avesso') && params.has('koisinhas')) g.ganharKoisinhas((Number(params.get('koisinhas')) || 20) - g.avesso().koisinhas);
+    // `&vazio`: direto no Ofurô Vazio
+    if (params.has('avesso') && params.has('vazio')) return CENA_DO_VAZIO;
     if (params.has('avesso') && params.has('koisa')) return 'villa-do-avesso';
     if (params.has('cachoeira')) return CENA_DA_CACHOEIRA;
     if (params.has('ofuro')) return CENA_DO_OFURO;

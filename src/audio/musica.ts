@@ -373,6 +373,7 @@ export const CLIMAS: Record<string, Clima> = {
   /** a TRAVESSIA da roda de cogumelos: o mundo some, feito orelha embaixo d'água, e fica um sininho */
   'debaixo-dagua': { bpm: 52, tonica: 38, giro: [maj7(0), maj7(5)], melodia: 0.5, chocalho: false, escala: PENTA, sinos: true, soSino: true },
   /** o OFURÔ LOTADO: banho de fim de tarde — a rede dos chalés andando, macia, com suingue e caixinha por baixo; dá para ouvir por dez minutos */
+  'ofuro-vazio': { bpm: 88, tonica: 38, giro: [maj7(0), dom7(7), m7(2), m7(4), maj7(0), dom7(7), maj7(5), m7(9)], melodia: 0.6, chocalho: true, escala: PENTA, bumbo: true, arpejo: true, avesso: true },
   'ofuro-lotado': { bpm: 96, tonica: 38, giro: [maj7(0), m7(9), maj7(5), dom7(7), maj7(0), m7(4), m7(2), dom7(7)], melodia: 0.66, chocalho: true, escala: PENTA, bumbo: true, arpejo: true },
   /** a CACHOEIRA ACIMA: corrida de brincadeira — a rede dos chalés de pé, no dobro do passo, com pizzicato e palmas */
   'cachoeira-acima': {

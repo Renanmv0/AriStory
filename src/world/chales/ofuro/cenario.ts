@@ -41,6 +41,14 @@ export function tinaDeHinoki(): THREE.Group {
   return g;
 }
 
+/** as geometrias pintadas numa só */
+const junto = (gs: THREE.BufferGeometry[]): THREE.BufferGeometry => mergeGeometries(gs.map((q) => { const n = q.index ? q.toNonIndexed() : q; for (const a of Object.keys(n.attributes)) if (!['position', 'normal', 'color'].includes(a)) n.deleteAttribute(a); return n; }));
+/** a lanterna de papel de gomos, com a origem no meio dela */
+export function lanternaDePapel(): THREE.BufferGeometry {
+  const pontos: THREE.Vector2[] = []; for (let i = 0; i <= 26; i++) { const k = i / 26, a = k * Math.PI; pontos.push(new THREE.Vector2(0.13 + Math.pow(Math.sin(a), 0.6) * 0.2 + (i % 2 ? 0.012 : 0), -0.36 + k * 0.62)); }
+  const papel = pintada(new THREE.LatheGeometry(pontos, 20), P.ofuroLanternaClara), aro = (y: number): THREE.BufferGeometry => pintada(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 16).translate(0, y, 0), P.ofuroPlaca), fita = pintada(new THREE.BoxGeometry(0.03, 0.24, 0.03).translate(0, -0.52, 0), P.ofuroCordaVermelha); return junto([papel, aro(-0.38), aro(0.28), fita]);
+}
+
 export class CenarioDoOfuro {
   readonly grupo = new THREE.Group();
   readonly agua = new AguaDoOfuro(M, [FUNDO_DA_TINA + 0.02, VIDRO - 0.03], 84, { raso: P.ofuroAguaRasa, fundo: P.ofuroAguaFunda, luz: P.ofuroAguaLuz, espuma: P.ofuroEspuma });
@@ -68,27 +76,22 @@ export class CenarioDoOfuro {
     const deque = new THREE.Group(), tons = [P.ofuroDeque, P.ofuroDequeClaro, P.ofuroDeque, P.ofuroDequeEscuro]; for (let i = 0; i < 17; i++) tabua(deque, 21, 0.1, 0.375, tons[(i * 3) % 4], (i % 2) * 0.2, CHAO_DE_CIMA - 0.22, -4.2 + i * 0.385); for (let i = 0; i < 8; i++) tabua(deque, 21, 0.1, 0.4, tons[(i * 3 + 1) % 4], 0, CHAO_DE_BAIXO - 0.05, BEIRA + 0.5 + i * 0.41);
     tabua(deque, 21, 0.24, 0.14, P.ofuroDequeEscuro, 0, CHAO_DE_CIMA - 0.34, BEIRA + 0.02); g.add(fundir(juntarCores(deque)));
     const barranco: THREE.BufferGeometry[] = []; for (let i = 0; i < 108; i++) { const fila = i % 4, x = -8.2 + (i >> 2) * 0.62 + (fila % 2) * 0.31 + rnd() * 0.12; barranco.push(geoPedra(0.33 + rnd() * 0.09, i * 1.7, { achata: 0.82, musgo: fila === 3 ? 0.8 : 0.16 + rnd() * 0.3, detalhe: 2 }).translate(x, CHAO_DE_BAIXO + 0.2 + fila * 0.43, BEIRA - 0.02 - fila * 0.05)); }
-    for (let i = 0; i < 9; i++) barranco.push(samambaia(i * 3 + 2).scale(0.62, 0.62, 0.62).translate(-9.4 + i * 2.35 + rnd() * 0.5, CHAO_DE_BAIXO, BEIRA + 0.42)); g.add(fundir(new THREE.Group().add(new THREE.Mesh(this.junto(barranco), pinta))));
+    for (let i = 0; i < 9; i++) barranco.push(samambaia(i * 3 + 2).scale(0.62, 0.62, 0.62).translate(-9.4 + i * 2.35 + rnd() * 0.5, CHAO_DE_BAIXO, BEIRA + 0.42)); g.add(fundir(new THREE.Group().add(new THREE.Mesh(junto(barranco), pinta))));
     // o verde: moitas atrás do deque, o bambuzal dos dois lados, o bordo e as lanternas de pedra
     const verde: THREE.BufferGeometry[] = []; for (let i = 0; i < 15; i++) verde.push(arbusto(i * 2.3 + 1, [P.leafDark, P.leafMid, P.leafLight]).scale(1.35, 1.15 + rnd() * 0.5, 1).translate(-10.5 + i * 1.5, -0.35, -4.9 - rnd() * 0.5));
     for (const [x, z, s, e] of [[-4.3, -4.6, 1, 1.15], [-6.0, -4.2, 2, 1.25], [-8.2, -4.8, 3, 1.3], [4.7, -4.7, 4, 1.18], [8.6, -4.6, 6, 1.3], [-3.2, -5.6, 7, 1.0], [3.4, -5.8, 8, 1.02]] as const) verde.push(bambu(s).scale(e, e, e).rotateY(s * 1.7).translate(x, -0.4, z));
-    verde.push(arvoreDeCopa([P.subidaBordoFundo, P.subidaBordo, P.subidaBordoClaro], 5).scale(1.15, 1.15, 1).translate(6.6, -0.4, -3.6)); for (const x of [-5.5, 5.2]) verde.push(lanternaDePedra().scale(1.25, 1.25, 1.25).translate(x, CHAO_DE_CIMA - 0.17, -2.2)); g.add(this.sombreia(new THREE.Mesh(this.junto(verde), pinta), 'verde'));
+    verde.push(arvoreDeCopa([P.subidaBordoFundo, P.subidaBordo, P.subidaBordoClaro], 5).scale(1.15, 1.15, 1).translate(6.6, -0.4, -3.6)); for (const x of [-5.5, 5.2]) verde.push(lanternaDePedra().scale(1.25, 1.25, 1.25).translate(x, CHAO_DE_CIMA - 0.17, -2.2)); g.add(this.sombreia(new THREE.Mesh(junto(verde), pinta), 'verde'));
     // a trave das lanternas de papel: dois postes de tora e a viga lá no alto (fora do quadro: só as cordinhas descem)
     const trave = new THREE.Group(); for (const s of [-1, 1]) tora(trave, v3(s * 5.4, CHAO_DE_CIMA - 0.2, -1.9), v3(s * 5.4, 8.6, -1.9), 0.12, P.chaleTora); tora(trave, v3(-6.1, 8.6, -1.9), v3(6.1, 8.6, -1.9), 0.11, P.chaleTora);
     this.lanternas = [-4.55, -3.35, 3.35, 4.55].map((x, i) => [x, 6.05 - (i % 3 ? 0.12 : -0.12), -1.9, i] as const); for (const [x, y] of this.lanternas) por(trave, new THREE.CylinderGeometry(0.012, 0.012, 8.5 - y, 5).translate(0, (8.5 - y) / 2, 0), P.ofuroCordaVermelha, x, y, -1.9);
     g.add(fundir(juntarCores(trave)));
     // o que se deixa perto de um ofurô: a pilha de toalhas no banquinho, os baldinhos, os chinelos
     g.add(fundir(juntarCores(this.miudezas())));
-    this.balao = new LoteVivo(this.lanternaDePapel(), toon(0xffffff, { corPorVertice: true, glow: 0.12 }), 4, { nome: 'lanternas-de-papel', sombra: false }); const quad = new THREE.PlaneGeometry(1, 1); this.halo = new LoteVivo(quad, brilhoEmLote(P.ofuroLanterna, 0.5), 8, { sombra: false, cor: true }); this.vapor = new LoteVivo(quad, brilhoEmLote(P.vaporClaro, 0.12), 16, { sombra: false, cor: true }); this.vapor.malha.renderOrder = 7; g.add(this.balao.malha, this.halo.malha, this.vapor.malha);
+    this.balao = new LoteVivo(lanternaDePapel(), toon(0xffffff, { corPorVertice: true, glow: 0.12 }), 4, { nome: 'lanternas-de-papel', sombra: false }); const quad = new THREE.PlaneGeometry(1, 1); this.halo = new LoteVivo(quad, brilhoEmLote(P.ofuroLanterna, 0.5), 8, { sombra: false, cor: true }); this.vapor = new LoteVivo(quad, brilhoEmLote(P.vaporClaro, 0.12), 16, { sombra: false, cor: true }); this.vapor.malha.renderOrder = 7; g.add(this.balao.malha, this.halo.malha, this.vapor.malha);
     for (const x of [-5.5, 5.2]) { const p = por(g, new THREE.CircleGeometry(1.5, 20).rotateX(-Math.PI / 2), luzNoChao(P.ofuroLanterna, 0.4), x, CHAO_DE_CIMA - 0.155, -2.0); p.userData.semSombra = true; }
     this.quadro(0, () => 0.4, 0);
   }
-  private junto(gs: THREE.BufferGeometry[]): THREE.BufferGeometry { return mergeGeometries(gs.map((q) => { const n = q.index ? q.toNonIndexed() : q; for (const a of Object.keys(n.attributes)) if (!['position', 'normal', 'color'].includes(a)) n.deleteAttribute(a); return n; })); }
   private sombreia(m: THREE.Mesh, nome: string): THREE.Mesh { m.name = nome; m.castShadow = m.receiveShadow = true; return m; }
-  private lanternaDePapel(): THREE.BufferGeometry {
-    const pontos: THREE.Vector2[] = []; for (let i = 0; i <= 26; i++) { const k = i / 26, a = k * Math.PI; pontos.push(new THREE.Vector2(0.13 + Math.pow(Math.sin(a), 0.6) * 0.2 + (i % 2 ? 0.012 : 0), -0.36 + k * 0.62)); }
-    const papel = pintada(new THREE.LatheGeometry(pontos, 20), P.ofuroLanternaClara), aro = (y: number): THREE.BufferGeometry => pintada(new THREE.CylinderGeometry(0.15, 0.15, 0.06, 16).translate(0, y, 0), P.ofuroPlaca), fita = pintada(new THREE.BoxGeometry(0.03, 0.24, 0.03).translate(0, -0.52, 0), P.ofuroCordaVermelha); return this.junto([papel, aro(-0.38), aro(0.28), fita]);
-  }
   private miudezas(): THREE.Group {
     const g = new THREE.Group(), y0 = CHAO_DE_CIMA - 0.17, balde = (x: number, y: number, z: number, e: number, giro = 0): void => {
       const b = new THREE.Group(); b.position.set(x, y, z); b.scale.setScalar(e); b.rotation.y = giro; g.add(b); for (let i = 0; i < 14; i++) { const a = (i / 14) * 6.283; tabua(b, 0.118, 0.34, 0.03, [P.hinoki, P.hinokiClaro, P.hinokiEscuro][(i * 5) % 3], Math.sin(a) * 0.255, 0.17, Math.cos(a) * 0.255, [0, a, 0]); }

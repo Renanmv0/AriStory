@@ -30,6 +30,7 @@ import { viagemRapida } from './viagemRapida';
 import { chales } from './chales';
 import { villaDoAvesso } from './villaDoAvesso';
 import { escritorioDoAvesso } from './escritorioDoAvesso';
+import { ofuroVazio } from './ofuroVazio';
 import { avessoNestaPagina } from '../eventos/Avesso';
 import { cachoeiraAcima } from './cachoeiraAcima';
 import { ofuroLotado } from './ofuroLotado';
@@ -52,7 +53,7 @@ export const SCENES: Record<string, SceneDef> = {
   // a viagem dos bebitos: o aeroporto, a cidade de lá e os chalés (a chave em eventos/ViagemDosBebitos.ts)
   ...(viagemNestaPagina() ? { [cachoeiraAcima.id]: cachoeiraAcima, [ofuroLotado.id]: ofuroLotado, [aeroporto.id]: aeroporto, [estacionamentoDoAeroporto.id]: estacionamentoDoAeroporto, [salaDosDestinos.id]: salaDosDestinos, [salaDeEmbarque.id]: salaDeEmbarque, [corredorDoAviao.id]: corredorDoAviao, [dentroDoAviao.id]: dentroDoAviao, [aeroportinho.id]: aeroportinho, [aeroportinhoPorDentro.id]: aeroportinhoPorDentro, [estradinhaDoTaxi.id]: estradinhaDoTaxi, [viagemRapida.id]: viagemRapida, [chales.id]: chales, [chaleVip.id]: chaleVip, [casaGrande.id]: casaGrande, [nossoChale.id]: nossoChale } : {}),
   // a Villa Koisa, do outro lado da roda de cogumelos (a chave em eventos/Avesso.ts)
-  ...(avessoNestaPagina() ? { [villaDoAvesso.id]: villaDoAvesso, [escritorioDoAvesso.id]: escritorioDoAvesso } : {}),
+  ...(avessoNestaPagina() ? { [villaDoAvesso.id]: villaDoAvesso, [escritorioDoAvesso.id]: escritorioDoAvesso, [ofuroVazio.id]: ofuroVazio } : {}),
   // a frente da casa do Ari (o jardim e a garagem do Bebito Mobile). Só se chega com a
   // chave do carro ligada (`eventos/BebitoMobile.ts`): sem ela, a porta da casa sai no parque
   [frenteDaCasa.id]: frenteDaCasa,
