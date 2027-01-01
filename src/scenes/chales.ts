@@ -9,11 +9,12 @@ import { chegadaDosChales } from '../eventos/chales/chegada';
 import { castores, type TurmaDosCastores } from '../eventos/chales/castores';
 import { colisoresDosChales, pisoDosChales } from '../eventos/chales/colisores';
 import { depuracaoDaBoia, descerORio } from '../eventos/chales/descerORio';
-import { oQueFazerNosChales } from '../eventos/chales/oQueFazer';
+import { oQueFazerNosChales, type QueFazer } from '../eventos/chales/oQueFazer';
 import { depuracaoDaRoda, rodaDaSorteNosChales } from '../eventos/chales/girarARoda';
 import { chaleVipPorFora } from '../eventos/chales/chaleVip';
 import { pisoDoSalao } from '../eventos/chales/dentroDoVip';
 import { muralDosChaveiros } from '../eventos/chales/mural';
+import { osPrimeiros } from '../eventos/chales/osPrimeiros';
 import { GRAVETOS, obraDosCastores } from '../eventos/chales/obraDosCastores';
 import { depuracaoDaPescaria, pescariaSemAnzol } from '../eventos/chales/pescaria';
 import { NuvensAoLonge } from '../world/aeroporto/nuvensAoLonge';
@@ -54,7 +55,7 @@ const AMBIENTE: SceneAmbient = {
 };
 
 /** o que o teste lê (`scripts/chales.mjs`): a conta do rio, o piso e a descida de boia */
-export const depuracaoDosChales = { doRio, piso: pisoDosChales, pisoDoVip: pisoDoSalao, gravetos: GRAVETOS, boia: depuracaoDaBoia, roda: depuracaoDaRoda, pescaria: depuracaoDaPescaria, mural: null as MuralDeChaveiros | null, turma: null as TurmaDosCastores | null, recebidos: RECEBIDOS };
+export const depuracaoDosChales = { doRio, piso: pisoDosChales, pisoDoVip: pisoDoSalao, gravetos: GRAVETOS, boia: depuracaoDaBoia, roda: depuracaoDaRoda, pescaria: depuracaoDaPescaria, mural: null as MuralDeChaveiros | null, cogumelos: null as QueFazer['cogumelos'] | null, turma: null as TurmaDosCastores | null, recebidos: RECEBIDOS };
 
 export const chales: SceneDef = {
   id: 'chales',
@@ -99,7 +100,10 @@ export const chales: SceneDef = {
     const pedido = pedidoNosChales(w, { cam, t: t0, turma });
     // o último chalé, afastado dos outros: a luz, a xícara e a porta em que ninguém atende
     const ultimo = oUltimoChale(w, { cam, t: t0 });
-    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida, pedido }), capy = oCapyDeMolho(w, cam, t0), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group, noOfuro: capy.respeitar }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }), sorteDaVovo = rodaDaSorteNosChales(w, { roda: daVovo, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
+    const descida = descerORio(w, { agua: rio.agua, boia, turma }), obra = obraDosCastores(w, { ...comuns, arvore: roida, pedido }), capy = oCapyDeMolho(w, cam, t0), fazer = oQueFazerNosChales(w, { ...comuns, fogo, rede, ofuro: ofuro.group, anelDeCogumelos: mata.anelDeCogumelos, noOfuro: capy.respeitar }), mural = muralDosChaveiros(w, { cam, t: t0 }), pescaria = pescariaSemAnzol(w, { agua: rio.agua, turma }), sorte = rodaDaSorteNosChales(w, { roda, agua: rio.agua, turma, ambiente: AMBIENTE }), sorteDaVovo = rodaDaSorteNosChales(w, { roda: daVovo, agua: rio.agua, turma, ambiente: AMBIENTE }); depuracaoDosChales.mural = mural?.mural ?? null;
+    // os 127 no quadro: quem espera os dois na frente dele (`docs/O-AVESSO.md`, guardado até a Villa Koisa existir)
+    const primeiros = mural ? osPrimeiros(w, { cam, t: t0, mural: mural.mural }) : null;
+    depuracaoDosChales.cogumelos = fazer.cogumelos;
     chaleVipPorFora(w, { cam, t: t0 });
     // a tina do Ofurô Lotado, atrás do ofurô
     const lotado = naBeiraDoOfuroLotado(w, { cam, t: t0 });
@@ -116,7 +120,7 @@ export const chales: SceneDef = {
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); carpas.update(dt); fonte.update(dt); capy.update(dt); animarFogueira(fogo, t); turma.update(dt);
-      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); sorteDaVovo.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt); lotado.update(dt); pedido.update(dt); ultimo.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); sorteDaVovo.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt); lotado.update(dt); pedido.update(dt); ultimo.update(dt); primeiros?.update(dt);
     });
   },
 };

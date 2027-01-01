@@ -31,7 +31,7 @@ function peixinhos(): THREE.CanvasTexture {
   }, 128);
 }
 
-export type TarefaDoAquino = 'costas' | 'mesa' | 'serio' | 'animado' | 'tamanho' | 'chave' | 'emocionado' | 'aplaudir' | 'acenar' | 'pensar' | 'encostar';
+export type TarefaDoAquino = 'costas' | 'mesa' | 'serio' | 'animado' | 'tamanho' | 'chave' | 'emocionado' | 'aplaudir' | 'acenar' | 'pensar' | 'encostar' | /** de mão para trás, no puxador do carrinho de chá (também andando) */ 'puxar';
 
 export class Aquino extends Funcionario {
   static readonly voz: VozDaFala = { nome: 'Seu Aquino', cor: P.falaAquino };
@@ -129,7 +129,7 @@ export class Aquino extends Funcionario {
     const mexe = this.falando ? 0.5 + Math.abs(Math.sin(t * 9.4) * Math.sin(t * 4.1 + 1)) * 0.75 : 0; this.abre += ((feliz ? 0.62 + mexe * 0.5 : mexe * 0.55) - this.abre) * k; this.boca.visible = this.abre > 0.08; this.boca.scale.set(0.72 + a * 0.32, Math.max(0.05, this.abre), 1); this.labio.visible = !feliz || a < 0.5; this.labio.position.y = -0.15 + this.abre * 0.035;
     this.sobrancelhas.forEach((b, i) => { const s = i ? 1 : -1, m = b.children[0]; m.rotation.z = -s * (0.34 - a * 0.62 - (T === 'emocionado' ? 0.55 : 0)); m.position.y = -0.026 + a * 0.062 + (feliz ? Math.sin(t * 5) * 0.008 : 0); });
     const tic = Math.max(0, Math.sin(t * 0.71 + 2) - 0.94) * 12; this.orelhas.forEach((o, i) => { const s = i ? 1 : -1; o.rotation.z = -s * (0.28 - a * 0.12) + s * Math.sin(t * 17) * 0.13 * tic; });
-    this.naPata.visible = T === 'chave'; this.lenco.visible = T === 'emocionado'; this.soltarAsMaos(); if (andando) return;
+    this.naPata.visible = T === 'chave'; this.lenco.visible = T === 'emocionado'; this.soltarAsMaos(); if (T === 'puxar') { this.levarMao(1, [0.3, 0.94, -0.5]); this.dobra = andando ? 0.07 : 0.03; } if (andando) return;
     if (this.falando) this.olhar.x += Math.sin(t * 3.3) * 0.035;
     switch (T) {
       case 'costas': this.levarMao(0, [-0.12, 0.98, -0.53]); this.levarMao(1, [0.1, 1.02, -0.55]); this.olhar.y = Math.sin(t * 0.33) * 0.28; this.olhar.x = -0.05 + Math.sin(t * 0.21) * 0.06; break;

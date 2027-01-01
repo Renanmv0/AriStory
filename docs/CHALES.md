@@ -114,7 +114,7 @@ floresta. Seis chalezinhos (o do coração é o dos dois), a fogueira, o ofurô,
 | a árvore roída | o **Seu Toco** e o "MADEIRAAA!" (é amanhã) |
 | a prainha | chamar o **Gravetinho**, que fica "dez minutos" embaixo d'água |
 | o ofurô | de roupa de banho, "sopa de bebito" |
-| a mata | a rede, a fogueira, três troncos de sentar, e a **roda de cogumelos** que acende um por um — a semente do mistério: ninguém explica |
+| a mata | a rede, a fogueira, três troncos de sentar, e a **roda de cogumelos** que acende um por um, e em que um fica aceso para sempre a cada ~8 chaveiros (`eventos/chales/aRodaDeCogumelos.ts`) — a semente do mistério: ninguém explica |
 | a chegada | a **recepção do Gravetinho** (abaixo) e o **mural dos chaveiros** |
 | as portas | a **casa grande** (aberta: é lá que se fala com o dono), o **chalé do coração** (só com a chave que ele dá) e o Chalé VIP |
 

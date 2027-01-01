@@ -37,7 +37,13 @@ a passagem para ele, sem saber, foram os dois.
 > 4. Nos gostamos bastante dos personagens Drooling capy e bunny, mandei a foto como referência mas procure na internet mais sobre esses
 > personagens e faça chaveiros deles
 
-**Já feito:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
+**ETAPA 1 FEITA (2027-01-01).** Os **cogumelos acordando** estão NO JOGO (`eventos/chales/aRodaDeCogumelos.ts`, a luz em
+`world/chales/rodaDeCogumelos.ts`). A **conversa do quadro completo** (`eventos/chales/osPrimeiros.ts`, o carrinho de chá em
+`world/chales/carrinhoDeCha.ts`) está pronta e GUARDADA atrás de `AVESSO_NO_JOGO = false` (`eventos/Avesso.ts`): sem a Villa Koisa, quem completasse a
+coleção ganharia um mistério sem aonde ir. Para ver: `?aeroporto&chales&avesso&chaveiros` (o Seu Aquino espera no quadro toda vez que se abre). O teste é o
+`scripts/villaKoisa.mjs`. **Próxima: a etapa 2** (a travessia e o lugar), com as pistas da entrada (§4, 2 a 4).
+
+**Antes disso:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
 chaveiros esquisitos estão modelados (`world/chaveiros/esquisitos.ts`): a Drooling Capy, a Bunni, e os dois de bobo da corte e de rainha. Eles ficam
 fora das rodas, do quadro e da conta dos 127 até o Cogumelão existir. Todas as falas daqui são provisórias. As duas imagens de estudo estão em
 `docs/o-avesso/`.
@@ -70,7 +76,8 @@ Completar os 127 pede umas 320 fichas (metade sai com ~75). O mistério não pod
 
 - **A roda da mata tem 15 cogumelos de luz.** A cada ~8 chaveiros, um fica aceso para sempre. O último acende com o 127º. O Ari vai
   reparar sozinho; ninguém comenta, e a caderneta também não.
-- Entrar na roda continua a brincadeira de hoje. Com 5, 10 e 14 acesos a fala muda: "Tem mais um aceso." / "Você contou?" / "Eu conto toda vez."
+- O que acendeu desde a última vez acende com os dois ali perto, um atrás do outro. A volta vai na ordem: com 14, vê-se o que falta.
+- Entrar na roda continua a brincadeira de hoje. Com 5, 10, 14 e 15 acesos a fala muda: "Tem mais um aceso." / "Você contou?" / "Eu conto toda vez."
 - **Contam só os 127 de hoje** (as duas rodas e a chave). Chaveiro novo que a gente criar depois não fecha a porta de quem já abriu.
 
 ## 4. Ato 1: os primeiros
@@ -96,7 +103,8 @@ guincha. Os 127 balançam juntos uma vez, como sinos, da esquerda para a direita
 | Nemésio | Que reunião, senhor? |
 | Seu Aquino | A reunião. |
 
-Ele empurra o carrinho embora, *nhec, nhec, nhec*. O peixe vai de costas, olhando para os dois até sumir.
+Ele leva o carrinho embora, *nhec, nhec, nhec* (PUXANDO, e não empurrando: assim o peixe, de costas para o caminho, fica olhando para os dois
+até sumir). E o Renan: "Não tinha reunião nenhuma."
 
 - **O prêmio na hora:** a plaquinha de latão "Ari e Renan, todos os 127" no alto do quadro, e a memória "Sobrou prego nenhum".
 - **Um detalhe que não se comenta:** embaixo da plaquinha nova há dois furinhos de parafuso, mais velhos. Já houve outra ali.
@@ -354,7 +362,7 @@ passo dos cogumelinhos; o espirro; o ronco da rede; o *nhec* do carrinho; o sil�
 
 **As etapas** (cada uma testada e fotografada; tudo escondido até a última):
 
-1. **Os cogumelos acordando** e a **conversa do quadro** (§3 e §4). Os cogumelos podem ir ao jogo já, sozinhos: o mistério começa antes.
+1. ✅ **Os cogumelos acordando** e a **conversa do quadro** (§3 e §4). Os cogumelos podem ir ao jogo já, sozinhos: o mistério começa antes.
 2. **A travessia e o lugar** (§5 e §6), com os cogumelinhos.
 3. **Os moradores e a primeira visita** (§7 e §8).
 4. **A koisinha, o Cogumelão, os 24 chaveiros e o Ofurô Vazio** (o primeiro minigame).

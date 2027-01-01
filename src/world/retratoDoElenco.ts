@@ -98,7 +98,8 @@ const TODOS: Record<string, { monta: () => THREE.Object3D; cabeca?: string; apro
   Pibble: { monta: () => new Pibble(PARADO).group },
   Caramelo: { monta: () => new Caramelo(PARADO).group },
   'Seu Aquino': { monta: () => new Aquino(PARADO).group },
-  Nemésio: { monta: () => new Nemesio().group },
+  // (só o peixe, de frente para o vidro: com o aquário inteiro ele virava um pontinho)
+  Nemésio: { monta: () => { const n = new Nemesio(); n.atender(true); for (let i = 0; i < 40; i++) n.update(0.1); return n.group; }, cabeca: 'nemesio' },
   'Seu Toco': { monta: () => new Castor(PARADO, FICHA_DO_TOCO).group },
   'Dona Tora': { monta: () => new Castor(PARADO, FICHA_DA_TORA).group },
   Gravetinho: { monta: () => new Castor(PARADO, FICHA_DO_GRAVETINHO).group },

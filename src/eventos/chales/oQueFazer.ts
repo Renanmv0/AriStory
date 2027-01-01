@@ -1,15 +1,16 @@
 import * as THREE from 'three';
-import { brilhoEmLote } from '../../core/materials';
 import type { AguaDoRio } from '../../core/aguaDoRio';
 import type { GameAPI } from '../../core/types';
-import { PALETTE as P } from '../../palette';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, podeEntrarNoNosso } from './acesso';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { OFURO } from '../../world/chales/cantinhos';
-import { ANEL, TRONCOS_CAIDOS } from '../../world/chales/floresta';
+import { TRONCOS_CAIDOS, type CogumeloDaRoda } from '../../world/chales/floresta';
 import { CASA, CHALES, EIXO_DA_PONTE, LUGARES, NIVEL, PEDRAS_DE_PULAR, S, TOPO_DAS_PEDRAS, arcoDaPonte, doRio, naAgua, noRio } from '../../world/chales/planta';
 import { deitarNaRede, usarFogueira } from '../../world/moveisDeUsar';
 import { A, R, conversa, sentarAqui, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
+import { CHAVEIROS } from '../../world/chaveirosData';
+import type { RodaDeCogumelos } from '../../world/chales/rodaDeCogumelos';
+import { aRodaDeCogumelos, cogumelosAcordados } from './aRodaDeCogumelos';
 import type { TurmaDosCastores } from './castores';
 import { NOME_DO_RESORT } from '../../world/chales/nome';
 
@@ -20,7 +21,8 @@ import { NOME_DO_RESORT } from '../../world/chales/nome';
  *
  * Todas as falas são PROVISÓRIAS (minhas, até o Renan mandar as dele).
  */
-export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: Relogio; turma: TurmaDosCastores; agua: AguaDoRio; fogo: THREE.Object3D; rede: THREE.Object3D; ofuro: THREE.Object3D; /** quem mais está na água, do lado (o Capy de férias) */ noOfuro?: (g: GameAPI) => Promise<void> }): { update(dt: number): void } {
+export interface QueFazer { /** (o teste lê) */ cogumelos: { roda: RodaDeCogumelos; conta: typeof cogumelosAcordados; ids: string[] }; update(dt: number): void }
+export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: Relogio; turma: TurmaDosCastores; agua: AguaDoRio; fogo: THREE.Object3D; rede: THREE.Object3D; ofuro: THREE.Object3D; anelDeCogumelos: readonly CogumeloDaRoda[]; /** quem mais está na água, do lado (o Capy de férias) */ noOfuro?: (g: GameAPI) => Promise<void> }): QueFazer {
   const { cam, t, turma, agua } = o;
   const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
 
@@ -99,21 +101,8 @@ export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: 
   ];
   for (const [i, id, falas] of TRONCOS) { const [x, z, giro, , r] = TRONCOS_CAIDOS[i]; sentarAqui(w, { id, x, z, rot: giro, assento: r * 2 - 0.02, meia: 0.5, falas, label: 'Sentar no tronco', icon: '🪵', frente: 1.1, raio: 1.5 }); }
 
-  // ------------------------------------------------------------ a roda de cogumelos, que acende um por um
-  const N = 15, brilhos = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), brilhoEmLote(P.vagaLume, 0.9), N), M = new THREE.Matrix4(), cor = new THREE.Color(); brilhos.frustumCulled = false; brilhos.userData.semSombra = true; brilhos.visible = false; w.root.add(brilhos);
-  for (let i = 0; i < N; i++) { const a = (i / N) * Math.PI * 2; brilhos.setMatrixAt(i, M.makeScale(0.6, 0.6, 0.6).setPosition(ANEL.x + Math.cos(a) * ANEL.r, 0.2, ANEL.z + Math.sin(a) * ANEL.r)); brilhos.setColorAt(i, cor.setScalar(0)); }
-  const acender = (k: number, some = 0): void => { for (let i = 0; i < N; i++) brilhos.setColorAt(i, cor.setScalar(THREE.MathUtils.clamp(k * (N + 2) - i, 0, 1) * (1 - some))); brilhos.instanceColor!.needsUpdate = true; };
-  w.interact({
-    id: 'chales:cogumelos', x: ANEL.x, z: ANEL.z, radius: 1.1, label: 'Entrar na roda de cogumelos', icon: '🍄',
-    onInteract: async (g) => {
-      const ja = g.flag('chales:cogumelos'); g.lockPlayer(true); g.releasePlayer(ANEL.x - 0.4, ANEL.z + 0.25, Math.PI / 4); g.releaseCompanion(ANEL.x + 0.45, ANEL.z - 0.25, Math.PI / 4); g.lockPlayer(true); g.holdCompanion(ANEL.x + 4, ANEL.z + 4);
-      await cam.ir({ de: v(ANEL.x + 2.5, 2.3, ANEL.z + 3.1), para: v(ANEL.x, 0.72, ANEL.z), fov: 48 }, 1.3);
-      if (!ja) await conversa(g, [[A, 'Dizem que quem entra numa roda de cogumelo…'], [R, 'O quê?'], [A, 'Não sei. Ninguém nunca voltou pra terminar a frase.']]); else await conversa(g, [[R, 'De novo aqui?'], [A, 'Shh. Vai acender.']]);
-      brilhos.visible = true; let tocou = -1; await t.durante(2.8, (k) => { acender(k); const n = Math.floor(k * 5); if (n !== tocou) { tocou = n; g.som('vagaLume', n); } }); await t.esperar(1.3); g.som('constelacao'); await t.durante(0.8, (k) => acender(1, k)); brilhos.visible = false;
-      await conversa(g, ja ? [[A, 'Viu? Viu?!'], [R, 'Vi. Continuo sem entender.']] : [[A, 'Você VIU isso?'], [R, 'Vi o quê?'], [A, '…nada.']]);
-      if (!ja) g.setFlag('chales:cogumelos'); await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
-    },
-  });
+  // ------------------------------------------------------------ a roda de cogumelos, que acorda com a coleção de chaveiros
+  const cogumelos = aRodaDeCogumelos(w, { cam, t, postos: o.anelDeCogumelos });
 
   // ------------------------------------------------------------ as portas: a do chalé do coração pede a chave do Seu Aquino
   const nosso = CHALES[0], dx = Math.sin(nosso.giro), dz = Math.cos(nosso.giro); let espiou = 0;
@@ -129,8 +118,9 @@ export function oQueFazerNosChales(w: WorldBuilder, o: { cam: CameraDePerto; t: 
   // ------------------------------------------------------------ os sons do lugar, e o quadro que abre perto da casa grande
   let som = 0, perto = false;
   return {
+    cogumelos: { roda: cogumelos.roda, conta: cogumelosAcordados, ids: CHAVEIROS.map((c) => c.id) },
     update(dt) {
-      const g: GameAPI = w.game, p = g.playerPosition();
+      const g: GameAPI = w.game, p = g.playerPosition(); cogumelos.update(dt);
       if ((som -= dt) <= 0) { som = 1.15; const r = doRio(p.x, p.z).fora, q = Math.min(Math.hypot(p.x - 3.2, p.z + 33), 9 + Math.hypot(p.x - 1.5, p.z - 38) * 1.5); const n = Math.round(6 - Math.max(0, r) * 0.42), c = Math.round(7 - q * 0.24); if (n >= 1) g.som('rioCorrendo', n); if (c >= 1) g.som('cachoeira', Math.min(6, c)); }
       const agora = Math.abs(p.x - CASA.x) < 14 && p.z < CASA.z + 13.5 && p.z > CASA.z - 8; if (agora !== perto && !g.emCameraDeCena()) { perto = agora; g.setZoom(perto ? 17.5 : 14); }
     },

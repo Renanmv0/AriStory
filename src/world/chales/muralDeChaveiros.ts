@@ -1,11 +1,12 @@
 import * as THREE from 'three';
 import { brilhoEmLote, toon } from '../../core/materials';
+import { ARI, RENAN } from '../../characters/cast';
 import { PALETTE as P } from '../../palette';
 import { retratoDoChaveiro, sombraDoChaveiro } from '../chaveiros';
 import { faisca } from '../chaveiros/forja';
 import { CHAVEIROS, CHAVE_DO_CHALE, COLECAO, chaveiroPorId } from '../chaveirosData';
 import { fundir, juntarCores } from '../fundir';
-import { Lote } from '../lojaDeRoupas';
+import { Lote, quina } from '../lojaDeRoupas';
 import { por, torneado } from '../moveisDaBoutique';
 import { sorteio } from '../texturasDeChao';
 import { Obra, coracao, lampiao } from './construcao';
@@ -89,6 +90,23 @@ function placaDaConta(): { malha: THREE.Mesh; escrever: (n: number) => void } {
     c.fillStyle = css(P.chaleTabuaClara); c.fillRect(0, 0, 256, 128); c.strokeStyle = css(P.chaleSombraQueimada, 0.5); c.lineWidth = 6; c.strokeRect(11, 11, 234, 106);
     c.fillStyle = css(P.chaleSombraQueimada); c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = '800 54px Nunito, "Trebuchet MS", sans-serif'; c.fillText(`${n}/${CHAVEIROS.length}`, 128, 68); textura.needsUpdate = true;
   } };
+}
+
+/** a tábua velha com a placa nova: a origem é o meio dos dois ganchos (ela balança dali) */
+function plaquinhaDosPrimeiros(): THREE.Group {
+  const g = new THREE.Group(), fixo = new THREE.Group(); g.name = 'plaquinha-dos-primeiros'; g.position.set(-1.06, MURAL.topo + 0.49, 0.1); g.rotation.z = 0.025; g.add(fixo);
+  for (const s of [-1, 1]) tora(fixo, v3(s * 0.27, -0.1, 0), v3(s * 0.27, 0.03, -0.03), 0.006, P.chaleFerro, { gomos: 4, semPontas: true });
+  tabua(fixo, 0.8, 0.44, 0.032, P.chaleMuralClaro, 0, -0.27, 0);
+  // a marca da outra: a madeira que não pegou sol, e os dois furinhos um tico mais afastados que os parafusos de agora
+  por(fixo, new THREE.PlaneGeometry(0.7, 0.2), toon(P.chaleMarcaVelha, { opacity: 0.5 }), 0, -0.335, 0.0175).userData.semSombra = true;
+  for (const s of [-1, 1]) { const f = por(fixo, new THREE.CircleGeometry(0.0105, 10), toon(P.chaleSombraQueimada), s * 0.318, -0.428 + s * 0.006, 0.019); f.userData.semSombra = true; }
+  por(fixo, quina(0.66, 0.235, 0.014, 0.006), toon(P.chaleLatao), 0, -0.235, 0.024);
+  for (const s of [-1, 1]) por(fixo, new THREE.SphereGeometry(0.0125, 9, 6, 0, Math.PI * 2, 0, Math.PI / 2).rotateX(Math.PI / 2), toon(P.chaveiroOuroClaro), s * 0.298, -0.235, 0.034);
+  const canvas = document.createElement('canvas'); canvas.width = 512; canvas.height = 176; const c = canvas.getContext('2d')!, textura = new THREE.CanvasTexture(canvas); textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = 8;
+  c.fillStyle = css(P.chaleLatao); c.fillRect(0, 0, 512, 176); c.strokeStyle = css(P.chaleSombraQueimada, 0.45); c.lineWidth = 4; c.strokeRect(9, 9, 494, 158); c.fillStyle = css(P.chaleSombraQueimada); c.textAlign = 'center'; c.textBaseline = 'middle';
+  c.font = '800 66px Nunito, "Trebuchet MS", sans-serif'; c.fillText(`${ARI.name} e ${RENAN.name}`, 256, 66); c.font = '800 42px Nunito, "Trebuchet MS", sans-serif'; c.fillText(`todos os ${CHAVEIROS.length}`, 256, 126); textura.needsUpdate = true;
+  const letra = por(g, new THREE.PlaneGeometry(0.53, 0.182), aceso(textura), 0, -0.235, 0.0355); letra.name = 'letra-da-plaquinha'; letra.userData.semSombra = true;
+  fundir(fixo); return g;
 }
 
 /** quantas faíscas passeiam pelos dourados que os dois têm */
@@ -176,7 +194,7 @@ export class MuralDeChaveiros {
   get pronto(): boolean { return !this.fila.length && !this.esperando && !this.sujas; }
 
   update(dt: number, perto: boolean): void {
-    this.tempo += dt; if ((this.espera -= dt) <= 0) { this.espera = 0.045; this.revelar(); }
+    this.tempo += dt; if (this.placa && this.balanco > 0) { this.balanco = Math.max(0, this.balanco - dt / 2.4); this.placa.rotation.z = 0.025 + Math.sin(this.balanco * 30) * 0.2 * this.balanco * this.balanco; } if ((this.espera -= dt) <= 0) { this.espera = 0.045; this.revelar(); }
     if (!perto) return;
     const pos = this.pendurados.geometry.attributes.position as THREE.BufferAttribute; let resta = Math.min(dt, 0.1);
     for (; resta > 0; resta -= 1 / 60) { const h = Math.min(resta, 1 / 60); for (let i = 0; i < VAGAS.length; i++) if (this.tem[i]) { this.rapidez[i] += (-46 * this.giro[i] - 1.5 * this.rapidez[i]) * h; this.giro[i] += this.rapidez[i] * h; } }
@@ -193,6 +211,19 @@ export class MuralDeChaveiros {
   /** um cutucão: o chaveiro da vaga `i` balança forte e os vizinhos um tico; sem `i`, uma lufada passa por todos */
   cutucar(i: number | null = null, forca = 1): void {
     for (let j = 0; j < VAGAS.length; j++) { const d = i === null ? 0.35 + 0.3 * Math.sin(j * 2.3) : Math.max(0, 1 - Math.hypot(VAGAS[j].x - VAGAS[i].x, VAGAS[j].y - VAGAS[i].y) / (CEL * 1.6)); this.rapidez[j] += d * d * 4.2 * forca * (j % 2 ? 1 : -1); }
+  }
+
+  /** a ONDA que passa pelo quadro: quem tem o pino entre `x0` e `x1` leva um empurrão para a direita, como uma fila de sinos */
+  onda(x0: number, x1: number, forca = 1): void { for (let j = 0; j < VAGAS.length; j++) if (VAGAS[j].x >= x0 && VAGAS[j].x < x1) this.rapidez[j] += 4.6 * forca; }
+
+  private placa: THREE.Group | null = null; private balanco = 0;
+  /**
+   * A PLAQUINHA DE LATÃO de quem completou, numa tábua velha pendurada na grinalda, do outro lado da conta. Embaixo dela, na
+   * madeira, ficam dois furinhos de parafuso mais velhos e a marca clara de uma placa um pouco maior. Ninguém comenta.
+   */
+  pendurarAPlaquinha(balancando = false): THREE.Group {
+    if (!this.placa) this.group.add((this.placa = plaquinhaDosPrimeiros()));
+    if (balancando) this.balanco = 1; return this.placa;
   }
 
   /** a vaga em (x, y) do mural (as medidas dele), ou `null` */

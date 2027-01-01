@@ -4,6 +4,7 @@ import { FASES_DO_PRESENTE, FLAG_DO_CARRO_NA_ESCOLA, FLAG_DO_CARRO_NO_AEROPORTO,
 import { CAPY_CONVIDOU, CAPY_DE_MOLHO, CAPY_EMBARCOU, FALOU_NA_FILA, FALOU_NO_AVIAO, VIU_A_CADEIRA } from './feriasDoCapy/fase';
 import { pedirViagem } from '../bebitoMobile/rota';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, CONHECEU_O_DONO, RECEBIDOS, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO } from '../chales/acesso';
+import { QUADRO_COMPLETO } from '../Avesso';
 import { APRESENTADO, depuracaoDoPedido } from '../chales/pedidoDoDia/estado';
 import { TODOS } from '../chales/pedidoDoDia/pedidos';
 import { FORAM_AO_AEROPORTO, CHECKIN_FEITO, EMBARCADOS, CARIMBADOS, CENA_DA_SALINHA, CENA_DO_AEROPORTINHO, CENA_DO_AEROPORTO, CENA_DO_TAXI, CENA_DOS_CHALES, CENA_DA_CACHOEIRA, CENA_DO_OFURO, CENA_DOS_DESTINOS, DESTINO_VISTO, CHEGARAM_NA_CIDADEZINHA, JA_FORAM_DE_TAXI, LA_NO_DESTINO, MALAS_DESPACHADAS, TAXI_DE_VOLTA, TESTE_DO_AEROPORTO, VOANDO } from '../ViagemDosBebitos';
@@ -25,6 +26,7 @@ const DO_ZERO = [CAPY_CONVIDOU, CAPY_EMBARCOU, CAPY_DE_MOLHO, FALOU_NA_FILA, FAL
  *   ?aeroporto&chales             o destino: os chalés do rio (`docs/CHALES.md`)
  *   ?aeroporto&chales&chegada     a cena de abertura outra vez (o Gravetinho na recepção); `&semChegada` pula
  *   ?aeroporto&cachoeira          a Cachoeira Acima, direto na partida
+ *   ?aeroporto&chales&avesso      o que está guardado da Villa Koisa (`eventos/Avesso.ts`); com `&chaveiros`, a conversa do quadro completo
  *   ?aeroporto&chales&vip         o Chalé VIP por dentro
  *   ?aeroporto&chales&casa        a casa grande por dentro, com o dono do condomínio
  *   ?aeroporto&chales&coracao     o chalé do coração por dentro (já com a chave)
@@ -76,6 +78,8 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     // (quem abre direto no destino já voou até lá: o táxi de volta leva a um aeroportinho com avião)
     g.setFlag(VOANDO, false); g.setFlag(LA_NO_DESTINO); g.setFlag(CHEGARAM_NA_CIDADEZINHA); g.setFlag(CARIMBADOS); g.setFlag(MALAS_DESPACHADAS, false);
     if (params.has('chegada') || params.has('semChegada')) g.setFlag(RECEBIDOS, params.has('semChegada'));
+    // (a coleção inteira e o avesso: o Seu Aquino espera no quadro, toda vez que se abre o endereço)
+    if (params.has('avesso') && params.has('chaveiros')) { g.setFlag(CONHECEU_O_DONO); g.setFlag(QUADRO_COMPLETO, false); }
     if (params.has('cachoeira')) return CENA_DA_CACHOEIRA;
     if (params.has('ofuro')) return CENA_DO_OFURO;
     if (params.has('vip')) { g.setFlag(VIP_LIBERADO); return CENA_DO_VIP; }

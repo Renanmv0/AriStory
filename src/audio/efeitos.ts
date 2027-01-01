@@ -89,6 +89,8 @@ export type SomNome =
   | 'confirma'
   | 'porta'
   | 'tocToc'
+  | 'sinosDoQuadro'
+  | 'rodaGuinchando'
   | 'memoria'
   | 'toast'
   | 'trocar'
@@ -712,6 +714,23 @@ export const EFEITOS: Record<SomNome, Receita> = {
       tom(ctx, destino, { freq: dentro ? 118 : 196, glide: dentro ? 84 : 138, quando: q, dur: 0.1, vol: v, tipo: 'triangle' });
       chiado(ctx, destino, { quando: q, dur: 0.045, vol: dentro ? 0.05 : 0.13, freq: dentro ? 420 : 1150, glide: dentro ? 260 : 620 });
     }
+  },
+  // os chaveiros do quadro balançando em fila: dezesseis sininhos de metal subindo a pentatônica, da esquerda para a direita
+  sinosDoQuadro: ({ ctx, destino, t }) => {
+    const graus = [0, 2, 4, 7, 9];
+    for (let i = 0; i < 16; i++) {
+      const q = t + i * 0.1 + (i % 3) * 0.012, f = nota(DO + 12 + Math.floor(i / 5) * 12 + graus[i % 5]), v = 0.05 - i * 0.0012;
+      tom(ctx, destino, { freq: f, quando: q, dur: 0.7, vol: v, tipo: 'sine' });
+      tom(ctx, destino, { freq: f * 2.76, quando: q, dur: 0.16, vol: v * 0.3, tipo: 'sine' });
+    }
+  },
+  // o carrinho de chá do Seu Aquino: o "nhec" da rodinha sem óleo (`n` par sobe, ímpar desce) e a louça tremendo de leve
+  rodaGuinchando: ({ ctx, destino, t, n }) => {
+    const sobe = n % 2 === 0;
+    tom(ctx, destino, { freq: sobe ? 940 : 1240, glide: sobe ? 1310 : 830, quando: t, dur: 0.15, vol: 0.03, tipo: 'triangle' });
+    tom(ctx, destino, { freq: sobe ? 1880 : 2490, glide: sobe ? 2630 : 1660, quando: t, dur: 0.11, vol: 0.007, tipo: 'sawtooth' });
+    chiado(ctx, destino, { quando: t, dur: 0.12, vol: 0.05, freq: 2600, q: 5 });
+    tom(ctx, destino, { freq: 3100 + (n % 3) * 240, quando: t + 0.1, dur: 0.05, vol: 0.008, tipo: 'sine' });
   },
   porta: ({ ctx, destino, t }) => {
     chiado(ctx, destino, { quando: t, dur: 0.3, vol: 0.11, freq: 900, glide: 320, q: 0.8 });

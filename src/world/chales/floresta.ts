@@ -169,6 +169,8 @@ export function livreNaMata(x: number, z: number, folga = 0.3): boolean {
 const naCachoeira = (x: number, z: number, m = 0): boolean => z < -28.5 + m && z > -47 && x > -13.5 - m && x < 20 + m;
 const dentro = (x: number, z: number, m = 0): boolean => x > LIMITES.x0 - m && x < LIMITES.x1 + m && z > LIMITES.z0 - m && z < LIMITES.z1 + m;
 
+/** um cogumelo da roda, com a altura que ele tem no lote (a casca acesa veste ele) */
+export interface CogumeloDaRoda extends PostoNaMata { alto: number }
 export interface PostoNaMata { x: number; z: number; e: number; giro: number; tipo: number }
 
 /** sorteia até `quantos` pontos na caixa, a `min` um do outro, onde `pode` deixar */
@@ -187,10 +189,12 @@ function espalhar(semente: number, quantos: number, [x0, z0, x1, z1]: readonly [
 
 const M = new THREE.Matrix4(), Q = new THREE.Quaternion(), E = new THREE.Euler(), PV = v3(0, 0, 0), SV = v3(1, 1, 1), COR = new THREE.Color();
 /** um lote de cópias em pé no chão; `cor` tinge cada uma */
+/** quanto a cópia `i` de um lote é mais alta ou mais baixa que as outras */
+const esticada = (i: number): number => 0.93 + ((i * 13) % 7) * 0.024;
 function lote(geo: THREE.BufferGeometry, mat: THREE.Material, lista: readonly PostoNaMata[], cor?: (p: PostoNaMata, i: number) => number, y = 0, semSombra = false): THREE.InstancedMesh | null {
   if (!lista.length) return null;
   const m = new THREE.InstancedMesh(geo, mat, lista.length);
-  lista.forEach((p, i) => { Q.setFromEuler(E.set(0, p.giro, 0)); M.compose(PV.set(p.x, y, p.z), Q, SV.set(p.e, p.e * (0.93 + ((i * 13) % 7) * 0.024), p.e)); m.setMatrixAt(i, M); m.setColorAt(i, COR.setHex(cor ? cor(p, i) : 0xffffff)); });
+  lista.forEach((p, i) => { Q.setFromEuler(E.set(0, p.giro, 0)); M.compose(PV.set(p.x, y, p.z), Q, SV.set(p.e, p.e * esticada(i), p.e)); m.setMatrixAt(i, M); m.setColorAt(i, COR.setHex(cor ? cor(p, i) : 0xffffff)); });
   m.instanceMatrix.needsUpdate = true; m.computeBoundingSphere(); m.castShadow = !semSombra; m.receiveShadow = true;
   if (semSombra) m.userData.semSombra = true;
   return m;
@@ -202,7 +206,7 @@ function porPedaco(lista: readonly PostoNaMata[], lado = 26): PostoNaMata[][] {
   return [...mapa.values()];
 }
 
-export interface FlorestaPronta { /** o que vai para o mundo */ grupo: THREE.Group; /** só para as câmeras de cena: a mata que some, as montanhas */ longe: THREE.Group; /** onde tem tronco no caminho de quem anda: [x, z, raio] */ troncos: ReadonlyArray<readonly [number, number, number]>; /** os troncos caídos de sentar: [x, z, giro, comprimento] */ bancos: ReadonlyArray<readonly [number, number, number, number]> }
+export interface FlorestaPronta { /** os quinze da roda, na ordem da volta (a luz deles: `rodaDeCogumelos.ts`) */ anelDeCogumelos: readonly CogumeloDaRoda[]; /** o que vai para o mundo */ grupo: THREE.Group; /** só para as câmeras de cena: a mata que some, as montanhas */ longe: THREE.Group; /** onde tem tronco no caminho de quem anda: [x, z, raio] */ troncos: ReadonlyArray<readonly [number, number, number]>; /** os troncos caídos de sentar: [x, z, giro, comprimento] */ bancos: ReadonlyArray<readonly [number, number, number, number]> }
 
 /** os TRONCOS CAÍDOS, à mão: [x, z, giro, comprimento, raio] */
 export const TRONCOS_CAIDOS: ReadonlyArray<readonly [number, number, number, number, number]> = [
@@ -284,7 +288,7 @@ export function floresta(vento: Vento): FlorestaPronta {
   for (let i = 0; i < 420; i++) { const a = r2() * 6.283, d = 56 + Math.pow(r2(), 0.8) * 74, x = Math.sin(a) * d, z = Math.cos(a) * d; if (!naAgua(x, z, 7)) anel.push({ x, z, e: 1.0 + r2() * 0.75, giro: r2() * 6, tipo: r2() }); }
   const geoLonge = pinheiroDeLonge(); for (const parte of porPedaco(anel, 75)) { const l = lote(geoLonge, pintado, parte, (p) => tonsDePinheiro[Math.floor(p.tipo * 5)], -0.4, true); if (l) { l.receiveShadow = false; longe.add(l); } }
   longe.add(montanhas());
-  return { grupo, longe, troncos, bancos: TRONCOS_CAIDOS.map(([x, z, g, c]) => [x, z, g, c] as const) };
+  return { grupo, longe, troncos, anelDeCogumelos: cogs.slice(-15).map((p) => ({ ...p, alto: esticada(cogs.filter((q) => (q.tipo < 0.55) === (p.tipo < 0.55)).indexOf(p)) })), bancos: TRONCOS_CAIDOS.map(([x, z, g, c]) => [x, z, g, c] as const) };
 }
 
 /** o anel de cogumelos, no canto do fundo (um lugar para achar) */
