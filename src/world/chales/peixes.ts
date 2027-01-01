@@ -108,18 +108,19 @@ export class Cardume {
   private readonly sombras: THREE.InstancedMesh; private readonly coracoes: THREE.InstancedMesh; private readonly cheio: THREE.InstancedBufferAttribute;
   private readonly corpos = new Map<number, Corpo>();
 
-  constructor(agua: AguaDoRio) {
-    this.group.name = 'cardume'; this.group.visible = false; const base = toon(0xffffff, { corPorVertice: true, doubleSide: true }), mat = mergulhar(base, { nivel: NIVEL.alto, agua: P.rioFundo, luz: P.rioCrista, tempo: agua.uniforms.uTempo, nada: true });
+  /** `tinta`: em que água eles nadam (a Villa Koisa tem a dela, e lá eles são acesos) */
+  constructor(agua: AguaDoRio, tinta: { agua?: number; luz?: number; sombra?: number; aceso?: number; tinge?: number; coracao?: { cheio: number; vazio: number; borda: number } } = {}) {
+    this.group.name = 'cardume'; this.group.visible = false; const base = toon(0xffffff, { corPorVertice: true, doubleSide: true, ...(tinta.aceso ? { glow: tinta.aceso } : {}) }), mat = mergulhar(base, { nivel: NIVEL.alto, agua: tinta.agua ?? P.rioFundo, luz: tinta.luz ?? P.rioCrista, tempo: agua.uniforms.uTempo, nada: true, tinge: tinta.tinge });
     for (const e of Object.keys(MOLDES) as Especie[]) {
       const geo = montar(MOLDES[e]), n = 8, nado = new THREE.InstancedBufferAttribute(new Float32Array(n * 2), 2).setUsage(THREE.DynamicDrawUsage); geo.setAttribute('aNado', nado);
       const m = new THREE.InstancedMesh(geo, mat, n); m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.name = `peixes-${e}`; this.lotes[e] = { malha: m, nado }; this.group.add(m);
     }
     // a sombra no leito: é ela que diz que o peixe está NO MEIO da água
     const mancha = novaTextura('sombra-de-peixe', 1, (c, s) => { c.clearRect(0, 0, s, s); const g = c.createRadialGradient(s / 2, s / 2, 0, s / 2, s / 2, s / 2); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(0.5, 'rgba(255,255,255,0.62)'); g.addColorStop(1, 'rgba(255,255,255,0)'); c.fillStyle = g; c.fillRect(0, 0, s, s); }, 128);
-    const matSombra = mergulhar(toon(P.rioMaisFundo, { mapa: mancha, opacity: 0.55 }), { nivel: NIVEL.alto, agua: P.rioMaisFundo, luz: 0x000000, tempo: agua.uniforms.uTempo }); matSombra.depthWrite = false;
+    const matSombra = mergulhar(toon(tinta.sombra ?? P.rioMaisFundo, { mapa: mancha, opacity: 0.55 }), { nivel: NIVEL.alto, agua: tinta.sombra ?? P.rioMaisFundo, luz: 0x000000, tempo: agua.uniforms.uTempo }); matSombra.depthWrite = false;
     this.sombras = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), matSombra, 8); this.sombras.renderOrder = 1; this.group.add(this.sombras);
     const quadro = new THREE.PlaneGeometry(2, 2); this.cheio = new THREE.InstancedBufferAttribute(new Float32Array(8), 1).setUsage(THREE.DynamicDrawUsage); quadro.setAttribute('aCheio', this.cheio);
-    this.coracoes = new THREE.InstancedMesh(quadro, coracaoQueEnche({ cheio: P.confianca, vazio: P.confiancaVazia, borda: P.confiancaBorda }), 8); this.coracoes.renderOrder = 800; this.group.add(this.coracoes);
+    this.coracoes = new THREE.InstancedMesh(quadro, coracaoQueEnche(tinta.coracao ?? { cheio: P.confianca, vazio: P.confiancaVazia, borda: P.confiancaBorda }), 8); this.coracoes.renderOrder = 800; this.group.add(this.coracoes);
     for (const m of [...Object.values(this.lotes).map((l) => l.malha), this.sombras, this.coracoes]) { m.frustumCulled = false; m.userData.semSombra = true; m.castShadow = m.receiveShadow = false; m.count = 0; }
   }
 

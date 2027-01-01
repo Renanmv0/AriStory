@@ -52,7 +52,7 @@ export type SomNome =
   | 'espirrao'
   | 'encolheu' | 'tinaFoiEmbora'
   | 'koisinha'
-  | 'pegadaDeLuz' | 'aguaSobe' | 'pedraRi' | 'bolhaDeAndar' | 'soninho' | 'chamaNoEscuro'
+  | 'pegadaDeLuz' | 'aguaSobe' | 'pedraRi' | 'bolhaDeAndar' | 'soninho' | 'chamaNoEscuro' | 'estrelinha' | 'peixeTonto' | 'peixeBoceja' | 'mu' | 'globoDoBaile' | 'trenzinho'
   | 'sorteEsquisita'
   | 'aguaDeVidro'
   | 'cairPraCima'
@@ -399,6 +399,18 @@ export const EFEITOS: Record<SomNome, Receita> = {
   soninho: ({ ctx, destino, t }) => { for (const [d, b] of [[0, 62], [0.5, 57]] as const) { tom(ctx, destino, { freq: nota(b), glide: nota(b + 7), quando: t + d, dur: 0.34, vol: 0.05, tipo: 'triangle', ataque: 0.08 }); tom(ctx, destino, { freq: nota(b + 7), glide: nota(b - 5), quando: t + d + 0.3, dur: 0.7, vol: 0.05, tipo: 'triangle', ataque: 0.05 }); } [84, 79, 76, 72, 67].forEach((m, i) => sininho(ctx, destino, m, t + 1.2 + i * (0.26 + i * 0.05), 1.2, 0.034)); },
   /** o guia chama: um assobio de duas notas */
   chamaNoEscuro: ({ ctx, destino, t, n }) => { const b = 79 + (n % 2) * 2; tom(ctx, destino, { freq: nota(b), glide: nota(b + 2), quando: t, dur: 0.12, vol: 0.045, ataque: 0.02 }); tom(ctx, destino, { freq: nota(b + 5), glide: nota(b + 4), quando: t + 0.16, dur: 0.24, vol: 0.045, ataque: 0.02 }); },
+  /** a estrelinha mostrando o passo: uma nota por pedacinho de roda, subindo com o `n` (100: começou; 200: virou para o outro lado) */
+  estrelinha: ({ ctx, destino, t, n }) => { const G = [0, 2, 4, 7, 9], k = n % 100; if (n >= 200) { sininho(ctx, destino, 91, t, 0.3, 0.032); sininho(ctx, destino, 86, t + 0.09, 0.5, 0.034); return; } if (n >= 100) { [74, 79, 83, 86].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.07, 0.6, 0.034)); return; } sininho(ctx, destino, 74 + G[k % 5] + 12 * Math.floor((k % 10) / 5), t, 0.42, 0.024); },
+  /** tonto de feliz: o giro que desce em roda e o "blup" */
+  peixeTonto: ({ ctx, destino, t }) => { for (let i = 0; i < 9; i++) tom(ctx, destino, { freq: 900 - i * 62, glide: 1120 - i * 66, quando: t + i * (0.07 + i * 0.006), dur: 0.07, vol: 0.05, tipo: 'triangle' }); tom(ctx, destino, { freq: 260, glide: 480, quando: t + 0.92, dur: 0.1, vol: 0.09 }); },
+  /** o peixe entediado: um bocejo de bolha */
+  peixeBoceja: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 240, glide: 420, quando: t, dur: 0.38, vol: 0.06, tipo: 'triangle', ataque: 0.1 }); tom(ctx, destino, { freq: 420, glide: 170, quando: t + 0.34, dur: 0.72, vol: 0.065, tipo: 'triangle', ataque: 0.06 }); tom(ctx, destino, { freq: 330, glide: 560, quando: t + 1.1, dur: 0.07, vol: 0.05 }); },
+  /** o patinho que diz "mu", e fica satisfeito */
+  mu: ({ ctx, destino, t }) => { for (const [d, v] of [[0, 1], [7, 0.45], [12, 0.3]] as const) { tom(ctx, destino, { freq: nota(53 + d) * 0.94, glide: nota(55 + d), quando: t, dur: 0.3, vol: 0.085 * v, tipo: 'sawtooth', ataque: 0.05, abafo: 720 }); tom(ctx, destino, { freq: nota(55 + d), glide: nota(50 + d), quando: t + 0.2, dur: 0.75, vol: 0.095 * v, tipo: 'sawtooth', ataque: 0.05, abafo: 560 }); } },
+  /** o globo do baile descendo: o carrilhão que abre e a roda de brilhos */
+  globoDoBaile: ({ ctx, destino, t }) => { [67, 71, 74, 79, 83, 86, 91].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.085, 1.3, 0.04)); chiado(ctx, destino, { quando: t, dur: 1.0, vol: 0.04, freq: 2400, glide: 7200, sustenta: 0.4 }); for (const m of [55, 62, 67, 71]) tom(ctx, destino, { freq: nota(m), quando: t + 0.66, dur: 0.9, vol: 0.035, tipo: 'triangle', ataque: 0.02 }); },
+  /** um bolotinha entrou no trenzinho: "piuí" de bolha */
+  trenzinho: ({ ctx, destino, t, n }) => { for (const [d, g] of [[0, 0], [0.13, 0]] as const) for (const k of [0, 4]) tom(ctx, destino, { freq: nota(77 + k + (n % 3) * 2 + g), quando: t + d, dur: d ? 0.2 : 0.09, vol: 0.036, ataque: 0.012 }); },
   koisinha: ({ ctx, destino, t, n }) => { [95, 88, 83].forEach((m, i) => tom(ctx, destino, { freq: nota(m - (n % 2) * 2), glide: nota(m - 7 - (n % 2) * 2), quando: t + i * 0.055, dur: 0.16 + i * 0.06, vol: 0.05 - i * 0.006 })); sininho(ctx, destino, 76 - (n % 2) * 2, t + 0.17, 0.5, 0.034); },
   sorteEsquisita: ({ ctx, destino, t, n }) => { [64, 68, 71, 70, 75, 76].forEach((m, i) => { tom(ctx, destino, { freq: nota(m), glide: nota(m + (i % 2 ? 1 : -1)), quando: t + i * 0.115, dur: 0.3, vol: 0.07, tipo: 'triangle' }); sininho(ctx, destino, m + 12 + (n % 2), t + i * 0.115 + 0.03, 0.45, 0.02); }); tom(ctx, destino, { freq: nota(52), glide: nota(53), quando: t + 0.72, dur: 0.9, vol: 0.07 }); },
   aguaDeVidro: ({ ctx, destino, t }) => { [96, 91, 88, 84, 79, 76, 72].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.13, 1.5, 0.036)); tom(ctx, destino, { freq: nota(48), glide: nota(43), quando: t, dur: 2.2, vol: 0.06 }); },

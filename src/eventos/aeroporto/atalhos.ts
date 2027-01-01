@@ -90,6 +90,8 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     if (params.has('avesso') && params.has('vazio')) return CENA_DO_VAZIO;
     // `&escuro`: direto na Cachoeira no Escuro
     if (params.has('avesso') && params.has('escuro')) return CENA_DO_ESCURO;
+    // `&danca`: na Villa Koisa, já no pesqueiro
+    if (params.has('avesso') && params.has('danca')) return 'villa-do-avesso';
     if (params.has('avesso') && params.has('koisa')) return 'villa-do-avesso';
     if (params.has('cachoeira')) return CENA_DA_CACHOEIRA;
     if (params.has('ofuro')) return CENA_DO_OFURO;

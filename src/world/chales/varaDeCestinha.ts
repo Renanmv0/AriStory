@@ -67,7 +67,7 @@ export class VaraDeCestinha {
   private readonly molhados = new Map<THREE.Material, THREE.Material>();
   private readonly a = new THREE.Vector3(); private readonly b = new THREE.Vector3(); private readonly q = new THREE.Quaternion(); private balanco = 0; private relogio = 0;
 
-  constructor(private readonly agua: AguaDoRio) {
+  constructor(private readonly agua: AguaDoRio, private readonly tinta: { agua: number; luz: number } = { agua: P.rioFundo, luz: P.rioCrista }) {
     const g = this.group; g.name = 'vara-de-cestinha'; g.visible = false;
     // o bambu: nasce na mão e aponta para o +Y dele, curvado para a ponta
     const f = new Forja(false), curva: Array<readonly [number, number, number]> = []; for (let i = 0; i <= 9; i++) { const k = i / 9; curva.push([0, -0.34 + k * (LONGO + 0.34), Math.pow(k, 2.6) * 0.2]); }
@@ -80,7 +80,7 @@ export class VaraDeCestinha {
     g.add(this.vara, this.linha, this.fio, this.boinha, this.cesta); for (const o of [this.linha, this.fio, this.cesta]) o.traverse((x) => { x.userData.semSombra = true; });
   }
   /** o mesmo material, visto através da água */
-  molhar(m: THREE.Material): THREE.Material { let q = this.molhados.get(m); if (!q) { q = mergulhar(m, { nivel: NIVEL.alto, agua: P.rioFundo, luz: P.rioCrista, tempo: this.agua.uniforms.uTempo, tinge: 0.26 }); this.molhados.set(m, q); } return q; }
+  molhar(m: THREE.Material): THREE.Material { let q = this.molhados.get(m); if (!q) { q = mergulhar(m, { nivel: NIVEL.alto, agua: this.tinta.agua, luz: this.tinta.luz, tempo: this.agua.uniforms.uTempo, tinge: 0.26 }); this.molhados.set(m, q); } return q; }
   molharTudo(o: THREE.Object3D): void { o.traverse((x) => { if (x instanceof THREE.Mesh) { x.material = Array.isArray(x.material) ? x.material.map((m) => this.molhar(m)) : this.molhar(x.material); x.castShadow = false; x.userData.semSombra = true; } }); }
 
   private esticar(m: THREE.Mesh, a: THREE.Vector3, b: THREE.Vector3, r: number): void { this.b.copy(b).sub(a); const L = this.b.length(); m.position.copy(a); m.quaternion.setFromUnitVectors(CIMA, this.b.divideScalar(Math.max(L, 0.001))); m.scale.set(r, L, r); m.visible = L > 0.01; }

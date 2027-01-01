@@ -25,3 +25,15 @@ body.pescando .touch button:not(.action-btn), body.pescando .hints, body.pescand
   .dica-da-pescaria { left: calc(12px + env(safe-area-inset-left)); top: calc(62px + env(safe-area-inset-top)); bottom: auto; transform: none; max-width: calc(100vw - 122px); padding: 7px 13px; font-size: 14px; text-align: left; }
 }
 @media (prefers-reduced-motion: reduce) { .placar-da-pescaria .achados img { animation: none; } }
+
+/* a Pescaria que Dança, na Villa Koisa (`eventos/avesso/pescariaQueDanca/`): a tinta de lá, as músicas que faltam e a missão do dia */
+.placar-da-pescaria.que-danca { background: rgba(38, 24, 96, 0.9); color: #f1ecff; box-shadow: 0 4px 16px rgba(13, 7, 48, 0.42), 0 0 0 2px rgba(152, 128, 255, 0.45); }
+.placar-da-pescaria.que-danca .achados { border-left-color: rgba(214, 200, 255, 0.28); }
+.dica-da-pescaria.que-danca { background: rgba(24, 13, 70, 0.8); }
+.missao-da-pescaria {
+  position: fixed; top: calc(66px + env(safe-area-inset-top)); left: calc(14px + env(safe-area-inset-left)); z-index: 40; box-sizing: border-box; max-width: min(320px, calc(100vw - 110px)); padding: 6px 13px; border-radius: 13px;
+  background: rgba(38, 24, 96, 0.86); color: #f1ecff; font-size: 14px; font-weight: 800; pointer-events: none; transition: opacity 0.5s, transform 0.5s;
+}
+.missao-da-pescaria.feita { background: #ffe08a; color: #3a1f6e; }
+.missao-da-pescaria.some { opacity: 0; transform: translateY(-6px); }
+@media (max-width: 720px) and (orientation: portrait) { .missao-da-pescaria { top: calc(58px + env(safe-area-inset-top)); left: calc(12px + env(safe-area-inset-left)); font-size: 13px; } .dica-da-pescaria.que-danca { top: auto; bottom: calc(24px + env(safe-area-inset-bottom)); max-width: calc(100vw - 108px); } }

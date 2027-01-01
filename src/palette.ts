@@ -4194,6 +4194,9 @@ export const PALETTE = {
   escuroPegada: 0xffc46b, escuroMinha: 0x62f2e2, escuroLume: 0xd8ff7a, escuroPreto: 0x150f3a, escuroRaiz: 0x4a2f63, escuroRaizClara: 0x8a5fa6, escuroAnel: 0xe9b27a, escuroTerra: 0x2a1c48, escuroVeia: 0x3fd8cf,
   escuroCapaA: 0x8c3f8f, escuroCapaB: 0x3f5fb8, escuroCapaC: 0x2f8f94, escuroCapaD: 0xb4567a, escuroPagina: 0xf3e6cf, escuroEstante: 0x3d2450, escuroEstanteClara: 0x5f3b74, escuroOuro: 0xe8b95a,
   escuroNuvem: 0xd9ccff, escuroNuvemFunda: 0x6f5cc0, escuroFronha: 0xf4ecff, escuroListra: 0x9fb4ff, escuroLua: 0xffe9b0, escuroEstrela: 0xffdf8a, escuroEstrelaFunda: 0xb98a4a, escuroTelha: 0x59376e, escuroParede: 0x8378b8, escuroJanela: 0xffd98a,
+  // (a Pescaria que Dança: o céu dentro do lago, a estrelinha, o globo e os achados)
+  dancaCeu: 0x1a1258, dancaCeuClaro: 0x4536b0, dancaPoeira: 0xb98cff, dancaEstrela: 0xffd25e, dancaEstrelaClara: 0xfff6d0, dancaRoda: 0x9fd8ff, dancaCheio: 0xff7fc8, dancaVazio: 0x3a2f86, dancaGlobo: 0xdcd4ff, dancaGloboClaro: 0xffffff, dancaGloboFundo: 0x8f84d8,
+  dancaMeiaA: 0xff7f9e, dancaMeiaB: 0xfff1e0, dancaMeiaC: 0x58b8c9, dancaPato: 0xfffaf0, dancaPatoMancha: 0x3d3450, dancaFocinho: 0xffa9bd, dancaSino: 0xf2b53a, dancaColher: 0xc3cbe0, dancaColherFunda: 0x8f99b8, dancaSete: 0xffb84a, dancaSeteFundo: 0xd9762f,
   // (os chaveiros esquisitos e a koisinha)
   esqPele: 0xf3b9a2, esqPeleFunda: 0xd98d7c, esqPeleClara: 0xffd6c4, esqAgua: 0x8fd6f2, esqAguaClara: 0xd6f3ff, esqMolho: 0x6f4bb8, esqMeia: 0xf6f1ff, esqLiga: 0xc23c50, esqChumbo: 0x8d93a6, esqChumboClaro: 0xc3c9d8,
   esqKoisa: 0x6a4fe0, esqKoisaClara: 0xa88cff, esqKoisaFunda: 0x3b2a9c, esqKoisaBarriga: 0x8ff0e0, esqPneu: 0x3a3448, esqMetal: 0x8a78d8, esqMetalRoxo: 0xc45ae0, esqMetalFinal: 0x54e6d4,
