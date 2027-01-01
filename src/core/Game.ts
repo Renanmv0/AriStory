@@ -84,6 +84,7 @@ import { CHAVE, MELHORIAS, ROSTO_DO_CLIENTE, TURNOS, comprarMelhoria, turnoAbert
 import type { ConteudoDaEscala, TurnoNaEscala } from '../ui/escalaDoWalter';
 import type { CharacterSpec } from '../characters/spec';
 import type { FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
+import { ChaveiroNaCintura } from '../characters/ChaveiroNaCintura';
 import type { JeitoDeSentar } from '../characters/CharacterRig';
 import type { Nuvem } from './nuvem/Nuvem';
 import { PainelDaConta } from '../ui/painelDaConta';
@@ -198,6 +199,8 @@ export class Game implements GameAPI {
     /** onde o jogo começa quando não há progresso salvo */
     private readonly cenaInicial = Object.keys(scenes)[0],
   ) {
+    // (o chaveiro da orelha toca sozinho na cintura, e nunca por cima de uma conversa)
+    ChaveiroNaCintura.aoTocar = (qual) => { if (!this.emDialogo()) this.audio.play(qual); };
     // peça parada não refaz a matriz a cada frame (ver o arquivo)
     matrizSoQuandoMexe();
     this.renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
@@ -519,7 +522,7 @@ export class Game implements GameAPI {
     // a pose livre e os patins da cena não sobrevivem a uma troca de cena
     this.player.rig.setPoseLivre(null);
     this.parceiro.rig.setPoseLivre(null);
-    for (const q of ['jogador', 'parceiro'] as const) { this.chaveiroFlutua(q, 0); this.chaveiroAcende(q, 0); }
+    for (const q of ['jogador', 'parceiro'] as const) { this.chaveiroFlutua(q, 0); this.chaveiroAcende(q, 0); this.arrepiarCabelo(q, 0); }
     this.patinsDaCena = false;
     this.maos.soltar(this.player, this.parceiro);
     this.coracoes.limpar();
@@ -2980,6 +2983,8 @@ export class Game implements GameAPI {
   poseLivreNaCena(quem: 'jogador' | 'parceiro', p: PoseLivre | null): void {
     (quem === 'jogador' ? this.player : this.parceiro).rig.setPoseLivre(p);
   }
+
+  arrepiarCabelo(quem: 'jogador' | 'parceiro', k: number): void { (quem === 'jogador' ? this.player : this.parceiro).rig.arrepiar(k); }
 
   moverNaCena(quem: 'jogador' | 'parceiro', x: number, y: number, z: number, giro: number): void {
     const c = quem === 'jogador' ? this.player : this.parceiro;

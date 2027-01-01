@@ -86,7 +86,7 @@ export class BolotaDaVez {
 }
 
 /** o DISCO com alguma coisa em relevo dos dois lados */
-function disco(r: number, grosso: number, tampa: THREE.Material, beira: THREE.Material, desenho: (lado: 1 | -1) => THREE.Object3D): THREE.Group {
+export function disco(r: number, grosso: number, tampa: THREE.Material, beira: THREE.Material, desenho: (lado: 1 | -1) => THREE.Object3D): THREE.Group {
   const g = new THREE.Group();
   por(g, new THREE.CylinderGeometry(r, r, grosso, 28, 1, true).rotateX(Math.PI / 2), beira);
   for (const s of [1, -1] as const) { const f = por(g, new THREE.CircleGeometry(r, 28), tampa, 0, 0, s * grosso / 2); if (s < 0) f.rotation.y = Math.PI; const d = desenho(s); d.position.z += s * grosso / 2; if (s < 0) d.rotation.y = Math.PI; g.add(d); }

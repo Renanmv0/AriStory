@@ -45,6 +45,13 @@ export type SomNome =
   | 'tropecinho'
   | 'bafoDeCogumelo'
   | 'molaDeCogumelo'
+  | 'roncoDoCogumelao'
+  | 'cocega'
+  | 'puxaOAr'
+  | 'passou'
+  | 'espirrao'
+  | 'koisinha'
+  | 'sorteEsquisita'
   | 'aguaDeVidro'
   | 'cairPraCima'
   | 'bolotaNaPalha'
@@ -362,6 +369,14 @@ export const EFEITOS: Record<SomNome, Receita> = {
   tropecinho: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: nota(81), glide: nota(64), quando: t, dur: 0.13, vol: 0.05, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(48), glide: nota(41), quando: t + 0.13, dur: 0.1, vol: 0.085 }); chiado(ctx, destino, { quando: t + 0.13, dur: 0.1, vol: 0.06, freq: 600 }); },
   bafoDeCogumelo: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 0.85, vol: 0.16, freq: 380, glide: 1500, sustenta: 0.25 }); tom(ctx, destino, { freq: nota(38), glide: nota(50), quando: t, dur: 0.5, vol: 0.1 }); [79, 84, 88, 91].forEach((m, i) => sininho(ctx, destino, m, t + 0.18 + i * 0.07, 0.6, 0.028)); },
   molaDeCogumelo: ({ ctx, destino, t, n }) => { const b = n % 2 ? 50 : 45; tom(ctx, destino, { freq: nota(b), glide: nota(b + 19), quando: t, dur: 0.3, vol: 0.12, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(b - 7), glide: nota(b), quando: t, dur: 0.16, vol: 0.12 }); chiado(ctx, destino, { quando: t, dur: 0.14, vol: 0.05, freq: 420 }); },
+  // O COGUMELÃO (`docs/O-AVESSO.md`, §11): o ronco gordo, a pena no nariz, o "a… a… A…" que sobe com o `n`, o alívio, o espirro; e a moeda de lá, que é a de cá tocada ao contrário
+  roncoDoCogumelao: ({ ctx, destino, t, n }) => { chiado(ctx, destino, { quando: t, dur: 1.5, vol: 0.11, freq: 170, glide: 420, sustenta: 0.5 }); for (let i = 0; i < 9; i++) tom(ctx, destino, { freq: nota(31 + (n % 2)) * (1 + i * 0.03), quando: t + i * 0.13, dur: 0.1, vol: 0.03 + i * 0.004, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(74), glide: nota(62), quando: t + 1.7, dur: 0.75, vol: 0.028 }); },
+  cocega: ({ ctx, destino, t, n }) => { for (let i = 0; i < 4; i++) { chiado(ctx, destino, { quando: t + i * 0.07, dur: 0.06, vol: 0.05, freq: 3200 + ((i + n) % 3) * 900 }); tom(ctx, destino, { freq: nota(88 + ((i * 3 + n) % 4) * 2), glide: nota(91 + ((i + n) % 3)), quando: t + i * 0.07, dur: 0.045, vol: 0.02 }); } },
+  puxaOAr: ({ ctx, destino, t, n }) => { const k = n % 3, b = 45 + k * 5, d = 0.55 + k * 0.28; tom(ctx, destino, { freq: nota(b), glide: nota(b + 9), quando: t, dur: d * 1.5, vol: 0.1, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(b + 12), glide: nota(b + 21), quando: t, dur: d, vol: 0.035 }); chiado(ctx, destino, { quando: t, dur: d * 1.2, vol: 0.11 + k * 0.03, freq: 300, glide: 1700 + k * 600, sustenta: 0.6 }); },
+  passou: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 1.1, vol: 0.12, freq: 900, glide: 260, sustenta: 0.3 }); tom(ctx, destino, { freq: nota(55), glide: nota(43), quando: t, dur: 0.9, vol: 0.07 }); },
+  espirrao: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: nota(50), glide: nota(69), quando: t, dur: 0.12, vol: 0.12, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(62), glide: nota(33), quando: t + 0.1, dur: 0.5, vol: 0.16, tipo: 'triangle' }); tom(ctx, destino, { freq: nota(38), glide: nota(26), quando: t + 0.1, dur: 0.7, vol: 0.17 }); chiado(ctx, destino, { quando: t + 0.09, dur: 1.5, vol: 0.26, freq: 2600, glide: 320, sustenta: 0.3 }); chiado(ctx, destino, { quando: t + 0.1, dur: 0.3, vol: 0.14, freq: 5200, glide: 2000 }); [91, 88, 84, 79, 76, 72].forEach((m, i) => sininho(ctx, destino, m, t + 0.5 + i * 0.1, 0.5, 0.02)); },
+  koisinha: ({ ctx, destino, t, n }) => { [95, 88, 83].forEach((m, i) => tom(ctx, destino, { freq: nota(m - (n % 2) * 2), glide: nota(m - 7 - (n % 2) * 2), quando: t + i * 0.055, dur: 0.16 + i * 0.06, vol: 0.05 - i * 0.006 })); sininho(ctx, destino, 76 - (n % 2) * 2, t + 0.17, 0.5, 0.034); },
+  sorteEsquisita: ({ ctx, destino, t, n }) => { [64, 68, 71, 70, 75, 76].forEach((m, i) => { tom(ctx, destino, { freq: nota(m), glide: nota(m + (i % 2 ? 1 : -1)), quando: t + i * 0.115, dur: 0.3, vol: 0.07, tipo: 'triangle' }); sininho(ctx, destino, m + 12 + (n % 2), t + i * 0.115 + 0.03, 0.45, 0.02); }); tom(ctx, destino, { freq: nota(52), glide: nota(53), quando: t + 0.72, dur: 0.9, vol: 0.07 }); },
   aguaDeVidro: ({ ctx, destino, t }) => { [96, 91, 88, 84, 79, 76, 72].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.13, 1.5, 0.036)); tom(ctx, destino, { freq: nota(48), glide: nota(43), quando: t, dur: 2.2, vol: 0.06 }); },
   cairPraCima: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: nota(50), glide: nota(86), quando: t, dur: 1.5, vol: 0.05, tipo: 'sine' }); chiado(ctx, destino, { quando: t, dur: 1.6, vol: 0.09, freq: 300, glide: 2600, sustenta: 0.5 }); chiado(ctx, destino, { quando: t, dur: 0.3, vol: 0.09, freq: 900, glide: 300 }); },
   abracoNoOfuro: ({ ctx, destino, t, n }) => { const nivel = n % 100, seg = Math.floor(n / 100), G = [0, 2, 4, 7, 9], m = (i: number): number => 64 + G[i % 5] + 12 * Math.floor(i / 5), b = Math.min(12, Math.floor(nivel * 0.5) + Math.max(0, seg - 1) * 2), k = nivel / 10; tom(ctx, destino, { freq: 300 - k * 140, glide: 620 - k * 260, quando: t, dur: 0.09, vol: 0.1, tipo: 'triangle' }); [0, 2, 4].slice(0, seg > 1 || nivel > 4 ? 3 : 2).forEach((d, i) => sininho(ctx, destino, m(b + d), t + 0.03 + i * 0.05, 0.3 + k * 0.35, 0.06)); if (nivel > 5) tom(ctx, destino, { freq: nota(40 + G[nivel % 5]), quando: t + 0.02, dur: 0.4, vol: 0.09, tipo: 'sine' }); },

@@ -244,7 +244,8 @@ export class GritoNoAr {
   private readonly textura: THREE.CanvasTexture;
   private resta = 0;
   private vida = 0;
-  private escalaBase = 0.9;
+  /** o tamanho do balão no mundo */
+  escalaBase = 0.9;
 
   constructor(private readonly corDoContorno: number = P.gritoContorno) {
     this.canvas = document.createElement('canvas');

@@ -84,6 +84,8 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     // `&avesso&koisa`: direto do lado de lá
     // `&fechada`: com a roda de cogumelos já inteira (a primeira visita feita)
     if (params.has('avesso') && params.has('fechada')) { g.setFlag(RODA_FUGIU); g.setFlag(RODA_FECHADA); }
+    // `&koisinhas=20`: a bolsa cheia, para testar o Cogumelão e os minigames de lá
+    if (params.has('avesso') && params.has('koisinhas')) g.ganharKoisinhas((Number(params.get('koisinhas')) || 20) - g.avesso().koisinhas);
     if (params.has('avesso') && params.has('koisa')) return 'villa-do-avesso';
     if (params.has('cachoeira')) return CENA_DA_CACHOEIRA;
     if (params.has('ofuro')) return CENA_DO_OFURO;

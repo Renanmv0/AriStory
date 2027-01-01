@@ -4194,6 +4194,7 @@ export const PALETTE = {
   esqPele: 0xf3b9a2, esqPeleFunda: 0xd98d7c, esqPeleClara: 0xffd6c4, esqAgua: 0x8fd6f2, esqAguaClara: 0xd6f3ff, esqMolho: 0x6f4bb8, esqMeia: 0xf6f1ff, esqLiga: 0xc23c50, esqChumbo: 0x8d93a6, esqChumboClaro: 0xc3c9d8,
   esqKoisa: 0x6a4fe0, esqKoisaClara: 0xa88cff, esqKoisaFunda: 0x3b2a9c, esqKoisaBarriga: 0x8ff0e0, esqPneu: 0x3a3448, esqMetal: 0x8a78d8, esqMetalRoxo: 0xc45ae0, esqMetalFinal: 0x54e6d4,
   esqPeleAri: 0xf2cfb2, esqPeleRenan: 0xefc8a4, esqOlhoAri: 0x4a3328, esqCabeloAri: 0x8f5c33, esqCabeloAriLuz: 0xa9713f, esqCabeloRenan: 0x1f1712, esqCabeloRenanLuz: 0x3a2d26, esqCamisaAri: 0xf8f5f0, esqCamisaRenan: 0x8d8f97, esqMoletom: 0x25262d, esqAboboraBlush: 0xff6f5e,
+  cogumelao: 0xd9ccff, cogumelaoFundo: 0x9c86d8, cogumelaoRosa: 0xf0a8dc, cogumelaoNariz: 0xff9ccf, cogumelaoChapeu: 0x8a3fc9, cogumelaoChapeuFundo: 0x4d2392, cogumelaoPinta: 0xe9defc, cogumelaoBoca: 0x3a1747, cogumelaoLinha: 0x4a2c6e, cogumelaoLingua: 0xe0609c, cogumelaoGorro: 0x3f6fd8, cogumelaoGorroListra: 0xe6ecff, cogumelaoPompom: 0xfff2c8, cogumelaoBota: 0xc2387e, cogumelaoSola: 0x5a2350, cogumelaoMeia: 0xf3eaff, pintaAzul: 0x58c8ff, pintaRoxa: 0xe070ff, pintaFinal: 0xf6fff8, penaDoAvesso: 0xff7fd6, penaDoAvessoFunda: 0x8a4fe0, bolotaPreta: 0x1b1430,
   koisinha: 0x3a2f9e, koisinhaBeira: 0x1e1760, koisinhaCoracao: 0xff6fd0, koisinhaOlho: 0xcfc4ff,
   cogumeloAzul: 0x4f7dff,
   cogumeloLilas: 0xa45cff,

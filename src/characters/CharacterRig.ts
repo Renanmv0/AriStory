@@ -837,6 +837,14 @@ export class CharacterRig {
     });
   }
 
+  private penteado: Array<{ o: THREE.Object3D; p: THREE.Vector3; e: THREE.Vector3 }> | null = null;
+  /** o cabelo EM PÉ (0 o de sempre, 1 arrepiado para trás): o vento do espirro do Cogumelão */
+  arrepiar(k: number): void {
+    if (k <= 0) { this.penteado?.forEach(({ o, p, e }) => { o.position.copy(p); o.scale.copy(e); }); this.penteado = null; return; }
+    this.penteado ??= this.cabelo.map((o) => ({ o, p: o.position.clone(), e: o.scale.clone() }));
+    this.penteado.forEach(({ o, p, e }, i) => { const alto = Math.max(0, p.y) + 0.04; o.position.set(p.x * (1 + 0.12 * k), p.y + k * (0.05 + alto * 0.5 + (i % 3) * 0.02), p.z - k * (0.04 + alto * 0.45)); o.scale.set(e.x, e.y * (1 + k * 0.3), e.z); });
+  }
+
   // ------------------------------------------------------------------ cabelo
 
   private buildHair(headR: number): void {

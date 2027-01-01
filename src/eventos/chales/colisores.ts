@@ -2,7 +2,7 @@ import type { WorldBuilder } from '../../world/WorldBuilder';
 import { colisoresDoEstacionamento } from '../../world/chales/estacionamentoDeTerra';
 import { RODA } from '../../world/chales/cantinhos';
 import { TRONCOS_CAIDOS } from '../../world/chales/floresta';
-import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LIMITES, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, RODA_DA_VOVO, S, VIP, daVovo, doRio, doVip, naAgua, noRio, pisoEm } from '../../world/chales/planta';
+import { BARRANCO, CASA, CHALES, EIXO_DA_BARRAGEM, EIXO_DA_PONTE, LIMITES, LUGARES, PEDRAS_DE_PULAR, PONTE, RODA_DA_SORTE, RODA_DA_VOVO, S, VIP, daVovo, doRio, doVip, naAgua, noRio, noVovo, pisoEm } from '../../world/chales/planta';
 import { RECEPCAO, naRecepcao } from '../../world/chales/recepcao';
 import { LAMPIOES } from '../../world/chales/trilhas';
 import { PESQUEIRO, TOPO_DO_PESQUEIRO, noPesqueiro } from '../../world/chales/pesqueiro';
@@ -31,12 +31,15 @@ export function pisoDosChales(x: number, z: number): number {
   return pisoEm(x, z);
 }
 
+/** do lado de lá não há roda d'água, nem o deque dela: pisa-se na grama */
+export function pisoDoAvesso(x: number, z: number): number { const D = RODA_DA_SORTE.deque, dentro = (a: number, b: number): boolean => a > D.x0 - 0.15 && a < D.x1 + 0.15 && b > D.z0 - 0.15 && b < D.z1 + 0.15; return dentro(x, z) || dentro(...noVovo(x, z)) ? 0 : pisoDosChales(x, z); }
+
 /** a caixa comprida de (x0, z0) a (x1, z1) */
 function muro(w: WorldBuilder, x0: number, z0: number, x1: number, z1: number, meia = 0.12): void { w.blockBox((x0 + x1) / 2, (z0 + z1) / 2, Math.hypot(x1 - x0, z1 - z0) / 2, meia, Math.atan2(z1 - z0, x1 - x0)); }
 const daPonte = (a: number, b: number): [number, number] => [EIXO_DA_PONTE.x + EIXO_DA_PONTE.ux * a - EIXO_DA_PONTE.uz * b, EIXO_DA_PONTE.z + EIXO_DA_PONTE.uz * a + EIXO_DA_PONTE.ux * b];
 const doCais = (a: number, b: number): [number, number] => [CAIS.x + CAIS.ux * a - CAIS.uz * b, CAIS.z + CAIS.uz * a + CAIS.ux * b];
 
-export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<readonly [number, number, number]>): void {
+export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<readonly [number, number, number]>, semRodas = false): void {
   // ---- a beira do rio, dos dois lados
   const L = PONTE.largura / 2, passo = 0.9;
   for (const lado of [1, -1] as const) for (let s = S.cachoeira - 2; noRio(s).z < 38; s += passo) {
@@ -90,7 +93,7 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
   w.blockBox(LUGARES.rede.x, LUGARES.rede.z, 1.75, 0.55, -LUGARES.rede.giro);
   // ---- a roda d'água: a beira do deque com a corda, o castor de madeira, o poste do caracol, o ninho e o lampião
   // (e a da vovó, a mesma máquina noutro trecho do rio)
-  const D = RODA_DA_SORTE; for (const [no, giro] of [[(x: number, z: number): [number, number] => [x, z], 0], [daVovo, RODA_DA_VOVO.giro]] as const) {
+  const D = RODA_DA_SORTE; if (!semRodas) for (const [no, giro] of [[(x: number, z: number): [number, number] => [x, z], 0], [daVovo, RODA_DA_VOVO.giro]] as const) {
     const caixa = (x: number, z: number, a: number, b: number): void => w.blockBox(...no(x, z), a, b, -giro), bola = (x: number, z: number, r: number): void => w.blockCircle(...no(x, z), r);
     caixa(D.deque.x0 + 0.05, -5.0, 0.2, 1.55); bola(D.totem.x, D.totem.z, 0.5); bola(D.poste.x, D.poste.z, 0.55); bola(D.ninho.x, D.ninho.z, 0.34); bola(D.deque.x1 - 0.12, D.deque.z0 + 0.12, 0.14); caixa(3.52, -5.2, 0.22, 0.75); caixa(D.deque.x1 - 1.0, D.deque.z0 + 0.14, 0.7, 0.16);
   }

@@ -835,6 +835,8 @@ export interface GameAPI {
   avesso(): { koisinhas: number; cocegas: number; repetidos: number; doDia: boolean };
   ganharKoisinhas(n: number): number;
   pegarKoisinhaDoDia(): boolean;
+  /** o cabelo em pé, para trás (0 o de sempre, 1 todo arrepiado) */
+  arrepiarCabelo(quem: 'jogador' | 'parceiro', k: number): void;
   /** gasta uma koisinha na cócega e já guarda o chaveiro que voou; `null` sem koisinha */
   fazerCocega(): OQueEspirrou | null;
   /** já pagaram por esta peça (ou ela já está com quem joga)? */

@@ -1,6 +1,7 @@
 import './cartaoDaSorte.css';
 import { fichaDeMadeira, moedinhaDoRio } from '../world/chales/bolotas';
 import { NOME_DA_RARIDADE, type RaridadeDoChaveiro } from '../world/chaveirosData';
+import { koisinha } from '../world/avesso/koisinha';
 import { retratoDe } from '../world/retrato';
 
 /**
@@ -10,16 +11,19 @@ import { retratoDe } from '../world/retrato';
 export const retratoDaFicha = (): string => retratoDe('ficha-de-madeira', () => fichaDeMadeira(1), -0.35);
 export const retratoDaMoedinha = (): string => retratoDe('moedinha-do-rio', () => moedinhaDoRio(1), -0.35);
 
+export const retratoDaKoisinha = (): string => retratoDe('koisinha', () => koisinha(1), -0.35);
+
 const novo = (classe: string, html: string): HTMLElement => { const e = document.createElement('div'); e.className = classe; e.innerHTML = html; document.body.appendChild(e); return e; };
 
-export interface DadosDoCartao { nome: string; raridade: RaridadeDoChaveiro; novo: boolean; /** quantos deste agora, e as moedinhas que o repetido virou */ vezes: number; moedinhas: number }
+export interface DadosDoCartao { nome: string; raridade: RaridadeDoChaveiro; novo: boolean; /** quantos deste agora, e as moedinhas que o repetido virou */ vezes: number; moedinhas: number; /** (do lado de lá) o nome do grau, e o que dizer do repetido no lugar das moedinhas */ grau?: string; repetido?: string }
 /** mostra o cartão; resolve no toque (ou no E), depois que deu tempo de ler */
 export function cartaoDaSorte(d: DadosDoCartao): Promise<void> {
-  const e = novo(`cartao-da-sorte ${d.raridade}`, `<b></b><span class="raridade">${NOME_DA_RARIDADE[d.raridade]}</span><span class="nota"></span><i>toque para continuar</i>`);
+  const e = novo(`cartao-da-sorte ${d.raridade}${d.grau ? ' de-la' : ''}`, `<b></b><span class="raridade">${d.grau ?? NOME_DA_RARIDADE[d.raridade]}</span><span class="nota"></span><i>toque para continuar</i>`);
   e.setAttribute('role', 'status');
   e.querySelector('b')!.textContent = d.nome;
   const nota = e.querySelector<HTMLElement>('.nota')!;
   if (d.novo) nota.textContent = 'novo na coleção';
+  else if (d.repetido) { nota.classList.add('repetido'); nota.innerHTML = `<img alt="" src="${retratoDaKoisinha()}">`; nota.append(d.repetido); }
   else { nota.classList.add('repetido'); nota.innerHTML = `<img alt="" src="${retratoDaMoedinha()}">`; nota.append(`+${d.moedinhas} ${d.moedinhas === 1 ? 'moedinha' : 'moedinhas'} (repetido, já são ${d.vezes})`); }
   return new Promise((pronto) => {
     const desde = performance.now(), fim = (ev: Event): void => {
@@ -43,6 +47,13 @@ export function mostrarBolsa(d: { fichas: number; moedinhas: number } | null): v
   bolsa ??= novo('bolsa-da-sorte', `<span title="fichas"><img alt="fichas" src="${retratoDaFicha()}"><b></b></span><span title="moedinhas"><img alt="moedinhas" src="${retratoDaMoedinha()}"><b></b></span>`);
   bolsa.classList.remove('de-passagem');
   [d.fichas, d.moedinhas].forEach((n, i) => { const b = bolsa!.querySelectorAll('b')[i], s = String(n); if (b.textContent !== s) { const mudou = b.textContent !== ''; b.textContent = s; if (mudou) { const q = b.parentElement!; q.classList.remove('mudou'); void q.offsetWidth; q.classList.add('mudou'); } } });
+}
+
+/** a bolsa do lado de lá: só as koisinhas (uma não compra a outra) */
+let deLa: HTMLElement | null = null, guardaDeLa = 0;
+export function mostrarKoisinhas(n: number | null, segundos = 0): void {
+  clearTimeout(guardaDeLa); if (n === null) { deLa?.remove(); deLa = null; return; } deLa ??= novo('bolsa-da-sorte de-la', `<span title="koisinhas"><img alt="koisinhas" src="${retratoDaKoisinha()}"><b></b></span>`); deLa.classList.toggle('de-passagem', segundos > 0);
+  const b = deLa.querySelector('b')!, s = String(n); if (b.textContent !== s) { const mudou = b.textContent !== ''; b.textContent = s; if (mudou) { const q = b.parentElement!; q.classList.remove('mudou'); void q.offsetWidth; q.classList.add('mudou'); } } if (segundos) guardaDeLa = window.setTimeout(() => mostrarKoisinhas(null), segundos * 1000);
 }
 
 /** um clarão creme que some sozinho: esconde o pulo da animação */
