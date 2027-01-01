@@ -17,6 +17,9 @@ const retratoDaBoia = (): string => retratoDe('boia-da-subida', () => { const m 
 
 export interface Resultado { metros: number; recorde: number; bateu: boolean; fichas: ReadonlyArray<{ quantas: number; porque: string }>; /** quantas a dupla tem agora, com estas */ naBolsa: number; missao: { texto: string; feita: boolean; agora: boolean; quanto: string }; quase: string }
 
+/** o que muda quando o placar é o da Cachoeira no Escuro: a roupa, a moeda, e a LUZ do chaveiro no lugar da boia e das escamas */
+export interface OutroPlacar { classe: string; moeda: () => string; um: string; dois: string; luz: () => string }
+
 export class PlacarDaCachoeira {
   private readonly e = el('div', 'placar-da-cachoeira');
   private readonly metros = el('b', 'metros', '0');
@@ -30,9 +33,14 @@ export class PlacarDaCachoeira {
   private readonly painel = el('div', 'fim-da-cachoeira');
   private antes = { m: -1, e: -1, b: true, f: -1 };
 
-  constructor() {
+  private readonly claro = el('i', ''); private readonly luzes = el('span', 'luz');
+  /** uma moeda, no retrato e no nome dela */
+  private readonly moeda: () => string; private readonly nome: (n: number) => string;
+
+  constructor(o: OutroPlacar | null = null) {
+    this.moeda = o?.moeda ?? retratoDaFicha; this.nome = (n) => (n === 1 ? o?.um ?? 'ficha' : o?.dois ?? 'fichas'); if (o) for (const q of [this.e, this.dica, this.missao, this.painel]) q.classList.add(o.classe);
     const esq = el('div', 'lado esquerdo'), meio = el('div', 'meio'), dir = el('div', 'lado direito'), leque = el('span', 'escamas'); for (let i = 0; i < ESCAMAS_DA_CARPA; i++) { const g = foto(retratoDaEscama(), 'falta'); leque.appendChild(g); this.escamas.push(g); }
-    esq.append(this.boia, leque); const m = el('span', 'numero'); m.append(this.metros, el('small', '', 'm')); meio.append(m, this.sub); this.fichas.append(foto(retratoDaFicha()), this.conta); dir.append(this.fichas); this.e.append(esq, meio, dir); document.body.append(this.e, this.dica, this.missao);
+    if (o) { const b = el('b', ''); b.append(this.claro); this.luzes.append(foto(o.luz()), b); esq.append(this.luzes); } else esq.append(this.boia, leque); const m = el('span', 'numero'); m.append(this.metros, el('small', '', 'm')); meio.append(m, this.sub); this.fichas.append(foto(this.moeda()), this.conta); dir.append(this.fichas); this.e.append(esq, meio, dir); document.body.append(this.e, this.dica, this.missao);
   }
   /** o alvo que está escrito embaixo dos metros */
   alvo(texto: string): void { if (this.sub.textContent !== texto) this.sub.textContent = texto; }
@@ -42,6 +50,8 @@ export class PlacarDaCachoeira {
     if (a.b !== boia) { this.boia.classList.toggle('gasta', !boia); if (boia) this.bate(this.boia); a.b = boia; }
     if (a.f !== fichas) { this.conta.textContent = String(fichas); this.fichas.classList.toggle('nenhuma', !fichas); if (fichas) this.bate(this.fichas); a.f = fichas; }
   }
+  /** quanto de luz resta (0 a 1), e se ela acabou de crescer */
+  luz(k: number, cresceu: boolean): void { this.claro.style.transform = `scaleX(${Math.max(0, k).toFixed(3)})`; this.luzes.classList.toggle('pouca', k < 0.28); if (cresceu) this.bate(this.luzes); }
   private bate(e: Element): void { e.classList.remove('bate'); void (e as HTMLElement).offsetWidth; e.classList.add('bate'); }
   dizer(texto: string | null): void { this.dica.classList.toggle('some', !texto); if (texto) this.dica.textContent = texto; }
   aMissao(texto: string | null, feita = false): void { this.missao.classList.toggle('some', !texto); if (texto) { this.missao.replaceChildren(el('small', '', feita ? 'Missão do dia, feita' : 'Missão do dia'), el('span', '', texto)); this.missao.classList.toggle('feita', feita); } }
@@ -51,7 +61,7 @@ export class PlacarDaCachoeira {
   /** o resultado: `true` é de novo */
   fim(r: Resultado): Promise<boolean> {
     const c = el('div', 'cartao'), n = el('div', 'numero'); n.append(el('b', '', String(r.metros)), el('small', '', 'metros')); c.append(n, el('p', r.bateu ? 'recorde novo' : 'recorde', r.bateu ? 'Recorde novo!' : r.quase || `O recorde é ${r.recorde} m`));
-    const f = el('ul', 'ganhos'); let i = 0; for (const x of r.fichas) for (let k = 0; k < x.quantas; k++) { const li = el('li', ''); li.append(foto(retratoDaFicha()), el('span', '', x.porque)); li.style.animationDelay = `${0.25 + i++ * 0.14}s`; f.append(li); } if (!i) f.append(el('li', 'vazio', 'Nenhuma ficha desta vez')); c.append(f, el('p', 'na-bolsa', `Na bolsa: ${r.naBolsa} ${r.naBolsa === 1 ? 'ficha' : 'fichas'}`));
+    const f = el('ul', 'ganhos'); let i = 0; for (const x of r.fichas) for (let k = 0; k < x.quantas; k++) { const li = el('li', ''); li.append(foto(this.moeda()), el('span', '', x.porque)); li.style.animationDelay = `${0.25 + i++ * 0.14}s`; f.append(li); } if (!i) f.append(el('li', 'vazio', `Nenhuma ${this.nome(1)} desta vez`)); c.append(f, el('p', 'na-bolsa', `Na bolsa: ${r.naBolsa} ${this.nome(r.naBolsa)}`));
     const m = el('p', `missao${r.missao.feita ? ' feita' : ''}`); m.append(el('small', '', r.missao.agora ? 'Missão do dia, feita agora' : r.missao.feita ? 'Missão do dia, feita' : 'Missão do dia'), el('span', '', r.missao.texto), el('i', '', r.missao.quanto)); c.append(m);
     const b = el('div', 'botoes'), sim = el('button', 'de-novo', 'De novo!') as HTMLButtonElement, nao = el('button', 'chega', 'Chega por hoje') as HTMLButtonElement; b.append(sim, nao); c.append(b); this.painel.replaceChildren(c); document.body.append(this.painel); this.dizer(null); this.aMissao(null);
     return new Promise((pronto) => {

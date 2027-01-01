@@ -2794,8 +2794,8 @@ export class Game implements GameAPI {
    * na tela — é justamente enquanto os dois conversam que dá vontade de virar
    * a cabeça para ver o parque.
    */
-  gestosNaCena(ligar: boolean): void {
-    this.input.ligarGestos(ligar);
+  gestosNaCena(ligar: boolean, toque: 'cima' | 'baixo' = 'cima'): void {
+    this.input.ligarGestos(ligar, toque);
   }
 
   gesto(): 'cima' | 'baixo' | 'esquerda' | 'direita' | null {

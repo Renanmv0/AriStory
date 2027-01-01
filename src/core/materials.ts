@@ -224,6 +224,10 @@ export function translucido(mat: THREE.Material, opacidade = 0.28): THREE.Materi
   return t;
 }
 
+/** LUZ EM FORMA: a mesma luz somada da `luzNoChao`, sem o degradê redondo: a luz tem o contorno da geometria (as pegadas acesas da Cachoeira no Escuro) */
+let luzCrua: THREE.MeshBasicMaterial | null = null;
+export const luzEmForma = (): THREE.MeshBasicMaterial => (luzCrua ??= new THREE.MeshBasicMaterial({ transparent: true, blending: THREE.AdditiveBlending, depthWrite: false, fog: false }));
+
 /**
  * A LUZ DE ENFEITE (a lanterninha e o varal de luzinhas da estufa): luz que se
  * VÊ, sem luz de verdade no motor. Duas peças:

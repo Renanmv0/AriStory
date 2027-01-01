@@ -52,6 +52,7 @@ export type SomNome =
   | 'espirrao'
   | 'encolheu' | 'tinaFoiEmbora'
   | 'koisinha'
+  | 'pegadaDeLuz' | 'aguaSobe' | 'pedraRi' | 'bolhaDeAndar' | 'soninho' | 'chamaNoEscuro'
   | 'sorteEsquisita'
   | 'aguaDeVidro'
   | 'cairPraCima'
@@ -383,6 +384,21 @@ export const EFEITOS: Record<SomNome, Receita> = {
   },
   /** a corda estica e a tina vai embora para cima */
   tinaFoiEmbora: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 92, glide: 132, quando: t, dur: 0.16, vol: 0.12, tipo: 'triangle' }); tom(ctx, destino, { freq: 210, glide: 1180, quando: t + 0.12, dur: 1.0, vol: 0.07, tipo: 'sine' }); chiado(ctx, destino, { quando: t + 0.12, dur: 0.9, vol: 0.06, freq: 420, glide: 2600, sustenta: 0.4 }); },
+  // A CACHOEIRA NO ESCURO (`docs/O-AVESSO.md`, §11): a trilha é uma melodia. Cada pedra que o guia acende é uma nota (`n`, o passo), e quem joga responde com a mesma, uma oitava abaixo (100 a mais; 200 a mais é pedra fria, só o pé)
+  pegadaDeLuz: ({ ctx, destino, t, n }) => {
+    const M = [0, 2, 4, 2, 5, 4, 2, 1, 0, 2, 3, 5, 4, 3, 2, 1], G = [0, 2, 4, 7, 9], i = M[n % 100 % 16], m = 72 + G[i % 5] + 12 * Math.floor(i / 5); if (n >= 200) { chiado(ctx, destino, { quando: t, dur: 0.05, vol: 0.05, freq: 900, glide: 480 }); tom(ctx, destino, { freq: 210, glide: 140, quando: t, dur: 0.05, vol: 0.045 }); return; }
+    if (n >= 100) { sininho(ctx, destino, m - 12, t, 0.5, 0.062); tom(ctx, destino, { freq: 240, glide: 170, quando: t, dur: 0.05, vol: 0.04 }); return; } sininho(ctx, destino, m, t, 0.62, 0.03);
+  },
+  /** a água que SOBE pega os dois: o "blub" do mergulho, e a carona para cima */
+  aguaSobe: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 300, glide: 105, quando: t, dur: 0.2, vol: 0.13 }); chiado(ctx, destino, { quando: t, dur: 0.3, vol: 0.12, freq: 1300, glide: 480 }); chiado(ctx, destino, { quando: t + 0.32, dur: 1.15, vol: 0.1, freq: 420, glide: 2400, sustenta: 0.5 }); [0, 0.13, 0.25, 0.36, 0.46, 0.55, 0.63].forEach((d, i) => tom(ctx, destino, { freq: 260 + i * 70, glide: 420 + i * 105, quando: t + 0.34 + d, dur: 0.07, vol: 0.05 - i * 0.003 })); },
+  /** a pedra era um cogumelinho: seis risadinhas que sobem */
+  pedraRi: ({ ctx, destino, t, n }) => { for (let i = 0; i < 6; i++) { const m = 79 + [0, 3, 1, 5, 3, 8][i] + (n % 2) * 2; tom(ctx, destino, { freq: nota(m), glide: nota(m + 4), quando: t + i * 0.085, dur: 0.06, vol: 0.055, tipo: 'triangle' }); } tom(ctx, destino, { freq: nota(50), glide: nota(69), quando: t, dur: 0.24, vol: 0.09, tipo: 'triangle' }); },
+  /** a bolha entre um andar e o outro: incha, desce (as notas descem com ela) e estoura na chegada */
+  bolhaDeAndar: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: 130, glide: 470, quando: t, dur: 0.5, vol: 0.09 }); [84, 81, 79, 76, 74, 72, 69, 67].forEach((m, i) => sininho(ctx, destino, m, t + 0.5 + i * 0.34, 1.1, 0.036)); chiado(ctx, destino, { quando: t + 0.4, dur: 2.9, vol: 0.05, freq: 1500, glide: 380, sustenta: 0.6 }); tom(ctx, destino, { freq: 620, glide: 1500, quando: t + 3.5, dur: 0.06, vol: 0.09 }); chiado(ctx, destino, { quando: t + 3.52, dur: 0.1, vol: 0.07, freq: 2600 }); },
+  /** deu soninho: dois bocejos e uma caixinha acabando a corda */
+  soninho: ({ ctx, destino, t }) => { for (const [d, b] of [[0, 62], [0.5, 57]] as const) { tom(ctx, destino, { freq: nota(b), glide: nota(b + 7), quando: t + d, dur: 0.34, vol: 0.05, tipo: 'triangle', ataque: 0.08 }); tom(ctx, destino, { freq: nota(b + 7), glide: nota(b - 5), quando: t + d + 0.3, dur: 0.7, vol: 0.05, tipo: 'triangle', ataque: 0.05 }); } [84, 79, 76, 72, 67].forEach((m, i) => sininho(ctx, destino, m, t + 1.2 + i * (0.26 + i * 0.05), 1.2, 0.034)); },
+  /** o guia chama: um assobio de duas notas */
+  chamaNoEscuro: ({ ctx, destino, t, n }) => { const b = 79 + (n % 2) * 2; tom(ctx, destino, { freq: nota(b), glide: nota(b + 2), quando: t, dur: 0.12, vol: 0.045, ataque: 0.02 }); tom(ctx, destino, { freq: nota(b + 5), glide: nota(b + 4), quando: t + 0.16, dur: 0.24, vol: 0.045, ataque: 0.02 }); },
   koisinha: ({ ctx, destino, t, n }) => { [95, 88, 83].forEach((m, i) => tom(ctx, destino, { freq: nota(m - (n % 2) * 2), glide: nota(m - 7 - (n % 2) * 2), quando: t + i * 0.055, dur: 0.16 + i * 0.06, vol: 0.05 - i * 0.006 })); sininho(ctx, destino, 76 - (n % 2) * 2, t + 0.17, 0.5, 0.034); },
   sorteEsquisita: ({ ctx, destino, t, n }) => { [64, 68, 71, 70, 75, 76].forEach((m, i) => { tom(ctx, destino, { freq: nota(m), glide: nota(m + (i % 2 ? 1 : -1)), quando: t + i * 0.115, dur: 0.3, vol: 0.07, tipo: 'triangle' }); sininho(ctx, destino, m + 12 + (n % 2), t + i * 0.115 + 0.03, 0.45, 0.02); }); tom(ctx, destino, { freq: nota(52), glide: nota(53), quando: t + 0.72, dur: 0.9, vol: 0.07 }); },
   aguaDeVidro: ({ ctx, destino, t }) => { [96, 91, 88, 84, 79, 76, 72].forEach((m, i) => sininho(ctx, destino, m, t + i * 0.13, 1.5, 0.036)); tom(ctx, destino, { freq: nota(48), glide: nota(43), quando: t, dur: 2.2, vol: 0.06 }); },

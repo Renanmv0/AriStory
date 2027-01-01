@@ -1,0 +1,21 @@
+/* a Cachoeira no Escuro (`descida.ts`): o placar da Cachoeira Acima com a tinta da Villa Koisa, e a luz do chaveiro */
+.placar-da-cachoeira.no-escuro .meio, .placar-da-cachoeira.no-escuro .fichas { text-shadow: 0 2px 0 rgba(20, 10, 60, 0.7), 0 0 16px rgba(150, 120, 255, 0.55); }
+.placar-da-cachoeira.no-escuro .luz { display: flex; align-items: center; gap: 7px; }
+.placar-da-cachoeira.no-escuro .luz img { width: 40px; height: 40px; object-fit: contain; filter: drop-shadow(0 0 7px rgba(98, 242, 226, 0.8)); }
+.placar-da-cachoeira.no-escuro .luz b { display: block; width: clamp(84px, 13vw, 150px); height: 15px; padding: 3px; border-radius: 11px; background: rgba(14, 7, 48, 0.72); box-shadow: 0 0 0 2px rgba(190, 170, 255, 0.45); }
+.placar-da-cachoeira.no-escuro .luz i { display: block; height: 100%; border-radius: 8px; background: linear-gradient(90deg, #62f2e2, #ffe2a4); transform-origin: 0 50%; transition: transform 0.2s linear; }
+.placar-da-cachoeira.no-escuro .luz.pouca i { background: #ff9fc8; }
+.placar-da-cachoeira.no-escuro .luz.pouca img { opacity: 0.6; filter: none; }
+.dica-da-cachoeira.no-escuro { background: rgba(24, 12, 66, 0.84); box-shadow: 0 0 0 2px rgba(160, 130, 255, 0.4); }
+.missao-da-cachoeira.no-escuro { background: #e9e1ff; color: #2c1a5c; }
+.missao-da-cachoeira.no-escuro.feita { background: #c9f7ee; }
+.fim-da-cachoeira.no-escuro .cartao { background: #efe8ff; color: #2c1a5c; box-shadow: 0 12px 44px rgba(10, 4, 40, 0.6); }
+.fim-da-cachoeira.no-escuro .numero b { color: #6b3fd0; }
+.fim-da-cachoeira.no-escuro .recorde.novo { color: #b8368a; }
+.fim-da-cachoeira.no-escuro .missao { background: #ded2fb; }
+.fim-da-cachoeira.no-escuro .missao.feita { background: #c9f7ee; }
+.fim-da-cachoeira.no-escuro .de-novo { background: #6b3fd0; box-shadow: 0 4px 0 #43218f; }
+.fim-da-cachoeira.no-escuro .chega { color: #2c1a5c; }
+/* (a noite que passa na tela entre uma descida e outra, de cima para baixo) */
+body.no-escuro .onda-da-cachoeira { background: radial-gradient(circle 5vmax at 50% 100%, transparent 98%, #2a1b63 100%) 0 0 / 10vmax 5vmax repeat-x, linear-gradient(#2a1b63, #120b38) 0 5vmax / 100% calc(100% - 10vmax) no-repeat, radial-gradient(circle 5vmax at 50% 0, #120b38 98%, transparent 100%) 0 100% / 10vmax 5vmax repeat-x; animation-name: noite-desce; }
+@keyframes noite-desce { from { transform: translateY(-195vh); } 45%, 52% { transform: translateY(-40vh); } to { transform: translateY(105vh); } }

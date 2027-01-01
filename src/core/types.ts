@@ -1268,9 +1268,10 @@ export interface GameAPI {
   olharLivre(): { x: number; y: number };
   /**
    * OS GESTOS (a Cachoeira Acima): ligados, um toque na tela é `'cima'`, arrastar é a direção, e as setas e o WASD dizem
-   * a mesma coisa; o dedo deixa de ser joystick. Chegam com o jogador travado. A troca de cena desliga.
+   * a mesma coisa; o dedo deixa de ser joystick. Chegam com o jogador travado. A troca de cena desliga. `toque` diz o que o
+   * toque curto (e o espaço) quer dizer ali: na Cachoeira no Escuro ele é `'baixo'`.
    */
-  gestosNaCena(ligar: boolean): void;
+  gestosNaCena(ligar: boolean, toque?: 'cima' | 'baixo'): void;
   /** o próximo gesto (cada um sai uma vez; tecla segurada repete), ou `null` */
   gesto(): 'cima' | 'baixo' | 'esquerda' | 'direita' | null;
   /**

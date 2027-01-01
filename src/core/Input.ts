@@ -46,7 +46,11 @@ export class Input {
   /** a tecla de direção que está sendo segurada, e desde quando (segurar repete) */
   private segurada: { code: string; desde: number } | null = null;
 
-  ligarGestos(sim: boolean): void {
+  /** o que um toque curto (e o espaço) quer dizer na cena de agora */
+  private toqueDoGesto: DirecaoDoGesto = 'cima';
+
+  ligarGestos(sim: boolean, toque: DirecaoDoGesto = 'cima'): void {
+    this.toqueDoGesto = toque;
     if (!sim && !this.gestos) return; // (toda troca de cena passa por aqui: sem gesto ligado, o joystick fica como está)
     this.gestos = sim ? [] : null;
     this.gestoId = null;
@@ -62,7 +66,7 @@ export class Input {
     if (!this.gestos) return null;
     const q = this.gestos.shift();
     if (q) return q;
-    if (this.segurada && this.down.has(this.segurada.code) && performance.now() - this.segurada.desde > 230) return DIRECAO_DA_TECLA[this.segurada.code] ?? null;
+    if (this.segurada && this.down.has(this.segurada.code) && performance.now() - this.segurada.desde > 230) return this.segurada.code === 'Space' ? this.toqueDoGesto : DIRECAO_DA_TECLA[this.segurada.code] ?? null;
     return null;
   }
 
@@ -189,7 +193,7 @@ export class Input {
     if (MOVEMENT_KEYS.has(code) || ACTION_KEYS.has(code)) e.preventDefault();
     if (!this.down.has(code)) {
       this.pressed.add(code);
-      const d = DIRECAO_DA_TECLA[code];
+      const d = code === 'Space' ? this.toqueDoGesto : DIRECAO_DA_TECLA[code];
       if (this.gestos && d) {
         this.porGesto(d);
         this.segurada = { code, desde: performance.now() };
@@ -300,7 +304,7 @@ export class Input {
       if (e.pointerId === this.apontadorId) this.apontadorId = null;
     }
     if (e.pointerId === this.gestoId) {
-      if (!this.gestoValeu && e.type !== 'pointercancel') this.porGesto('cima');
+      if (!this.gestoValeu && e.type !== 'pointercancel') this.porGesto(this.toqueDoGesto);
       this.gestoId = null;
       return;
     }

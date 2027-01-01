@@ -4190,6 +4190,10 @@ export const PALETTE = {
   avessoLuva: 0xe9e4f6, avessoColarinho: 0x9a8fc4, avessoChapeuCoco: 0x2a1b4c, avessoFitaDoChapeu: 0xd0409c, avessoCoroa: 0xf2b53a, avessoPasta: 0x6a3a5c, avessoPapel: 0xdcd8f2, avessoPapelMolhado: 0xa9a8dc, avessoTinta: 0x5a2f9c, avessoCarimbo: 0xc23c86, avessoTerraFunda: 0x1c1233, avessoTerraSolta: 0x5b3f78,
   avessoOuro: 0xd9861c, avessoMadeira: 0x3b2456, avessoFolha: 0x3c86a8, avessoFolhaClara: 0x4a9fc0, avessoFolhaFunda: 0x356f9c, avessoFolhaNova: 0x6cc4dc, avessoXicara: 0xc9c3d6, avessoXicaraRosa: 0xd6a0c4, avessoXicaraAzul: 0x9db6dc, avessoXicaraLilas: 0xb49fdc, avessoMeia: 0xff6fb4, avessoSapato: 0x3a2370, avessoCara: 0xfff0e2,
   avessoRioRaso: 0x6f7bf0, avessoRioMeio: 0x3f46c8, avessoRioFundo: 0x2b2a94, avessoRioMaisFundo: 0x1a1560, avessoRioCrista: 0x8fb0ff, avessoRioEspuma: 0xd9d4ff, avessoLanterna: 0xffdca8,
+  // (a Cachoeira no Escuro: a pedra de cada andar, apagada e acesa, e as paredes)
+  escuroPegada: 0xffc46b, escuroMinha: 0x62f2e2, escuroLume: 0xd8ff7a, escuroPreto: 0x150f3a, escuroRaiz: 0x4a2f63, escuroRaizClara: 0x8a5fa6, escuroAnel: 0xe9b27a, escuroTerra: 0x2a1c48, escuroVeia: 0x3fd8cf,
+  escuroCapaA: 0x8c3f8f, escuroCapaB: 0x3f5fb8, escuroCapaC: 0x2f8f94, escuroCapaD: 0xb4567a, escuroPagina: 0xf3e6cf, escuroEstante: 0x3d2450, escuroEstanteClara: 0x5f3b74, escuroOuro: 0xe8b95a,
+  escuroNuvem: 0xd9ccff, escuroNuvemFunda: 0x6f5cc0, escuroFronha: 0xf4ecff, escuroListra: 0x9fb4ff, escuroLua: 0xffe9b0, escuroEstrela: 0xffdf8a, escuroEstrelaFunda: 0xb98a4a, escuroTelha: 0x59376e, escuroParede: 0x8378b8, escuroJanela: 0xffd98a,
   // (os chaveiros esquisitos e a koisinha)
   esqPele: 0xf3b9a2, esqPeleFunda: 0xd98d7c, esqPeleClara: 0xffd6c4, esqAgua: 0x8fd6f2, esqAguaClara: 0xd6f3ff, esqMolho: 0x6f4bb8, esqMeia: 0xf6f1ff, esqLiga: 0xc23c50, esqChumbo: 0x8d93a6, esqChumboClaro: 0xc3c9d8,
   esqKoisa: 0x6a4fe0, esqKoisaClara: 0xa88cff, esqKoisaFunda: 0x3b2a9c, esqKoisaBarriga: 0x8ff0e0, esqPneu: 0x3a3448, esqMetal: 0x8a78d8, esqMetalRoxo: 0xc45ae0, esqMetalFinal: 0x54e6d4,

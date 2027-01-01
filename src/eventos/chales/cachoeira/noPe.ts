@@ -24,8 +24,8 @@ export const voltaDaSubida = { metros: -1 };
 const v3 = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z), no = (x: number, y: number, z: number): THREE.Vector3 => { const [a, b] = doPocoDaSubida(x, z); return v3(a, y, b); };
 const D = POCO.dupla, Q = POCO.pedra, dx = Math.sin(Q.giro), dz = Math.cos(Q.giro);
 /** os dois olhando para a queda */
-const OLHAR = Math.atan2(POCO.x - 1.2 - D.x, POCO.z - 1 - D.z);
-const T = {
+export const OLHAR = Math.atan2(POCO.x - 1.2 - D.x, POCO.z - 1 - D.z);
+export const T = {
   // por cima do ombro: o morrinho inteiro, da espuma do pé à nuvem do alto
   queda: { de: no(5.6, 2.7, 5.4), para: no(1.4, 0.95, -2.2), fov: 48 },
   quedaEmPe: { de: no(7.6, 3.0, 7.6), para: no(3.3, 0.7, -1.6), fov: 62, fixa: true },

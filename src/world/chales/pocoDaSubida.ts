@@ -6,7 +6,7 @@ import { PALETTE as P } from '../../palette';
 import { fundir } from '../fundir';
 import { Particulas } from '../particulas';
 import { sorteio } from '../texturasDeChao';
-import { DegrausDeAgua } from './cachoeiraAcima/agua';
+import { DegrausDeAgua, type CoresDaAgua } from './cachoeiraAcima/agua';
 import { arvoreDeCopa, bambu, nuvem } from './cachoeiraAcima/chao';
 import { arbusto, pinheiroAlto, samambaia } from './floresta';
 import { PINTADA, geoPedra, pintada, tabua, tora, v3 } from './kit';
@@ -102,10 +102,12 @@ export class PocoDaSubida {
     this.group.traverse((o) => { if (o instanceof THREE.Mesh && !o.userData.semSombra) { o.castShadow = o.receiveShadow = true; } }); this.recorde(0); this.update(0);
   }
   /** a tabuinha: até onde os dois já chegaram (um risquinho para quem nunca subiu) */
-  recorde(m: number): void {
+  recorde(m: number, menos = ''): void {
     const { c, t } = this.numero, x = c.getContext('2d')!; x.clearRect(0, 0, 256, 118); x.fillStyle = `#${P.chaleToraEscura.toString(16).padStart(6, '0')}`; x.textAlign = 'center'; x.textBaseline = 'middle';
-    if (m > 0) { x.font = '900 82px Nunito, "Trebuchet MS", sans-serif'; x.fillText(`${m} m`, 128, 64); } else { x.font = '900 74px Nunito, "Trebuchet MS", sans-serif'; x.fillText('? m', 128, 64); } t.needsUpdate = true;
+    if (m > 0) { x.font = '900 82px Nunito, "Trebuchet MS", sans-serif'; x.fillText(`${menos}${m} m`, 128, 64); } else { x.font = '900 74px Nunito, "Trebuchet MS", sans-serif'; x.fillText('? m', 128, 64); } t.needsUpdate = true;
   }
+  /** a água de outra cor (a Villa Koisa) */
+  aguaDeCor(c: CoresDaAgua): void { this.agua.cores(c); }
   update(dt: number): void {
     this.t += dt; const t = this.t, N = this.nuvens.userData as { alto: number; z: number }; this.agua.tique(dt);
     for (let i = 0; i < 6; i++) { const [x, y, z, s] = [[-1.7, 0.0, 0.05, 1.0], [0.15, -0.2, 0.4, 0.85], [1.8, -0.05, 0.05, 1.0], [-0.5, 0.45, -1.1, 1.05], [2.9, 0.1, -0.8, 0.75], [-3.0, 0.25, -0.7, 0.8]][i], ar = 1 + Math.sin(t * 0.55 + i * 1.9) * 0.05; this.nuvens.setMatrixAt(i, this.m.compose(this.p.set(x + Math.sin(t * 0.21 + i * 2.3) * 0.14, N.alto + y + Math.sin(t * 0.4 + i) * 0.05, N.z + z), this.q.identity(), this.s.set(s * ar, s * ar * 0.86, s * ar))); } this.nuvens.instanceMatrix.needsUpdate = true;
