@@ -82,13 +82,13 @@ function pintarVaga(t: Tela, i: number, tem: boolean): void {
 // ================================================================== a placa da conta
 /** (ela mora na sombra do beiral: um tico de luz própria, para se ler de longe) */
 function aceso(mapa: THREE.Texture): THREE.MeshToonMaterial { const m = toon(0xffffff, { mapa }); m.emissive = new THREE.Color(0xffffff); m.emissiveMap = mapa; m.emissiveIntensity = 0.4; return m; }
-function placaDaConta(): { malha: THREE.Mesh; escrever: (n: number) => void } {
+function placaDaConta(): { malha: THREE.Mesh; escrever: (n: number | string) => void } {
   const canvas = document.createElement('canvas'); canvas.width = 256; canvas.height = 128; const c = canvas.getContext('2d')!, textura = new THREE.CanvasTexture(canvas); textura.colorSpace = THREE.SRGBColorSpace; textura.anisotropy = 4;
-  const malha = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.31), aceso(textura)); malha.name = 'conta-do-mural'; let antes = -1;
+  const malha = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.31), aceso(textura)); malha.name = 'conta-do-mural'; let antes: number | string = -1;
   return { malha, escrever: (n) => {
     if (n === antes) return; antes = n;
     c.fillStyle = css(P.chaleTabuaClara); c.fillRect(0, 0, 256, 128); c.strokeStyle = css(P.chaleSombraQueimada, 0.5); c.lineWidth = 6; c.strokeRect(11, 11, 234, 106);
-    c.fillStyle = css(P.chaleSombraQueimada); c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = '800 54px Nunito, "Trebuchet MS", sans-serif'; c.fillText(`${n}/${CHAVEIROS.length}`, 128, 68); textura.needsUpdate = true;
+    c.fillStyle = css(P.chaleSombraQueimada); c.textBaseline = 'middle'; c.textAlign = 'center'; c.font = '800 54px Nunito, "Trebuchet MS", sans-serif'; c.fillText(typeof n === 'string' ? n : `${n}/${CHAVEIROS.length}`, 128, 68); textura.needsUpdate = true;
   } };
 }
 
@@ -133,7 +133,8 @@ export class MuralDeChaveiros {
   private readonly cor = new THREE.Color();
   private readonly dourados: number[] = [];
 
-  constructor() {
+  /** `avesso`: o da Villa Koisa, com os pinos no pé de cada vaga e os chaveiros pendurados para CIMA */
+  constructor(private readonly avesso = false) {
     const o = new Obra(), g = o.group, { largura: L, pe, topo, meia: M } = MURAL, rnd = sorteio(790), alto = topo + 0.56;
     // ---------------------------------------------------------------- as duas toras, com as pedras no pé
     for (const s of [-1, 1]) {
@@ -152,7 +153,7 @@ export class MuralDeChaveiros {
     for (let f = 0; f < FAIXAS; f++) for (let r = 0; r < 3; r++) { const y = topo - f * (3 * CEL + VAO) - (r + 0.5) * CEL; por(g, torneado([[0.0001, 0], [0.058, 0], [0.058, 0.012], [0.046, 0.02], [0.0001, 0.02]].reverse() as Array<[number, number]>, 20).rotateX(Math.PI / 2), metais[r], -L / 2 + 0.17, y, FACE); por(g, coracao(0.026, 0.008), P.chaleSombraQueimada, -L / 2 + 0.17, y + 0.002, FACE + 0.02); }
     // os pinos: um lote de latão
     const pinos = new Lote(new THREE.CylinderGeometry(0.0085, 0.0085, 0.062, 7).rotateX(Math.PI / 2), toon(P.chaleLatao)), cabecas = new Lote(new THREE.SphereGeometry(0.014, 8, 6), toon(P.chaleLatao)), Q = new THREE.Quaternion();
-    for (const v of VAGAS) { pinos.por(null, v3(v.x, v.y, v.z + 0.03), Q, 1); cabecas.por(null, v3(v.x, v.y, v.z + 0.062), Q, 1); } pinos.montar(g); cabecas.montar(g);
+    for (const v of VAGAS) { const y = this.pino(v); pinos.por(null, v3(v.x, y, v.z + 0.03), Q, 1); cabecas.por(null, v3(v.x, y, v.z + 0.062), Q, 1); } pinos.montar(g); cabecas.montar(g);
     // ---------------------------------------------------------------- o alto: a tábua, a grinalda e o nicho do segredo
     tabua(g, L + 0.1, 0.38, 0.05, P.chaleTabuaClara, 0, topo + 0.3, 0.0); const q = o.quadro(0, 0, 0.03, 0);
     for (let i = 0; i < 74; i++) { const x = (rnd() - 0.5) * (L - 0.1); if (Math.abs(x) < 0.34 || (x > 0.62 && x < 1.5)) continue; const y = topo + 0.25 + Math.sin(x * 4.2) * 0.05 + (rnd() - 0.5) * 0.17; o.folha(q, v3(x, y, 0.02 + rnd() * 0.03), new THREE.Euler(0.9 + rnd() * 0.5, 0, rnd() * 6.28), 0.1 + rnd() * 0.05, rnd() < 0.5 ? P.leafMid : P.leafDark); }
@@ -239,9 +240,16 @@ export class MuralDeChaveiros {
     cor.needsUpdate = som.needsUpdate = true;
   }
   private escrever(pos: THREE.BufferAttribute, i: number, giro: number, sai: number, e = 1): void {
-    const v = VAGAS[i], c = Math.cos(giro), s = Math.sin(giro), m = (v.tam / 2) * e, a = v.tam * e;
-    for (let k = 0; k < 4; k++) { const x = k % 2 ? m : -m, y = (k < 2 ? 0.012 * e : 0.012 * e - a); pos.setXYZ(i * 4 + k, v.x + x * c - y * s, v.y + x * s + y * c, v.z + sai); }
+    if (this.avesso) giro += Math.PI;
+    const v = VAGAS[i], Y = this.pino(v), c = Math.cos(giro), s = Math.sin(giro), m = (v.tam / 2) * e, a = v.tam * e;
+    for (let k = 0; k < 4; k++) { const x = k % 2 ? m : -m, y = (k < 2 ? 0.012 * e : 0.012 * e - a); pos.setXYZ(i * 4 + k, v.x + x * c - y * s, Y + x * s + y * c, v.z + sai); }
   }
+
+  private pino(v: Vaga): number { return this.avesso ? v.y - v.tam + 0.034 : v.y; }
+  /** repinta a madeira, e só ela: o atlas dos retratos e a conta ficam como são */
+  repintada(pintar: (raiz: THREE.Object3D) => void): void { const fora = [this.sombras, this.pendurados, this.faiscas, this.conta.malha], pais = fora.map((m) => m.parent!); fora.forEach((m) => m.removeFromParent()); pintar(this.group); fora.forEach((m, i) => pais[i].add(m)); }
+  /** escreve outra conta na placa */
+  contar(texto: string): void { this.conta.escrever(texto); }
 
   /** um retrato por vez (tirar a foto custa um quadro), e a textura sobe para a placa de oito em oito */
   private revelar(): void {

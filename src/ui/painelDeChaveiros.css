@@ -47,6 +47,10 @@
 .painel-de-chaveiros .ch.rara { --metal: #e0978a; }
 .painel-de-chaveiros .ch.dourada { --metal: #e6ab36; }
 .painel-de-chaveiros .ch.secreta { --metal: #a8324a; }
+/* o cogumelo que respira, depois da coleção inteira (ninguém diz por quê) */
+.painel-de-chaveiros .ch.chama img { animation: cogumelo-respira 3.9s ease-in-out infinite; }
+@keyframes cogumelo-respira { 0%, 100% { filter: drop-shadow(0 0 1px rgba(111, 140, 255, .2)); } 50% { filter: drop-shadow(0 0 9px rgba(111, 140, 255, .95)) drop-shadow(0 0 18px rgba(164, 92, 255, .55)); } }
+@media (prefers-reduced-motion: reduce) { .painel-de-chaveiros .ch.chama img { animation: none; filter: drop-shadow(0 0 7px rgba(111, 140, 255, .7)); } }
 .painel-de-chaveiros .ch img { width: 100%; max-width: 104px; aspect-ratio: 1; object-fit: contain; }
 .painel-de-chaveiros .ch img:not([src]) { visibility: hidden; }
 .painel-de-chaveiros .ch b { font-size: 13px; line-height: 1.2; }

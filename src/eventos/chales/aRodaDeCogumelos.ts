@@ -4,7 +4,8 @@ import { CHAVEIROS } from '../../world/chaveirosData';
 import { ANEL, type CogumeloDaRoda } from '../../world/chales/floresta';
 import { RodaDeCogumelos } from '../../world/chales/rodaDeCogumelos';
 import type { WorldBuilder } from '../../world/WorldBuilder';
-import { avessoNestaPagina } from '../Avesso';
+import { avessoNestaPagina, chaveirosQueChamam } from '../Avesso';
+import { aTravessia, passagemAberta } from '../avesso/aTravessia';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
 
 /**
@@ -28,11 +29,12 @@ const FALAS: ReadonlyArray<{ de: number; antes: readonly Fala[]; depois: readonl
 ];
 
 export function aRodaDeCogumelos(w: WorldBuilder, { cam, t, postos }: { cam: CameraDePerto; t: Relogio; postos: readonly CogumeloDaRoda[] }): { roda: RodaDeCogumelos; update(dt: number): void } {
-  const roda = new RodaDeCogumelos(postos, !avessoNestaPagina()); w.root.add(roda.group);
+  const roda = new RodaDeCogumelos(postos, !avessoNestaPagina()); w.root.add(roda.group); const travessia = aTravessia(w, { cam, t, roda });
   const v = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z);
   w.interact({
     id: 'chales:cogumelos', x: ANEL.x, z: ANEL.z, radius: 1.1, label: 'Entrar na roda de cogumelos', icon: '🍄',
     onInteract: async (g) => {
+      if (passagemAberta(g)) { await travessia.ir(g); return; }
       const ja = g.flag('chales:cogumelos'), f = FALAS.find((q) => roda.acordados >= q.de)!; g.lockPlayer(true); g.releasePlayer(ANEL.x - 0.4, ANEL.z + 0.25, Math.PI / 4); g.releaseCompanion(ANEL.x + 0.45, ANEL.z - 0.25, Math.PI / 4); g.lockPlayer(true); g.holdCompanion(ANEL.x + 4, ANEL.z + 4);
       await cam.ir({ de: v(ANEL.x + 2.5, 2.3, ANEL.z + 3.1), para: v(ANEL.x, 0.72, ANEL.z), fov: 48 }, 1.3);
       await conversa(g, ja ? f.antes : [[A, 'Dizem que quem entra numa roda de cogumelo…'], [R, 'O quê?'], [A, 'Não sei. Ninguém nunca voltou pra terminar a frase.']]);
@@ -41,7 +43,7 @@ export function aRodaDeCogumelos(w: WorldBuilder, { cam, t, postos }: { cam: Cam
       if (!ja) g.setFlag('chales:cogumelos'); await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
     },
   });
-  let conta = 0, faltaAcender = 0, espera = 0;
+  let conta = 0, faltaAcender = 0, espera = 0, sente = 0, chamam: readonly string[] = [];
   return {
     roda,
     update(dt) {
@@ -49,7 +51,9 @@ export function aRodaDeCogumelos(w: WorldBuilder, { cam, t, postos }: { cam: Cam
       if ((conta -= dt) <= 0) { conta = 0.8; const n = cogumelosAcordados(g); roda.acordados = Math.min(n, g.stat(VISTOS)); faltaAcender = n - roda.acordados; }
       // os que acordaram desde a última vez acendem com os dois ali, um atrás do outro
       if (faltaAcender > 0 && !g.emDialogo() && Math.hypot(p.x - ANEL.x, p.z - ANEL.z) < 5.5 && (espera -= dt) <= 0) { espera = 0.5; faltaAcender--; g.bump(VISTOS); g.som('vagaLume', roda.acordados++); }
-      roda.update(dt);
+      // o chaveiro de cogumelo respira, e mais forte perto da roda (é a única seta que existe)
+      if ((sente -= dt) <= 0) { sente = 0.5; chamam = chaveirosQueChamam(g); } if (chamam.length) for (const q of ['jogador', 'parceiro'] as const) { const id = g.chaveiroDe(q); g.chaveiroAcende(q, id && chamam.includes(id) ? 0.28 + 0.72 * (1 - Math.min(1, Math.max(0, Math.hypot(p.x - ANEL.x, p.z - ANEL.z) - 2) / 16)) : 0); }
+      roda.update(dt); travessia.update(dt);
     },
   };
 }

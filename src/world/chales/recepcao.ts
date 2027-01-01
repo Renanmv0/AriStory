@@ -24,16 +24,17 @@ const LETRAS: Record<string, ReadonlyArray<ReadonlyArray<readonly [number, numbe
   S: [[[0.76, 0.16], [0.46, 0], [0.12, 0.2], [0.3, 0.46], [0.68, 0.58], [0.72, 0.86], [0.4, 1], [0.06, 0.84]]],
   P: [[[0.12, 1], [0.1, 0.02]], [[0.06, 0.05], [0.66, 0.04], [0.8, 0.3], [0.56, 0.54], [0.12, 0.54]]],
   'Ã': [[[0.02, 1], [0.42, 0.04], [0.84, 1]], [[0.18, 0.66], [0.68, 0.62]], [[0.16, -0.14], [0.34, -0.27], [0.52, -0.14], [0.72, -0.27]]],
+  C: [[[0.78, 0.14], [0.46, 0], [0.12, 0.28], [0.1, 0.72], [0.42, 1], [0.8, 0.84]]], 'Ç': [[[0.78, 0.14], [0.46, 0], [0.12, 0.28], [0.1, 0.72], [0.42, 1], [0.8, 0.84]], [[0.46, 1.02], [0.56, 1.14], [0.36, 1.24]]],
   O: [[[0.42, 0.02], [0.08, 0.3], [0.1, 0.74], [0.42, 1], [0.78, 0.74], [0.78, 0.28], [0.42, 0.02]]],
 };
-/** a placa: "RESEPSÃO" a carvão, com uma estrela */
-function placaDaRecepcao(): THREE.CanvasTexture {
-  return novaTextura('chales-placa-da-recepcao', 1, (c, s) => {
+/** a placa: "RESEPSÃO" a carvão, com uma estrela (`certa`: a do outro lado, `docs/O-AVESSO.md`) */
+function placaDaRecepcao(certa = false): THREE.CanvasTexture {
+  return novaTextura(`chales-placa-da-recepcao${certa ? '-certa' : ''}`, 1, (c, s) => {
     const rnd = sorteio(913); c.fillStyle = '#ffffff'; c.fillRect(0, 0, s, s);
     for (let i = 0; i < 26; i++) { c.strokeStyle = `rgba(150,104,60,${0.06 + rnd() * 0.12})`; c.lineWidth = 2 + rnd() * 5; const y = rnd() * s; c.beginPath(); c.moveTo(0, y); c.bezierCurveTo(s * 0.3, y + (rnd() - 0.5) * 26, s * 0.7, y + (rnd() - 0.5) * 26, s, y + (rnd() - 0.5) * 12); c.stroke(); }
     // (a placa é 3 vezes mais larga que alta: o desenho nasce achatado no `x`)
     const W = 3, u = s / 3; c.save(); c.scale(1 / W, 1); c.lineCap = 'round'; c.lineJoin = 'round'; c.strokeStyle = `#${P.carvaoDoCastor.toString(16)}`;
-    let x = u * 0.6; for (const [i, l] of [...'RESEPSÃO'].entries()) {
+    let x = u * 0.6; for (const [i, l] of [...(certa ? 'RECEPÇÃO' : 'RESEPSÃO')].entries()) {
       const alto = s * (0.4 + (i % 3) * 0.035), larg = s * 0.27, y = s * (0.36 + [0.02, -0.03, 0.03, 0, 0.04, -0.02, 0.03, -0.01][i]), giro = [-0.06, 0.05, -0.03, 0.08, -0.05, 0.04, 0, 0.07][i];
       c.save(); c.translate(x, y); c.rotate(giro); c.lineWidth = s * 0.05; for (const traco of LETRAS[l]) { c.beginPath(); traco.forEach(([a, b], k) => { if (k) c.lineTo(a * larg, b * alto); else c.moveTo(a * larg, b * alto); }); c.stroke(); } c.restore(); x += larg * 1.12;
     }
@@ -52,7 +53,7 @@ function sininho(): THREE.Group {
 }
 
 /** o balcão inteiro, no quadro dele */
-export function recepcaoDoGravetinho(): THREE.Group {
+export function recepcaoDoGravetinho(certa = false): THREE.Group {
   const g = new THREE.Group(), { meia: M, fundo: F, tampo: H } = RECEPCAO, rnd = sorteio(227); g.userData.peca = 'recepcao-do-gravetinho';
   // os quatro pés (os de trás sobem: é neles que pendura o lampião e a cordinha de folhas)
   for (const s of [-1, 1]) { tora(g, v3(s * (M - 0.06), -0.06, F - 0.05), v3(s * (M - 0.05), H - 0.02, F - 0.05), 0.05, P.casacaClara, { comCasca: true, gomos: 9 }); tora(g, v3(s * (M - 0.06), -0.06, -F + 0.05), v3(s * (M + 0.02), 1.98 + (s > 0 ? 0.12 : 0), -F + 0.05), 0.046, P.casacaClara, { r2: 0.034, comCasca: true, gomos: 9 }); }
@@ -64,7 +65,7 @@ export function recepcaoDoGravetinho(): THREE.Group {
   tora(g, v3(-M - 0.075, H - 0.004, F + 0.045), v3(M + 0.075, H - 0.004, F + 0.045), 0.036, P.casacaClara, { comCasca: true, gomos: 8 });
   // a placa, pregada torta
   const placa = new THREE.Group(); placa.position.set(-0.02, 0.335, F + 0.085); placa.rotation.z = -0.045; g.add(placa);
-  por(placa, new THREE.BoxGeometry(1.0, 0.27, 0.028), P.chaleTabuaClara); const frente = por(placa, new THREE.PlaneGeometry(0.985, 0.255), toon(P.chaleTabuaClara, { mapa: placaDaRecepcao() }), 0, 0, 0.0195); frente.userData.semSombra = true;
+  por(placa, new THREE.BoxGeometry(1.0, 0.27, 0.028), P.chaleTabuaClara); const frente = por(placa, new THREE.PlaneGeometry(0.985, 0.255), toon(P.chaleTabuaClara, { mapa: placaDaRecepcao(certa) }), 0, 0, 0.0195); frente.userData.semSombra = true;
   for (const s of [-1, 1]) por(placa, new THREE.SphereGeometry(0.016, 8, 6), P.chaleFerro, s * 0.455, 0.09, 0.018);
   // o caixote em que ele sobe
   for (let i = 0; i < 3; i++) for (const [x, z, giro] of [[0, 0.17, 0], [0, -0.17, 0], [0.21, 0, Math.PI / 2], [-0.21, 0, Math.PI / 2]] as const) tabua(g, giro ? 0.318 : 0.44, 0.084, 0.022, [P.chaleTabua, P.chaleTabuaClara, P.chaleTora][(i + (giro ? 1 : 0)) % 3], x, 0.048 + i * 0.094, RECEPCAO.atras + z, [0, giro, 0]);

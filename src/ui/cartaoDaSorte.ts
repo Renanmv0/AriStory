@@ -64,9 +64,11 @@ export class Pressa {
     if (ev instanceof KeyboardEvent && !['KeyE', 'Space', 'Enter'].includes(ev.code)) return;
     this.segura = ev.type === 'keydown' || ev.type === 'pointerdown';
   };
-  constructor(dica: boolean) {
+  /** `noAlto`: o botão vai para baixo do menu, longe da caixa da fala */
+  constructor(dica: boolean, noAlto = false) {
     this.dica = dica ? novo('dica-da-pressa', 'segure para apressar') : null;
     this.botao = novo('pular-a-bolota', '<button type="button" aria-label="Pular a animação">Pular<kbd>P</kbd><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5v13a1 1 0 0 0 1.55.83L14 13.6v4.9a1 1 0 0 0 2 0v-13a1 1 0 0 0-2 0v4.9L5.55 4.67A1 1 0 0 0 4 5.5Z"/></svg></button>');
+    this.botao.classList.toggle('no-alto', noAlto);
     // (o dedo no botão não conta como o dedo que apressa)
     for (const n of ['pointerdown', 'pointerup'] as const) this.botao.addEventListener(n, (ev) => ev.stopPropagation());
     this.botao.addEventListener('click', (ev) => { ev.stopPropagation(); this.pular(); });

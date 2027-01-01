@@ -139,11 +139,15 @@ export interface SpawnPoint {
   facing?: number;
 }
 
+export interface Sosia { readonly grupo: THREE.Group; pose(p: PoseLivre | null): void; update(dt: number): void; /** tira do mundo e desmonta */ dispose(): void }
+
 export interface SceneDef {
   id: string;
   /** nome mostrado no cartao de entrada da cena */
   name: string;
   subtitle?: string;
+  /** a cena mostra o cartão quando quiser, por `g.cartaoDaCena` (a chegada na Villa Koisa) */
+  semCartao?: boolean;
   ambient: SceneAmbient;
   /**
    * roupa dos dois nesta cena; 'banho' e sem camisa e de calcao (padrao 'normal').
@@ -680,6 +684,18 @@ export interface GameAPI {
    * entrar e sair do laboratório.
    */
   goTo(sceneId: string, entry?: string, veu?: 'digital' | 'pisca'): void;
+  /** fecha a fala aberta (quem pulou a cena não quer ler até o fim) */
+  fecharFala(): void;
+  /** o cartão de entrada da cena, na hora que ela pedir */
+  cartaoDaCena(nome: string, subtitulo?: string): void;
+  /** o chaveiro que está na cintura de cada um, ou `null` */
+  chaveiroDe(quem: 'jogador' | 'parceiro'): string | null;
+  /** o chaveiro da cintura sobe na corrente e aponta para CIMA (0 pendurado, 1 flutuando); morre com a troca de cena */
+  chaveiroFlutua(quem: 'jogador' | 'parceiro', k: number): void;
+  /** o chaveiro da cintura respira luz (0 nada, 1 a toda) */
+  chaveiroAcende(quem: 'jogador' | 'parceiro', k: number): void;
+  /** um SÓSIA de um dos dois, com a roupa e o chaveiro de agora (o reflexo na água que não obedece); quem pede põe no mundo e devolve */
+  sosiaNaCena(quem: 'jogador' | 'parceiro'): Sosia;
   /** camera passa a seguir outro objeto; null volta pro jogador */
   focusCamera(target: THREE.Object3D | null): void;
   /**

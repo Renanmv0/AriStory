@@ -19,6 +19,8 @@ export interface Regiao {
   feitas(g: GameAPI): readonly boolean[];
   hoje(g: GameAPI): readonly TarefaNaCaderneta[];
   minigames(g: GameAPI): readonly MinigameNaCaderneta[];
+  /** a linha de "???", enquanto ela existir */
+  segredo?(g: GameAPI): string | undefined;
 }
 export const REGIOES: readonly Regiao[] = [VILLA_KOI];
 
@@ -34,5 +36,5 @@ export function abrirOQueFazer(g: GameAPI, cena: string): ConteudoDaCaderneta | 
   const r = daCena(g, cena) ?? REGIOES.find((q) => q.aberta(g)); if (!r) return null;
   const dia = hoje(), n = Number(dia.replace(/-/g, '')) * 100, chave = `caderneta:${r.id}`, visto = g.stat(chave), antes = visto >= n ? visto - n : 0, tarefas = r.hoje(g), agora = tarefas.reduce((m, t, i) => m | (t.feita ? 1 << i : 0), 0);
   if (n + (antes | agora) > visto) g.bump(chave, n + (antes | agora) - visto); const s = g.roda();
-  return { nome: r.nome, dia, tarefas, novos: tarefas.map((_t, i) => !!(agora & ~antes & (1 << i))), minigames: r.minigames(g), fichas: s.fichas, mostra: cena === r.cenaDoMapa };
+  return { nome: r.nome, dia, tarefas, novos: tarefas.map((_t, i) => !!(agora & ~antes & (1 << i))), minigames: r.minigames(g), segredo: r.segredo?.(g), fichas: s.fichas, mostra: cena === r.cenaDoMapa };
 }

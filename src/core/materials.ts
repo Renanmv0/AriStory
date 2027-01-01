@@ -600,8 +600,12 @@ export function pocaDeHolofote(color: number, modo: 'tinta' | 'soma', forca: num
  * sombra não sabe virar o quadrado para a câmera).
  */
 const brilhosEmLote = new Map<string, THREE.MeshBasicMaterial>();
-export function brilhoEmLote(color: number, forca = 0.8): THREE.MeshBasicMaterial {
-  const key = `${color}|${forca}`;
+/**
+ * `frente`: quantos metros o brilho finge estar mais perto da câmera (só na profundidade, o lugar na tela é o mesmo). É para o que
+ * brilha rente ao chão: sem isso a metade de baixo do quadradinho fura a grama e o halo sai cortado em linha reta.
+ */
+export function brilhoEmLote(color: number, forca = 0.8, frente = 0): THREE.MeshBasicMaterial {
+  const key = `${color}|${forca}|${frente}`;
   const hit = brilhosEmLote.get(key);
   if (hit) return hit;
   const mat = new THREE.MeshBasicMaterial({
@@ -619,10 +623,12 @@ export function brilhoEmLote(color: number, forca = 0.8): THREE.MeshBasicMateria
       #endif
       mvPosition = modelViewMatrix * mvPosition;
       mvPosition.xy += transformed.xy * tamanhoDoBrilho;
-      gl_Position = projectionMatrix * mvPosition;`,
+      gl_Position = projectionMatrix * mvPosition;${frente ? `
+      vec4 pertinho = projectionMatrix * ( mvPosition + vec4( 0.0, 0.0, ${frente.toFixed(3)}, 0.0 ) );
+      gl_Position.z = pertinho.z / pertinho.w * gl_Position.w;` : ''}`,
     );
   };
-  mat.customProgramCacheKey = () => 'brilho-em-lote';
+  mat.customProgramCacheKey = () => `brilho-em-lote${frente || ''}`;
   brilhosEmLote.set(key, mat);
   return mat;
 }

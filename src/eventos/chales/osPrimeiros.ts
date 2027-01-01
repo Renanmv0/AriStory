@@ -9,7 +9,8 @@ import { Nemesio } from '../../world/chales/peixeSecretario';
 import { CASA, LIMITES, LUGARES } from '../../world/chales/planta';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio, type Tomada } from '../aeroporto/ajudantes';
-import { QUADRO_COMPLETO, avessoNestaPagina, colecaoCompleta } from '../Avesso';
+import { hoje } from '../../minigames/rodaDagua';
+import { DIA_DO_QUADRO, QUADRO_COMPLETO, avessoNestaPagina, colecaoCompleta } from '../Avesso';
 import { CONHECEU_O_DONO } from './acesso';
 import { pisoDosChales } from './colisores';
 
@@ -91,7 +92,7 @@ export function osPrimeiros(w: WorldBuilder, { cam, t, mural }: { cam: CameraDeP
     cam.cortar(T.doisDeLa); await diz(g, [[U, 'Nemésio. A reunião.', 'serio'], [N, 'Que reunião, senhor?'], [U, 'A reunião.']]);
     // e vai embora, puxando o carrinho: o peixe olha para os dois até sumir
     por(ONDE.euNaSaida, ONDE.parNaSaida, 5.2, 2.2); const q0 = no(2.3, 0, 2.1), rumo = Math.atan2(VOLTA[0][0] - q0.x, VOLTA[0][1] - q0.z); urso.pararDeEncarar(); urso.tarefa = 'puxar'; urso.group.position.set(q0.x, 0, q0.z); urso.group.rotation.y = rumo; levando = true; const [hx, hz] = gancho(urso); carro.levarPara(hx, hz, rumo + Math.PI); cam.cortar(aSaida());
-    g.setFlag(QUADRO_COMPLETO); indo = true; void irEmbora(g); await t.esperar(4.6);
+    g.setFlag(QUADRO_COMPLETO); g.bump(DIA_DO_QUADRO, Number(hoje().replace(/-/g, '')) - g.stat(DIA_DO_QUADRO)); indo = true; void irEmbora(g); await t.esperar(4.6);
     await conversa(g, [[R, 'Não tinha reunião nenhuma.'], [A, 'Não.']]); await t.esperar(0.5);
     await cam.voltar(); g.freeCompanion(); g.lockPlayer(false); emCena = false;
     g.unlock({ id: 'chales-primeiros', title: 'Sobrou prego nenhum', place: NOME_DO_RESORT, note: 'Os 127 no quadro, uma plaquinha com os dois nomes e um peixe que falou demais.', icon: '🔑' });

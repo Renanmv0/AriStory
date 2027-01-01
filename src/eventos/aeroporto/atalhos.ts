@@ -79,7 +79,9 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     g.setFlag(VOANDO, false); g.setFlag(LA_NO_DESTINO); g.setFlag(CHEGARAM_NA_CIDADEZINHA); g.setFlag(CARIMBADOS); g.setFlag(MALAS_DESPACHADAS, false);
     if (params.has('chegada') || params.has('semChegada')) g.setFlag(RECEBIDOS, params.has('semChegada'));
     // (a coleção inteira e o avesso: o Seu Aquino espera no quadro, toda vez que se abre o endereço)
-    if (params.has('avesso') && params.has('chaveiros')) { g.setFlag(CONHECEU_O_DONO); g.setFlag(QUADRO_COMPLETO, false); }
+    if (params.has('avesso') && params.has('chaveiros')) { g.setFlag(CONHECEU_O_DONO); g.setFlag(QUADRO_COMPLETO, false); if (!g.chaveiroDe('jogador') && !g.chaveiroDe('parceiro')) g.pendurarNaCintura('cogumelo'); }
+    // `&avesso&koisa`: direto do lado de lá
+    if (params.has('avesso') && params.has('koisa')) return 'villa-do-avesso';
     if (params.has('cachoeira')) return CENA_DA_CACHOEIRA;
     if (params.has('ofuro')) return CENA_DO_OFURO;
     if (params.has('vip')) { g.setFlag(VIP_LIBERADO); return CENA_DO_VIP; }

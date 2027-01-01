@@ -51,6 +51,8 @@ export interface OpcoesDoEspelho {
   /** o tamanho das ondinhas (0 é vidro) */
   ondas?: number;
   resolucao?: number;
+  /** só o que foi marcado: nem a dupla entra (a água da roda de cogumelos, em que quem aparece são os sósias) */
+  semGente?: boolean;
 }
 
 export class EspelhoDagua {
@@ -183,7 +185,7 @@ export class EspelhoDagua {
       for (const f of cena.children) {
         f.traverse((o) => { if ((o as THREE.Light).isLight) o.layers.enable(CAMADA); });
         // (o corpo mora dentro do grupo do jogador e do grupo de quem acompanha)
-        for (const c of f.children) if (c.userData.gente) c.traverse((o) => o.layers.enable(CAMADA));
+        for (const c of f.children) if (c.userData.gente && !this.o.semGente) c.traverse((o) => o.layers.enable(CAMADA));
       }
     }
     this.quadros++;

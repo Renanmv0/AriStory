@@ -27,6 +27,8 @@
 .caderneta ul { display: flex; flex-direction: column; flex: 1; list-style: none; }
 .caderneta li { position: relative; display: grid; align-items: center; flex: 1; padding: 8px 0; border-bottom: 2px dashed rgba(150, 110, 72, 0.28); }
 .caderneta li:last-child { border-bottom: 0; }
+.caderneta .linha-do-segredo { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 0; padding-top: 8px; border-top: 2px dashed rgba(150, 110, 72, 0.28); font-size: 15px; font-weight: 700; line-height: 1.33; font-style: italic; }
+.caderneta .linha-do-segredo b { font-size: 20px; font-style: normal; font-weight: 900; letter-spacing: 1px; color: #6a5bd6; }
 .caderneta h4 { font-size: 17px; font-weight: 900; line-height: 1.2; }
 .caderneta li p { margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 1.33; text-wrap: pretty; }
 .caderneta li .nota { font-size: 14px; color: #2d6d80; }

@@ -67,6 +67,10 @@ export interface Clima {
    * fundo comprido no primeiro tempo, em vez do comping no contratempo.
    */
   arpejo?: boolean;
+  /** as notas ENCHEM e cortam, em vez de bater e sumir: fita tocada ao contrário (a Villa Koisa) */
+  avesso?: boolean;
+  /** só a melodia, sem baixo nem acorde */
+  soSino?: boolean;
   /*
    * O NATAL (o parque nevado, a ceia e a noite na sala; docs/NATAL.md §6): duas chaves de dezembro.
    */
@@ -364,6 +368,10 @@ export const CLIMAS: Record<string, Clima> = {
     escala: PENTA,
     arpejo: true,
   },
+  /** a VILLA KOISA: a rede dos chalés tocada de trás para a frente — o mesmo giro ao contrário, e a caixinha de vidro enchendo em vez de bater */
+  'villa-do-avesso': { bpm: 66, tonica: 38, giro: [maj6(0), maj7(0), dom7(7), m7(2), maj7(5), m7(9), maj6(5), maj7(0)], melodia: 0.46, chocalho: false, escala: PENTA, arpejo: true, avesso: true },
+  /** a TRAVESSIA da roda de cogumelos: o mundo some, feito orelha embaixo d'água, e fica um sininho */
+  'debaixo-dagua': { bpm: 52, tonica: 38, giro: [maj7(0), maj7(5)], melodia: 0.5, chocalho: false, escala: PENTA, sinos: true, soSino: true },
   /** o OFURÔ LOTADO: banho de fim de tarde — a rede dos chalés andando, macia, com suingue e caixinha por baixo; dá para ouvir por dez minutos */
   'ofuro-lotado': { bpm: 96, tonica: 38, giro: [maj7(0), m7(9), maj7(5), dom7(7), maj7(0), m7(4), m7(2), dom7(7)], melodia: 0.66, chocalho: true, escala: PENTA, bumbo: true, arpejo: true },
   /** a CACHOEIRA ACIMA: corrida de brincadeira — a rede dos chalés de pé, no dobro do passo, com pizzicato e palmas */
@@ -601,7 +609,7 @@ export class Musica {
     }
 
     // ------------------------------------------------------------- baixo
-    if (!c.valsa && (naBarra === 0 || naBarra === 4)) {
+    if (!c.valsa && !c.soSino && (naBarra === 0 || naBarra === 4)) {
       const alvo = naBarra === 0 ? raiz : raiz + (this.sorte() < 0.4 ? 7 : 4);
       tom(this.ctx, this.destino, {
         freq: nota(alvo),
@@ -626,16 +634,18 @@ export class Musica {
         }
       }
       // sobe e desce pelo acorde, uma nota por colcheia: o "plim" de caixinha
-      const ordem = [0, 1, 2, 3, 2, 1, 2, 3];
+      const ordem = c.avesso ? [3, 2, 1, 2, 3, 2, 1, 0] : [0, 1, 2, 3, 2, 1, 2, 3];
       const alvo = raiz + 24 + acorde.notas[ordem[naBarra]];
       const forte = naBarra === 0 || naBarra === 4;
+      if (c.avesso) { this.aoContrario(nota(alvo), t, 0.62, forte ? 0.05 : 0.036); } else {
       tom(this.ctx, this.destino, { freq: nota(alvo), quando: t, dur: 0.7, vol: forte ? 0.05 : 0.036, tipo: 'sine' });
       tom(this.ctx, this.destino, { freq: nota(alvo) * 3, quando: t, dur: 0.07, vol: 0.008, tipo: 'sine' });
+      }
     }
 
     // ------------------------------------------------ acordes (tipo rhodes)
     // comping preguiçoso: entra no contratempo, que é o que dá o balanço
-    if (!c.arpejo && !c.valsa && (naBarra === 2 || naBarra === 5 || (naBarra === 7 && this.sorte() < 0.35))) {
+    if (!c.arpejo && !c.valsa && !c.soSino && (naBarra === 2 || naBarra === 5 || (naBarra === 7 && this.sorte() < 0.35))) {
       const base = raiz + 24; // oitava do meio, longe do baixo e da melodia
       for (const [i, intervalo] of acorde.notas.entries()) {
         if (i === 0 && naBarra !== 2) continue; // nem sempre repete a fundamental
@@ -669,7 +679,7 @@ export class Musica {
       // registro da marimba: uma oitava e meia acima dos acordes, que é onde a
       // melodia canta sem virar apito. Mais alto que isto cansa em dois minutos.
       const base = c.tonica + 31;
-      const tocar = c.sinos ? this.sininho.bind(this) : this.marimba.bind(this);
+      const tocar = c.avesso ? (f: number, q: number, k = 1): void => this.aoContrario(f, q, 0.95, 0.085 * k) : c.sinos ? this.sininho.bind(this) : this.marimba.bind(this);
       tocar(nota(base + alvo), t);
       // oitava por cima só nas notas graves, senão o dobro já sai estridente
       if (alvo <= 9 && this.sorte() < 0.22) tocar(nota(base + alvo + 12), t + 0.03, 0.4);
@@ -727,6 +737,12 @@ export class Musica {
         q: 0.8,
       });
     }
+  }
+
+  /** a nota ao CONTRÁRIO: enche devagar, chega no alto e corta, com o "plim" do vidro no fim */
+  private aoContrario(freq: number, t: number, dur: number, vol: number): void {
+    tom(this.ctx, this.destino, { freq, quando: t, dur, vol, tipo: 'sine', ataque: dur * 0.82 });
+    if (freq < 1100) tom(this.ctx, this.destino, { freq: freq * 3, quando: t + dur * 0.3, dur: dur * 0.62, vol: vol * 0.16, tipo: 'sine', ataque: dur * 0.5 });
   }
 
   /**

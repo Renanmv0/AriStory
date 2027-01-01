@@ -32,7 +32,7 @@ export function corpoDePeixe(centro: (k: number, p: THREE.Vector3) => THREE.Vect
 }
 const A = v3(0, 0, 0), B = v3(0, 0, 0), T = v3(0, 0, 0);
 /** refaz os vértices na curva de agora (o `koinobori` chama a cada quadro) */
-function moldar(g: THREE.BufferGeometry, centro: (k: number, p: THREE.Vector3) => THREE.Vector3, perfil: Perfil, segs: number, gomos: number, fechado: boolean, base = 0): void {
+export function moldar(g: THREE.BufferGeometry, centro: (k: number, p: THREE.Vector3) => THREE.Vector3, perfil: Perfil, segs: number, gomos: number, fechado: boolean, base = 0): void {
   const p = g.attributes.position as THREE.BufferAttribute;
   for (let i = 0; i <= segs; i++) {
     const k = i / segs, [l, a] = perfil(k); centro(Math.max(0, k - 0.02), A); centro(Math.min(1, k + 0.02), B); T.copy(B).sub(A).normalize(); centro(k, A); const m = Math.hypot(T.x, T.y) || 1, ux = -T.y / m, uy = T.x / m;
@@ -41,7 +41,7 @@ function moldar(g: THREE.BufferGeometry, centro: (k: number, p: THREE.Vector3) =
   p.needsUpdate = true;
 }
 /** a emenda da volta: a normal da primeira coluna e a da última são a mesma */
-function costurar(g: THREE.BufferGeometry, segs: number, gomos: number, base = 0): void {
+export function costurar(g: THREE.BufferGeometry, segs: number, gomos: number, base = 0): void {
   const n = g.attributes.normal as THREE.BufferAttribute; for (let i = 0; i <= segs; i++) { const a = base + i * (gomos + 1), b = a + gomos; T.set(n.getX(a) + n.getX(b), n.getY(a) + n.getY(b), n.getZ(a) + n.getZ(b)).normalize(); n.setXYZ(a, T.x, T.y, T.z); n.setXYZ(b, T.x, T.y, T.z); }
 }
 

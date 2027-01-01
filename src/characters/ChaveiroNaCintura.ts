@@ -1,5 +1,7 @@
 import * as THREE from 'three';
 import type { MedidasCorpo } from '../core/types';
+import { brilhoEmLote } from '../core/materials';
+import { PALETTE as P } from '../palette';
 import { chaveiro, girarRodas, TAMANHO_DO_CHAVEIRO, COMPRIMENTO_DA_CORRENTE } from '../world/chaveiros';
 
 /**
@@ -37,6 +39,10 @@ export class ChaveiroNaCintura {
   private raio = 0; private corrente = 0; private comprido = 0; private meia = 0; private ponta = 0; private raioDaCoxa = 0; private deRoupa = 0;
   /** sentado (0 a 1): a coxa vira um banquinho e a figura deita em cima dela */
   private deitado = 0; private giro = ANGULO;
+  /** 0 como ele é, 1 respirando luz: o cogumelo, perto da roda (`docs/O-AVESSO.md`, §4) */
+  acende = 0; private luz: THREE.InstancedMesh | null = null;
+  /** 0 pendurado, 1 subindo na corrente e apontando para cima, feito balão (a travessia da roda de cogumelos) */
+  flutua = 0;
   // o pêndulo: `a` para fora do corpo, `b` para o lado; o `2` é a figura, que vem atrás
   private a = 0.06; private va = 0; private b = 0; private vb = 0;
   private a2 = 0.06; private va2 = 0; private b2 = 0; private vb2 = 0;
@@ -137,7 +143,7 @@ export class ChaveiroNaCintura {
 
     const deitado = this.deitado = this.coxa ? Math.max(0, Math.min(1, (-this.coxa.rotation.x - 0.95) / 0.4)) : 0;
     this.giro = ANGULO + deitado * 0.5; // com a coxa de banquinho, a figura vira para a frente e fica em cima dela
-    const min = this.minimo(), alvo = min + 0.03;
+    const min = this.minimo(), voa = this.flutua, teto = 2.1 + voa * 0.95, alvo = min + 0.03 + Math.max(0, 2.42 - min) * voa + Math.sin(this.relogio * 1.7) * 0.07 * voa;
     const { w, z: zeta, w2, z2 } = MOLA, freio = 1 + deitado * 4; // deitada na coxa, ela quase não balança
     for (let resta = Math.min(dt, 0.1); resta > 0; resta -= 1 / 120) {
       const h = Math.min(resta, 1 / 120);
@@ -148,13 +154,19 @@ export class ChaveiroNaCintura {
       this.vb2 += (-w2 * w2 * (this.b2 - this.b) - 2 * z2 * freio * w2 * (this.vb2 - this.vb)) * h; this.b2 += this.vb2 * h;
       if (this.a2 < min) { this.a2 = min; if (this.va2 < 0) this.va2 *= -0.25; }
     }
-    this.a = Math.min(this.a, 2.1); this.a2 = Math.min(this.a2, 2.2);
+    this.a = Math.min(this.a, teto); this.a2 = Math.min(this.a2, teto + 0.1);
     this.b = Math.max(-0.8, Math.min(0.8, this.b)); this.b2 = Math.max(-0.95, Math.min(0.95, this.b2));
     this.elos.rotation.set(-this.a, 0, this.b);
     // sentado, a corrente sobe na coxa e a figura assenta reta em cima dela
     this.pingente.rotation.set(-(this.a2 - this.a) + deitado * Math.max(0, this.a - Math.PI / 2), this.b2 * 0.5 + Math.sin(this.relogio * 0.9) * 0.07 * (1 - deitado), this.b2 - this.b);
     this.grupo.rotation.y = this.giro;
+    if (this.acende > 0.01 || this.luz?.visible) this.respirar();
     this.brilhar();
+  }
+
+  private respirar(): void {
+    if (!this.luz) { this.luz = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), brilhoEmLote(P.avessoAcesoAzul, 0.9), 1); this.luz.setMatrixAt(0, new THREE.Matrix4().makeScale(1.5, 1.5, 1).setPosition(0, -0.4, 0.1)); this.luz.frustumCulled = false; this.luz.userData.semSombra = true; this.luz.renderOrder = 6; this.pingente.add(this.luz); }
+    this.luz.visible = this.acende > 0.01; this.luz.setColorAt(0, _cor.setScalar(this.acende * (0.62 + 0.38 * Math.sin(this.relogio * 1.6)))); this.luz.instanceColor!.needsUpdate = true;
   }
 
   /** as faíscas do ouro piscam uma de cada vez; o halo do cogumelo respira */

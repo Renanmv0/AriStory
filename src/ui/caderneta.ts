@@ -13,7 +13,7 @@ import { retratoDaFicha } from './cartaoDaSorte';
  */
 export interface TarefaNaCaderneta { carimbo: NomeDoCarimbo; titulo: string; texto: string; nota?: string; onde: string | null; /** a interação que a câmera mostra */ ponto: string | null; feita: boolean; fichas: number; sabe: boolean }
 export interface MinigameNaCaderneta { figura: FiguraDoJogo; nome: string; como: string; da: string | null; marca: string | null; onde: string; ponto: string; sabe: boolean }
-export interface ConteudoDaCaderneta { nome: string; /** aaaa-mm-dd */ dia: string; tarefas: readonly TarefaNaCaderneta[]; /** os carimbos que batem agora */ novos: readonly boolean[]; minigames: readonly MinigameNaCaderneta[]; fichas: number; mostra: boolean }
+export interface ConteudoDaCaderneta { nome: string; /** aaaa-mm-dd */ dia: string; tarefas: readonly TarefaNaCaderneta[]; /** os carimbos que batem agora */ novos: readonly boolean[]; minigames: readonly MinigameNaCaderneta[]; /** uma linha de "???" no pé da página (a Villa Koisa) */ segredo?: string; fichas: number; mostra: boolean }
 
 const MESES = ['janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho', 'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro'];
 const el = (tag: string, classe = '', texto = ''): HTMLElement => { const e = document.createElement(tag); e.className = classe; e.textContent = texto; return e; };
@@ -44,7 +44,7 @@ export class Caderneta {
     const alto = el('div', 'alto'), bolsa = el('span', 'bolsa'); bolsa.append(ficha(), el('b', '', String(c.fichas))); bolsa.title = 'Fichas na bolsa'; const t = el('h3', '', 'Hoje'); t.append(el('small', '', `${Number(dia)} de ${MESES[Number(mes) - 1]}`)); alto.append(t, bolsa); H.append(alto);
     const lista = el('ul'); let novos = 0; c.tarefas.forEach((q, i) => lista.append(this.tarefa(q, `${dia}/${mes}`, c.novos[i] ? novos++ : -1, c.mostra))); H.append(lista);
     H.append(el('p', 'rodape', feitas === c.tarefas.length ? 'Caderneta cheia! Amanhã tem página nova.' : `${feitas} de ${c.tarefas.length} carimbos. Sem pressa nenhuma.`));
-    const a2 = el('div', 'alto'); a2.append(el('h3', '', 'Minigames')); J.append(a2); const l2 = el('ul'), espera: Array<() => void> = []; for (const m of c.minigames) l2.append(this.minigame(m, c.mostra, espera)); J.append(l2);
+    const a2 = el('div', 'alto'); a2.append(el('h3', '', 'Minigames')); J.append(a2); const l2 = el('ul'), espera: Array<() => void> = []; for (const m of c.minigames) l2.append(this.minigame(m, c.mostra, espera)); J.append(l2); if (c.segredo) { const q = el('p', 'linha-do-segredo'); q.append(el('b', '', '???'), el('span', '', c.segredo)); J.append(q); }
     this.raiz.replaceChildren(capa); this.virar('hoje'); this.raiz.classList.add('show'); this.som?.('folhear'); addEventListener('keydown', this.tecla, { capture: true }); aoMudar();
     // as figurinhas são fotografadas uma por quadro, com a caderneta já na tela
     const vez = this.vez, cola = (): void => { if (vez !== this.vez) return; espera.shift()?.(); if (espera.length) requestAnimationFrame(cola); }; requestAnimationFrame(() => requestAnimationFrame(cola));

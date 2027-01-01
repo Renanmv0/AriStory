@@ -25,7 +25,7 @@ import { Ofuro, arvoreRoida, lampioesDaTrilha, porticoDeTroncos, rodaDaFogueira 
 import { CasaGrande } from '../world/chales/casaGrande';
 import { Chalezinho, JEITOS } from '../world/chales/chalezinho';
 import { ChaleVip } from '../world/chales/chaleVip';
-import { floresta, livreNaMata } from '../world/chales/floresta';
+import { ANEL, floresta, livreNaMata } from '../world/chales/floresta';
 import { pesqueiro } from '../world/chales/pesqueiro';
 import { FonteDaCarpa, Koinobori } from '../world/chales/peixesDoAquino';
 import { RECEPCAO, recepcaoDoGravetinho } from '../world/chales/recepcao';
@@ -64,7 +64,7 @@ export const chales: SceneDef = {
   ambient: AMBIENTE,
   spawn: { x: LUGARES.portico.x + 1.4, z: LUGARES.portico.z, facing: Math.PI / 2 },
   // (quem sai do Chalé VIP pisa no deque, de costas para a porta)
-  entries: { 'da-cachoeira': DE_VOLTA, 'do-ofuro': DE_VOLTA_DO_OFURO, 'do-taxi': { x: DESCIDA.x, z: DESCIDA.z, facing: Math.PI / 2 }, 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
+  entries: { 'da-roda': { x: ANEL.x, z: ANEL.z, facing: Math.PI / 4 }, 'da-cachoeira': DE_VOLTA, 'do-ofuro': DE_VOLTA_DO_OFURO, 'do-taxi': { x: DESCIDA.x, z: DESCIDA.z, facing: Math.PI / 2 }, 'casa-grande': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 }, 'nosso-chale': { x: CHALES[0].x + Math.sin(CHALES[0].giro) * 5.3, z: CHALES[0].z + Math.cos(CHALES[0].giro) * 5.3, facing: CHALES[0].giro }, vip: { x: doVip(0, VIP.frente + 1.3)[0], z: doVip(0, VIP.frente + 1.3)[1], facing: VIP.giro } },
   build(w) {
     const g = w.game, vento = new Vento();
     w.setBounds(LOTE.x0, LIMITES.z0, LIMITES.x1, POCO.z1);

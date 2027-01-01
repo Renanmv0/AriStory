@@ -1,0 +1,86 @@
+import * as THREE from 'three';
+import { Vento } from '../core/shaders';
+import type { SceneAmbient, SceneDef } from '../core/types';
+import { PALETTE as P } from '../palette';
+import { colisoresDosChales, pisoDosChales } from '../eventos/chales/colisores';
+import { CeuDoAvesso } from '../world/avesso/ceu';
+import { doAvesso } from '../world/avesso/cores';
+import { MataDoAvesso } from '../world/avesso/mata';
+import { Barragem, OBSTACULOS_DA_BARRAGEM } from '../world/chales/barragem';
+import { Cachoeira } from '../world/chales/cachoeira';
+import { porticoDeTroncos } from '../world/chales/cantinhos';
+import { CasaGrande } from '../world/chales/casaGrande';
+import { ChaleVip } from '../world/chales/chaleVip';
+import { Chalezinho, JEITOS } from '../world/chales/chalezinho';
+import { RodaDeCogumelos } from '../world/chales/rodaDeCogumelos';
+import { ANEL, floresta, livreNaMata } from '../world/chales/floresta';
+import { CASA, CHALES, LIMITES, LUGARES, PEDRAS_DE_PULAR, S, VIP } from '../world/chales/planta';
+import { RECEPCAO, recepcaoDoGravetinho } from '../world/chales/recepcao';
+import { barranco, gramadoDasMargens, rioDosChales } from '../world/chales/terreno';
+import { pesqueiro } from '../world/chales/pesqueiro';
+import { PILASTRAS_DA_PONTE, caisDaBoia, pedrasDePular, ponteDosChales } from '../world/chales/travessias';
+import { lampioesDoAvesso } from '../world/avesso/lampioes';
+import { LAMPIOES, pintarAsTrilhas } from '../world/chales/trilhas';
+import { fundirComoFundo } from '../world/fundir';
+import { repintar } from '../world/halloween/repintar';
+import { Cogumelinhos } from '../entities/bichos/avesso/Cogumelinhos';
+import { CameraDePerto, relogio } from '../eventos/aeroporto/ajudantes';
+import { aRodaDoAvesso } from '../eventos/avesso/aTravessia';
+import { osCantosDoAvesso, pecasDosCantos } from '../eventos/avesso/osCantos';
+
+/**
+ * A VILLA KOISA (`docs/O-AVESSO.md`): o resort do outro lado da roda de cogumelos. A mesma planta e as mesmas peças dos chalés, repintadas
+ * (`world/avesso/cores.ts`), de noite, com o rio correndo para trás. O Ari conhece cada canto, e é isso que deixa estranho.
+ *
+ * Só no link de teste até terminar (`eventos/Avesso.ts`).
+ */
+const AMBIENTE: SceneAmbient = { sky: P.avessoCeu, fog: P.avessoNevoa, fogNear: 62, fogFar: 165, sunColor: P.avessoSol, sunIntensity: 1.55, ambientColor: P.avessoLuz, ambientIntensity: 1.6, sunDir: [-7, 10, 4] };
+/** onde os cogumelinhos dormem plantados */
+const CANTEIROS: ReadonlyArray<readonly [number, number]> = [[-18.0, -21.8], [-20.6, -2.0], [-13.8, 4.6], [9.2, 4.2], [16.4, 2.6]];
+/** o relógio ao contrário: a peça já rodou muito, e daqui em diante desconta */
+function aoContrario<T extends { update(dt: number): void }>(peca: T, muito = 9000): T { peca.update(muito); return peca; }
+
+export const villaDoAvesso: SceneDef = {
+  id: 'villa-do-avesso', name: '???', subtitle: '', semCartao: true, ambient: AMBIENTE,
+  spawn: { x: ANEL.x + 0.5, z: ANEL.z + 0.5, facing: Math.PI / 4 },
+  build(w) {
+    const g = w.game, vento = new Vento(); w.setBounds(LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
+    w.root.add(gramadoDasMargens(), barranco()); pintarAsTrilhas(w, vento, (x, z) => livreNaMata(x, z, -0.4));
+    const rio = rioDosChales([...PEDRAS_DE_PULAR.map(([s, l, r]) => ({ s, l, r, esteira: 0.42 })), ...PILASTRAS_DA_PONTE.map((l) => ({ s: S.ponte, l, r: 0.62, esteira: 0.7 })), ...OBSTACULOS_DA_BARRAGEM]);
+    const queda = new Cachoeira(rio.agua.uniforms.uTempo), dique = new Barragem(rio.agua.uniforms.uTempo); w.add(fundirComoFundo(w.place(queda.group, 3.2, 0, -33.2))); w.add(dique.group);
+    const casa = new CasaGrande(vento); w.add(w.place(casa.group, CASA.x, 0, CASA.z));
+    const casinhas = CHALES.map((c) => { const k = new Chalezinho(JEITOS[c.nome]); w.add(w.place(k.group, c.x, 0, c.z, c.giro)); return k; }), vip = new ChaleVip(vento); w.add(w.place(vip.group, VIP.x, 0, VIP.z, VIP.giro));
+    w.add(ponteDosChales()); w.add(pedrasDePular()); w.add(caisDaBoia()); w.add(pesqueiro());
+    const mata = floresta(vento); w.root.add(mata.grupo, mata.longe);
+    // a prancha do pórtico nasce espelhada: a placa é lida do outro lado
+    const portico = porticoDeTroncos(); portico.traverse((o) => { const geo = (o as THREE.Mesh).geometry as THREE.PlaneGeometry | undefined; if (geo?.type === 'PlaneGeometry' && geo.parameters.width > 2) { const q = (o as THREE.Mesh).geometry = geo.clone(), uv = q.getAttribute('uv'); for (let i = 0; i < uv.count; i++) uv.setX(i, 1 - uv.getX(i)); } });
+    w.add(w.place(portico, LUGARES.portico.x, 0, LUGARES.portico.z, LUGARES.portico.giro)); w.add(w.place(recepcaoDoGravetinho(true), RECEPCAO.x, 0, RECEPCAO.z, RECEPCAO.giro));
+    const pecas = pecasDosCantos(w);
+    colisoresDosChales(w, mata.troncos);
+    // ---------------------------------------------------------------- tudo o que veio de cá muda de cor
+    const t0 = performance.now(); repintar(w.root, doAvesso); depuracaoDoAvesso.repintura = performance.now() - t0;
+    const u = rio.agua.uniforms; for (const [k, c] of [['uRaso', P.avessoRioRaso], ['uMeio', P.avessoRioMeio], ['uFundo', P.avessoRioFundo], ['uMaisFundo', P.avessoRioMaisFundo], ['uCrista', P.avessoRioCrista], ['uEspuma', P.avessoRioEspuma], ['uCeu', P.avessoHorizonte], ['uMata', P.avessoCeu]] as const) (u[k].value as THREE.Color).setHex(c);
+    w.root.add(rio.malha); u.uTempo.value = 900; depuracaoDoAvesso.tempoDoRio = () => u.uTempo.value;
+    // ---------------------------------------------------------------- o que só existe do lado de lá
+    const nova = new MataDoAvesso(), ceu = new CeuDoAvesso(); w.root.add(nova.group, ceu.group, ceu.carpa.sombra); for (const [x, z, r] of nova.troncos) w.blockCircle(x, z, r);
+    w.add(lampioesDoAvesso(LAMPIOES));
+    aoContrario(queda); aoContrario(casa); aoContrario(vip); casinhas.forEach((c) => aoContrario(c));
+    // a luz morna que anda com os dois: o rosto continua da cor certa
+    const luz = new THREE.PointLight(P.avessoLanterna, 16, 7.5, 1.6); luz.castShadow = false; w.root.add(luz);
+    const t = relogio(w), cam = new CameraDePerto(g, t), cantos = osCantosDoAvesso(w, { ...pecas, cam, t });
+    // ---------------------------------------------------------------- os cogumelinhos
+    const turma = new Cogumelinhos(CANTEIROS, pisoDosChales); w.root.add(turma.group); depuracaoDoAvesso.turma = turma;
+    const SONS = { passinho: 'passinhoDeCogumelo', plantou: 'cogumeloPlantou', espirro: 'espirrinho', cochicho: 'cochicho', tropeco: 'tropecinho' } as const; turma.aoSoar = (q, longe) => { if (longe < 8) g.som(SONS[q]); };
+    // (os quinze de lá estão sempre acesos: é por eles que se acha a volta)
+    const roda = aRodaDoAvesso(w), acesos = new RodaDeCogumelos(mata.anelDeCogumelos); acesos.acordados = RodaDeCogumelos.QUANTOS; w.root.add(acesos.group);
+    let primeiro = true;
+    w.onUpdate((dt) => {
+      if (primeiro) { primeiro = false; g.relevo(pisoDosChales); }
+      const p = g.playerPosition(), q = g.companionPosition(); luz.position.set((p.x + q.x) / 2 + 0.9, p.y + 2.5, (p.z + q.z) / 2 + 1.1);
+      mata.longe.visible = g.emCameraDeCena(); ceu.update(dt, g.emCameraDeCena()); nova.update(dt);
+      rio.agua.tique(-dt); vento.tique(dt); queda.update(-dt); casa.update(-dt); vip.update(-dt); for (const c of casinhas) c.update(-dt); cantos.update(dt); roda.update(dt); acesos.update(dt); turma.quietos = g.emCameraDeCena() && !depuracaoDoAvesso.filmar; turma.update(dt, { x: p.x, z: p.z, giro: g.playerFacing() });
+    });
+  },
+};
+/** o que o teste lê */
+export const depuracaoDoAvesso = { repintura: 0, turma: null as Cogumelinhos | null, /** (para filmar) eles vivem mesmo com a câmera de cena */ filmar: false, tempoDoRio: (): number => 0 };

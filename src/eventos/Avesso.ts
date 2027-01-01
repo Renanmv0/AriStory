@@ -20,5 +20,11 @@ export function avessoNestaPagina(): boolean { return AVESSO_NO_JOGO || (TESTE_D
 
 /** os 127 de hoje: as duas rodas e a chave (chaveiro que vier depois não fecha a porta de quem já abriu) */
 export const colecaoCompleta = (g: GameAPI): boolean => CHAVEIROS.every((c) => g.quantosChaveiros(c.id) > 0);
+/** os que respiram luz, na cintura e na coleção, depois dos 127: os três cogumelos */
+export const chaveirosQueChamam = (g: GameAPI): readonly string[] => avessoNestaPagina() && colecaoCompleta(g) ? CHAVEIROS.filter((c) => c.figura === 'cogumelo').map((c) => c.id) : [];
+/** o dia em que o quadro encheu (o Gravetinho pergunta no dia seguinte) */
+export const DIA_DO_QUADRO = 'chales:dia-do-quadro', JA_PERGUNTOU = 'avesso:o-gravetinho-perguntou';
 /** o Seu Aquino já foi ao quadro e pendurou a plaquinha */
 export const QUADRO_COMPLETO = 'chales:quadro-completo';
+/** os dois já caíram do lado de lá */
+export const FOI_AO_AVESSO = 'avesso:fui';

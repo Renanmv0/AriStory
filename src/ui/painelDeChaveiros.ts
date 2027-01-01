@@ -14,6 +14,8 @@ import { retratoDaFicha, retratoDaMoedinha } from './cartaoDaSorte';
  * custa, e o botão embaixo do boneco troca. O que sai de lá continua surpresa até a sombra ganhar cor.
  */
 export interface ConteudoDosChaveiros {
+  /** os que respiram luz na coleção (os cogumelos, depois de completa: `docs/O-AVESSO.md`) */
+  chama?: readonly string[];
   /** quem está se vestindo e quem é o outro */
   atual: string; outro: string;
   /** quantos a dupla tem de cada */
@@ -132,7 +134,7 @@ export class PainelDeChaveiros {
     for (const b of this.raiz.querySelectorAll<HTMLElement>('.ch')) {
       const f = chaveiroPorId(b.dataset.id)!, n = c.tem[f.id] ?? 0, usa = c.usa === f.id;
       const custa = PRECO_EM_MOEDINHAS[f.raridade];
-      b.classList.toggle('falta', !n); b.classList.toggle('usando', usa); b.classList.toggle('querendo', this.querendo === f.id); b.classList.toggle('ganhou', this.ganhou === f.id); b.classList.toggle('da', c.trocando && !n && custa !== null && c.moedinhas >= custa);
+      b.classList.toggle('falta', !n); b.classList.toggle('usando', usa); b.classList.toggle('chama', !!c.chama?.includes(f.id)); b.classList.toggle('querendo', this.querendo === f.id); b.classList.toggle('ganhou', this.ganhou === f.id); b.classList.toggle('da', c.trocando && !n && custa !== null && c.moedinhas >= custa);
       b.setAttribute('aria-pressed', String(usa));
       b.querySelector('b')!.textContent = n ? f.nome : '???';
       b.querySelector('small')!.textContent = c.trocando && !n ? (custa === null ? 'só na roda' : `${custa} moedinhas`) : usa ? 'na cintura' : c.usaOOutro === f.id ? `com ${c.outro}` : NOME_DA_RARIDADE[f.raridade];

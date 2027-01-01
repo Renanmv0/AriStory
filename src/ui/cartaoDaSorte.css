@@ -34,6 +34,7 @@
 .dica-da-pressa { position: fixed; left: 50%; bottom: calc(22px + env(safe-area-inset-bottom)); z-index: 40; transform: translateX(-50%); color: #fff; font-size: 14px; font-weight: 800; text-shadow: 0 1px 6px rgba(30, 40, 30, 0.75); pointer-events: none; }
 /* pular a animação: no canto de baixo, longe do polegar que segura para apressar */
 .pular-a-bolota { position: fixed; right: calc(18px + env(safe-area-inset-right)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 45; animation: aparece 0.35s 0.25s backwards; }
+.pular-a-bolota.no-alto { bottom: auto; top: calc(84px + env(safe-area-inset-top)); }
 .pular-a-bolota button {
   display: flex; align-items: center; gap: 9px; min-height: 48px; padding: 0 16px 0 20px; border: 0; border-radius: 24px; background: #fffaf2; color: var(--ink);
   font: inherit; font-size: 17px; font-weight: 800; box-shadow: 0 5px 16px rgba(53, 48, 74, 0.26), inset 0 -3px 0 rgba(53, 48, 74, 0.08); cursor: pointer; touch-action: manipulation;

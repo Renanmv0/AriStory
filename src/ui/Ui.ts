@@ -1596,6 +1596,9 @@ export class Ui {
   }
 
   /** Mostra as falas em sequencia. Resolve quando a ultima e fechada. */
+  /** fecha a fala que estiver aberta (o Pular de uma cena): a promessa dela resolve, e a cena decide o que faz depois */
+  fecharFala(): void { for (let i = 0; i < 60 && this.dialogueOpen && this.advance; i++) this.advance(); }
+
   say(lines: string[], speaker = '', opcoes?: { rapido?: boolean }): Promise<void> {
     return new Promise((resolve) => {
       let i = 0;

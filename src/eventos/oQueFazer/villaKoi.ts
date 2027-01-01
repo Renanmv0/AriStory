@@ -4,6 +4,7 @@ import { hoje } from '../../minigames/rodaDagua';
 import type { MinigameNaCaderneta, TarefaNaCaderneta } from '../../ui/caderneta';
 import { CHAVEIROS } from '../../world/chaveirosData';
 import { NOME_DO_RESORT } from '../../world/chales/nome';
+import { FOI_AO_AVESSO, chaveirosQueChamam } from '../Avesso';
 import { CENA_DOS_CHALES } from '../ViagemDosBebitos';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, RECEBIDOS } from '../chales/acesso';
 import { JA_SUBIU } from '../chales/cachoeira/noPe';
@@ -37,4 +38,4 @@ function osMinigames(g: GameAPI): readonly MinigameNaCaderneta[] {
     { figura: 'roda', nome: 'As rodas da sorte', como: 'É onde se gastam as fichas: um puxão no rabo e sai uma bolota com chaveiro.', da: null, marca: `${tem} de ${CHAVEIROS.length} chaveiros`, onde: LUGAR.roda, ponto: 'chales:roda', sabe: temRoda(g) },
   ];
 }
-export const VILLA_KOI: Regiao = { id: 'villa-koi', nome: NOME_DO_RESORT, cenas: [CENA_DOS_CHALES, CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP], cenaDoMapa: CENA_DOS_CHALES, aberta: (g) => g.flag(RECEBIDOS), feitas, hoje: coisasDeHoje, minigames: osMinigames };
+export const VILLA_KOI: Regiao = { id: 'villa-koi', segredo: (g) => (chaveirosQueChamam(g).length && !g.flag(FOI_AO_AVESSO) ? 'Onde ninguém nunca voltou pra terminar a frase.' : undefined), nome: NOME_DO_RESORT, cenas: [CENA_DOS_CHALES, CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP], cenaDoMapa: CENA_DOS_CHALES, aberta: (g) => g.flag(RECEBIDOS), feitas, hoje: coisasDeHoje, minigames: osMinigames };

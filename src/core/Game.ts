@@ -21,6 +21,7 @@ import { TESTE_DO_AEROPORTO, chaveirosNestaPagina } from '../eventos/ViagemDosBe
 import { RECEBIDOS } from '../eventos/chales/acesso';
 import { hoje, type OQueSaiu } from '../minigames/rodaDagua';
 import type { RodaDagua } from '../world/chaveirosData';
+import { chaveirosQueChamam } from '../eventos/Avesso';
 import { VOZES } from '../characters/vozes';
 import {
   FLAG_DO_ATELIE, PRECO_DO_ATELIE, chaveDaTinta, corAtual, podeTingir, temDetalhe, type ParteDaTinta,
@@ -42,6 +43,7 @@ import {
   type SceneAmbient,
   type SceneDef,
   type SlotRoupa,
+  type Sosia,
   type Vaga,
 } from './types';
 import {
@@ -516,6 +518,7 @@ export class Game implements GameAPI {
     // a pose livre e os patins da cena não sobrevivem a uma troca de cena
     this.player.rig.setPoseLivre(null);
     this.parceiro.rig.setPoseLivre(null);
+    for (const q of ['jogador', 'parceiro'] as const) { this.chaveiroFlutua(q, 0); this.chaveiroAcende(q, 0); }
     this.patinsDaCena = false;
     this.maos.soltar(this.player, this.parceiro);
     this.coracoes.limpar();
@@ -537,7 +540,7 @@ export class Game implements GameAPI {
     this.promptDeComer = false;
     this.setOutfit((typeof def.outfit === 'function' ? def.outfit(this) : def.outfit) ?? 'normal');
     this.ui.hidePrompt();
-    this.ui.sceneCard(def.name, def.subtitle);
+    if (!def.semCartao) this.ui.sceneCard(def.name, def.subtitle);
     this.audio.setClima(this.climaDaCena(def));
     // o mundo novo não tem as malhas esmaecidas do velho
     this.oclusao.esquecer();
@@ -1503,7 +1506,7 @@ export class Game implements GameAPI {
     this.previaDaCintura.vestir(this.save.loadout(quem), this.save.tintasDe(quem));
     this.previaDaCintura.pendurar(this.save.chaveiroDe(quem));
     this.ui.abrirChaveiros({
-      atual: this.player.name, outro: this.companionName(), tem: this.save.chaveiros,
+      atual: this.player.name, outro: this.companionName(), tem: this.save.chaveiros, chama: chaveirosQueChamam(this),
       usa: this.save.chaveiroDe(quem), usaOOutro: this.save.chaveiroDe(this.companionId()),
       fichas: this.save.roda.fichas, moedinhas: this.save.roda.moedinhas, trocando: this.trocandoMoedinhas,
     });
@@ -2950,6 +2953,22 @@ export class Game implements GameAPI {
   maosDadasNaCena(pares: ReadonlyArray<{ a: 'jogador' | 'parceiro'; ladoA: 'E' | 'D'; b: 'jogador' | 'parceiro'; ladoB: 'E' | 'D'; peso: number }>): void {
     const rig = (q: 'jogador' | 'parceiro') => (q === 'jogador' ? this.player : this.parceiro).rig;
     for (const par of pares) CharacterRig.darAsMaos(rig(par.a), par.ladoA, rig(par.b), par.ladoB, par.peso);
+  }
+
+  fecharFala(): void { this.ui.fecharFala(); }
+
+  cartaoDaCena(nome: string, subtitulo = ''): void { this.ui.sceneCard(nome, subtitulo); }
+
+  chaveiroDe(quem: 'jogador' | 'parceiro'): string | null { return this.save.chaveiroDe(quem === 'jogador' ? this.playerId() : this.companionId()); }
+
+  chaveiroFlutua(quem: 'jogador' | 'parceiro', k: number): void { const c = (quem === 'jogador' ? this.player : this.parceiro).rig.chaveiroNaCintura; if (c) c.flutua = k; }
+
+  chaveiroAcende(quem: 'jogador' | 'parceiro', k: number): void { const c = (quem === 'jogador' ? this.player : this.parceiro).rig.chaveiroNaCintura; if (c) c.acende = k; }
+
+  sosiaNaCena(quem: 'jogador' | 'parceiro'): Sosia {
+    const dono = (quem === 'jogador' ? this.player : this.parceiro).rig, id = dono.spec.id, rig = new CharacterRig(dono.spec), roupa = this.save.loadout(id);
+    rig.vestirRoupa(roupa, this.save.tintasDe(id)); rig.setCampeao(roupa.cabeca === ITENS.chapeuPingPong.id); rig.setChaveiro(this.save.chaveiroDe(id));
+    return { grupo: rig.group, pose: (p) => rig.setPoseLivre(p), update: (dt) => rig.update(dt, 0), dispose: () => { rig.group.removeFromParent(); rig.dispose(); } };
   }
 
   poseLivreNaCena(quem: 'jogador' | 'parceiro', p: PoseLivre | null): void {
