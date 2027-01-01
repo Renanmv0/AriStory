@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import type { SomNome } from '../audio/efeitos';
 import type { MedidasCorpo } from '../core/types';
 import { brilhoEmLote } from '../core/materials';
 import { PALETTE as P } from '../palette';
@@ -49,8 +50,13 @@ export class ChaveiroNaCintura {
   private relogio = 0; private giroDasRodas = 0; private dtAntes = 0;
   private px = 0; private py = 0; private pz = 0; private vx = 0; private vy = 0; private vz = 0; private temPosicao = false;
 
+  /** o movimento bobo dos esquisitos, e o que toca sozinho de tanto em tanto tempo (o motor liga o som) */
+  private readonly bobo: ((t: number) => void) | null; private readonly toca: { som: SomNome; cada: number } | null; private falta = 6;
+  static aoTocar: ((som: SomNome) => void) | null = null;
+
   constructor(readonly id: string, quem: string) {
     const peca = chaveiro(id, quem);
+    this.bobo = (peca.userData.bobo as ((t: number) => void) | undefined) ?? null; this.toca = (peca.userData.toca as { som: SomNome; cada: number } | undefined) ?? null;
     this.grupo.name = 'chaveiro-na-cintura';
     this.grupo.add(peca);
     this.elos = peca.getObjectByName('corrente')!;
@@ -160,6 +166,7 @@ export class ChaveiroNaCintura {
     // sentado, a corrente sobe na coxa e a figura assenta reta em cima dela
     this.pingente.rotation.set(-(this.a2 - this.a) + deitado * Math.max(0, this.a - Math.PI / 2), this.b2 * 0.5 + Math.sin(this.relogio * 0.9) * 0.07 * (1 - deitado), this.b2 - this.b);
     this.grupo.rotation.y = this.giro;
+    this.bobo?.(this.relogio); if (this.toca && (this.falta -= dt) <= 0) { this.falta = this.toca.cada; ChaveiroNaCintura.aoTocar?.(this.toca.som); }
     if (this.acende > 0.01 || this.luz?.visible) this.respirar();
     this.brilhar();
   }

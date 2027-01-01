@@ -13,6 +13,7 @@ import type {
   EstadoDoPosicionador, FimDoJardim, PainelDoJardim, SaidaDaLoja,
 } from '../minigames/jardim/tela';
 import type { OQueSaiu } from '../minigames/rodaDagua';
+import type { OQueEspirrou } from '../minigames/cogumelao';
 import type { RodaDagua } from '../world/chaveirosData';
 import type { ConteudoDoBau, ConteudoDoComputador, SaidaDoBau, SaidaDoComputador } from '../ui/painelDoQuintal';
 import type { CofreDeCodigos } from '../ui/appSecreto';
@@ -830,6 +831,12 @@ export interface GameAPI {
   pegarFichaDoDia(): boolean;
   /** gasta uma ficha e já guarda o que saiu; `null` sem ficha. A animação é da cena, depois */
   girarARoda(qual?: RodaDagua): OQueSaiu | null;
+  /** AS KOISINHAS, a ficha do lado de lá (`minigames/cogumelao`): quantas há, quantas cócegas já foram, os repetidos guardados e se a da casa espera */
+  avesso(): { koisinhas: number; cocegas: number; repetidos: number; doDia: boolean };
+  ganharKoisinhas(n: number): number;
+  pegarKoisinhaDoDia(): boolean;
+  /** gasta uma koisinha na cócega e já guarda o chaveiro que voou; `null` sem koisinha */
+  fazerCocega(): OQueEspirrou | null;
   /** já pagaram por esta peça (ou ela já está com quem joga)? */
   jaTemPeca(id: string): boolean;
   /**

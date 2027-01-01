@@ -27,6 +27,7 @@ import { EDICAO_DO_HALLOWEEN, HALLOWEEN_NO_JOGO } from '../eventos/Halloween';
 import type { ParteDaTinta, TintaDaPeca } from '../world/tintas';
 import { copiarFicha, normalizarFicha, type FichaDoBebitoMobile } from '../world/bebitoMobile/ficha';
 import { chaveiroPorId, normalizarChaveiros, type ChaveirosNoSave, type RodaDagua } from '../world/chaveirosData';
+import { contasNovas, espirrar, type ContasDoAvesso, type OQueEspirrou } from '../minigames/cogumelao';
 import { girar, hoje, normalizarRoda, precoDe, rodaNova, type OQueSaiu, type RodaNoSave } from '../minigames/rodaDagua';
 
 /**
@@ -933,6 +934,16 @@ export class SaveState {
     this.ganharChaveiro(id);
     return true;
   }
+
+  // ------------------------------------------------------- as koisinhas, do lado de lá
+
+  get avesso(): Readonly<ContasDoAvesso> { return this.data.roda?.avesso ?? contasNovas(); }
+  private contasDeLa(): ContasDoAvesso { return ((this.data.roda ??= rodaNova()).avesso ??= contasNovas()); }
+  ganharKoisinhas(n: number): number { const c = this.contasDeLa(); c.koisinhas = Math.max(0, Math.min(999, c.koisinhas + Math.floor(n))); this.persist(); return c.koisinhas; }
+  /** a da casa, uma por dia: `true` se a de hoje ainda não tinha sido pega */
+  pegarKoisinhaDoDia(): boolean { const c = this.contasDeLa(), d = hoje(); if (c.dia === d) return false; c.dia = d; this.ganharKoisinhas(1); return true; }
+  /** A CÓCEGA: gasta uma koisinha e já põe na coleção o que voou (a animação vem depois) */
+  fazerCocega(): OQueEspirrou | null { const c = this.contasDeLa(); if (c.koisinhas < 1) return null; c.koisinhas--; const veio = espirrar(c, this.chaveiros); this.ganharChaveiro(veio.id); return veio; }
 
   // ------------------------------------------------ os enfeites da estufa
 

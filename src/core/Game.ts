@@ -20,6 +20,7 @@ import { Previa } from '../characters/Previa';
 import { TESTE_DO_AEROPORTO, chaveirosNestaPagina } from '../eventos/ViagemDosBebitos';
 import { RECEBIDOS } from '../eventos/chales/acesso';
 import { hoje, type OQueSaiu } from '../minigames/rodaDagua';
+import type { OQueEspirrou } from '../minigames/cogumelao';
 import type { RodaDagua } from '../world/chaveirosData';
 import { chaveirosQueChamam } from '../eventos/Avesso';
 import { VOZES } from '../characters/vozes';
@@ -1497,6 +1498,11 @@ export class Game implements GameAPI {
     this.repintarMochila();
     return saiu;
   }
+
+  avesso(): { koisinhas: number; cocegas: number; repetidos: number; doDia: boolean } { const { koisinhas, cocegas, repetidos, dia } = this.save.avesso; return { koisinhas, cocegas, repetidos, doDia: dia !== hoje() }; }
+  ganharKoisinhas(n: number): number { return this.save.ganharKoisinhas(n); }
+  pegarKoisinhaDoDia(): boolean { return this.save.pegarKoisinhaDoDia(); }
+  fazerCocega(): OQueEspirrou | null { const veio = this.save.fazerCocega(); this.repintarMochila(); return veio; }
 
   /** a coleção, com o boneco de quem joga de perto (abrir de novo repinta) */
   private abrirChaveiros(): void {

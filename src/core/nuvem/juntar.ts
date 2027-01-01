@@ -80,13 +80,14 @@ const pessoa: Junta = (b, m, d) => {
 };
 
 const contas = porChave((k) => (k === 'giros' ? somar : daMao));
+const oMaisNovo: Junta = (_b, m, d) => (String(m ?? '') > String(d ?? '') ? m : d), deLa = porChave((k) => (k === 'koisinhas' || k === 'cocegas' ? somar : k === 'dia' ? oMaisNovo : daMao));
 const COMO: Record<string, Junta> = {
   carteira: somar,
   stats: porChave((k) => (MOEDAS.has(k) ? somar : maior)),
   memories: uniao(idDe),
   compradas: uniao(idDe), premios: uniao(idDe), livro: uniao(idDe),
   decoracoes: enfeites,
-  roda: porChave((k) => (k === 'fichas' || k === 'moedinhas' || k === 'giros' ? somar : k === 'vovo' ? contas : k === 'dia' ? (_b, m, d) => (String(m ?? '') > String(d ?? '') ? m : d) : daMao)),
+  roda: porChave((k) => (k === 'fichas' || k === 'moedinhas' || k === 'giros' ? somar : k === 'vovo' ? contas : k === 'avesso' ? deLa : k === 'dia' ? oMaisNovo : daMao)),
   chaveiros: porChave((k) => porChave(() => (k === 'tem' ? somar : daMao))),
   apostila: porChave((k) => (k === 'abertas' ? uniao(idDe) : porChave(() => (k === 'estrelas' ? maior : daMao)))),
   inventarios: porChave(() => pessoa),

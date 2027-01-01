@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { mergeGeometries, mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
+import type { SomNome } from '../../audio/efeitos';
 import { brilhoEmLote } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 
@@ -143,7 +144,13 @@ export function lacinho(f: Forja, cor: number, onde: P3, e: number, giroZ = 0): 
 /** o que a figura monta: devolve a altura (`topo`) onde o olhal se prende e o que não cabe na malha pintada */
 export interface Montada {
   /** achata a figura no fundo (1 é como foi modelada): o cantinho com chão de grama não cabe no colo de quem senta */
-  chato?: number; topo: number; z?: number; extra?: (raiz: THREE.Group) => void }
+  chato?: number; topo: number; z?: number; extra?: (raiz: THREE.Group) => void;
+  /** o movimento bobo de cada esquisito (a cintura, o quadro e o prêmio chamam a cada quadro) */
+  bobo?: Bobo;
+  /** toca sozinho, baixinho, de tanto em tanto tempo */
+  toca?: { som: SomNome; cada: number } }
+/** `corpo` é a figura inteira (a altura de descanso em `userData.y`), `extra` o que foi montado à parte, `figura` a malha pintada */
+export type Bobo = (t: number, corpo: THREE.Object3D, extra: THREE.Object3D | null, figura: THREE.Object3D) => void;
 export type Monta = (f: Forja, rara: boolean, lado: 'ari' | 'renan' | null, ouro: boolean) => Montada;
 
 /** as rodinhas do Bebito rodam com o balanço (quem chama é o corpo) */

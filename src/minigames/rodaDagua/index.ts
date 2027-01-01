@@ -1,3 +1,4 @@
+import { normalizarContasDoAvesso, type ContasDoAvesso } from '../cogumelao';
 import { CHAVE_DO_CHALE, CHAVEIROS, chaveiroPorId, type RaridadeDoChaveiro, type RodaDagua } from '../../world/chaveirosData';
 
 /**
@@ -41,6 +42,8 @@ export interface RodaNoSave {
   dia: string;
   /** as contas da roda da vovó (só existem depois do primeiro giro nela) */
   vovo?: ContasDaRoda;
+  /** as koisinhas e as cócegas do lado de lá (só existem depois da primeira) */
+  avesso?: ContasDoAvesso;
 }
 /** o que cada roda conta por si */
 export interface ContasDaRoda { giros: number; semRara: number; semDourada: number }
@@ -50,7 +53,8 @@ export function normalizarRoda(cru: unknown): RodaNoSave | undefined {
   if (!cru || typeof cru !== 'object') return undefined;
   const c = cru as Partial<Record<keyof RodaNoSave, unknown>>, n = (v: unknown, teto: number): number => { const q = Math.floor(Number(v)); return Number.isFinite(q) ? Math.max(0, Math.min(teto, q)) : 0; };
   const v = c.vovo && typeof c.vovo === 'object' ? (c.vovo as Partial<Record<keyof ContasDaRoda, unknown>>) : null;
-  return { ...(v ? { vovo: { giros: n(v.giros, 99999), semRara: n(v.semRara, 999), semDourada: n(v.semDourada, 999) } } : {}), fichas: n(c.fichas, 999), moedinhas: n(c.moedinhas, 9999), giros: n(c.giros, 99999), semRara: n(c.semRara, 999), semDourada: n(c.semDourada, 999), dia: typeof c.dia === 'string' && /^\d{4}-\d\d-\d\d$/.test(c.dia) ? c.dia : '' };
+  const a = normalizarContasDoAvesso(c.avesso);
+  return { ...(a ? { avesso: a } : {}), ...(v ? { vovo: { giros: n(v.giros, 99999), semRara: n(v.semRara, 999), semDourada: n(v.semDourada, 999) } } : {}), fichas: n(c.fichas, 999), moedinhas: n(c.moedinhas, 9999), giros: n(c.giros, 99999), semRara: n(c.semRara, 999), semDourada: n(c.semDourada, 999), dia: typeof c.dia === 'string' && /^\d{4}-\d\d-\d\d$/.test(c.dia) ? c.dia : '' };
 }
 
 /** o dia de hoje no relógio de quem joga */

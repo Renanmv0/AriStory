@@ -21,7 +21,10 @@ export type FiguraDaTurma =
   | 'noel' | 'noel-natal' | 'noel-prova' | 'hello-kitty' | 'rubina' | 'mano' | 'estella' | 'gina' | 'gatito' | 'flynn' | 'valentina'
   | 'tia-liz' | 'luna' | 'sol' | 'estrella' | 'aquino';
 /** os ESQUISITOS, a coleção do avesso (`docs/O-AVESSO.md`): os primeiros, pedido do Renan (2027-01-01) */
-export type FiguraEsquisita = 'drooling-capy' | 'bunni' | 'bunni-rainha' | 'drooling-capy-bobo';
+export type FiguraEsquisita = 'drooling-capy' | 'bunni' | 'bunni-rainha' | 'drooling-capy-bobo'
+  | 'pibble-cubo' | 'casquinha-pra-cima' | 'frisbee-quadrado' | 'bebito-de-roda-quadrada' | 'seven-six' | 'cogumelo-com-joelho' | 'patinho-de-ponta-cabeca' | 'xicara-quente' | 'abobora-envergonhada' | 'chave-de-nada'
+  | 'peixe-de-sapato' | 'unicornio-de-capivara' | 'cinnamoroll-de-costas' | 'gina-sem-pescoco' | 'raquete-de-boina' | 'orelhona'
+  | 'koisa' | 'cadeira' | 'nada' | 'nos-dois-trocados';
 export type FiguraDoChaveiro = FiguraDaPrimeiraLeva | CoisaDoJogo | FiguraDaTurma | FiguraEsquisita;
 /** quem dá a figura: a roda do vovô (a primeira coleção e a chave), a da vovó (a segunda) ou o Cogumelão do avesso, que ainda não existe */
 export type RodaDoChaveiro = RodaDagua | 'avesso';
@@ -104,10 +107,19 @@ export const CHAVEIROS: readonly FichaDeChaveiro[] = [
 export const CHAVE_DO_CHALE = 'chave-do-chale';
 
 /**
- * OS ESQUISITOS ficam FORA de `CHAVEIROS` e de `COLECAO`: nenhuma roda os dá, o quadro e a conta dos 127 não sabem deles. Cada um
- * é uma figura só (sem rara nem dourada). Entram no jogo com o Cogumelão.
+ * OS ESQUISITOS, a coleção do avesso (`docs/O-AVESSO.md`, §11), ficam FORA de `CHAVEIROS` e de `COLECAO`: nenhuma roda os dá, e o
+ * quadro e a conta dos 127 não sabem deles. Cada um é uma figura só. Quem os dá é o Cogumelão. Os três graus usam as raridades
+ * que já existem: `comum` é esquisito, `rara` é esquisitíssimo, e `secreta` é "o que é isso?".
  */
-export const ESQUISITOS: readonly FichaDeChaveiro[] = ([['drooling-capy', 'Drooling Capy', 'comum'], ['bunni', 'Bunni', 'comum'], ['bunni-rainha', 'Bunni rainha', 'rara'], ['drooling-capy-bobo', 'Drooling Capy bobo da corte', 'rara']] as const).map(([figura, nome, raridade]) => ({ id: figura, figura, nome, raridade, roda: 'avesso' }));
+const DE_LA: ReadonlyArray<readonly [RaridadeDoChaveiro, ReadonlyArray<readonly [FiguraEsquisita, string]>]> = [
+  ['comum', [['pibble-cubo', 'Pibble em cubo'], ['casquinha-pra-cima', 'Casquinha derretendo pra cima'], ['frisbee-quadrado', 'Frisbee quadrado'], ['bebito-de-roda-quadrada', 'Bebito de roda quadrada'], ['seven-six', 'Seven six'], ['drooling-capy', 'Drooling Capy'], ['cogumelo-com-joelho', 'Cogumelo com joelho'], ['bunni', 'Bunni'], ['patinho-de-ponta-cabeca', 'Patinho de ponta-cabeça'], ['xicara-quente', 'Xícara quente'], ['abobora-envergonhada', 'Abóbora envergonhada'], ['chave-de-nada', 'Chave que não abre nada']]],
+  ['rara', [['peixe-de-sapato', 'Peixe de sapato social'], ['unicornio-de-capivara', 'Unicórnio com boia de capivara'], ['cinnamoroll-de-costas', 'Cinnamoroll de costas'], ['gina-sem-pescoco', 'Gina sem pescoço'], ['raquete-de-boina', 'Raquete de boina'], ['drooling-capy-bobo', 'Drooling Capy bobo da corte'], ['bunni-rainha', 'Bunni rainha'], ['orelhona', 'Orelhão']]],
+  ['secreta', [['koisa', 'Koisa'], ['cadeira', 'Cadeira'], ['nada', 'Nada'], ['nos-dois-trocados', 'Nós dois, trocados']]],
+];
+export const ESQUISITOS: readonly FichaDeChaveiro[] = DE_LA.flatMap(([raridade, l]) => l.map(([figura, nome]): FichaDeChaveiro => ({ id: figura, figura, nome, raridade, roda: 'avesso' })));
+/** a CADEIRA, a mais rara de todas */
+export const A_CADEIRA = 'cadeira';
+export const NOME_DO_ESQUISITO: Record<RaridadeDoChaveiro, string> = { comum: 'esquisito', rara: 'esquisitíssimo', dourada: 'esquisitíssimo', secreta: 'o que é isso?' };
 
 const POR_ID = new Map([...CHAVEIROS, ...ESQUISITOS].map((c) => [c.id, c]));
 export function chaveiroPorId(id: string | null | undefined): FichaDeChaveiro | null {
@@ -126,6 +138,8 @@ export const COLECAO: ReadonlyArray<{ titulo: string; /** de que roda d'água ve
   { titulo: 'O segredo', figuras: [daColecao('chave-do-chale')] },
 ];
 
+/** como se chama o grau de um chaveiro na tela: os de lá têm os nomes deles */
+export const grauDe = (f: FichaDeChaveiro): string => (f.roda === 'avesso' ? NOME_DO_ESQUISITO : NOME_DA_RARIDADE)[f.raridade];
 export const NOME_DA_RARIDADE: Record<RaridadeDoChaveiro, string> = {
   comum: 'comum', rara: 'rara', dourada: 'dourada', secreta: 'secreta',
 };

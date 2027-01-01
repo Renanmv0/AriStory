@@ -2,6 +2,7 @@ import * as THREE from 'three';
 import { mergeVertices } from 'three/addons/utils/BufferGeometryUtils.js';
 import { PALETTE as P } from '../../palette';
 import type { FiguraEsquisita } from '../chaveirosData';
+import { ESQUISITICES } from './esquisitices';
 import { Forja, naCasca, type Monta, type P3 } from './forja';
 
 /**
@@ -89,8 +90,9 @@ const forjar = (monta: (f: Forja) => void): Forja => { const f = new Forja(false
 const em = (x: number, y: number, z: number, e: number, rz = 0, ry = 0): THREE.Matrix4 => new THREE.Matrix4().compose(new THREE.Vector3(x, y, z), new THREE.Quaternion().setFromEuler(new THREE.Euler(0, ry, rz)), new THREE.Vector3(e, e, e));
 
 export const ESQUISITAS: Record<FiguraEsquisita, Monta> = {
-  'drooling-capy': (f) => { f.juntar(forjar((g) => capy(g, false)), em(0, 0, 0, 1)); return { topo: 0.5 }; },
-  bunni: (f) => { f.juntar(forjar((g) => bunni(g, false)), em(0, 0, 0, 0.94)); return { topo: 0.77 }; },
-  'bunni-rainha': (f) => { f.juntar(forjar((g) => bunni(g, true)), em(0.05, 0, 0, 0.94)); return { topo: 0.77 }; },
-  'drooling-capy-bobo': (f) => { f.juntar(forjar((g) => capy(g, true)), em(0, 0, 0, 0.96)); return { topo: 0.76 }; },
+  ...ESQUISITICES,
+  'drooling-capy': (f) => { f.juntar(forjar((g) => capy(g, false)), em(0, 0, 0, 1)); return { topo: 0.5, bobo: (t, c) => { c.rotation.z = Math.sin(t * 1.4) * 0.07; c.scale.set(1 + Math.sin(t * 2.8) * 0.012, 1 - Math.sin(t * 2.8) * 0.018, 1); } }; },
+  bunni: (f) => { f.juntar(forjar((g) => bunni(g, false)), em(0, 0, 0, 0.94)); return { topo: 0.77, bobo: (t, c) => { const q = Math.max(0, Math.sin(t * 6)) * (t % 3.4 < 1.05 ? 1 : 0); c.position.y = (c.userData.y as number) + q * 0.07; c.scale.y = 1 + q * 0.03; } }; },
+  'bunni-rainha': (f) => { f.juntar(forjar((g) => bunni(g, true)), em(0.05, 0, 0, 0.94)); return { topo: 0.77, bobo: (t, c) => { const q = t % 4; c.rotation.z = q < 1.2 ? Math.sin((q / 1.2) * Math.PI * 2) * 0.1 : 0; } }; },
+  'drooling-capy-bobo': (f) => { f.juntar(forjar((g) => capy(g, true)), em(0, 0, 0, 0.96)); return { topo: 0.76, bobo: (t, c) => { const q = t % 3.6; c.rotation.z = q < 1.5 ? Math.sin(q * 16) * 0.07 * (1 - q / 1.5) : 0; c.rotation.y = Math.sin(t * 0.9) * 0.25; } }; },
 };

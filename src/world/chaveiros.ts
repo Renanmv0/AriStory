@@ -30,7 +30,7 @@ export { girarRodas };
 
 /** o mosquetão, os elos e a argola da figura, do metal da raridade; a origem é o ponto preso no cós */
 function corrente(ficha: FichaDeChaveiro): THREE.Mesh {
-  const metal = ficha.raridade === 'comum' ? P.chaveiroAco : ficha.raridade === 'rara' ? P.chaveiroRose : P.chaveiroOuro, f = new Forja(false);
+  const metal = ficha.roda === 'avesso' ? (ficha.raridade === 'comum' ? P.esqMetal : ficha.raridade === 'rara' ? P.esqMetalRoxo : P.esqMetalFinal) : ficha.raridade === 'comum' ? P.chaveiroAco : ficha.raridade === 'rara' ? P.chaveiroRose : P.chaveiroOuro, f = new Forja(false);
   f.peca(new THREE.TorusGeometry(0.1, 0.027, 7, 20), metal, [0, -0.09, 0], undefined, [0.86, 1.12, 1]); f.bola(metal, [0.04, 0.032, 0.04], [0, -0.215, 0], undefined, 8);
   for (let i = 0; i < 3; i++) f.peca(new THREE.TorusGeometry(0.044, 0.0155, 6, 12), metal, [0, -0.272 - i * 0.066, 0], [0, i % 2 ? Math.PI / 2 : 0, 0], [0.8, 1.15, 1]);
   f.peca(new THREE.TorusGeometry(0.066, 0.019, 6, 16), metal, [0, -COMPRIMENTO_DA_CORRENTE + 0.045, 0], [0, Math.PI / 2, 0]);
@@ -63,7 +63,13 @@ export function chaveiro(id: string, quem: string | null = null): THREE.Group {
   const elos = new THREE.Group(), pingente = new THREE.Group(), figura = new THREE.Mesh(pronta.geo, toon(0xffffff, { corPorVertice: true }));
   raiz.name = 'chaveiro'; raiz.userData.chaveiro = id; elos.name = 'corrente'; pingente.name = 'pingente'; pingente.position.y = -COMPRIMENTO_DA_CORRENTE;
   elos.add(corrente(ficha), pingente); pingente.add(figura); raiz.add(elos);
-  if (pronta.montada.extra) { const g = new THREE.Group(); g.position.set(0, -pronta.montada.topo - 0.02, -(pronta.montada.z ?? 0)); g.scale.z = pronta.montada.chato ?? 1; pronta.montada.extra(g); pingente.add(g); }
+  let extra: THREE.Group | null = null;
+  if (pronta.montada.extra) { const g = extra = new THREE.Group(); g.position.set(0, -pronta.montada.topo - 0.02, -(pronta.montada.z ?? 0)); g.scale.z = pronta.montada.chato ?? 1; pronta.montada.extra(g); pingente.add(g); }
+  if (pronta.montada.bobo) {
+    // o corpo inteiro num grupo com o pivô onde a figura foi modelada: o movimento bobo gira e estica em volta dali
+    const { bobo, topo, z = 0 } = pronta.montada, corpo = new THREE.Group(); corpo.name = 'corpo'; corpo.position.set(0, -topo - 0.02, -z); corpo.userData.y = corpo.position.y; figura.position.set(0, topo + 0.02, z); figura.userData.y = figura.position.y; corpo.add(figura); if (extra) { extra.position.set(0, 0, 0); corpo.add(extra); } pingente.add(corpo);
+    raiz.userData.bobo = (t: number): void => bobo(t, corpo, extra, figura); bobo(0, corpo, extra, figura); raiz.userData.toca = pronta.montada.toca;
+  }
   if (ouro) { if (!pronta.geo.boundingBox) pronta.geo.computeBoundingBox(); const b = pronta.geo.boundingBox!, l = b.max.x - b.min.x, a = b.max.y - b.min.y; halos(pingente, P.chaveiroOuroClaro, [[b.min.x + l * 0.2, b.max.y - a * 0.22, b.max.z + 0.05, 0.24], [b.max.x - l * 0.16, b.max.y - a * 0.42, b.max.z + 0.05, 0.18], [b.min.x + l * 0.36, b.min.y + a * 0.2, b.max.z + 0.05, 0.2]], 'faiscas'); }
   // quanto a figura tem de costas e de comprido: o corpo usa para ela não entrar na coxa nem na saia
   pronta.geo.computeBoundingBox(); raiz.userData.costas = -pronta.geo.boundingBox!.min.z; raiz.userData.comprido = -pronta.geo.boundingBox!.min.y; raiz.userData.ponta = (pronta.ponta ??= costasDaPonta(pronta.geo));

@@ -4190,6 +4190,11 @@ export const PALETTE = {
   avessoLuva: 0xe9e4f6, avessoColarinho: 0x9a8fc4, avessoChapeuCoco: 0x2a1b4c, avessoFitaDoChapeu: 0xd0409c, avessoCoroa: 0xf2b53a, avessoPasta: 0x6a3a5c, avessoPapel: 0xdcd8f2, avessoPapelMolhado: 0xa9a8dc, avessoTinta: 0x5a2f9c, avessoCarimbo: 0xc23c86, avessoTerraFunda: 0x1c1233, avessoTerraSolta: 0x5b3f78,
   avessoOuro: 0xd9861c, avessoMadeira: 0x3b2456, avessoFolha: 0x3c86a8, avessoFolhaClara: 0x4a9fc0, avessoFolhaFunda: 0x356f9c, avessoFolhaNova: 0x6cc4dc, avessoXicara: 0xc9c3d6, avessoXicaraRosa: 0xd6a0c4, avessoXicaraAzul: 0x9db6dc, avessoXicaraLilas: 0xb49fdc, avessoMeia: 0xff6fb4, avessoSapato: 0x3a2370, avessoCara: 0xfff0e2,
   avessoRioRaso: 0x6f7bf0, avessoRioMeio: 0x3f46c8, avessoRioFundo: 0x2b2a94, avessoRioMaisFundo: 0x1a1560, avessoRioCrista: 0x8fb0ff, avessoRioEspuma: 0xd9d4ff, avessoLanterna: 0xffdca8,
+  // (os chaveiros esquisitos e a koisinha)
+  esqPele: 0xf3b9a2, esqPeleFunda: 0xd98d7c, esqPeleClara: 0xffd6c4, esqAgua: 0x8fd6f2, esqAguaClara: 0xd6f3ff, esqMolho: 0x6f4bb8, esqMeia: 0xf6f1ff, esqLiga: 0xc23c50, esqChumbo: 0x8d93a6, esqChumboClaro: 0xc3c9d8,
+  esqKoisa: 0x6a4fe0, esqKoisaClara: 0xa88cff, esqKoisaFunda: 0x3b2a9c, esqKoisaBarriga: 0x8ff0e0, esqPneu: 0x3a3448, esqMetal: 0x8a78d8, esqMetalRoxo: 0xc45ae0, esqMetalFinal: 0x54e6d4,
+  esqPeleAri: 0xf2cfb2, esqPeleRenan: 0xefc8a4, esqOlhoAri: 0x4a3328, esqCabeloAri: 0x8f5c33, esqCabeloAriLuz: 0xa9713f, esqCabeloRenan: 0x1f1712, esqCabeloRenanLuz: 0x3a2d26, esqCamisaAri: 0xf8f5f0, esqCamisaRenan: 0x8d8f97, esqMoletom: 0x25262d, esqAboboraBlush: 0xff6f5e,
+  koisinha: 0x3a2f9e, koisinhaBeira: 0x1e1760, koisinhaCoracao: 0xff6fd0, koisinhaOlho: 0xcfc4ff,
   cogumeloAzul: 0x4f7dff,
   cogumeloLilas: 0xa45cff,
   cogumeloPinta: 0xeaf2ff,
