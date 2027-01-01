@@ -2,7 +2,7 @@
 
 ## COMECE AQUI
 
-**Estado: PLANO. Nada disto está no jogo.** Escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
+**Estado: etapas 1 e 2 feitas, só no link de teste.** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
 
 > Agora queria voltar para aquela ideia de tom misterioso, então vamos pensar em algo pra quando completarmos todos os chaveiros, uma
 > conversa com seu aquino e o nemesio, onde eles dizem que somos os primeiros a pegar todos do quadro […] eu pensei em usar o circulo
@@ -43,7 +43,22 @@ a passagem para ele, sem saber, foram os dois.
 **ETAPA 1 FEITA (2027-01-01).** Os **cogumelos acordando** (`eventos/chales/aRodaDeCogumelos.ts`, a luz em `world/chales/rodaDeCogumelos.ts`) e a
 **conversa do quadro completo** (`eventos/chales/osPrimeiros.ts`, o carrinho de chá em `world/chales/carrinhoDeCha.ts`), os dois atrás da chave: sem a Villa Koisa, quem completasse a
 coleção ganharia um mistério sem aonde ir. Para ver: `?aeroporto&chales&avesso&chaveiros` (o Seu Aquino espera no quadro toda vez que se abre). O teste é o
-`scripts/villaKoisa.mjs`. **Próxima: a etapa 2** (a travessia e o lugar), com as pistas da entrada (§4, 2 a 4).
+`scripts/villaKoisa.mjs`.
+
+**ETAPA 2 FEITA (2027-01-01), no link de teste.** `&avesso&chaveiros&semChegada` abre na Villa Koi com a coleção inteira e o cogumelo na cintura;
+com `&koisa` abre direto do lado de lá. O mapa:
+
+| o quê | onde |
+|---|---|
+| a travessia (a água na roda, o reflexo atrasado, cair para cima, o cogumelo que quica; curta nas outras vezes; Pular) e a volta | `eventos/avesso/aTravessia.ts`, a poça em `world/avesso/poca.ts`, o almofadão em `almofadao.ts` |
+| o lugar: a MESMA planta da Villa Koi, repintada por matiz, o rio ao contrário e a carpa preta de meia lua | `scenes/villaDoAvesso.ts` (`villa-do-avesso`), `world/avesso/` (`cores.ts`, `ceu.ts`, `carpaDoCeu.ts`, `mata.ts`, `lampioes.ts`) |
+| os dez cantos (placa, sininho, quadro com o gancho 128, fogo frio, tina de céu, rede que ronca, fonte que chove para cima, pé de xícara, a lua na ponte, o último chalé) | `eventos/avesso/osCantos.ts`, peças em `world/avesso/cantos.ts` |
+| os quinze cogumelinhos: de costas vêm em fila, olhou viram cogumelo; tropeçam em dominó, espirram pó de luz, espiam, cochicham | `entities/bichos/avesso/Cogumelinhos.ts` |
+| as pistas da entrada: o chaveiro que respira (mais forte perto da roda), a pergunta do Gravetinho no dia seguinte, o "???" da caderneta | `chaveirosQueChamam` em `eventos/Avesso.ts`, `obraDosCastores.ts`, `oQueFazer/villaKoi.ts` |
+| a música: a da Villa Koi com as notas tocadas de trás para a frente, e a de debaixo d'água | `avesso` e `soSino` em `audio/musica.ts` |
+
+A cena usa o cartão "???" (`semCartao`), e **o nome Villa Koisa ainda não aparece em lugar nenhum do jogo** (só quando a lua se completar). Por
+enquanto a roda de lá é de ir e voltar quando quiser; ela fugir e faltar um cogumelo é da etapa 3. Falas provisórias. **Próxima: a etapa 3.**
 
 **Antes disso:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
 chaveiros esquisitos estão modelados (`world/chaveiros/esquisitos.ts`): a Drooling Capy, a Bunni, e os dois de bobo da corte e de rainha. Eles ficam

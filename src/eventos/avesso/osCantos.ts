@@ -52,7 +52,7 @@ export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosC
     cena: (g, n) => conversa(g, n ? [[R, 'Continua ao contrário.'], [A, 'Ou a gente continua.']] : [[A, `"${[...NOME_DO_RESORT].reverse().join('')}".`], [R, 'Que língua é essa?'], [A, 'É a nossa. Só que voltando.']]) }); }
 
   // ---------------------------------------------------------------- a recepção escrita certo, e o sininho adiantado
-  { const S = naRecepcao(0, 0, 0), a = naRecepcao(-0.5, 0, 1.25), b = naRecepcao(0.55, 0, 1.25); canto({ id: 'recepcao', x: a.x, z: a.z, raio: 1.3, label: 'Tocar o sininho', icon: '🛎️', a, b, olha: S, tomada: { de: naRecepcao(0.95, 1.75, 3.5), para: naRecepcao(0, 1.0, 0), fov: 44, fovEmPe: 54 },
+  { const S = naRecepcao(0, 0, 0), a = naRecepcao(-0.5, 0, 1.25), b = naRecepcao(0.55, 0, 1.25); canto({ id: 'recepcao', x: a.x, z: a.z, raio: 1.3, label: 'Tocar o sininho', icon: '🛎️', a, b, olha: S, tomada: { de: naRecepcao(2.7, 1.95, 2.9), para: naRecepcao(0.05, 0.95, 0.35), fov: 46, fovEmPe: 54 },
     cena: async (g, n) => { g.som('sininhoDaCalha', 2); await t.esperar(0.7); await conversa(g, n ? [[R, 'Tocou antes de novo.'], [A, 'Você é que demora.']] : [[R, 'Eu ainda não toquei.'], [A, 'Então toca, que aí fica certo.'], [R, 'E a placa tá escrita certo.'], [A, 'RECEPÇÃO. Com cê-cedilha.'], [R, 'Que medo.']]); } }); }
 
   // ---------------------------------------------------------------- o quadro: tudo de cabeça para baixo, e o gancho 128
@@ -89,7 +89,7 @@ export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosC
     } }); }
 
   // ---------------------------------------------------------------- a fonte que bebe
-  { const q = no(L.fonte); canto({ id: 'fonte', x: q(0, 0, 1.5).x, z: q(0, 0, 1.5).z, raio: 1.7, label: 'Olhar a fonte', icon: '⛲', a: q(-0.6, 0, 1.75), b: q(0.6, 0, 1.75), olha: L.fonte, tomada: { de: q(1.5, 2.0, 4.1), para: q(0, 1.05, 0), fov: 44, fovEmPe: 54 },
+  { const q = no(L.fonte); canto({ id: 'fonte', x: q(0, 0, 1.5).x, z: q(0, 0, 1.5).z, raio: 1.7, label: 'Olhar a fonte', icon: '⛲', a: q(-0.6, 0, 1.75), b: q(0.6, 0, 1.75), olha: L.fonte, tomada: { de: q(-2.9, 2.3, 3.4), para: q(0, 1.0, 0.2), fov: 46, fovEmPe: 54 },
     cena: async (g, n) => { await t.esperar(0.6); await conversa(g, n ? [[R, 'Ainda tá bebendo.'], [A, 'Deixa ele. Ela. Deixa.']] : [[A, 'Ela tá bebendo.'], [R, 'A fonte?'], [A, 'A fonte.'], [R, 'Deve ter tido um dia daqueles.']]); } }); }
 
   // ---------------------------------------------------------------- o pé de xícara

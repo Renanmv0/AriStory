@@ -87,10 +87,16 @@ export class Cogumelinhos {
         else if (this.semOlhar > 0.35 + (u.fila % 5) * 0.16 || u.pe > 0.5) quer = 1;
         // o ponto do rastro que é o dele
         if (!visto && u.pe > 0.85 && u.gesto !== 'tropeca') {
-          const alvo = naVez + u.fila * 0.52; acc = 0; let i = 1; for (; i < R.length; i++) { const k = Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); if (acc + k >= alvo) break; acc += k; }
-          const q = R[Math.min(i, R.length - 1)], dx = q.x - u.x, dz = q.z - u.z, d = Math.hypot(dx, dz), v = d > 0.25 ? Math.min(3.1, 0.55 + d * 1.15) : 0; u.anda += ((v > 0 ? 1 : 0) - u.anda) * (1 - Math.exp(-dt * 9));
-          if (v > 0) { const a = Math.atan2(dx, dz); let g = a - u.giro; g = Math.atan2(Math.sin(g), Math.cos(g)); u.giro += g * (1 - Math.exp(-dt * 9)); const passo = Math.min(d, v * dt); u.x += (dx / d) * passo; u.z += (dz / d) * passo; const p0 = Math.floor(u.passo / Math.PI); u.passo += passo * 15 + dt * 3; if (Math.floor(u.passo / Math.PI) !== p0 && andou++ < 2) this.aoSoar?.('passinho', this.longe(u)); }
+          const alvo = naVez + u.fila * 0.56; acc = 0; let i = 1; for (; i < R.length; i++) { const k = Math.hypot(R[i].x - R[i - 1].x, R[i].z - R[i - 1].z); if (acc + k >= alvo) break; acc += k; }
+          const q = R[Math.min(i, R.length - 1)], dx = q.x - u.x, dz = q.z - u.z, d = Math.hypot(dx, dz), h = this.todos.find((c) => c.fila === u.fila - 1), hx = h ? h.x - u.x : 9, hz = h ? h.z - u.z : 9, dh = Math.hypot(hx, hz), atras = dh < 0.46 && (hx * dx + hz * dz) > 0, v = d > 0.25 && !atras ? Math.min(3.1, 0.55 + d * 1.15) : 0;
+          // (o da frente caiu: quem vem correndo atrás cai também, em dominó)
+          if (h && h.gesto === 'tropeca' && h.g < 0.45 && h.g > 0.1 && dh < 0.8 && u.anda > 0.5 && u.gesto === 'nada') this.gesto(u, 'tropeca');
+          let deu = 0; const x0 = u.x, z0 = u.z; u.anda += ((v > 0 ? 1 : 0) - u.anda) * (1 - Math.exp(-dt * 9));
+          if (v > 0) { const a = Math.atan2(dx, dz); let g = a - u.giro; g = Math.atan2(Math.sin(g), Math.cos(g)); u.giro += g * (1 - Math.exp(-dt * 9)); const passo = deu = Math.min(d, v * dt); u.x += (dx / d) * passo; u.z += (dz / d) * passo; const p0 = Math.floor(u.passo / Math.PI); u.passo += passo * 15 + dt * 3; if (Math.floor(u.passo / Math.PI) !== p0 && andou++ < 2) this.aoSoar?.('passinho', this.longe(u)); }
           else { let g = Math.atan2(quem.x - u.x, quem.z - u.z) - u.giro; g = Math.atan2(Math.sin(g), Math.cos(g)); u.giro += g * (1 - Math.exp(-dt * 4)); }
+          // ninguém passa por dentro de ninguém
+          for (const c of this.todos) if (c !== u && c.fila !== u.fila) { const ex = u.x - c.x, ez = u.z - c.z, e = Math.hypot(ex, ez); if (e < 0.4 && e > 0.001) { const k = Math.min(0.4 - e, Math.max(deu, dt * 0.5)); u.x += (ex / e) * k; u.z += (ez / e) * k; } }
+          const foi = Math.hypot(u.x - x0, u.z - z0), teto = 3.8 * dt; if (foi > teto) { u.x = x0 + ((u.x - x0) * teto) / foi; u.z = z0 + ((u.z - z0) * teto) / foi; }
           u.y += (this.piso(u.x, u.z) - u.y) * (1 - Math.exp(-dt * 14));
           // (quem passa do fim do rastro desiste e planta onde está)
           if (d > 15) { u.fila = -1; quer = 0; this.renumerar(); }

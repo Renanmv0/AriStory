@@ -41,7 +41,7 @@ export class RodaDeCogumelos {
     const bolinhas: THREE.BufferGeometry[] = []; for (const [a, b, r] of [[0, 0.16, 0.019], [1.1, 0.72, 0.014], [2.5, 0.64, 0.017], [3.7, 0.8, 0.013], [5.0, 0.62, 0.016]] as const) bolinhas.push(new THREE.SphereGeometry(r, 7, 5).translate(Math.cos(a) * Math.sin(b) * 0.088, Math.cos(b) * 0.088, Math.sin(a) * Math.sin(b) * 0.088));
     this.pintas = lote(mergeGeometries(bolinhas), flat(P.cogumeloPinta), n);
     this.chao = lote(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), luzNoChao(0xffffff, 0.5), n + 1, 3);
-    this.halos = lote(new THREE.PlaneGeometry(1, 1), brilhoEmLote(0xffffff, 0.75, 1), n, 4);
+    this.halos = lote(new THREE.PlaneGeometry(1, 1), brilhoEmLote(0xffffff, 0.75, 0.6), n, 4);
     this.po = lote(new THREE.PlaneGeometry(1, 1), brilhoEmLote(0xffffff, 0.9), n * PO, 5);
     if (soBrilho) { this.cores.forEach((c) => c.set(P.vagaLume)); for (const l of [...this.chapeus, this.pintas, this.chao, this.po]) l.visible = false; }
     this.group.name = 'luz-dos-cogumelos'; this.group.visible = false; this.escrever();
@@ -62,7 +62,7 @@ export class RodaDeCogumelos {
       const f = this.forca[i], tom = i % 2, cheia = this.passagem > 0 ? this.daPassagem : this.cores[tom], alto = (c.tipo < 0.55 ? 0.95 : 0.7) * c.alto, respira = 0.86 + 0.14 * Math.sin(this.t * 1.5 - i * 0.84), y = -0.01 + 0.106 * c.e * c.alto; soma += f * respira;
       const liga = Math.min(1, f * 2.2), e = c.e * liga * 1.04 + 0.0001; q.setFromAxisAngle(CIMA, c.giro); m.compose(p.set(c.x, y, c.z), q, s.set(e, e * alto, e));
       this.chapeus[tom].setMatrixAt(i, m); this.chapeus[1 - tom].setMatrixAt(i, NADA); this.pintas.setMatrixAt(i, m);
-      const h = (0.62 + 0.22 * c.e) * (0.9 + 0.1 * respira); this.halos.setMatrixAt(i, m.makeScale(h, h, h).setPosition(c.x, y + 0.05 * c.e, c.z)); this.halos.setColorAt(i, cor.copy(cheia).multiplyScalar(f * respira * 0.62));
+      const h = (0.62 + 0.22 * c.e) * (0.9 + 0.1 * respira); this.halos.setMatrixAt(i, m.makeScale(h, h, h).setPosition(c.x, y + 0.05 * c.e, c.z)); this.halos.setColorAt(i, cor.copy(cheia).multiplyScalar(f * respira * 0.46));
       const r = 1.15 + c.e * 0.3; this.chao.setMatrixAt(i, m.makeScale(r, 1, r).setPosition(c.x, 0.022, c.z)); this.chao.setColorAt(i, cor.copy(cheia).multiplyScalar(f * respira * 0.34 * (this.passagem > 0 ? 0.62 : 1) * (0.35 + 0.65 * this.clarao)));
       for (let j = 0; j < PO; j++) {
         const k = (this.t * (0.16 + ((i * 7 + j * 3) % 5) * 0.018) + i * 0.37 + j / PO) % 1, a = i * 2.4 + j * 2.1 + k * 2.2, l = 0.05 + k * 0.14, t = 0.055 + ((i + j) % 3) * 0.016;

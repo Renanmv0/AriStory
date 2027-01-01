@@ -4186,7 +4186,7 @@ export const PALETTE = {
   koiNoite: 0x2a2733, koiNoiteClara: 0x4b4660, koiTraco: 0xfff3e4, koiOlho: 0x14121a, koiBochecha: 0xff9fb0,
   avessoCeu: 0x2a1b63, avessoCeuAlto: 0x120b38, avessoHorizonte: 0x7a5bd0, avessoNevoa: 0x4a379c, avessoLuz: 0x8c96f2, avessoSol: 0xb9b4ff, avessoLua: 0xcbbcff, avessoSombra: 0x0d0730, avessoEstrela: 0xe8e2ff,
   avessoBruma: 0xa98cff, avessoAceso: 0x58f0e0, avessoAcesoRosa: 0xff6fd0, avessoAcesoAzul: 0x6f8cff, avessoPe: 0xcfc4ff, avessoChapeu: 0x7a3fd0, avessoChapeuRosa: 0xd0409c, avessoChapeuAzul: 0x3a55d8, avessoLamela: 0xf0c8ff, avessoEscuro: 0x07031c,
-  avessoOuro: 0xd9861c, avessoMadeira: 0x3b2456, avessoFolha: 0x3c86a8, avessoFolhaClara: 0x4a9fc0, avessoFolhaFunda: 0x356f9c, avessoFolhaNova: 0x6cc4dc, avessoXicaraRosa: 0xffd9f0, avessoXicaraAzul: 0xcfe6ff, avessoXicaraLilas: 0xe3d4ff, avessoMeia: 0xff6fb4, avessoSapato: 0x3a2370, avessoCara: 0xfff0e2,
+  avessoOuro: 0xd9861c, avessoMadeira: 0x3b2456, avessoFolha: 0x3c86a8, avessoFolhaClara: 0x4a9fc0, avessoFolhaFunda: 0x356f9c, avessoFolhaNova: 0x6cc4dc, avessoXicara: 0xc9c3d6, avessoXicaraRosa: 0xd6a0c4, avessoXicaraAzul: 0x9db6dc, avessoXicaraLilas: 0xb49fdc, avessoMeia: 0xff6fb4, avessoSapato: 0x3a2370, avessoCara: 0xfff0e2,
   avessoRioRaso: 0x6f7bf0, avessoRioMeio: 0x3f46c8, avessoRioFundo: 0x2b2a94, avessoRioMaisFundo: 0x1a1560, avessoRioCrista: 0x8fb0ff, avessoRioEspuma: 0xd9d4ff, avessoLanterna: 0xffdca8,
   cogumeloAzul: 0x4f7dff,
   cogumeloLilas: 0xa45cff,
