@@ -2315,6 +2315,7 @@ export const PALETTE = {
   falaNemesio: 0xe9762c, // o laranja das escamas
   falaToco: 0xd98f1e, // o capacete de obra
   falaTora: 0xc9544a, // o lenço xadrez
+  falaDoutor: 0xb04ab8, falaAquininho: 0x4d6fd0, falaSenhorGraveto: 0x6a5a86, falaPatos: 0x8a86b8, // (a Villa Koisa: as mesmas vozes, do avesso)
   falaGravetinho: 0x5f9e3a, // a folha de vela do barquinho
   falaTiao: 0xa9682f, // o couro do chapéu de vaqueiro
   falaAgatha: 0x6d7a4f, // o tweed da capa de detetive
@@ -4186,6 +4187,7 @@ export const PALETTE = {
   koiNoite: 0x2a2733, koiNoiteClara: 0x4b4660, koiTraco: 0xfff3e4, koiOlho: 0x14121a, koiBochecha: 0xff9fb0,
   avessoCeu: 0x2a1b63, avessoCeuAlto: 0x120b38, avessoHorizonte: 0x7a5bd0, avessoNevoa: 0x4a379c, avessoLuz: 0x8c96f2, avessoSol: 0xb9b4ff, avessoLua: 0xcbbcff, avessoSombra: 0x0d0730, avessoEstrela: 0xe8e2ff,
   avessoBruma: 0xa98cff, avessoAceso: 0x58f0e0, avessoAcesoRosa: 0xff6fd0, avessoAcesoAzul: 0x6f8cff, avessoPe: 0xcfc4ff, avessoChapeu: 0x7a3fd0, avessoChapeuRosa: 0xd0409c, avessoChapeuAzul: 0x3a55d8, avessoLamela: 0xf0c8ff, avessoEscuro: 0x07031c,
+  avessoLuva: 0xe9e4f6, avessoColarinho: 0x9a8fc4, avessoChapeuCoco: 0x2a1b4c, avessoFitaDoChapeu: 0xd0409c, avessoCoroa: 0xf2b53a, avessoPasta: 0x6a3a5c, avessoPapel: 0xdcd8f2, avessoPapelMolhado: 0xa9a8dc, avessoTinta: 0x5a2f9c, avessoCarimbo: 0xc23c86, avessoTerraFunda: 0x1c1233, avessoTerraSolta: 0x5b3f78,
   avessoOuro: 0xd9861c, avessoMadeira: 0x3b2456, avessoFolha: 0x3c86a8, avessoFolhaClara: 0x4a9fc0, avessoFolhaFunda: 0x356f9c, avessoFolhaNova: 0x6cc4dc, avessoXicara: 0xc9c3d6, avessoXicaraRosa: 0xd6a0c4, avessoXicaraAzul: 0x9db6dc, avessoXicaraLilas: 0xb49fdc, avessoMeia: 0xff6fb4, avessoSapato: 0x3a2370, avessoCara: 0xfff0e2,
   avessoRioRaso: 0x6f7bf0, avessoRioMeio: 0x3f46c8, avessoRioFundo: 0x2b2a94, avessoRioMaisFundo: 0x1a1560, avessoRioCrista: 0x8fb0ff, avessoRioEspuma: 0xd9d4ff, avessoLanterna: 0xffdca8,
   cogumeloAzul: 0x4f7dff,

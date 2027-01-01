@@ -1,15 +1,15 @@
 import * as THREE from 'three';
-import { tintaDeLuz, toon } from '../../core/materials';
+import { luzNoChao, tintaDeLuz, toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { pedra, tora, v3 } from '../chales/kit';
 import { lampiao } from '../chales/construcao';
-
 import { fundir, juntarCores } from '../fundir';
+import { haloDeLampada } from '../furniture';
 import { repintar } from '../halloween/repintar';
 import { doAvesso } from './cores';
 
 /** OS LAMPIÕES DE ESCURO (`docs/O-AVESSO.md`, §6): o mesmo poste, e o que sai da lanterna é noite, uma poça dela no chão */
-export function lampioesDoAvesso(postes: ReadonlyArray<readonly [number, number, number]>): THREE.Group {
+export function lampioesDoAvesso(postes: ReadonlyArray<readonly [number, number, number]>): THREE.Group & { /** apagar o escuro de um: e fica claro */ apagar(i: number, k?: number): void } {
   const g = new THREE.Group(), n = new THREE.Group(); g.userData.peca = 'lampioes-do-avesso';
   for (const [x, z, giro] of postes) {
     const q = new THREE.Group(); q.position.set(x, 0, z); q.rotation.y = giro; n.add(q);
@@ -19,6 +19,14 @@ export function lampioesDoAvesso(postes: ReadonlyArray<readonly [number, number,
   const f = new THREE.Group(); f.add(n); repintar(f, doAvesso); g.add(fundir(juntarCores(f)));
   const m = new THREE.Matrix4(), breu = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), tintaDeLuz(P.avessoEscuro, 1), postes.length * 2), miolo = new THREE.InstancedMesh(new THREE.SphereGeometry(0.1, 12, 9), toon(P.avessoEscuro), postes.length);
   postes.forEach(([x, z, giro], i) => { const lx = x + Math.cos(giro) * 0.44, lz = z - Math.sin(giro) * 0.44; breu.setMatrixAt(i * 2, m.makeScale(4.4, 1, 4.4).setPosition(lx, 0.045, lz)); breu.setMatrixAt(i * 2 + 1, m.makeScale(2.6, 1, 2.6).setPosition(lx, 0.05, lz)); miolo.setMatrixAt(i, m.makeTranslation(lx, 1.62, lz)); });
-  for (const l of [breu, miolo]) { l.userData.semSombra = true; l.computeBoundingSphere(); g.add(l); } breu.renderOrder = 4; return g;
+  for (const l of [breu, miolo]) { l.userData.semSombra = true; l.computeBoundingSphere(); g.add(l); } breu.renderOrder = 4;
+  let acesa: { chao: THREE.Mesh; halo: THREE.Sprite; bola: THREE.Mesh } | null = null;
+  /** `k` de 0 (o escuro de sempre) a 1 (apagado: a luz aparece) */
+  const apagar = (i: number, k = 1): void => {
+    const [x, z, giro] = postes[i], lx = x + Math.cos(giro) * 0.44, lz = z - Math.sin(giro) * 0.44, e = Math.max(0.0001, 1 - k); breu.setMatrixAt(i * 2, m.makeScale(4.4 * e, 1, 4.4 * e).setPosition(lx, 0.045, lz)); breu.setMatrixAt(i * 2 + 1, m.makeScale(2.6 * e, 1, 2.6 * e).setPosition(lx, 0.05, lz)); miolo.setMatrixAt(i, m.makeScale(e, e, e).setPosition(lx, 1.62, lz)); breu.instanceMatrix.needsUpdate = miolo.instanceMatrix.needsUpdate = true;
+    if (!acesa) { acesa = { chao: new THREE.Mesh(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), luzNoChao(P.avessoLanterna, 0.75)), halo: haloDeLampada(1.9, P.avessoLanterna, 0.75), bola: new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 9), toon(P.avessoLanterna, { glow: 0.95 })) }; for (const o of [acesa.chao, acesa.halo, acesa.bola]) { o.userData.semSombra = true; g.add(o); } acesa.chao.renderOrder = 5; }
+    acesa.chao.position.set(lx, 0.05, lz); acesa.chao.scale.setScalar(6.6 * k + 0.001); acesa.halo.position.set(lx, 1.62, lz); acesa.halo.scale.setScalar(1.9 * k + 0.001); acesa.bola.position.set(lx, 1.62, lz); acesa.bola.scale.setScalar(k + 0.001);
+  };
+  return Object.assign(g, { apagar });
 }
 

@@ -102,7 +102,8 @@ async function chegarDeVolta({ w, cam, t, poca }: Lado, dupla: ReturnType<typeof
 }
 
 /** do outro lado: a chegada no almofadão, e a volta pela roda */
-export function aRodaDoAvesso(w: WorldBuilder): { update(dt: number): void } {
+/** `depois`: o que acontece assim que os dois descem do cogumelão (na primeira vez, a roda sai andando) */
+export function aRodaDoAvesso(w: WorldBuilder, depois?: (g: GameAPI) => Promise<boolean>): { update(dt: number): void; /** a dupla está caindo do céu agora */ readonly chegando: boolean } {
   // (a chegada tem relógio e câmera próprios: pular é fazer o que falta correr de uma vez)
   let pressa: Pressa | null = null; const t = relogio(w, () => (pressa?.pulando ? 400 : 1)), g0 = w.game, cam = new CameraDePerto(g0, t); const poca = new PocaDaPassagem('la'), lado: Lado = { w, cam, t, poca }, dupla = naRoda(lado), fofo = new Almofadao(), M = no(-3.1, 0, -0.5); fofo.group.position.copy(M); w.root.add(poca.group, fofo.group); w.aoDesmontar(() => poca.dispose()); w.blockCircle(M.x, M.z, 1.15);
   const quadro = new THREE.Object3D(); quadro.position.copy(M); w.root.add(quadro); let sosias: Array<ReturnType<GameAPI['sosiaNaCena']>> = [], primeiroQuadro = true;
@@ -123,7 +124,7 @@ export function aRodaDoAvesso(w: WorldBuilder): { update(dt: number): void } {
       await cam.ir({ de: la(0.9, 1.95, 3.6), para: la(0, 1.75, 0), fov: 44, fovEmPe: 54 }, 1.0); await falar([[R, 'A gente caiu pra cima.'], [A, 'Caiu.'], [R, 'Isso não existe.'], [A, 'Olha.']]); marco('vista'); cam.cortar({ de: v(3.5, 6.2, 34), para: v(-0.5, 9.5, -20), fov: 56, fovEmPe: 70, fixa: true }); g.som('constelacao'); void cam.ir({ de: v(2.2, 7.4, 29), para: v(-0.8, 10.5, -20), fov: 54, fovEmPe: 68, fixa: true }, 4.6); await t.esperar(1.3); g.cartaoDaCena('???'); await t.esperar(3.1);
     } else { g.cartaoDaCena('???'); await t.esperar(0.45); }
     daVez.soltar(); pressa = null; fica = false; g.setSitting(false); marco('desce'); const a = no(-0.9, 0, 0.9), b = no(0.3, 0, 0.9); g.releasePlayer(a.x, a.z, FRENTE); g.releaseCompanion(b.x, b.z, FRENTE); g.lockPlayer(true); fofo.afundar(-3.5); g.som('molaDeCogumelo', 1);
-    if (!g.flag(FOI_AO_AVESSO)) { g.setFlag(FOI_AO_AVESSO); g.unlock({ id: 'avesso-chegada', title: '???', place: '???', note: 'A gente caiu pra cima. Dois quiques, e sentados.', icon: '🍄' }); } noCaminho.para = null; await cam.voltar(); g.freeCompanion(); g.lockPlayer(false); marco('livre');
+    if (!g.flag(FOI_AO_AVESSO)) { g.setFlag(FOI_AO_AVESSO); g.unlock({ id: 'avesso-chegada', title: '???', place: '???', note: 'A gente caiu pra cima. Dois quiques, e sentados.', icon: '🍄' }); } noCaminho.para = null; if (!(await depois?.(g))) await cam.voltar(); else g.setCameraOmbro(null); g.freeCompanion(); g.lockPlayer(false); marco('livre');
   };
 
   w.interact({ id: 'avesso:voltar', x: ANEL.x, z: ANEL.z, radius: 1.1, label: 'Voltar pela roda', icon: '🍄', onInteract: async (g) => {
@@ -133,5 +134,6 @@ export function aRodaDoAvesso(w: WorldBuilder): { update(dt: number): void } {
     await t.durante(1.35, (k) => { const q = suave(Math.min(1, k * 1.35)), cai = Math.max(0, k - 0.3) / 0.7; d1.copy(para).addScaledVector(de.clone().sub(para), (em ? 1.4 : 1) * (1 - 0.22 * q)); g.setCameraOmbro(d1, para, em ? 52 : 42, q * Math.PI); posar(g, misturar(OLHA_PRA_BAIXO, CAINDO, suave(Math.min(1, k * 2.2)))); dupla.descer(g, 0.34 * Math.sin(Math.min(1, k / 0.3) * Math.PI) - 3.6 * cai * cai, cai * 0.9); if (!fura && cai > 0.12) { fura = true; g.som('ploft'); } });
     noCaminho.para = 'ca'; noCaminho.primeira = !g.flag(VOLTOU_DO_AVESSO); g.goTo('chales', 'da-roda');
   } });
-  return { update(dt) { if (primeiroQuadro) { primeiroQuadro = false; if (noCaminho.para === 'la') void chegar(g0, noCaminho.primeira); } fofo.update(dt); poca.update(dt); for (const s of sosias) s.update(dt); } };
+  const caiu = noCaminho.para === 'la';
+  return { chegando: caiu, update(dt) { if (primeiroQuadro) { primeiroQuadro = false; if (noCaminho.para === 'la') void chegar(g0, noCaminho.primeira); } fofo.update(dt); poca.update(dt); for (const s of sosias) s.update(dt); } };
 }

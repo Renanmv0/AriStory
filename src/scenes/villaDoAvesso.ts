@@ -23,9 +23,14 @@ import { lampioesDoAvesso } from '../world/avesso/lampioes';
 import { LAMPIOES, pintarAsTrilhas } from '../world/chales/trilhas';
 import { fundirComoFundo } from '../world/fundir';
 import { repintar } from '../world/halloween/repintar';
+import { Aquininho, DoutorNemesio } from '../entities/bichos/avesso/DoutorNemesio';
 import { Cogumelinhos } from '../entities/bichos/avesso/Cogumelinhos';
 import { CameraDePerto, relogio } from '../eventos/aeroporto/ajudantes';
 import { aRodaDoAvesso } from '../eventos/avesso/aTravessia';
+import { ORDEM, VAZIO, aPrimeiraVisita } from '../eventos/avesso/aPrimeiraVisita';
+import { CENA_DO_ESCRITORIO, RODA_FUGIU } from '../eventos/avesso/fase';
+import { naRecepcaoDoAvesso } from '../eventos/avesso/naRecepcao';
+import { osMoradores } from '../eventos/avesso/osMoradores';
 import { osCantosDoAvesso, pecasDosCantos } from '../eventos/avesso/osCantos';
 
 /**
@@ -43,11 +48,12 @@ function aoContrario<T extends { update(dt: number): void }>(peca: T, muito = 90
 export const villaDoAvesso: SceneDef = {
   id: 'villa-do-avesso', name: '???', subtitle: '', semCartao: true, ambient: AMBIENTE,
   spawn: { x: ANEL.x + 0.5, z: ANEL.z + 0.5, facing: Math.PI / 4 },
+  entries: { 'do-escritorio': { x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 1.5, facing: 0 } },
   build(w) {
     const g = w.game, vento = new Vento(); w.setBounds(LIMITES.x0, LIMITES.z0, LIMITES.x1, LIMITES.z1);
     w.root.add(gramadoDasMargens(), barranco()); pintarAsTrilhas(w, vento, (x, z) => livreNaMata(x, z, -0.4));
     const rio = rioDosChales([...PEDRAS_DE_PULAR.map(([s, l, r]) => ({ s, l, r, esteira: 0.42 })), ...PILASTRAS_DA_PONTE.map((l) => ({ s: S.ponte, l, r: 0.62, esteira: 0.7 })), ...OBSTACULOS_DA_BARRAGEM]);
-    const queda = new Cachoeira(rio.agua.uniforms.uTempo), dique = new Barragem(rio.agua.uniforms.uTempo); w.add(fundirComoFundo(w.place(queda.group, 3.2, 0, -33.2))); w.add(dique.group);
+    const queda = new Cachoeira(rio.agua.uniforms.uTempo), dique = new Barragem(rio.agua.uniforms.uTempo), panos = queda.panos; panos.removeFromParent(); w.add(fundirComoFundo(w.place(queda.group, 3.2, 0, -33.2))); w.add(w.place(fundirComoFundo(panos), 3.2, 0, -33.2)); w.add(dique.group);
     const casa = new CasaGrande(vento); w.add(w.place(casa.group, CASA.x, 0, CASA.z));
     const casinhas = CHALES.map((c) => { const k = new Chalezinho(JEITOS[c.nome]); w.add(w.place(k.group, c.x, 0, c.z, c.giro)); return k; }), vip = new ChaleVip(vento); w.add(w.place(vip.group, VIP.x, 0, VIP.z, VIP.giro));
     w.add(ponteDosChales()); w.add(pedrasDePular()); w.add(caisDaBoia()); w.add(pesqueiro());
@@ -63,24 +69,27 @@ export const villaDoAvesso: SceneDef = {
     w.root.add(rio.malha); u.uTempo.value = 900; depuracaoDoAvesso.tempoDoRio = () => u.uTempo.value;
     // ---------------------------------------------------------------- o que só existe do lado de lá
     const nova = new MataDoAvesso(), ceu = new CeuDoAvesso(); w.root.add(nova.group, ceu.group, ceu.carpa.sombra); for (const [x, z, r] of nova.troncos) w.blockCircle(x, z, r);
-    w.add(lampioesDoAvesso(LAMPIOES));
+    const lampioes = lampioesDoAvesso(LAMPIOES); w.add(lampioes);
     aoContrario(queda); aoContrario(casa); aoContrario(vip); casinhas.forEach((c) => aoContrario(c));
     // a luz morna que anda com os dois: o rosto continua da cor certa
     const luz = new THREE.PointLight(P.avessoLanterna, 16, 7.5, 1.6); luz.castShadow = false; w.root.add(luz);
     const t = relogio(w), cam = new CameraDePerto(g, t), cantos = osCantosDoAvesso(w, { ...pecas, cam, t });
     // ---------------------------------------------------------------- os cogumelinhos
-    const turma = new Cogumelinhos(CANTEIROS, pisoDosChales); w.root.add(turma.group); depuracaoDoAvesso.turma = turma;
+    const turma = new Cogumelinhos(CANTEIROS, pisoDosChales, [...ORDEM, VAZIO].map((i) => mata.anelDeCogumelos[i])); w.root.add(turma.group); depuracaoDoAvesso.turma = turma;
     const SONS = { passinho: 'passinhoDeCogumelo', plantou: 'cogumeloPlantou', espirro: 'espirrinho', cochicho: 'cochicho', tropeco: 'tropecinho' } as const; turma.aoSoar = (q, longe) => { if (longe < 8) g.som(SONS[q]); };
-    // (os quinze de lá estão sempre acesos: é por eles que se acha a volta)
-    const roda = aRodaDoAvesso(w), acesos = new RodaDeCogumelos(mata.anelDeCogumelos); acesos.acordados = RodaDeCogumelos.QUANTOS; w.root.add(acesos.group);
+    const moradores = osMoradores(w, { cam, t });
+    const acesos = new RodaDeCogumelos(mata.anelDeCogumelos); w.root.add(acesos.group); const visita = aPrimeiraVisita(w, { turma, mata, acesos, lampioes, moradores, panos }), recepcao = naRecepcaoDoAvesso(w, { cam, t, moradores });
+    // (quem chega pela primeira vez vê a roda sair andando assim que desce do cogumelão; quem nasce aqui, no primeiro quadro)
+    const roda = aRodaDoAvesso(w, (q) => visita.fugir(q)); let fugiu = roda.chegando || g.flag(RODA_FUGIU);
+    w.door({ x: (CASA.dentro + CASA.fora) / 2, z: CASA.z + CASA.fundo + 0.9, radius: 1.3, to: CENA_DO_ESCRITORIO, entry: 'porta', label: 'Entrar', icon: '🚪' });
     let primeiro = true;
     w.onUpdate((dt) => {
-      if (primeiro) { primeiro = false; g.relevo(pisoDosChales); }
+      if (primeiro) { primeiro = false; g.relevo(pisoDosChales); } else if (!fugiu) { fugiu = true; void visita.fugir(g).then((foi) => { if (foi) { g.setCameraOmbro(null); g.freeCompanion(); g.lockPlayer(false); } }); }
       const p = g.playerPosition(), q = g.companionPosition(); luz.position.set((p.x + q.x) / 2 + 0.9, p.y + 2.5, (p.z + q.z) / 2 + 1.1);
       mata.longe.visible = g.emCameraDeCena(); ceu.update(dt, g.emCameraDeCena()); nova.update(dt);
-      rio.agua.tique(-dt); vento.tique(dt); queda.update(-dt); casa.update(-dt); vip.update(-dt); for (const c of casinhas) c.update(-dt); cantos.update(dt); roda.update(dt); acesos.update(dt); turma.quietos = g.emCameraDeCena() && !depuracaoDoAvesso.filmar; turma.update(dt, { x: p.x, z: p.z, giro: g.playerFacing() });
+      rio.agua.tique(-dt); vento.tique(dt); queda.update(-dt); casa.update(-dt); vip.update(-dt); for (const c of casinhas) c.update(-dt); cantos.update(dt); moradores.update(dt); roda.update(dt); visita.update(dt); recepcao.update(); acesos.update(dt); turma.quietos = g.emCameraDeCena() && !depuracaoDoAvesso.filmar; turma.update(dt, { x: p.x, z: p.z, giro: g.playerFacing() });
     });
   },
 };
 /** o que o teste lê */
-export const depuracaoDoAvesso = { repintura: 0, turma: null as Cogumelinhos | null, /** (para filmar) eles vivem mesmo com a câmera de cena */ filmar: false, tempoDoRio: (): number => 0 };
+export const depuracaoDoAvesso = { repintura: 0, turma: null as Cogumelinhos | null, /** (para filmar) eles vivem mesmo com a câmera de cena */ filmar: false, tempoDoRio: (): number => 0, /** (para olhar de perto) um morador solto */ modelo: (q: 'doutor' | 'aquininho') => (q === 'doutor' ? new DoutorNemesio({ minX: 0, maxX: 0.1, minZ: 0, maxZ: 0.1 }) : new Aquininho({ minX: 0, maxX: 0.1, minZ: 0, maxZ: 0.1 })) };

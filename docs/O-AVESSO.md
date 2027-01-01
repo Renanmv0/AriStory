@@ -2,7 +2,7 @@
 
 ## COMECE AQUI
 
-**Estado: etapas 1 e 2 feitas, só no link de teste.** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
+**Estado: etapas 1, 2 e 3 feitas, só no link de teste.** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
 
 > Agora queria voltar para aquela ideia de tom misterioso, então vamos pensar em algo pra quando completarmos todos os chaveiros, uma
 > conversa com seu aquino e o nemesio, onde eles dizem que somos os primeiros a pegar todos do quadro […] eu pensei em usar o circulo
@@ -57,8 +57,21 @@ com `&koisa` abre direto do lado de lá. O mapa:
 | as pistas da entrada: o chaveiro que respira (mais forte perto da roda), a pergunta do Gravetinho no dia seguinte, o "???" da caderneta | `chaveirosQueChamam` em `eventos/Avesso.ts`, `obraDosCastores.ts`, `oQueFazer/villaKoi.ts` |
 | a música: a da Villa Koi com as notas tocadas de trás para a frente, e a de debaixo d'água | `avesso` e `soSino` em `audio/musica.ts` |
 
-A cena usa o cartão "???" (`semCartao`), e **o nome Villa Koisa ainda não aparece em lugar nenhum do jogo** (só quando a lua se completar). Por
-enquanto a roda de lá é de ir e voltar quando quiser; ela fugir e faltar um cogumelo é da etapa 3. Falas provisórias. **Próxima: a etapa 3.**
+A cena usa o cartão "???" (`semCartao`), e **o nome Villa Koisa ainda não aparece em lugar nenhum do jogo** (só quando a lua se completar). Falas provisórias.
+
+**A etapa 3 (2027-01-01; o Renan: "Vamos fazer tudo depois mudamos aos poucos, entao pode ir pra etapa 3"):**
+
+| o quê | onde |
+|---|---|
+| a primeira visita: a roda foge, os dez curiosos, os quatro teimosos, o buraco com a marca de dedos, o chaveiro que fecha a roda | `eventos/avesso/aPrimeiraVisita.ts`; as marcas do save e o próximo passo em `fase.ts`; o buraco em `world/avesso/buraco.ts` |
+| a recepção do Senhor Graveto: explica a roda, e é por ele que se sai PISCANDO quando ela está incompleta (ninguém fica preso) | `eventos/avesso/naRecepcao.ts` |
+| o escritório do Doutor Nemésio (cena `escritorio-do-avesso`, pela porta da casa grande): o aquário de cabeça para baixo, o varal de papel molhado, o tanque do Aquininho, os retratos de urso, a maquete em que os dois acenam | `scenes/escritorioDoAvesso.ts`, `eventos/avesso/noEscritorio.ts`, `world/avesso/escritorio.ts` |
+| os moradores: o Doutor e o Aquininho (`entities/bichos/avesso/DoutorNemesio.ts`, em cima do `Aquino`), o Senhor Graveto (uma ficha do `Castor`), os castores que devolvem a barragem à árvore e os patos de costas | `eventos/avesso/osMoradores.ts` |
+
+Como se joga: virar as costas chama os curiosos, e a fila que passa a menos de 6 m da roda se planta sozinha. Nada se perde ao sair ou
+recarregar. Fechada a roda, o chaveiro fica plantado no lugar do décimo quinto **e continua na cintura** ("Também.", diz o Senhor Graveto).
+Quem tirou o cogumelo não é dito. Endereços: `&koisa` abre lá com a história no começo, e `&koisa&fechada` com a roda já inteira.
+**Próxima: a etapa 4.**
 
 **Antes disso:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
 chaveiros esquisitos estão modelados (`world/chaveiros/esquisitos.ts`): a Drooling Capy, a Bunni, e os dois de bobo da corte e de rainha. Eles ficam
@@ -380,8 +393,8 @@ passo dos cogumelinhos; o espirro; o ronco da rede; o *nhec* do carrinho; o sil�
 **As etapas** (cada uma testada e fotografada; tudo escondido até a última):
 
 1. ✅ **Os cogumelos acordando** e a **conversa do quadro** (§3 e §4). Tudo no link de teste (Renan).
-2. **A travessia e o lugar** (§5 e §6), com os cogumelinhos.
-3. **Os moradores e a primeira visita** (§7 e §8).
+2. ✅ **A travessia e o lugar** (§5 e §6), com os cogumelinhos.
+3. ✅ **Os moradores e a primeira visita** (§7 e §8).
 4. **A koisinha, o Cogumelão, os 24 chaveiros e o Ofurô Vazio** (o primeiro minigame).
 5. **A Cachoeira no Escuro e a Pescaria que Dança.**
 6. **As carpas, a chave e o final** (§9 e §10). Ligar tudo.

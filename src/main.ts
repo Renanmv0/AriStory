@@ -8,6 +8,7 @@ import { LOCAIS } from './world/chales/pedidoDoDiaPlanta';
 import { APRESENTADO, proximoPassoDoPedido, depuracaoDoPedido, pedidoDeHoje, numeroCerto } from './eventos/chales/pedidoDoDia/estado';
 import { proximoPassoDoCapy } from './eventos/aeroporto/feriasDoCapy/fase';
 import { ELENCO } from './eventos/aeroporto/elenco';
+import { depuracaoDaVisita } from './eventos/avesso/aPrimeiraVisita';
 import { depuracaoDaTravessia } from './eventos/avesso/aTravessia';
 import { depuracaoDoAvesso } from './scenes/villaDoAvesso';
 import { ritmoDoAeroporto } from './eventos/aeroporto/ajudantes';
@@ -18,6 +19,7 @@ import { depuracaoDosDestinos } from './scenes/salaDosDestinos';
 import { depuracaoDoAeroportinho } from './scenes/aeroportinho';
 import { depuracaoDoTaxi } from './scenes/estradinhaDoTaxi';
 import { abrirOQueFazer, resumoDoQueFazer, temOQueFazer } from './eventos/oQueFazer/regioes';
+import { proximoPassoDoAvesso } from './eventos/avesso/fase';
 import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
 import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
@@ -113,7 +115,7 @@ const LICOES_EM_ORDEM = [
 
 // o próximo passo, no topo do diário: o caminho do Natal e, acabado ele, as férias do Capy (a questzinha que leva ao
 // aeroporto). Um de cada vez: o Capy só arruma a mala depois do Natal (`feriasDoCapy/fase.ts`)
-game.definirLembreteDoDiario(() => proximoPassoDoNatal(game) ?? proximoPassoDoCapy(game, game.cenaNoAr) ?? proximoPassoDoPedido(game, game.cenaNoAr));
+game.definirLembreteDoDiario(() => proximoPassoDoNatal(game) ?? proximoPassoDoCapy(game, game.cenaNoAr) ?? proximoPassoDoPedido(game, game.cenaNoAr) ?? proximoPassoDoAvesso(game, game.cenaNoAr));
 
 // o menu do que fazer: a caderneta de carimbos da região (hoje, só a do resort)
 game.definirOQueFazer({ resumo: () => resumoDoQueFazer(game, game.cenaNoAr), tem: () => temOQueFazer(game), abrir: () => abrirOQueFazer(game, game.cenaNoAr) });
@@ -407,7 +409,7 @@ if (carro && carro.length >= 2 && carro.slice(0, 2).every(Number.isFinite)) {
 // o Bebito Mobile, para o `scripts/bebitoMobile.mjs`: o carro ainda não está em
 // cena nenhuma (ele chega pela quest do presente), e o teste o monta num
 // lugar vazio para fotografar de todos os lados, medir e conferir a ficha
-if (TESTE_DO_AEROPORTO) (window as unknown as { aristoryAeroporto: unknown }).aristoryAeroporto = { avesso: depuracaoDoAvesso, travessia: depuracaoDaTravessia, ritmo: ritmoDoAeroporto, destinos: depuracaoDosDestinos, chales: depuracaoDosChales, subida: depuracaoDaSubida, ofuro: depuracaoDoOfuro, pedido: { dep: depuracaoDoPedido, apresentados: Object.values(APRESENTADO), hoje: () => pedidoDeHoje(game), locais: LOCAIS, certo: () => numeroCerto(pedidoDeHoje(game)) }, aeroportinho: depuracaoDoAeroportinho, taxi: depuracaoDoTaxi, elenco: ELENCO, agendarChegada: agendarChegadaNoAeroporto, estacionamento: depuracaoDoEstacionamento };
+if (TESTE_DO_AEROPORTO) (window as unknown as { aristoryAeroporto: unknown }).aristoryAeroporto = { avesso: depuracaoDoAvesso, visita: depuracaoDaVisita, travessia: depuracaoDaTravessia, ritmo: ritmoDoAeroporto, destinos: depuracaoDosDestinos, chales: depuracaoDosChales, subida: depuracaoDaSubida, ofuro: depuracaoDoOfuro, pedido: { dep: depuracaoDoPedido, apresentados: Object.values(APRESENTADO), hoje: () => pedidoDeHoje(game), locais: LOCAIS, certo: () => numeroCerto(pedidoDeHoje(game)) }, aeroportinho: depuracaoDoAeroportinho, taxi: depuracaoDoTaxi, elenco: ELENCO, agendarChegada: agendarChegadaNoAeroporto, estacionamento: depuracaoDoEstacionamento };
 (window as unknown as { aristoryBebitoMobile: unknown }).aristoryBebitoMobile = {
   BebitoMobile, BEBITO_MOBILE, FICHA_DE_FABRICA, CATALOGO_DO_CARRO, DEF_DAS_VAGAS, VAGAS_DO_CARRO,
   copiarFicha, normalizarFicha, fundir,

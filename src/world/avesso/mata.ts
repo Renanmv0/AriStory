@@ -14,7 +14,7 @@ import { sorteio } from '../texturasDeChao';
 /** os grandes: [x, z, altura, cor] — onde a câmera não perde os dois atrás deles */
 export const GIGANTES: ReadonlyArray<readonly [number, number, number, 0 | 1 | 2]> = [
   [-29.2, -20.5, 7.6, 0], [-18.2, -27.0, 6.2, 1], [-24.6, -26.6, 4.2, 2], [-30.2, -2.4, 6.8, 2], [-29.6, 11.6, 5.2, 1], [-20.2, -12.8, 3.6, 1], [-22.4, 1.6, 3.9, 0],
-  [14.6, -19.8, 6.6, 1], [28.6, -12.6, 7.4, 0], [20.6, -4.8, 3.8, 2], [29.0, 6.8, 5.8, 1], [20.8, 9.0, 4.4, 0], [7.6, -14.6, 3.4, 0], [19.6, 15.0, 5.0, 2], [28.4, 17.4, 6.4, 0], [10.4, 23.0, 3.6, 1], [-31.8, 27.4, 6.0, 0],
+  [22.0, -25.0, 6.6, 1], [28.6, -12.6, 7.4, 0], [20.6, -4.8, 3.8, 2], [29.0, 6.8, 5.8, 1], [20.8, 9.0, 4.4, 0], [7.6, -14.6, 3.4, 0], [23.2, 24.0, 5.0, 2], [28.4, 17.4, 6.4, 0], [12.4, 30.6, 3.6, 1], [-31.8, 27.4, 6.0, 0],
 ];
 const CHAPEUS = [P.avessoChapeu, P.avessoChapeuRosa, P.avessoChapeuAzul], ACESOS = [P.avessoAceso, P.avessoAcesoRosa, P.avessoAcesoAzul];
 const pinta = (g: THREE.BufferGeometry, f: (x: number, y: number, z: number) => THREE.Color): THREE.BufferGeometry => { const q = g.index ? g.toNonIndexed() : g, p = q.getAttribute('position'), a = new Float32Array(p.count * 3); for (let i = 0; i < p.count; i++) f(p.getX(i), p.getY(i), p.getZ(i)).toArray(a, i * 3); q.setAttribute('color', new THREE.BufferAttribute(a, 3)); q.deleteAttribute('uv'); return q; };
@@ -55,7 +55,7 @@ export class MataDoAvesso {
     miudos.forEach(([x, z, e], i) => { m.compose(new THREE.Vector3(x, -0.01, z), q.setFromAxisAngle(Y, i), new THREE.Vector3(e, e, e)); pe.setMatrixAt(i, m); });
     for (const cor of [0, 1, 2]) { const meus = miudos.filter((a) => a[3] === cor), l = lote(sino, toon(ACESOS[cor], { glow: 0.7 }), meus.length); meus.forEach(([x, z, e], i) => { m.compose(new THREE.Vector3(x, -0.01, z), q.setFromAxisAngle(Y, i), new THREE.Vector3(e, e, e)); l.setMatrixAt(i, m); }); l.computeBoundingSphere(); } pe.computeBoundingSphere();
     const chao = lote(new THREE.PlaneGeometry(1, 1).rotateX(-Math.PI / 2), luzNoChao(0xffffff, 0.5), pocas.length, false, 3); pocas.forEach(([x, z, e, c], i) => { chao.setMatrixAt(i, m.makeScale(e, 1, e).setPosition(x, 0.03, z)); chao.setColorAt(i, c); }); chao.computeBoundingSphere();
-    this.halos = lote(new THREE.PlaneGeometry(1, 1), brilhoEmLote(0xffffff, 0.8), this.luzes.length, false, 6); this.halos.frustumCulled = false; this.luzes.forEach((l, i) => { this.halos.setMatrixAt(i, m.makeScale(l.e, l.e, l.e).setPosition(l.x, l.y, l.z)); this.halos.setColorAt(i, l.c); });
+    this.halos = lote(new THREE.PlaneGeometry(1, 1), brilhoEmLote(0xffffff, 0.8, 0.7), this.luzes.length, false, 6); this.halos.frustumCulled = false; this.luzes.forEach((l, i) => { this.halos.setMatrixAt(i, m.makeScale(l.e, l.e, l.e).setPosition(l.x, l.y, l.z)); this.halos.setColorAt(i, l.c); });
     // ---------------------------------------------------------------- a bruma: nuvens rasteiras, no mato e por cima do rio
     for (let k = 0; this.nuvens.length < 46 && k < 900; k++) { const x = LIMITES.x0 - 4 + rnd() * 68, z = LIMITES.z0 - 2 + rnd() * 66; if (doRio(x, z).fora > 3 && !livreNaMata(x, z, 0.4)) continue; this.nuvens.push({ x, z, e: 7 + rnd() * 8, f: rnd() * 6.28 }); }
     this.bruma = lote(new THREE.PlaneGeometry(1, 0.62).rotateX(-Math.PI / 2), nevoa(P.avessoBruma, 0.2), this.nuvens.length, false, 5); this.bruma.frustumCulled = false; this.update(0);

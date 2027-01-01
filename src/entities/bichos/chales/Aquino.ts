@@ -33,6 +33,9 @@ function peixinhos(): THREE.CanvasTexture {
 
 export type TarefaDoAquino = 'costas' | 'mesa' | 'serio' | 'animado' | 'tamanho' | 'chave' | 'emocionado' | 'aplaudir' | 'acenar' | 'pensar' | 'encostar' | /** de mão para trás, no puxador do carrinho de chá (também andando) */ 'puxar';
 
+/** o que muda em quem veste o mesmo terno: a cor da pata, e se a cabeça é a dele (o Doutor Nemésio, do avesso, põe um aquário) */
+export interface JeitoDoTerno { pata?: number; semCabeca?: boolean; etiqueta?: string }
+
 export class Aquino extends Funcionario {
   static readonly voz: VozDaFala = { nome: 'Seu Aquino', cor: P.falaAquino };
   tarefa: TarefaDoAquino = 'mesa';
@@ -47,11 +50,11 @@ export class Aquino extends Funcionario {
   private readonly lenco = new THREE.Group();
   private animo = 0; private abre = 0;
 
-  constructor(area: AreaDoBicho) {
+  constructor(area: AreaDoBicho, jeito: JeitoDoTerno = {}) {
     super(area, { velocidade: 0.55, descansoMin: 6, descansoMax: 12, semente: 77 }, {
       quadril: 0.62, perna: 0.2, cranio: [0.4, 0.355, 0.345], cabeca: [0, 1.98, 0.07], ombro: [0.435, 1.41, 0.02], cima: 0.35, baixo: 0.36,
     });
-    this.montar(); this.fechar('seu-aquino');
+    this.montar(jeito.pata ?? P.ursaoPelo, !jeito.semCabeca); this.fechar(jeito.etiqueta ?? 'seu-aquino');
   }
 
   /** uma tira de roupa na casca, com os dois ângulos mudando com a descida `k` */
@@ -62,8 +65,8 @@ export class Aquino extends Funcionario {
     return this.malha(this.corpo, g, typeof cor === 'number' ? toon(cor, { doubleSide: true }) : cor);
   }
 
-  private montar(): void {
-    const c = this.corpo, h = this.cabeca, pelo = P.ursaoPelo, pano = toon(P.ursaoTerno, { mapa: riscaDeGiz(), doubleSide: true });
+  private montar(pelo: number, comCabeca: boolean): void {
+    const c = this.corpo, pano = toon(P.ursaoTerno, { mapa: riscaDeGiz(), doubleSide: true });
     /** o paletó cai reto da barriga para baixo (a casca fecharia no quadril) */
     const reto = (de: number, ate: number, f: number) => (k: number): number => { const t = de + (ate - de) * k; return t > 1.62 ? (f / Math.sin(t)) * (1 - (t - 1.62) * 0.09) : f; };
     // ---- as pernas: a calça com o vinco e o sapato engraxado
@@ -93,7 +96,7 @@ export class Aquino extends Funcionario {
     const bolso = this.naRoupa(CORPO, MEIO, { de: DE, ate: ATE, folga: 1.105 }, 0.47, 0.82), b = new THREE.Group(); b.position.copy(bolso); b.rotation.set(-0.12, 0.72, 0); c.add(b); for (const s of [-1, 1]) this.malha(b, new THREE.ConeGeometry(0.05, 0.115, 4).scale(1, 1, 0.3), P.coralLaranja, s * 0.036, 0.045, 0).rotation.z = Math.PI - s * 0.45; this.malha(b, new THREE.BoxGeometry(0.15, 0.022, 0.012), P.ursaoTernoLapela, 0, -0.015, 0);
     const pin = new THREE.Group(); pin.position.copy(this.naRoupa(CORPO, MEIO, { de: DE, ate: ATE, folga: 1.14 }, 0.3, -0.62)); pin.rotation.set(-0.35, -0.62, 0.25); c.add(pin); this.esfera(pin, P.ursaoOuro, 0.04, 0.026, 0.012, 0, 0, 0, 14); this.malha(pin, new THREE.ConeGeometry(0.027, 0.036, 3).scale(1, 1, 0.4), P.ursaoOuro, -0.048, 0, 0).rotation.z = -Math.PI / 2; this.esfera(pin, 0x2b2440, 0.006, 0.006, 0.006, 0.02, 0.006, 0.011, 6);
     // o rabinho, por baixo do paletó
-    this.esfera(c, pelo, 0.085, 0.08, 0.075, 0, 0.74, -0.43, 14);
+    if (comCabeca) this.esfera(c, pelo, 0.085, 0.08, 0.075, 0, 0.74, -0.43, 14);
     // ---- os braços: a manga larga, o punho com a abotoadura e a pata com as almofadas
     this.bracos.forEach((br, i) => {
       const s = i ? 1 : -1; this.esfera(br, pano, 0.155, 0.15, 0.16, 0, -0.015, 0, 20); this.malha(br, new THREE.CylinderGeometry(0.152, 0.138, 0.32, 20), pano, 0, -0.18, 0);
@@ -101,7 +104,15 @@ export class Aquino extends Funcionario {
       const m = this.maos[i]; this.esfera(m, pelo, 0.125, 0.115, 0.13, 0, -0.03, 0.0, 20); for (const [x, z] of [[-0.06, 0.09], [0, 0.112], [0.06, 0.09]] as const) this.esfera(m, pelo, 0.042, 0.045, 0.045, x, -0.075, z, 12); this.esfera(m, pelo, 0.042, 0.052, 0.045, -s * 0.105, -0.02, 0.04, 12);
       this.esfera(m, P.ursaoFocinho, 0.062, 0.022, 0.05, 0, -0.135, 0.0, 14);
     });
-    // ---- a cabeça: o crânio largo, as orelhas, o focinho e as costeletas prateadas
+    if (comCabeca) this.montarACabeca(pelo);
+    // ---- o que vai na pata: a chave (a cena põe) e o lenço
+    this.naPata.name = 'na-pata'; this.naPata.position.set(0, -0.12, 0.1); this.naPata.visible = false; this.maos[0].add(this.naPata); this.aprumar(this.naPata, 0);
+    const l = this.lenco; l.name = 'lenco'; l.visible = false; l.position.set(0, -0.06, 0.12); this.maos[1].add(l); const g = new THREE.PlaneGeometry(0.26, 0.26, 7, 7), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 26) * 0.02 + Math.cos(p.getY(i) * 24) * 0.016); g.computeVertexNormals(); this.malha(l, g, toon(P.coralLaranja, { doubleSide: true })); this.aprumar(l, 1);
+  }
+
+  /** a cabeça: o crânio largo, as orelhas, o focinho e as costeletas prateadas */
+  private montarACabeca(pelo: number): void {
+    const h = this.cabeca;
     this.esfera(h, pelo, ...this.m.cranio, 0, 0, 0, 32); this.esfera(h, P.ursaoPeloClaro, 0.2, 0.1, 0.13, 0, 0.215, 0.165, 18);
     for (const s of [-1, 1] as const) {
       const o = new THREE.Group(); o.name = `orelha-${s}`; o.position.set(s * 0.295, 0.27, -0.02); o.rotation.set(0.05, s * 0.25, -s * 0.28); h.add(o); this.orelhas.push(o); this.esfera(o, pelo, 0.135, 0.13, 0.075, 0, 0.03, 0, 20); this.esfera(o, P.ursaoFocinho, 0.08, 0.076, 0.03, 0, 0.022, 0.06, 16);
@@ -117,9 +128,6 @@ export class Aquino extends Funcionario {
     // a boca séria (um traço que desce nas pontas) e a de quem achou um peixe
     this.labio.name = 'labio'; this.labio.position.set(0, -0.15, 0.405); h.add(this.labio); for (const s of [-1, 1]) this.tubo(this.labio, P.ursaoNariz, [[0, 0.022, 0.012], [s * 0.04, 0.0, 0.004], [s * 0.085, 0.004, -0.024], [s * 0.112, 0.026, -0.052]], 0.0068, 10, 6);
     this.boca.name = 'boca'; this.boca.position.set(0, -0.148, 0.37); h.add(this.boca); this.esfera(this.boca, P.ursaoBoca, 0.092, 0.062, 0.05, 0, -0.018, 0, 20); this.esfera(this.boca, P.ursaoLingua, 0.055, 0.03, 0.036, 0, -0.044, 0.022, 14); this.boca.visible = false;
-    // ---- o que vai na pata: a chave (a cena põe) e o lenço
-    this.naPata.name = 'na-pata'; this.naPata.position.set(0, -0.12, 0.1); this.naPata.visible = false; this.maos[0].add(this.naPata); this.aprumar(this.naPata, 0);
-    const l = this.lenco; l.name = 'lenco'; l.visible = false; l.position.set(0, -0.06, 0.12); this.maos[1].add(l); const g = new THREE.PlaneGeometry(0.26, 0.26, 7, 7), p = g.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(p.getX(i) * 26) * 0.02 + Math.cos(p.getY(i) * 24) * 0.016); g.computeVertexNormals(); this.malha(l, g, toon(P.coralLaranja, { doubleSide: true })); this.aprumar(l, 1);
   }
 
   protected trabalhar(dt: number, t: number, { andando }: PoseDoBicho): void {

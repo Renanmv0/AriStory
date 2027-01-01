@@ -1,4 +1,4 @@
-import { FICHA_DA_TORA, FICHA_DO_GRAVETINHO, FICHA_DO_TOCO } from '../entities/bichos/chales/Castor';
+import { FICHA_DA_TORA, FICHA_DO_GRAVETINHO, FICHA_DO_SENHOR_GRAVETO, FICHA_DO_TOCO } from '../entities/bichos/chales/Castor';
 import type { VozDaFala } from '../core/types';
 import { ARI, RENAN } from './cast';
 import { Mano } from '../entities/bichos/Mano';
@@ -24,6 +24,7 @@ import { Amalia } from '../entities/bichos/aeroporto/Amalia';
 import { Themba } from '../entities/bichos/aeroporto/Themba';
 import { Clotilde } from '../entities/bichos/aeroporto/Clotilde';
 import { Pibble } from '../entities/bichos/aeroporto/Pibble';
+import { Aquininho, DoutorNemesio } from '../entities/bichos/avesso/DoutorNemesio';
 import { Aquino } from '../entities/bichos/chales/Aquino';
 import { Nemesio } from '../world/chales/peixeSecretario';
 import { Caramelo } from '../entities/bichos/aeroportinho/Caramelo';
@@ -80,6 +81,12 @@ export const VOZES: ReadonlyArray<VozDaFala> = [
   FICHA_DO_TOCO.voz,
   FICHA_DA_TORA.voz,
   FICHA_DO_GRAVETINHO.voz,
+  // a Villa Koisa (docs/O-AVESSO.md)
+  DoutorNemesio.voz,
+  Aquininho.voz,
+  FICHA_DO_SENHOR_GRAVETO.voz,
+  { nome: 'A pata', cor: P.falaPatos },
+  { nome: 'Os patinhos', cor: P.falaPatos },
   { nome: 'Telefonista', cor: P.falaTelefonista },
   { nome: '???', cor: P.falaDesconhecida },
   { nome: `${RENAN.name}, naquele dia`, cor: RENAN.corDaFala },

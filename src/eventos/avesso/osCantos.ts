@@ -10,7 +10,6 @@ import { CHALES, EIXO_DA_PONTE, LUGARES } from '../../world/chales/planta';
 import { MURAL, MuralDeChaveiros } from '../../world/chales/muralDeChaveiros';
 import { NOME_DO_RESORT } from '../../world/chales/nome';
 import { FonteDaCarpa, Koinobori } from '../../world/chales/peixesDoAquino';
-import { naRecepcao } from '../../world/chales/recepcao';
 import { CHAVEIROS } from '../../world/chaveirosData';
 import { repintar } from '../../world/halloween/repintar';
 import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../../world/moveisDeUsar';
@@ -50,10 +49,6 @@ export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosC
   // ---------------------------------------------------------------- a placa do pórtico, ao contrário
   { const Po = L.portico, q = no({ x: Po.x, z: Po.z, giro: Po.giro }); canto({ id: 'placa', x: Po.x + 1.5, z: Po.z + 0.9, raio: 1.5, label: 'Ler a placa', icon: '🪧', a: q(-0.55, 0, 2.5), b: q(0.55, 0, 2.5), olha: Po, tomada: { de: q(1.3, 1.75, 6.4), para: q(0, 2.35, 0), fov: 46, fovEmPe: 58 },
     cena: (g, n) => conversa(g, n ? [[R, 'Continua ao contrário.'], [A, 'Ou a gente continua.']] : [[A, `"${[...NOME_DO_RESORT].reverse().join('')}".`], [R, 'Que língua é essa?'], [A, 'É a nossa. Só que voltando.']]) }); }
-
-  // ---------------------------------------------------------------- a recepção escrita certo, e o sininho adiantado
-  { const S = naRecepcao(0, 0, 0), a = naRecepcao(-0.5, 0, 1.25), b = naRecepcao(0.55, 0, 1.25); canto({ id: 'recepcao', x: a.x, z: a.z, raio: 1.3, label: 'Tocar o sininho', icon: '🛎️', a, b, olha: S, tomada: { de: naRecepcao(2.7, 1.95, 2.9), para: naRecepcao(0.05, 0.95, 0.35), fov: 46, fovEmPe: 54 },
-    cena: async (g, n) => { g.som('sininhoDaCalha', 2); await t.esperar(0.7); await conversa(g, n ? [[R, 'Tocou antes de novo.'], [A, 'Você é que demora.']] : [[R, 'Eu ainda não toquei.'], [A, 'Então toca, que aí fica certo.'], [R, 'E a placa tá escrita certo.'], [A, 'RECEPÇÃO. Com cê-cedilha.'], [R, 'Que medo.']]); } }); }
 
   // ---------------------------------------------------------------- o quadro: tudo de cabeça para baixo, e o gancho 128
   const mural = new MuralDeChaveiros(true), M = L.mural, doQuadro = no(M), vao = ganchoVazio(); mural.repintada((q) => repintar(q, doAvesso)); mural.mostrar(() => 1); mural.contar(`${CHAVEIROS.length}/${CHAVEIROS.length + 1}`); w.add(w.place(mural.group, M.x, 0, M.z, M.giro)); vao.position.set(-1.06, MURAL.topo + 0.335, 0.175); mural.group.add(vao);

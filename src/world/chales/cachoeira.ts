@@ -31,6 +31,8 @@ function pano(perfil: ReadonlyArray<readonly [number, number, number]>, x0: numb
 
 export class Cachoeira {
   readonly group = new THREE.Group();
+  /** os três panos d'água, num grupo (a Villa Koisa tira eles da pedra para fazer a água descer) */
+  readonly panos = new THREE.Group();
   private readonly nevoa: THREE.InstancedMesh;
   private readonly gotas: THREE.InstancedMesh;
   private readonly arco = new ArcoIrisNaNevoa(2.9, 0.42);
@@ -70,7 +72,7 @@ export class Cachoeira {
     const grande = pano([[-6, ALTO + 0.1, 2.5], [-3.2, ALTO + 0.02, 2.6], [-1.5, ALTO - 0.04, 2.75], [-0.75, ALTO - 0.28, 2.8], [-0.36, ALTO - 0.95, 2.85], [-0.1, 3.5, 2.85], [0.06, 2.4, 2.9], [0.34, 1.9, 3.0], [0.5, 1.0, 3.1], [0.6, 0.2, 3.2], [0.66, base - 0.25, 3.3]], 0, 0.34);
     const fioA = pano([[-1.3, 4.75, 0.42], [-0.2, 4.5, 0.46], [0.42, 3.9, 0.46], [0.75, 2.4, 0.5], [1.3, 1.9, 0.56], [1.62, 0.9, 0.55], [1.8, base - 0.2, 0.62]], -5.3, 0.12);
     const fioB = pano([[-1.4, 4.2, 0.3], [-0.1, 4.0, 0.34], [0.62, 3.2, 0.36], [0.9, 1.9, 0.4], [1.4, 1.3, 0.44], [1.8, 0.4, 0.42], [2.0, base - 0.2, 0.5]], 5.9, 0.1);
-    for (const g of [grande, fioA, fioB]) { const m = new THREE.Mesh(g, mat); m.userData.semSombra = true; m.receiveShadow = true; this.group.add(m); }
+    for (const g of [grande, fioA, fioB]) { const m = new THREE.Mesh(g, mat); m.userData.semSombra = true; m.receiveShadow = true; this.panos.add(m); } this.group.add(this.panos);
     // ------------------------------------------------ a névoa, as gotas e o arco-íris
     this.nevoa = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), brilhoEmLote(P.vaporClaro, 0.07), 22);
     this.gotas = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1, 0), toon(P.rioEspuma, { glow: 0.35 }), 46);

@@ -31,6 +31,39 @@ function leque(a0: number, a1: number, raio: (k: number) => number, prega: numbe
 const corDoVeu = (R: number) => (x: number, y: number, z: number): number => { const d = Math.hypot(x, y, z) / R, raio = Math.sin(Math.atan2(y, Math.hypot(x, z)) * 26) > 0.55; return d > 0.84 ? P.nemesioVeuPonta : d > 0.56 ? (raio ? P.nemesioVeuPonta : P.nemesioVeu) : d > 0.3 ? (raio ? P.nemesioVeu : P.nemesioEscamaClara) : P.nemesioEscama; };
 const pintado = (): THREE.Material => toon(0xffffff, { corPorVertice: true, doubleSide: true });
 
+/** o PEIXE, sozinho, sem o aquário dele: os pedaços que se mexem (o Doutor Nemésio, do avesso, é o mesmo peixe com outro emprego) */
+export interface PeixeNemesio { peixe: THREE.Group; rabo: THREE.Group; nadadeiras: THREE.Group[]; boca: THREE.Group; monoculo: THREE.Mesh }
+export function peixeNemesio(): PeixeNemesio {
+  const R: P3 = [0.088, 0.1, 0.122], x = new THREE.Group(), rabo = new THREE.Group(), nadadeiras: THREE.Group[] = []; x.name = 'nemesio';
+  const f = new Forja(false), ovo = new THREE.SphereGeometry(1, 26, 24).rotateX(Math.PI / 2), p = ovo.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), k = z < 0 ? 1 - 0.6 * Math.pow(-z, 1.8) : 1; p.setX(i, p.getX(i) * k); p.setY(i, p.getY(i) * k); } ovo.computeVertexNormals();
+  // as escamas são uma tinta: meias-luas claras do ombro para trás
+  f.peca(ovo, (a, y, z) => { if (y < -0.052 + Math.max(0, -z) * 0.25) return P.nemesioBarriga; if (z > 0.035) return P.nemesioEscama; const l = z / 0.026, c = y / 0.026 + (Math.floor(l) % 2) * 0.5; return (l - Math.floor(l)) + Math.abs(c - Math.floor(c) - 0.5) * 0.7 > 0.86 ? P.nemesioEscamaClara : P.nemesioEscama + (a > 9 ? 1 : 0); }, [0, 0, 0], undefined, R);
+  f.peca(leque(0.42, 2.75, (k) => 0.098 * (0.72 + 0.34 * Math.sin(k * 2.6 + 0.35)) , 0.0045).rotateY(Math.PI / 2).translate(0, 0.076, -0.005), (a, y, z) => corDoVeu(0.098)(z + 0.005, y - 0.076, a));
+  // os olhos grandes, a sobrancelha de quem sabe, as bochechas e o focinho
+  for (const s of [-1, 1]) { const q = naCasca([0, 0, 0], R, s * 0.62, 0.24, 0); f.bola(0xffffff, [0.036, 0.04, 0.022], q.onde, q.giro, 18); const o = naCasca([0, 0, 0], R, s * 0.56, 0.23, 0.017); f.bola(P.peixeOlho, [0.021, 0.026, 0.01], o.onde, o.giro, 14); const b = naCasca([0, 0, 0], R, s * 0.56 - 0.06, 0.34, 0.026); f.bola(0xffffff, [0.008, 0.009, 0.004], b.onde, b.giro, 8); const k = naCasca([0, 0, 0], R, s * 0.86, -0.2, 0.001); f.bola(P.peixeBlush, [0.018, 0.012, 0.005], k.onde, k.giro, 10); }
+  // o bigodinho fino, enrolado nas pontas
+  for (const s of [-1, 1]) f.tubo(P.nemesioGravata, [[s * 0.004, -0.014, 0.122], [s * 0.022, -0.02, 0.121], [s * 0.044, -0.014, 0.11], [s * 0.056, 0.0, 0.1], [s * 0.05, 0.007, 0.104]], 0.0052, 12, 6, 0.0026);
+  // o monóculo com o cordão, e a gravata-borboleta
+  const mo = naCasca([0, 0, 0], R, 0.6, 0.24, 0.03), lente = new Forja(false); lente.peca(new THREE.TorusGeometry(0.041, 0.0052, 7, 26), P.ursaoOuro, mo.onde, mo.giro); lente.tubo(P.ursaoOuro, [[mo.onde[0] + 0.03, mo.onde[1] - 0.026, mo.onde[2] - 0.012], [0.102, -0.03, 0.05], [0.098, -0.055, 0.01], [0.078, -0.05, -0.02]], 0.0024, 14, 5);
+  for (const s of [-1, 1]) f.peca(new THREE.ConeGeometry(0.03, 0.045, 12).rotateZ(s * Math.PI / 2), P.nemesioGravata, [s * 0.026, -0.082, 0.082], [0.5, 0, 0], [1, 1, 0.55]); f.bola(P.ursaoColete, [0.013, 0.013, 0.012], [0, -0.081, 0.092], undefined, 10);
+  const corpo = por(x, f.geometria(), pintado()); corpo.name = 'corpo-do-nemesio'; const monoculo = por(x, lente.geometria(), pintado()); monoculo.name = 'monoculo';
+  // o rabo de véu, duas folhas, num pivô
+  const r = new Forja(false); for (const s of [-1, 1]) r.peca(leque(-1.15, 1.15, (k) => 0.19 * (0.62 + 0.38 * Math.pow(Math.abs(Math.sin((k - 0.5) * Math.PI)), 0.8) - (k < 0.04 || k > 0.96 ? 0.12 : 0)), 0.007), corDoVeu(0.19), [0, 0, 0], [0, Math.PI / 2 + s * 0.22, 0]); rabo.name = 'rabo'; rabo.position.set(0, 0.004, -0.108); x.add(rabo); por(rabo, r.geometria(), pintado());
+  // as nadadeiras: são os braços dele
+  for (const s of [-1, 1]) { const n = new THREE.Group(); n.name = `nadadeira-${s}`; n.position.set(s * 0.076, -0.03, 0.03); x.add(n); nadadeiras.push(n); const k = new Forja(false); k.peca(leque(-0.95, 0.75, (q) => 0.098 * (0.7 + 0.3 * Math.sin(q * 3.1)), 0.004).rotateY(s > 0 ? 0 : Math.PI), corDoVeu(0.098)); por(n, k.geometria(), pintado()); }
+  // a boca, que abre redonda
+  const b = new THREE.Group(); b.name = 'boca'; b.position.set(0, -0.034, 0.112); x.add(b); por(b, new THREE.TorusGeometry(0.015, 0.0065, 8, 18), P.peixeBoca); por(b, new THREE.CircleGeometry(0.014, 14), P.ursaoBoca, 0, 0, 0.001);
+  // (sem pálpebra: peixe não pisca, e ele se gaba disso)
+  x.traverse((o) => { o.userData.semSombra = true; }); x.scale.setScalar(1.12); return { peixe: x, rabo, nadadeiras, boca: b, monoculo };
+}
+
+/** o que nele vive sozinho: o rabo, as nadadeiras (que são os braços dele) e a boca. `v` é a pressa, `a` quanto ele atende */
+export function mexerOPeixe(q: PeixeNemesio, t: number, v: number, a: number, falando: boolean, abre: number): void {
+  q.rabo.rotation.y = Math.sin(t * (4 + v * 3)) * (0.24 + v * 0.18); q.nadadeiras.forEach((n, i) => { const s = i ? 1 : -1; n.rotation.set(0, -s * (0.55 + Math.sin(t * 5 + i) * 0.22), s * (Math.sin(t * (falando ? 7.5 : 4.2) + i * 0.8) * (falando ? 0.5 : 0.22) + 0.12 * a)); }); q.boca.scale.set(0.8 + abre * 0.25, abre, 1);
+}
+/** quanto a boca quer abrir */
+export const bocaDoPeixe = (t: number, falando: boolean): number => (falando ? 0.55 + Math.abs(Math.sin(t * 11) * Math.sin(t * 4.7)) * 0.9 : 0.42 + Math.max(0, Math.sin(t * 2.2)) * 0.2);
+
 export class Nemesio {
   static readonly voz: VozDaFala = { nome: 'Nemésio', cor: P.falaNemesio };
   readonly group = new THREE.Group();
@@ -38,17 +71,17 @@ export class Nemesio {
   falando = false;
   /** o fato do dia: ele rodopia de empolgação */
   empolgado = false;
-  private readonly peixe = new THREE.Group(); private readonly rabo = new THREE.Group(); private readonly nadadeiras: THREE.Group[] = []; private readonly boca = new THREE.Group();
+  private readonly q = peixeNemesio(); private readonly peixe = this.q.peixe;
   private readonly bolhas: Bolhas; private readonly borbulhas: THREE.InstancedMesh; private atende = 0; private quer = 0; private t = 0; private abre = 0; private giro = 0; private volta = 0; private ax = 0; private az = 0;
   /** à parte: tem dia em que ele perde (o pedido do dia) */
-  monoculo!: THREE.Mesh;
+  readonly monoculo = this.q.monoculo;
   private readonly m = new THREE.Matrix4();
 
   constructor() {
     const g = this.group; g.userData.peca = 'aquario-do-nemesio'; this.montarOEscritorio();
     this.bolhas = new Bolhas([[-0.41, BASE + 0.1, -0.15]], BASE + A - 0.06, 8, 0.013); g.add(this.bolhas.malha);
     this.borbulhas = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 7, 5), toon(P.aquarioLuz, { opacity: 0.7, glow: 0.5 }), 6); this.borbulhas.name = 'borbulhas'; this.borbulhas.userData.semSombra = true; this.borbulhas.frustumCulled = false; this.borbulhas.renderOrder = 3; g.add(this.borbulhas);
-    this.montarOPeixe(); this.update(0);
+    g.add(this.peixe); this.update(0);
   }
 
   private montarOEscritorio(): void {
@@ -78,30 +111,6 @@ export class Nemesio {
     const h = haloDeLampada(1.5, P.aquarioClaro, 0.22); h.position.set(0, BASE + A / 2, 0); g.add(h);
   }
 
-  private montarOPeixe(): void {
-    const R: P3 = [0.088, 0.1, 0.122], x = this.peixe; x.name = 'nemesio'; this.group.add(x);
-    const f = new Forja(false), ovo = new THREE.SphereGeometry(1, 26, 24).rotateX(Math.PI / 2), p = ovo.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), k = z < 0 ? 1 - 0.6 * Math.pow(-z, 1.8) : 1; p.setX(i, p.getX(i) * k); p.setY(i, p.getY(i) * k); } ovo.computeVertexNormals();
-    // as escamas são uma tinta: meias-luas claras do ombro para trás
-    f.peca(ovo, (a, y, z) => { if (y < -0.052 + Math.max(0, -z) * 0.25) return P.nemesioBarriga; if (z > 0.035) return P.nemesioEscama; const l = z / 0.026, c = y / 0.026 + (Math.floor(l) % 2) * 0.5; return (l - Math.floor(l)) + Math.abs(c - Math.floor(c) - 0.5) * 0.7 > 0.86 ? P.nemesioEscamaClara : P.nemesioEscama + (a > 9 ? 1 : 0); }, [0, 0, 0], undefined, R);
-    f.peca(leque(0.42, 2.75, (k) => 0.098 * (0.72 + 0.34 * Math.sin(k * 2.6 + 0.35)) , 0.0045).rotateY(Math.PI / 2).translate(0, 0.076, -0.005), (a, y, z) => corDoVeu(0.098)(z + 0.005, y - 0.076, a));
-    // os olhos grandes, a sobrancelha de quem sabe, as bochechas e o focinho
-    for (const s of [-1, 1]) { const q = naCasca([0, 0, 0], R, s * 0.62, 0.24, 0); f.bola(0xffffff, [0.036, 0.04, 0.022], q.onde, q.giro, 18); const o = naCasca([0, 0, 0], R, s * 0.56, 0.23, 0.017); f.bola(P.peixeOlho, [0.021, 0.026, 0.01], o.onde, o.giro, 14); const b = naCasca([0, 0, 0], R, s * 0.56 - 0.06, 0.34, 0.026); f.bola(0xffffff, [0.008, 0.009, 0.004], b.onde, b.giro, 8); const k = naCasca([0, 0, 0], R, s * 0.86, -0.2, 0.001); f.bola(P.peixeBlush, [0.018, 0.012, 0.005], k.onde, k.giro, 10); }
-    // o bigodinho fino, enrolado nas pontas
-    for (const s of [-1, 1]) f.tubo(P.nemesioGravata, [[s * 0.004, -0.014, 0.122], [s * 0.022, -0.02, 0.121], [s * 0.044, -0.014, 0.11], [s * 0.056, 0.0, 0.1], [s * 0.05, 0.007, 0.104]], 0.0052, 12, 6, 0.0026);
-    // o monóculo com o cordão, e a gravata-borboleta
-    const mo = naCasca([0, 0, 0], R, 0.6, 0.24, 0.03), lente = new Forja(false); lente.peca(new THREE.TorusGeometry(0.041, 0.0052, 7, 26), P.ursaoOuro, mo.onde, mo.giro); lente.tubo(P.ursaoOuro, [[mo.onde[0] + 0.03, mo.onde[1] - 0.026, mo.onde[2] - 0.012], [0.102, -0.03, 0.05], [0.098, -0.055, 0.01], [0.078, -0.05, -0.02]], 0.0024, 14, 5);
-    for (const s of [-1, 1]) f.peca(new THREE.ConeGeometry(0.03, 0.045, 12).rotateZ(s * Math.PI / 2), P.nemesioGravata, [s * 0.026, -0.082, 0.082], [0.5, 0, 0], [1, 1, 0.55]); f.bola(P.ursaoColete, [0.013, 0.013, 0.012], [0, -0.081, 0.092], undefined, 10);
-    const corpo = por(x, f.geometria(), pintado()); corpo.name = 'corpo-do-nemesio'; this.monoculo = por(x, lente.geometria(), pintado()); this.monoculo.name = 'monoculo';
-    // o rabo de véu, duas folhas, num pivô
-    const r = new Forja(false); for (const s of [-1, 1]) r.peca(leque(-1.15, 1.15, (k) => 0.19 * (0.62 + 0.38 * Math.pow(Math.abs(Math.sin((k - 0.5) * Math.PI)), 0.8) - (k < 0.04 || k > 0.96 ? 0.12 : 0)), 0.007), corDoVeu(0.19), [0, 0, 0], [0, Math.PI / 2 + s * 0.22, 0]); this.rabo.name = 'rabo'; this.rabo.position.set(0, 0.004, -0.108); x.add(this.rabo); por(this.rabo, r.geometria(), pintado());
-    // as nadadeiras: são os braços dele
-    for (const s of [-1, 1]) { const n = new THREE.Group(); n.name = `nadadeira-${s}`; n.position.set(s * 0.076, -0.03, 0.03); x.add(n); this.nadadeiras.push(n); const k = new Forja(false); k.peca(leque(-0.95, 0.75, (q) => 0.098 * (0.7 + 0.3 * Math.sin(q * 3.1)), 0.004).rotateY(s > 0 ? 0 : Math.PI), corDoVeu(0.098)); por(n, k.geometria(), pintado()); }
-    // a boca, que abre redonda
-    const b = this.boca; b.name = 'boca'; b.position.set(0, -0.034, 0.112); x.add(b); por(b, new THREE.TorusGeometry(0.015, 0.0065, 8, 18), P.peixeBoca); por(b, new THREE.CircleGeometry(0.014, 14), P.ursaoBoca, 0, 0, 0.001);
-    // (sem pálpebra: peixe não pisca, e ele se gaba disso)
-    x.traverse((o) => { o.userData.semSombra = true; }); x.scale.setScalar(1.12);
-  }
-
   /** vir para o vidro e olhar para quem chegou (`lado`: o giro, no quadro do aquário, de quem ele encara) */
   atender(sim: boolean, lado = 0): void { this.quer = sim ? 1 : 0; this.giro = lado; }
 
@@ -112,8 +121,7 @@ export class Nemesio {
     this.ax = -0.07; this.az = 0.12; x.position.set(px + (this.ax - px) * a, y + (BASE + 0.31 + Math.sin(t * 1.7) * 0.008 - y) * a, pz + (this.az - pz) * a);
     if (this.empolgado) this.volta += dt * 5.2; else this.volta += (Math.ceil(this.volta / TAU - 0.02) * TAU - this.volta) * (1 - Math.exp(-dt * 6));
     const passeio = Math.atan2(vx, vz); x.rotation.set(-0.12 * a + (this.empolgado ? Math.sin(t * 9) * 0.1 : 0), passeio + Math.atan2(Math.sin(this.giro - passeio), Math.cos(this.giro - passeio)) * a + this.volta, Math.sin(t * 2.1) * 0.05);
-    const v = 1 - a * 0.45 + (this.empolgado ? 1 : 0); this.rabo.rotation.y = Math.sin(t * (4 + v * 3)) * (0.24 + v * 0.18); this.nadadeiras.forEach((n, i) => { const s = i ? 1 : -1; n.rotation.set(0, -s * (0.55 + Math.sin(t * 5 + i) * 0.22), s * (Math.sin(t * (this.falando ? 7.5 : 4.2) + i * 0.8) * (this.falando ? 0.5 : 0.22) + 0.12 * a)); });
-    const alvo = this.falando ? 0.55 + Math.abs(Math.sin(t * 11) * Math.sin(t * 4.7)) * 0.9 : 0.42 + Math.max(0, Math.sin(t * 2.2)) * 0.2; this.abre += (alvo - this.abre) * (1 - Math.exp(-dt * 18)); this.boca.scale.set(0.8 + this.abre * 0.25, this.abre, 1);
+    this.abre += (bocaDoPeixe(t, this.falando) - this.abre) * (1 - Math.exp(-dt * 18)); mexerOPeixe(this.q, t, 1 - a * 0.45 + (this.empolgado ? 1 : 0), a, this.falando, this.abre);
     // as borbulhas da fala
     for (let i = 0; i < 6; i++) { const k = (t * 0.7 + i / 6) % 1, e = this.falando || this.empolgado ? 0.0085 * (0.5 + (i % 3) * 0.3) * Math.min(1, k * 6) * (k > 0.85 ? (1 - k) * 6 : 1) : 0.0001; this.borbulhas.setMatrixAt(i, this.m.makeScale(e, e, e).setPosition(x.position.x + Math.sin(i * 2.1 + k * 5) * 0.03, Math.min(BASE + A - 0.06, x.position.y + 0.02 + k * 0.2), x.position.z + 0.11 + Math.cos(i * 3) * 0.015)); } this.borbulhas.instanceMatrix.needsUpdate = true;
   }

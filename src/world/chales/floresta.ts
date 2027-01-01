@@ -206,7 +206,7 @@ function porPedaco(lista: readonly PostoNaMata[], lado = 26): PostoNaMata[][] {
   return [...mapa.values()];
 }
 
-export interface FlorestaPronta { /** os quinze da roda, na ordem da volta (a luz deles: `rodaDeCogumelos.ts`) */ anelDeCogumelos: readonly CogumeloDaRoda[]; /** o que vai para o mundo */ grupo: THREE.Group; /** só para as câmeras de cena: a mata que some, as montanhas */ longe: THREE.Group; /** onde tem tronco no caminho de quem anda: [x, z, raio] */ troncos: ReadonlyArray<readonly [number, number, number]>; /** os troncos caídos de sentar: [x, z, giro, comprimento] */ bancos: ReadonlyArray<readonly [number, number, number, number]> }
+export interface FlorestaPronta { /** os quinze da roda, na ordem da volta (a luz deles: `rodaDeCogumelos.ts`) */ anelDeCogumelos: readonly CogumeloDaRoda[]; /** (a Villa Koisa) os da roda somem: criaram perna */ mostrarOAnel(sim: boolean): void; /** o que vai para o mundo */ grupo: THREE.Group; /** só para as câmeras de cena: a mata que some, as montanhas */ longe: THREE.Group; /** onde tem tronco no caminho de quem anda: [x, z, raio] */ troncos: ReadonlyArray<readonly [number, number, number]>; /** os troncos caídos de sentar: [x, z, giro, comprimento] */ bancos: ReadonlyArray<readonly [number, number, number, number]> }
 
 /** os TRONCOS CAÍDOS, à mão: [x, z, giro, comprimento, raio] */
 export const TRONCOS_CAIDOS: ReadonlyArray<readonly [number, number, number, number, number]> = [
@@ -259,7 +259,7 @@ export function floresta(vento: Vento): FlorestaPronta {
   for (const p of pes) for (let i = 0; i < 4 + p.tipo * 4; i++) { const a = rnd() * 6.28, d = 0.12 + rnd() * 0.34; cogs.push({ x: p.x + Math.cos(a) * d, z: p.z + Math.sin(a) * d, e: 0.75 + rnd() * 1.25, giro: rnd() * 6, tipo: p.tipo }); }
   // o anel de cogumelos no canto escondido da mata
   for (let i = 0; i < 15; i++) { const a = (i / 15) * Math.PI * 2; cogs.push({ x: ANEL.x + Math.cos(a) * ANEL.r * (0.96 + rnd() * 0.08), z: ANEL.z + Math.sin(a) * ANEL.r * (0.96 + rnd() * 0.08), e: 1.35 + rnd() * 0.9, giro: rnd() * 6, tipo: i % 3 === 2 ? 0.9 : 0.1 }); }
-  for (const verm of [true, false]) poe(lote(cogumelo(verm), pintado, cogs.filter((p) => (p.tipo < 0.55) === verm), undefined, -0.01));
+  const lotesDeCogumelo = [true, false].map((verm) => { const l = lote(cogumelo(verm), pintado, cogs.filter((p) => (p.tipo < 0.55) === verm), undefined, -0.01)!; poe(l); return { l, todos: l.count, doAnel: cogs.slice(-15).filter((p) => (p.tipo < 0.55) === verm).length }; });
   const flores = espalhar(401, 620, [LIMITES.x0 - 1, LIMITES.z0, LIMITES.x1 + 2, LIMITES.z1 + 3], 0.45, (x, z) => { if (!livreNaMata(x, z, 0)) return false; const q = Math.sin(x * 0.42 + 1.3) * Math.cos(z * 0.37 - 0.6) + Math.sin((x + z) * 0.21) * 0.5; return q > 0.12; }, [], [1.15, 1.95]);
   const coresDeFlor = [P.florDaMataRosa, P.florDaMataLilas, P.florDaMataBranca, P.florDaMataAmarela, P.florDaMataAzul];
   const corDaMoita = (p: PostoNaMata): number => { const k = Math.floor((Math.sin(p.x * 0.33 + 4) + Math.cos(p.z * 0.29)) * 1.7 + 5); return coresDeFlor[(k + (p.tipo > 0.78 ? 2 : 0)) % 5]; };
@@ -288,7 +288,7 @@ export function floresta(vento: Vento): FlorestaPronta {
   for (let i = 0; i < 420; i++) { const a = r2() * 6.283, d = 56 + Math.pow(r2(), 0.8) * 74, x = Math.sin(a) * d, z = Math.cos(a) * d; if (!naAgua(x, z, 7)) anel.push({ x, z, e: 1.0 + r2() * 0.75, giro: r2() * 6, tipo: r2() }); }
   const geoLonge = pinheiroDeLonge(); for (const parte of porPedaco(anel, 75)) { const l = lote(geoLonge, pintado, parte, (p) => tonsDePinheiro[Math.floor(p.tipo * 5)], -0.4, true); if (l) { l.receiveShadow = false; longe.add(l); } }
   longe.add(montanhas());
-  return { grupo, longe, troncos, anelDeCogumelos: cogs.slice(-15).map((p) => ({ ...p, alto: esticada(cogs.filter((q) => (q.tipo < 0.55) === (p.tipo < 0.55)).indexOf(p)) })), bancos: TRONCOS_CAIDOS.map(([x, z, g, c]) => [x, z, g, c] as const) };
+  return { grupo, longe, troncos, mostrarOAnel: (sim) => { for (const q of lotesDeCogumelo) q.l.count = sim ? q.todos : q.todos - q.doAnel; }, anelDeCogumelos: cogs.slice(-15).map((p) => ({ ...p, alto: esticada(cogs.filter((q) => (q.tipo < 0.55) === (p.tipo < 0.55)).indexOf(p)) })), bancos: TRONCOS_CAIDOS.map(([x, z, g, c]) => [x, z, g, c] as const) };
 }
 
 /** o anel de cogumelos, no canto do fundo (um lugar para achar) */

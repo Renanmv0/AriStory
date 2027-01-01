@@ -23,6 +23,8 @@ export class RodaDeCogumelos {
   passagem = 0; private readonly daPassagem = new THREE.Color(P.cogumeloAzul);
   corDaPassagem(c: number): void { this.daPassagem.setHex(c); for (const l of this.chapeus) { const m = l.material as THREE.MeshToonMaterial; m.color.setHex(c); m.emissive.setHex(c); } }
   /** quanto do clarão do chão aparece (a água aberta no meio apaga o dela) */ clarao = 1;
+  /** (a Villa Koisa) só a luz, sem a casca do chapéu: os cogumelos da roda de lá são outros */
+  soALuz(): void { for (const l of [...this.chapeus, this.pintas]) l.visible = false; }
   private readonly forca = new Float32Array(RodaDeCogumelos.QUANTOS);
   private readonly chapeus: THREE.InstancedMesh[];
   private readonly pintas: THREE.InstancedMesh; private readonly halos: THREE.InstancedMesh; private readonly chao: THREE.InstancedMesh; private readonly po: THREE.InstancedMesh;

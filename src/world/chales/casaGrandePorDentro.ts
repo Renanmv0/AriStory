@@ -96,16 +96,17 @@ function galeria(): THREE.CanvasTexture {
 }
 
 /** um quadro da galeria: `l` × `a`, com a moldura dourada de três degraus; o `v` do retrato é recortado para não esticar */
-function quadro(q: THREE.Object3D, quem: Retrato, x: number, y: number, l: number, a: number): void {
+function quadro(q: THREE.Object3D, quem: Retrato, x: number, y: number, l: number, a: number, atlas = galeria()): void {
   const i = QUEM.indexOf(quem), g = new THREE.PlaneGeometry(l, a), uv = g.attributes.uv, u0 = (i % 3) / 3, v0 = i < 3 ? 0.5 : 0, cabe = Math.min(1, (l / a) / (2 / 3)), cabeV = Math.min(1, (a / l) / 1.5); for (let j = 0; j < uv.count; j++) uv.setXY(j, u0 + (0.5 + (uv.getX(j) - 0.5) * cabe * 0.98) / 3, v0 + (0.5 + (uv.getY(j) - 0.5) * cabeV * 0.98 - (1 - cabeV) * 0.12) * 0.5);
-  por(q, g, toon(0xffffff, { mapa: galeria(), glow: 0 }), x, y, 0.085); for (const [d, z, cor] of [[0.05, 0.13, P.ursaoOuro], [0.12, 0.09, P.chaleLatao]] as const) { const e = 0.085; tabua(q, l + d * 2 + e, e, z, cor, x, y + a / 2 + d - 0.01, z / 2 + 0.01); tabua(q, l + d * 2 + e, e, z, cor, x, y - a / 2 - d + 0.01, z / 2 + 0.01); for (const s of [-1, 1]) tabua(q, e, a + d * 2 - e, z - 0.004, cor, x + s * (l / 2 + d - 0.01), y, z / 2 + 0.01); }
+  por(q, g, toon(0xffffff, { mapa: atlas, glow: 0 }), x, y, 0.085); for (const [d, z, cor] of [[0.05, 0.13, P.ursaoOuro], [0.12, 0.09, P.chaleLatao]] as const) { const e = 0.085; tabua(q, l + d * 2 + e, e, z, cor, x, y + a / 2 + d - 0.01, z / 2 + 0.01); tabua(q, l + d * 2 + e, e, z, cor, x, y - a / 2 - d + 0.01, z / 2 + 0.01); for (const s of [-1, 1]) tabua(q, e, a + d * 2 - e, z - 0.004, cor, x + s * (l / 2 + d - 0.01), y, z / 2 + 0.01); }
   por(q, quina(0.26, 0.075, 0.02, 0.008), P.ursaoOuro, x, y - a / 2 - 0.05, 0.15);
 }
 
 /** a parede da galeria: a lareira de pedra com o Almirante em cima, e os cinco retratos em volta */
 export class ParedeDaGaleria {
   readonly group = new THREE.Group(); private readonly chamas: THREE.InstancedMesh; private readonly brilho: THREE.Sprite; private t = 0; private readonly m = new THREE.Matrix4();
-  constructor() {
+  /** `atlas`: os retratos de outra família (os de lá, na Villa Koisa) */
+  constructor(atlas?: THREE.CanvasTexture) {
     const g = this.group, c = new THREE.Group(), lz = 0; g.userData.peca = 'parede-da-galeria'; g.position.set(-X, 0, 0); g.rotation.y = Math.PI / 2; g.add(c); const x = -G.lareira.z + lz;
     blocoDePedra(c, 0.5, 1.32, 0.62, x - 0.95, 0, 0.31, 4); blocoDePedra(c, 0.5, 1.32, 0.62, x + 0.95, 0, 0.31, 7); por(c, new THREE.BoxGeometry(1.44, 0.34, 0.56), pedraDeMuro(), x, 1.15, 0.28); por(c, new THREE.BoxGeometry(1.42, 1.0, 0.06), P.chaleViga, x, 0.5, 0.05); por(c, quina(2.7, 0.07, 1.15, 0.025), P.chalePedraEscura, x, 0.036, 0.58); tabua(c, 2.7, 0.15, 0.78, P.chaleViga, x, 1.4, 0.38);
     // a grade de latão, a lenha, o que mora em cima da lareira (o relógio, as velas, o peixe de ouro) e os ferros
@@ -114,7 +115,7 @@ export class ParedeDaGaleria {
     for (const s of [-1, 1]) { for (const [d, h] of [[0.62, 0.24], [0.8, 0.16], [0.98, 0.3]] as const) { por(c, torneado([[0.0001, 0], [0.06, 0], [0.06, 0.02], [0.02, 0.05], [0.045, 0.09], [0.0001, 0.09]], 12), P.ursaoOuro, x + s * d, 1.475, 0.4); por(c, new THREE.CylinderGeometry(0.03, 0.03, h, 10), P.ursaoCamisa, x + s * d, 1.56 + h / 2, 0.4); por(c, new THREE.SphereGeometry(0.02, 7, 6).scale(1, 1.9, 1), FIO(), x + s * d, 1.6 + h, 0.4); } const h = haloDeLampada(1.0, P.chaleVidroAceso, 0.3); h.position.set(x + s * 0.8, 1.85, 0.5); g.add(h); }
     for (let i = 0; i < 3; i++) tora(c, v3(x + 1.42 + i * 0.09, 0.04, 0.3), v3(x + 1.4 + i * 0.09, 0.85, 0.22), 0.012, i % 2 ? P.chaleLatao : P.chaleFerro, { gomos: 6 }); por(c, torneado([[0.0001, 0], [0.17, 0], [0.19, 0.24], [0.17, 0.24], [0.0001, 0.05]], 16), P.chaleLatao, x + 1.5, 0.01, 0.3);
     // a GALERIA
-    quadro(c, 'almirante', x, 2.72, 1.5, 1.28); quadro(c, 'baronesa', x - 1.95, 2.72, 0.86, 1.18); quadro(c, 'poeta', x - 3.12, 2.2, 0.72, 0.98); quadro(c, 'bebe', x - 3.12, 3.32, 0.62, 0.56); quadro(c, 'casal', x - 4.28, 2.66, 0.9, 1.24); quadro(c, 'magro', x + 1.78, 2.68, 0.72, 1.04);
+    quadro(c, 'almirante', x, 2.72, 1.5, 1.28, atlas); quadro(c, 'baronesa', x - 1.95, 2.72, 0.86, 1.18, atlas); quadro(c, 'poeta', x - 3.12, 2.2, 0.72, 0.98, atlas); quadro(c, 'bebe', x - 3.12, 3.32, 0.62, 0.56, atlas); quadro(c, 'casal', x - 4.28, 2.66, 0.9, 1.24, atlas); quadro(c, 'magro', x + 1.78, 2.68, 0.72, 1.04, atlas);
     for (const d of [-1.0, 0, 1.0]) { const l = pocaDeLuz(1.15, P.chaleVidroAceso, 0.14, true); l.position.set(x - 1.95 * d - (d > 0 ? 0.2 : 0), 2.75, 0.17); g.add(l); }
     fundir(juntarCores(c)); const p = pocaDeLuz(2.1, P.vipFogo, 0.34); p.position.set(x, 0.045, 1.6); g.add(p); this.brilho = haloDeLampada(1.8, P.vipFogo, 0.5); this.brilho.position.set(x, 0.5, 0.55); g.add(this.brilho);
     this.chamas = new THREE.InstancedMesh(new THREE.ConeGeometry(0.1, 1, 8, 1, true).translate(0, 0.5, 0), flat(0xffffff), 14); this.chamas.name = 'chamas'; this.chamas.position.set(x, 0, 0); this.chamas.frustumCulled = false; this.chamas.userData.semSombra = true; const k = new THREE.Color(); for (let i = 0; i < 14; i++) this.chamas.setColorAt(i, k.set(i < 7 ? P.vipFogo : P.vipFogoClaro)); g.add(this.chamas); this.update(0);

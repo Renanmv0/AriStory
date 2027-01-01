@@ -34,6 +34,10 @@ export type SomNome =
   | 'bolotaNoFunil'
   | 'bolotaRolando'
   | 'sininhoDaCalha'
+  | 'carimboMolhado'
+  | 'fugaDeCogumelo'
+  | 'aguaDescendo'
+  | 'pastaFecha'
   | 'passinhoDeCogumelo'
   | 'cogumeloPlantou'
   | 'espirrinho'
@@ -343,6 +347,14 @@ export const EFEITOS: Record<SomNome, Receita> = {
   caiNoOfuro: ({ ctx, destino, t, n }) => { const k = Math.max(0, Math.min(10, n)) / 10, f = 720 * Math.pow(0.19, k); tom(ctx, destino, { freq: f * 0.62, glide: f * 1.25, quando: t, dur: 0.09 + k * 0.1, vol: 0.1 + k * 0.05, tipo: 'sine' }); tom(ctx, destino, { freq: f * 1.5, glide: f * 2.1, quando: t + 0.06 + k * 0.05, dur: 0.05 + k * 0.03, vol: 0.04, tipo: 'sine' }); chiado(ctx, destino, { quando: t + 0.01, dur: 0.12 + k * 0.32, vol: 0.05 + k * 0.09, freq: 2600 - k * 1500, glide: 900 - k * 400 }); },
   // (os dois se juntando: um "pop" macio e um acorde de caixinha; centena = quantos seguidos)
   // ---- a Villa Koisa (docs/O-AVESSO.md): os cogumelinhos, o cogumelão que amortece, e a travessia
+  /** o CARIMBO em papel molhado: o baque da madeira e o "tchap" */
+  carimboMolhado: ({ ctx, destino, t, n }) => { tom(ctx, destino, { freq: nota(55 + (n % 2) * 2), glide: nota(38), quando: t, dur: 0.09, vol: 0.12, tipo: 'triangle' }); chiado(ctx, destino, { quando: t, dur: 0.05, vol: 0.1, freq: 900 }); chiado(ctx, destino, { quando: t + 0.05, dur: 0.12, vol: 0.07, freq: 2400, glide: 900 }); },
+  /** a RODA INTEIRA saindo correndo: trinta passinhos que se embolam e somem na distância */
+  fugaDeCogumelo: ({ ctx, destino, t }) => { for (let i = 0; i < 34; i++) { const k = i / 34, q = t + Math.pow(k, 0.86) * 1.7, v = (0.2 + 0.8 * Math.sin(Math.min(1, k * 4) * Math.PI / 2)) * (1 - k * 0.82); tom(ctx, destino, { freq: nota([84, 88, 86, 91, 93, 81][(i * 5) % 6]), glide: nota([88, 91, 91, 93, 96, 84][(i * 5) % 6]), quando: q, dur: 0.05, vol: 0.064 * v, tipo: 'sine' }); chiado(ctx, destino, { quando: q, dur: 0.035, vol: 0.09 * v, freq: 1400 + (i % 4) * 240 }); } },
+  /** a CACHOEIRA DESCENDO de onde estava: um suspiro comprido de água, cada vez mais grave, e o rio assentando */
+  aguaDescendo: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 4.4, vol: 0.13, freq: 2600, glide: 320, sustenta: 0.6 }); chiado(ctx, destino, { quando: t + 0.3, dur: 4.0, vol: 0.09, freq: 900, glide: 220, sustenta: 0.5 }); tom(ctx, destino, { freq: nota(62), glide: nota(38), quando: t + 0.2, dur: 3.9, vol: 0.05, tipo: 'sine' }); [74, 71, 69, 66, 62].forEach((m, i) => sininho(ctx, destino, m, t + 0.6 + i * 0.68, 0.9, 0.022)); },
+  /** a PASTA do Senhor Graveto fechando depressa: o couro e os dois fechos */
+  pastaFecha: ({ ctx, destino, t }) => { chiado(ctx, destino, { quando: t, dur: 0.09, vol: 0.12, freq: 700 }); tom(ctx, destino, { freq: nota(45), glide: nota(36), quando: t, dur: 0.1, vol: 0.12 }); for (const [d, m] of [[0.13, 88], [0.2, 86]] as const) { tom(ctx, destino, { freq: nota(m), glide: nota(m - 7), quando: t + d, dur: 0.035, vol: 0.06, tipo: 'square' }); chiado(ctx, destino, { quando: t + d, dur: 0.03, vol: 0.09, freq: 3600 }); } },
   passinhoDeCogumelo: ({ ctx, destino, t, n }) => { tom(ctx, destino, { freq: nota([84, 88, 86, 91][n % 4]), glide: nota([88, 91, 91, 93][n % 4]), quando: t, dur: 0.05, vol: 0.022, tipo: 'sine' }); chiado(ctx, destino, { quando: t, dur: 0.035, vol: 0.02, freq: 1500 }); },
   cogumeloPlantou: ({ ctx, destino, t, n }) => { tom(ctx, destino, { freq: nota(67 + (n % 3) * 2), glide: nota(50), quando: t, dur: 0.11, vol: 0.06, tipo: 'sine' }); chiado(ctx, destino, { quando: t + 0.03, dur: 0.08, vol: 0.045, freq: 500 }); },
   espirrinho: ({ ctx, destino, t }) => { tom(ctx, destino, { freq: nota(79), glide: nota(93), quando: t, dur: 0.07, vol: 0.06, tipo: 'triangle' }); chiado(ctx, destino, { quando: t + 0.03, dur: 0.16, vol: 0.12, freq: 4200, glide: 1800 }); [88, 91, 96].forEach((m, i) => sininho(ctx, destino, m, t + 0.12 + i * 0.05, 0.3, 0.022)); },
