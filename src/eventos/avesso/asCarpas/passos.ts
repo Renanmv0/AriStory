@@ -45,7 +45,7 @@ export function proximoPassoDoFinal(g: Save, cena: string, soAgora = false): Lem
   const passo = (titulo: string, icone: string, texto: string, curto: string): LembreteDoDiario => ({ titulo, icone, texto, curto }), T = 'Quem guarda o lugar';
   const DE_LA: Partial<Record<Passo, LembreteDoDiario>> = {
     lua: passo(T, '🌙', 'O papel molhado manda subir na ponte e olhar pra cima.', 'Olhar pra cima, na ponte'),
-    perola: temPerola(g) ? passo(T, '🫧', 'Tem alguma coisa quente num bolso de vocês.', 'Ver o que esquentou no bolso') : passo(T, '🫧', `Quem fica até o fim de uma brincadeira daqui sai com uma coisa no bolso. ${ou(JOGOS.filter((_q, i) => !terminou(g, i))).replace(/^./, (c) => c.toUpperCase())}.`, `Ficar até o fim: ${perolas(g)} de 3`),
+    perola: temPerola(g) ? passo(T, '🫧', 'Tem alguma coisa quente num bolso de vocês.', 'Ver o que esquentou no bolso') : passo(T, '🫧', `Joguem um minigame daqui sem sair no meio: ${ou(JOGOS.filter((_q, i) => !terminou(g, i)))}. Cada um deixa uma coisa no bolso de vocês.`, `Jogar os minigames: ${perolas(g)} de 3`),
     porta: passo(T, '🚪', 'Alguém está mexendo na fechadura do último chalé.', 'Ouvir a porta do último chalé'),
     xicara: passo(T, '🫖', 'O pé de xícara tem uma que vem cheia, e quente.', 'Colher a xícara quente'),
     degrau: passo(T, '🫖', 'Levem a xícara quente até o degrau do último chalé.', 'Deixar a xícara no degrau'),
