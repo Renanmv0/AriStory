@@ -3,7 +3,7 @@
  * atalho `&fim=` e é jogado pela tela: as falas na ordem com uma foto de cada, o que o save ganha, a dupla solta fora dos colisores no fim,
  * e recarregar sem repetir.
  *
- * Uso: node scripts/oFinal.mjs /tmp/of   (SO=papel|lua|perola1|porta|xicara|costas|perola2|varanda|perola3|fonte|levar|reencontro|chale|motivo|voltar|pegadas|caramelo|postal|depois|fora|inteira; CEL=1, CEL=deitado; QUEM=renan; SEM_FOTOS=1)
+ * Uso: node scripts/oFinal.mjs /tmp/of   (SO=papel|lua|perola1|porta|xicara|costas|perola2|varanda|varanda-cedo|perola3|fonte|levar|reencontro|chale|motivo|voltar|pegadas|caramelo|postal|depois|fora|inteira; CEL=1, CEL=deitado; QUEM=renan; SEM_FOTOS=1)
  */
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
@@ -64,7 +64,8 @@ if (faz('costas')) {
   await abrir('costas', V); const r = await p.evaluate(async () => { const c = window.aristoryAeroporto.carpas.porta.group, v = (x, z) => { const q = c.position.clone().set(x, 0, z).applyAxisAngle({ x: 0, y: 1, z: 0 }, c.rotation.y).add(c.position); return [q.x, q.z]; }; const [x, z] = v(-0.8, 5.2); window.pos(x, z, c.rotation.y + Math.PI); await window.andar(150); return window.aristoryAeroporto.carpas.marcos.length; });
   ok(r === 0, 'olhando para a porta, ela não abre'); await p.evaluate(async () => { const c = window.aristoryAeroporto.carpas.porta.group, q = c.position.clone().set(-0.8, 0, 6.4).applyAxisAngle({ x: 0, y: 1, z: 0 }, c.rotation.y).add(c.position); window.pos(q.x, q.z, c.rotation.y); await window.andar(3); }); const q = await jogar('costas', { marcos: true }).then(async (a) => (a.falas.length ? a : (await p.evaluate(() => window.andar(50)), jogar('costas', { marcos: true })))); await conferir('dar as costas', q, 'perola', 9);
 }
-if (faz('varanda')) { await abrir('varanda', V); await apertar('carpas:porta'); const r = await jogar('varanda', { marcos: true, respostas: [0, 0, 0, 1] }); await conferir('varanda', r, 'perola', 26); await abrir('varanda', V); await apertar('carpas:porta'); const q = await jogar('varanda-cedo', { respostas: [1], so: /volta/ }); await conferir('levantar cedo', q, 'varanda', 10); }
+if (faz('varanda')) { await abrir('varanda', V); await apertar('carpas:porta'); const r = await jogar('varanda', { marcos: true, respostas: [0, 0, 0, 1] }); await conferir('varanda', r, 'perola', 26); }
+if (faz('varanda-cedo')) { await abrir('varanda', V); await apertar('carpas:porta'); const q = await jogar('varanda-cedo', { respostas: [0, 1] }); await conferir('levantar cedo', q, 'varanda', 10); await p.evaluate(() => window.andar(3)); const c = await p.evaluate(() => document.body.innerText.includes('Sentar e ficar mais um pouco')); ok(c, 'levantar cedo: o cartãozinho diz o que falta'); await foto('varanda-cartao'); await apertar('carpas:porta'); const d = await jogar('varanda-de-novo', { marcos: true, respostas: [0, 0, 1] }); await conferir('sentar de novo', d, 'perola', 12); }
 
 const C = 'chales', andarAte = (pts, parar = '') => p.evaluate(async ({ pts, parar }) => { const j = window.jogo, pos = () => j.playerPosition(); let maior = 0, antes = null;
   // (o caminho a pé de verdade: uma busca em largura de 40 em 40 cm pelo chão livre)

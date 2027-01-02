@@ -22,7 +22,7 @@ import { A, R, conversa, suave, type CameraDePerto, type Relogio, type Tomada } 
 import { corpoDe, ladoALado, noLugarDe, noQuadro, ondeEsta, por, rumo, soltar, sossego, v } from './comum';
 import { NOME_DE_LA, oReencontro, type PecasDaLua } from './oReencontro';
 import { cartaDoAquininho } from './papeis';
-import { CENA_DO_CHALE, COLHERAM, DEIXARAM, FICARAM, LERAM, MOTIVO, OUVIRAM, PEGOU, PEROLAS, VIRAM_A_LUA, aLuaEncheu, passoDoFinal, perolas, temPerola } from './passos';
+import { CENA_DO_CHALE, COLHERAM, DEIXARAM, FICARAM, LERAM, MOTIVO, OUVIRAM, PEGOU, PEROLAS, SENTARAM, VIRAM_A_LUA, aLuaEncheu, passoDoFinal, perolas, temPerola } from './passos';
 
 /**
  * QUEM GUARDA O LUGAR (`docs/O-AVESSO.md`, §9), a parte que se vive na Villa Koisa: o papel molhado que cai do céu, a carpa que não entra no
@@ -43,7 +43,7 @@ export function quemGuardaOLugar(w: WorldBuilder, { cam, t, ceu, turma, pe, mora
   const amassar = (k: number, q: number): void => { const a = papel.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const x = plano.getX(i), y = plano.getY(i); a.setZ(i, (Math.sin(y * 9 + q * 5) * 0.06 + Math.cos(x * 8 - q * 4) * 0.04) * k); } a.needsUpdate = true; papel.geometry.computeVertexNormals(); };
   const arrumar = (g: GameAPI): void => {
     const n = perolas(g); for (let i = 0; i < 3; i++) ceu.carpa.tercos[i] = i < n ? 1 : 0; const cheia = aLuaEncheu(g); ceu.carpa.cheia = cheia ? 1 : 0; ceu.carpa.passo = n >= 3 && !cheia ? 0.12 : g.flag(LERAM) && !cheia ? 0.6 : 1; ceu.carpa.vulto = n >= 3 && !cheia ? 0.8 : 0;
-    porta.degrau(cheia || g.flag(FICARAM) ? 'nada' : g.flag(PEGOU) ? (n >= 2 ? 'lavada' : 'marca') : g.flag(DEIXARAM) ? 'cheia' : 'nada'); pe.semACheia = g.flag(COLHERAM); porta.acender(cheia ? 1 : 0); porta.abrir(cheia ? 0.62 : 0);
+    porta.degrau(cheia || g.flag(FICARAM) ? 'nada' : g.flag(PEGOU) ? (n < 2 ? 'marca' : g.flag(SENTARAM) ? 'seca' : 'lavada') : g.flag(DEIXARAM) ? 'cheia' : 'nada'); pe.semACheia = g.flag(COLHERAM); porta.acender(cheia ? 1 : 0); porta.abrir(cheia ? 0.62 : 0);
   };
 
   // ================================================================== 1. o papel molhado
@@ -126,19 +126,20 @@ g.lockPlayer(true); marco('papel'); const ang = g.anguloDaCamera(), dir = v(Math
   const assento = new THREE.Object3D(); assento.position.copy(doChale(-0.83, 0.32, 3.5)); assento.rotation.y = C.giro; w.root.add(assento);
   const andar = async (g: GameAPI, s: number): Promise<void> => { let n = 0, prox = 0; await t.durante(s, (k, dt) => { prox -= dt; porta.anda = Math.sin(k * s * 1.05); if (prox < 0) { prox = 0.52; g.som('passoLaDentro', n++); } }); };
   const ficar = async (g: GameAPI): Promise<void> => {
+    if (g.flag(SENTARAM)) { marco('de novo'); por(g, F(-1.3, 4.55), F(-0.3, 4.7), F(-0.44, 3.4)); await cam.ir(frente(), 1.2); await conversa(g, [[R, 'Ele continua andando.'], [A, 'Então a gente senta de novo.']]); } else {
     marco('lavou'); por(g, F(-1.3, 4.55), F(-0.3, 4.7), F(-0.44, 3.4)); const perto: Tomada = { de: doChale(0.45, 1.15, 5.0), para: doChale(-0.46, 0.3, 3.58), fov: 32, fovEmPe: 44, fixa: true }; await cam.ir(perto, 1.4); await t.esperar(0.4); await conversa(g, [[R, 'Ele lavou.'], [A, 'E botou de cabeça pra baixo pra secar.'], [R, 'Tem um biscoito do lado.'], [A, 'Partido no meio.']]); g.som('pegar'); const { ari, renan } = porta.biscoito; await cam.ir(frente(), 0.9); ari.visible = renan.visible = false; const metade = (q: THREE.Group): THREE.Group => { const c = q.clone(); c.visible = true; c.position.set(0, -0.02, 0.06); c.rotation.set(0.5, 0, 0); return c; }; g.segurarNaCena('ari', metade(ari), 'none'); g.segurarNaCena('renan', metade(renan), 'none');
-    await conversa(g, [[R, 'Um pedaço pra cada.'], [R, 'O seu é maior.'], [A, 'Ele me entendeu.']]); g.som('nhac'); await t.esperar(0.5); g.segurarNaCena('ari', null, 'none'); g.segurarNaCena('renan', null, 'none'); await conversa(g, [[A, 'Vamos sentar um pouco?'], [R, 'Ele não chamou.'], [A, 'Não vai chamar.']]);
+    await conversa(g, [[R, 'Um pedaço pra cada.'], [R, 'O seu é maior.'], [A, 'Ele me entendeu.']]); g.som('nhac'); await t.esperar(0.5); g.segurarNaCena('ari', null, 'none'); g.segurarNaCena('renan', null, 'none'); await conversa(g, [[A, 'Vamos sentar um pouco?'], [R, 'Ele não chamou.'], [A, 'Não vai chamar.']]); }
     // de costas para a porta, no degrau
     porta.degrau('seca'); porta.xicara.group.position.set(-0.83, 0.32 + 0.164, 3.28); const y = 0.06 - 0.53, eA = g.playerId() === 'ari'; g.freeCompanion(); g.ridePlayer(assento, v(eA ? -0.4 : 0.4, y, 0), 1, 0); g.rideCompanion(assento, v(eA ? 0.4 : -0.4, y, 0), 1, 0); g.setSitting(true); g.som('sentar'); const sentados: Tomada = { de: doChale(0.15, 1.15, 7.4), para: doChale(-0.82, 0.98, 3.0), fov: 37, fovEmPe: 62, fixa: true }, rente: Tomada = { de: doChale(0.95, 0.75, 5.6), para: doChale(-0.85, 0.8, 2.4), fov: 38, fovEmPe: 84, fixa: true }; cam.cortar(sentados); marco('sentados'); porta.aflicao = 1; await andar(g, 3.4);
     await conversa(g, [[R, 'Ele anda pra lá e pra cá.'], [A, 'É de noite que dá isso.'], [R, 'Dá o quê?'], [A, 'Vontade de ir e vontade de ficar. Ao mesmo tempo.'], [R, 'E aí faz o quê?'], [A, 'Anda.']]); void cam.ir(rente, 2.4); await andar(g, 2.6);
     let n = 0; for (;;) {
-      const i = await g.ask('Ficar mais um pouco?', ['Ficar', 'Levantar']); if (i !== 0) break; n++; marco(`ficou ${n}`);
+      const i = await g.ask(n < 2 ? 'Ele ainda está andando lá dentro. Ficar mais um pouco?' : 'Ficar mais um pouco?', ['Ficar', 'Levantar']); if (i !== 0) break; n++; marco(`ficou ${n}`);
       if (n === 1) { await andar(g, 2.2); await conversa(g, [[R, 'Quer que eu conte uma coisa?'], [A, 'Conta.'], [R, 'O hipopótamo sua vermelho.']]); await t.durante(0.8, (k) => { porta.aflicao = 1 - 0.35 * k; }); await t.esperar(1.0); await conversa(g, [[A, 'Credo.'], [R, 'Ele parou pra ouvir.'], [A, 'Claro que parou. Vermelho COMO?']]); await andar(g, 1.6); }
       else if (n === 2) { await conversa(g, [[R, 'Eu não sei mais o que falar.'], [A, 'Não precisa falar.']]); void cam.ir({ de: doChale(-0.1, 0.95, 5.9), para: doChale(-0.82, 0.72, 2.2), fov: 34, fovEmPe: 78, fixa: true }, 3.0); await andar(g, 2.6); await t.durante(1.4, (k) => { porta.aflicao = 0.65 - 0.5 * suave(k); porta.anda *= 0.94; }); g.som('tabuaEstala'); marco('sentou'); await t.esperar(1.5); await conversa(g, [[R, 'Ele sentou.'], [A, 'Do outro lado da porta.'], [R, 'A gente tá costas com costas.'], [A, 'Não olha.']]); }
       else if (n === 3) { void cam.ir(sentados, 2.6); g.aconchegar(true); await t.esperar(3.4); g.som('toqueDeDentro', 0); await t.esperar(1.6); g.som('toqueDeDentro', 1); marco('toc toc'); await t.esperar(1.3); void t.durante(2, (k) => { porta.aflicao = 0.15 * (1 - k); }); await t.esperar(2.4); await conversa(g, [[R, 'O que você falou pra ele?'], [A, 'Toc toc.'], [R, 'E o que quer dizer?'], [A, 'Toc toc, ué.']]); break; }
     }
     g.aconchegar(false); g.setSitting(false); por(g, F(-1.3, 4.6), F(-0.3, 4.75), olhaPorta); cam.cortar(frente());
-    if (n < 2) { porta.degrau('lavada'); porta.biscoito.group.visible = false; await conversa(g, [[R, 'A gente volta.'], [A, 'Volta mesmo.']]); void t.durante(1, (k) => { porta.aflicao *= 1 - k; }); await cam.voltar(); soltar(g); return; }
+    if (n < 2) { g.setFlag(SENTARAM); porta.degrau('seca'); await conversa(g, [[R, 'Ele ainda tá andando.'], [A, 'Da próxima a gente fica até ele sossegar.']]); void t.durante(1, (k) => { porta.aflicao *= 1 - k; }); await cam.voltar(); soltar(g); return; }
     await conversa(g, [[R, 'Boa noite, moço.'], [A, 'Amanhã a gente volta.']]); await t.esperar(0.9); g.som('trancou', 0); marco('uma vez'); await t.esperar(1.9); await conversa(g, [[R, 'Trancou.']]); await t.esperar(0.6); await conversa(g, [[A, 'Uma vez só.']]); porta.aflicao = 0; g.setFlag(FICARAM); g.unlock({ id: 'avesso-varanda', title: 'Costas com costas', place: '???', note: 'A gente sentou no degrau e ele sentou do outro lado da porta. Ninguém falou nada. Na hora de ir embora ele trancou uma vez só.', icon: '🚪' }); arrumar(g); await cam.voltar(); soltar(g);
   };
 
@@ -162,7 +163,7 @@ g.lockPlayer(true); marco('papel'); const ang = g.anguloDaCamera(), dir = v(Math
   let primeiro = true, ocupado = false; const comecar = (f: (g: GameAPI) => Promise<void>): void => { if (ocupado) return; ocupado = true; void f(g0).finally(() => { ocupado = false; }); };
   return { porta, perola, update(dt) {
     if (primeiro) { primeiro = false; arrumar(g0); if (aLuaEncheu(g0)) { lua.jaCheia(g0); gr.vestirOBarquinho(0); } if (passoDoFinal(g0) === 'motivo') esperaOsDois(); if (g0.flag(COLHERAM) && !g0.flag(DEIXARAM)) segurar(g0); } porta.update(dt); perola.update(dt); if (naMaoDele) naMao.update(dt); const p = passoDoFinal(g0), solto = !ocupado && !depuracaoDasCarpas.quieto;
-    luaNova(p === 'lua'); portaNova(p === 'porta' || p === 'xicara' || p === 'degrau' || p === 'varanda'); const cheia = aLuaEncheu(g0); portaAberta(cheia); rastro.malha.visible = cheia; itPorta.label = p === 'porta' ? 'Ouvir' : p === 'degrau' ? 'Deixar a xícara' : p === 'varanda' ? 'Olhar a xícara' : 'Ouvir'; itPorta.icon = p === 'porta' || p === 'xicara' ? '👂' : '🫖'; peNovo(p === 'xicara');
+    luaNova(p === 'lua'); portaNova(p === 'porta' || p === 'xicara' || p === 'degrau' || p === 'varanda'); const cheia = aLuaEncheu(g0); portaAberta(cheia); rastro.malha.visible = cheia; itPorta.label = p === 'porta' ? 'Ouvir' : p === 'degrau' ? 'Deixar a xícara' : p === 'varanda' ? (g0.flag(SENTARAM) ? 'Sentar de novo' : 'Olhar a xícara') : 'Ouvir'; itPorta.icon = p === 'porta' || p === 'xicara' ? '👂' : '🫖'; peNovo(p === 'xicara');
     const ja = pronto(dt), com = calma(dt); if (!solto) return; if (p === 'papel' && ja) comecar(chegouPapel); else if (temPerola(g0) && com) comecar(vemPerola); else if (p === 'costas') deCostas(dt, g0); else if (p === 'reencontro' && ja) comecar((g) => lua.cena(g).then(() => arrumar(g))); else if (p === 'motivo' && ja) comecar(oMotivo);
   } };
 }

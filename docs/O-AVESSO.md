@@ -321,7 +321,7 @@ inteiro, quem saiu pela roda é igual ao Ari, só que sério, e ninguém sabe o 
 | vão até o fim de um minigame, e uma pérola esquenta no bolso | sobe sozinha; um terço da roda do céu acende |
 | escutam a porta do último chalé (*clec, clec, clec*), colhem a xícara quente, deixam no degrau e **viram de costas** | a regra dos cogumelinhos vale para todo mundo: quem tem vergonha só sai se ninguém olha |
 | outro minigame, outra pérola (com farelo de bolinho: a carpa, que não comia, come o farelo) | |
-| acham a xícara lavada e um biscoito partido no meio; **sentam na varanda e ficam** | os passos lá dentro vão parando; alguém senta do outro lado da porta; na hora de ir, ele tranca **uma vez só** |
+| acham a xícara lavada e um biscoito partido no meio; **sentam na varanda e ficam** | os passos lá dentro vão parando; alguém senta do outro lado da porta; na hora de ir, ele tranca **uma vez só**. É preciso ficar duas vezes; quem levanta antes é avisado pelo cartãozinho ("Sentar e ficar mais um pouco") e senta de novo sem repetir o biscoito |
 | a terceira pérola, que um cogumelinho estava escondendo | a forma do vazio é a da carpa que cospe no Renan |
 | contam para a Lurdes, na fonte, que tem gente guardando o lugar dela | ela acorda, sai da pedra e cospe no Renan |
 | **levam a Lurdes a pé até a roda**, com ela nadando no ar atrás | a ponte por baixo, as carpas de pano, o Seu Aquino ("Avisa quando chegar") |

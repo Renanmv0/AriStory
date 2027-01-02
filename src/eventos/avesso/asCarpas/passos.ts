@@ -14,7 +14,7 @@ import { rodaInteira } from '../fase';
 type Save = Pick<GameAPI, 'flag' | 'stat'>;
 export const CENA_DO_CHALE = 'ultimo-chale', VILLA = 'villa-do-avesso', RESORT = 'chales';
 export const LERAM = 'avesso:papel-molhado', VIRAM_A_LUA = 'avesso:guarda-o-lugar', /** quantas já subiram (0 a 3) */ PEROLAS = 'avesso:perolas',
-  OUVIRAM = 'avesso:porta-clec', COLHERAM = 'avesso:xicara-colhida', DEIXARAM = 'avesso:xicara-no-degrau', PEGOU = 'avesso:xicara-pegou', FICARAM = 'avesso:porta-ficaram',
+  OUVIRAM = 'avesso:porta-clec', COLHERAM = 'avesso:xicara-colhida', DEIXARAM = 'avesso:xicara-no-degrau', PEGOU = 'avesso:xicara-pegou', FICARAM = 'avesso:porta-ficaram', /** sentaram na varanda e levantaram antes de ele sossegar */ SENTARAM = 'avesso:porta-sentaram',
   ACORDOU = 'avesso:lurdes-acordou', MERGULHOU = 'avesso:lurdes-mergulhou', LUA_CHEIA = 'avesso:lua-cheia', ENTRARAM = 'avesso:no-ultimo-chale', VIRAM_A_CHAVE = 'avesso:viram-a-chave', MOTIVO = 'avesso:motivo-da-saida',
   UM_A_MAIS = 'avesso:um-a-mais', CONTA_FECHADA = 'avesso:conta-fechada', FIM_DO_AVESSO = 'avesso:fim', DIA_DO_FIM = 'avesso:dia-do-fim', POSTAL = 'avesso:postal', XICARA_FRIA = 'avesso:xicara-fria';
 /** a primeira vez que cada minigame de lá chegou ao fim, como quer que tenha sido */
@@ -50,7 +50,7 @@ export function proximoPassoDoFinal(g: Save, cena: string, soAgora = false): Lem
     xicara: passo(T, '🫖', 'O pé de xícara tem uma que vem cheia, e quente.', 'Colher a xícara quente'),
     degrau: passo(T, '🫖', 'Levem a xícara quente até o degrau do último chalé.', 'Deixar a xícara no degrau'),
     costas: passo(T, '🫖', 'Ele só sai se ninguém olhar. Deem as costas e vão andando.', 'Dar as costas e ir andando'),
-    varanda: passo(T, '🚪', 'A xícara voltou pro degrau do último chalé.', 'Voltar ao último chalé'),
+    varanda: g.flag(SENTARAM) ? passo(T, '🚪', 'Ele ainda está andando lá dentro. Sentem de novo no degrau e fiquem até ele sossegar.', 'Sentar e ficar mais um pouco') : passo(T, '🚪', 'A xícara voltou pro degrau do último chalé.', 'Voltar ao último chalé'),
     chale: passo('O último chalé', '💡', 'A luz do último chalé acendeu. A porta está aberta.', 'Entrar no último chalé'),
     chave: passo('O último chalé', '🗝️', 'Tem uma chave no gancho, do lado da porta.', 'Olhar a chave do gancho'),
     motivo: passo('O último chalé', '💼', 'Tem alguém com uma prancheta no pé da varanda.', 'Sair do chalé'),
