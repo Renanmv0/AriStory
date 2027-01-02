@@ -6,9 +6,11 @@
  *   ANTES     um save avançado, com o Natal pela frente: o Capy na cadeira, o carro no mapa com o aeroporto só em "???", sem mini slot
  *   DEPOIS    o Natal acabado: o Capy arrumando a mala, o convite, o próximo passo virando o dele, o aeroporto no mapa, e a viagem
  *             de carro até lá; o mini slot dos chaveiros só depois da recepção dos chalés; e tudo no save do jogo
+ *   AVESSO    a Villa Koisa no link de sempre (2027-01-02): a roda de cogumelos só brinca com a coleção pela metade, atravessa com os 127 e um
+ *             cogumelo na cintura, cada cena de lá abre de novo ao recarregar, sai-se pela recepção, e o `?semAvesso` não tem nada disto
  *   CENAS     toda cena registrada abre no link de sempre, no começo do Natal e com ele acabado, sem erro no console
  *
- * Uso: node scripts/tudoLigado.mjs /tmp/tl   (SO=enderecos|zero|antes|depois|cenas; CEL=1; SEMENTE=save.json no lugar do save avançado montado aqui)
+ * Uso: node scripts/tudoLigado.mjs /tmp/tl   (SO=enderecos|zero|antes|depois|avesso|avesso-atravessar|avesso-recarregar|cenas|cenas-fim; CEL=1; SEMENTE=save.json no lugar do save avançado montado aqui)
  */
 import { chromium } from 'playwright';
 import { mkdir, readFile } from 'node:fs/promises';
@@ -61,11 +63,11 @@ const miniSlot = async (p) => { await p.keyboard.press('KeyI'); await p.waitForT
 const mapa = async (p) => { await ir(p, 'frente-da-casa'); await tocar(p, 'frente:sair-de-carro', { ate: '.mapa-do-bebito.pronto', quer: ['Escolher destino', 'Agora não'] }); return p.evaluate(() => { const q = (s) => [...document.querySelectorAll(`.mapa-do-bebito ${s}`)].map((b) => b.dataset.lugar); return { pode: q('.mb-lugar:not(:disabled)'), vultos: q('.mb-lugar.vulto') }; }); };
 
 if (faz('enderecos')) {
-  const T = [['/', 1, 1, 1, SAVE], ['/?semNatal', 0, 1, 1, SAVE], ['/?semViagem', 1, 0, 1, SAVE], ['/?semNatal&semViagem&semMapa', 0, 0, 0, SAVE], ['/?natal', 1, 0, 1, `${SAVE}.natal-2026`], ['/?halloween', 0, 0, 1, `${SAVE}.halloween`], ['/?bebito', 0, 0, 1, `${SAVE}.bebito`], ['/?portaria', 0, 0, 1, `${SAVE}.portaria`], ['/?aeroporto', 0, 1, 1, `${SAVE}.aeroporto`], ['/?contaFalsa', 0, 0, 1, `${SAVE}.conta`]];
+  const T = [['/', 1, 1, 1, SAVE], ['/?semNatal', 0, 1, 1, SAVE], ['/?semViagem', 1, 0, 1, SAVE], ['/?semAvesso', 1, 1, 1, SAVE], ['/?semNatal&semViagem&semMapa', 0, 0, 0, SAVE], ['/?natal', 1, 0, 1, `${SAVE}.natal-2026`], ['/?halloween', 0, 0, 1, `${SAVE}.halloween`], ['/?bebito', 0, 0, 1, `${SAVE}.bebito`], ['/?portaria', 0, 0, 1, `${SAVE}.portaria`], ['/?aeroporto', 0, 1, 1, `${SAVE}.aeroporto`], ['/?contaFalsa', 0, 0, 1, `${SAVE}.conta`]];
   for (const [q, natal, viagem, , save] of T) {
     const p = await aparelho(); await abrir(p, q); await p.evaluate(() => window.jogo.setFlag('sentinela')); await p.waitForTimeout(400);
-    const r = await p.evaluate(() => ({ natal: 'ceia-de-natal' in window.jogo.scenes, viagem: 'aeroporto' in window.jogo.scenes && 'chales' in window.jogo.scenes, saves: Object.keys(localStorage).filter((k) => /^aristory\.save\.v1/.test(k) && localStorage.getItem(k).includes('sentinela')) }));
-    ok(r.natal === !!natal && r.viagem === !!viagem && r.saves.join() === save, `${q}: Natal ${r.natal ? 'sim' : 'não'}, viagem ${r.viagem ? 'sim' : 'não'}, no save ${r.saves}`); await p.context().close();
+    const r = await p.evaluate(() => ({ natal: 'ceia-de-natal' in window.jogo.scenes, viagem: 'aeroporto' in window.jogo.scenes && 'chales' in window.jogo.scenes, avesso: 'villa-do-avesso' in window.jogo.scenes, saves: Object.keys(localStorage).filter((k) => /^aristory\.save\.v1/.test(k) && localStorage.getItem(k).includes('sentinela')) }));
+    ok(r.natal === !!natal && r.viagem === !!viagem && r.avesso === (save === SAVE && !!viagem && !q.includes('semAvesso')) && r.saves.join() === save, `${q}: Natal ${r.natal ? 'sim' : 'não'}, viagem ${r.viagem ? 'sim' : 'não'}, Villa Koisa ${r.avesso ? 'sim' : 'não'}, no save ${r.saves}`); await p.context().close();
   }
 }
 
@@ -97,11 +99,40 @@ if (faz('depois')) {
   ok(!(await miniSlot(p)), 'até aqui, nada de chaveiros na mochila'); await p.evaluate(() => window.jogo.setFlag('chales:recebidos')); ok(await miniSlot(p), 'depois da recepção dos chalés, o mini slot aparece'); await p.context().close();
 }
 
-if (faz('cenas')) {
-  for (const fim of [false, true]) {
+/** um aparelho com o Natal acabado, recebido nos chalés, e `com(chaveiros, na cintura)` */
+const colecionador = async () => {
+  const p = await comSave(); await abrir(p, '/?aeroporto&chales&avesso&chaveiros&semChegada'); await p.waitForTimeout(500); const cheio = await p.evaluate((k) => JSON.parse(localStorage.getItem(k)).chaveiros.tem, `${SAVE}.aeroporto`), ids = Object.keys(cheio); await p.evaluate((k) => localStorage.removeItem(k), `${SAVE}.aeroporto`);
+  await abrir(p); await marcar(p, ['natal:2026:pedido-do-papita', 'natal:2026:casa-montada', 'natal:2026:ouviu-a-campainha', 'natal:2026:recebeu-do-tata', FIM, 'viagem:capy-convidou', 'chales:recebidos', 'chales:dono']);
+  const com = async (l, usa) => { await p.evaluate(([k, l, usa]) => { const s = JSON.parse(localStorage.getItem(k)); s.chaveiros = { tem: Object.fromEntries(l.map((i) => [i, 1])), usa: usa ? { ari: usa } : {} }; window.jogo.save.congelar?.(); localStorage.setItem(k, JSON.stringify(s)); }, [SAVE, l, usa]); await abrir(p); await ir(p, 'chales'); };
+  return { p, ids, com };
+};
+if (faz('avesso')) {
+  const { p, ids, com } = await colecionador();
+  await com(ids.filter((i, n) => i === 'cogumelo' || n % 2), 'cogumelo'); let f = await tocar(p, 'chales:cogumelos'); ok(await cena(p) === 'chales' && f.length > 2, `com a coleção pela metade, a roda só brinca (${f.length} falas)`); await foto(p, 'avesso-metade');
+  await com(ids, null); await desenho(p, false); f = await tocar(p, 'chales:cogumelos'); ok(await cena(p) === 'chales', `com os ${ids.length} e sem o cogumelo na cintura, ninguém atravessa (${f.at(-1)})`);
+  await p.context().close();
+}
+if (faz('avesso-atravessar')) {
+  const { p, ids, com } = await colecionador();
+  await com(ids, 'cogumelo'); await desenho(p, false); await p.evaluate(() => { const j = window.jogo, i = j.current.world.interactables.find((i) => i.id === 'chales:cogumelos'); j.debugPlace(i.x, i.z); void i.trigger(j); });
+  for (const t = Date.now() + 100000; Date.now() < t && (await cena(p).catch(() => '')) !== 'villa-do-avesso';) { await p.evaluate(() => document.querySelector('.dialogue.show')?.click()).catch(() => {}); await p.waitForTimeout(120); } ok(await cena(p) === 'villa-do-avesso', 'com os dois, atravessa para o lado de lá');
+  const livre = async () => { for (const t = Date.now() + 90000; Date.now() < t;) { const r = await p.evaluate(() => { const d = document.querySelector('.dialogue.show'); if (d) { if (window.jogo.ui.typing == null && d.querySelector('.escolhas button')) [...d.querySelectorAll('.escolhas button')].at(-1).click(); else d.click(); return false; } return !window.jogo.player.locked && !window.jogo.transitioning; }).catch(() => false); if (r) { await p.waitForTimeout(700); if (await p.evaluate(() => !window.jogo.player.locked && !document.querySelector('.dialogue.show'))) return true; } await p.waitForTimeout(120); } return false; };
+  await desenho(p, false); ok(await livre() && await p.evaluate(() => window.jogo.flag('avesso:a-roda-fugiu')), 'a roda foge, e a dupla fica solta'); await p.waitForTimeout(300); ok(/roda saiu andando/.test(await lembrete(p) ?? ''), `lá, o cartãozinho é o de lá, mesmo com as férias do Capy pela frente: ${await lembrete(p)}`); await desenho(p, true); await p.waitForTimeout(800); await foto(p, 'avesso-la');
+  await p.context().close();
+}
+if (faz('avesso-recarregar')) {
+  const { p, ids, com } = await colecionador(); await com(ids, 'cogumelo'); await p.evaluate(() => window.jogo.setFlag('avesso:a-roda-fugiu')); await p.waitForTimeout(300);
+  for (const c of ['villa-do-avesso', 'escritorio-do-avesso', 'ultimo-chale', 'ofuro-vazio', 'cachoeira-no-escuro']) { await ir(p, c); await p.waitForTimeout(500); await abrir(p); await p.waitForTimeout(900); ok(await cena(p) === c && await p.evaluate(() => window.jogo.flag('avesso:a-roda-fugiu')), `recarregar em ${c} abre lá mesmo, com a história guardada`); }
+  await ir(p, 'villa-do-avesso'); await p.evaluate(() => window.jogo.setFlag('avesso:graveto')); await p.waitForTimeout(400); await desenho(p, false); await p.evaluate(() => { const j = window.jogo, i = j.current.world.interactables.find((i) => i.id === 'avesso:recepcao'); j.debugPlace(i.x, i.z); void i.trigger(j); });
+  for (const t = Date.now() + 60000; Date.now() < t && (await cena(p).catch(() => '')) !== 'chales';) { await p.evaluate(() => { const d = document.querySelector('.dialogue.show'); if (!d || window.jogo.ui.typing != null) return d?.click(); const b = [...d.querySelectorAll('.escolhas button')].find((b) => /piscando/.test(b.textContent)); (b ?? d).click(); }).catch(() => {}); await p.waitForTimeout(120); } ok(await cena(p) === 'chales', 'e volta-se para casa piscando');
+  await ir(p, 'villa-do-avesso'); await p.waitForTimeout(400); await abrir(p, '/?semAvesso'); ok(!(await p.evaluate(() => 'villa-do-avesso' in window.jogo.scenes)) && await cena(p) !== 'villa-do-avesso', `o ?semAvesso não tem nada disto, mesmo com o save lá dentro (abre em ${await cena(p)})`); await p.context().close();
+}
+
+if (faz('cenas') || faz('cenas-fim')) {
+  for (const fim of [false, true]) { if (!faz(fim ? 'cenas-fim' : 'cenas')) continue;
     const p = await comSave(); await abrir(p); await marcar(p, ['natal:2026:pedido-do-papita', 'natal:2026:casa-montada', 'natal:2026:ouviu-a-campainha', 'natal:2026:recebeu-do-tata', ...(fim ? [FIM] : ['natal:2026:vestiram-os-presentes', 'natal:2026:luzes-acesas', 'natal:2026:abriu-a-cortina', 'natal:2026:convite-da-gina'])]);
-    // (a estrada e o minigame da portaria pedem um começo próprio; os testes deles os abrem)
-    const todas = (await p.evaluate(() => Object.keys(window.jogo.scenes))).filter((c) => !['viagem-de-carro', 'estradinha-do-taxi', 'portaria'].includes(c)), antes = erros.length, ruins = [];
+    // (as estradas, a viagem rápida e o minigame da portaria pedem um começo próprio; os testes deles os abrem)
+    const todas = (await p.evaluate(() => Object.keys(window.jogo.scenes))).filter((c) => !['viagem-de-carro', 'estradinha-do-taxi', 'viagem-rapida', 'portaria'].includes(c)), antes = erros.length, ruins = [];
     await p.evaluate(() => { window.jogo.renderer.render = (s, c) => { s.updateMatrixWorld(); c.updateMatrixWorld(); }; });
     for (const c of todas) { try { await ir(p, c); } catch { ruins.push(c); } }
     ok(!ruins.length && erros.length === antes, `${fim ? 'com o Natal acabado' : 'no meio do Natal'}: ${todas.length} cenas abertas pelo link de sempre${ruins.length ? `, travou em ${ruins}` : ''}`); await p.context().close();

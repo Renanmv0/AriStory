@@ -24,8 +24,9 @@ import { depuracaoDoAeroportinho } from './scenes/aeroportinho';
 import { depuracaoDoTaxi } from './scenes/estradinhaDoTaxi';
 import { abrirOQueFazer, resumoDoQueFazer, temOQueFazer } from './eventos/oQueFazer/regioes';
 import { depuracaoDasCarpas } from './eventos/avesso/asCarpas/naVillaKoisa';
-import { passoDoFinal, proximoPassoDoFinal } from './eventos/avesso/asCarpas/passos';
-import { proximoPassoDoAvesso } from './eventos/avesso/fase';
+import type { LembreteDoDiario } from './ui/Ui';
+import { CENA_DO_CHALE, passoDoFinal, proximoPassoDoFinal } from './eventos/avesso/asCarpas/passos';
+import { CENA_DO_AVESSO, CENA_DO_ESCRITORIO, proximoPassoDoAvesso } from './eventos/avesso/fase';
 import { proximoPassoDoNatal } from './eventos/natal/proximoPasso';
 import type * as THREE from 'three';
 import type { WorldBuilder } from './world/WorldBuilder';
@@ -121,7 +122,9 @@ const LICOES_EM_ORDEM = [
 
 // o próximo passo, no topo do diário: o caminho do Natal e, acabado ele, as férias do Capy (a questzinha que leva ao
 // aeroporto). Um de cada vez: o Capy só arruma a mala depois do Natal (`feriasDoCapy/fase.ts`)
-game.definirLembreteDoDiario(() => proximoPassoDoNatal(game) ?? proximoPassoDoCapy(game, game.cenaNoAr) ?? proximoPassoDoFinal(game, game.cenaNoAr, true) ?? proximoPassoDoPedido(game, game.cenaNoAr) ?? proximoPassoDoAvesso(game, game.cenaNoAr) ?? proximoPassoDoFinal(game, game.cenaNoAr));
+// (do lado de lá da roda de cogumelos, quem fala é a Villa Koisa: a questzinha do Capy espera do lado de cá)
+const doLadoDeLa = (): LembreteDoDiario | null => [CENA_DO_AVESSO, CENA_DO_ESCRITORIO, CENA_DO_CHALE].includes(game.cenaNoAr) ? proximoPassoDoAvesso(game, game.cenaNoAr) ?? proximoPassoDoFinal(game, game.cenaNoAr) : null;
+game.definirLembreteDoDiario(() => doLadoDeLa() ?? proximoPassoDoNatal(game) ?? proximoPassoDoFinal(game, game.cenaNoAr, true) ?? proximoPassoDoCapy(game, game.cenaNoAr) ?? proximoPassoDoPedido(game, game.cenaNoAr) ?? proximoPassoDoAvesso(game, game.cenaNoAr) ?? proximoPassoDoFinal(game, game.cenaNoAr));
 
 // o menu do que fazer: a caderneta de carimbos da região (hoje, só a do resort)
 game.definirOQueFazer({ resumo: () => resumoDoQueFazer(game, game.cenaNoAr), tem: () => temOQueFazer(game), abrir: () => abrirOQueFazer(game, game.cenaNoAr) });

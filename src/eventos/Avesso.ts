@@ -1,22 +1,21 @@
 import type { GameAPI } from '../core/types';
 import { CHAVEIROS, DUAS_CARPAS, ESQUISITOS } from '../world/chaveirosData';
-import { noEndereco } from './pagina';
+import { PAGINA_DE_TESTE, noEndereco } from './pagina';
 import { TESTE_DO_AEROPORTO } from './ViagemDosBebitos';
 
 /*
  * 🍄 A VILLA KOISA — A CHAVE
  *
- * O que acontece com quem completa a coleção (`docs/O-AVESSO.md`). Construído em seis etapas e GUARDADO até a última: sem a
- * chave, completar os 127 é o que sempre foi, e ninguém encontra um mistério que ainda não leva a lugar nenhum.
+ * O que acontece com quem completa a coleção (`docs/O-AVESSO.md`). Construído em seis etapas, guardado até a última, e NO JOGO desde
+ * 2027-01-02 (o Renan, depois de jogar no link de teste: "pode colocar no jogo ja!"). Com a coleção pela metade, o que se vê é a roda de
+ * cogumelos da mata acordando aos poucos; o resto só começa com os 127.
  *
- * TUDO fica no link de teste até terminar (pedido do Renan, 2027-01-01), até a luz da roda de cogumelos que cresce com a coleção
- * (`eventos/chales/aRodaDeCogumelos.ts`): sem a chave, a roda é a brincadeira de sempre.
- *
- * `?aeroporto&chales&avesso` liga o que há, no save de teste da viagem.
+ * `?semAvesso` mostra o jogo sem ela. Nas páginas de teste ela fica de fora, e `?aeroporto&chales&avesso` a liga no save de teste da viagem.
  */
-export const AVESSO_NO_JOGO = false;
+export const AVESSO_NO_JOGO = true;
 
-export function avessoNestaPagina(): boolean { return AVESSO_NO_JOGO || (TESTE_DO_AEROPORTO && noEndereco('avesso')); }
+const NESTA_PAGINA = TESTE_DO_AEROPORTO ? noEndereco('avesso') : AVESSO_NO_JOGO && !PAGINA_DE_TESTE && !noEndereco('semAvesso') && !noEndereco('semViagem');
+export const avessoNestaPagina = (): boolean => NESTA_PAGINA;
 
 /** os 127 de hoje: as duas rodas e a chave (chaveiro que vier depois não fecha a porta de quem já abriu) */
 export const colecaoCompleta = (g: GameAPI): boolean => CHAVEIROS.every((c) => g.quantosChaveiros(c.id) > 0);

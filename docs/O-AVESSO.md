@@ -2,7 +2,7 @@
 
 ## COMECE AQUI
 
-**Estado: as seis etapas feitas, só no link de teste. Falta o Renan jogar, ajustar o que quiser e mandar ligar.** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
+**Estado: NO JOGO desde 2027-01-02** (o Renan, depois de jogar: "pode colocar no jogo ja!"). As falas continuam provisórias. Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
 
 > Agora queria voltar para aquela ideia de tom misterioso, então vamos pensar em algo pra quando completarmos todos os chaveiros, uma
 > conversa com seu aquino e o nemesio, onde eles dizem que somos os primeiros a pegar todos do quadro […] eu pensei em usar o circulo
@@ -37,8 +37,9 @@ a passagem para ele, sem saber, foram os dois.
 > 4. Nos gostamos bastante dos personagens Drooling capy e bunny, mandei a foto como referência mas procure na internet mais sobre esses
 > personagens e faça chaveiros deles
 
-**TUDO NO LINK DE TESTE ATÉ TERMINAR** (pedido do Renan, 2027-01-01: "Vamos mantes em um link de teste ate terminarmos tudo"). A chave é
-`AVESSO_NO_JOGO = false` (`eventos/Avesso.ts`).
+**Ficou no link de teste até terminar** (pedido do Renan, 2027-01-01) e foi ligada em 2027-01-02. A chave é `AVESSO_NO_JOGO = true`
+(`eventos/Avesso.ts`); `?semAvesso` mostra o jogo sem ela, e as páginas de teste não a têm (o `?aeroporto` só com `&avesso`). Lá dentro o
+cartãozinho é sempre o de lá, mesmo com outra missão aberta (`doLadoDeLa`, em `main.ts`).
 
 **ETAPA 1 FEITA (2027-01-01).** Os **cogumelos acordando** (`eventos/chales/aRodaDeCogumelos.ts`, a luz em `world/chales/rodaDeCogumelos.ts`) e a
 **conversa do quadro completo** (`eventos/chales/osPrimeiros.ts`, o carrinho de chá em `world/chales/carrinhoDeCha.ts`), os dois atrás da chave: sem a Villa Koisa, quem completasse a
@@ -129,7 +130,7 @@ Endereço: `?aeroporto&chales&semChegada&avesso&chaveiros&fim=<passo>` começa a
 `pegadas`, `caramelo`, `postal`, `depois`. O postal só chega no dia seguinte ao do Caramelo. Teste: `scripts/oFinal.mjs`. Peso: a lua cheia pesa o mesmo que a
 Villa Koisa de antes (450 desenhos contra 444), e o chalé por dentro, 195. Falas PROVISÓRIAS.
 
-**Para ligar no jogo:** `AVESSO_NO_JOGO = true` em `eventos/Avesso.ts`, só quando o Renan mandar, e rodar o `tudoLigado.mjs`.
+**No link de sempre**, o teste é o `tudoLigado.mjs` (`SO=avesso|avesso-atravessar|avesso-recarregar`).
 
 **Antes disso:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
 chaveiros esquisitos estão modelados (`world/chaveiros/esquisitos.ts`): a Drooling Capy, a Bunni, e os dois de bobo da corte e de rainha. Eles ficam
