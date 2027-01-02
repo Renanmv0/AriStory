@@ -176,6 +176,8 @@ export class Castor extends Funcionario {
     this.malha(corpo, new THREE.TorusGeometry(0.042, 0.011, 6, 14, Math.PI), P.castorNariz, 0, -0.045, 0); this.aprumar(k, 1);
     const l = this.lista; l.name = 'lista'; l.visible = false; l.position.set(0, -0.02, 0.05); this.maos[0].add(l); this.malha(l, new THREE.BoxGeometry(0.17, 0.235, 0.012), P.avessoPasta, 0, 0.06, 0); this.malha(l, new THREE.BoxGeometry(0.148, 0.2, 0.006), P.avessoPapel, 0, 0.052, 0.009); this.malha(l, new THREE.BoxGeometry(0.06, 0.022, 0.016), P.avessoCoroa, 0, 0.166, 0.012); for (let i = 0; i < 7; i++) this.malha(l, new THREE.BoxGeometry(0.1 - (i % 3) * 0.018, 0.005, 0.002), P.avessoTinta, -0.008, 0.13 - i * 0.025, 0.0135); this.aprumar(l, 0, new THREE.Euler(-0.95, 0.15, 0));
   }
+  /** o Senhor Graveto com o barquinho de papel NA CABEÇA (a lua cheia): `alto` é quanto ele ainda está acima dela */
+  vestirOBarquinho(alto = 0): void { if (!this.chapeu.parent) this.barquinho(this.cabeca); this.porOChapeu(alto, 0.04); }
   private porOChapeu(alto: number, torto: number): void { this.chapeu.position.set(0.004, 0.118 + alto, -0.012); this.chapeu.rotation.set(-0.12, 0.1, -0.1 + torto); }
   /** o chapéu salta da cabeça e volta (o susto, a surpresa) */
   pularOChapeu(): void { this.pulo = 0; }

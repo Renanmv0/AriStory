@@ -370,6 +370,13 @@ export const CLIMAS: Record<string, Clima> = {
   },
   /** a VILLA KOISA: a rede dos chalés tocada de trás para a frente — o mesmo giro ao contrário, e a caixinha de vidro enchendo em vez de bater */
   'villa-do-avesso': { bpm: 66, tonica: 38, giro: [maj6(0), maj7(0), dom7(7), m7(2), maj7(5), m7(9), maj6(5), maj7(0)], melodia: 0.46, chocalho: false, escala: PENTA, arpejo: true, avesso: true },
+  // o final (docs/O-AVESSO.md, §9): com a lua cheia a música da Villa Koisa anda para a frente pela primeira vez
+  'villa-de-lua-cheia': { bpm: 70, tonica: 38, giro: [maj7(0), maj6(5), m7(9), maj7(5), m7(2), dom7(7), maj7(0), maj6(0)], melodia: 0.5, chocalho: false, escala: PENTA, arpejo: true, sinos: true },
+  // as duas carpas no céu: uma valsa de caixinha, devagar
+  'as-duas-carpas': { bpm: 84, tonica: 38, giro: [maj7(0), m7(9), maj7(5), dom7(7), maj7(0), m7(4), maj7(5), dom7(7)], melodia: 0.62, chocalho: false, escala: PENTA, valsa: true, arpejo: false, sinos: true },
+  // o último chalé por dentro: quase nada, um sininho de vez em quando por cima dos dois relógios; e, diante da chave, nem isso
+  'ultimo-chale': { bpm: 48, tonica: 38, giro: [maj7(0), maj7(5)], melodia: 0.2, chocalho: false, escala: PENTA, sinos: true, soSino: true },
+  silencio: { bpm: 48, tonica: 38, giro: [maj7(0)], melodia: 0, chocalho: false, escala: PENTA, sinos: true, soSino: true },
   /** a TRAVESSIA da roda de cogumelos: o mundo some, feito orelha embaixo d'água, e fica um sininho */
   'debaixo-dagua': { bpm: 52, tonica: 38, giro: [maj7(0), maj7(5)], melodia: 0.5, chocalho: false, escala: PENTA, sinos: true, soSino: true },
   /** o OFURÔ LOTADO: banho de fim de tarde — a rede dos chalés andando, macia, com suingue e caixinha por baixo; dá para ouvir por dez minutos */

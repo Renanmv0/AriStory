@@ -2,7 +2,7 @@ import './painelDeChaveiros.css';
 import type { SomNome } from '../audio/efeitos';
 import { retratoDoChaveiro, sombraDoChaveiro } from '../world/chaveiros';
 import { PRECO_EM_MOEDINHAS } from '../minigames/rodaDagua';
-import { CHAVEIROS, COLECAO, ESQUISITOS, NOME_DA_RARIDADE, chaveiroPorId, grauDe } from '../world/chaveirosData';
+import { CHAVEIROS, COLECAO, DUAS_CARPAS, ESQUISITOS, O_DO_GANCHO, NOME_DA_RARIDADE, chaveiroPorId, grauDe } from '../world/chaveirosData';
 import { retratoDaFicha, retratoDaKoisinha, retratoDaMoedinha } from './cartaoDaSorte';
 
 /**
@@ -68,7 +68,7 @@ export class PainelDeChaveiros {
           </div>
           <div class="prateleiras"><nav class="abas-ch" role="group" aria-label="qual coleção"><button data-aba="nossos">Das rodas</button><button data-aba="esquisitos">Esquisitos</button></nav>
           <div class="colecao nossos">${COLECAO.map((bloco) => `<h3>${bloco.titulo}${bloco.roda ? `<small>na roda ${bloco.roda === 'vovó' ? 'da vovó' : 'do vovô'}</small>` : ''}</h3>${bloco.figuras.map((c) => `<div class="figura${c.fichas.length === 1 ? ' unica' : ''}">${c.fichas.map((f) => botaoDo(f.id, f.raridade)).join('')}</div>`).join('')}`).join('')}</div>
-          <div class="colecao esquisitos">${PUNHADOS.map(([titulo, r]) => `<h3>${titulo}</h3><div class="figura">${ESQUISITOS.filter((e) => e.raridade === r).map((e) => botaoDo(e.id, e.raridade)).join('')}</div>`).join('')}</div></div>
+          <div class="colecao esquisitos">${PUNHADOS.map(([titulo, r]) => `<h3>${titulo}</h3><div class="figura">${ESQUISITOS.filter((e) => e.raridade === r).map((e) => botaoDo(e.id, e.raridade)).join('')}</div>`).join('')}<h3 class="do-gancho">O do gancho vazio</h3><div class="figura unica do-gancho">${botaoDo(O_DO_GANCHO.id, O_DO_GANCHO.raridade)}</div></div></div>
         </div>
       </div>`;
     raiz.addEventListener('click', (e) => {
@@ -131,7 +131,7 @@ export class PainelDeChaveiros {
     this.conteudo = c;
     const q = <T extends HTMLElement>(s: string): T => this.raiz.querySelector<T>(s)!;
     if (c.koisinhas === null) this.aba = 'nossos'; const deLa = this.aba === 'esquisitos', todos = deLa ? ESQUISITOS : CHAVEIROS, temos = todos.filter((f) => c.tem[f.id]).length;
-    this.raiz.classList.toggle('com-esquisitos', c.koisinhas !== null); this.raiz.classList.toggle('nos-esquisitos', deLa); for (const b of this.raiz.querySelectorAll<HTMLElement>('[data-aba]')) b.setAttribute('aria-pressed', String(b.dataset.aba === this.aba));
+    this.raiz.classList.toggle('com-esquisitos', c.koisinhas !== null); this.raiz.classList.toggle('nos-esquisitos', deLa); for (const e of this.raiz.querySelectorAll<HTMLElement>('.do-gancho')) e.hidden = !c.tem[DUAS_CARPAS]; for (const b of this.raiz.querySelectorAll<HTMLElement>('[data-aba]')) b.setAttribute('aria-pressed', String(b.dataset.aba === this.aba));
     q('.conta').textContent = `${temos} de ${todos.length}`;
     q('.quem').innerHTML = `<button class="ativo" aria-pressed="true">${esc(c.atual)}</button><button data-acao="trocar" aria-pressed="false">${esc(c.outro)}</button>`;
     for (const [onde, n, um, retrato] of [['.das-fichas', c.fichas, 'ficha', retratoDaFicha], ['.das-moedinhas', c.moedinhas, 'moedinha', retratoDaMoedinha], ['.das-koisinhas', c.koisinhas ?? 0, 'koisinha', retratoDaKoisinha]] as const) {

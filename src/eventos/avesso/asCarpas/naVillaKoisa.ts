@@ -1,7 +1,8 @@
 import * as THREE from 'three';
-import { toon } from '../../../core/materials';
+import { flat, luzNoChao, toon } from '../../../core/materials';
 import type { GameAPI } from '../../../core/types';
 import type { Cogumelinhos } from '../../../entities/bichos/avesso/Cogumelinhos';
+import { FICHA_DO_SENHOR_GRAVETO } from '../../../entities/bichos/chales/Castor';
 import { PALETTE as P } from '../../../palette';
 import { PE_DE_XICARA } from '../../../world/avesso/cantos';
 import type { PeDeXicara } from '../../../world/avesso/cantos';
@@ -10,12 +11,18 @@ import { LUA } from '../../../world/avesso/ceu';
 import type { Lurdes } from '../../../world/avesso/lurdes';
 import { Perola } from '../../../world/avesso/perola';
 import { UltimaPorta, XicaraQuente } from '../../../world/avesso/ultimaPorta';
+import { Pegadas } from '../../../world/avesso/pedraQueAcorda';
+import { ANEL } from '../../../world/chales/floresta';
+import { haloDeLampada, pocaDeLuz } from '../../../world/furniture';
+import { pisoDoAvesso } from '../../chales/colisores';
+import type { Moradores } from '../osMoradores';
 import { CHALES, EIXO_DA_PONTE } from '../../../world/chales/planta';
 import type { WorldBuilder } from '../../../world/WorldBuilder';
 import { A, R, conversa, suave, type CameraDePerto, type Relogio, type Tomada } from '../../aeroporto/ajudantes';
 import { corpoDe, ladoALado, noLugarDe, noQuadro, ondeEsta, por, rumo, soltar, sossego, v } from './comum';
+import { NOME_DE_LA, oReencontro, type PecasDaLua } from './oReencontro';
 import { cartaDoAquininho } from './papeis';
-import { COLHERAM, DEIXARAM, FICARAM, LERAM, OUVIRAM, PEGOU, PEROLAS, VIRAM_A_LUA, aLuaEncheu, passoDoFinal, perolas, temPerola } from './passos';
+import { CENA_DO_CHALE, COLHERAM, DEIXARAM, FICARAM, LERAM, MOTIVO, OUVIRAM, PEGOU, PEROLAS, VIRAM_A_LUA, aLuaEncheu, passoDoFinal, perolas, temPerola } from './passos';
 
 /**
  * QUEM GUARDA O LUGAR (`docs/O-AVESSO.md`, §9), a parte que se vive na Villa Koisa: o papel molhado que cai do céu, a carpa que não entra no
@@ -30,7 +37,7 @@ const C = CHALES[CHALES.length - 1], doChale = noQuadro(C), PORTA = doChale(-0.8
 /** a tomada do céu: por cima dos telhados, a roda inteira no meio */
 export const DO_CEU = (fov = 25): Tomada => ({ de: v(-3, 11, 5), para: v(LUA.x, LUA.y, LUA.z), fov, fovEmPe: fov * 1.75, fixa: true });
 
-export function quemGuardaOLugar(w: WorldBuilder, { cam, t, ceu, turma, pe }: { cam: CameraDePerto; t: Relogio; ceu: CeuDoAvesso; turma: Cogumelinhos; pe: PeDeXicara }): { update(dt: number): void; porta: UltimaPorta; perola: Perola } {
+export function quemGuardaOLugar(w: WorldBuilder, { cam, t, ceu, turma, pe, moradores, lampioes, breu, ambiente }: { cam: CameraDePerto; t: Relogio; ceu: CeuDoAvesso; turma: Cogumelinhos; pe: PeDeXicara; moradores: Moradores; lampioes: PecasDaLua['lampioes']; breu: THREE.Object3D; ambiente: PecasDaLua['ambiente'] }): { update(dt: number): void; porta: UltimaPorta; perola: Perola } {
   const g0 = w.game, porta = new UltimaPorta(), perola = new Perola(), naMao = new XicaraQuente(1.0), pronto = sossego(g0), calma = sossego(g0, 1.1); w.root.add(porta.group, perola.group); depuracaoDasCarpas.porta = porta; depuracaoDasCarpas.marcos = [];
   const papel = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.56, 6, 8), toon(P.avessoPapel, { doubleSide: true })); papel.castShadow = true; papel.visible = false; papel.name = 'papel-molhado'; w.root.add(papel); const plano = papel.geometry.getAttribute('position').clone();
   const amassar = (k: number, q: number): void => { const a = papel.geometry.getAttribute('position') as THREE.BufferAttribute; for (let i = 0; i < a.count; i++) { const x = plano.getX(i), y = plano.getY(i); a.setZ(i, (Math.sin(y * 9 + q * 5) * 0.06 + Math.cos(x * 8 - q * 4) * 0.04) * k); } a.needsUpdate = true; papel.geometry.computeVertexNormals(); };
@@ -135,10 +142,27 @@ g.lockPlayer(true); marco('papel'); const ang = g.anguloDaCamera(), dir = v(Math
     await conversa(g, [[R, 'Boa noite, moço.'], [A, 'Amanhã a gente volta.']]); await t.esperar(0.9); g.som('trancou', 0); marco('uma vez'); await t.esperar(1.9); await conversa(g, [[R, 'Trancou.']]); await t.esperar(0.6); await conversa(g, [[A, 'Uma vez só.']]); porta.aflicao = 0; g.setFlag(FICARAM); g.unlock({ id: 'avesso-varanda', title: 'Costas com costas', place: '???', note: 'A gente sentou no degrau e ele sentou do outro lado da porta. Ninguém falou nada. Na hora de ir embora ele trancou uma vez só.', icon: '🚪' }); arrumar(g); await cam.voltar(); soltar(g);
   };
 
+  // ================================================================== 4. o reencontro, e a luz do último chalé
+  const acesa = new THREE.Group(); acesa.position.set(C.x, 0, C.z); acesa.rotation.y = C.giro; acesa.visible = false; w.root.add(acesa); for (const [x, y, l, a, tam] of [[0.92, 1.65, 1.0, 1.1, 2.7], [0, 3.555, 0.92, 0.95, 2.1]] as const) { const m = new THREE.Mesh(new THREE.PlaneGeometry(l, a), flat(P.chaleVidroAceso, 0.34)); m.position.set(x, y, 1.572); m.renderOrder = 3; const h = haloDeLampada(tam, P.chaleVidroAceso, 0.6); h.position.set(x, y, 1.85); acesa.add(m, h); }
+  { const d = pocaDeLuz(1.3, P.chaleVidroAceso, 0.55), m = new THREE.Mesh(new THREE.PlaneGeometry(5, 4.6).rotateX(-Math.PI / 2), luzNoChao(P.chaleVidroAceso, 0.42)); d.position.set(0.9, 0.345, 2.5); m.position.set(0.7, 0.035, 5.5); m.renderOrder = 4; acesa.add(d, m); acesa.traverse((o) => { o.userData.semSombra = true; }); }
+  const lua = oReencontro(w, { cam, t }, { ceu, porta, lampioes, moradores, ambiente, ultimo: { breu, luz: (sim) => { acesa.visible = sim; } } });
+  // (ele foi embora enquanto todos olhavam para cima: as pegadas ficam, para quem reparar)
+  const E2 = EIXO_DA_PONTE, pontas = [-1, 1].map((s) => v(E2.x + E2.ux * s * 6, 0, E2.z + E2.uz * s * 6)).sort((a, b) => a.distanceTo(PORTA) - b.distanceTo(PORTA)), saida = doChale(-0.8, 0, 4.6), rastro = new Pegadas([[saida.x, saida.z], [22.4, 21.5], [15.5, 13.4], [9.5, 8.6], [pontas[0].x, pontas[0].z], [pontas[1].x, pontas[1].z], [-18.4, -0.4], [-21.6, -4], [-21.4, -12], [-20.4, -19.8], [ANEL.x + 0.9, ANEL.z + 1.2]], pisoDoAvesso); rastro.ate(ANEL.x, ANEL.z); rastro.malha.visible = false; w.root.add(rastro.malha);
+  const entrarNoChale = w.interact({ id: 'carpas:entrar', x: doChale(-0.83, 0, 4.2).x, z: doChale(-0.83, 0, 4.2).z, radius: 1.35, label: 'Entrar', icon: '🚪', priority: 2, onInteract: async (g) => { g.goTo(CENA_DO_CHALE, 'porta'); } }), portaAberta = noLugarDe(w, 'avesso:ultimo', entrarNoChale);
+  // na saída, quem pergunta o motivo desta vez não é para eles
+  const G = FICHA_DO_SENHOR_GRAVETO.nome, gr = moradores.graveto.castor, naVaranda = doChale(0.75, 0, 5.9), esperaOsDois = (): void => { gr.group.position.copy(naVaranda).setY(Math.max(0, pisoDoAvesso(naVaranda.x, naVaranda.z))); const q = doChale(-0.9, 0, 4.9); gr.group.rotation.y = Math.atan2(q.x - naVaranda.x, q.z - naVaranda.z); gr.encarar(q.x, q.z); gr.tarefa = 'lista'; gr.vestirOBarquinho(0); };
+  const oMotivo = async (g: GameAPI): Promise<void> => {
+    marco('motivo'); esperaOsDois(); const a = doChale(-0.55, 0, 4.95), b = doChale(-1.45, 0, 4.85); por(g, a, b, naVaranda); const todos: Tomada = { de: doChale(1.3, 1.7, 9.4), para: doChale(-0.3, 0.95, 5.2), fov: 40, fovEmPe: 58, fixa: true }, nele: Tomada = { de: doChale(-0.35, 1.15, 5.5), para: doChale(0.78, 0.58, 5.9), fov: 48, fovEmPe: 60, fixa: true }, neles: Tomada = { de: doChale(-0.35, 1.5, 7.9), para: doChale(-0.98, 1.0, 4.9), fov: 36, fovEmPe: 52, fixa: true };
+    const diz = async (ls: ReadonlyArray<readonly [string, string]>): Promise<void> => { let onde = ''; for (const [q, x] of ls) { const o = q === G ? 'ele' : 'eles'; if (o !== onde) { cam.cortar(o === 'ele' ? nele : neles); onde = o; } gr.falando = q === G; await g.say([x], q); } gr.falando = false; };
+    await cam.ir(todos, 1.3); await t.esperar(0.5); await diz([[G, 'Boa noite. Motivo da saída?'], [R, 'A gente ainda tá aqui.'], [G, 'Não dos senhores. Do hóspede.']]); await t.esperar(0.5); await diz([[A, 'Ele saiu?'], [G, 'Há pouco. Pela roda. Enquanto todos olhavam para cima.'], [R, 'E ele falou o motivo?'], [G, 'Falou. É o primeiro que responde.'], [A, 'O que ele disse?']]); cam.cortar(nele); gr.tarefa = 'pasta'; await t.esperar(1.3); gr.falando = true; await g.say(['“Casa.”'], G); gr.falando = false; await t.esperar(1.4);
+    await diz([[R, 'Casa de quem?'], [G, 'Não perguntei. Não há campo para isso.']]); await t.esperar(0.8); await diz([[R, 'O senhor tá de barquinho na cabeça.']]); cam.cortar(nele); await t.esperar(1.2); gr.falando = true; await g.say(['Consta.'], G); gr.falando = false; g.setFlag(MOTIVO);
+    g.unlock({ id: 'avesso-motivo', title: 'Motivo da saída', place: NOME_DE_LA, note: 'O hóspede do último chalé foi o primeiro que respondeu a pergunta. O Senhor Graveto anotou. De barquinho na cabeça.', icon: '💼' }); await cam.voltar(1.2); soltar(g); void gr.irPara(doChale(3.5, 0, 9).x, doChale(3.5, 0, 9).z, 0.9).then(() => { moradores.graveto.posto(); });
+  };
+
   let primeiro = true, ocupado = false; const comecar = (f: (g: GameAPI) => Promise<void>): void => { if (ocupado) return; ocupado = true; void f(g0).finally(() => { ocupado = false; }); };
   return { porta, perola, update(dt) {
-    if (primeiro) { primeiro = false; arrumar(g0); if (g0.flag(COLHERAM) && !g0.flag(DEIXARAM)) segurar(g0); } porta.update(dt); perola.update(dt); if (naMaoDele) naMao.update(dt); const p = passoDoFinal(g0), solto = !ocupado && !depuracaoDasCarpas.quieto;
-    luaNova(p === 'lua'); portaNova(p === 'porta' || p === 'xicara' || p === 'degrau' || p === 'varanda'); itPorta.label = p === 'porta' ? 'Ouvir' : p === 'degrau' ? 'Deixar a xícara' : p === 'varanda' ? 'Olhar a xícara' : 'Ouvir'; itPorta.icon = p === 'porta' || p === 'xicara' ? '👂' : '🫖'; peNovo(p === 'xicara');
-    const ja = pronto(dt), com = calma(dt); if (!solto) return; if (p === 'papel' && ja) comecar(chegouPapel); else if (temPerola(g0) && com) comecar(vemPerola); else if (p === 'costas') deCostas(dt, g0);
+    if (primeiro) { primeiro = false; arrumar(g0); if (aLuaEncheu(g0)) { lua.jaCheia(g0); gr.vestirOBarquinho(0); } if (passoDoFinal(g0) === 'motivo') esperaOsDois(); if (g0.flag(COLHERAM) && !g0.flag(DEIXARAM)) segurar(g0); } porta.update(dt); perola.update(dt); if (naMaoDele) naMao.update(dt); const p = passoDoFinal(g0), solto = !ocupado && !depuracaoDasCarpas.quieto;
+    luaNova(p === 'lua'); portaNova(p === 'porta' || p === 'xicara' || p === 'degrau' || p === 'varanda'); const cheia = aLuaEncheu(g0); portaAberta(cheia); rastro.malha.visible = cheia; itPorta.label = p === 'porta' ? 'Ouvir' : p === 'degrau' ? 'Deixar a xícara' : p === 'varanda' ? 'Olhar a xícara' : 'Ouvir'; itPorta.icon = p === 'porta' || p === 'xicara' ? '👂' : '🫖'; peNovo(p === 'xicara');
+    const ja = pronto(dt), com = calma(dt); if (!solto) return; if (p === 'papel' && ja) comecar(chegouPapel); else if (temPerola(g0) && com) comecar(vemPerola); else if (p === 'costas') deCostas(dt, g0); else if (p === 'reencontro' && ja) comecar((g) => lua.cena(g).then(() => arrumar(g))); else if (p === 'motivo' && ja) comecar(oMotivo);
   } };
 }

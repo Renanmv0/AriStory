@@ -3,6 +3,7 @@ import type { SomNome } from '../audio/efeitos';
 import type { MedidasCorpo } from '../core/types';
 import { brilhoEmLote } from '../core/materials';
 import { PALETTE as P } from '../palette';
+import { DUAS_CARPAS } from '../world/chaveirosData';
 import { chaveiro, girarRodas, TAMANHO_DO_CHAVEIRO, COMPRIMENTO_DA_CORRENTE } from '../world/chaveiros';
 
 /**
@@ -50,13 +51,15 @@ export class ChaveiroNaCintura {
   private relogio = 0; private giroDasRodas = 0; private dtAntes = 0;
   private px = 0; private py = 0; private pz = 0; private vx = 0; private vy = 0; private vz = 0; private temPosicao = false;
 
+  /** as duas carpas nadam mais depressa quando quem usa anda */
+  private readonly comOPasso: boolean; private passada = 0; /** a dupla está de mãos dadas: as carpas acendem, devagarinho */ deMaos = false; private juntos = 0;
   /** o movimento bobo dos esquisitos, e o que toca sozinho de tanto em tanto tempo (o motor liga o som) */
   private readonly bobo: ((t: number) => void) | null; private readonly toca: { som: SomNome; cada: number } | null; private falta = 6;
   static aoTocar: ((som: SomNome) => void) | null = null;
 
   constructor(readonly id: string, quem: string) {
     const peca = chaveiro(id, quem);
-    this.bobo = (peca.userData.bobo as ((t: number) => void) | undefined) ?? null; this.toca = (peca.userData.toca as { som: SomNome; cada: number } | undefined) ?? null;
+    this.comOPasso = peca.userData.chaveiro === DUAS_CARPAS; this.bobo = (peca.userData.bobo as ((t: number) => void) | undefined) ?? null; this.toca = (peca.userData.toca as { som: SomNome; cada: number } | undefined) ?? null;
     this.grupo.name = 'chaveiro-na-cintura';
     this.grupo.add(peca);
     this.elos = peca.getObjectByName('corrente')!;
@@ -166,14 +169,14 @@ export class ChaveiroNaCintura {
     // sentado, a corrente sobe na coxa e a figura assenta reta em cima dela
     this.pingente.rotation.set(-(this.a2 - this.a) + deitado * Math.max(0, this.a - Math.PI / 2), this.b2 * 0.5 + Math.sin(this.relogio * 0.9) * 0.07 * (1 - deitado), this.b2 - this.b);
     this.grupo.rotation.y = this.giro;
-    this.bobo?.(this.relogio); if (this.toca && (this.falta -= dt) <= 0) { this.falta = this.toca.cada; ChaveiroNaCintura.aoTocar?.(this.toca.som); }
-    if (this.acende > 0.01 || this.luz?.visible) this.respirar();
+    if (this.comOPasso) this.passada += Math.min(5, Math.sqrt(this.vx * this.vx + this.vz * this.vz)) * dt * 1.5; this.bobo?.(this.relogio + this.passada); if (this.toca && (this.falta -= dt) <= 0) { this.falta = this.toca.cada; ChaveiroNaCintura.aoTocar?.(this.toca.som); }
+    if (this.comOPasso) this.juntos += ((this.deMaos ? 1 : 0) - this.juntos) * (1 - Math.exp(-dt * 2.2)); if (this.acende > 0.01 || this.juntos > 0.01 || this.luz?.visible) this.respirar();
     this.brilhar();
   }
 
   private respirar(): void {
-    if (!this.luz) { this.luz = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), brilhoEmLote(P.avessoAcesoAzul, 0.9), 1); this.luz.setMatrixAt(0, new THREE.Matrix4().makeScale(1.5, 1.5, 1).setPosition(0, -0.4, 0.1)); this.luz.frustumCulled = false; this.luz.userData.semSombra = true; this.luz.renderOrder = 6; this.pingente.add(this.luz); }
-    this.luz.visible = this.acende > 0.01; this.luz.setColorAt(0, _cor.setScalar(this.acende * (0.62 + 0.38 * Math.sin(this.relogio * 1.6)))); this.luz.instanceColor!.needsUpdate = true;
+    if (!this.luz) { this.luz = new THREE.InstancedMesh(new THREE.PlaneGeometry(1, 1), brilhoEmLote(this.comOPasso ? P.koiLuaLuz : P.avessoAcesoAzul, 0.9), 1); this.luz.setMatrixAt(0, new THREE.Matrix4().makeScale(1.5, 1.5, 1).setPosition(0, -0.4, 0.1)); this.luz.frustumCulled = false; this.luz.userData.semSombra = true; this.luz.renderOrder = 6; this.pingente.add(this.luz); }
+    const k = Math.max(this.acende, this.juntos); this.luz.visible = k > 0.01; this.luz.setColorAt(0, _cor.setScalar(k * (0.62 + 0.38 * Math.sin(this.relogio * 1.6)))); this.luz.instanceColor!.needsUpdate = true;
   }
 
   /** as faíscas do ouro piscam uma de cada vez; o halo do cogumelo respira */

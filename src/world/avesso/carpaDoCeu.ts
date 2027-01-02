@@ -62,7 +62,7 @@ const semNevoa = <T extends THREE.Material & { fog: boolean }>(m: T): T => { con
 /** onde cada uma está na cena do reencontro: o giro em volta do meio dela e quanto o meio saiu do lugar (em raios de lua) */
 export interface PoseDaCarpa { giro: number; x: number; y: number; tam: number }
 /** o giro em que o nariz aponta para `+X`, e o nariz nesse giro */
-const RETO = Math.atan2(Math.cos(0.42), Math.sin(0.42)), NARIZ = noArco(-0.02);
+export const RETO = Math.atan2(Math.cos(0.42), Math.sin(0.42)), NARIZ = noArco(-0.02);
 /** a pose que põe o NARIZ em (x, y), olhando para o lado `s` (1 para a direita, −1 para a esquerda) */
 export function comONarizEm(x: number, y: number, s: number, vira = 0, tam = 1): PoseDaCarpa { const giro = RETO + (s > 0 ? 0 : Math.PI) + vira, c = Math.cos(giro), n = Math.sin(giro), k = NARIZ.clone().addScaledVector(new V(Math.sin(0.42), -Math.cos(0.42), 0), larg(0) * 0.97); return { giro, x: x - (c * k.x - n * k.y) * tam, y: y - (n * k.x + c * k.y) * tam, tam }; }
 

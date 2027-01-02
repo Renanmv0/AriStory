@@ -101,8 +101,10 @@ export function peixesEmCoracao(t: number, prof: number, ouro?: number): Array<r
 
 export type JeitoDaPlaca = 'latao' | 'noite' | 'madeira';
 /** a PLACA com os peixes e o nome (deitada; `proporcao` é largura sobre altura) */
-export function placaDoNome(jeito: JeitoDaPlaca, proporcao = 3.4): THREE.CanvasTexture {
-  return texturaDePlaca(`resort-placa-${RESORT.nome}-${jeito}-${proporcao}`, 1024, Math.round(1024 / proporcao), (c, w, h) => {
+/** (`outro`: o mesmo desenho com outro nome, e o de baixo; a placa do lado de lá, quando a lua enche) */
+export function placaDoNome(jeito: JeitoDaPlaca, proporcao = 3.4, outro?: { nome: string; sub: string }): THREE.CanvasTexture {
+  const nome = outro?.nome ?? RESORT.nome;
+  return texturaDePlaca(`resort-placa-${nome}-${jeito}-${proporcao}`, 1024, Math.round(1024 / proporcao), (c, w, h) => {
     const fundo = c.createLinearGradient(0, 0, 0, h);
     if (jeito === 'latao') { fundo.addColorStop(0, hex(P.destinoLataoClaro)); fundo.addColorStop(0.5, '#e3b862'); fundo.addColorStop(1, hex(P.destinoLatao)); }
     else if (jeito === 'noite') { fundo.addColorStop(0, hex(P.destinoNoite)); fundo.addColorStop(1, hex(P.destinoNoiteFunda)); }
@@ -111,8 +113,8 @@ export function placaDoNome(jeito: JeitoDaPlaca, proporcao = 3.4): THREE.CanvasT
     if (jeito !== 'madeira') { c.fillStyle = fundo; c.fillRect(0, 0, w, h); c.strokeStyle = jeito === 'latao' ? 'rgba(110,72,18,0.75)' : hex(P.destinoLatao); c.lineWidth = h * 0.02; c.beginPath(); c.roundRect(h * 0.06, h * 0.06, w - h * 0.12, h * 0.88, h * 0.07); c.stroke(); }
     const t = h * 0.33; pintarOsPeixes(c, h * 0.52, h * 0.53, t, undefined);
     c.fillStyle = jeito === 'latao' ? '#4a2f10' : jeito === 'noite' ? hex(P.destinoLataoClaro) : '#5a3218'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    let px = h * 0.5; const livre = w - h * 1.12; c.font = serifa(px); while (c.measureText(RESORT.nome).width > livre && px > 8) { px -= 2; c.font = serifa(px); }
-    c.fillText(RESORT.nome, h * 0.98 + livre / 2, h * 0.46);
-    c.font = serifa(h * 0.125, true); c.fillText('chalés do rio', h * 0.98 + livre / 2, h * 0.8);
+    let px = h * 0.5; const livre = w - h * 1.12; c.font = serifa(px); while (c.measureText(nome).width > livre && px > 8) { px -= 2; c.font = serifa(px); }
+    c.fillText(nome, h * 0.98 + livre / 2, h * 0.46);
+    c.font = serifa(h * 0.125, true); c.fillText(outro?.sub ?? 'chalés do rio', h * 0.98 + livre / 2, h * 0.8);
   });
 }

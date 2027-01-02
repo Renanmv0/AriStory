@@ -813,7 +813,7 @@ export class Game implements GameAPI {
     this.beijo.update(dt, this.player, this.parceiro);
     this.beijoDeitado.update(dt, this.player, this.parceiro);
     this.dancaLentaDaDupla.update(dt, this.player, this.parceiro);
-    this.maos.update(dt, this.player, this.parceiro);
+    this.maos.update(dt, this.player, this.parceiro); for (const q of [this.player, this.parceiro]) { const c = q.rig.chaveiroNaCintura; if (c) c.deMaos = this.maos.ativo; }
 
     // ---------------------------------------------------------- movimento
     const m = this.input.move();

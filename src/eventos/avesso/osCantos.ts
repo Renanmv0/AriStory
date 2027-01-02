@@ -10,11 +10,13 @@ import { CHALES, EIXO_DA_PONTE, LUGARES } from '../../world/chales/planta';
 import { MURAL, MuralDeChaveiros } from '../../world/chales/muralDeChaveiros';
 import { NOME_DO_RESORT } from '../../world/chales/nome';
 import { FonteDaCarpa, Koinobori } from '../../world/chales/peixesDoAquino';
-import { CHAVEIROS } from '../../world/chaveirosData';
+import { chaveiro } from '../../world/chaveiros';
+import { CHAVEIROS, DUAS_CARPAS } from '../../world/chaveirosData';
 import { repintar } from '../../world/halloween/repintar';
 import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../../world/moveisDeUsar';
 import type { WorldBuilder } from '../../world/WorldBuilder';
 import { A, R, conversa, suave, type CameraDePerto, type Fala, type Relogio, type Tomada } from '../aeroporto/ajudantes';
+import { aLuaEncheu } from './asCarpas/passos';
 
 /**
  * O QUE HÁ DE ERRADO EM CADA CANTO da Villa Koisa (`docs/O-AVESSO.md`, §6). O jeito é o de sempre: três coisas engraçadas para uma
@@ -35,7 +37,7 @@ export function pecasDosCantos(w: WorldBuilder) {
   return { mastro, fonte, ofuro, rede };
 }
 
-export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosCantos> & { cam: CameraDePerto; t: Relogio }): { update(dt: number): void; mural: MuralDeChaveiros; pe: PeDeXicara } {
+export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosCantos> & { cam: CameraDePerto; t: Relogio }): { update(dt: number): void; mural: MuralDeChaveiros; pe: PeDeXicara; breuDoUltimo: THREE.Group } {
   const { cam, t, fonte, ofuro, rede } = o, g0 = w.game, L = LUGARES;
   /** uma conversa num canto: os dois no lugar, a câmera vai, e tudo volta */
   const canto = (d: { id: string; x: number; z: number; raio: number; label: string; icon: string; a: THREE.Vector3; b: THREE.Vector3; olha: { x: number; z: number }; tomada: Tomada | (() => Tomada); cena: (g: GameAPI, vez: number) => Promise<void> }): void => {
@@ -48,13 +50,13 @@ export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosC
 
   // ---------------------------------------------------------------- a placa do pórtico, ao contrário
   { const Po = L.portico, q = no({ x: Po.x, z: Po.z, giro: Po.giro }); canto({ id: 'placa', x: Po.x + 1.5, z: Po.z + 0.9, raio: 1.5, label: 'Ler a placa', icon: '🪧', a: q(-0.55, 0, 2.5), b: q(0.55, 0, 2.5), olha: Po, tomada: { de: q(1.3, 1.75, 6.4), para: q(0, 2.35, 0), fov: 46, fovEmPe: 58 },
-    cena: (g, n) => conversa(g, n ? [[R, 'Continua ao contrário.'], [A, 'Ou a gente continua.']] : [[A, `"${[...NOME_DO_RESORT].reverse().join('')}".`], [R, 'Que língua é essa?'], [A, 'É a nossa. Só que voltando.']]) }); }
+    cena: (g, n) => conversa(g, aLuaEncheu(g) ? (n % 2 ? [[A, 'O sub é “coisas do rio”.'], [R, 'Faz sentido. Pela primeira vez.']] : [[R, 'Villa Koisa.'], [A, 'Tava faltando o sa.'], [R, 'Sempre falta o sa.']]) : n ? [[R, 'Continua ao contrário.'], [A, 'Ou a gente continua.']] : [[A, `"${[...NOME_DO_RESORT].reverse().join('')}".`], [R, 'Que língua é essa?'], [A, 'É a nossa. Só que voltando.']]) }); }
 
   // ---------------------------------------------------------------- o quadro: tudo de cabeça para baixo, e o gancho 128
-  const mural = new MuralDeChaveiros(true), M = L.mural, doQuadro = no(M), vao = ganchoVazio(); mural.repintada((q) => repintar(q, doAvesso)); mural.mostrar(() => 1); mural.contar(`${CHAVEIROS.length}/${CHAVEIROS.length + 1}`); w.add(w.place(mural.group, M.x, 0, M.z, M.giro)); vao.position.set(-1.06, MURAL.topo + 0.335, 0.175); mural.group.add(vao);
+  const mural = new MuralDeChaveiros(true), M = L.mural, doQuadro = no(M), vao = ganchoVazio(); mural.repintada((q) => repintar(q, doAvesso)); mural.mostrar(() => 1); mural.contar(`${CHAVEIROS.length}/${CHAVEIROS.length + 1}`); w.add(w.place(mural.group, M.x, 0, M.z, M.giro)); vao.position.set(-1.06, MURAL.topo + 0.335, 0.175); mural.group.add(vao); const noGancho = new THREE.Group(); noGancho.position.set(-1.06, MURAL.topo + 0.335 - 0.05, 0.175 + 0.13); noGancho.scale.setScalar(0.3); mural.group.add(noGancho); let pendurado: THREE.Group | null = null;
   canto({ id: 'quadro', x: doQuadro(0, 0, 1.9).x, z: doQuadro(0, 0, 1.9).z, raio: 1.9, label: 'Ver os chaveiros', icon: '🔑', a: doQuadro(-0.5, 0, 2.62), b: doQuadro(0.5, 0, 2.62), olha: M, tomada: { de: doQuadro(0.5, 2.75, 4.5), para: doQuadro(0, 1.95, 0), fov: 50, fovEmPe: 62 },
     cena: async (g, n) => {
-      mural.cutucar(null, 0.8); g.som('moeda'); await t.esperar(0.5); if (!n) await conversa(g, [[R, 'Tão todos de cabeça pra baixo.'], [A, 'Ou a gente tá.'], [A, 'Conta quantos têm.'], [R, `${CHAVEIROS.length}. Eu sei de cor.`]]);
+      mural.cutucar(null, 0.8); g.som('moeda'); await t.esperar(0.5); if (pendurado) { await cam.ir({ de: doQuadro(-0.55, MURAL.topo + 0.42, 1.5), para: doQuadro(-1.02, MURAL.topo - 0.02, 0), fov: 40 }, 1.5); await t.esperar(0.9); await conversa(g, n ? [[R, 'Continuam rodando.'], [A, 'Agora não param mais.']] : [[A, 'Olha o gancho.'], [R, `${CHAVEIROS.length + 1}.`], [A, 'Agora são todos.']]); return; } if (!n) await conversa(g, [[R, 'Tão todos de cabeça pra baixo.'], [A, 'Ou a gente tá.'], [A, 'Conta quantos têm.'], [R, `${CHAVEIROS.length}. Eu sei de cor.`]]);
       await cam.ir({ de: doQuadro(-0.55, MURAL.topo + 0.42, 1.5), para: doQuadro(-1.02, MURAL.topo + 0.3, 0), fov: 40 }, 1.5); await t.esperar(0.5); await conversa(g, n ? [[A, 'Continua vazio.'], [R, 'Continua.']] : [[A, 'E esse gancho?'], [R, 'Esse tá vazio.'], [A, 'Então não são todos.'], [R, '…']]);
     } });
 
@@ -100,15 +102,16 @@ export function osCantosDoAvesso(w: WorldBuilder, o: ReturnType<typeof pecasDosC
   // ---------------------------------------------------------------- a lua que nada, vista da ponte
   const E = EIXO_DA_PONTE, naPonte = (a: number, b: number): THREE.Vector3 => v(E.x + E.ux * a - E.uz * b, 0, E.z + E.uz * a + E.ux * b); { const a = naPonte(-0.42, 0), b = naPonte(0.42, 0), longe = v(LUA.x, 0, LUA.z), olho = v(E.x + (E.x - LUA.x) * 0.06 + 0.4, 2.0, E.z + 4.6);
     canto({ id: 'lua', x: E.x, z: E.z, raio: 1.5, label: 'Olhar pra cima', icon: '🌙', a, b, olha: longe, tomada: { de: olho, para: v(E.x - 0.6, 5.1, E.z - 4), fov: 62, fovEmPe: 72, fixa: true },
-      cena: async (g, n) => { await t.esperar(1.0); await conversa(g, n ? [[R, 'Ela continua nadando.'], [A, 'Ela não tem outra coisa pra fazer.']] : [[A, 'Cadê a lua?'], [R, 'Ali. Nadando.'], [A, 'É metade.']]); await t.esperar(1.6); if (!n) await conversa(g, [[A, 'Tem lugar pra mais uma.']]); await t.esperar(0.8); } }); }
+      cena: async (g, n) => { await t.esperar(1.0); if (aLuaEncheu(g)) { await conversa(g, n % 2 ? [[R, 'Qual das duas tá na frente?'], [A, 'É uma roda, bebito.']] : [[R, 'Agora são duas.'], [A, 'Ninguém mais tá guardando lugar.']]); await t.esperar(1.2); return; } await conversa(g, n ? [[R, 'Ela continua nadando.'], [A, 'Ela não tem outra coisa pra fazer.']] : [[A, 'Cadê a lua?'], [R, 'Ali. Nadando.'], [A, 'É metade.']]); await t.esperar(1.6); if (!n) await conversa(g, [[A, 'Tem lugar pra mais uma.']]); await t.esperar(0.8); } }); }
 
   // ---------------------------------------------------------------- o último chalé: escuro e trancado
-  const U = CHALES[CHALES.length - 1], doChale = no(U), breu = toon(P.avessoEscuro); { const q = new THREE.Group(); q.position.set(U.x, 0, U.z); q.rotation.y = U.giro; for (const [x, y, l, a] of [[0.92, 1.65, 1.0, 1.1], [0, 3.555, 0.92, 0.95]] as const) { const m = new THREE.Mesh(new THREE.PlaneGeometry(l, a), breu); m.position.set(x, y, 1.568); m.userData.semSombra = true; q.add(m); } w.root.add(q); }
+  let breuDoUltimo = new THREE.Group(); const U = CHALES[CHALES.length - 1], doChale = no(U), breu = toon(P.avessoEscuro); { const q = new THREE.Group(); q.position.set(U.x, 0, U.z); q.rotation.y = U.giro; for (const [x, y, l, a] of [[0.92, 1.65, 1.0, 1.1], [0, 3.555, 0.92, 0.95]] as const) { const m = new THREE.Mesh(new THREE.PlaneGeometry(l, a), breu); m.position.set(x, y, 1.568); m.userData.semSombra = true; q.add(m); } q.name = 'breu-do-ultimo'; w.root.add(q); breuDoUltimo = q; }
   canto({ id: 'ultimo', x: doChale(-0.83, 0, 4.35).x, z: doChale(-0.83, 0, 4.35).z, raio: 1.35, label: 'Bater na porta', icon: '🚪', a: doChale(-1.85, 0, 4.25), b: doChale(-1.0, 0, 4.4), olha: doChale(-0.6, 0, 0), tomada: { de: doChale(2.3, 2.35, 7.5), deEmPe: doChale(0.3, 2.5, 8.2), para: doChale(-0.5, 1.7, 1.9), fov: 47, fovEmPe: 54 },
     cena: async (g, n) => { if (n) { await conversa(g, [[R, 'Ainda apagado.'], [A, 'Então ainda tá aí.']]); return; } await conversa(g, [[R, 'Tá tudo apagado. Não tem ninguém.'], [A, 'Aqui é ao contrário.'], [R, '…']]); await t.esperar(0.9); g.som('tocToc', 1); await t.esperar(1.5); await conversa(g, [[A, 'A gente nem bateu.'], [R, 'Outro dia a gente volta.']]); } });
 
   const soltas = new CarpasSoltas(); w.root.add(soltas.group); let s = 0;
-  return { mural, pe, update(dt) {
+  return { mural, pe, breuDoUltimo, update(dt) {
+    if (!pendurado && aLuaEncheu(g0) && g0.quantosChaveiros(DUAS_CARPAS)) { pendurado = chaveiro(DUAS_CARPAS); noGancho.add(pendurado); } if (pendurado) (pendurado.userData.bobo as ((x: number) => void) | undefined)?.(s);
     s += dt; const p = g0.playerPosition(), perto = Math.hypot(p.x - RE.x, p.z - RE.z); mural.update(dt, Math.hypot(p.x - M.x, p.z - M.z) < 14); soltas.update(dt); fonte.update(-dt); ofuro.update(dt); o.mastro.update(-dt); pe.update(dt); animarFogueira(fogo, s * 0.45); ofuro.agua.rotation.y += dt * 0.03;
     // o ronco: o pano enche e murcha no mesmo compasso
     acordou = Math.max(0, acordou - dt); fase += dt * (acordou > 0 ? 0 : 1.55); const ar = Math.sin(fase); pano.rotation.x = Math.sin(s * 0.9) * 0.09 * (acordou > 0 ? 0.3 : 1); pano.scale.y = 1.1 + ar * 0.06; zes.forca += ((acordou > 0 ? 0 : 1) - zes.forca) * (1 - Math.exp(-dt * 6)); zes.update(dt); if ((sopro -= dt) <= 0) { sopro = (Math.PI * 2) / 1.55; if (acordou <= 0 && perto < 7.5) g0.som('roncoNoCarro'); }

@@ -127,7 +127,7 @@ function espelhar(geo: THREE.PlaneGeometry): THREE.PlaneGeometry {
   return geo;
 }
 
-class VidroDeEspelho extends THREE.Mesh {
+export class VidroDeEspelho extends THREE.Mesh {
   private readonly alvo: THREE.WebGLRenderTarget;
   private readonly camera = new THREE.PerspectiveCamera();
   /** alterna a cada quadro: o reflexo é recalculado em um sim, um não */

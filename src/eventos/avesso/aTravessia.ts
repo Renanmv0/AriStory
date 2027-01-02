@@ -6,7 +6,7 @@ import { PALETTE as P } from '../../palette';
 import { Pressa } from '../../ui/cartaoDaSorte';
 import { Almofadao } from '../../world/avesso/almofadao';
 import { PocaDaPassagem } from '../../world/avesso/poca';
-import { chaveiroPorId } from '../../world/chaveirosData';
+import { DUAS_CARPAS, chaveiroPorId } from '../../world/chaveirosData';
 import { ANEL } from '../../world/chales/floresta';
 import type { RodaDeCogumelos } from '../../world/chales/rodaDeCogumelos';
 import type { WorldBuilder } from '../../world/WorldBuilder';
@@ -31,7 +31,7 @@ const marco = (n: string): void => { depuracaoDaTravessia.marco = n; depuracaoDa
 const COR = { comum: P.cogumeloAzul, rara: P.cogumeloLilas, dourada: P.avessoOuro } as const;
 /** quem está com um cogumelo na cintura, e de que cor é a passagem (`null`: ninguém) */
 export function cogumeloNaCintura(g: GameAPI): { quem: 'jogador' | 'parceiro'; cor: number } | null {
-  for (const quem of ['jogador', 'parceiro'] as const) { const id = g.chaveiroDe(quem), f = id ? chaveiroPorId(id) : undefined; if (f?.figura === 'cogumelo') return { quem, cor: COR[f.raridade as keyof typeof COR] ?? COR.comum }; }
+  for (const quem of ['jogador', 'parceiro'] as const) { const id = g.chaveiroDe(quem), f = id ? chaveiroPorId(id) : undefined; if (f?.id === DUAS_CARPAS) return { quem, cor: COR.comum }; if (f?.figura === 'cogumelo') return { quem, cor: COR[f.raridade as keyof typeof COR] ?? COR.comum }; }
   return null;
 }
 export const passagemAberta = (g: GameAPI): boolean => avessoNestaPagina() && colecaoCompleta(g) && !!cogumeloNaCintura(g);

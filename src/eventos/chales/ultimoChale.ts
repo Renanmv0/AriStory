@@ -8,6 +8,8 @@ import { NOME_DO_RESORT } from '../../world/chales/nome';
 import { coracao } from '../../world/chales/construcao';
 import { fundir } from '../../world/fundir';
 import { haloDeLampada, pocaDeLuz } from '../../world/furniture';
+import { avessoNestaPagina } from '../Avesso';
+import { MOTIVO, POSTAL, XICARA_FRIA } from '../avesso/asCarpas/passos';
 import { A, R, conversa, type CameraDePerto, type Fala, type Relogio } from '../aeroporto/ajudantes';
 
 /**
@@ -49,9 +51,19 @@ export function oUltimoChale(w: WorldBuilder, { cam, t }: { cam: CameraDePerto; 
 
   const luz = (sim: boolean): void => { acesa.visible = sim; apagada.visible = !sim; };
   const porta = doChale(-0.83, 0, 4.35), [pa, pb] = [doChale(-1.85, 0, 4.25), doChale(-1.0, 0, 4.4)], F = C.giro + Math.PI; let vez = 0;
+  // ---------------------------------------------------------------- depois do final (`docs/O-AVESSO.md`, §9): ninguém acende mais
+  const foi = (g: GameAPI): boolean => avessoNestaPagina() && g.flag(MOTIVO); let vezes = 0;
+  const vazio = async (g: GameAPI): Promise<void> => {
+    g.lockPlayer(true); g.releasePlayer(pa.x, pa.z, F); g.releaseCompanion(pb.x, pb.z, F); g.lockPlayer(true); const olha = doChale(-0.6, 0, 0); g.holdCompanion(olha.x, olha.z); await cam.ir({ de: doChale(2.3, 2.35, 7.5), deEmPe: doChale(0.3, 2.5, 8.2), para: doChale(-0.5, 1.7, 1.9), fov: 47, fovEmPe: 54 }, 1.3); g.som('tocToc', 0); await t.esperar(2.6);
+    if (!g.flag(XICARA_FRIA)) { await conversa(g, [[R, 'Nada.']]); await cam.ir({ de: doChale(1.15, 0.95, 5.0), para: doChale(XICARA.x, 0.36, XICARA.z), fov: 34 }, 1.3); await t.esperar(0.9); await conversa(g, [[A, 'Tá fria.']]); await t.esperar(1.3); await conversa(g, [[R, 'Ele foi mesmo.']]); g.setFlag(XICARA_FRIA); }
+    else if (g.flag(POSTAL) && vezes++ % 2 === 0) { await conversa(g, [[R, 'Será que ele volta?']]); await t.esperar(0.9); await conversa(g, [[A, 'De visita.']]); }
+    else await conversa(g, [[A, 'A gente bate por educação.'], [R, 'Vai que.']]);
+    await cam.voltar(); g.freeCompanion(); g.lockPlayer(false);
+  };
   w.interact({
     id: 'chales:ultimo-chale', x: porta.x, z: porta.z, radius: 1.35, label: 'Bater na porta', icon: '🚪',
     onInteract: async (g: GameAPI) => {
+      if (foi(g)) { await vazio(g); return; }
       const ja = g.flag('chales:bateu-no-ultimo'), v = VEZES[ja ? (vez++ + 1) % VEZES.length : 0];
       g.lockPlayer(true); g.releasePlayer(pa.x, pa.z, F); g.releaseCompanion(pb.x, pb.z, F); g.lockPlayer(true); const olha = doChale(-0.6, 0, 0); g.holdCompanion(olha.x, olha.z);
       const frente = { de: doChale(2.3, 2.35, 7.5), deEmPe: doChale(0.3, 2.5, 8.2), para: doChale(-0.5, 1.7, 1.9), fov: 47, fovEmPe: 54 };
@@ -66,11 +78,11 @@ export function oUltimoChale(w: WorldBuilder, { cam, t }: { cam: CameraDePerto; 
     },
   });
 
-  let s = 0;
+  let s = 0, estava = false;
   return {
     update(dt) {
       s += dt; const k = 1 + Math.sin(s * 1.9) * 0.03 + Math.sin(s * 4.3) * 0.02; halos[0].scale.setScalar(2.5 * k); halos[1].scale.setScalar(2.0 * k);
-      soprar(s);
+      const vaga = foi(w.game); if (vaga !== estava) { estava = vaga; luz(!vaga); vapor.visible = !vaga; } if (!vaga) soprar(s);
     },
   };
 }

@@ -1,4 +1,5 @@
 import type { GameAPI } from '../../../core/types';
+import { DUAS_CARPAS } from '../../../world/chaveirosData';
 import { FOI_AO_AVESSO } from '../../Avesso';
 import { CENA_DO_AVESSO, RODA_FECHADA, RODA_FUGIU } from '../fase';
 import { ACORDOU, CENA_DO_CHALE, COLHERAM, CONTA_FECHADA, DEIXARAM, DIA_DO_FIM, ENTRARAM, FICARAM, FIM_DO_AVESSO, FINS, LERAM, LUA_CHEIA, MERGULHOU, MOTIVO, OUVIRAM, PEGOU, PEROLAS, POSTAL, RESORT, UM_A_MAIS, VIRAM_A_CHAVE, VIRAM_A_LUA, XICARA_FRIA } from './passos';
@@ -15,5 +16,5 @@ const FILA: ReadonlyArray<readonly [string, string, Marca]> = [
 ];
 export function irAoPasso(g: GameAPI, passo: string): string | null {
   const i = FILA.findIndex(([q]) => q === passo); if (i < 0) return null; g.setFlag(RODA_FUGIU); g.setFlag(RODA_FECHADA); g.setFlag(FOI_AO_AVESSO); for (const f of [XICARA_FRIA]) g.setFlag(f, false);
-  FILA.forEach(([, , [flags]], n) => { for (const f of flags) g.setFlag(f, n <= i); }); const [, cena, [, perolas, jogos]] = FILA[i]; g.bump(PEROLAS, perolas - g.stat(PEROLAS)); FINS.forEach((f, n) => g.setFlag(f, n < jogos)); if (i < 20) g.bump(DIA_DO_FIM, -g.stat(DIA_DO_FIM)); return cena;
+  FILA.forEach(([, , [flags]], n) => { for (const f of flags) g.setFlag(f, n <= i); }); const [, cena, [, perolas, jogos]] = FILA[i]; if (i >= FILA.findIndex(([q]) => q === 'chale') && !g.quantosChaveiros(DUAS_CARPAS)) { g.ganharChaveiro(DUAS_CARPAS); g.ganharChaveiro(DUAS_CARPAS); } g.bump(PEROLAS, perolas - g.stat(PEROLAS)); FINS.forEach((f, n) => g.setFlag(f, n < jogos)); if (i < 20) g.bump(DIA_DO_FIM, -g.stat(DIA_DO_FIM)); return cena;
 }

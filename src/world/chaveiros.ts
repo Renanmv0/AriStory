@@ -4,6 +4,7 @@ import { PALETTE as P } from '../palette';
 import { chaveiroPorId, type FichaDeChaveiro, type FiguraDoChaveiro } from './chaveirosData';
 import { COISAS } from './chaveiros/coisas';
 import { PRIMEIRA_LEVA } from './chaveiros/figuras';
+import { DUAS_CARPAS_NO_ARO } from './chaveiros/duasCarpas';
 import { ESQUISITAS } from './chaveiros/esquisitos';
 import { TURMA } from './chaveiros/turma';
 import { Forja, girarRodas, halos, type Monta, type Montada } from './chaveiros/forja';
@@ -25,12 +26,12 @@ export const TAMANHO_DO_CHAVEIRO = 0.1;
 /** o comprimento da corrente, em unidades da figura */
 export const COMPRIMENTO_DA_CORRENTE = 0.52;
 
-const FIGURA: Record<FiguraDoChaveiro, Monta> = { ...PRIMEIRA_LEVA, ...COISAS, ...TURMA, ...ESQUISITAS };
+const FIGURA: Record<FiguraDoChaveiro, Monta> = { ...PRIMEIRA_LEVA, ...COISAS, ...TURMA, ...ESQUISITAS, ...DUAS_CARPAS_NO_ARO };
 export { girarRodas };
 
 /** o mosquetão, os elos e a argola da figura, do metal da raridade; a origem é o ponto preso no cós */
 function corrente(ficha: FichaDeChaveiro): THREE.Mesh {
-  const metal = ficha.roda === 'avesso' ? (ficha.raridade === 'comum' ? P.esqMetal : ficha.raridade === 'rara' ? P.esqMetalRoxo : P.esqMetalFinal) : ficha.raridade === 'comum' ? P.chaveiroAco : ficha.raridade === 'rara' ? P.chaveiroRose : P.chaveiroOuro, f = new Forja(false);
+  const metal = ficha.figura === 'duas-carpas' ? P.chaveiroAco : ficha.roda === 'avesso' ? (ficha.raridade === 'comum' ? P.esqMetal : ficha.raridade === 'rara' ? P.esqMetalRoxo : P.esqMetalFinal) : ficha.raridade === 'comum' ? P.chaveiroAco : ficha.raridade === 'rara' ? P.chaveiroRose : P.chaveiroOuro, f = new Forja(false);
   f.peca(new THREE.TorusGeometry(0.1, 0.027, 7, 20), metal, [0, -0.09, 0], undefined, [0.86, 1.12, 1]); f.bola(metal, [0.04, 0.032, 0.04], [0, -0.215, 0], undefined, 8);
   for (let i = 0; i < 3; i++) f.peca(new THREE.TorusGeometry(0.044, 0.0155, 6, 12), metal, [0, -0.272 - i * 0.066, 0], [0, i % 2 ? Math.PI / 2 : 0, 0], [0.8, 1.15, 1]);
   f.peca(new THREE.TorusGeometry(0.066, 0.019, 6, 16), metal, [0, -COMPRIMENTO_DA_CORRENTE + 0.045, 0], [0, Math.PI / 2, 0]);

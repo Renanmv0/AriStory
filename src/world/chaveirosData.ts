@@ -25,7 +25,7 @@ export type FiguraEsquisita = 'drooling-capy' | 'bunni' | 'bunni-rainha' | 'droo
   | 'pibble-cubo' | 'casquinha-pra-cima' | 'frisbee-quadrado' | 'bebito-de-roda-quadrada' | 'seven-six' | 'cogumelo-com-joelho' | 'patinho-de-ponta-cabeca' | 'xicara-quente' | 'abobora-envergonhada' | 'chave-de-nada'
   | 'peixe-de-sapato' | 'unicornio-de-capivara' | 'cinnamoroll-de-costas' | 'gina-sem-pescoco' | 'raquete-de-boina' | 'orelhona'
   | 'koisa' | 'cadeira' | 'nada' | 'nos-dois-trocados';
-export type FiguraDoChaveiro = FiguraDaPrimeiraLeva | CoisaDoJogo | FiguraDaTurma | FiguraEsquisita;
+export type FiguraDoChaveiro = FiguraDaPrimeiraLeva | CoisaDoJogo | FiguraDaTurma | FiguraEsquisita | 'duas-carpas';
 /** quem dá a figura: a roda do vovô (a primeira coleção e a chave), a da vovó (a segunda) ou o Cogumelão do avesso, que ainda não existe */
 export type RodaDoChaveiro = RodaDagua | 'avesso';
 export type RodaDagua = 'vovô' | 'vovó';
@@ -121,7 +121,14 @@ export const ESQUISITOS: readonly FichaDeChaveiro[] = DE_LA.flatMap(([raridade, 
 export const A_CADEIRA = 'cadeira';
 export const NOME_DO_ESQUISITO: Record<RaridadeDoChaveiro, string> = { comum: 'esquisito', rara: 'esquisitíssimo', dourada: 'esquisitíssimo', secreta: 'o que é isso?' };
 
-const POR_ID = new Map([...CHAVEIROS, ...ESQUISITOS].map((c) => [c.id, c]));
+/**
+ * O DO GANCHO 128 (pedido do Renan: "um chaveiro especial que sao duas carpas que rodam em si"): cai do céu quando a lua enche, um para cada
+ * um. Fora das duas coleções: não há conta que chegue nele.
+ */
+export const DUAS_CARPAS = 'duas-carpas';
+export const O_DO_GANCHO: FichaDeChaveiro = { id: DUAS_CARPAS, figura: DUAS_CARPAS, nome: 'Duas carpas', raridade: 'secreta', roda: 'avesso' };
+
+const POR_ID = new Map([...CHAVEIROS, ...ESQUISITOS, O_DO_GANCHO].map((c) => [c.id, c]));
 export function chaveiroPorId(id: string | null | undefined): FichaDeChaveiro | null {
   return (id && POR_ID.get(id)) || null;
 }
@@ -139,7 +146,7 @@ export const COLECAO: ReadonlyArray<{ titulo: string; /** de que roda d'água ve
 ];
 
 /** como se chama o grau de um chaveiro na tela: os de lá têm os nomes deles */
-export const grauDe = (f: FichaDeChaveiro): string => (f.roda === 'avesso' ? NOME_DO_ESQUISITO : NOME_DA_RARIDADE)[f.raridade];
+export const grauDe = (f: FichaDeChaveiro): string => (f.id === DUAS_CARPAS ? 'o que faltava' : (f.roda === 'avesso' ? NOME_DO_ESQUISITO : NOME_DA_RARIDADE)[f.raridade]);
 export const NOME_DA_RARIDADE: Record<RaridadeDoChaveiro, string> = {
   comum: 'comum', rara: 'rara', dourada: 'dourada', secreta: 'secreta',
 };
