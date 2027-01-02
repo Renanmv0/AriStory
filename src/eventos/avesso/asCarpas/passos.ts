@@ -2,6 +2,7 @@ import type { GameAPI } from '../../../core/types';
 import type { LembreteDoDiario } from '../../../ui/Ui';
 import { NOME_DO_RESORT } from '../../../world/chales/nome';
 import { JA_TOCOU } from '../../../minigames/ofuroVazio/marca';
+import { avessoNestaPagina } from '../../Avesso';
 import { rodaInteira } from '../fase';
 
 /**
@@ -40,7 +41,7 @@ const ou = (l: readonly string[]): string => (l.length > 1 ? `${l.slice(0, -1).j
 /** o lembrete do diário e do cartãozinho, sem entregar nada antes da hora */
 /** (`soAgora`: só o que está acontecendo do lado de cá, que passa na frente do pedido do dia) */
 export function proximoPassoDoFinal(g: Save, cena: string, soAgora = false): LembreteDoDiario | null {
-  const p = passoDoFinal(g), la = cena === VILLA || cena === 'escritorio-do-avesso' || cena === CENA_DO_CHALE, ca = cena === RESORT; if (!p || p === 'papel' || p === 'fim' || (!la && !ca) || (soAgora && (!ca || !AGORA.has(p)))) return null;
+  if (!avessoNestaPagina()) return null; const p = passoDoFinal(g), la = cena === VILLA || cena === 'escritorio-do-avesso' || cena === CENA_DO_CHALE, ca = cena === RESORT; if (!p || p === 'papel' || p === 'fim' || (!la && !ca) || (soAgora && (!ca || !AGORA.has(p)))) return null;
   const passo = (titulo: string, icone: string, texto: string, curto: string): LembreteDoDiario => ({ titulo, icone, texto, curto }), T = 'Quem guarda o lugar';
   const DE_LA: Partial<Record<Passo, LembreteDoDiario>> = {
     lua: passo(T, '🌙', 'O papel molhado manda subir na ponte e olhar pra cima.', 'Olhar pra cima, na ponte'),
