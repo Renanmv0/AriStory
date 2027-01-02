@@ -1,0 +1,184 @@
+/*
+ * A MESA DE XADREZ DA ESTELLA (`mesaDeXadrez.ts`): uma mesa de madeira só, com o tabuleiro embutido, o retrato dela num oval, e as
+ * peças capturadas deitadas em duas canaletas dos lados (no celular em pé, em cima e embaixo do tabuleiro).
+ */
+.xadrez {
+  --lado: min(calc(100vw - 300px), calc(100vh - 210px), 560px);
+  --casa-clara: #f3e3c3;
+  --casa-escura: #a87a55;
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  display: none;
+  place-items: center;
+  background: radial-gradient(ellipse at 50% 40%, rgba(52, 34, 20, 0.46), rgba(20, 12, 6, 0.74));
+}
+/* o painel pede o clique de volta: o HUD inteiro é `pointer-events: none` */
+.xadrez.show { display: grid; pointer-events: auto; }
+.xadrez .definicoes { position: absolute; }
+.xadrez .mesa {
+  position: relative;
+  display: grid;
+  grid-template: 'topo topo topo' auto 'dela grade minha' auto 'estado estado estado' auto / auto auto auto;
+  gap: 12px 14px;
+  padding: 16px 20px 14px;
+  border-radius: 20px;
+  color: #fff4df;
+  background:
+    repeating-linear-gradient(90deg, rgba(50, 24, 8, 0.2) 0 1px, transparent 1px 7px, rgba(255, 222, 170, 0.05) 7px 9px, transparent 9px 17px),
+    linear-gradient(180deg, #8a5a37, #6d4326 55%, #5c371e);
+  box-shadow: 0 26px 60px rgba(20, 10, 4, 0.62), inset 0 0 0 2px rgba(255, 220, 165, 0.22), inset 0 -5px 0 rgba(40, 18, 6, 0.42);
+}
+.xadrez.show .mesa { animation: mesa-chega 0.32s cubic-bezier(0.2, 0.9, 0.3, 1.1); }
+@keyframes mesa-chega { from { opacity: 0; transform: translateY(18px) scale(0.98); } }
+
+/* ---- em cima: ela, o que ela está falando e a saída */
+.xadrez .topo { grid-area: topo; display: flex; align-items: center; gap: 14px; min-height: 74px; }
+.xadrez .retrato {
+  flex: none;
+  position: relative;
+  width: 70px;
+  height: 74px;
+  overflow: hidden;
+  border-radius: 50%;
+  background: radial-gradient(circle at 50% 35%, #ffeef2, #f3c4cf);
+  box-shadow: 0 0 0 4px #e2b45a, 0 0 0 6px #8d621f, 0 5px 10px rgba(20, 8, 2, 0.5);
+}
+.xadrez .retrato img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.22) translateY(4%); }
+.xadrez .retrato .avatar { position: absolute; inset: 0; display: grid; place-items: center; font-size: 34px; }
+.xadrez .fala { flex: 1; min-width: 0; }
+.xadrez .fala .nome { display: block; font: 700 26px/1 Caveat, cursive; color: #ffe2ac; }
+.xadrez .balao {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+  margin-top: 5px;
+  padding: 7px 13px;
+  border-radius: 4px 14px 14px 14px;
+  font-size: 15px;
+  font-weight: 700;
+  line-height: 1.3;
+  color: #4a3527;
+  background: #fff8ea;
+  box-shadow: 0 3px 8px rgba(20, 8, 2, 0.32);
+}
+.xadrez .balao:not(.cheio) { visibility: hidden; }
+.xadrez .balao.cheio { animation: balao-chega 0.22s ease-out; }
+@keyframes balao-chega { from { opacity: 0; transform: translateX(-6px); } }
+.xadrez .topo .sair { align-self: flex-start; }
+
+/* ---- o tabuleiro embutido, com a moldura e as coordenadas na madeira dela */
+.xadrez .tabuleiro {
+  grid-area: grade;
+  position: relative;
+  padding: 22px;
+  border-radius: 10px;
+  background: linear-gradient(135deg, #5b3820, #3f2513 60%, #55341d);
+  box-shadow: 0 4px 0 #2c180a, 0 12px 24px rgba(20, 8, 2, 0.5), inset 0 0 0 1.5px rgba(240, 196, 122, 0.34);
+}
+.xadrez .grade {
+  display: grid;
+  grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
+  width: var(--lado);
+  height: var(--lado);
+  box-shadow: 0 0 0 2px #d6a552, 0 0 0 3px #2c180a;
+}
+.xadrez .casa {
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-width: 0;
+  min-height: 0;
+  overflow: visible;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.2), transparent 55%, rgba(120, 76, 34, 0.1)), var(--casa-clara);
+}
+.xadrez .casa.escura { background: linear-gradient(135deg, rgba(255, 225, 180, 0.12), transparent 55%, rgba(40, 16, 2, 0.16)), var(--casa-escura); }
+.xadrez .casa::before { content: ''; position: absolute; inset: 0; pointer-events: none; }
+/* o último lance fica marcado nas DUAS casas; a marcada tem o contorno; andar é uma bolinha e comer é um anel */
+.xadrez .casa.ultimo::before { background: rgba(255, 205, 74, 0.38); }
+.xadrez .casa.marcada::before { background: rgba(112, 190, 120, 0.44); box-shadow: inset 0 0 0 3px #4f9a5c; }
+.xadrez .casa.ir::after { content: ''; width: 28%; height: 28%; border-radius: 50%; background: rgba(62, 130, 76, 0.66); box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35); }
+.xadrez .casa.comer::before { background: radial-gradient(circle, transparent 57%, rgba(214, 72, 92, 0.86) 59%); }
+.xadrez .casa:focus-visible { outline: 3px solid #ffd978; outline-offset: -3px; z-index: 3; }
+.xadrez.travado .casa { cursor: default; }
+@media (hover: hover) { .xadrez:not(.travado) .casa:is(.ir, .comer):hover::before { background: rgba(112, 190, 120, 0.4); } }
+
+.xadrez .peca {
+  --claro: #fffaf0;
+  --traco: #4b3323;
+  --luz: #fff;
+  position: absolute;
+  z-index: 2;
+  inset: 4%;
+  display: block;
+  pointer-events: none;
+  filter: drop-shadow(0 2px 1.5px rgba(30, 14, 4, 0.42));
+}
+.xadrez .peca svg { position: absolute; inset: 0; display: block; width: 100%; height: 100%; overflow: visible; fill: var(--claro); stroke: var(--traco); stroke-width: 1.9; stroke-linejoin: round; stroke-linecap: round; }
+.xadrez .peca.pretas { --claro: #4a3a48; --traco: #1d1420; --luz: #a893a6; }
+.xadrez .casa.escura .peca.pretas { filter: drop-shadow(0 0 1px rgba(255, 232, 196, 0.75)) drop-shadow(0 2px 1.5px rgba(30, 14, 4, 0.42)); }
+.xadrez .coord { position: absolute; display: grid; font-size: 13px; font-weight: 800; font-style: normal; line-height: 1; color: #e3bd7f; }
+.xadrez .coord i { display: grid; place-items: center; font-style: normal; }
+.xadrez .coord.filas { left: 0; top: 22px; bottom: 22px; width: 22px; grid-template-rows: repeat(8, 1fr); }
+.xadrez .coord.colunas { left: 22px; right: 22px; bottom: 0; height: 22px; grid-template-columns: repeat(8, 1fr); }
+
+/* ---- as canaletas das peças capturadas: a dela à esquerda, a de quem joga à direita */
+.xadrez .bandeja { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 68px; }
+.xadrez .bandeja.dela { grid-area: dela; }
+.xadrez .bandeja.minha { grid-area: minha; }
+.xadrez .bandeja .de-quem { width: 38px; height: 38px; overflow: hidden; border-radius: 50%; background: #f9e3cf; box-shadow: 0 0 0 2.5px #d6a552, 0 2px 5px rgba(20, 8, 2, 0.45); }
+.xadrez .bandeja .de-quem img { width: 100%; height: 100%; object-fit: cover; transform: scale(1.18) translateY(3%); }
+.xadrez .bandeja .pecas {
+  flex: 1;
+  display: flex;
+  flex-flow: column wrap;
+  align-content: center;
+  width: 100%;
+  max-height: calc(var(--lado) - 2px);
+  padding: 8px 4px;
+  border-radius: 14px;
+  background: linear-gradient(90deg, #3a2010, #4c2c17 30%, #523019);
+  box-shadow: inset 0 3px 8px rgba(10, 4, 0, 0.7), 0 1px 0 rgba(255, 220, 165, 0.25);
+}
+.xadrez .bandeja .peca { position: relative; inset: auto; flex: none; width: 29px; height: 29px; }
+.xadrez .bandeja .peca + .peca[data-junto] { margin-top: -9px; }
+
+/* ---- o recado de quem é a vez */
+.xadrez .estado { grid-area: estado; justify-self: center; min-height: 22px; font-size: 16px; font-weight: 800; text-align: center; }
+.xadrez .estado.fim { font-size: 18px; color: #ffd978; }
+
+/* ---- o celular em pé: as canaletas viram faixas em cima e embaixo do tabuleiro */
+@media (max-aspect-ratio: 1/1) {
+  .xadrez { --lado: min(calc(100vw - 48px), calc(100dvh - 330px), 620px); }
+  .xadrez .mesa { grid-template: 'topo' auto 'dela' auto 'grade' auto 'minha' auto 'estado' auto / auto; gap: 8px; padding: 12px 8px 12px; border-radius: 16px; }
+  .xadrez .topo { padding: 0 4px; gap: 12px; width: calc(var(--lado) + 32px); }
+  .xadrez .retrato { width: 60px; height: 64px; }
+  .xadrez .tabuleiro { padding: 16px; justify-self: center; }
+  .xadrez .coord.filas { top: 16px; bottom: 16px; width: 16px; }
+  .xadrez .coord.colunas { left: 16px; right: 16px; height: 16px; }
+  .xadrez .bandeja { flex-direction: row; width: 100%; height: 38px; }
+  .xadrez .bandeja .de-quem { width: 32px; height: 32px; flex: none; }
+  .xadrez .bandeja .pecas { flex-flow: row; align-items: center; height: 34px; max-height: none; padding: 2px 9px; }
+  .xadrez .bandeja .peca { width: 26px; height: 26px; }
+  .xadrez .bandeja .peca + .peca, .xadrez .bandeja .peca + .peca[data-junto] { margin: 0 0 0 -6px; }
+}
+/* ---- o celular deitado: ela e o recado do lado, o tabuleiro na altura toda */
+@media (max-height: 520px) and (orientation: landscape) {
+  .xadrez { --lado: calc(100dvh - 50px); }
+  .xadrez .mesa { grid-template: 'topo dela grade minha' 1fr 'estado dela grade minha' auto / minmax(150px, 210px) auto auto auto; gap: 6px 10px; padding: 6px 12px; border-radius: 12px; }
+  .xadrez .topo { flex-direction: column; align-items: flex-start; justify-content: flex-start; gap: 8px; padding-top: 6px; }
+  .xadrez .topo .sair { position: absolute; left: 12px; top: 10px; }
+  .xadrez .fala { flex: none; width: 100%; }
+  .xadrez .retrato { width: 56px; height: 60px; margin-left: 66px; }
+  .xadrez .tabuleiro { padding: 15px; align-self: center; }
+  .xadrez .coord.filas { top: 15px; bottom: 15px; width: 15px; }
+  .xadrez .coord.colunas { left: 15px; right: 15px; height: 15px; }
+  .xadrez .bandeja { width: 54px; gap: 6px; }
+  .xadrez .bandeja .de-quem { width: 30px; height: 30px; }
+  .xadrez .bandeja .peca { width: 23px; height: 23px; }
+  .xadrez .estado { justify-self: start; text-align: left; font-size: 15px; }
+}
+@media (prefers-reduced-motion: reduce) { .xadrez.show .mesa, .xadrez .balao.cheio { animation: none; } }

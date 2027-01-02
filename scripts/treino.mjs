@@ -52,11 +52,11 @@ p.on('console', (m) => {
 });
 const pronto = () => p.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
 const ir = async (cena, em = '') => {
-  await p.goto(`${BASE}/?cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=${cena}${em ? `&em=${em}` : ''}`, { waitUntil: 'networkidle' });
   await pronto();
   await p.waitForTimeout(1200);
 };
-await p.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+await p.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
 await p.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await ir('escola');
 await p.evaluate(([flags, m1]) => {

@@ -61,7 +61,11 @@ export class IsoCamera {
 
   setViewSize(size: number): void {
     this.targetViewSize = Math.max(3, size);
+    this.rente = false;
   }
+
+  /** a mira nao sobe com o zoom aberto (`enquadrar(..., { rente: true })`) */
+  private rente = false;
 
   /**
    * Enquadra um retangulo do MUNDO, seja qual for o formato da tela.
@@ -76,8 +80,9 @@ export class IsoCamera {
    * Aqui quem chama diz o que precisa CABER, e a conta fica com a camera: a
    * altura escolhida e a maior entre a pedida e a que a largura exige.
    */
-  setViewSizeParaCaber(largura: number, altura: number): void {
+  setViewSizeParaCaber(largura: number, altura: number, rente = false): void {
     this.setViewSize(Math.max(altura, largura / Math.max(0.2, this.aspect)));
+    this.rente = rente;
   }
 
   /** coloca a camera direto no alvo, sem animacao (usado ao trocar de cena) */
@@ -104,7 +109,7 @@ export class IsoCamera {
   private place(): void {
     // quando o enquadramento abre, a mira sobe: e sinal de que ha algo alto
     // em cena (a roda gigante, um predio) que precisa caber na tela.
-    const bias = Math.max(0, this.viewSize - 14) * 0.38;
+    const bias = this.rente ? 0 : Math.max(0, this.viewSize - 14) * 0.38;
     const fy = this.focus.y + bias;
     const cp = Math.cos(this.pitch);
     this.desired.set(

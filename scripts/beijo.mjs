@@ -21,7 +21,7 @@ page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 // `em=0,4` até a loja de patins chegar ali do lado: o E passou a alugar
 // patins em vez de beijar, e o teste reprovava o beijo sem o beijo ter
 // mudado. `0,10` é gramado livre (sem interação a menos de 3 m do raio dela)
-await page.goto(`${BASE}/?cena=villa-lobos&em=0,10&olhar=0.785&zoom=5.5`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=0,10&olhar=0.785&zoom=5.5`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 
 // anda na direção do parceiro até ficar cara a cara

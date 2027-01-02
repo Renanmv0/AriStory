@@ -1,4 +1,6 @@
 import type { ChessEngine, Cor } from '../entities/ChessEngine';
+import { DEFINICOES_DAS_PECAS, pecaDesenhada } from './pecasDeXadrez';
+import './xadrez.css';
 
 /**
  * A MESA DE XADREZ DA ESTELLA — o tabuleiro em DOM.
@@ -33,6 +35,9 @@ export interface ConviteDeXadrez {
   nome: string;
   /** o emoji dela, no balao */
   avatar: string;
+  /** o retrato dela e o rostinho de quem joga (o motor preenche) */
+  retrato?: string;
+  rostoDeQuemJoga?: string;
   /** as provocacoes que ela solta no meio da partida */
   provocacoes: readonly string[];
   /** o que ela diz no fim */
@@ -47,42 +52,6 @@ export interface ConviteDeXadrez {
 /** como a partida terminou, do ponto de vista do JOGADOR */
 export type FimDeXadrez = 'ganhei' | 'perdi' | 'empate' | 'desisti';
 
-/**
- * OS SIMBOLOS DE XADREZ DO UNICODE — sem asset, como todo o resto do jogo.
- *
- * ============================ POR QUE SAO DOIS CONJUNTOS, E NAO UM PINTADO
- *
- * A primeira versao usava o glifo CHEIO (`♟`) para os dois lados e separava os
- * times por `color` e `text-shadow`. No computador ficou perfeito. No iPhone do
- * Renan, todos os peoes dele sairam PRETOS.
- *
- * A culpa e do `♟` (U+265F): ele e um EMOJI (o "peao de xadrez" entrou na lista
- * de emoji), e o iOS desenha emoji com a fonte colorida da Apple. Glifo de
- * emoji e uma imagem, entao ele IGNORA `color` e `text-shadow` — o peao branco
- * continuava preto e nao havia CSS que resolvesse. As outras cinco pecas nao
- * sao emoji, e por isso so os peoes apareciam errados.
- *
- * Sao duas travas, e cada uma sozinha ja resolveria:
- *
- * 1. as brancas usam o conjunto VAZADO (U+2654–2659) e as pretas o CHEIO
- *    (U+265A–265F). O desenho ja diz o time, mesmo que a cor falhe;
- * 2. cada glifo leva o VS15 (`\uFE0E`), que e o pedido formal de "desenha isto
- *    como TEXTO, nao como emoji".
- *
- * A cor e o contorno continuam por cima: e o que deixa a peca vazada legivel
- * em cima da casa escura.
- */
-const TEXTO = '\uFE0E';
-const SIMBOLO_BRANCO: Record<string, string> = {
-  p: `\u2659${TEXTO}`, n: `\u2658${TEXTO}`, b: `\u2657${TEXTO}`,
-  r: `\u2656${TEXTO}`, q: `\u2655${TEXTO}`, k: `\u2654${TEXTO}`,
-};
-const SIMBOLO_PRETO: Record<string, string> = {
-  p: `\u265F${TEXTO}`, n: `\u265E${TEXTO}`, b: `\u265D${TEXTO}`,
-  r: `\u265C${TEXTO}`, q: `\u265B${TEXTO}`, k: `\u265A${TEXTO}`,
-};
-const simbolo = (peca: string, cor: Cor): string =>
-  (cor === 'brancas' ? SIMBOLO_BRANCO : SIMBOLO_PRETO)[peca];
 /**
  * O nome de cada peca JA COM O ARTIGO, e nao so o substantivo.
  *
@@ -126,16 +95,21 @@ export class MesaDeXadrez {
   constructor(host: HTMLElement) {
     this.host = host;
     host.innerHTML = `
-      <div class="mesa">
-        <div class="lado">
-          <div class="quem"><span class="avatar"></span><b class="nome"></b></div>
-          <div class="balao"></div>
-          <div class="bandeja dela"><span class="rotulo">ela comeu</span><span class="pecas"></span></div>
-          <div class="bandeja minha"><span class="rotulo">você comeu</span><span class="pecas"></span></div>
-          <div class="estado"></div>
-          <button class="sair">desistir da partida</button>
+      ${DEFINICOES_DAS_PECAS}
+      <div class="mesa" role="dialog" aria-label="xadrez">
+        <div class="topo">
+          <div class="retrato"><span class="avatar"></span></div>
+          <div class="fala"><b class="nome"></b><div class="balao" role="status"></div></div>
+          <button class="sair fechar-x" title="Desistir (Esc)"><span>Desistir</span>✕</button>
         </div>
-        <div class="grade"></div>
+        <div class="bandeja dela"><span class="de-quem"></span><span class="pecas" aria-label="as peças que ela comeu"></span></div>
+        <div class="tabuleiro">
+          <div class="coord filas" aria-hidden="true">${[8, 7, 6, 5, 4, 3, 2, 1].map((n) => `<i>${n}</i>`).join('')}</div>
+          <div class="grade"></div>
+          <div class="coord colunas" aria-hidden="true">${[...'abcdefgh'].map((l) => `<i>${l}</i>`).join('')}</div>
+        </div>
+        <div class="bandeja minha"><span class="de-quem"></span><span class="pecas" aria-label="as peças que você comeu"></span></div>
+        <div class="estado" role="status"></div>
       </div>
     `;
     this.grade = host.querySelector('.grade')!;
@@ -145,7 +119,16 @@ export class MesaDeXadrez {
     this.bandejaDela = host.querySelector('.bandeja.dela .pecas')!;
     this.sair = host.querySelector('.sair')!;
 
-    this.sair.addEventListener('click', () => this.encerrar(this.acabou ? this.resultado() : 'desisti'));
+    this.sair.addEventListener('click', () => {
+      if (this.acabou) { this.encerrar(this.resultado()); return; }
+      // no meio de uma partida o ✕ pergunta antes: um toque sem querer não pode jogar a partida fora
+      if (this.ultimo && !this.sair.classList.contains('mesmo')) {
+        this.rotularSaida('Desistir mesmo?', true);
+        this.falar('Vai desistir? Toca de novo que eu acredito.');
+        return;
+      }
+      this.encerrar('desisti');
+    });
     /*
      * UM OUVINTE SO, NA GRADE INTEIRA. Sessenta e quatro casas sao sessenta e
      * quatro botoes, e pendurar um `click` em cada um deles significa lembrar de
@@ -155,7 +138,9 @@ export class MesaDeXadrez {
      */
     this.grade.addEventListener('click', (e) => {
       const casa = (e.target as HTMLElement).closest<HTMLElement>('.casa');
-      if (casa?.dataset.casa) this.clicar(casa.dataset.casa);
+      if (!casa?.dataset.casa) return;
+      if (!this.acabou) this.rotularSaida('Desistir');
+      this.clicar(casa.dataset.casa);
     });
   }
 
@@ -186,9 +171,12 @@ export class MesaDeXadrez {
       this.ateProvocar = 2;
       this.qualProvocacao = 0;
 
-      this.host.querySelector('.avatar')!.textContent = convite.avatar;
+      const rosto = (fonte?: string): string => (fonte ? `<img src="${fonte}" alt="" draggable="false">` : '');
+      this.host.querySelector('.retrato')!.innerHTML = rosto(convite.retrato) || `<span class="avatar">${convite.avatar}</span>`;
+      this.host.querySelector('.bandeja.dela .de-quem')!.innerHTML = rosto(convite.retrato);
+      this.host.querySelector('.bandeja.minha .de-quem')!.innerHTML = rosto(convite.rostoDeQuemJoga);
       this.host.querySelector('.nome')!.textContent = convite.nome;
-      this.sair.textContent = 'desistir da partida';
+      this.rotularSaida('Desistir');
       this.falar('');
       this.pintar();
       this.host.classList.add('show');
@@ -309,6 +297,12 @@ export class MesaDeXadrez {
     this.qualProvocacao++;
   }
 
+  private rotularSaida(texto: string, mesmo = false): void {
+    this.sair.classList.toggle('mesmo', mesmo);
+    this.sair.setAttribute('aria-label', texto);
+    this.sair.querySelector('span')!.textContent = texto;
+  }
+
   private falar(texto: string): void {
     this.balao.textContent = texto;
     this.balao.classList.toggle('cheio', !!texto);
@@ -319,7 +313,7 @@ export class MesaDeXadrez {
    * Olha se a partida acabou e, se acabou, TRAVA a mesa e troca o botao.
    *
    * Ela nao fecha sozinha: quem levou um mate quer ver o tabuleiro do mate. O
-   * botao de baixo vira "sair da mesa" e e ele que resolve a promessa.
+   * botao do canto vira "Fechar" e e ele que resolve a promessa.
    */
   private terminou(): boolean {
     if (!this.motor || !this.motor.acabou()) return false;
@@ -328,7 +322,7 @@ export class MesaDeXadrez {
     const fim = this.resultado();
     const c = this.convite;
     if (c) this.falar(fim === 'ganhei' ? c.perdeu : fim === 'perdi' ? c.ganhou : c.empatou);
-    this.sair.textContent = 'sair da mesa';
+    this.rotularSaida('Fechar');
     this.pintar();
     return true;
   }
@@ -380,20 +374,35 @@ export class MesaDeXadrez {
           classes.push('ultimo');
         }
         const peca = casa.peca
-          ? `<span class="peca ${casa.cor === 'brancas' ? 'brancas' : 'pretas'}">${simbolo(casa.peca, casa.cor!)}</span>`
+          ? pecaDesenhada(casa.peca, casa.cor === 'brancas')
           : '';
-        // a coordenada so na borda, como num tabuleiro de verdade
-        const fila = c === 0 ? `<i class="fila">${8 - l}</i>` : '';
-        const coluna = l === 7 ? `<i class="coluna">${'abcdefgh'[c]}</i>` : '';
         partes.push(
           `<button class="${classes.join(' ')}" data-casa="${casa.casa}" ` +
-          `aria-label="${casa.casa}">${fila}${coluna}${peca}</button>`,
+          `aria-label="${casa.casa}">${peca}</button>`,
         );
       }
     }
     this.grade.innerHTML = partes.join('');
+    this.deslizar();
     this.pintarEstado();
     this.pintarBandejas();
+  }
+
+  /** a peca do ultimo lance chega DESLIZANDO da casa de onde saiu (so o desenho; o tabuleiro ja esta pintado do motor) */
+  private deslizado = '';
+  private deslizar(): void {
+    const u = this.ultimo, chave = u ? `${u.de}${u.para}` : '';
+    if (!u || chave === this.deslizado) { this.deslizado = chave; return; }
+    this.deslizado = chave;
+    const casa = (c: string): HTMLElement | null => this.grade.querySelector(`[data-casa="${c}"]`);
+    const de = casa(u.de), para = casa(u.para), peca = para?.querySelector<HTMLElement>('.peca');
+    if (!de || !para || !peca?.animate || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const dx = de.offsetLeft - para.offsetLeft, dy = de.offsetTop - para.offsetTop;
+    peca.style.zIndex = '5';
+    peca.animate(
+      [{ transform: `translate(${dx}px, ${dy}px)` }, { transform: `translate(${dx * 0.12}px, ${dy * 0.12}px) scale(1.08)`, offset: 0.8 }, { transform: 'none' }],
+      { duration: 260, easing: 'cubic-bezier(0.3, 0.1, 0.3, 1)' },
+    ).onfinish = () => { peca.style.zIndex = ''; };
   }
 
   private pintarEstado(): void {
@@ -410,7 +419,7 @@ export class MesaDeXadrez {
     } else if (m.situacao() === 'xeque') {
       texto = m.minhaVez() ? 'Xeque! Salve o seu rei.' : 'Xeque nela!';
     } else {
-      texto = m.minhaVez() ? 'Sua vez — clique numa peça sua.' : 'Vez dela.';
+      texto = m.minhaVez() ? 'Sua vez: escolha uma peça sua.' : 'Vez dela.';
     }
     this.estado.textContent = texto;
     this.estado.classList.toggle('fim', this.acabou);
@@ -423,7 +432,8 @@ export class MesaDeXadrez {
     const desenhar = (tipos: string[], cor: Cor): string =>
       tipos
         .sort((a, b) => 'kqrbnp'.indexOf(a) - 'kqrbnp'.indexOf(b))
-        .map((t) => `<span class="peca ${cor === 'brancas' ? 'brancas' : 'pretas'}">${simbolo(t, cor)}</span>`)
+        // as iguais ficam juntinhas na canaleta
+        .map((t, i, l) => (i && l[i - 1] === t ? pecaDesenhada(t, cor === 'brancas').replace('<span ', '<span data-junto ') : pecaDesenhada(t, cor === 'brancas')))
         .join('');
     const minhaCor = this.motor.minhaCor;
     const dela0: Cor = minhaCor === 'brancas' ? 'pretas' : 'brancas';

@@ -1,3 +1,6 @@
+import { conviteDaGina } from '../eventos/natal/conviteDaGina';
+import { nossaFotoDeNatal } from '../eventos/natal/nossaFotoDeNatal';
+import { cartaoNoQuadro } from '../eventos/natal/cartaoDoRenan';
 /**
  * As memorias penduradas no quadro do quarto do Ari.
  *
@@ -2410,4 +2413,9 @@ export const MEMORIAS: readonly MemoriaPintada[] = [
     trava: 'halloween:foto-da-festa',
     pintar: rainhaEReiDaFesta,
   },
+  conviteDaGina,
+  // ganha jogando: a foto dos dois no sofá, na última noite do Natal (`eventos/natal/fimDoNatal.ts`)
+  nossaFotoDeNatal,
+  // e o cartão que ele deu naquela noite, com a mensagem dele (`eventos/natal/cartaoDoRenan.ts`)
+  cartaoNoQuadro,
 ];

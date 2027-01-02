@@ -93,7 +93,7 @@ const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 const problemas = [];
 
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 
 const rodada = () => page.evaluate(() => window.jogo.current.world.root.userData.rodada.estado());
@@ -102,7 +102,7 @@ for (const caso of CASOS) {
   const nome = caso.nome ?? caso.cartas.split(',')[0];
   if (SO && !nome.startsWith(SO)) continue;
   await page.goto(
-    `${BASE}/?cena=estufa&em=0,1&zoom=5&jato=${caso.cartas}${caso.praga ? `&praga=${caso.praga}` : ''}`,
+    `${BASE}/?semNatal&cena=estufa&em=0,1&zoom=5&jato=${caso.cartas}${caso.praga ? `&praga=${caso.praga}` : ''}`,
     { waitUntil: 'networkidle' },
   );
   // espera a vitrine montar (os três bichos na frente)

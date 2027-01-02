@@ -100,7 +100,7 @@ efeito. Não reintroduza.
 ### Chão e manchas
 | chamada | para quê |
 |---|---|
-| `w.ground({ width, depth, color, x?, z?, y? })` | o piso da cena |
+| `w.ground({ width, depth, color, x?, z?, y?, pedaco? })` | o piso da cena; `pedaco: [x, z]` é obrigatório em chão de centenas de metros visto por câmera de cena (ver "Chão gigante") |
 | `w.patch(x, z, w, d, cor, rotY?, y?)` | retângulo pintado: calçada, quadra, tapete |
 | `w.disc(x, z, raio, cor, y?)` | círculo pintado: lago, praça, canteiro |
 | `w.ring(x, z, raio, largura, cor, y?)` | anel pintado: círculo central da quadra, marca no chão |
@@ -164,13 +164,21 @@ w.clicavel(peca, {
 });
 ```
 O raio testa só o que foi registrado (registre o GRUPO da peça). Toque num
-clicável não vira joystick. Hoje só o laboratório usa — é o jeito "apontar e
+clicável não vira joystick (peça grande no caminho: `soMouse: true`).
+Um LOTE JUNTADO (`fundirComoFundo`) com várias peças dentro é um clicável só:
+`dicaNoPonto: (ponto) => ({ texto, onde })` põe a dica em cima da peça mais
+perto de onde o raio acertou, e o `aoClicar` decide pelo mesmo ponto — é o
+que os enfeites de Natal de perto fazem (`eventos/natal/olharDePerto.ts`: o
+close de câmera de uma peça, com a ficha da tomada e das falas). Hoje só o laboratório usa — é o jeito "apontar e
 clicar", ao lado do "chegar perto e apertar E" do `w.interact`.
 
 ### Efeito de tela, luz do céu e câmera livre
 ```ts
 g.telaComEfeitos({ brilho: { forca: 0.8, raio: 0.42, limiar: 0.92 } }); // null desliga
 g.telaComEfeitos({ pixel: 4 });  // contorno, filme, glitch, rastro, quadrinho, monitor, lente
+g.telaComEfeitos({ lembranca: { segura: 3.2, some: 3.5 } }); // o FLASHBACK: sépia e borda esmaecida que desbota
+                                 // sozinha no relógio do jogo, e o motor tira a fila quando acaba
+g.visorDeFoto(true); await g.baterFoto(); // o visor de câmera e o clique (obturador, clarão, polaroid da tela)
 g.luzDoCeu({ sky, sunColor, sunIntensity, sunDir: [x, y, z] });           // null volta
 g.cameraLivre(new THREE.Vector3(0, 0.5, 0));                               // null devolve a isométrica
 g.goTo('quarto', 'do-computador', 'digital');                              // o véu de tela de computador
@@ -421,6 +429,28 @@ qualquer água nova:
   passa da linha d'água e o chão do mundo esconde o pé. O "chute" faz marola
   pelo `onUpdate` da cena.
 
+## A beira do rio do Villa Lobos: margem que é CONTA, e chão que se pisa o ano inteiro
+
+O rio do fundo do parque (atrás da clareira) tinha uma faixa de calçada de 6 m entre o gramado e a água; o Renan
+pediu a margem natural com uma passarela de madeira, para sempre (`world/beiraDoRio.ts`, montada no `build` do
+parque). O que ela ensinou:
+
+- **A margem é UMA conta** (`beiraDoRio(z)`: três senos): a malha da água (`geometriaDoRio()` troca a do `w.patch`
+  e GUARDA os UVs de 0 a 1 do plano, para o desenho do gelo do Natal continuar no lugar), a areia e a areia molhada
+  (decalques por `mancha(distância, caixa)`), os seixos, as pedras, o taboal, os colisores e a neve do Natal
+  perguntam a ela. A água "é água" onde `x < beiraDoRio(z)`.
+- **Colisor de margem torta é uma fila de círculos** a cada 0,5 m na linha da beira (como o anel do lago), pulando
+  o vão da passarela (lá quem fecha é o guarda-corpo, com caixas), e aberta onde o rio congela.
+- **Passarela é RELEVO**, não andar: `alturaNaPassarela(x, z, congelado)` entra no MESMO `g.relevo` do trapiche (uma
+  função só, que pergunta às duas). O degrau do lado da terra é meia altura; as escadas para a água só existem com o
+  rio congelado (com água, o guarda-corpo é contínuo).
+- **Duas versões da mesma cena, com e sem neve**: a areia é `P.sand`/`P.areiaMolhada`, que a camada da neve troca
+  sozinha (`TROCAS` em `eventos/natal/neveNoParque.ts`); peça que deve ficar sem neve em cima entra em `LIMPAS`.
+- **O que muda o limite de andar para sempre fecha os pontos cegos junto**: abrir o parque até a água abriu também
+  o fundo atrás da boutique, que a câmera não vê — uma sebe fecha ali.
+- **Gelo que não é o rinque nem o lago** (a pista de curling no gramado) se registra em `outrosGelos` na cena
+  (`rio.maisGelo(dentro, gelo)`), e ganha o escorregão e os riscos dos patins como o rinque.
+
 ## Caminho de parque: uma mancha de borda viva (`world/caminhos.ts`)
 
 Caminho feito de `w.patch` colados dá junção em "T" de quina viva e beira de
@@ -458,6 +488,20 @@ pintarCom(w.patch(0, 0, 1, 1, P.asphalt, 0, 0.012, asfalto()), mancha(caminho, C
   principal, e plantava árvore no meio do transversal e da boca do vão.
 - Calçada em volta de prédio é `retanguloRedondo(meiaX, meiaZ, raio)`, no
   lugar do retângulo do `patch`.
+
+## Um RIO: a correnteza em shader e o mundo inteiro pela mesma conta
+
+Os chalés do rio (`scenes/chales.ts`, `docs/CHALES.md`) são o molde de água que CORRE (o lago é o de água parada):
+
+- **o rio é uma curva só** (`world/chales/planta.ts`): `noRio(s)`, `naAgua(s, l)` e `doRio(x, z)` (`s` desce o rio, `l` é o
+  lado). A malha, o shader, o barranco, o piso, os colisores, as pedras, a boia e o castor que nada perguntam a ela;
+- **o chão desce até a água e se pisa no barranco**: o `g.relevo` devolve a altura do terreno, da ponte e das pedras; quem
+  segura é uma corrente de caixas DENTRO da água, aberta só na ponte, nas pedras e no cais (o teste varre tudo e reprova
+  ponto pisável na água);
+- **a correnteza** (`core/aguaDoRio.ts`) anda em `s` e desvia dos obstáculos que a cena declara (`rioDosChales(furos)`), com
+  a esteira de espuma atrás de cada um;
+- **passeio num rio** (`eventos/chales/descerORio.ts`): uma curva no mundo, a tomada escolhida pelo `s`, a câmera que
+  acompanha virando PARADA perto de ponte e parede, e as falas em `GritoNoAr` (a caixa de fala pararia a água).
 
 ## O gelo da praça do Mano: pista pintada, fundura e os riscos da dupla
 
@@ -700,6 +744,9 @@ celular. Abajur e janela são LUZ PINTADA, somada ao que está embaixo
 | `haloDeLampada(tam)` | o brilho macio em volta da cúpula (sprite) |
 | `pocaDeLuz(raio, cor, forca, emPe?)` | o degradê redondo no chão — ou em pé, o leque na parede atrás do abajur |
 | `claridadeDaJanela(larg, alt, centro)` | o retângulo de luz do dia que a janela joga no chão, mais o feixe fraquinho; pendure no pé da parede com o mesmo giro da janela |
+| `tintaDeLuz(cor, forca)` (material, `core/materials.ts`) | a luz numa superfície CLARA (neve): MULTIPLICA o que está embaixo pela cor, no mesmo degradê. Na neve a soma estoura em branco e a poça vira clarão sem cor; a tinta amarela a neve, e uma `luzNoChao` fraca por cima dá o brilho no chão escuro. A noite da foto da turma usa as duas em lote (`eventos/natal/luzDaNoiteNoParque.ts`) |
+| `sombrasDeContato(lista)` (`world/furniture.ts`) | o escurinho macio embaixo de cada móvel, num LOTE só para o cômodo inteiro (um desenho): multiplica o chão por um marrom quente (`P.sombraDeContato`) num degradê de caixa. Assenta o móvel num salão claro (sem ela, a arara e o balcão da boutique boiavam). Meça uns 25% maior que o colisor; em tapete felpudo, `y` de 6 cm (o meio dele estufa e engole a de 3); em peça de borda baixa e boleada (o pódio), não ponha: a mancha aparece por cima. Exemplo: a boutique (`scenes/lojinha.ts`) |
+| a sala nas noites de Natal (`eventos/natal/luzDeNatalDeNoite.ts`) | o exemplo de interior: a árvore dourando o chão e o ar (poça + halo largo e fraco), as velas no tampo e no chão tremulando, o abajur alcançando mais longe; montada apagada, quem acende é a noite |
 
 Duas lições da boutique (segunda reforma):
 
@@ -787,6 +834,16 @@ de camada GRANDE, que enfeita uma cena inteira:
   troca de cor pelos uniformes (`agua.trocarCores`, sem recompilar nada).
   Interação do evento que substitui uma de sempre (a gelatina no lugar do
   "Olhar o lago") desliga a de sempre pelo `id` no fim do `build`.
+- **Ponto do evento em cima de quem fica no mesmo lugar** (o Mano no quiosque,
+  o Cookie na cabine, o Noel no bar): o HUD mostra o ponto mais perto, e com o
+  do evento do lado dos de sempre ele trocava a cada meio passo (o Renan
+  reparou). `umPromptPorPersonagem(w, grupos)` (`eventos/umPromptPorPersonagem.ts`;
+  os do Natal em `eventos/natal/umPromptNoNatal.ts`): com o PASSO do evento
+  esperando só ele aparece; feito, volta o de sempre com UM prompt só, e o E abre
+  uma escolha com o resto (o que o evento deixou de rever entra lá). Calar é o
+  `calado` do `Interactable` — o `enabled` continua da cena. Porta nunca entra.
+  Personagem novo com ponto de evento: uma linha no grupo, e uma no
+  `scripts/umPrompt.mjs`.
 - **Fala que dispara ao passar perto** (os comentários da dupla): uma vez
   por save (`flag`), e só com quem joga ANDANDO — parado, ele pode estar
   numa conversa, e um balão não pode cair por cima de outro.
@@ -838,6 +895,268 @@ de camada GRANDE, que enfeita uma cena inteira:
   commit de antes do evento num `git worktree`, as mesmas cenas com o save
   zerado dão as mesmas malhas (`MALHAS_ANTES` no `halloween.mjs`).
 
+## Coisa grande escondida até ficar pronta: a CHAVE (o Bebito Mobile)
+
+O Renan pediu que o carro, a quest e as viagens só apareçam no jogo quando
+TUDO estiver pronto. O molde é o do Halloween, ao contrário (lá a chave tira
+do jogo o que já existiu; aqui ela segura o que ainda não estreou):
+
+- **Um arquivo de chave** em `src/eventos/` (`BebitoMobile.ts`): a constante
+  (`BEBITO_MOBILE_NO_JOGO = false`), a função que a cena consulta
+  (`bebitoMobileNestaPagina()`: a chave, ou `?bebito` no endereço, e
+  `?semBebito` para forçar desligado) e as FASES da quest (as flags do save).
+- **O que cada endereço liga mora em `eventos/pagina.ts`**: `noEndereco('semNatal')` e `PAGINA_DE_TESTE` (o endereço é o teste de
+  outra coisa, num save à parte). A conta de uma chave nova é `TESTE_DELA || (NO_JOGO && !PAGINA_DE_TESTE && !noEndereco('sem…'))`:
+  assim uma página de teste nunca recebe o evento da outra. E duas coisas grandes ligadas ao mesmo tempo pedem uma ORDEM, dita num
+  lugar só: o Capy só sai de férias com o Natal acabado (`podeViajar`), e o lembrete do diário é um de cada vez (`main.ts`).
+- **`?bebito` usa um SAVE À PARTE** (`SaveState`: `aristory.save.v1.bebito`,
+  que nasce como cópia do de verdade): dá para jogar a quest inteira sem
+  gastar a surpresa nem sujar o save do jogo. O teste confere que o save de
+  verdade não ganhou flag nenhuma.
+- **Cada cena chama o evento em UMA linha**, atrás da chave: a casa troca o
+  destino da porta e chama `surpresaNaSala(w, …)`; o quarto pergunta
+  `presenteDisponivel(g)` antes do deitar de sempre; o parque troca o destino
+  do "Voltar pra casa". Com a chave desligada, nada muda — e o teste abre o
+  jogo SEM `?bebito` e confere isso (porta, cama, save).
+- **A cena nova** (`frente-da-casa`) é registrada sempre, mas só se chega
+  nela pela porta que a chave troca.
+
+### O que a quest do presente ensinou sobre cutscene
+
+- **`g.releasePlayer()` DESTRAVA o jogador.** Numa cutscene que reposiciona o
+  jogador, o `E` voltava a valer no meio da cena e abria a porta da casa.
+  Trave de novo depois de cada um (`porOAri` em
+  `eventos/bebitoMobile/presente.ts`).
+- **O motor não tem "andar até" para o JOGADOR** (só `commandCompanion` para o
+  parceiro). Por isso quem anda sozinho numa cutscene é o parceiro (o Renan
+  indo até a porta), e o jogador muda de lugar NO CORTE da câmera — a troca
+  de tomada esconde o salto. Para virar parado, um giro suave quadro a quadro
+  (o `teleport` gira de estalo).
+- **Cutscene no relógio do JOGO** (`relogioDaCena(w)`: `esperar` e
+  `aCadaQuadro` em cima do `w.onUpdate`), nunca `setTimeout`: o menu pausa de
+  verdade, e o teste acelera por um multiplicador
+  (`ritmoDoPresente.vezes`) — o Chromium sem placa anda a um quinto do
+  relógio.
+- **Câmera de cena (`g.setCameraOmbro`) tem HORIZONTE.** A isométrica nunca
+  mostra o fim do mundo; a de perto mostra — e a rua da casa num gramado
+  vazio parecia maquete. Cena filmada de perto pede fundo: casas, sebe,
+  árvores fechando as pontas da rua, nuvens.
+- **Tomada por cima do ombro**: a câmera atrás e acima de quem olha, mirando
+  o que ele vê (o carro passando na rua). Confira que nenhuma copa de árvore
+  fica entre a câmera e o assunto.
+- **Dois conversando, de perto**: de perfil puro o cabelo tapa o rosto. Vire
+  cada um ~0,6 rad PARA A CÂMERA a partir do "de frente um pro outro" (o
+  jeito de palco), e mande o parceiro olhar para um ponto nessa direção
+  (`holdCompanion`).
+- **Celular em pé**: a câmera de cena vê pouco para os lados. A tomada de um
+  assunto largo (o carro manobrando) recua pela mesma linha quando
+  `innerWidth / innerHeight < 0.8`. Rode o teste com `CEL=1` e olhe.
+- **O parceiro "sai pela porta"** com `g.setCompanionVisible(false)`; a troca
+  de cena o traz de volta sozinho.
+- **Sentado num carro**: `g.ridePlayer(carro.assentos.motorista, new Vector3(0, -0.47, 0), 1, 0)`
+  e `g.poseNoCarro('jogador' | 'parceiro', 'dirigindo' | 'passageiro', volante)`
+  — as mãos acompanham o giro do volante. `null` devolve a pose de sempre.
+
+### Empurrar uma coisa com alguém em cima (o carrinho do aeroporto)
+
+`g.empurrarCarrinho({ frente: [0.78, 1.19], raio: 0.33, passo: 1.15, valem: ['id-do-ponto'], aoAndar, aoBater })` põe um corpo
+comprido na frente de quem joga (círculos na linha do olhar, a `frente` em metros a partir dele) e `null` larga. O carrinho que se
+vê é da cena: `aoAndar(v, dt)` o põe na frente de quem empurra a cada passo. Quem vai em cima é o parceiro (`g.rideCompanion` numa
+âncora do carrinho e `g.poseNoCarro('parceiro', 'carrinho', farra)`; sem pose, ele fica EM PÉ com as pernas dentro do chão), as mãos
+na barra são `g.lavarNaCena('jogador', 'empurrar')`, e o T se trava com `g.bloquearTroca`. O carrinho parado tem colisor: tire de
+`w.colliders` enquanto ele anda. O teste dirige 9000 passos sorteados e mede as quinas contra os colisores (`SO=carrinho`); não use
+`debugPlace` no meio, que arranca o parceiro da âncora.
+
+**Corrida com ele** (`eventos/aeroporto/corridaDeCarrinho.ts`): a pista é uma curva fechada em arquivo sem three, com a folga de cada
+lado MEDIDA nos colisores de verdade na largada (`pista.medir`); quem corre contra a dupla é uma conta (`Rival`) que escreve a posição, e
+o corpo dele entra em `w.colliders` (a dupla bate nele, e ele cede quando está atrás). O escorregão é a `pirueta` do carrinho: roda e
+acaba na pose em que começou, que é a que cabia. Peça ALTA entre a pista e a câmera esconde quem corre (a cabine de fotos saiu do
+lugar por isso). Narração de corrida não vai no `toast`, que empilha e tapa a tela: é a `fala` do `g.painelDaCorrida`, uma linha que troca.
+
+### Uma cena que se DIRIGE (a viagem de carro)
+
+A estrada do Bebito Mobile (`scenes/viagemDeCarro.ts`) é o molde de cena em
+que quem joga não anda: pilota. O que ela ensinou:
+
+- **O mundo sai de uma CONTA, e não de coordenadas**: a pista é uma curva
+  (`eixoDaRota`, duas ondas de seno com as pontas retas) e tudo o que mora
+  nela é posto por `naPista(s, l)` — `s` o quanto se andou, `l` o lado. Peça
+  de pista curva é FITA costurada por essa função (`world/estrada.ts`), e não
+  caixa comprida. O carro guarda só `s`, `l` e a velocidade.
+- **A rota é sorteada por SEMENTE, num arquivo sem three**
+  (`eventos/bebitoMobile/rota.ts`): o teste confere as regras em trezentas
+  rotas sem abrir navegador para cada uma, e uma viagem reprovada se repete
+  pela semente (`?viagem=ida,renan,7`).
+- **O manche de quem dirige é o `g.olharLivre()`** (o manche cru: chega com
+  o jogador travado) e a buzina é o `g.acaoCrua()` (o E cru, que cala com
+  fala na tela). O jogador fica travado e sentado o tempo todo.
+- **Os dois sentam no PRIMEIRO QUADRO, não no `build`**: o motor põe a dupla
+  no ponto de chegada DEPOIS de montar a cena e desfaz qualquer carona — quem
+  sentasse no `build` aparecia em pé no meio da estrada.
+- **Câmera de perseguição**: o `setCameraOmbro` atrás e acima do carro, o
+  olho alcançando o alvo com `1 − e^(−7·dt)` (sem tranco nas curvas) e o
+  olhar mirando a pista 8 m à frente — a curva aparece antes de chegar. No
+  celular em pé ela recua e sobe.
+- **Ninguém é atropelado nunca**: o que fecha a pista (bicho na faixa,
+  vermelho, cavalete, traseira do ônibus) vira um LIMITE em `s` que a frente
+  do carro não passa; se a freada que falta passa de ~12 m/s², o carro freia
+  SOZINHO e conta um "susto". O jogo é passeio: nada volta para o começo.
+- **Os avisos são do painel** (`g.painelDaViagem`, no alto: os corações, o
+  carrinho no trilho até o destino e o aviso do momento) e os comentários da
+  carona vão no `g.toast` — a fala de verdade (`g.say`) pararia o carro.
+- **O mundo só desenha o que está perto**: trechos de 40 m, cada um um grupo
+  juntado como fundo; a cena liga o `visible` dos que estão de 22 m para trás
+  a 160 m para a frente (a névoa fecha em 165).
+- **A cena guarda um gancho para o teste** (`depuracaoDaViagem`: a pressa do
+  relógio, o piloto automático, a câmera e o `naPista`) — o piloto
+  automático segue os corações, freia na lombada e para nas faixas, e é com
+  ele que o `scripts/viagem.mjs` atravessa a viagem inteira.
+- **Gente conhecida na estrada** (a turma da escola, `eventos/bebitoMobile/escolaNaEstrada.ts`,
+  `docs/VIAGEM-ESCOLA.md`): o personagem é o de sempre (a classe dele, de
+  serviço, com `irPara`), dentro de um QUADRO que atravessa a pista (`+Z` de
+  uma calçada à outra, o `+X × lado` virado para o carro). Cinco lições:
+  - **na estrada, cresça o bicho**: com a câmera de perseguição, no tamanho
+    da escola a pelúcia some (o Gatito vai com 1,6×, a Valentina com 1,3×);
+  - **"chegou" é a promessa do `irPara` resolvida**, nunca "parou de
+    andar": o Gatito pula, e entre um pulo e outro ele fica parado — a fila
+    saía com ele ainda no meio do caminho;
+  - **quem guarda a faixa fica na faixa da DIREITA** (a de quem dirige) e
+    do lado de onde o carro vem; a fila passa atrás dele;
+  - **personagem não fundido pesa** (as juntas mexem cada uma por si):
+    desenhe a turma só entre 165 m à frente (a névoa já apagou) e 40 m atrás
+    — some sem ninguém ver. Com 110 m o ensaio "nascia" no meio da névoa;
+  - do lado da escola tem muro e grade: o que precisa ser visto (o estúdio
+    da Valentina) vai para o lado aberto da pista.
+
+### Um destino que se VÊ chegar (o aeroporto, `eventos/aeroporto/naEstrada.ts`)
+
+Os últimos 350 m da viagem até o aeroporto são o molde de estrada com destino grande e coisa acontecendo no céu:
+
+- **O pedaço novo mora num QUADRO dele** (`world/aeroporto/avenidaDoAeroporto.ts`: `x` o lado, `z` os metros até o fim) e a
+  viagem chama UMA classe. A volta é o mesmo quadro virado (`rotation.y = π`), e o trecho é RETO: é a reta que deixa ver longe.
+- **A névoa abre ali**: `g.nevoaAte(perto, longe)` a cada quadro, misturando com o quanto o carro já entrou (165 → 340 m). Sem
+  isso o terminal nasceria no meio do nada.
+- **O que acontece no céu espera o carro PARAR.** O avião pousa enquanto a Dona Preguiça atravessa a faixa: é quando quem dirige pode
+  olhar. O que vem depois parte de um ACONTECIMENTO (o outro decola quando o primeiro toca o chão), nunca de um tempo cravado: no
+  celular a mesma cena dura menos.
+- **O alto da tela é do painel e das falas, e é por ali que o avião entra**: enquanto ele passa, o aviso some (`ceuLivre`) e a carona
+  comenta DEPOIS. Fale do que já se viu, e não por cima do que está acontecendo.
+- **Som, vento e tranco caem no ENCONTRO, e não numa hora marcada**: `avioes.falta` são os segundos até ele passar por quem está na
+  estrada (a distância pela velocidade dos dois). Parado na faixa é o zero do relógio; de frente, na volta, eram 3,5 s depois, e o som
+  chegava ao auge com o avião ainda longe.
+- **A câmera se inclina para o assunto, e não larga o carro**: um peso (`atencao()`) mistura o olhar com o avião da vez, mais forte com o
+  carro parado, com limite de ângulo.
+- **Meça o que o jogador vê, em segundos e em tela**: o `scripts/viagemAeroporto.mjs` projeta a caixa do avião a cada quadro e diz quanto
+  tempo ele apareceu e de que tamanho. Foi a medida, e não a foto, que mostrou a decolagem com 4 s no celular.
+- **Nada baixo por cima da pista**: a lente vai a 4,7 m (em pé, 6,4). Pórtico e placa suspensa com o vão a partir de 7 m, e placa de frente
+  para quem dirige é `rumoEm(s) + π`.
+- **Planta de beira de estrada tem duas versões** (`jardimPremium.ts`): a de perto e a de longe, trocadas a 46 m por trecho.
+
+### Chão gigante: a grama que comia o asfalto
+
+Um chão de centenas de metros feito de DOIS triângulos perde a conta de profundidade na câmera de cena (perspectiva, de perto): num
+ângulo a cada oito a grama aparecia por cima do deque e do asfalto. O ângulo de foto pode passar limpo e o do lado falhar. A cura é
+`pedaco: [x, z]` no `w.ground`, que corta o chão em quadros (a mesma imagem): 30 × 10 na estrada, 18 × 18 no estacionamento. Para achar,
+fotografe a mesma tomada com o chão ligado e desligado, girando a câmera de pouco em pouco, e compare o miolo do decalque.
+
+### O sol de uma cena, a água que reflete e as nuvens
+
+- **O motor não lê o `sunDir` do `ambient`.** Quem vira o sol é o `g.luzDoCeu({ sunDir })`, no primeiro quadro, e quem mexer na luz depois
+  tem que devolver o MESMO `sunDir`. O coração de sol da vaga (a cobertura com um furo) depende disso.
+- **`EspelhoDagua`** (`core/espelhoDagua.ts`): lâmina parada que reflete o mundo de verdade, na isométrica e na de cena. Só reflete o que foi
+  marcado com `refletir(obj)`, num quadro sim e outro não; a dupla entra pela marca `userData.gente`. O que mora só na
+  `CAMADA_DO_REFLEXO` (as nuvens da água) não aparece no mundo.
+- **`NuvensAoLonge`** (`world/aeroporto/nuvensAoLonge.ts`): o anel começa a 165 m de quem olha. A isométrica fica a 60 m do alvo, e nuvem a
+  menos de 150 m entra no quadro dela por dentro.
+
+### Um minigame CALMO com câmera de cena (a pescaria dos chalés, `eventos/chales/pescaria.ts`)
+
+- **As regras são uma classe sem three** (`minigames/pescaria/`: `passo(dt, mu, mv)`, os `avisos` que a cena consome), com um
+  piloto por jeito de jogar: o teste sem navegador prova que a calma rende mais que a pressa.
+- **O manche** é o `g.olharLivre()` girado pela câmera da tomada (a seta vai para onde a TELA mostra), e o E cru
+  (`g.acaoCrua()`) só vale lido DENTRO do quadro — numa promessa entre quadros ele já passou.
+- **No celular em pé o campo muda de forma**, e não só a câmera: o poço é mais comprido e mais estreito (`POCO_EM_PE`), com a
+  mesma conta de rendimento conferida. Os botões que não servem ali somem por uma classe no `body` (`pescando`).
+- **Prêmio no save na hora em que aparece**, e a memória (o aviso no alto) só no fim, para não tapar o placar.
+
+### Duas perguntas seguidas
+
+`g.ask` atrás de `g.ask` ("Ir de carro?" e logo "Quem dirige dessa vez?")
+respondia a segunda sozinha: o clique no botão da primeira ainda subia até a
+caixa da fala depois que a segunda já tinha aberto, e com o botão fora da
+página o filtro do `.closest('.escolhas')` não reconhecia mais o clique.
+Hoje o botão de escolha para o clique (`stopPropagation`, `ui/Ui.ts`); se
+aparecer de novo em outra caixa de escolha, é esse o caminho.
+
+### Primeira pessoa DENTRO do carro (`eventos/bebitoMobile/cameraDeDentro.ts`)
+
+O carro por dentro (`docs/BEBITO-MOBILE-DENTRO.md`) é o molde de câmera de primeira
+pessoa que anda junto com uma peça:
+
+- **O olho é a CABEÇA de quem joga** (`g.cabecaDe`, um passo à frente): acompanha o
+  banco, as molas e a escala do carro sem conta nenhuma, e o filtro de ~14/s tira o
+  solavanco sem tirar o balanço. A cabeça dele some (`g.mostrarCabeca`: o cabelo, o rosto
+  e o chapéu — o corpo e as mãos ficam) e volta ao desligar e em toda troca de cena.
+- **O olhar é um ÂNGULO ACUMULADO** com limite (o pescoço da roda gigante): `giro` e
+  `altura`; deitado de barriga para cima o repouso é olhando o teto.
+- **A câmera DESLIZA**: `ligar(tomadaDeFora, seg)` mistura da tomada de fora (fixa, ou uma
+  função que se refaz a cada quadro, como a perseguição da estrada) até o olho, e
+  `desligar` volta. Começar pelo enquadramento da isométrica evita o corte seco.
+- **Quem entra, entra DESLIZANDO**: `g.ridePlayer(âncora, local, 1, facing)` a cada quadro
+  com o `local` interpolado (da porta para o banco, sentando no meio) — o jogador "entra" no
+  carro sem animação nova no rig.
+- **O que acompanha a câmera** (o celular na mão): `anexar(obj, { frente, baixo, direita })`.
+- **Cena que se DIRIGE ganha uma visão de passageiro** (`scenes/viagemDeCarro.ts`): o
+  piloto automático de jogo (gentil: na faixa dele, sem perseguir os corações) tem que
+  rodar MESMO com uma fala ou um menu na tela — o `livre` (sem fala) só vale para o manche
+  de quem joga. **O 👀 muda apenas a câmera, nunca o motorista ou os bancos**:
+  `jogadorDirige` é constante e a câmera aponta para a carona real. A cena do Noel
+  na rota do clube também preserva os dois assentos e restaura a visão anterior.
+- **Viagens ao clube** (`docs/VIAGEM-CLUBE.md`): a pista, o piloto e a chegada
+  são compartilhados com a rota casa/parque. Use `destinoDaRota` para o destino
+  e `localDoBebito` para onde o carro está (garagem/parque/clube); não teste só
+  a flag antiga do parque, senão o carro aparece também na garagem quando está
+  no clube. Noel, rega e onda verde têm módulos próprios. A chegada transitória
+  não repete ao recarregar; o pedido salvo conserva motorista/destino na estrada.
+
+### Fundo de cena: uma vizinhança leve
+
+A rua da casa do Ari tem oito casas vizinhas, sebes e cinquenta árvores.
+Solta, a cena desenhava 933 objetos por quadro; ficou em 339 (e em 306
+depois que as plantas do jardim viraram lotes por espécie):
+
+- o que é enfeite parado entra num `THREE.Group` e passa por
+  **`fundirComoFundo(grupo)`** (`world/fundir.ts`), que apaga as fronteiras
+  de dentro e junta tudo por material. Um `canteiro()` solto são cem
+  bolinhas, cem desenhos; dez canteiros no mesmo grupo viram meia dúzia;
+- **um grupo por pedaço do mapa** (o jardim; cada lado da rua, à esquerda e
+  à direita): grupo único nunca sai da tela, e é desenhado sempre;
+- a peça repetida de fundo tem uma **versão leve do mesmo molde**
+  (`fachadaDaCasa({ …cores, vizinha: true })`: porta lisa, sem lampião);
+- tracinho repetido no chão (a faixa da rua) é UM `w.patch` com a geometria
+  trocada por um `mergeGeometries` dos tracinhos — decalque não entra no
+  `fundir`.
+
+### Muro do lado da câmera, e portão que abre sozinho
+
+A frente da casa do Ari tem um muro de 1,35 m na frente e no lado direito —
+os dois lados DA CÂMERA. O que isso cobra:
+
+- **o que é baixo fica longe dele**: o muro esconde tudo o que tem menos de
+  um metro e está a menos de ~1,5 m atrás dele. Junto ao muro vai só o que é
+  alto (capim de pluma, que aparece por cima); flor baixa fica do lado da
+  casa e da mureta;
+- **a face que se vê é a de FORA** (a da rua e a do vizinho): é nela que a
+  hera cai mais;
+- **portão automático** (o social gira, o da garagem corre): a cena compara a
+  distância de quem joga no `w.onUpdate` e interpola. O que fecha passagem
+  tem COLISOR QUE LIGA E DESLIGA — um `Collider` guardado, posto e tirado de
+  `w.colliders` conforme a folha (o da garagem só vale com ela quase
+  fechada, e ela só fecha com todos longe: ninguém fica preso no vão);
+- **cutscene manda no portão por um comando da cena** (`portao(true)` no
+  palco da chegada do carro), e devolve no fim — a cutscene não conhece a
+  folha nem o colisor.
+
 ## Regras da casa
 
 1. **Cor sempre da paleta** (`src/palette.ts`). Se falta uma cor, adicione lá.
@@ -885,9 +1204,37 @@ de camada GRANDE, que enfeita uma cena inteira:
 12. **Porta em mureta: o vão vai até o chão, e a parede fecha em cima.** A
    porta da rua da casa do Ari ficou com a mureta baixa da frente correndo
    POR BAIXO dela (um degrau de 45 cm atravessando a soleira, visto girando a
-   câmera) e sem nada acima do batente. O certo: a mureta em dois trechos, dois
-   pedaços de parede alta ladeando o vão, e um bloco só de malha (sem colisor)
-   em cima da porta. Ver a porta da rua em `scenes/casa.ts`.
+   câmera) e sem nada acima do batente. O certo: a mureta acaba onde a parede
+   alta começa, e a parede alta é UMA forma só com o vão da porta recortado até
+   o chão. Ver `world/paredeDaRua.ts`.
+13. **A casa de dentro é a de fora (a porta da rua no MEIO e as duas janelas).**
+   Pedido do Renan: a fachada de `frenteDaCasa` tem a porta no meio e uma
+   janela de cada lado (`±2,75`), e a sala tinha a porta num canto e uma janela
+   só. A parede da frente da sala (`paredeDaRuaPorDentro`, 9,4 m, a mesma
+   largura da fachada) é uma forma com o vão da porta e os dois FUROS de
+   janela, com caixilho, cruz, peitoril e cortina. É a parede que fica do lado
+   da câmera, vista DE TRÁS: o vidro é de UMA FACE SÓ, virada para dentro
+   (`flat` de lado único, o plano girado meia volta). Visto da câmera ele não
+   existe e o furo fica aberto; visto de dentro (Q/R) ele aparece como um véu.
+   **Isso não é a "peça translúcida" descartada acima**: aquela desbotava pela
+   posição da dupla; esta é a peça que nasce assim, sempre igual. O peitoril a
+   1 m esconde só 1,5 m de chão atrás da parede, e o cabeçalho (2,25 a 2,6) só
+   uma faixa estreita: pela janela dá para ver o miolo da sala. **Depois o Renan
+   pediu a parede mais BAIXA** (e ainda com as janelas à vista): ela é
+   ESCALONADA — alta (2,4 m) só em volta da porta (±1,4), baixa (1,7 m) nas
+   asas, onde a janela é um ENTALHE aberto em cima (do peitoril, a 65 cm, até o
+   topo da parede, 1,7 m): sem parede por cima da janela — o vidro e o caixilho
+   de cima são a última coisa (o Renan: "tire a parede de cima da janela e
+   continue a janela até a mesma altura de onde estava a parede"). O peitoril
+   esconde 1 m de chão atrás dela, e não 1,5. Quando uma
+   parede alta fica do lado da câmera, o furo de janela com vidro de uma face é
+   o jeito de ela não fechar a sala. A porta foi de `x = 3,4` para `0`: o que
+   dependia dela (a entrada `da-rua`, a saída, o capacho, o abajur que ficava
+   na linha da porta, a cutscene do Renan saindo) foi junto.
+
+   Dependência de posição de porta em cutscene: `surpresaNaSala` aceita `ficam`
+   (onde o Ari espera) para a cena de dentro não depender de uma conta a partir
+   da porta.
 
 ## Depurar posição
 
@@ -913,3 +1260,104 @@ node scripts/smoke.mjs /tmp/aristory   # tira as fotos e checa erros de console
 ```
 Olhe as imagens. Confira: dá pra andar sem travar, os prompts aparecem, nada
 flutuando no ar, nada atravessando parede. Veja `.claude/skills/aristory-testar`.
+
+## Cutscene com OS TRÊS trabalhando (o mutirão da lavagem do ônibus)
+
+`eventos/mutiraoDaLavagem.ts` é o molde de cutscene em que a dupla FAZ uma coisa com um personagem, num lugar fixo:
+
+- **Trocar de lugar por baixo da tela escura** (`g.escurecerTela(true)` → `releasePlayer`/`releaseCompanion` →
+  câmera → `escurecerTela(false)`): sem o motor de "andar até", o corte é o que esconde o salto.
+- **A câmera vem do lado em que a ação APARECE**: a esponja vai na mão direita, que de frente para a lataria fica no
+  lado −X de quem esfrega — pelo lado do nariz do ônibus, o corpo dele tapava a esponja e a espuma. A tomada é pelo
+  lado da traseira, perto, e recua no celular em pé.
+- **Quem segura a mangueira MIRA pelo motor**: `g.mirarJogador(ponto)` ou `g.holdCompanion(x, z)` a cada quadro, e o
+  jato sai da `ponta` da pistola (um `Object3D` com nome dentro do que vai na mão) na direção dela — a água segue o
+  corpo, e não o contrário.
+- **Tudo no relógio do jogo** (`relogioDaCena`): cada pedaço é uma promessa que um `aCadaQuadro` resolve; a fala
+  (`g.say`) não para o mundo, então a água, as bolhas e a sacudida continuam enquanto alguém fala.
+- **Devolver tudo**: as mãos (`segurarNaCena(id, null)`), as poses, a mira, a câmera, a mangueira no chão, a poça no
+  tamanho de antes e o Gatito de volta à esponja; o prompt fica desligado enquanto o mutirão dura.
+
+## Cutscene de BICHO DE VEÍCULO que desce e anda (o desfile da Valentina na escola)
+
+`eventos/bebitoMobile/desfileDaValentina.ts` é o molde de um veículo que chega, cujo motorista e passageira DESCEM,
+fazem uma coreografia no mundo e voltam:
+
+- **Tirar o bicho do carro é `w.root.attach(bicho.group)`** (guarda a posição no mundo); voltar é
+  `carro.lata.attach(...)` e repor a posição do banco. A pose de veículo (`aoVolante`) vira `null` fora dele.
+- **Quem atualiza o bicho é o carro, dentro ou fora**: a limusine só atualizava o Pietro com `aoVolante` ligado, e
+  fora do carro o `irPara` dele nunca chegava (o desfile travou no porta-malas). Bicho de veículo: `update` sempre.
+- **Pular do banco para o chão** é um arco no relógio da cena (`pular`), por cima da porta.
+- **O relógio da cutscene** é uma lista de tarefas com duração (`animar(dur, f)` devolve uma promessa), tocada num
+  `w.onUpdate` só, no `ritmoDoPresente` (o teste acelera); a câmera persegue a tomada pedida (`filmar`).
+- **Começar depois de outra cena com câmera**: a chegada animada do Bebito ganhou `aoConcluir` (chamado depois de
+  devolver a câmera e os controles); começando no `aoEstacionar`, as duas brigariam pela câmera.
+- **Objeto que passa de mão** (o rolo do tapete) mora FORA da junção da peça, com nome, e troca de pai com `attach`.
+
+## Foto de GRUPO com câmera de cena (a foto da turma na árvore, `eventos/natal/fotoNaArvore.ts`)
+
+- **Escolha o RUMO da foto pela planta, não pela isométrica**: do lado da câmera de sempre, um banco e um poste
+  ficavam entre a lente e a turma. Liste o que tem colisor em volta (postes, bancos, lixeiras) e escolha a direção em
+  que a linha da lente fica livre — ali a alameda, com os bancos dos lados e a roda gigante ATRÁS da árvore (a estrela
+  caiu no meio do aro).
+- **Meça cada um antes de arrumar** (`Box3` da altura e da largura): três fileiras em arco, os altos atrás e nas
+  pontas, a dupla bem no meio da da frente (a fileira escorrega até ela cair no rumo, mesmo com alguém sobrando numa
+  ponta). A lente recua até caber todo mundo e a estrela, e o celular em pé pede mais.
+- **"Um pouco mais de cima"** (o Renan): a lente a 2,6 m (o tripé com a coluna do meio esticada) e mirando um tico
+  abaixo dela — as fileiras de trás aparecem por cima das da frente, e o que é baixo na frente (banco, lixeira) sai
+  do caminho.
+- **Três tomadas**: a arrumação DE PERTO (a turma grande na tela, com a árvore atrás), por cima do ombro do tripé (o
+  tripé e o fotógrafo na frente, a turma lá atrás) e a da LENTE, que é a foto. A foto é a tela de verdade
+  (`g.fotografarATela`), e o cartão recorta 4 por 3 em volta da turma e da árvore.
+
+
+## Chão que ANDA, andar de cima e vidraça (o aeroporto, `docs/VIAGEM-DOS-BEBITOS.md`)
+
+- **`g.correnteza((x, z) => ({ x, z }) | null)`**: a velocidade que o chão empresta a cada um onde está (a esteira de andar
+  da sala de embarque). As paredes continuam segurando; morre com a troca de cena.
+- **Interior no alto, com o mundo embaixo**: a sala fica em `y = 0` e o pátio em `CHAO_DO_PATIO` (`world/aeroporto/patio.ts`,
+  malha própria, não `w.patch`). Do lado da câmera o prédio precisa do andar de baixo (`embasamento`) e do chão dando a
+  volta, senão a sala boia no céu. Horizonte e torre só aparecem nas tomadas de cena, mas sem eles a vidraça dá num vazio.
+- **Vidraça ao fundo (`−Z`)**: vidro que não grava profundidade, montante a cada 3 m; o que está lá fora (os aviões) vira
+  o fundo da sala na câmera de sempre. Antes de fixar uma tomada, confira se um montante não cai no meio do assunto.
+- **`CameraDePerto`** (`eventos/aeroporto/ajudantes.ts`): `ir`/`voltar` deslizando no relógio do jogo; se a linha entre duas
+  tomadas atravessa um prédio, corte com `escurecerTela`.
+
+## Dentro de um veículo que voa (o avião, `scenes/dentroDoAviao.ts`)
+
+- **Casinha de boneca de TUBO**: uma conta só (`secao(x)`, `lateral(x, y)` em `world/aeroporto/cabineDoAviao.ts`) dá a parede, o piso,
+  a lataria e o corte; o lado da câmera é cortado a 42 cm, com a espessura à mostra. O corredor fica com 1,3 m entre os colisores.
+- **O veículo fica parado e o mundo anda** (`ForaDoAviao`: portão, pista, nuvens; um grupo visível de cada vez, textura com
+  `offset` e um laço de 24 m). A tomada de fora troca: o chão fica, o avião inteiro sobe, e o interior inteiro se esconde.
+- **Tomada de quem está sentado**: de frente, por cima do encosto da fileira de diante, mirando BAIXO (a caixa de fala cobre o
+  terço de baixo da tela). De lado, uma cabeça tapa a outra.
+- **Corte e deslize são coisas diferentes** na `CameraDePerto`: `cortar(tomada)` é neste quadro e CANCELA o deslize que estava no
+  caminho (dois `ir` ao mesmo tempo brigam pela lente); `ir` desliza. Corte quando a linha reta passa por dentro de alguém.
+- **A ação tem que aparecer, e não as costas de quem age**: a tomada das duas manetes é de DENTRO do painel, olhando para trás.
+  Procure o ângulo com a pose parada antes de animar. No celular em pé, `fovEmPe` e `deEmPe` (a câmera em outro lugar).
+- **Mundo de fora trocado por baixo de uma nuvem**: o `nublar(k)` põe um véu branco colado na lente; no branco cheio a pista vira céu.
+- **Turbulência** é a tomada que treme (`CameraDePerto.tremer`), com o mundo de fora balançando junto.
+- Cena que muda de estado no meio (chão ↔ ar) recarrega a si mesma por baixo da tela escura: quem está onde se decide no `build`.
+
+## Conversa sentada com câmera de cena: o celular em pé (a casa grande dos chalés)
+
+A `CameraDePerto` recua a tomada sozinha no celular em pé, a menos que ela seja `fixa`. Com gente sentada de frente uma para a outra, o
+recuo põe a câmera DENTRO da cabeça de quem está atrás dela — no computador fica perfeito, no celular é um borrão. Toda tomada com alguém
+atrás é `fixa: true`; se o assunto é largo (os dois nas poltronas), o celular ganha a dele, de lado (`get dupla()` com `emPe()`, em
+`eventos/chales/dentroDaCasaGrande.ts`). E fotografe a conversa inteira com `CEL=1`, fala por fala: foto de uma fala só não pega.
+
+## Estrada que não acaba, veículo com câmera, e o lugar pequeno (o aeroportinho)
+
+- **A estrada é um AZULEJO** (`world/aeroportinho/estradinha.ts`): 162 m montados uma vez e postos em cópias à frente; a curva é
+  uma conta PERIÓDICA (`eixo(s)`), então a emenda não existe, e o carro só anda em `s`. O que é da mata vai em terços do azulejo,
+  para o que ficou atrás da câmera não ser desenhado.
+- **Nunca `g.escurecerTela(false)` depois de um `g.goTo`**: ele já tem o véu dele, e tirar o véu na mão mostra a cena velha por um
+  terço de segundo.
+- **Balcão com bicho baixinho pede CAIXOTE** (e o pulinho para subir): sem ele só aparecem os olhos.
+- **Close de ler (placa, livro, foto)**: a dupla vai para um canto livre FORA do quadro. Ache o canto por conta (os pontos livres
+  de colisor fora do cone da lente), e não no olho.
+- **Celular em pé com três em cena**: a tomada recua (`deEmPe` na `Tomada`); só abrir a lente deforma e ainda corta.
+- **Passagem que é regra** (a cidade só pelo terminal): a varredura do teste sai de um lado e confere que NÃO alcança os prompts do
+  outro. Foi assim que apareceu o vão atrás do prédio.
+- **Cena que começa ao cruzar um lugar**: a conta é pela posição a cada quadro, só com quem joga solto, e a flag de "já foi" vem no
+  fim da cena.

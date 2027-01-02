@@ -83,6 +83,7 @@ function salaDeAula(f: FichaDaSala): SceneDef {
     subtitle: f.subtitle,
     ambient: LUZ_DA_ESCOLA,
     spawn: { x: SALA.portaX, z: 3.1, facing: Math.PI },
+    figurinos: true,
     entries: { 'do-saguao': { x: SALA.portaX, z: 3.1, facing: Math.PI } },
 
     build(w) {
@@ -367,6 +368,7 @@ export const escolaDescanso: SceneDef = {
   subtitle: 'cinco minutinhos entre uma aula e outra',
   ambient: LUZ_DA_ESCOLA,
   spawn: { x: 3.2, z: 2.6, facing: Math.PI },
+  figurinos: true,
   entries: { 'do-corredor': { x: 3.2, z: 2.6, facing: Math.PI } },
 
   build(w) {
@@ -494,6 +496,7 @@ export const escolaProfessores: SceneDef = {
   subtitle: 'só professores (e gatinhos)',
   ambient: LUZ_DA_ESCOLA,
   spawn: { x: 3.2, z: 2.6, facing: Math.PI },
+  figurinos: true,
   entries: { 'do-corredor': { x: 3.2, z: 2.6, facing: Math.PI } },
 
   build(w) {

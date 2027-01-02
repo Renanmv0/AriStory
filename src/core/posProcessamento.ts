@@ -76,6 +76,13 @@ export interface EfeitosDeTela {
   monitor?: boolean;
   /** LENTE (passe próprio): aberração cromática nas bordas e vinheta */
   lente?: number;
+  /**
+   * LEMBRANÇA (passe próprio): o FLASHBACK — sépia quente, a borda clareando
+   * como sonho, a imagem ondulando de leve e um véu suave. Ele SOME SOZINHO:
+   * fica inteiro por `segura` segundos e desbota em `some` segundos; desbotado,
+   * o `Game` desliga a fila (o celular para de pagar o passe).
+   */
+  lembranca?: { segura?: number; some?: number };
 }
 
 // ------------------------------------------------------- os passes próprios
@@ -140,6 +147,47 @@ const SHADER_FILME = {
       c *= mix(0.42, 1.0, smoothstep(0.78, 0.3, r));
       // a lâmpada do projetor: um tremor de 3% e nada mais
       c *= 0.97 + 0.03 * sin(uTempo * 41.0) * sin(uTempo * 7.0);
+      gl_FragColor = vec4(c, 1.0);
+    }
+  `,
+};
+
+/**
+ * A LEMBRANÇA (o flashback): a imagem lida em cinco pontos em volta (um véu de
+ * sonho, mais forte longe do centro), sépia quente, a borda CLAREANDO em vez de
+ * escurecer (lembrança é luz, não sombra), e uma ondulação lenta na horizontal.
+ * Tudo multiplicado por `uForca`: em 0 é a imagem de sempre, pixel por pixel.
+ */
+const SHADER_LEMBRANCA = {
+  name: 'Lembranca',
+  uniforms: {
+    tDiffuse: { value: null },
+    uForca: { value: 1 },
+    uTempo: { value: 0 },
+  },
+  vertexShader: VERTICE_DE_TELA,
+  fragmentShader: /* glsl */ `
+    uniform sampler2D tDiffuse;
+    uniform float uForca;
+    uniform float uTempo;
+    varying vec2 vUv;
+    void main() {
+      vec2 d = vUv - 0.5;
+      float r = length(d);
+      vec2 uv = vUv + vec2(sin(vUv.y * 18.0 + uTempo * 2.2) * 0.0035, 0.0) * uForca;
+      vec3 c = texture2D(tDiffuse, uv).rgb;
+      // o véu: quatro leituras em cruz, mais abertas na borda
+      float a = (0.002 + r * 0.012) * uForca;
+      vec3 veu = (texture2D(tDiffuse, uv + vec2(a, a)).rgb + texture2D(tDiffuse, uv + vec2(-a, a)).rgb
+        + texture2D(tDiffuse, uv + vec2(a, -a)).rgb + texture2D(tDiffuse, uv + vec2(-a, -a)).rgb) * 0.25;
+      c = mix(c, veu, smoothstep(0.12, 0.55, r) * uForca);
+      float l = dot(c, vec3(0.299, 0.587, 0.114));
+      vec3 sepia = vec3(l) * vec3(1.1, 0.93, 0.72) + vec3(0.03, 0.015, 0.0);
+      c = mix(c, sepia, 0.85 * uForca);
+      // a borda clara, como foto antiga esmaecida
+      float borda = smoothstep(0.3, 0.78, r);
+      c = mix(c, vec3(1.0, 0.95, 0.86), borda * 0.62 * uForca);
+      c *= 1.0 + 0.025 * sin(uTempo * 23.0) * uForca;
       gl_FragColor = vec4(c, 1.0);
     }
   `,
@@ -225,6 +273,7 @@ export class PosProcessamento {
   private contorno: OutlinePass | null = null;
   private filme: ShaderPass | null = null;
   private monitor: ShaderPass | null = null;
+  private lembranca: { passe: ShaderPass; segura: number; some: number; t: number } | null = null;
   private tempo = 0;
   /** o que está ligado agora; serve aos testes e ao `ativo` */
   private atual: EfeitosDeTela | null = null;
@@ -250,6 +299,18 @@ export class PosProcessamento {
 
   get efeitos(): EfeitosDeTela | null {
     return this.atual;
+  }
+
+  /** a força da lembrança agora (1 inteira, 0 desbotada; `null` sem ela) */
+  get forcaDaLembranca(): number | null {
+    return this.lembranca ? (this.lembranca.passe.uniforms.uForca.value as number) : null;
+  }
+
+  /** a lembrança já desbotou, e ela era o único efeito: a fila pode ir embora */
+  get lembrancaAcabou(): boolean {
+    if (!this.lembranca || !this.atual) return false;
+    const soEla = Object.keys(this.atual).every((k) => k === 'lembranca');
+    return soEla && this.lembranca.t > this.lembranca.segura + this.lembranca.some;
   }
 
   /**
@@ -337,6 +398,12 @@ export class PosProcessamento {
 
     if (efeitos.glitch) por('glitch', glitchConsertado());
 
+    if (efeitos.lembranca) {
+      const passe = new ShaderPass(SHADER_LEMBRANCA);
+      por('lembranca', passe);
+      this.lembranca = { passe, segura: efeitos.lembranca.segura ?? 2, some: efeitos.lembranca.some ?? 3, t: 0 };
+    }
+
     if (efeitos.monitor) {
       const passe = new ShaderPass(SHADER_MONITOR);
       por('monitor', passe);
@@ -357,6 +424,12 @@ export class PosProcessamento {
     if (this.contorno) this.contorno.renderCamera = camera;
     if (this.filme) this.filme.uniforms.uTempo.value = this.tempo;
     if (this.monitor) this.monitor.uniforms.uTempo.value = this.tempo;
+    if (this.lembranca) {
+      const l = this.lembranca;
+      l.t += dt;
+      l.passe.uniforms.uTempo.value = this.tempo;
+      l.passe.uniforms.uForca.value = 1 - THREE.MathUtils.smoothstep(l.t, l.segura, l.segura + l.some);
+    }
     this.composer.render(dt);
   }
 
@@ -392,6 +465,7 @@ export class PosProcessamento {
     this.contorno = null;
     this.filme = null;
     this.monitor = null;
+    this.lembranca = null;
   }
 
   dispose(): void {

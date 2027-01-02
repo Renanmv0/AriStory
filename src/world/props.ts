@@ -489,6 +489,10 @@ export function sebe(comprimento = 8, altura = 1.05): THREE.Group {
 /**
  * GUARITA DA PORTARIA — a casinha do porteiro, ao lado do portão.
  *
+ * É a guarita de ANTES: ela fica no clube até a dupla terminar a última noite
+ * do Mania de Churrasco; depois a guarita nova (`world/guaritaDoClube.ts`)
+ * toma o lugar dela (`eventos/portariaDoClube.ts`, pedido do Renan).
+ *
  * Ela é uma PEÇA DE BALCÃO, e peça de balcão tem uma armadilha só, sempre a
  * mesma: a câmera olha de cima em 34°, então teto e toldo passam na frente de
  * quem está no balcão e escondem tudo. Aqui isso foi resolvido em três
@@ -1665,40 +1669,36 @@ export function patins(
    * outra perna. O `lado` multiplica o x, senao a casquinha da perna esquerda
    * nasce virada para dentro — a mesma pegadinha de sinal do resto do jogo.
    */
-  if (sorvete) {
-    const enfeite = new THREE.Group();
-    enfeite.position.set(lado * 0.068, RODA * 2 + 0.135, 0.0);
-    enfeite.rotation.y = lado * Math.PI / 2;
-
-    const casquinha = new THREE.Mesh(
-      new THREE.ConeGeometry(0.035, 0.075, 10),
-      toon(P.patinsGeloCasquinha),
-    );
-    casquinha.rotation.x = Math.PI; // ponta para baixo, como casquinha de verdade
-    casquinha.position.y = -0.02;
-    casquinha.scale.z = 0.35;
-    enfeite.add(casquinha);
-
-    const bola = new THREE.Mesh(
-      new THREE.SphereGeometry(0.036, 10, 8),
-      toon(P.patinsGeloSorvete),
-    );
-    bola.position.y = 0.032;
-    bola.scale.z = 0.35;
-    enfeite.add(bola);
-
-    const cereja = new THREE.Mesh(
-      new THREE.SphereGeometry(0.014, 8, 6),
-      toon(P.fabricRed),
-    );
-    cereja.position.y = 0.066;
-    cereja.scale.z = 0.4;
-    enfeite.add(cereja);
-
-    g.add(enfeite);
-  }
+  if (sorvete) g.add(casquinhaDoPatins(lado, 0.068, RODA * 2 + 0.135, 0));
 
   return g;
+}
+
+/**
+ * A casquinha de sorvete da lateral de FORA da bota (o enfeite dos patins do Mano), em `(lado·x, y, z)` — a mesma
+ * para o patins de rodinha e o de gelo. O `lado` multiplica o x: sem ele a da perna esquerda nasce virada para dentro.
+ */
+export function casquinhaDoPatins(lado: -1 | 1, x: number, y: number, z: number): THREE.Group {
+  const enfeite = new THREE.Group();
+  enfeite.position.set(lado * x, y, z);
+  enfeite.rotation.y = lado * Math.PI / 2;
+
+  const casquinha = new THREE.Mesh(new THREE.ConeGeometry(0.035, 0.075, 10), toon(P.patinsGeloCasquinha));
+  casquinha.rotation.x = Math.PI; // ponta para baixo, como casquinha de verdade
+  casquinha.position.y = -0.02;
+  casquinha.scale.z = 0.35;
+  enfeite.add(casquinha);
+
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.036, 10, 8), toon(P.patinsGeloSorvete));
+  bola.position.y = 0.032;
+  bola.scale.z = 0.35;
+  enfeite.add(bola);
+
+  const cereja = new THREE.Mesh(new THREE.SphereGeometry(0.014, 8, 6), toon(P.fabricRed));
+  cereja.position.y = 0.066;
+  cereja.scale.z = 0.4;
+  enfeite.add(cereja);
+  return enfeite;
 }
 
 /** Cone laranja: marca o campinho, a quadra, a obra. */
@@ -2411,118 +2411,6 @@ export function textSign(texto: string, corPlaca: number = P.fabricBlue, corText
   const texto3d = letreiro(texto, largura * 0.86, altura * 0.68, corTexto);
   texto3d.position.set(0, 2.45, 0.06);
   g.add(texto3d);
-  return g;
-}
-
-/**
- * Ponto de ônibus: abrigo de tubo com teto, vidro de fundo, banco de ripa,
- * quadro de horário e o totem com a palavra ÔNIBUS.
- *
- * A boca do abrigo olha para o `+Z` local: quem gira a peça na cena tem que
- * deixar esse lado virado para a rua, senão a dupla espera de costas para o
- * ônibus.
- */
-export function busStop(cor: number = P.abrigoEstrutura): THREE.Group {
-  const g = new THREE.Group();
-  g.userData.peca = 'ponto-de-onibus';
-  const tubo = toon(cor);
-  const comp = 4.6;
-
-  // a plataforma de concreto por baixo — é o que "assenta" o abrigo na calçada
-  const piso = new THREE.Mesh(new THREE.BoxGeometry(comp + 0.2, 0.08, 2.3), toon(P.concrete));
-  piso.position.set(0, 0.04, -0.2);
-  g.add(piso);
-
-  // quatro montantes: os de trás seguram o vidro, os da frente só o teto
-  for (const x of [-comp / 2 + 0.25, comp / 2 - 0.25]) {
-    for (const z of [-1, 0.6]) {
-      const poste = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.55, 10), tubo);
-      poste.position.set(x, 1.27, z);
-      g.add(poste);
-    }
-  }
-  // as travessas que amarram os montantes em cima
-  for (const z of [-1, 0.6]) {
-    const travessa = new THREE.Mesh(new THREE.BoxGeometry(comp - 0.3, 0.1, 0.08), tubo);
-    travessa.position.set(0, 2.5, z);
-    g.add(travessa);
-  }
-
-  // teto: caído para a frente, com a testeira pintada na cor do clube
-  const telhado = new THREE.Mesh(new THREE.BoxGeometry(comp, 0.12, 2.4), toon(P.abrigoTeto));
-  telhado.position.set(0, 2.62, -0.15);
-  telhado.rotation.x = -0.07;
-  g.add(telhado);
-  const testeira = new THREE.Mesh(new THREE.BoxGeometry(comp + 0.06, 0.2, 0.08), toon(P.abrigoTeto));
-  testeira.position.set(0, 2.5, 1.02);
-  g.add(testeira);
-  // a luminária embutida, que é o que deixa o ponto aceso à noite
-  const luz = new THREE.Mesh(new THREE.BoxGeometry(comp - 1.2, 0.06, 0.24), toon(P.metalWhite, { glow: 0.45 }));
-  luz.position.set(0, 2.44, -0.15);
-  g.add(luz);
-
-  // fechamento: vidro no fundo e numa lateral, cartaz na outra
-  const fundo = new THREE.Mesh(new THREE.BoxGeometry(comp - 0.35, 1.85, 0.06), toon(P.abrigoVidro, { glow: 0.08, opacity: 0.85 }));
-  fundo.position.set(0, 1.45, -1.06);
-  g.add(fundo);
-  const lateral = new THREE.Mesh(new THREE.BoxGeometry(0.06, 1.85, 1.5), toon(P.abrigoVidro, { glow: 0.08, opacity: 0.85 }));
-  lateral.position.set(comp / 2 - 0.26, 1.45, -0.2);
-  g.add(lateral);
-  const moldura = new THREE.Mesh(new THREE.BoxGeometry(0.1, 1.9, 1.6), tubo);
-  moldura.position.set(-comp / 2 + 0.26, 1.45, -0.2);
-  g.add(moldura);
-  const cartaz = new THREE.Mesh(new THREE.BoxGeometry(0.04, 1.5, 1.2), toon(P.abrigoCartaz));
-  cartaz.position.set(-comp / 2 + 0.2, 1.45, -0.2);
-  g.add(cartaz);
-
-  // quadro de horário colado no vidro do fundo, com as linhas do papel
-  const quadro = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.8, 0.05), toon(P.metalWhite));
-  quadro.position.set(comp / 2 - 1.1, 1.6, -0.99);
-  g.add(quadro);
-  for (let i = 0; i < 4; i++) {
-    const linha = new THREE.Mesh(new THREE.BoxGeometry(0.42, 0.05, 0.02), toon(P.onibusPainel));
-    linha.position.set(comp / 2 - 1.1, 1.86 - i * 0.16, -0.955);
-    g.add(linha);
-  }
-
-  // banco: quatro ripas com folga, encosto de duas e dois pés de tubo
-  for (let i = 0; i < 4; i++) {
-    const ripa = new THREE.Mesh(new THREE.BoxGeometry(comp - 1.2, 0.08, 0.15), toon(P.abrigoBanco));
-    ripa.position.set(0, 0.52, -1 + 0.22 + i * 0.22);
-    g.add(ripa);
-  }
-  for (const y of [0.85, 1.03]) {
-    const ripa = new THREE.Mesh(new THREE.BoxGeometry(comp - 1.2, 0.13, 0.06), toon(P.abrigoBanco));
-    ripa.position.set(0, y, -0.94);
-    g.add(ripa);
-  }
-  for (const x of [-comp / 2 + 0.9, comp / 2 - 0.9]) {
-    const pe = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.5, 0.5), tubo);
-    pe.position.set(x, 0.26, -0.62);
-    g.add(pe);
-  }
-  // uma lixeirinha no canto, que todo ponto tem
-  const lixeira = new THREE.Mesh(new THREE.CylinderGeometry(0.19, 0.16, 0.6, 10), tubo);
-  lixeira.position.set(comp / 2 - 0.55, 0.34, 0.35);
-  g.add(lixeira);
-  const boca = new THREE.Mesh(new THREE.CylinderGeometry(0.21, 0.21, 0.06, 10), toon(P.onibusPainel));
-  boca.position.set(comp / 2 - 0.55, 0.66, 0.35);
-  g.add(boca);
-
-  // O totem da parada, na ponta. Ele nasce FORA do abrigo (`-comp/2 - 0.75`):
-  // colado, a bandeira entrava no painel do cartaz.
-  const mastro = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 2.9, 8), tubo);
-  mastro.position.set(-comp / 2 - 0.75, 1.45, 0.5);
-  g.add(mastro);
-  const bandeira = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.46, 0.07), toon(P.fabricBlue));
-  bandeira.position.set(-comp / 2 - 0.75, 2.6, 0.5);
-  g.add(bandeira);
-  for (const [z, giro] of [[0.545, 0], [0.455, Math.PI]] as const) {
-    const texto = letreiro('ÔNIBUS', 0.76, 0.28);
-    texto.rotation.y = giro;
-    texto.position.set(-comp / 2 - 0.75, 2.6, z);
-    g.add(texto);
-  }
   return g;
 }
 
@@ -3818,6 +3706,53 @@ export function biscoitoDaEstella(): THREE.Group {
   pingo.scale.y = 0.55;
   pingo.position.y = 0.009;
   g.add(pingo);
+  return g;
+}
+
+/**
+ * O BRIGADEIRINHO DO COOKIE (`docs/CARRINHO-DO-COOKIE.md`): doce pequenininho,
+ * do jeito que ele gosta. A bolinha de chocolate, o granulado em volta (um
+ * lote) e a FORMINHA DE PAPEL pregueada — é a forminha rosa que diz
+ * "docinho de festa" de longe. Base em `y = 0`.
+ */
+export function docinhoDoCookie(): THREE.Group {
+  const g = new THREE.Group();
+  g.userData.peca = 'docinho-do-cookie';
+  // a forminha: um copinho raso com a borda em pregas (os vértices de cima, um sim e um não, abrem)
+  const PREGAS = 14;
+  const forminha = new THREE.CylinderGeometry(0.036, 0.022, 0.022, PREGAS * 2, 1, true);
+  const pf = forminha.attributes.position;
+  for (let i = 0; i < pf.count; i++) {
+    if (pf.getY(i) < 0) continue;
+    const a = Math.atan2(pf.getZ(i), pf.getX(i));
+    const k = Math.round((a / (Math.PI * 2)) * PREGAS * 2);
+    const r = k % 2 === 0 ? 1.12 : 0.9;
+    pf.setXYZ(i, pf.getX(i) * r, pf.getY(i), pf.getZ(i) * r);
+  }
+  forminha.computeVertexNormals();
+  const papel = new THREE.Mesh(forminha, toon(P.docinhoForminha, { doubleSide: true }));
+  papel.position.y = 0.011;
+  g.add(papel);
+  const fundo = new THREE.Mesh(new THREE.CircleGeometry(0.022, 12).rotateX(-Math.PI / 2), toon(P.docinhoForminha));
+  fundo.position.y = 0.001;
+  g.add(fundo);
+  const bola = new THREE.Mesh(new THREE.SphereGeometry(0.03, 12, 10), toon(P.chocolate));
+  bola.position.y = 0.036;
+  g.add(bola);
+  // o granulado: tracinhos deitados na bola, pela espiral de Fibonacci (só da metade para cima)
+  const N = 22;
+  const grao = new THREE.InstancedMesh(new THREE.CapsuleGeometry(0.0028, 0.007, 2, 5), toon(P.docinhoGranulado), N);
+  const m = new THREE.Matrix4(), q = new THREE.Quaternion(), pos = new THREE.Vector3(), n = new THREE.Vector3(), e = new THREE.Euler();
+  for (let i = 0; i < N; i++) {
+    const y = 1 - (i / (N - 1)) * 1.15, r = Math.sqrt(Math.max(0, 1 - y * y)), a = i * 2.39996;
+    n.set(Math.cos(a) * r, y, Math.sin(a) * r).normalize();
+    pos.copy(n).multiplyScalar(0.0305).add(new THREE.Vector3(0, 0.036, 0));
+    q.setFromUnitVectors(new THREE.Vector3(0, 0, 1), n).multiply(new THREE.Quaternion().setFromEuler(e.set(0, 0, i * 1.7)));
+    m.compose(pos, q, new THREE.Vector3(1, 1, 1));
+    grao.setMatrixAt(i, m);
+  }
+  grao.userData.semSombra = true;
+  g.add(grao);
   return g;
 }
 

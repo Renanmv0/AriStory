@@ -19,7 +19,7 @@ const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
 // ------------------------------------------------------------------- sofá
-await page.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 // anda para o sofá até o prompt dele aparecer: um tempo fixo de relógio
 // dava 4 ou 5 quadros no navegador do teste, e a distância variava com o
@@ -35,6 +35,8 @@ await page.waitForTimeout(1200);
 const temEscolha = (await page.locator('.escolhas.show button').count()) > 0;
 await page.screenshot({ path: `${OUT}-escolha.png` });
 
+// quem passa as falas depressa não pode responder sem ler: com a pergunta ainda escrevendo, o E só completa o texto
+await page.waitForFunction(() => window.jogo.ui.typing == null);
 await page.keyboard.press('KeyE'); // confirma "Sim"
 await page.waitForTimeout(2800);
 await page.screenshot({ path: `${OUT}-sofa.png` });
@@ -47,7 +49,7 @@ const maosNoSofa = await page.evaluate(
 
 // --------------------------------------------------------------- frisbee
 // o disco só existe dentro da quadra, então o teste começa lá dentro
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=18,-4.5&olhar=0.785`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=18,-4.5&olhar=0.785`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3200);
 const discoNaMao = (await page.locator('.prompt.show .label').textContent().catch(() => null)) ?? '';
 
@@ -89,7 +91,7 @@ const trocas = await page.evaluate(() => {
 });
 
 // ------------------------------------------------------------- sorveteria
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=13.8,19&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=13.8,19&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2800);
 /**
  * A COMPRA VIROU CENA quando o Mano chegou: ele fala, dança 2,5 s e só então
@@ -115,7 +117,7 @@ await page.waitForTimeout(1200);
 await page.screenshot({ path: `${OUT}-sorvete.png` });
 
 // ------------------------------------------------------------------- lago
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=-13,11&olhar=4.5`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=-13,11&olhar=4.5`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2800);
 await page.keyboard.press('KeyE');
 const falantes = [];
@@ -147,5 +149,20 @@ console.log(erros.length ? 'ERROS:\n' + erros.join('\n') : 'sem erros');
 const faltando = ['sorvete-villa', 'lago-pular'].filter((id) => !memorias.includes(id));
 if (faltando.length) console.log('memórias que não vieram:', faltando.join(', '));
 
+const depressa = await page.evaluate(async () => {
+  const g = window.jogo, caixa = document.querySelector('.dialogue');
+  const pergunta = 'Uma pergunta comprida o bastante para ainda estar sendo escrita na hora do toque apressado?';
+  let r = null;
+  void g.ask(pergunta, ['Sim', 'Não']).then((i) => { r = i; });
+  await new Promise((f) => setTimeout(f, 40));
+  caixa.click();
+  await new Promise((f) => setTimeout(f, 30));
+  const primeiro = r, inteira = caixa.querySelector('.text').textContent === pergunta;
+  caixa.click();
+  await new Promise((f) => setTimeout(f, 30));
+  return { primeiro, inteira, segundo: r };
+});
+const naoRespondeSemLer = depressa.primeiro === null && depressa.inteira && depressa.segundo === 0;
+console.log('toque apressado numa pergunta só completa o texto:', naoRespondeSemLer, JSON.stringify(depressa));
 await browser.close();
-process.exit(erros.length || !temEscolha || !sentados || !maosNoSofa || trocas < 1 || faltando.length ? 1 : 0);
+process.exit(!naoRespondeSemLer || erros.length || !temEscolha || !sentados || !maosNoSofa || trocas < 1 || faltando.length ? 1 : 0);

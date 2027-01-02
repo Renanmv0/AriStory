@@ -27,7 +27,7 @@ const save = () =>
   });
 
 // progresso de mentira: outra cena, uma memória no diário e o Renan no comando
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.keyboard.press('KeyT'); // troca quem é controlado
 await page.waitForTimeout(600);

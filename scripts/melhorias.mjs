@@ -152,7 +152,7 @@ const anotarEOlhar = () => page.evaluate(async () => {
 });
 
 // =================================================== 1. a compra, na escala
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(1500);
 await comSave({ 'mania:petiscos': 12 });
 await abrirAEscala();

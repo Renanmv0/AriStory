@@ -1,8 +1,5 @@
 import { PALETTE as P } from '../palette';
 import type { ItemDef } from '../core/types';
-import {
-  TODAS_AS_FANTASIAS, ITENS, PREMIOS_DA_APOSTILA, PREMIOS_DA_ARENA, PREMIOS_DA_FESTA, PREMIOS_DO_MANIA,
-} from './itens';
 
 /*
  * O ATELIÊ DE TINGIMENTO — as regras da tinta.
@@ -17,7 +14,8 @@ import {
  * As decisões do Renan:
  * - desbloqueia UMA vez, por R$ 50 (`PRECO_DO_ATELIE`), e daí é de graça;
  * - a tinta é POR PESSOA: a calça do Ari pintada não pinta a do Renan;
- * - prêmio de personagem e uniforme NÃO mudam de cor (`PECAS_SEM_TINTA`);
+ * - prêmio, uniforme e fantasia também se pintam (o Renan liberou em
+ *   2026-12-15); fora, só as temáticas de cor cravada (`PECAS_SEM_TINTA`);
  * - dá para pintar a cor principal ou os detalhes — o detalhe só aparece
  *   quando a peça tem um (`temDetalhe`).
  *
@@ -154,38 +152,38 @@ export const TODAS_AS_TINTAS: readonly Tinta[] = CARTELA_DE_TINTAS.flatMap((f) =
 /**
  * AS PEÇAS QUE NÃO SE PINTAM.
  *
- * - os PRÊMIOS DE PERSONAGEM (pedido do Renan): o que a arena, o Walter, o
- *   Gatito, as coelhinhas e a Josefina dão — a cor é deles;
- * - os UNIFORMES (pedido do Renan): o dos Gatitos e o de torcida já estão nos
- *   prêmios da apostila e da festa, e o do Mania nos do Walter;
- * - as peças TEMÁTICAS cuja cor é o personagem (a tiara do Walter, a do
- *   Pelusa, o boné da Gina, o chapéu joaninha): o modelo tem a cor cravada,
- *   e uma joaninha azul deixaria de ser joaninha.
+ * Até 2026-12-15 os prêmios de personagem, os uniformes e as fantasias ficavam
+ * fora do ateliê ("a cor é deles"). O Renan liberou todos nesse dia ("libere
+ * todos… para caso quisermos tingir as fantasias"): hoje um prêmio se pinta
+ * como qualquer roupa, sem cena nem fala, e na cor original continua o mesmo
+ * presente. Ficam de fora só as peças TEMÁTICAS de loja cuja cor é o
+ * personagem (a tiara do Walter, a do Pelusa, o boné da Gina, o chapéu
+ * joaninha): o modelo tem a cor cravada, e uma joaninha azul deixaria de ser
+ * joaninha.
  *
  * Os ACESSÓRIOS miúdos (pins, óculos, pulseiras, colar, a tiara de
  * conchinhas e a mochila de casco) se pintam: pedido do Ari. Até o pin de
  * joaninha — ali é enfeite de cabelo, e quem pede a joaninha azul é ele.
  */
 export const PECAS_SEM_TINTA: ReadonlySet<string> = new Set<string>([
-  ...Object.values(PREMIOS_DA_ARENA).flat().map((p) => p.id),
-  ...Object.values(PREMIOS_DO_MANIA).flat().map((p) => p.id),
-  ...Object.values(PREMIOS_DA_APOSTILA).flat().map((p) => p.id),
-  ...PREMIOS_DA_FESTA.map((p) => p.id),
-  ...TODAS_AS_FANTASIAS.map((p) => p.id),
-  ITENS.gravataDoWalter.id,
-  ITENS.chapeuPingPong.id,
-  ITENS.chapeuDeJardineira.id,
-  ITENS.aventalDaJosefina.id,
   'tiara-do-walter',
   'tiara-da-pelusa',
   'bone-da-gina',
   'gorro-joaninha',
 ]);
 
-/** o campo da COR PRINCIPAL da peça: `cor`, ou o `corBanho` da bermuda */
-function campoPrincipal(peca: ItemDef): 'cor' | 'corBanho' | null {
+/** o campo da COR PRINCIPAL da peça: a do modelo (`tintaDoModelo`), ou `cor`, ou o `corBanho` da bermuda */
+function campoPrincipal(peca: ItemDef): 'tintaDoModelo' | 'cor' | 'corBanho' | null {
+  if (peca.tintaDoModelo !== undefined) return 'tintaDoModelo';
   if (peca.cor !== undefined) return 'cor';
   if (peca.corBanho !== undefined) return 'corBanho';
+  return null;
+}
+
+/** o campo do DETALHE: o do modelo (`detalheDoModelo`), ou `corDetalhe` */
+function campoDetalhe(peca: ItemDef): 'detalheDoModelo' | 'corDetalhe' | null {
+  if (peca.detalheDoModelo !== undefined) return 'detalheDoModelo';
+  if (peca.corDetalhe !== undefined) return 'corDetalhe';
   return null;
 }
 
@@ -212,12 +210,15 @@ const DETALHE_FIXO: ReadonlySet<string> = new Set([
 
 /** A peça tem DETALHE para pintar? Só se a ficha tiver um e o modelo o pintar. */
 export function temDetalhe(peca: ItemDef): boolean {
-  return podeTingir(peca) && peca.corDetalhe !== undefined && !DETALHE_FIXO.has(peca.id);
+  return podeTingir(peca) && campoDetalhe(peca) !== null && !DETALHE_FIXO.has(peca.id);
 }
 
 /** A cor que a peça mostra hoje numa parte (com a tinta, se houver). */
 export function corAtual(peca: ItemDef, parte: ParteDaTinta, tinta?: TintaDaPeca): number | null {
-  if (parte === 'detalhe') return tinta?.detalhe ?? peca.corDetalhe ?? null;
+  if (parte === 'detalhe') {
+    const campo = campoDetalhe(peca);
+    return tinta?.detalhe ?? (campo ? (peca[campo] ?? null) : null);
+  }
   const campo = campoPrincipal(peca);
   return tinta?.cor ?? (campo ? (peca[campo] ?? null) : null);
 }
@@ -231,7 +232,15 @@ export function fichaTingida(peca: ItemDef, tinta?: TintaDaPeca | null): ItemDef
   const copia: ItemDef = { ...peca };
   const campo = campoPrincipal(peca);
   if (tinta.cor !== undefined && campo) copia[campo] = tinta.cor;
-  if (tinta.detalhe !== undefined && peca.corDetalhe !== undefined) copia.corDetalhe = tinta.detalhe;
+  // A manga do CORPO acompanha a principal quando o detalhe do ateliê é o do
+  // modelo (`detalheDoModelo`) e a manga era da mesma cor da peça (a jaqueta do
+  // Quebra-Nozes, o suéter da Cabana, a túnica do bruxo): senão o braço ficava
+  // na cor de antes, sem botão que o alcance
+  if (tinta.cor !== undefined && campo === 'cor' && peca.detalheDoModelo !== undefined && peca.corDetalhe === peca.cor) {
+    copia.corDetalhe = tinta.cor;
+  }
+  const detalhe = campoDetalhe(peca);
+  if (tinta.detalhe !== undefined && detalhe) copia[detalhe] = tinta.detalhe;
   return copia;
 }
 
@@ -244,4 +253,21 @@ export function chaveDaTinta(tinta?: TintaDaPeca | null): string {
 /** O nome da tinta pela cor (ou null se for a cor original da peça). */
 export function nomeDaTinta(cor: number): string | null {
   return TODAS_AS_TINTAS.find((t) => t.cor === cor)?.nome ?? null;
+}
+
+/**
+ * UM TOM DERIVADO para o modelo que tem mais cores do que as duas da ficha (o
+ * bordado escuro em volta do dourado, o pesponto um tom acima do pano). Na
+ * cor de sempre volta o tom da PALETA, exatamente — a peça sem tinta não muda
+ * um pixel —; tingida, a conta: `fator` < 1 escurece (multiplica), > 1 clareia
+ * (puxa para o branco).
+ */
+export function tomDerivado(cor: number, deSempre: number, tomDeSempre: number, fator: number): number {
+  if (cor === deSempre) return tomDeSempre;
+  const canal = (k: number): number => {
+    const v = (cor >> k) & 0xff;
+    const n = fator <= 1 ? v * fator : v + (255 - v) * (fator - 1);
+    return Math.max(0, Math.min(255, Math.round(n)));
+  };
+  return (canal(16) << 16) | (canal(8) << 8) | canal(0);
 }

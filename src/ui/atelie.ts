@@ -1,6 +1,11 @@
 import type { SlotRoupa } from '../core/types';
 import { SLOTS_ROUPA } from '../core/types';
-import { CARTELA_DE_TINTAS, nomeDaTinta, type ParteDaTinta } from '../world/tintas';
+import { CARTELA_DE_TINTAS, nomeDaTinta, type ParteDaTinta, type TintaDaPeca } from '../world/tintas';
+import type { ItemDef } from '../core/types';
+import './atelie.css';
+import { DESENHO_DE_VOLTAR } from './moveis';
+import { porRetrato } from '../world/retratoDeRoupa';
+import { fichaDoItem } from '../world/itens';
 import { escapar } from './telaDeCartas';
 
 /**
@@ -66,6 +71,8 @@ export interface ConteudoDoAtelie {
   desbloqueado: boolean;
   pecas: readonly PecaNoAtelie[];
   escolhida: EscolhaNoAtelie | null;
+  /** as tintas da pessoa, para o retrato de cada peça sair na cor de hoje */
+  tintas: Readonly<Record<string, TintaDaPeca>>;
 }
 
 /** o nome de cada parte do corpo, na ordem de `SLOTS_ROUPA` (o mesmo do Ui) */
@@ -121,11 +128,6 @@ export class PainelDoAtelie {
         this.onEscolher?.(null);
         return;
       }
-      const parte = alvo.closest<HTMLElement>('[data-parte-da-tinta]')?.dataset.parteDaTinta;
-      if (parte === 'cor' || parte === 'detalhe') {
-        this.onParte?.(parte);
-        return;
-      }
       const tinta = alvo.closest<HTMLButtonElement>('.tinta');
       if (!tinta || tinta.disabled) return;
       this.onPintar?.(tinta.dataset.cor === 'original' ? null : Number(tinta.dataset.cor));
@@ -137,7 +139,6 @@ export class PainelDoAtelie {
       else if (alvo.closest('.desbloquear')) this.onDesbloquear?.();
       else if (alvo.closest('.original')) this.onPintar?.(null);
       else if (alvo.closest('.vestir-agora')) this.onVestir?.();
-      else if (alvo.closest('.outra-peca')) this.onEscolher?.(null);
     });
   }
 
@@ -161,9 +162,8 @@ export class PainelDoAtelie {
     this.cartela.innerHTML = `
       <div class="cartela-topo">
         <button class="voltar">← Peças</button>
-        <div class="partes" role="group" aria-label="o que pintar"></div>
+        <p class="pintando"></p>
       </div>
-      <p class="pintando"></p>
       <button class="tinta original" data-cor="original"><i></i><span>Cor original</span></button>
       ${familias}`;
   }
@@ -174,7 +174,6 @@ export class PainelDoAtelie {
       .map((t) => `<i style="--cor:${css(t.cor)}" title="${escapar(t.nome)}"></i>`).join('');
     this.cartaz.innerHTML = `
       <div class="convite">
-        <span class="pote" aria-hidden="true">🎨</span>
         <h4>O ateliê de tingimento da Estella</h4>
         <p>Escolha uma roupa, escolha a cor e pronto: a peça sai pintada,
         com os detalhes do jeito que eram — ou pintados também, se ela tiver.</p>
@@ -208,8 +207,8 @@ export class PainelDoAtelie {
 
   private desenharPecas(d: ConteudoDoAtelie): void {
     if (d.pecas.length === 0) {
-      this.pecas.innerHTML = `<p class="nada">Nenhuma roupa para tingir ainda. Os prêmios e os
-        uniformes ficam com as cores deles — compre uma peça na boutique e volte aqui.</p>`;
+      this.pecas.innerHTML = `<p class="nada">Nenhuma roupa para tingir ainda. Compre uma peça na boutique
+        e volte aqui.</p>`;
       return;
     }
     this.pecas.innerHTML = SLOTS_ROUPA.map((slot, i) => {
@@ -220,16 +219,23 @@ export class PainelDoAtelie {
           <h4>${PARTES[i]} <span>${doSlot.length}</span></h4>
           <div class="pecas">${doSlot.map((p) => `
             <button class="peca peca-tingivel${p.pintada ? ' pintada' : ''}${p.vestida ? ' vestida' : ''}" data-id="${escapar(p.id)}">
-              <span class="icone" style="--cor:${p.cor};${p.detalhe ? `--detalhe:${p.detalhe}` : ''}"${p.detalhe ? ' data-com-detalhe' : ''}>${p.icone}</span>
+              <span class="icone"></span>
+              <span class="cores" aria-hidden="true"><i style="--cor:${p.cor}"></i>${p.detalhe ? `<i style="--cor:${p.detalhe}"></i>` : ''}</span>
               <b>${escapar(p.nome)}</b>
-              ${p.pintada || p.vestida ? `<em>${p.pintada ? '🎨 pintada' : ''}${p.pintada && p.vestida ? ' · ' : ''}${p.vestida ? 'vestindo' : ''}</em>` : ''}
             </button>`).join('')}
           </div>
         </section>`;
     }).join('');
+    for (const b of this.pecas.querySelectorAll<HTMLElement>('.peca-tingivel')) this.retratar(b.querySelector('.icone')!, b.dataset.id!, d);
   }
 
-  /** os dois botões grandes de parte (na ficha e no alto da cartela) */
+  /** o retrato da peça, na cor em que ela está hoje */
+  private retratar(moldura: HTMLElement, id: string, d: ConteudoDoAtelie): void {
+    const ficha: ItemDef | null = fichaDoItem(id);
+    if (ficha) porRetrato(moldura, ficha, d.tintas[id]);
+  }
+
+  /** os dois botões grandes de parte (na ficha) */
   private botoesDeParte(e: EscolhaNoAtelie): string {
     const botao = (parte: ParteDaTinta, rotulo: string, cor: number, original: number | null): string => `
       <button class="parte-da-tinta${e.parte === parte ? ' ativa' : ''}" data-parte-da-tinta="${parte}"
@@ -247,11 +253,11 @@ export class PainelDoAtelie {
     if (!d.desbloqueado) {
       const falta = d.preco - d.saldo;
       f.innerHTML = `
-        <p class="saldo">💰 <b>R$ ${d.saldo}</b> <small>na carteira</small></p>
-        <b class="nome">🎨 Ateliê de tingimento</b>
+        <p class="saldo"><b>R$ ${d.saldo}</b> <small>na carteira</small></p>
+        <b class="nome">Ateliê de tingimento</b>
         <small class="nota">pague uma vez e pinte quantas roupas quiser</small>
         <span class="preco">R$ ${d.preco}</span>
-        <button class="desbloquear"${falta > 0 ? ' disabled' : ''}>${falta > 0 ? `Faltam R$ ${falta}` : `Abrir o ateliê por R$ ${d.preco}`}</button>
+        <button class="desbloquear"${falta > 0 ? ' disabled' : ''}>${falta > 0 ? `Faltam R$ ${falta}` : `Abrir por R$\u00a0${d.preco}`}</button>
         <p class="aviso">${falta > 0 ? 'A Estella não tinge fiado. Nem para vocês.' : ''}</p>`;
       return;
     }
@@ -260,27 +266,26 @@ export class PainelDoAtelie {
       f.innerHTML = `
         <b class="nome">Escolha uma roupa</b>
         <small class="nota">toque numa peça da lista: ela aparece no boneco, e a cartela de tintas abre</small>
-        <p class="dica-atelie">Os prêmios dos personagens e os uniformes ficam com as cores deles.</p>`;
+        <p class="dica-atelie">Os prêmios e os uniformes também: só umas poucas peças (como o boné da Gina) ficam com a cor delas.</p>`;
       return;
     }
     const pintada = e.cor !== e.corOriginal || (e.detalhe !== null && e.detalhe !== e.detalheOriginal);
     f.innerHTML = `
       <div class="peca-escolhida">
-        <span class="icone" style="--cor:${css(e.cor)}">${e.icone}</span>
+        <span class="icone"></span>
         <span><b class="nome">${escapar(e.nome)}</b>${e.nota ? `<small class="nota">${escapar(e.nota)}</small>` : ''}</span>
       </div>
       <div class="partes" role="group" aria-label="o que pintar">${this.botoesDeParte(e)}</div>
       ${e.temDetalhe ? '' : '<p class="so-principal">esta peça só tem a cor principal</p>'}
       <div class="acoes">
-        <button class="original"${pintada ? '' : ' disabled'}>↺ ${e.temDetalhe ? 'Original desta parte' : 'Cor original'}</button>
-        <button class="vestir-agora"${e.vestida ? ' disabled' : ''}>${e.vestida ? '✓ Vestindo' : '👕 Vestir'}</button>
-      </div>
-      <button class="outra-peca">← outra peça</button>`;
+        <button class="original"${pintada ? '' : ' disabled'}>${DESENHO_DE_VOLTAR}Cor original</button>
+        <button class="vestir-agora"${e.vestida ? ' disabled' : ''}>${e.vestida ? '✓ Vestindo' : 'Vestir'}</button>
+      </div>`;
+    this.retratar(f.querySelector('.icone')!, e.id, d);
   }
 
   private desenharCartela(e: EscolhaNoAtelie): void {
     const c = this.cartela;
-    c.querySelector('.partes')!.innerHTML = this.botoesDeParte(e);
     const atual = e.parte === 'detalhe' ? e.detalhe : e.cor;
     const original = e.parte === 'detalhe' ? e.detalheOriginal : e.corOriginal;
     c.querySelector('.pintando')!.innerHTML =

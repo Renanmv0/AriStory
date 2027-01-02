@@ -17,7 +17,7 @@ const page = await browser.newPage({ viewport: { width: 1280, height: 800 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=roda`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=roda`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 
 const dialogoAberto = () => page.locator('.dialogue.show').count().then((n) => n > 0);

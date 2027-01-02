@@ -3,6 +3,7 @@ import { PALETTE as P } from '../palette';
 import { toon } from '../core/materials';
 import type { ItemDef, MedidasCorpo } from '../core/types';
 import { fundir } from './fundir';
+import { tomDerivado } from './tintas';
 import { montarTenis, raioDoTronco } from './uniformeDosGatitos';
 import {
   alturaDaAba, cintaNaPele, corpete, evase, lacoDeFita, naPele, noTronco, saiaViva, torneada, vivoNaPele,
@@ -42,9 +43,14 @@ const css = (c: number): string => `#${c.toString(16).padStart(6, '0')}`;
  * refeito de 0 a 1, ver `aventalDeGarcom`): o canvas tem a proporção do pano
  * de um adulto — uns 0,5 m de largura por 0,7 de comprimento.
  */
-let panoDoAvental: THREE.CanvasTexture | null = null;
-function texturaDoAvental(): THREE.CanvasTexture {
-  if (panoDoAvental) return panoDoAvental;
+const panosDoAvental = new Map<string, THREE.CanvasTexture>();
+function texturaDoAvental(fundo: number = P.aventalGarcom, ouro: number = P.aventalGarcomBordado): THREE.CanvasTexture {
+  const chave = `${fundo}/${ouro}`;
+  const pronta = panosDoAvental.get(chave);
+  if (pronta) return pronta;
+  // na cor de sempre, os tons da paleta; tingido, os tons saem da tinta
+  const costura = tomDerivado(fundo, P.aventalGarcom, P.aventalGarcomCostura, 1.12);
+  const ouroEscuro = tomDerivado(ouro, P.aventalGarcomBordado, P.aventalGarcomBordadoEscuro, 0.62);
   const W = 512;
   const H = 704;
   const canvas = document.createElement('canvas');
@@ -53,7 +59,7 @@ function texturaDoAvental(): THREE.CanvasTexture {
   const ctx = canvas.getContext('2d');
   if (ctx) {
     // a sarja: o fundo e as diagonais finas da trama
-    ctx.fillStyle = css(P.aventalGarcom);
+    ctx.fillStyle = css(fundo);
     ctx.fillRect(0, 0, W, H);
     ctx.strokeStyle = 'rgba(255,255,255,0.035)';
     ctx.lineWidth = 2;
@@ -65,7 +71,7 @@ function texturaDoAvental(): THREE.CanvasTexture {
     }
 
     // o PESPONTO: linha tracejada um tom acima do pano
-    const pesponto = (pontos: Array<[number, number]>, cor = css(P.aventalGarcomCostura), largura = 3): void => {
+    const pesponto = (pontos: Array<[number, number]>, cor = css(costura), largura = 3): void => {
       ctx.save();
       ctx.strokeStyle = cor;
       ctx.lineWidth = largura;
@@ -108,10 +114,10 @@ function texturaDoAvental(): THREE.CanvasTexture {
     const largo = ctx.measureText(texto).width;
     const cx = W / 2 + 22;
     ctx.lineJoin = 'round';
-    ctx.strokeStyle = css(P.aventalGarcomBordadoEscuro);
+    ctx.strokeStyle = css(ouroEscuro);
     ctx.lineWidth = 10;
     ctx.strokeText(texto, cx, cy);
-    ctx.fillStyle = css(P.aventalGarcomBordado);
+    ctx.fillStyle = css(ouro);
     ctx.fillText(texto, cx, cy);
     // os fios: riscas finas em diagonal só dentro das letras
     ctx.save();
@@ -139,20 +145,21 @@ function texturaDoAvental(): THREE.CanvasTexture {
       ctx.closePath();
       ctx.fill();
     };
-    gota(30, css(P.aventalGarcomBordadoEscuro));
-    gota(25, css(P.aventalGarcomBordado));
-    gota(12, css(P.aventalGarcomBordadoEscuro));
+    gota(30, css(ouroEscuro));
+    gota(25, css(ouro));
+    gota(12, css(ouroEscuro));
 
     // "de Churrasco", pequeno, embaixo: em pesponto dourado, como a linha
     // fina que os bordados de uniforme fazem debaixo da marca
     ctx.font = `bold 34px ui-rounded, "Nunito", system-ui, sans-serif`;
-    ctx.fillStyle = css(P.aventalGarcomBordado);
+    ctx.fillStyle = css(ouro);
     ctx.fillText('de Churrasco', W / 2, cy + 82);
   }
-  panoDoAvental = new THREE.CanvasTexture(canvas);
-  panoDoAvental.colorSpace = THREE.SRGBColorSpace;
-  panoDoAvental.anisotropy = 4;
-  return panoDoAvental;
+  const pano = new THREE.CanvasTexture(canvas);
+  pano.colorSpace = THREE.SRGBColorSpace;
+  pano.anisotropy = 4;
+  panosDoAvental.set(chave, pano);
+  return pano;
 }
 
 /**
@@ -175,7 +182,8 @@ function texturaDoAvental(): THREE.CanvasTexture {
  *
  * REFERENCIAL: o do corpo, y = 0 no CHÃO (o mesmo do tronco).
  */
-function aventalDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function aventalDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
+  const corDoPano = peca?.tintaDoModelo ?? P.aventalGarcom;
   const g = new THREE.Group();
   const { h, w } = m;
   const quadril = m.legH;
@@ -183,8 +191,8 @@ function aventalDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): T
   // o raio do calção do rig: toda cintura de saia tem que cobri-lo
   const raioDoCalcao = h * 0.118 * w;
   const r0 = Math.max(raioDoTronco(m, cintura) * 1.07, raioDoCalcao * 1.06);
-  const pano = toon(0xffffff, { mapa: texturaDoAvental(), doubleSide: true });
-  const fita = toon(P.aventalGarcomFita, { doubleSide: true });
+  const pano = toon(0xffffff, { mapa: texturaDoAvental(corDoPano, peca?.detalheDoModelo ?? P.aventalGarcomBordado), doubleSide: true });
+  const fita = toon(tomDerivado(corDoPano, P.aventalGarcom, P.aventalGarcomFita, 0.8), { doubleSide: true });
 
   // O PAINEL: 150° da frente e dos lados, da cintura ao meio da canela, com
   // um evasê leve e quatro dobras rasas (avental de sarja cai quase reto)
@@ -306,7 +314,7 @@ function tenisDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THRE
  * dela), e ele pousa onde o CABELO termina naquele lado (`m.cabelo`), senão o
  * cabelo cacheado do Ari engoliria o lápis inteiro.
  */
-function lapisNaOrelha(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function lapisNaOrelha(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
   const g = new THREE.Group();
   const r = m.headR;
   const ANGULO = 1.38;
@@ -318,7 +326,7 @@ function lapisNaOrelha(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THR
   g.add(lapis);
   const L = r * 1.1;
   const R = r * 0.045;
-  lapis.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, L, 6), toon(P.churrascoLapis)));
+  lapis.add(new THREE.Mesh(new THREE.CylinderGeometry(R, R, L, 6), toon(peca?.tintaDoModelo ?? P.churrascoLapis)));
   const ponta = new THREE.Mesh(new THREE.ConeGeometry(R, L * 0.18, 6), toon(P.churrascoLapisMadeira));
   ponta.position.y = L / 2 + L * 0.09;
   lapis.add(ponta);
@@ -328,7 +336,7 @@ function lapisNaOrelha(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THR
   const virola = new THREE.Mesh(new THREE.CylinderGeometry(R * 1.06, R * 1.06, L * 0.09, 10), toon(P.churrascoLatao));
   virola.position.y = -L / 2 - L * 0.045;
   lapis.add(virola);
-  const borracha = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.98, R * 0.98, L * 0.08, 10), toon(P.churrascoBorracha));
+  const borracha = new THREE.Mesh(new THREE.CylinderGeometry(R * 0.98, R * 0.98, L * 0.08, 10), toon(peca?.detalheDoModelo ?? P.churrascoBorracha));
   borracha.position.y = -L / 2 - L * 0.13;
   lapis.add(borracha);
   return fundir(g);
@@ -343,10 +351,10 @@ function lapisNaOrelha(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THR
  * `-Y`. Monta só no braço esquerdo (`lado === -1`): no outro devolve vazio.
  * A capa fica de pé ao lado da mão, virada para a frente e um tico para fora.
  */
-function bloquinhoNaMao(m: MedidasCorpo, lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function bloquinhoNaMao(m: MedidasCorpo, lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
   const g = new THREE.Group();
   if (lado !== -1) return g;
-  const bloco = bloquinhoDeComandas();
+  const bloco = bloquinhoDeComandas(peca?.tintaDoModelo ?? P.churrascoCouro, peca?.detalheDoModelo ?? P.churrascoLapis);
   // ele nasce deitado (para a pose de anotar): de pé, com a folha para a frente
   bloco.rotation.set(Math.PI / 2 - 0.2, 0, 0.45);
   bloco.scale.setScalar(m.h / 1.75 * 0.85);
@@ -369,8 +377,11 @@ function bloquinhoNaMao(m: MedidasCorpo, lado: -1 | 1 = 1, _peca?: ItemDef): THR
  * o decote como topo); o V é a função do decote, fundo na frente e reto nas
  * costas. REFERENCIAL: o tronco, y = 0 no CHÃO.
  */
-function coleteDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function coleteDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
   const g = new THREE.Group();
+  // o pano e o dourado da ficha (o ateliê pinta os dois; a `cor` da ficha é a camisa)
+  const corDoPano = peca?.tintaDoModelo ?? P.coleteGarcom;
+  const corDoOuro = peca?.detalheDoModelo ?? P.aventalGarcomBordado;
   const { h, w } = m;
   const quadril = m.legH;
   const r = h * 0.105 * w;
@@ -383,7 +394,7 @@ function coleteDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): TH
     const k = Math.min(1, Math.abs(a) / ABRE);
     return fundoDoV + (yGola - fundoDoV) * k;
   };
-  const pano = toon(P.coleteGarcom, { doubleSide: true });
+  const pano = toon(corDoPano, { doubleSide: true });
   const baixo = quadril + m.torsoH * 0.12;
   g.add(new THREE.Mesh(corpete(m, { decote, baixo, folga: 1.06, colunas: 72, linhas: 18 }), pano));
   // as costas de forro vinho: um painel do mesmo corpete, só atrás, um fio por fora
@@ -391,14 +402,14 @@ function coleteDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): TH
   g.add(new THREE.Mesh(corpete(m, { decote: costas, baixo: baixo + h * 0.012, folga: 1.075, colunas: 72, linhas: 14 }), toon(P.coleteGarcomForro, { doubleSide: true })));
   // a fivela de ajuste nas costas, na cintura
   const yAjuste = quadril + m.torsoH * 0.3;
-  const fivela = new THREE.Mesh(new THREE.BoxGeometry(h * 0.022, h * 0.012, h * 0.004), toon(P.aventalGarcomBordado));
+  const fivela = new THREE.Mesh(new THREE.BoxGeometry(h * 0.022, h * 0.012, h * 0.004), toon(corDoOuro));
   fivela.position.copy(naPele(m, Math.PI, yAjuste, 1.1));
   fivela.lookAt(fivela.position.clone().multiplyScalar(2).setY(yAjuste));
   g.add(fivela);
-  g.add(new THREE.Mesh(vivoNaPele(m, [[Math.PI - 0.35, yAjuste], [Math.PI, yAjuste], [Math.PI + 0.35, yAjuste]], h * 0.004, 1.09), toon(P.coleteGarcom)));
+  g.add(new THREE.Mesh(vivoNaPele(m, [[Math.PI - 0.35, yAjuste], [Math.PI, yAjuste], [Math.PI + 0.35, yAjuste]], h * 0.004, 1.09), toon(corDoPano)));
 
   // o vivo da borda do V, um tom acima do pano
-  const vivo = toon(P.aventalGarcomFita);
+  const vivo = toon(tomDerivado(corDoPano, P.coleteGarcom, P.aventalGarcomFita, 0.7));
   const borda: Array<[number, number]> = [];
   for (let i = 0; i <= 12; i++) {
     const a = -ABRE + (2 * ABRE * i) / 12;
@@ -407,7 +418,7 @@ function coleteDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): TH
   g.add(new THREE.Mesh(vivoNaPele(m, borda, h * 0.0035, 1.075), vivo));
 
   // OS QUATRO BOTÕES dourados, descendo do fundo do V
-  const dourado = toon(P.aventalGarcomBordado);
+  const dourado = toon(corDoOuro);
   for (let k = 0; k < 4; k++) {
     const y = fundoDoV - h * 0.012 - k * h * 0.024;
     const b = new THREE.Mesh(new THREE.SphereGeometry(h * 0.0055, 10, 6), dourado);
@@ -449,9 +460,11 @@ function coleteDeGarcom(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): TH
  * Desenhado uma vez só; o UV da bandana dá três voltas dele em torno da
  * cabeça (`u`) e vai do alto à beira (`v`).
  */
-let panoDaBandana: THREE.CanvasTexture | null = null;
-function texturaDaBandana(): THREE.CanvasTexture {
-  if (panoDaBandana) return panoDaBandana;
+const panosDaBandana = new Map<string, THREE.CanvasTexture>();
+function texturaDaBandana(fundo: number = P.bandanaChurrasco, estampa: number = P.bandanaChurrascoEstampa): THREE.CanvasTexture {
+  const chave = `${fundo}/${estampa}`;
+  const pronta = panosDaBandana.get(chave);
+  if (pronta) return pronta;
   const W = 256;
   const H = 256;
   const canvas = document.createElement('canvas');
@@ -459,9 +472,9 @@ function texturaDaBandana(): THREE.CanvasTexture {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = css(P.bandanaChurrasco);
+    ctx.fillStyle = css(fundo);
     ctx.fillRect(0, 0, W, H);
-    const ouro = css(P.bandanaChurrascoEstampa);
+    const ouro = css(estampa);
     // a barra perto da beira (v = 0 é a beira, embaixo no canvas é o v = 0)
     ctx.fillStyle = ouro;
     ctx.fillRect(0, H - 34, W, 5);
@@ -487,7 +500,7 @@ function texturaDaBandana(): THREE.CanvasTexture {
       ctx.fill();
       ctx.beginPath();
       ctx.ellipse(-1, 2, 3.6, 5.2, 0.3, 0, Math.PI * 2);
-      ctx.fillStyle = css(P.bandanaChurrasco);
+      ctx.fillStyle = css(fundo);
       ctx.fill();
       ctx.beginPath();
       ctx.arc(-1, 2, 1.4, 0, Math.PI * 2);
@@ -507,10 +520,11 @@ function texturaDaBandana(): THREE.CanvasTexture {
       ctx.fill();
     }
   }
-  panoDaBandana = new THREE.CanvasTexture(canvas);
-  panoDaBandana.colorSpace = THREE.SRGBColorSpace;
-  panoDaBandana.wrapS = THREE.RepeatWrapping;
-  return panoDaBandana;
+  const pano = new THREE.CanvasTexture(canvas);
+  pano.colorSpace = THREE.SRGBColorSpace;
+  pano.wrapS = THREE.RepeatWrapping;
+  panosDaBandana.set(chave, pano);
+  return pano;
 }
 
 /**
@@ -526,7 +540,9 @@ function texturaDaBandana(): THREE.CanvasTexture {
  *
  * REFERENCIAL: a cabeça, y = 0 no centro do crânio, olhando para `+Z`.
  */
-function bandanaDeChurrasqueiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function bandanaDeChurrasqueiro(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
+  const fundo = peca?.tintaDoModelo ?? P.bandanaChurrasco;
+  const estampa = peca?.detalheDoModelo ?? P.bandanaChurrascoEstampa;
   const g = new THREE.Group();
   const r = m.headR;
   const COLUNAS = 48;
@@ -563,10 +579,10 @@ function bandanaDeChurrasqueiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: Item
   geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.setIndex(idx);
   geo.computeVertexNormals();
-  g.add(new THREE.Mesh(geo, toon(0xffffff, { mapa: texturaDaBandana(), doubleSide: true })));
+  g.add(new THREE.Mesh(geo, toon(0xffffff, { mapa: texturaDaBandana(fundo, estampa), doubleSide: true })));
 
   // A BAINHA: a beira enrolada, um tom abaixo do pano
-  const bainha = toon(P.bandanaChurrascoBainha);
+  const bainha = toon(tomDerivado(fundo, P.bandanaChurrasco, P.bandanaChurrascoBainha, 0.68));
   const beira: THREE.Vector3[] = [];
   for (let i = 0; i < 48; i++) {
     const fi = -Math.PI + (i / 48) * Math.PI * 2;
@@ -575,7 +591,7 @@ function bandanaDeChurrasqueiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: Item
   g.add(new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(beira, true), 96, r * 0.022, 6, true), bainha));
 
   // O NÓ na nuca, e as duas pontas caindo para trás e para fora
-  const pano = toon(P.bandanaChurrasco, { doubleSide: true });
+  const pano = toon(fundo, { doubleSide: true });
   const no = ponto(Math.PI, ateOnde(Math.PI) - 0.08);
   no.multiplyScalar(1.03);
   for (const s of [-1, 1] as const) {
@@ -607,9 +623,10 @@ function bandanaDeChurrasqueiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: Item
  * O BORDADO DO PEITO do dólmã: "Mania" em preto com a chama dourada, no
  * molde do bordado do avental. Um decalque pequeno, desenhado uma vez.
  */
-let bordadoDoDolma: THREE.CanvasTexture | null = null;
-function texturaDoBordadoDoDolma(): THREE.CanvasTexture {
-  if (bordadoDoDolma) return bordadoDoDolma;
+const bordadosDoDolma = new Map<number, THREE.CanvasTexture>();
+function texturaDoBordadoDoDolma(fundo: number = P.dolmaBranco): THREE.CanvasTexture {
+  const pronta = bordadosDoDolma.get(fundo);
+  if (pronta) return pronta;
   const W = 256;
   const H = 96;
   const canvas = document.createElement('canvas');
@@ -617,7 +634,7 @@ function texturaDoBordadoDoDolma(): THREE.CanvasTexture {
   canvas.height = H;
   const ctx = canvas.getContext('2d');
   if (ctx) {
-    ctx.fillStyle = css(P.dolmaBranco);
+    ctx.fillStyle = css(fundo);
     ctx.fillRect(0, 0, W, H);
     // a chama dourada
     ctx.fillStyle = css(P.aventalGarcomBordado);
@@ -632,9 +649,10 @@ function texturaDoBordadoDoDolma(): THREE.CanvasTexture {
     ctx.textBaseline = 'middle';
     ctx.fillText('Mania', 62, 50);
   }
-  bordadoDoDolma = new THREE.CanvasTexture(canvas);
-  bordadoDoDolma.colorSpace = THREE.SRGBColorSpace;
-  return bordadoDoDolma;
+  const bordado = new THREE.CanvasTexture(canvas);
+  bordado.colorSpace = THREE.SRGBColorSpace;
+  bordadosDoDolma.set(fundo, bordado);
+  return bordado;
 }
 
 /**
@@ -650,7 +668,9 @@ function texturaDoBordadoDoDolma(): THREE.CanvasTexture {
  *
  * REFERENCIAL: o tronco, y = 0 no CHÃO.
  */
-function dolmaDeCozinheiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function dolmaDeCozinheiro(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
+  // o branco é o da ficha (a `cor` pinta também a camiseta do rig): o ateliê pinta os dois juntos
+  const corDoPano = peca?.cor ?? P.dolmaBranco;
   const g = new THREE.Group();
   const { h, w } = m;
   const quadril = m.legH;
@@ -660,7 +680,7 @@ function dolmaDeCozinheiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
   // o transpasse: da costura do lado esquerdo até a beira, um pouco à direita do meio
   const BEIRA = 0.36;
   const LADO = -1.45;
-  const branco = toon(P.dolmaBranco, { doubleSide: true });
+  const branco = toon(corDoPano, { doubleSide: true });
   const preto = toon(P.dolmaVivo);
   const painel = (a: number): number => (a > LADO && a < BEIRA ? yGola - h * 0.006 : baixo + h * 0.002);
   g.add(new THREE.Mesh(corpete(m, { decote: painel, baixo, folga: 1.055, colunas: 96, linhas: 18 }), branco));
@@ -701,7 +721,7 @@ function dolmaDeCozinheiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
   const largura = h * 0.07;
   const bordado = new THREE.PlaneGeometry(largura, largura * 0.375, 8, 2);
   bordado.translate(-r * 0.62, yPeito, h * 0.002);
-  g.add(new THREE.Mesh(noTronco(bordado, m, 1.062), toon(0xffffff, { mapa: texturaDoBordadoDoDolma() })));
+  g.add(new THREE.Mesh(noTronco(bordado, m, 1.062), toon(0xffffff, { mapa: texturaDoBordadoDoDolma(corDoPano) })));
   return fundir(g);
 }
 
@@ -716,12 +736,12 @@ function dolmaDeCozinheiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef):
  *
  * REFERENCIAL: a cabeça, y = 0 no centro do crânio.
  */
-function chapeuDeCozinheiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef): THREE.Object3D {
+function chapeuDeCozinheiro(m: MedidasCorpo, _lado: -1 | 1 = 1, peca?: ItemDef): THREE.Object3D {
   const g = new THREE.Group();
   const r = m.headR;
   const RC = r * 0.9;
   const base = alturaDaAba(m, RC) - r * 0.06;
-  const branco = toon(P.dolmaBranco, { doubleSide: true });
+  const branco = toon(peca?.tintaDoModelo ?? P.dolmaBranco, { doubleSide: true });
   const chapeu = new THREE.Group();
   chapeu.rotation.set(-0.06, 0, 0.05);
   g.add(chapeu);
@@ -729,7 +749,7 @@ function chapeuDeCozinheiro(m: MedidasCorpo, _lado: -1 | 1 = 1, _peca?: ItemDef)
   const faixa = torneada([[RC, 0], [RC * 1.01, r * 0.34]], 0, () => 0, 40);
   faixa.translate(0, base, 0);
   chapeu.add(new THREE.Mesh(faixa, branco));
-  const vivo = new THREE.Mesh(new THREE.TorusGeometry(RC * 1.012, r * 0.022, 6, 40), toon(P.dolmaVivo));
+  const vivo = new THREE.Mesh(new THREE.TorusGeometry(RC * 1.012, r * 0.022, 6, 40), toon(peca?.detalheDoModelo ?? P.dolmaVivo));
   vivo.rotation.x = Math.PI / 2;
   vivo.position.y = base + r * 0.3;
   chapeu.add(vivo);

@@ -61,7 +61,7 @@ const venceAFala = async (voltas = 26) => {
   return ditas;
 };
 
-await page.goto(`${BASE}/?cena=clube`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=clube`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });
@@ -147,7 +147,7 @@ await page.waitForTimeout(1200);
 const cavarDeNovo = { visivel: await promptVisivel(), texto: await prompt() };
 
 // ================================= 5. no restaurante: o rótulo muda com o osso
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3400);
 await page.mouse.click(500, 440);
 await page.waitForTimeout(600);

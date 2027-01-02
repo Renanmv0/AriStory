@@ -28,7 +28,7 @@ const checar = (ok, msg) => { if (!ok) falhas.push(msg); };
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
 // 1. o save antigo: avental na vaga do tronco (a 1), o resto vazio
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.evaluate((k) => {
   const avental = { id: 'avental-do-mania', nome: 'Avental de garçom do Mania', icone: '🍽️', tipo: 'vestivel', slot: 'tronco' };
   const inv = { mao: [], vestiveis: [null, avental, null, null, null, null], ativo: 0, acervo: [] };

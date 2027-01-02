@@ -1,3 +1,4 @@
+import { ajudaDaTela } from './primeiraVez';
 import type {
   AcaoNaLoja, ConteudoDaLoja, DecoracaoNaLoja, RoupaNaLoja, SaidaDaLoja,
 } from '../minigames/jardim/tela';
@@ -66,7 +67,7 @@ export class LojaDaJosefina {
             <h2>Lojinha da Josefina</h2>
             <p class="saldo"></p>
           </div>
-          <button class="fechar" aria-label="fechar a lojinha">fechar</button>
+          <button class="fechar fechar-x" title="Fechar (Esc)" aria-label="fechar a lojinha"><span>Fechar</span>✕</button>
         </div>
         <div class="abas" role="tablist"></div>
         <div class="prateleira"></div>
@@ -219,8 +220,7 @@ export class LojaDaJosefina {
     const noChao = c.decoracoes.reduce((s, d) => s + d.postas, 0);
     return `
       ${this.proxima(c.recorde, c.decoracoes.filter((d) => d.travada))}
-      <p class="dica">Enfeite se paga em <b>girassóis 🌻</b>, que só a rodada dá (pelos bichos espantados). Comprou, toque em <b>Colocar</b>: o enfeite vai na frente de vocês, e é só andar até o lugar —
-        dentro da estufa ou no pátio de fora. Os bichos passam por cima, então pode enfeitar até o caminho deles.</p>
+      ${ajudaDaTela('loja-enfeites', `Enfeite se paga em <b>girassóis 🌻</b>, que só a rodada dá (pelos bichos espantados). Comprou, toque em <b>Colocar</b>: o enfeite vai na frente de vocês, e é só andar até o lugar — dentro da estufa ou no pátio de fora. Os bichos passam por cima, então pode enfeitar até o caminho deles.`)}
       <div class="editar-enfeites">
         <button class="editar" data-acao="editar" ${noChao ? '' : 'disabled'}>✏️ Arrumar os enfeites</button>
         <small>${noChao

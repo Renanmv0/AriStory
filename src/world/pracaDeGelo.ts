@@ -575,7 +575,7 @@ export function bonecoDeNeve(escala = 1): THREE.Group {
 // ============================================================ A BORDA DO RINQUE
 
 /** um ponto do contorno de quina redonda, `s` metros depois do meio da frente: [x, z, nx, nz] (normal para fora) */
-function naVolta(hx: number, hz: number, r: number, s: number): [number, number, number, number] {
+export function naVolta(hx: number, hz: number, r: number, s: number): [number, number, number, number] {
   const reto = (comp: number): number => Math.max(0, comp);
   const trechos: Array<{ comp: number; ponto: (u: number) => [number, number, number, number] }> = [];
   const arco = (cx: number, cz: number, a0: number, a1: number): void => {

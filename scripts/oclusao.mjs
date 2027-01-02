@@ -40,7 +40,7 @@ async function abrir(viewport) {
   const page = await browser.newPage({ viewport, ...(viewport.width < 500 ? { isMobile: true, hasTouch: true } : {}) });
   page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
   page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR_/.test(m.text())) erros.push(m.text()); });
-  await page.goto(`${BASE}/?cena=estufa&em=0,2`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa&em=0,2`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.rodada, null, { timeout: 30000 });
   await page.evaluate(() => {
     const u = window.jogo.current.world.root.userData;

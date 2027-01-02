@@ -33,7 +33,7 @@ const page = await browser.newPage({ viewport: { width: 1000, height: 780 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=clube&em=-16.5,-4.9&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=clube&em=-16.5,-4.9&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 
 const onde = () =>
@@ -195,7 +195,12 @@ const emPe = await onde();
  * corre a uma fração do relógio.
  */
 await page.keyboard.down('KeyS');
-await page.waitForTimeout(1600);
+// anda ATÉ sair do lugar (teto de 15 s): com a máquina cheia, 1,6 s dava dois ou três quadros e o teste dizia "presa"
+for (let t = 0; t < 50; t++) {
+  await page.waitForTimeout(300);
+  const p = await onde();
+  if (Math.hypot(p.jogador[0] - emPe.jogador[0], p.jogador[1] - emPe.jogador[1]) > 0.45) break;
+}
 await page.keyboard.up('KeyS');
 const andou = await onde();
 const soltou =

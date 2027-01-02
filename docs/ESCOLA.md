@@ -783,12 +783,12 @@ O Renan escolheu o ônibus, e amarrou a abertura numa missão:
 2. a **Luna** aparece fazendo piquenique no gramado do lado da roda gigante,
    no lugar das florzinhas que o Renan apontou numa foto (§14);
 3. **conversar com ela** abre a escola: flag `escola-aberta`, o aviso "Nova
-   parada no ônibus: Escola do Gatito" e a memória "A torcedora dos Gatitos"
+   linha no ponto do clube: Escola do Gatito" e a memória "A torcedora dos Gatitos"
    no diário;
-4. daí em diante **os dois ônibus perguntam o destino**: o do parque oferece
-   clube ou escola, o do clube oferece parque ou escola, e a porta da rua da
-   escola é o ponto de volta (parque ou clube). Antes da Luna, os ônibus são
-   exatamente o que eram — mesma porta, mesmo rótulo, sem pergunta.
+4. daí em diante **o ponto do clube ganha a linha da escola** (e só ele: desde
+   2026-12-25 cada ônibus anda UMA parada, o desenho do Renan — ver
+   `docs/ONIBUS.md`). O do parque continua indo só ao clube, e o da escola volta
+   para o clube. Antes da Luna, no painel dos pontos a escola é "???".
 
 `scripts/luna.mjs` joga isso de ponta a ponta. `?cena=escola` continua valendo
 para testar sem a missão.
@@ -968,6 +968,12 @@ A aparência e as falas estão aprovadas (§13, 15–17).
 coelhinhas, de cores e jeitos diferentes, as três de origem venezuelana (e,
 como a Luna, nenhuma fala disso: é contexto) e as três **cheerleaders dos
 Gatitos**, treinando juntas no ginásio.
+
+**A história delas com a Tia Liz** (Renan, 2026-11-17): a Tia Liz trabalhava
+numa escola na Venezuela quando elas eram pequenas; o sonho das quatro era se
+mudar do país; vieram para o Brasil, e a Tia Liz cuida delas aqui. Ela é DITA
+uma vez, na estrada, no conversível da Tia Liz (`docs/CARROS-DA-ESCOLA.md` §2);
+na escola, continua contexto.
 
 | | a LUNA | a SOL | a ESTRELLA |
 |---|---|---|---|

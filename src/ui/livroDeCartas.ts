@@ -1,7 +1,8 @@
 import type { CartaNaTela, ConteudoDoLivro, FimDoJardim, PragaNoLivro, RecompensaNoLivro } from '../minigames/jardim/tela';
 import type { Raridade } from '../minigames/jardim/cartas';
 import type { SomNome } from '../audio/efeitos';
-import { desenharCarta, escapar } from './telaDeCartas';
+import { ajudaDaTela } from './primeiraVez';
+import { desenharCarta, desenharVulto, escapar } from './telaDeCartas';
 
 /**
  * O LIVRO DA ESTUFA e A TELA DO FIM DA RODADA — as páginas que mostram cartas
@@ -63,7 +64,7 @@ export class LivroDeCartas {
             <h2>📖 Livro da estufa</h2>
             <p class="conta"></p>
           </div>
-          <button class="fechar" aria-label="fechar o livro">fechar</button>
+          <button class="fechar fechar-x" title="Fechar (Esc)" aria-label="fechar o livro"><span>Fechar</span>✕</button>
         </div>
         <div class="abas" role="tablist"></div>
         <div class="paginas"></div>
@@ -155,7 +156,7 @@ export class LivroDeCartas {
         n += 1;
         return vistas.has(c.id)
           ? desenharCarta(c, i)
-          : `<div class="carta-jardim vaga-trancada" title="ainda não descoberta"><span class="interrogacao">?</span><span class="numero">${n}</span></div>`;
+          : desenharVulto(c, n);
       }).join('');
       return `
         <section class="capitulo r-${r}">
@@ -207,7 +208,7 @@ export class LivroDeCartas {
     };
     this.paginas.innerHTML = `
       <section class="capitulo">
-        <p class="moedas-da-rodada">Toda rodada paga pelos bichos espantados: <b>💰 R$ ${c.reaisPorLote} a cada ${c.bichosPorLote}</b> e <b>🌻 1 girassol a cada ${c.bichosPorGirassol}</b>. Os girassóis compram os enfeites da lojinha, e cada recorde novo faz a Josefina trazer mais coisa para vender. O prêmio de cada marco é de uma vez só: resgate aqui.</p>
+        ${ajudaDaTela('livro-recompensas', `Toda rodada paga pelos bichos espantados: <b>💰 R$ ${c.reaisPorLote} a cada ${c.bichosPorLote}</b> e <b>🌻 1 girassol a cada ${c.bichosPorGirassol}</b>. Os girassóis compram os enfeites da lojinha, e cada recorde novo faz a Josefina trazer mais coisa para vender. O prêmio de cada marco é de uma vez só: resgate aqui.`)}
         <div class="lista-recompensas">${c.recompensas.map(linha).join('')}</div>
       </section>`;
   }

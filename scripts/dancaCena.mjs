@@ -1,0 +1,81 @@
+/**
+ * A PESCARIA QUE DANÇA NA TELA (`?aeroporto&chales&avesso&danca`, `eventos/avesso/pescariaQueDanca/`, `docs/O-AVESSO.md` §11), com o relógio na
+ * mão do teste (só a foto desenha). As contas são do `danca.mjs`; aqui é o que se vê:
+ *
+ *  - `fora`: sem o `&avesso`, nada dela nos chalés (e a Pescaria sem Anzol no lugar);
+ *  - `primeira`: o Senhor Graveto explica, a noite inteira com o robô (o peixe só sai da água no pulo; a estrelinha na roda; nenhum estalo de
+ *    peixe, cestinha, estrelinha ou braço), as koisinhas no save na hora, o baile, o registro dos achados, a memória, e tudo devolvido;
+ *  - `manche`: setas ou dedo de verdade dançando uma música inteira em roda, o E guardando a vara, recarregar sem perder koisinha, o Renan;
+ *  - `fotos`: cada momento de perto, os achados lado a lado, e o peso contra a Pescaria sem Anzol.
+ *
+ * Uso: node scripts/dancaCena.mjs /tmp/dc   (SO=fora|primeira|manche|fotos|achados; CEL=1 em pé, CEL=deitado; QUEM=renan; SEMENTE=7; SEM_FOTOS=1)
+ */
+import { chromium } from 'playwright';
+import { mkdir } from 'node:fs/promises';
+const OUT = process.argv[2] ?? '/tmp/dc', URL_ = process.env.SMOKE_URL ?? 'http://127.0.0.1:4173', CEL = process.env.CEL, SO = process.env.SO?.split(','), FOTOS = process.env.SEM_FOTOS !== '1', SEMENTE = Number(process.env.SEMENTE ?? 7), quer = (x) => !SO || SO.includes(x);
+await mkdir(OUT, { recursive: true }); let falhas = 0; const ok = (c, m) => { console.log(`${c ? '✓' : '✗'} ${m}`); if (!c) falhas++; };
+const navegador = await chromium.launch({ executablePath: process.env.CHROME_PATH ?? '/opt/pw-browsers/chromium', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--disable-dev-shm-usage'] });
+const pagina = await navegador.newPage(CEL ? { viewport: CEL === 'deitado' ? { width: 844, height: 390 } : { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 1.5 } : { viewport: { width: 1000, height: 640 } });
+const erros = []; pagina.on('pageerror', (e) => erros.push(e.message)); pagina.on('console', (m) => { if (m.type() === 'error' && !/ERR_|Failed to load|fonts/.test(m.text())) erros.push(m.text().slice(0, 300)); });
+const abrir = async (onde = 'aeroporto&chales&semChegada&avesso&chaveiros&fechada&danca', cena = 'villa-do-avesso') => {
+  await pagina.goto(`${URL_}/?${onde}`, { waitUntil: 'domcontentloaded' }); await pagina.waitForFunction((c) => window.jogo?.current?.def?.id === c && !window.jogo.transitioning, cena, { timeout: 60000 });
+  await pagina.evaluate(({ renan, semente }) => {
+    const j = window.jogo; if (renan && j.playerName() !== 'Renan') j.swapCharacters(); j.renderer.setAnimationLoop(null); if (window.aristoryAeroporto?.carpas) window.aristoryAeroporto.carpas.quieto = true; const desenha = j.renderer.render.bind(j.renderer); let agora = false, passo = 0.05; j.renderer.render = (a, c) => { if (agora) desenha(a, c); else a.updateMatrixWorld(); }; j.clock.getDelta = () => passo;
+    window.retratar = () => { agora = true; passo = 0.0001; j.tick(); passo = 0.05; agora = false; }; window.falas = []; window.respostas = []; window.D = window.aristoryAeroporto.danca; window.emFala = null;
+    j.say = async (l, q) => { window.falas.push(`${q}: ${l.join(' / ')}`); if (window.emFala) await window.emFala(); }; j.wait = async () => {}; j.ask = async (q, op) => { const r = window.respostas.length ? window.respostas.shift() : op.length - 1; window.falas.push(`? ${q} → ${op[r]}`); return r; };
+    let z = semente * 7919 + 13; window.D.acaso = () => (z = (z * 16807) % 2147483647) / 2147483647;
+    window.andar = async (n, f) => { for (let i = 0; i < n; i++) { j.tick(); for (let k = 0; k < 5; k++) await 0; if (f?.()) return i; } return n; };
+    window.ponto = () => j.current.world.interactables.find((x) => x.id === 'avesso:pescaria-que-danca'); window.comecar = () => { const i = window.ponto(); j.releasePlayer(i.x, i.z, 1.5); j.releaseCompanion(i.x - 0.8, i.z + 0.3, 1.5); window.fim = false; Promise.resolve(i.trigger(j)).then(() => { window.fim = true; }); };
+  }, { renan: process.env.QUEM === 'renan', semente: SEMENTE });
+};
+const foto = async (nome) => { if (!FOTOS) return; await pagina.evaluate(() => { document.querySelectorAll('.cartao, .toast').forEach((x) => x.remove()); window.retratar(); }); await pagina.screenshot({ path: `${OUT}/${nome}.png` }); };
+const devolvido = () => pagina.evaluate(() => { const j = window.jogo, r = j.current.world.root; return { cam: j.emCameraDeCena(), prompt: window.ponto().enabled !== false, vara: r.getObjectByName('vara-de-cestinha').visible, ceu: r.getObjectByName('ceu-do-lago').visible, cardume: r.getObjectByName('cardume').visible, placar: !!document.querySelector('.placar-da-pescaria'), classe: document.body.classList.contains('pescando'), jogo: !!window.D.jogo, solta: r.children.some((x) => /^(achado-|koisinha)/.test(x.name)) }; });
+const inteiro = (d) => !d.cam && d.prompt && !d.vara && !d.ceu && !d.cardume && !d.placar && !d.classe && !d.jogo && !d.solta;
+
+if (quer('fora')) { await abrir('aeroporto&chales&semChegada', 'chales'); const r = await pagina.evaluate(() => ({ danca: !!window.ponto(), ceu: !!window.jogo.current.world.root.getObjectByName('ceu-do-lago'), anzol: window.jogo.current.world.interactables.some((x) => x.id === 'chales:pescaria') })); ok(!r.danca && !r.ceu && r.anzol, 'sem o &avesso, nada da dança nos chalés, e a Pescaria sem Anzol no lugar dela'); }
+
+if (quer('primeira')) {
+  await abrir(); await pagina.evaluate(() => { window.D.piloto = 'bom'; window.comecar(); }); await pagina.evaluate(() => window.andar(200, () => window.falas.some((f) => f.startsWith('Senhor Graveto')))); await pagina.evaluate(() => window.andar(4)); await foto('1-senhor-graveto');
+  await pagina.evaluate(() => {
+    const j = window.jogo, D = window.D, V = j.player.position.constructor; window.M = { fora: 0, salto: 0, onde: '', cesta: 0, ondeC: '', estrela: 0, ondeE: '', longe: 0, braco: 0, trocas: 0, nariz: 0, baile: 0, bolsa: j.avesso().koisinhas, atraso: 0 }; const antes = new Map(), c = new V(); let cA = null, eA = null, bA = null;
+    const tranco = (q, p) => { const v = p.clone().sub(q.p), d = q.v ? v.distanceTo(q.v) : 0; q.p = p.clone(); q.v = v; return d; };
+    window.medir = () => {
+      const M = window.M, J = D.jogo; if (!J || !D.cardume.group.visible) return; const q = j.current.world.root.getObjectByName('cestinha'); q.getWorldPosition(c); if (cA) { const d = tranco(cA, c); if (d > M.cesta) { M.cesta = d; M.ondeC = `subida ${D.subida.toFixed(2)}`; } } else cA = { p: c.clone() };
+      if (eA) { const d = tranco(eA, D.ceu.onde); if (d > M.estrela) { M.estrela = d; M.ondeE = J.par ? `${J.par.especie} ${J.par.t.toFixed(1)}` : 'solta'; } } else eA = { p: D.ceu.onde.clone() };
+      for (const p of J.peixes) { const N = D.cardume.nariz.get(p.n); if (!N) continue; if (p.estado !== 'feliz' && N.y > -0.45) M.fora++; if (p.estado === 'trocando' && p.t > 0.1) { M.trocas++; M.nariz = Math.max(M.nariz, Math.hypot(N.p.x - c.x, N.p.z - c.z)); } const o = antes.get(p.n), A = N.p.clone(); A.x -= Math.sin(N.giro) * 0.001; if (o) { const m = new V(p.u, 0, p.v), d = tranco(o, m); if (d > M.salto) { M.salto = d; M.onde = `${p.especie} ${p.estado} ${p.t.toFixed(2)}`; } } else antes.set(p.n, { p: new V(p.u, 0, p.v) }); }
+      if (J.baile > 0) M.baile++; M.atraso = Math.max(M.atraso, J.koisinhas - (j.avesso().koisinhas - M.bolsa)); const b = j.player.rig.armR?.rotation; if (b) { if (bA) M.braco = Math.max(M.braco, Math.abs(b.x - bA.x), Math.abs(b.z - bA.z)); bA = { x: b.x, z: b.z }; }
+    };
+  });
+  await pagina.evaluate(() => window.andar(4000, () => { window.medir(); return window.D.noites > 0; })); const r = await pagina.evaluate(() => { const J = window.D.jogo; return { ...window.M, noites: window.D.noites, dancas: J?.dancas, bailes: J?.contas.bailes, achados: J?.achados.length, dosAchados: J?.dosAchados, koi: J?.koisinhas, agora: window.jogo.avesso().koisinhas }; });
+  ok(r.noites === 1 && r.dancas >= 5, `a noite inteira: ${r.dancas} danças, ${r.bailes} baile, ${r.achados} achados`); ok(r.fora === 0, 'nenhum peixe fica fora d’água (só no pulo da alegria)'); ok(r.trocas > 20 && r.nariz < 0.34, `na troca o nariz está na cestinha (${(r.nariz * 100).toFixed(0)} cm, no pior quadro)`);
+  ok(r.salto < 0.1 && r.cesta < 0.11, `nenhum tranco: o passo muda no máximo ${(r.salto * 100).toFixed(1)} cm no peixe (${r.onde}) e ${(r.cesta * 100).toFixed(1)} na cestinha (${r.ondeC})`); ok(r.estrela < 0.3, `a estrelinha não pula de lugar (${(r.estrela * 100).toFixed(0)} cm, ${r.ondeE})`); ok(r.braco < 0.25, `o braço não estala (${r.braco.toFixed(2)} rad)`);
+  ok(r.atraso <= 0 && r.agora - r.bolsa >= r.koi + r.dosAchados, `as koisinhas já estão no save quando se ganham (${r.agora - r.bolsa})`);
+  await pagina.evaluate(() => window.andar(80, () => window.falas.filter((f) => f.startsWith('Senhor Graveto')).length > 7)); await pagina.evaluate(() => window.andar(3)); await foto('6-registro'); await pagina.evaluate(() => window.andar(500, () => window.fim));
+  const f = await pagina.evaluate(() => ({ falas: window.falas, m: JSON.stringify(window.jogo.save.data).includes('avesso-danca'), flag: window.jogo.flag('avesso:dancou'), pe: window.jogo.flag('avesso:fim-da-danca'), rec: window.jogo.stat('danca.recorde'), fim: window.fim, grav: window.jogo.current.world.root.getObjectByName('ceu-do-lago') && 1 }));
+  console.log(f.falas.map((x) => `   ${x}`).join('\n')); ok(f.flag && f.m && f.pe && f.rec === r.dancas, `a flag, o fim, o recorde (${f.rec}) e a memória`); const d = await devolvido(); ok(f.fim && inteiro(d), `tudo devolvido${inteiro(d) ? '' : ` ${JSON.stringify(d)}`}`); await foto('7-depois');
+}
+
+const LADO = { u: 1, v: 1 };
+if (quer('manche')) {
+  await abrir(); await pagina.evaluate(() => { window.jogo.setFlag('avesso:dancou'); window.comecar(); }); await pagina.evaluate(() => window.andar(200, () => window.D.jogo && window.D.jogo.t > 0.5));
+  const cdp = CEL ? await pagina.context().newCDPSession(pagina) : null; let baixo = new Set(), dedo = null; const W = pagina.viewportSize(), C = [W.width * 0.3, W.height * 0.72];
+  const mandar = async (x, y) => { if (CEL) { const P = [C[0] + x * 60, C[1] + y * 60]; if (!dedo) { await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: C[0], y: C[1] }] }); dedo = true; } await cdp.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: [{ x: P[0], y: P[1] }] }); return; } const q = new Set(); if (x > 0.38) q.add('ArrowRight'); if (x < -0.38) q.add('ArrowLeft'); if (y > 0.38) q.add('ArrowDown'); if (y < -0.38) q.add('ArrowUp'); for (const k of baixo) if (!q.has(k)) await pagina.keyboard.up(k); for (const k of q) if (!baixo.has(k)) await pagina.keyboard.down(k); baixo = q; };
+  let r = null, n = 0; const t0 = Date.now(); while (n++ < 900 && Date.now() - t0 < 60000) { r = await pagina.evaluate(async () => { await window.andar(2); const J = window.D.jogo, c = J.cesta; let u = 0, v = 0; if (J.par && J.par.tonto <= 0) { const e = J.daEstrela(J.par); u = e.u - c.u; v = e.v - c.v; } else if (!J.dando && J.vazia <= 0) { const p = J.peixes.filter((x) => x.especie !== 'bolotinha' && x.estado === 'passeando' && Math.abs(x.v) < 1.6).sort((a, b) => Math.hypot(a.u - c.u, a.v - c.v) - Math.hypot(b.u - c.u, b.v - c.v))[0]; if (p) { u = p.u - c.u; v = p.v - c.v; } } return { u, v, dancas: J.dancas }; }); if (r.dancas >= 2) break; const d = Math.hypot(r.u, r.v) || 1, k = Math.min(1, d * 4); /* (na tela, `v` é para a direita e `u` para baixo) */ await mandar((-r.v / d) * k * LADO.v, (r.u / d) * k * LADO.u); }
+  await mandar(0, 0); if (dedo) await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); ok(r.dancas >= 2, `${CEL ? 'com o dedo' : 'só com as setas'}, duas danças inteiras atrás da estrelinha (${r.dancas}, em ${n} toques)`);
+  for (const k of baixo) await pagina.keyboard.up(k); const quem = await pagina.evaluate(() => ({ eu: window.jogo.playerName(), koi: window.jogo.avesso().koisinhas })); await foto('m-dancando');
+  // o E: a primeira resposta continua, a segunda guarda
+  const apertar = async () => { if (CEL) { const b = await pagina.evaluate(() => { const q = document.querySelector('.action-btn').getBoundingClientRect(); return [q.x + q.width / 2, q.y + q.height / 2]; }); await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: b[0], y: b[1] }] }); await pagina.evaluate(() => window.andar(3)); await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] }); } else { await pagina.keyboard.down('KeyE'); await pagina.evaluate(() => window.andar(3)); await pagina.keyboard.up('KeyE'); } await pagina.evaluate(() => window.andar(3)); };
+  await pagina.evaluate(() => { window.falas.length = 0; window.respostas = [0]; }); await apertar(); let f = await pagina.evaluate(() => ({ f: window.falas.slice(), j: !!window.D.jogo, n: window.D.noites })); ok(f.f.length === 1 && f.n === 0, `o E pergunta, e continuar continua (${f.f[0]})`);
+  await pagina.evaluate(async () => { await window.andar(20); window.respostas = [1]; }); await apertar(); await pagina.evaluate(() => window.andar(600, () => window.fim)); f = await pagina.evaluate(() => ({ f: window.falas.slice(1), fim: window.fim, n: window.D.noites, koi: window.jogo.avesso().koisinhas })); const d = await devolvido(); ok(f.fim && f.n === 1 && inteiro(d), `"Guardar" fecha a noite no meio e devolve tudo (${f.f.slice(-1)[0]})`); ok(f.koi >= quem.koi, `as koisinhas ficam (${quem.koi} → ${f.koi}), jogando com o ${quem.eu}`);
+  await abrir(); ok((await pagina.evaluate(() => window.jogo.avesso().koisinhas)) === f.koi, 'recarregar não perde koisinha');
+}
+
+if (quer('fotos')) {
+  await abrir(); await pagina.evaluate(() => { window.jogo.setFlag('avesso:dancou'); window.D.piloto = 'bom'; window.comecar(); });
+  const ate = (q, n = 3000) => pagina.evaluate(({ q, n }) => window.andar(n, () => { const J = window.D.jogo; if (!J) return false; const p = J.par; return { roda: p && p.tonto <= 0 && p.feito > 2.2, meio: p && p.tonto <= 0 && J.quanto(p) > 0.7 && J.dancas >= 1, tonto: p && p.tonto > 0 && p.tonto < 1.0, troca: J.dando?.estado === 'trocando' && J.dando.t > 0.45, mostra: window.D.subida > 0.42, trem: J.trem.length >= 3, feliz: J.peixes.some((x) => x.estado === 'feliz' && x.t > 1.28 && x.t < 1.4), baile: J.baile > 0 && J.baile < 3.6, listrado: p?.especie === 'listrado' && p.tonto <= 0 && p.feito > 5.4 }[q]; }), { q, n });
+  for (const [i, q] of ['roda', 'tonto', 'troca', 'mostra', 'feliz', 'meio', 'baile'].entries()) { const n = await ate(q); ok(n < 3000, `chegou em "${q}"`); await foto(`${i + 1}-${q}`); if (q === 'roda' || q === 'baile') { const p = await pagina.evaluate(() => { const j = window.jogo, r = j.current.world.root, i = j.renderer.info.render; window.retratar(); const a = [i.calls, i.triangles], q = ['ceu-do-lago', 'cardume', 'vara-de-cestinha'].map((n) => r.getObjectByName(n)); q.forEach((o) => { o.scale.setScalar(0); o.traverse((x) => { x.layers.set(5); }); }); window.retratar(); const b = [i.calls, i.triangles]; q.forEach((o) => { o.scale.setScalar(1); o.traverse((x) => { x.layers.set(0); }); }); return { c: a[0], t: a[1], dc: a[0] - b[0], dt: a[1] - b[1] }; }); ok(p.dc < 60 && p.dt < 120000, `   ${q}: ${p.c} desenhos, ${(p.t / 1000).toFixed(0)} mil triângulos; da dança são ${p.dc} e ${(p.dt / 1000).toFixed(0)} mil`); } }
+}
+if (quer('achados')) {
+  await abrir(); await pagina.evaluate(() => { const j = window.jogo, r = j.current.world.root, M = window.D.modelo, V = j.player.position.constructor; const x0 = j.player.position.x, z0 = j.player.position.z; ['meia', 'patinho-mu', 'colher-torta', 'sete'].forEach((q, i) => { const g = M({ tipo: 'achado', qual: q }); g.position.set(x0 + (i - 1.5) * 0.42, 1.05, z0 + 3); g.rotation.y = i === 0 ? -0.9 : -0.25; r.add(g); }); j.setPlayerVisible(false); j.setCompanionVisible(false); j.setCameraOmbro(new V(x0, 1.5, z0 + 4.3), new V(x0, 1.18, z0 + 3), 42); }); await pagina.evaluate(() => window.andar(3)); await foto('achados');
+}
+await navegador.close(); ok(!erros.length, `nenhum erro de console${erros.length ? `: ${erros.slice(0, 3).join(' | ')}` : ''}`); console.log(falhas ? `\n${falhas} falha(s)` : '\ntudo certo'); process.exit(falhas ? 1 : 0);

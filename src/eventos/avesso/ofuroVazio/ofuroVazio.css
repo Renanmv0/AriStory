@@ -1,0 +1,36 @@
+/* o Ofurô Vazio: o placar, o menu e o cartão do Ofurô Lotado, na tinta do lado de lá (azul-noite, roxo e verde-água) */
+.placar-do-ofuro.do-avesso { color: #f2ecff; text-shadow: 0 2px 0 #1b0f45, 0 0 10px rgba(20, 8, 60, 0.8); }
+.placar-do-ofuro.do-avesso .recorde { color: #cfc2ff; }
+.familia-do-ofuro.do-avesso { background: rgba(28, 15, 74, 0.5); }
+.familia-do-ofuro.do-avesso .rosto { --a: calc(var(--i) * -40deg + 140deg); }
+.familia-do-ofuro.do-avesso .rosto.na-vez::before { background: rgba(140, 240, 226, 0.5); }
+.rabada-do-ofuro.do-avesso { background: #6b3fb8; box-shadow: 0 5px 0 #3b2170; color: #fff; }
+.rabada-do-ofuro.do-avesso:active { box-shadow: 0 1px 0 #3b2170; }
+.rabada-do-ofuro.do-avesso i { background: rgba(20, 8, 50, 0.5); } .rabada-do-ofuro.do-avesso i.tem { background: #6ff0e0; }
+.rabada-do-ofuro.do-avesso kbd { background: #e9e2ff; color: #3b2170; }
+.rabada-do-ofuro.do-avesso.sem { background: #5a5080; box-shadow: 0 5px 0 #3f375f; color: #d3cbec; }
+.placa-do-ofuro.do-avesso { background: #d9d0f7; box-shadow: 0 5px 0 #8a78c4; color: #2f1d63; }
+.placa-do-ofuro.do-avesso:active { box-shadow: 0 1px 0 #8a78c4; }
+.placa-do-ofuro.do-avesso .missao-dela { border-left-color: rgba(47, 29, 99, 0.28); } .placa-do-ofuro.do-avesso b { color: #a12477; } .placa-do-ofuro.do-avesso.feita b { color: #0d6d68; }
+.rabada-do-ofuro.do-avesso:focus-visible, .placa-do-ofuro.do-avesso:focus-visible { outline-color: #6ff0e0; }
+/* a tina fica no alto: o que se diz vai embaixo dela, do lado da nuvem */
+.missao-da-cachoeira.missao-do-ofuro.do-avesso { top: 52%; background: #efe9ff; color: #2f1d63; } .dica-da-cachoeira.dica-do-ofuro.do-avesso { background: #2b1a63; color: #f2ecff; }
+
+.fim-do-ofuro.do-avesso .cartao { background: #f1ecff; color: #2b1a5c; }
+.fim-do-ofuro.do-avesso .numero b { color: #6a35c9; } .fim-do-ofuro.do-avesso .vezes { background: #a12477; }
+.fim-do-ofuro.do-avesso .recorde.novo { color: #a12477; }
+.fim-do-ofuro.do-avesso .de-novo { background: #6b3fb8; box-shadow: 0 4px 0 #3b2170; } .fim-do-ofuro.do-avesso .de-novo:active { box-shadow: 0 1px 0 #3b2170; }
+
+.menu-do-ofuro.do-avesso { background: rgba(14, 6, 44, 0.72); color: #2b1a5c; }
+.menu-do-ofuro.do-avesso .casa { background: repeating-linear-gradient(91deg, rgba(20, 8, 54, 0) 0 15px, rgba(20, 8, 54, 0.2) 15px 16px), #4b2f86; box-shadow: 0 18px 50px rgba(6, 0, 30, 0.6), inset 0 2px 0 rgba(200, 180, 255, 0.35); }
+.menu-do-ofuro.do-avesso .noren { border-top-color: #2b1a5c; background: repeating-linear-gradient(90deg, rgba(10, 2, 40, 0) 0 24.6%, rgba(10, 2, 40, 0.5) 24.6% 25%), #7a2f8f; }
+.menu-do-ofuro.do-avesso .dentro { background: #f4f0ff; }
+.menu-do-ofuro.do-avesso .madeira { background: repeating-linear-gradient(3deg, rgba(90, 60, 170, 0) 0 12px, rgba(90, 60, 170, 0.1) 12px 13px), #cdbef3; } .menu-do-ofuro.do-avesso .plaquinha { filter: drop-shadow(0 4px 0 #8a78c4) drop-shadow(0 7px 8px rgba(40, 20, 90, 0.35)); }
+.menu-do-ofuro.do-avesso .madeira h3 { color: #a12477; } .menu-do-ofuro.do-avesso .barra { background: #3b2170; } .menu-do-ofuro.do-avesso .barra i { background: #6ff0e0; }
+.menu-do-ofuro.do-avesso li { border-bottom-color: rgba(90, 60, 170, 0.26); } .menu-do-ofuro.do-avesso li.ja .vale { background: #c9f5ee; color: #0d5f5a; } .menu-do-ofuro.do-avesso .trofeu { background: #6b3fb8; box-shadow: inset 0 -3px 0 #45268a; }
+.menu-do-ofuro.do-avesso .botoes .principal { background: #6b3fb8; box-shadow: 0 4px 0 #3b2170; } .menu-do-ofuro.do-avesso .botoes .outra { background: #e0d7fb; color: #2b1a5c; }
+.menu-do-ofuro.do-avesso .fila { grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 4px; }
+@media (max-width: 720px) and (orientation: portrait) {
+  .menu-do-ofuro.do-avesso .botoes { background: linear-gradient(rgba(244, 240, 255, 0), #f4f0ff 12px); }
+  .familia-do-ofuro.do-avesso .rosto { --a: 0deg; } .missao-da-cachoeira.missao-do-ofuro.do-avesso { top: 56%; } .dica-da-cachoeira.dica-do-ofuro.do-avesso { bottom: 19.5%; }
+}

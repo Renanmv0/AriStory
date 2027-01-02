@@ -1,6 +1,6 @@
 import type { ArmaNoArsenal, CartaNaTela, ConteudoDoArsenal } from '../minigames/jardim/tela';
 import type { SomNome } from '../audio/efeitos';
-import { desenharCarta, escapar } from './telaDeCartas';
+import { desenharCarta, desenharVulto, escapar } from './telaDeCartas';
 import { ordemDoLivro } from './livroDeCartas';
 
 /**
@@ -42,7 +42,7 @@ export class Arsenal {
             <h2>🧰 As ferramentas da estufa</h2>
             <p class="conta"></p>
           </div>
-          <button class="fechar" aria-label="fechar o painel das ferramentas">fechar</button>
+          <button class="fechar fechar-x" title="Fechar (Esc)" aria-label="fechar o painel das ferramentas"><span>Fechar</span>✕</button>
         </div>
         <div class="abas" role="tablist"></div>
         <div class="paginas"></div>
@@ -134,7 +134,7 @@ export class Arsenal {
         n += 1;
         return vistas.has(k.id)
           ? desenharCarta(k, i)
-          : `<div class="carta-jardim vaga-trancada" title="ainda não descoberta"><span class="interrogacao">?</span><span class="numero">${n}</span></div>`;
+          : desenharVulto(k, n);
       }).join('');
       const temDela = daRaridade.filter(({ k }) => vistas.has(k.id)).length;
       return `

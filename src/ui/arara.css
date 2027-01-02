@@ -1,0 +1,111 @@
+/*
+ * A ARARA DA BOUTIQUE (`docs/REVISAO-DAS-TELAS.md` §2): provar no corpo e comprar. É o mesmo móvel dos guarda-roupas
+ * (`guardaRoupa.css`), com a cara da loja da Estella — a parede de moldura rosa-claro, o provador de cortina de veludo, o varão de
+ * latão com cada peça no seu cabide e a etiqueta de preço no barbante. `tema-estufa` é a mesma arara na banca da Josefina.
+ */
+.armario.tema-boutique {
+  --creme: #fffaf4;
+  --cartao: #fbf1ec; --cartao-pe: #f0dcd6; --cartao-luz: #ffffff; --tinta: #5a2b38; --tinta-leve: #86606a; --latao: #d6ad63;
+  --moldura: #f3dfe0; --risca: #a8813f; --filete: #f0d598; --tabua: #e6c9a1; --luz: 255, 250, 242; --sombra: 92, 34, 48;
+  --botao-luz: #9d5267; --botao: #87445a; --botao-sombra: #7d3a4c; --botao-funda: #5b2636; --botao-escuro: 52, 12, 26;
+  --porta-cor: #ead0cf; --porta-risca: #b98f8f; --porta-letra: #64303f; --porta-sombra: 122, 62, 74;
+  --vao: #f6e9e6; --letra-no-vao: #6b3344;
+  --cortina: #9b4c61; --cortina-funda: #6c2b3e;
+  --varao: linear-gradient(180deg, #fff0c4, #d6ad63 45%, #8f6a2c);
+  --tabuas-lado: 380px 100%; --prateleira-lado: 100% 100%; --porta-lado: 100% 100%; --fundo-lado: 300px 420px;
+  background: rgba(56, 26, 36, 0.46);
+}
+.armario.tema-estufa {
+  --creme: #fffdf2;
+  --cartao: #f5f1df; --cartao-pe: #e4dec2; --cartao-luz: #fffef6; --tinta: #34472a; --tinta-leve: #63754f; --latao: #e0b04a;
+  --moldura: #b98d5c; --risca: #68462a; --filete: #e6c48d; --tabua: #a97a49; --luz: 250, 244, 214; --sombra: 46, 40, 14;
+  --botao-luz: #6d9552; --botao: #577d40; --botao-sombra: #4b6e36; --botao-funda: #37532a; --botao-escuro: 20, 40, 10;
+  --porta-cor: #cfe0bd; --porta-risca: #7f9a66; --porta-letra: #3a5230; --porta-sombra: 70, 96, 50;
+  --vao: #dfe8d2; --letra-no-vao: #405a33;
+  --cortina: #6d9552; --cortina-funda: #436030;
+  --varao: linear-gradient(180deg, #e9cd9c, #b98d5c 45%, #6f4a26);
+  --tabuas-lado: 472px 512px; --prateleira-lado: 512px 512px; --porta-lado: 100% 100%; --fundo-lado: 300px 420px;
+  background: rgba(30, 40, 20, 0.46);
+}
+/* a cornija da loja é clara: o nome da arara em vinho, com o friso dourado */
+.tema-boutique.movel h2 { color: var(--botao-sombra); text-shadow: 0 1px 0 #fff; }
+.tema-boutique.movel .quem { background: rgba(122, 62, 74, 0.16); box-shadow: inset 0 1px 3px rgba(122, 62, 74, 0.35); }
+.tema-boutique.movel .quem button { color: var(--tinta); }
+.armario.movel.loja .mesa { margin-top: 20px; }
+
+/* ---- o provador: as duas cortinas de veludo dos lados do espelho, presas no meio, e a sanefa em cima */
+.loja.movel .palco { position: relative; }
+.loja.movel .moldura { max-width: none; border-radius: 4px; }
+.loja.movel .moldura::after { inset: auto; }
+:where(.armario) .cortina { position: absolute; z-index: 2; top: 0; bottom: 0; width: 19%; pointer-events: none; background: repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.3) 0, rgba(255, 255, 255, 0.17) 7px, rgba(255, 255, 255, 0.04) 11px, rgba(0, 0, 0, 0.3) 17px), linear-gradient(180deg, var(--cortina), var(--cortina-funda)); transform-origin: 0 0; }
+:where(.armario) .cortina.esquerda { left: 0; clip-path: polygon(0 0, 100% 0, 97% 16%, 88% 32%, 66% 47%, 40% 57%, 38% 61%, 52% 74%, 62% 88%, 66% 100%, 0 100%); }
+:where(.armario) .cortina.direita { right: 0; transform: scaleX(-1); transform-origin: 50% 50%; clip-path: polygon(0 0, 100% 0, 97% 16%, 88% 32%, 66% 47%, 40% 57%, 38% 61%, 52% 74%, 62% 88%, 66% 100%, 0 100%); }
+:where(.armario) .cortina::after { content: ''; position: absolute; left: -4%; width: 52%; top: 56.5%; height: 9px; border-radius: 5px; background: linear-gradient(180deg, #fff0c4, #d6ad63 45%, #8f6a2c); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.45); transform: rotate(5deg); }
+:where(.armario) .sanefa { position: absolute; z-index: 3; left: -2px; right: -2px; top: -3px; height: 30px; pointer-events: none; background: radial-gradient(ellipse 27px 27px at 50% 0, var(--cortina) 0 74%, #d6ad63 78% 90%, transparent 94%) 0 0 / 44px 30px round no-repeat; filter: drop-shadow(0 3px 3px rgba(60, 14, 28, 0.4)); }
+:where(.armario) .sanefa::before { content: ''; position: absolute; left: 0; right: 0; top: -4px; height: 9px; border-radius: 5px; background: var(--varao); box-shadow: 0 2px 4px rgba(var(--sombra), 0.5); }
+.loja.movel.show .cortina.esquerda { animation: abreCortina 0.62s cubic-bezier(0.3, 0.8, 0.35, 1) both; }
+.loja.movel.show .cortina.direita { animation: abreCortinaDireita 0.62s cubic-bezier(0.3, 0.8, 0.35, 1) both; }
+@keyframes abreCortina { from { transform: scaleX(2.7); clip-path: polygon(0 0, 100% 0, 100% 16%, 100% 32%, 100% 47%, 100% 57%, 100% 61%, 100% 74%, 100% 88%, 100% 100%, 0 100%); } }
+@keyframes abreCortinaDireita { from { transform: translateX(-85%) scaleX(-2.7); clip-path: polygon(0 0, 100% 0, 100% 16%, 100% 32%, 100% 47%, 100% 57%, 100% 61%, 100% 74%, 100% 88%, 100% 100%, 0 100%); } }
+@media (prefers-reduced-motion: reduce) { .loja.movel.show .cortina { animation: none; } }
+
+/* ---- a arara: cada fileira tem o seu varão, e cada peça pende do cabide */
+.loja.movel .lista { padding: 4px 0 0; box-shadow: 0 0 0 3px var(--risca), 0 0 0 5px var(--filete), inset 0 10px 22px rgba(var(--sombra), 0.2), inset 0 0 14px rgba(var(--sombra), 0.14); }
+.loja .vitrine {
+  --fila: 236px;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(132px, 1fr));
+  grid-auto-rows: var(--fila);
+  gap: 0 12px;
+  padding: 0 16px 10px;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 14px, #fff0c4 14px 16px, #d6ad63 16px 19px, #8f6a2c 19px 21px, rgba(var(--sombra), 0.26) 21px 24px, transparent 28px var(--fila));
+}
+.loja.movel .peca {
+  position: relative;
+  height: calc(var(--fila) - 58px);
+  margin-top: 45px;
+  padding: 7px 8px 25px;
+  border-radius: 12px 12px 8px 8px;
+  overflow: visible;
+  color: var(--tinta);
+  box-shadow: 0 5px 11px rgba(var(--sombra), 0.32), inset 0 0 0 1px rgba(var(--sombra), 0.12);
+  transform-origin: 50% -29px;
+}
+/* o cabide de madeira: o gancho no varão, os ombros em cima do cartão */
+.loja.movel .peca::before { content: ''; position: absolute; left: 50%; top: -37px; width: 104px; height: 40px; transform: translateX(-50%); background: var(--cabide) center / contain no-repeat; pointer-events: none; }
+.loja.movel .peca .icone { min-height: 0; }
+.loja.movel .peca b { min-height: 2.24em; font-size: 14px; }
+/* a etiqueta de papel, no barbante */
+.loja.movel .peca em { position: absolute; right: -5px; bottom: -8px; padding: 4px 11px 4px 21px; border-radius: 4px; font-size: 15px; font-style: normal; font-weight: 800; line-height: 1.15; white-space: nowrap; color: #5b3a1c; background: radial-gradient(circle at 11px 50%, rgba(91, 58, 28, 0.75) 0 2.5px, transparent 3.2px), linear-gradient(180deg, #fdeecb, #f2d79f); box-shadow: 0 2px 5px rgba(var(--sombra), 0.42); clip-path: polygon(9px 0, 100% 0, 100% 100%, 9px 100%, 0 68%, 0 32%); transform: rotate(-4deg); }
+.loja.movel .peca.caro em { color: #a03a34; }
+.loja.movel .peca.ja-tem { opacity: 1; }
+.loja.movel .peca.ja-tem em { font-size: 14px; color: var(--botao); background: radial-gradient(circle at 11px 50%, rgba(91, 58, 28, 0.6) 0 2.5px, transparent 3.2px), linear-gradient(180deg, #fffdf8, #f3e8dc); }
+.loja.movel .peca.provando { box-shadow: 0 0 0 4px var(--botao), 0 8px 16px rgba(var(--sombra), 0.4); }
+.loja.movel .ficha .comprar { min-height: 48px; }
+@media (hover: hover) {
+  .loja.movel .peca:hover { transform: none; animation: balancaNoCabide 1.1s ease-in-out; }
+  .loja .comprar:not(:disabled):hover { filter: brightness(1.07); }
+}
+@keyframes balancaNoCabide { 0%, 100% { transform: rotate(0); } 22% { transform: rotate(2.6deg); } 48% { transform: rotate(-1.9deg); } 74% { transform: rotate(0.9deg); } }
+
+@media (max-width: 720px) and (orientation: portrait), (max-width: 520px) {
+  .armario.movel.loja .mesa { grid-template-rows: minmax(244px, 40%) minmax(0, 1fr); gap: 10px; margin-top: 12px; }
+  .loja .vitrine { --fila: 212px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0 10px; padding: 0 11px 10px; }
+  .loja.movel .peca { padding: 5px 5px 24px; }
+  .loja.movel .peca::before { width: 88px; height: 34px; top: -31px; }
+  .loja.movel .peca b { font-size: 13px; }
+  .loja.movel .peca em { padding: 3px 9px 3px 18px; font-size: 14px; }
+  .loja.movel .peca.ja-tem em { font-size: 13px; }
+  :where(.armario) .sanefa { height: 22px; background-size: 32px 22px; background-image: radial-gradient(ellipse 20px 20px at 50% 0, var(--cortina) 0 74%, #d6ad63 78% 90%, transparent 94%); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .armario.movel.loja .mesa { margin-top: 12px; }
+  .loja .vitrine { --fila: 208px; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); gap: 0 10px; padding: 0 12px 8px; }
+  .loja.movel .peca { padding: 5px 5px 24px; }
+  .loja.movel .peca::before { width: 88px; height: 34px; top: -31px; }
+  .loja.movel .peca b { font-size: 13px; }
+  .loja.movel .peca em { padding: 3px 9px 3px 18px; font-size: 14px; }
+  .loja.movel .peca.ja-tem em { font-size: 13px; }
+  :where(.armario) .sanefa { height: 22px; background-size: 32px 22px; background-image: radial-gradient(ellipse 20px 20px at 50% 0, var(--cortina) 0 74%, #d6ad63 78% 90%, transparent 94%); }
+}

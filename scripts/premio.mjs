@@ -62,7 +62,7 @@ const venceAFala = async (voltas = 60) => {
   return ditas;
 };
 
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });

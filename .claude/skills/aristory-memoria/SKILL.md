@@ -25,6 +25,16 @@ A primeira é "As trinta levas" (`trava: 'jardim.resgate-30'`, marcada quando a 
 A segunda é "A rainha e o rei da festa" (`trava: 'halloween:foto-da-festa'`,
 a foto de todos no fim do concurso de fantasias do Halloween — pedido do
 Renan: ela vai para o quadro junto do pedido e do arraiá).
+A terceira é o convite da Gina (`eventos/natal/conviteDaGina.ts`), e a quarta,
+"Nosso primeiro Natal" (`eventos/natal/nossaFotoDeNatal.ts`, `trava:
+FOTO_DOS_DOIS`): a foto dos dois no sofá na última noite do Natal, pintada
+porque a foto de verdade (`g.fotografarATela`) não cabe no save. É o molde de
+memória de EVENTO que mora fora do `memoriasData.ts`: o arquivo exporta a
+`MemoriaPintada` e o acervo só a importa e põe no fim da lista. Ela desenha
+num quadro lógico de 300 × 400 (`ctx.scale(w / 300, h / 400)` no começo), e
+as camadas são funções pequenas, de trás para a frente (parede, janela,
+árvore, sofá, corpos, abraço, cabeças, manta, caneca, gato, mesinha, data,
+banho morno, vinheta, flash).
 `scripts/memorias.mjs` confere, uma por uma, que cada travada some antes da
 flag e aparece depois (cada flag soma um pontinho).
 

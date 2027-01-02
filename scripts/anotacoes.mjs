@@ -51,10 +51,10 @@ const abrir = async (contexto, limpo = true) => {
   p.on('console', (m) => {
     if (m.type() === 'error' && !ruido.some((r) => m.text().includes(r))) erros.push(m.text());
   });
-  await p.goto(`${BASE}/?cena=escola-sala-1`, { waitUntil: 'networkidle' });
+  await p.goto(`${BASE}/?semNatal&cena=escola-sala-1`, { waitUntil: 'networkidle' });
   if (limpo) {
     await p.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-    await p.goto(`${BASE}/?cena=escola-sala-1`, { waitUntil: 'networkidle' });
+    await p.goto(`${BASE}/?semNatal&cena=escola-sala-1`, { waitUntil: 'networkidle' });
   }
   await pronto(p);
   if (limpo) {
@@ -202,7 +202,7 @@ await p2.evaluate(() => {
   d.apostila.anotacoes = { 'vira-a-esquerda': 'salvei', 'a': 42, 'b': null, 'c': { x: 1 }, 'd': '   ' };
   localStorage.setItem(k, JSON.stringify(d));
 });
-await p2.goto(`${BASE}/?cena=escola-sala-1`, { waitUntil: 'networkidle' });
+await p2.goto(`${BASE}/?semNatal&cena=escola-sala-1`, { waitUntil: 'networkidle' });
 await pronto(p2);
 const limpas = await p2.evaluate(() => window.jogo.save.apostila.anotacoes);
 conferir(JSON.stringify(limpas) === JSON.stringify({ 'vira-a-esquerda': 'salvei' }), 'anotação que não é texto (ou em branco) some do save e a boa fica', JSON.stringify(limpas));
@@ -213,7 +213,7 @@ await p2.evaluate(() => {
   delete d.apostila.anotacoes;
   localStorage.setItem(k, JSON.stringify(d));
 });
-await p2.goto(`${BASE}/?cena=escola-sala-1`, { waitUntil: 'networkidle' });
+await p2.goto(`${BASE}/?semNatal&cena=escola-sala-1`, { waitUntil: 'networkidle' });
 await pronto(p2);
 conferir(await p2.evaluate(() => JSON.stringify(window.jogo.save.apostila.anotacoes)) === '{}', 'save antigo, sem anotações, abre vazio');
 await p2.close();

@@ -98,7 +98,7 @@ const ir = (x, z, olhar = Math.PI * 1.25) => page.evaluate(([a, b, c]) => window
 const memorias = () => page.evaluate((k) => (JSON.parse(localStorage.getItem(k) ?? '{}').memories ?? []).map((m) => m.id), SAVE);
 const sons = () => page.evaluate(() => Object.fromEntries(window.jogo.audio.contagem));
 
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.evaluate((k) => localStorage.setItem(k, JSON.stringify({ carteira: 5 })), SAVE);
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.jogo?.current?.world, null, { timeout: 60000 });

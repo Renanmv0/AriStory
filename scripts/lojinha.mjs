@@ -66,7 +66,7 @@ const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
 // ======================================== 1. entrar pela porta, vindo da calçada
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2600);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });
@@ -525,7 +525,7 @@ for (let i = 0; i < 10 && (await page.locator('.dialogue.show').count()); i++) {
   await page.waitForTimeout(430);
 }
 await page.waitForTimeout(900);
-const espelhoAbreArmario = await page.locator('.armario.show').count();
+const espelhoAbreArmario = await page.locator('.armario.show:not(.loja)').count();
 const noArmario = await page.evaluate(() =>
   [...document.querySelectorAll('.armario .acervo .peca')].map((n) => n.dataset.id));
 await page.screenshot({ path: `${OUT}-armario.png` });
@@ -634,8 +634,12 @@ const voltou = await page.evaluate(() => ({
 }));
 // e a dupla consegue andar de onde nasceu (não caiu dentro de um colisor)
 const antes = voltou.onde;
+// segura até ela sair do lugar (com teto): sem placa de vídeo, 2,2 s de relógio são dois ou três quadros de jogo
 await page.keyboard.down('KeyW');
-await page.waitForTimeout(2200);
+await page.waitForFunction(([x, z]) => {
+  const p = window.jogo.playerPosition();
+  return Math.hypot(p.x - x, p.z - z) > 0.6;
+}, antes, { timeout: 15000 }).catch(() => {});
 await page.keyboard.up('KeyW');
 const depois = await page.evaluate(() =>
   [+window.jogo.playerPosition().x.toFixed(1), +window.jogo.playerPosition().z.toFixed(1)]);
@@ -733,7 +737,7 @@ if (compra.gastou !== compra.preco) {
 if (compra.acervo.length !== 1) {
   falhas.push(`a peca comprada nao foi para o guarda-roupa: ${JSON.stringify(compra.acervo)}`);
 }
-if (!/já é seu|ja e seu/i.test(compra.botao)) {
+if (!/no guarda-roupa/i.test(compra.botao)) {
   falhas.push(`da para comprar de novo a mesma peca: "${compra.botao}"`);
 }
 if (!araraFechou) falhas.push('o Escape nao fecha a arara');

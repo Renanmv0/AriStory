@@ -1,0 +1,115 @@
+/* a caderneta de carimbos (`caderneta.ts`): a capa de pano azul com as ondas, as duas páginas de papel na dobra, e o botão do canto */
+#ui .caderneta { position: absolute; inset: 0; z-index: 25; display: none; align-items: center; justify-content: center; box-sizing: border-box; padding: calc(12px + env(safe-area-inset-top)) calc(12px + env(safe-area-inset-right)) calc(12px + env(safe-area-inset-bottom)) calc(12px + env(safe-area-inset-left)); background: rgba(28, 38, 50, 0.46); pointer-events: auto; color: #45332a; --tinta: #c0392f; }
+#ui .caderneta.show { display: flex; animation: caderneta-fundo 0.2s ease-out; }
+.caderneta *, .caderneta *::before, .caderneta *::after { box-sizing: border-box; }
+.caderneta :is(h2, h3, h4, p, ul) { margin: 0; padding: 0; }
+.caderneta .capa-da-caderneta { position: relative; display: flex; flex-direction: column; width: min(1010px, 100%); max-height: 100%; padding: 0 15px 15px; border-radius: 15px; background:
+  radial-gradient(circle at 50% 100%, transparent 0 5px, rgba(255, 255, 255, 0.1) 5.5px 6.5px, transparent 7px 10px, rgba(255, 255, 255, 0.1) 10.5px 11.5px, transparent 12px) 0 0 / 28px 14px,
+  radial-gradient(circle at 50% 100%, transparent 0 5px, rgba(255, 255, 255, 0.1) 5.5px 6.5px, transparent 7px 10px, rgba(255, 255, 255, 0.1) 10.5px 11.5px, transparent 12px) 14px 7px / 28px 14px, #2f5673; box-shadow: 0 20px 50px rgba(14, 24, 34, 0.5), inset 0 1.5px 0 rgba(255, 255, 255, 0.28), inset 0 -4px 0 #1f3d54; animation: caderneta-abre 0.36s cubic-bezier(0.25, 1.25, 0.5, 1); }
+@keyframes caderneta-fundo { from { opacity: 0; } }
+@keyframes caderneta-abre { from { opacity: 0; transform: translateY(24px) scale(0.97); } }
+.caderneta header { flex: none; display: flex; align-items: center; justify-content: space-between; min-height: 66px; padding: 8px 0 8px; }
+/* o rótulo de papel colado na capa */
+.caderneta h2 { display: flex; align-items: baseline; gap: 8px; padding: 6px 18px 7px; border-radius: 3px; background: #fffaf0; box-shadow: 0 2px 4px rgba(10, 24, 36, 0.35), inset 0 0 0 3px #fffaf0, inset 0 0 0 4.5px rgba(192, 57, 47, 0.75); font-size: 25px; font-weight: 900; line-height: 1.15; letter-spacing: -0.01em; }
+.caderneta h2 span { font-size: 16px; font-weight: 800; letter-spacing: 0; }
+.caderneta h2 b { font-weight: 900; color: var(--tinta); }
+.caderneta nav { display: none; }
+
+.caderneta .paginas-da-caderneta { position: relative; flex: 0 1 auto; min-height: 0; display: grid; grid-template-columns: 1fr 1fr; overflow: auto; overscroll-behavior: contain; border-radius: 5px; background: #fffaf0; box-shadow: 0 3px 9px rgba(12, 26, 38, 0.4); }
+.caderneta .pagina { display: flex; flex-direction: column; min-width: 0; padding: 17px 22px 15px; background: radial-gradient(ellipse 60% 50% at 30% 20%, rgba(226, 204, 164, 0.16), transparent), repeating-linear-gradient(93deg, transparent 0 9px, rgba(170, 132, 84, 0.05) 9.5px 10px); }
+/* a dobra da sanfona no meio */
+.caderneta .hoje { box-shadow: inset -26px 0 24px -22px rgba(98, 66, 38, 0.38); }
+.caderneta .jogos { box-shadow: inset 22px 0 20px -20px rgba(98, 66, 38, 0.3); }
+.caderneta .alto { display: flex; align-items: center; justify-content: space-between; min-height: 34px; margin-bottom: 5px; }
+.caderneta h3 { font-size: 24px; font-weight: 900; line-height: 1.1; }
+.caderneta h3 small { margin-left: 9px; font-size: 15px; font-weight: 700; color: #846b58; }
+.caderneta .bolsa { display: flex; align-items: center; gap: 5px; font-size: 18px; font-variant-numeric: tabular-nums; } .caderneta .bolsa b { font-weight: 900; } .caderneta .bolsa img { width: 31px; height: 31px; }
+.caderneta ul { display: flex; flex-direction: column; flex: 1; list-style: none; }
+.caderneta li { position: relative; display: grid; align-items: center; flex: 1; padding: 8px 0; border-bottom: 2px dashed rgba(150, 110, 72, 0.28); }
+.caderneta li:last-child { border-bottom: 0; }
+.caderneta .linha-do-segredo { display: flex; align-items: baseline; gap: 10px; margin: 2px 0 0; padding-top: 8px; border-top: 2px dashed rgba(150, 110, 72, 0.28); font-size: 15px; font-weight: 700; line-height: 1.33; font-style: italic; }
+.caderneta .linha-do-segredo b { font-size: 20px; font-style: normal; font-weight: 900; letter-spacing: 1px; color: #6a5bd6; }
+.caderneta h4 { font-size: 17px; font-weight: 900; line-height: 1.2; }
+.caderneta li p { margin-top: 2px; font-size: 15px; font-weight: 700; line-height: 1.33; text-wrap: pretty; }
+.caderneta li .nota { font-size: 14px; color: #2d6d80; }
+.caderneta .onde { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 30px; margin-top: 2px; font-size: 14px; font-weight: 700; line-height: 1.25; color: #846b58; }
+.caderneta .onde button { flex: none; position: relative; padding: 5px 13px 6px; border: 0; border-radius: 9px; background: #dbe8ec; box-shadow: 0 2px 0 #a9c3cc; color: #24536a; font: 800 14px/1.2 'Nunito', sans-serif; cursor: pointer; }
+.caderneta .onde button::after { content: ''; position: absolute; inset: -8px -6px; }
+.caderneta .onde button:active { transform: translateY(2px); box-shadow: 0 0 0 #a9c3cc; }
+.caderneta button:focus-visible { outline: 3px solid #e39a2f; outline-offset: 2px; }
+
+/* hoje: o lugar do carimbo, a tarefa, o prêmio */
+.caderneta .hoje li { grid-template-columns: 82px 1fr; gap: 14px; } .caderneta .hoje .corpo { position: relative; padding-right: 74px; }
+.caderneta .carimbo { position: relative; width: 82px; height: 82px; color: #b9a48c; } .caderneta .carimbo svg { display: block; width: 100%; height: 100%; }
+.caderneta .hoje li:not(.feita) .carimbo svg { opacity: 0.5; } .caderneta .hoje li:not(.feita) .carimbo svg text { opacity: 0; }
+.caderneta .hoje li:not(.feita) .carimbo svg > circle:first-child { stroke-dasharray: 5.8 5.800; } .caderneta .hoje li:not(.feita) .carimbo svg > circle:nth-child(2) { opacity: 0; }
+.caderneta .feita .carimbo { color: var(--tinta); transform: rotate(-9deg); filter: url(#tinta-de-carimbo); } .caderneta .feita:nth-child(2) .carimbo { transform: rotate(6deg); } .caderneta .feita:nth-child(3) .carimbo { transform: rotate(-4deg); } .caderneta .feita:nth-child(4) .carimbo { transform: rotate(11deg); }
+.caderneta .carimbo.bate { animation: caderneta-carimba 0.34s cubic-bezier(0.5, 0, 0.7, 1) backwards; }
+@keyframes caderneta-carimba { 0% { opacity: 0; scale: 2.3; } 55% { opacity: 1; scale: 0.92; } 100% { scale: 1; } }
+.caderneta .segredo .carimbo { display: grid; place-items: center; border: 3px dashed #d3c2ab; border-radius: 50%; font-size: 30px; font-weight: 900; }
+.caderneta .premio { position: absolute; top: 50%; right: 0; transform: translateY(-50%); display: flex; align-items: center; gap: 4px; padding: 3px 9px 3px 5px; border-radius: 17px; font-size: 17px; font-variant-numeric: tabular-nums; } .caderneta .premio b { font-weight: 900; } .caderneta .premio img { width: 30px; height: 30px; }
+.caderneta .feita .premio { background: #ffe3a1; color: #8c4c14; }
+.caderneta .rodape { margin-top: 7px; padding-top: 9px; border-top: 2px solid rgba(192, 57, 47, 0.4); font-size: 15px; font-weight: 800; }
+
+/* os minigames: a figurinha colada e o resumo */
+.caderneta .jogos li { grid-template-columns: 106px 1fr; gap: 14px; }
+.caderneta .figurinha { width: 106px; height: 92px; display: grid; place-items: center; } .caderneta .figurinha canvas { max-width: 100%; max-height: 100%; animation: caderneta-cola 0.24s ease-out; } .caderneta .jogos li:nth-child(odd) .figurinha { transform: rotate(-2.500deg); } .caderneta .jogos li:nth-child(even) .figurinha { transform: rotate(2deg); }
+@keyframes caderneta-cola { from { opacity: 0; transform: scale(1.12); } }
+.caderneta .dados { display: flex; flex-wrap: wrap; align-items: center; gap: 1px 13px; margin-top: 3px; font-size: 14px; font-weight: 700; line-height: 1.3; } .caderneta .dados b { font-weight: 900; color: var(--tinta); font-variant-numeric: tabular-nums; }
+.caderneta .da { display: flex; align-items: center; gap: 5px; } .caderneta .da img { width: 20px; height: 20px; }
+.caderneta .segredo :is(h4, p) { color: #846b58; }
+#ui:has(> .caderneta.show) .menu-btn { visibility: hidden; }
+
+/* o botão no canto da tela, embaixo do ☰: a caderneta fechada, com quantos carimbos já tem */
+#ui .caderneta-btn { position: absolute; top: calc(66px + env(safe-area-inset-top)); right: 14px; display: none; align-items: center; gap: 7px; height: 42px; padding: 0 11px 0 8px; border: 0; border-radius: 6px 11px 11px 6px; background: linear-gradient(90deg, #1f3d54 0 6px, #2f5673 7px); box-shadow: 0 5px 13px rgba(53, 48, 74, 0.28), inset 0 1.5px 0 rgba(255, 255, 255, 0.25), inset 0 -3px 0 rgba(12, 30, 46, 0.4); color: #fffaf0; font: 900 16px/1 'Nunito', sans-serif; font-variant-numeric: tabular-nums; pointer-events: auto; cursor: pointer; }
+/* no celular, embaixo dos botões de girar */
+body.touch-device #ui .caderneta-btn { top: calc(104px + env(safe-area-inset-top)); }
+#ui .caderneta-btn.show { display: flex; }
+#ui .caderneta-btn i { display: grid; place-items: center; width: 26px; height: 26px; margin-left: 3px; border-radius: 50%; background: #fffaf0; color: #c0392f; } #ui .caderneta-btn i svg { width: 20px; height: 20px; }
+#ui .caderneta-btn kbd { padding: 3px 6px; border-radius: 5px; background: rgba(255, 250, 240, 0.2); font: 800 13px/1 'Nunito', sans-serif; } body.touch-device #ui .caderneta-btn kbd { display: none; }
+#ui .caderneta-btn:active { transform: translateY(2px); } #ui .caderneta-btn:focus-visible { outline: 3px solid #ffd978; outline-offset: 2px; }
+@media (hover: hover) { #ui .caderneta-btn:hover, .caderneta .onde button:hover { filter: brightness(1.06); } }
+/* o alfinete de quando a câmera mostra o lugar */
+#ui .alfinete { position: absolute; z-index: 24; left: 50%; top: 50%; display: none; flex-direction: column; align-items: center; transform: translate(-50%, -100%); pointer-events: none; }
+#ui .alfinete.show { display: flex; animation: alfinete-pula 0.75s ease-in-out infinite alternate; }
+#ui .alfinete b { padding: 8px 15px 9px; border-radius: 10px; background: #fffaf0; box-shadow: 0 5px 15px rgba(20, 24, 34, 0.4); color: #45332a; font: 900 17px/1.2 'Nunito', sans-serif; white-space: nowrap; }
+#ui .alfinete::after { content: ''; width: 22px; height: 15px; margin-top: -1px; background: #fffaf0; clip-path: polygon(0 0, 100% 0, 50% 100%); }
+@keyframes alfinete-pula { from { translate: 0 -34px; } to { translate: 0 -22px; } }
+/* no menu da pausa e na lista de controles, só depois de haver uma região */
+.menu .botoes .oquefazer-btn, .menu .so-com-caderneta { display: none; }
+body.com-caderneta .menu .botoes .oquefazer-btn { display: flex; }
+body.com-caderneta .menu .so-com-caderneta { display: grid; }
+
+/* celular em pé: uma página por vez, com as abas de índice no alto */
+@media (max-width: 760px) and (orientation: portrait) {
+  .caderneta .capa-da-caderneta { height: 100%; padding: 0 10px 10px; } .caderneta header { min-height: 58px; padding: 7px 0 6px; } .caderneta h2 { font-size: 21px; padding: 5px 13px 6px; gap: 6px; } .caderneta h2 span { font-size: 14px; }
+  .caderneta nav { flex: none; display: flex; gap: 6px; padding: 0 8px; } .caderneta nav button { flex: 1; min-height: 44px; padding: 0 10px; border: 0; border-radius: 11px 11px 0 0; background: #c9d6da; color: #3b4f5b; font: 800 16px/1 'Nunito', sans-serif; cursor: pointer; } .caderneta nav button[aria-pressed='true'] { background: #fffaf0; color: #c0392f; font-weight: 900; }
+  .caderneta .paginas-da-caderneta { flex: 1; display: block; } .caderneta .pagina { min-height: 100%; padding: 13px 15px 13px; box-shadow: none; }
+  #ui .caderneta[data-pagina='hoje'] .jogos, #ui .caderneta[data-pagina='jogos'] .hoje { display: none; }
+  .caderneta .hoje li { grid-template-columns: 74px 1fr; gap: 12px; } .caderneta .hoje li:not(.feita) .corpo { padding-right: 0; } .caderneta .hoje li:not(.feita) h4 { padding-right: 60px; } .caderneta .hoje li:not(.feita) .premio { top: -8px; transform: none; } .caderneta .carimbo { width: 74px; height: 74px; } .caderneta .jogos .alto { display: none; } .caderneta .jogos li { grid-template-columns: 92px 1fr; gap: 12px; } .caderneta .figurinha { width: 92px; height: 92px; }
+  .caderneta li { padding: 9px 0; } .caderneta .premio { padding-right: 7px; }
+}
+/* janela baixa de notebook */
+@media (min-height: 521px) and (max-height: 700px) and (min-width: 761px) {
+  .caderneta header { min-height: 54px; padding: 5px 0; } .caderneta h2 { font-size: 21px; padding: 4px 14px 5px; } .caderneta .pagina { padding: 10px 20px 9px; } .caderneta .alto { margin-bottom: 0; } .caderneta li { padding: 4px 0; } .caderneta li p { margin-top: 0; font-size: 14px; line-height: 1.28; } .caderneta .dados { margin-top: 0; } .caderneta .onde { min-height: 26px; margin-top: 0; } .caderneta .onde button { padding: 3px 12px 4px; } .caderneta h4 { font-size: 16px; } .caderneta .hoje li { grid-template-columns: 70px 1fr; } .caderneta .carimbo { width: 70px; height: 70px; } .caderneta .jogos li { grid-template-columns: 90px 1fr; } .caderneta .figurinha { width: 90px; height: 78px; } .caderneta .rodape { margin-top: 3px; padding-top: 5px; font-size: 14px; }
+}
+@media (max-width: 380px) and (orientation: portrait) { .caderneta h2 span { display: none; } }
+@media (max-height: 520px) {
+  .caderneta .capa-da-caderneta { height: 100%; padding: 0 10px 9px; } .caderneta header { min-height: 48px; padding: 3px 0; } .caderneta h2 { font-size: 18px; padding: 4px 13px 5px; } .caderneta h2 span { font-size: 14px; } .caderneta .paginas-da-caderneta { flex: 1; overflow: hidden; }
+  .caderneta .pagina { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 9px 13px; } .caderneta .hoje li { grid-template-columns: 60px 1fr; gap: 10px; } .caderneta .hoje .corpo { padding-right: 68px; } .caderneta .carimbo { width: 60px; height: 60px; } .caderneta .jogos li { grid-template-columns: 78px 1fr; gap: 10px; } .caderneta .figurinha { width: 78px; height: 74px; } .caderneta ul { flex: none; } .caderneta li { flex: none; padding: 7px 0; } .caderneta h3 { font-size: 19px; } .caderneta h4 { font-size: 15px; } .caderneta li p { font-size: 14px; } .caderneta .rodape { font-size: 14px; }
+}
+@media (prefers-reduced-motion: reduce) { #ui .caderneta.show, .caderneta .capa-da-caderneta, .caderneta .carimbo.bate, .caderneta .figurinha canvas, #ui .alfinete.show { animation: none; } #ui .alfinete.show { translate: 0 -26px; } }
+
+/* a do avesso: a mesma caderneta, com a capa roxa, o papel lilás e o rótulo colado torto */
+.caderneta.do-avesso { --tinta: #a01f86; }
+.caderneta.do-avesso .capa-da-caderneta { background-color: #43277e; }
+.caderneta.do-avesso h2 { rotate: -1.3deg; background: #ece6ff; box-shadow: 0 2px 4px rgba(16, 8, 44, 0.4), inset 0 0 0 3px #ece6ff, inset 0 0 0 4.5px rgba(160, 31, 134, 0.7); }
+.caderneta.do-avesso .paginas-da-caderneta { background: #ece6ff; color: #2b1f55; }
+.caderneta.do-avesso :is(h3 small, .onde, .segredo h4, .segredo p) { color: #5d4b96; }
+.caderneta.do-avesso li { border-bottom-color: rgba(93, 75, 150, 0.32); }
+.caderneta.do-avesso .carimbo { color: #a394cf; } .caderneta.do-avesso .feita .carimbo { color: var(--tinta); }
+.caderneta.do-avesso .segredo .carimbo { border-color: #b6a8de; }
+.caderneta.do-avesso .onde button { background: #d3c6f7; box-shadow: 0 2px 0 #a794dc; color: #43277e; }
+.caderneta.do-avesso .feita .premio { background: #bdf3ea; color: #12635b; }
+.caderneta.do-avesso .rodape { border-top-color: rgba(160, 31, 134, 0.4); }
+.caderneta.do-avesso ul { justify-content: flex-start; } .caderneta.do-avesso li { flex: 0 1 auto; padding: 16px 0; }

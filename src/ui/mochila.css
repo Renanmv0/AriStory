@@ -1,0 +1,149 @@
+/*
+ * A MOCHILA DE TECIDO (`docs/REVISAO-DAS-TELAS.md`, §5): a lona com a costura, a tampa com a etiqueta de couro, o zíper, o forro com
+ * os bolsos de tela, a fileira de elásticos com o que está no corpo e o bolso da frente, com a carteirinha e o chaveiro. Cada um
+ * tem a sua: verde-musgo a do Ari, grafite a do Renan (a de `world/mochilas.ts`).
+ */
+.mochila {
+  --lona: #6f8450; --lona-clara: #869c62; --lona-escura: #4c5d35; --linha: rgba(255, 244, 214, 0.75); --forro: #ead9bb; --forro-escuro: #cdb68c; --tinta: #3d3226; --tinta-leve: #75634c;
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+  place-items: center;
+  background: rgba(38, 34, 48, 0.4);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease;
+}
+.mochila[data-dono='Renan'] { --lona: #4a4d5a; --lona-clara: #60636f; --lona-escura: #2e303a; --linha: rgba(233, 226, 214, 0.62); --forro: #dfd3c4; --forro-escuro: #bdae9b; }
+.mochila.show { opacity: 1; pointer-events: auto; }
+#ui:has(.mochila.show) .menu-btn { opacity: 0; pointer-events: none; }
+.mochila button { font: inherit; color: inherit; cursor: pointer; }
+.mochila button:focus-visible { outline: 3px solid #ffd978; outline-offset: 2px; }
+.mochila .sheet { --trama: repeating-linear-gradient(0deg, rgba(255, 255, 255, 0.055) 0 1px, transparent 1px 3px), repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.09) 0 1px, transparent 1px 3px); position: relative; display: flex; flex-direction: column; width: min(700px, calc(100% - 28px)); max-height: calc(100% - 56px); margin-top: 30px; padding: 15px 17px 17px; border-radius: 46px 46px 30px 30px; color: var(--tinta); background: var(--trama), linear-gradient(170deg, var(--lona-clara), var(--lona) 28%, var(--lona) 70%, var(--lona-escura)); box-shadow: 0 0 0 2.5px var(--lona-escura), 0 24px 44px rgba(16, 12, 20, 0.5), inset 0 2px 0 rgba(255, 255, 255, 0.2); transition: background-color 0.2s; }
+.mochila.show .sheet { animation: abreAMochila 0.38s cubic-bezier(0.25, 1.25, 0.4, 1); }
+@keyframes abreAMochila { from { transform: translateY(44px) scale(0.95); } }
+/* a alça de mão, por trás, e as duas tiras do ombro aparecendo dos lados */
+.mochila .sheet::before { content: ''; position: absolute; z-index: -1; top: -27px; left: calc(50% - 66px); width: 132px; height: 48px; border: 13px solid var(--lona-escura); border-bottom: 0; border-radius: 40px 40px 0 0; box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.14), 0 -1px 0 rgba(255, 255, 255, 0.12); }
+
+/* ---- a tampa */
+.mochila .tampa { position: relative; flex: none; display: flex; align-items: center; gap: 12px; padding: 5px 8px 12px 10px; }
+.mochila h2 { display: grid; margin: 0; padding: 5px 20px 7px; border-radius: 9px; font-family: 'Caveat', 'Nunito', cursive; font-size: 30px; font-weight: 700; line-height: 0.8; color: #4a2a14; background: linear-gradient(170deg, #d7a067, #bb7f46); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(80, 40, 12, 0.35), inset 0 1px 0 1px rgba(255, 232, 196, 0.5); outline: 1.5px dashed rgba(94, 50, 18, 0.55); outline-offset: -5px; }
+.mochila h2 .dono { font-family: 'Nunito', sans-serif; font-size: 14px; font-weight: 800; line-height: 1.1; }
+.mochila .quem { display: flex; margin-left: auto; padding: 4px; border-radius: 13px; background: rgba(0, 0, 0, 0.26); box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.3); }
+.mochila .quem button { min-width: 74px; min-height: 38px; padding: 0 14px; border: 0; border-radius: 10px; font-size: 15px; font-weight: 800; color: #fdf3df; background: none; }
+.mochila .quem button.ativo { color: var(--tinta); background: linear-gradient(180deg, #fffdf6, #f4e7cf); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35); }
+.mochila .close { min-height: 44px; padding: 0 16px; border: 0; border-radius: 12px; font-size: 15px; font-weight: 800; color: #fff; background: linear-gradient(180deg, #bf5d70, #a8485a 60%, #96404f); box-shadow: 0 3px 0 #6f2c39, 0 5px 9px rgba(20, 10, 10, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35); }
+.mochila .close:active { transform: translateY(2px); box-shadow: 0 1px 0 #6f2c39; }
+.mochila .close::first-letter { text-transform: uppercase; }
+
+/* ---- o zíper aberto, com o puxador no canto */
+.mochila .ziper { position: relative; z-index: 2; flex: none; height: 13px; margin: 0 -2px -5px; border-radius: 4px; background: repeating-linear-gradient(90deg, #e2c26f 0 4px, #8d6a26 4px 5px, transparent 5px 9px) 0 2px / 100% 4px no-repeat, repeating-linear-gradient(90deg, transparent 0 4.5px, #e2c26f 4.5px 8.5px, #8d6a26 8.5px 9px) 0 7px / 100% 4px no-repeat, linear-gradient(180deg, var(--lona-escura), #22251c); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.35); }
+.mochila .ziper::after { content: ''; position: absolute; top: -4px; right: 14px; width: 24px; height: 20px; border-radius: 6px; background: radial-gradient(circle at 50% 74%, #6e4f16 0 3px, transparent 3.6px), linear-gradient(180deg, #f8dd8e, #c0902f); box-shadow: 0 2px 3px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.6); }
+
+/* ---- o forro */
+.mochila .dentro { flex: 0 1 auto; min-height: 0; padding: 19px 17px 15px; overflow-y: auto; border-radius: 10px; background: radial-gradient(circle, rgba(140, 104, 56, 0.17) 1.3px, transparent 1.7px) 0 0 / 15px 15px, radial-gradient(circle, rgba(140, 104, 56, 0.12) 1.3px, transparent 1.7px) 7.5px 7.5px / 15px 15px, linear-gradient(180deg, #d6c19b, var(--forro) 26px); box-shadow: inset 0 8px 12px rgba(66, 42, 14, 0.42), inset 0 0 0 1px rgba(90, 62, 26, 0.35); }
+.mochila h3 { display: flex; align-items: baseline; gap: 9px; margin: 0 0 9px; font-family: 'Caveat', 'Nunito', cursive; font-size: 26px; font-weight: 700; line-height: 0.9; color: #6b4a26; }
+.mochila h3 small { font-family: 'Nunito', sans-serif; font-size: 13px; font-weight: 700; color: var(--tinta-leve); }
+.mochila.ja-sabe h3 small { display: none; }
+.mochila .slots { display: grid; gap: 9px; }
+.mochila .maos { grid-template-columns: repeat(5, minmax(0, 1fr)); margin-bottom: 16px; }
+.mochila .vestiveis { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+/* o bolso: um retalho costurado, com a boca de cima aberta */
+.mochila .slot { position: relative; display: grid; grid-template-rows: minmax(0, 1fr) auto; justify-items: center; align-items: center; gap: 1px; min-width: 0; height: 104px; padding: 7px 5px 8px; border: 0; border-radius: 6px 6px 15px 15px; background: linear-gradient(180deg, rgba(108, 74, 30, 0.32), transparent 9px), linear-gradient(180deg, #dcc8a2, #e6d5b4); box-shadow: 0 2px 4px rgba(84, 54, 18, 0.28), inset 0 0 0 1px rgba(132, 96, 48, 0.24); outline: 1.6px dashed rgba(122, 86, 40, 0.45); outline-offset: -5px; transition: transform 0.14s ease, box-shadow 0.14s ease; }
+.mochila .slot.cheio { background: linear-gradient(180deg, rgba(108, 74, 30, 0.2), transparent 7px), linear-gradient(180deg, #fffaf0, #f8ecd6); outline-color: rgba(168, 118, 58, 0.42); }
+.mochila .slot .icone { display: grid; place-items: center; width: 100%; height: 100%; min-height: 0; font-size: 32px; line-height: 1; }
+.mochila .slot .icone img { width: 100%; height: 100%; min-height: 0; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(84, 54, 18, 0.3)); }
+.mochila .slot .icone.retrato-de-roupa { background: none; }
+.mochila .slot b { display: -webkit-box; overflow: hidden; -webkit-box-orient: vertical; -webkit-line-clamp: 2; max-width: 100%; padding: 0 3px; font-size: 13px; font-weight: 800; line-height: 1.08; text-align: center; overflow-wrap: anywhere; hyphens: auto; }
+.mochila .slot:not(.cheio) b, .mochila .slot .parte { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mochila .slot .icone.vazio svg { width: 34px; height: 34px; color: rgba(116, 82, 38, 0.5); }
+.mochila .maos .slot .icone.vazio { visibility: hidden; }
+/* o que está na mão: o bolso com o fio dourado e a mãozinha */
+.mochila .slot.principal { z-index: 1; box-shadow: 0 0 0 3px #e0a52e, 0 5px 10px rgba(120, 76, 14, 0.42); outline-color: #cf9422; }
+.mochila .slot .mao { position: absolute; z-index: 2; top: -9px; left: -7px; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%; color: #6b4408; background: linear-gradient(180deg, #ffe49a, #f0b93f); box-shadow: 0 2px 4px rgba(90, 56, 8, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.7); }
+.mochila .slot .mao svg { width: 18px; height: 18px; }
+/* os elásticos: as seis peças do corpo, presas por uma tira */
+.mochila .vestiveis .slot { height: 92px; border-radius: 11px; }
+.mochila .slot.pego { z-index: 3; transform: translateY(-7px) rotate(-2deg); box-shadow: 0 0 0 3px #d9546c, 0 13px 18px rgba(90, 40, 20, 0.45); outline-color: #d9546c; }
+.mochila .slot.alvo, .mochila.movendo .slot:not(.pego):hover { box-shadow: 0 0 0 3px #6da05a, 0 3px 6px rgba(84, 54, 18, 0.3); }
+
+/* ---- o bolso da frente */
+.mochila .bolso { position: relative; flex: none; display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 13px; min-height: 88px; margin-top: 14px; padding: 13px 15px 13px 17px; border-radius: 9px 9px 23px 23px; background: var(--trama), linear-gradient(180deg, rgba(0, 0, 0, 0.3), transparent 8px), linear-gradient(170deg, var(--lona-clara), var(--lona)); box-shadow: 0 3px 7px rgba(0, 0, 0, 0.32), inset 0 0 0 1px rgba(0, 0, 0, 0.2); outline: 2px dashed var(--linha); outline-offset: -6px; color: #fff8e8; }
+.mochila .ficha { min-width: 0; padding: 2px 4px; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.4); }
+.mochila .ficha .nome { display: block; font-size: 18px; font-weight: 800; line-height: 1.15; }
+.mochila .ficha .nota { margin: 2px 0 0; font-size: 14px; font-weight: 600; line-height: 1.28; color: #f8edd2; }
+.mochila .descarte { display: none; margin-top: 8px; }
+.mochila .descarte.show { display: block; }
+.mochila .descarte button { display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 4px 14px; border: 0; border-radius: 11px; font-size: 15px; font-weight: 800; color: #7d2337; background: linear-gradient(180deg, #fffaf0, #f5e4cd); box-shadow: 0 3px 0 #b69a72; text-shadow: none; }
+.mochila .descarte button svg { width: 20px; height: 20px; }
+.mochila .descarte .descartar-sim { display: none; color: #fff; background: linear-gradient(180deg, #e5637f, #c43862); box-shadow: 0 3px 0 #7d1c3b; }
+.mochila .descarte.confirmando .descartar { display: none; }
+.mochila .descarte.confirmando .descartar-sim { display: inline-flex; }
+/* a carteirinha de couro, com a nota para fora e o fecho */
+.mochila .carteira { position: relative; display: grid; align-content: center; min-width: 142px; height: 68px; margin-top: 9px; padding: 3px 32px 4px 16px; border-radius: 9px 9px 12px 12px; color: #fff3da; background: radial-gradient(circle at calc(100% - 13px) 50%, #ffe9a6 0 2.2px, #d8a634 3px 6.5px, #855a12 7.5px, transparent 8.5px), linear-gradient(90deg, transparent calc(100% - 25px), rgba(0, 0, 0, 0.24) calc(100% - 25px) calc(100% - 24px), rgba(255, 255, 255, 0.09) calc(100% - 24px)), linear-gradient(170deg, #a5633a, #7d4524); box-shadow: 0 4px 8px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 226, 190, 0.4), inset 0 0 0 1px rgba(60, 28, 8, 0.4); font-variant-numeric: tabular-nums; }
+.mochila .carteira::before { content: ''; position: absolute; z-index: -1; top: -9px; left: 13px; width: 78px; height: 24px; border-radius: 3px; background: radial-gradient(circle at 50% 60%, #d7eacb 0 6px, transparent 6.5px), linear-gradient(180deg, #a9cf9a, #83b377); box-shadow: 0 -1px 3px rgba(0, 0, 0, 0.3), inset 0 0 0 2px #cfe6c3; transform: rotate(-3deg); }
+.mochila .bolso { z-index: 0; }
+.mochila .carteira .saldo { font-size: 22px; font-weight: 900; line-height: 1.05; }
+.mochila .carteira small { font-size: 13px; font-weight: 700; color: #f1d5b2; }
+/* o chaveiro, pendurado na argola */
+.mochila .linha-do-chaveiro { position: relative; display: grid; justify-items: center; gap: 0; width: 88px; margin: -4px 0 0; padding: 0; border: 0; background: none; text-align: center; }
+.mochila .linha-do-chaveiro[hidden] { display: none; }
+.mochila .linha-do-chaveiro::before { content: ''; width: 16px; height: 16px; margin-bottom: -8px; border: 3px solid #d9b456; border-radius: 50%; box-shadow: 0 1px 2px rgba(0, 0, 0, 0.45); }
+.mochila .mini-slot { display: grid; place-items: center; width: 56px; height: 56px; border-radius: 15px; background: linear-gradient(180deg, #fffaf0, #f3e4c8); box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35), inset 0 0 0 1px rgba(150, 110, 60, 0.3); }
+.mochila .linha-do-chaveiro:not(.cheio) .mini-slot { outline: 1.6px dashed rgba(122, 86, 40, 0.6); outline-offset: -5px; }
+.mochila .mini-slot img { width: 50px; height: 50px; object-fit: contain; }
+.mochila .linha-do-chaveiro b { margin-top: 3px; max-width: 100%; overflow: hidden; font-size: 13px; line-height: 1.1; text-overflow: ellipsis; white-space: nowrap; text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5); }
+.mochila .linha-do-chaveiro small { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+.mochila .linha-do-chaveiro:hover .mini-slot { transform: rotate(-5deg); }
+@media (hover: hover) { .mochila .slot.cheio:not(.pego):hover { transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { .mochila.show .sheet { animation: none; } }
+
+/* ---- o celular em pé: os bolsos só com o retrato, e o nome no bolso da frente */
+@media (max-width: 560px) {
+  .mochila .sheet { width: calc(100% - 16px); max-height: calc(100% - 46px); padding: 12px 11px 12px; border-radius: 36px 36px 26px 26px; }
+  .mochila .tampa { gap: 8px; padding: 3px 3px 10px 5px; }
+  .mochila h2 { padding: 5px 13px 6px; font-size: 26px; }
+  .mochila .quem button { min-width: 0; padding: 0 11px; }
+  .mochila .close { width: 44px; padding: 0; font-size: 16px; }
+  .mochila .close span { display: none; }
+  .mochila .dentro { padding: 16px 10px 12px; }
+  .mochila h3 { flex-wrap: wrap; gap: 2px 8px; font-size: 24px; }
+  .mochila h3 small { font-size: 13px; }
+  .mochila .slots { gap: 7px; }
+  .mochila .maos .slot { height: 68px; }
+  .mochila .vestiveis .slot { height: 62px; }
+  .mochila .slot b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mochila .slot { padding: 6px 4px; }
+  .mochila .slot .mao { top: -8px; left: -5px; width: 25px; height: 25px; }
+  .mochila .bolso { grid-template-columns: minmax(0, 1fr) auto; gap: 8px 10px; padding: 13px 14px 14px 15px; }
+  .mochila .ficha { grid-column: 1 / -1; min-height: 64px; }
+  .mochila .carteira { width: 100%; max-width: 190px; }
+}
+/* ---- deitado: o forro de um lado, o bolso do outro */
+@media (max-height: 520px) and (orientation: landscape) {
+  .mochila .sheet { display: grid; grid-template: auto auto minmax(0, 1fr) / minmax(0, 1fr) 188px; column-gap: 12px; width: min(800px, calc(100% - 20px)); max-height: calc(100% - 30px); margin-top: 18px; padding: 8px 13px 12px; border-radius: 32px 32px 22px 22px; }
+  .mochila .sheet::before { top: -17px; height: 34px; border-width: 9px; }
+  .mochila .tampa { grid-column: 1 / -1; padding: 1px 6px 7px; }
+  .mochila h2 { display: flex; align-items: baseline; gap: 7px; padding: 6px 15px 7px; font-size: 24px; }
+  .mochila .ziper { grid-column: 1; }
+  .mochila .dentro { grid-column: 1; padding: 13px 11px 9px; }
+  .mochila h3 { margin-bottom: 5px; font-size: 20px; }
+  .mochila h3 small { font-size: 13px; }
+  .mochila .maos { grid-template-columns: repeat(10, minmax(0, 1fr)); margin-bottom: 9px; }
+  .mochila .slots { gap: 6px; }
+  .mochila .maos .slot, .mochila .vestiveis .slot { height: 60px; padding: 5px 3px; border-radius: 5px 5px 11px 11px; outline-offset: -4px; }
+  .mochila .slot b { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .mochila .bolso { grid-column: 2; grid-row: 2 / 4; grid-template-columns: minmax(0, 1fr) auto; align-content: space-between; gap: 6px; margin-top: 0; padding: 14px 13px 13px; }
+  .mochila .ficha { grid-column: 1 / -1; align-self: start; }
+  .mochila .ficha .nome { font-size: 16px; }
+  .mochila .ficha .nota { font-size: 13px; }
+  .mochila .carteira { min-width: 0; height: 56px; padding: 2px 26px 3px 11px; }
+  .mochila .carteira .saldo { font-size: 18px; }
+  .mochila .carteira small { display: none; }
+  .mochila .linha-do-chaveiro { width: 56px; }
+  .mochila .mini-slot { width: 46px; height: 46px; }
+  .mochila .mini-slot img { width: 40px; height: 40px; }
+}

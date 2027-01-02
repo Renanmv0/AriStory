@@ -195,7 +195,7 @@ const escolher = async (texto) => {
 };
 
 const cenaAgora = async () => {
-  for (let i = 0; i < 24; i++) {
+  for (let i = 0; i < 80; i++) {
     await page.waitForTimeout(250);
     const id = await page.evaluate(() => (window.jogo.transitioning ? null : window.jogo.current?.def?.id));
     if (id) return id;
@@ -204,9 +204,9 @@ const cenaAgora = async () => {
 };
 
 // ---------------------------------------------------- antes do quadro encher
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=villa-lobos&em=-21.2,-24.8&olhar=3.9`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-21.2,-24.8&olhar=3.9`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 const antes = await estado();
 conferir(antes.luna === false && antes.piquenique === false, 'antes do quadro: sem Luna e sem piquenique', JSON.stringify(antes));
@@ -336,16 +336,37 @@ await page.waitForTimeout(500);
 const segunda = await conversar(8);
 conferir(segunda.falas.length > 0 && !segunda.falas.some((f) => f.includes('Eu sou a Luna')), 'a segunda conversa é outra', segunda.falas[0] ?? '');
 
-// ------------------------------------------------------- o ônibus do parque
+// --------------------------------- o ônibus do parque, e o do clube para a escola
+// (cada ônibus anda uma parada: `world/linhasDeOnibus.ts`, `scripts/pontosDeOnibus.mjs`)
 await page.evaluate(() => window.jogo.debugPlace(37.6, 13.2, 1.6));
 await page.waitForTimeout(1200);
 const rotulo = await page.locator('.prompt.show .label').textContent().catch(() => null);
-conferir(rotulo === 'Pegar o ônibus', 'o ônibus do parque agora pergunta', rotulo ?? '(nenhum)');
+conferir(rotulo === 'Pegar o ônibus pro clube', 'o ônibus do parque continua indo só ao clube', rotulo ?? '(nenhum)');
 await page.keyboard.press('KeyE');
-const opcoesParque = await escolher('Escola do Gatito');
-conferir(opcoesParque.includes('Clube') && opcoesParque.includes('Escola do Gatito'), 'no parque: clube ou escola', opcoesParque.join(' / '));
+conferir((await cenaAgora()) === 'clube', 'do parque se chega ao clube');
+await page.waitForTimeout(1500);
+/** na porta do ônibus do clube, aperta o E e escolhe */
+const doClube = async (destino) => {
+  const embarque = await page.evaluate(() => {
+    const i = window.jogo.current.world.interactables.find((p) => p.id === 'door:villa-lobos:clube');
+    return { x: i.x, z: i.z };
+  });
+  await page.evaluate(([p]) => window.jogo.debugPlace(p.x + 0.3, p.z, 4.7), [embarque]);
+  await page.waitForTimeout(1000);
+  await page.keyboard.press('KeyE');
+  return escolher(destino);
+};
+const opcoesClube = await doClube('Escola do Gatito');
+conferir(opcoesClube.includes('Escola do Gatito') && opcoesClube.includes('Parque'), 'no clube: parque ou escola', opcoesClube.join(' / '));
 const naEscola = await cenaAgora();
-conferir(naEscola === 'escola', 'o ônibus deixa na escola', naEscola ?? '');
+conferir(naEscola === 'escola-patio', 'o ônibus deixa na portaria da escola (o pátio da frente)', naEscola ?? '');
+// do ponto, pela porta da frente, para o saguão (onde a Luna espera)
+await page.evaluate(() => {
+  const j = window.jogo;
+  j.current.world.interactables.find((i) => i.label === 'Entrar na escola').trigger(j);
+});
+const noSaguao0 = await cenaAgora();
+conferir(noSaguao0 === 'escola', 'e a porta da frente leva ao saguão', noSaguao0 ?? '');
 
 // ------------------------------------------------- a Luna mostra a escola
 /** tem que bater com `scenes/escola.ts` */
@@ -374,26 +395,24 @@ conferir(!depoisDoTour.travado, 'e a dupla fica livre');
 await page.screenshot({ path: `${OUT}-chegando-na-escola.png` });
 
 // ------------------------------------------- da escola ao clube, e de volta
+// (a porta da rua do saguão sai no pátio, e o ponto do ônibus é lá fora)
+await page.evaluate(() => {
+  const j = window.jogo;
+  j.current.world.interactables.find((i) => i.label === 'Sair para o pátio').trigger(j);
+});
+const noPatio = await cenaAgora();
+conferir(noPatio === 'escola-patio', 'a porta da rua do saguão sai no pátio', noPatio ?? '');
+await page.waitForTimeout(1000);
 const porta = await page.evaluate(() => {
-  const i = window.jogo.current.world.interactables.find((p) => p.id === 'door:villa-lobos:clube');
+  const i = window.jogo.current.world.interactables.find((p) => p.id === 'ponto:escola');
   return { x: i.x, z: i.z };
 });
 await page.evaluate(([p]) => window.jogo.debugPlace(p.x, p.z + 0.3, Math.PI), [porta]);
 await page.waitForTimeout(1000);
 await page.keyboard.press('KeyE');
-const opcoesEscola = await escolher('Clube');
-conferir(opcoesEscola.includes('Parque') && opcoesEscola.includes('Clube'), 'na escola: parque ou clube', opcoesEscola.join(' / '));
 conferir((await cenaAgora()) === 'clube', 'da escola se chega ao clube');
 await page.waitForTimeout(1500);
-const embarque = await page.evaluate(() => {
-  const i = window.jogo.current.world.interactables.find((p) => p.id === 'door:villa-lobos:clube');
-  return { x: i.x, z: i.z };
-});
-await page.evaluate(([p]) => window.jogo.debugPlace(p.x + 0.3, p.z, 4.7), [embarque]);
-await page.waitForTimeout(1000);
-await page.keyboard.press('KeyE');
-const opcoesClube = await escolher('Parque');
-conferir(opcoesClube.includes('Escola do Gatito') && opcoesClube.includes('Parque'), 'no clube: parque ou escola', opcoesClube.join(' / '));
+await doClube('Parque');
 conferir((await cenaAgora()) === 'villa-lobos', 'e o clube leva de volta ao parque');
 await page.waitForTimeout(1500);
 const parqueDepois = await estado();
@@ -401,7 +420,7 @@ conferir(parqueDepois.luna === false && parqueDepois.piquenique === false, 'de v
 conferir(parqueDepois.soltosVisiveis === parqueDepois.soltos && parqueDepois.colisoresNela === 0, 'as florzinhas voltam e não sobra colisor', `${parqueDepois.soltosVisiveis}/${parqueDepois.soltos}`);
 
 // ------------------------------------------ a escola de novo: sem tour
-await page.goto(`${BASE}/?cena=escola`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=escola`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(4000);
 const tourDeNovo = await page.locator('.dialogue.show').count();
 // no saguão ela nem é montada depois do tour: não achar é o certo
@@ -415,7 +434,7 @@ const noSaguao = await page.evaluate(() => {
 conferir(tourDeNovo === 0 && !noSaguao, 'voltando à escola, o tour não se repete e ela não está no saguão');
 
 // ------------------------------------------------------ o ginásio: o treino
-await page.goto(`${BASE}/?cena=escola-ginasio`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=escola-ginasio`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 const treino = [];
 for (let i = 0; i < 10; i++) {
@@ -466,8 +485,10 @@ conferir(voltou.treinando && !(await page.evaluate(() => window.jogo.player.lock
 
 // ------------------------------------ e sem a Luna, o ônibus é o de sempre
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=villa-lobos&em=37.6,13.2&olhar=1.6`, { waitUntil: 'networkidle' });
-await page.waitForTimeout(2200);
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=37.6,13.2&olhar=1.6`, { waitUntil: 'networkidle' });
+// (pelo prompt na tela, e não por tempo: com a máquina cheia o E caía antes dele)
+await page.waitForSelector('.prompt.show .label', { timeout: 60000 });
+await page.waitForTimeout(300);
 await page.keyboard.press('KeyE');
 await page.waitForTimeout(700);
 const perguntou = await page.locator('.escolhas.show button').count();

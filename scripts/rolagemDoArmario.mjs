@@ -31,7 +31,7 @@ const ok = (cond, msg) => {
   if (!cond) problemas.push(msg);
 };
 
-await page.goto(`${BASE}/?cena=quarto`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });
@@ -57,9 +57,18 @@ const pecaAVista = (caixa, pecas) => page.evaluate(([c, p]) => {
   return e?.dataset.id ?? null;
 }, [caixa, pecas]);
 
+/** rola até `y` ou um pouco mais, até alguma peça caber inteira na lista (numa tela baixa a altura pode cair entre duas fileiras) */
+const rolarAteUmaPeca = async (caixa, pecas, y) => {
+  for (let k = 0; k < 6; k++) {
+    await rolar(caixa, y + k * 45);
+    await page.waitForTimeout(150);
+    if (await pecaAVista(caixa, pecas)) return;
+  }
+};
+
 // ------------------------------------------------ 1. guarda-roupa: vestir
 const LISTA = '.armario .lista';
-await rolar(LISTA, 1400);
+await rolarAteUmaPeca(LISTA, '.armario .acervo .peca', 1400);
 await page.waitForTimeout(300);
 const antes = await rolagem(LISTA);
 const vestir = await pecaAVista(LISTA, '.armario .acervo .peca');
@@ -80,7 +89,7 @@ await page.evaluate(() => { window.jogo.ui.fecharArmario(); window.jogo.abrirVes
 await page.waitForTimeout(800);
 await page.locator('.armario .abas [data-aba="piscina"]').tap();
 await page.waitForTimeout(500);
-await rolar(LISTA, 700);
+await rolarAteUmaPeca(LISTA, '.armario .vitrine-piscina .produto', 700);
 await page.waitForTimeout(300);
 const antesP = await rolagem(LISTA);
 const provar = await pecaAVista(LISTA, '.armario .vitrine-piscina .produto');
@@ -92,7 +101,7 @@ await page.evaluate(() => window.jogo.ui.fecharArmario());
 await page.waitForTimeout(400);
 
 // ------------------------------------------------ 4. a arara da Estella
-const FOLHA = '.loja .sheet';
+const FOLHA = '.loja .lista';
 await page.evaluate(() => {
   const I = window.aristoryItens;
   const pecas = Object.values(I).filter((i) => i.tipo === 'vestivel' && i.preco);
@@ -100,7 +109,7 @@ await page.evaluate(() => {
 });
 await page.waitForTimeout(800);
 const alto = await page.evaluate((s) => document.querySelector(s).scrollHeight - document.querySelector(s).clientHeight, FOLHA);
-await rolar(FOLHA, Math.min(900, alto));
+await rolarAteUmaPeca(FOLHA, '.loja .vitrine .peca', Math.min(900, alto));
 await page.waitForTimeout(300);
 const antesL = await rolagem(FOLHA);
 const provarL = await pecaAVista(FOLHA, '.loja .vitrine .peca');

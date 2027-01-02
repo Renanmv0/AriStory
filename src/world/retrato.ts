@@ -122,3 +122,28 @@ function fotografar(peca: THREE.Object3D, caixa: THREE.Box3, folga: number, acim
   });
   return url;
 }
+
+/**
+ * A MINIATURA DE ADESIVO: a peça fotografada grande, aparada no contorno dela e com a beirada branca de figurinha recortada
+ * (e a sombra de papel), num canvas pronto para pôr na página. É o que o mapa do Bebito Mobile cola no papel.
+ */
+export interface JeitoDaMiniatura { /** o lado da foto, em pixels */ lado?: number; giro?: number; /** o quanto a câmera olha de cima (0 de frente, 1 a pino) */ acima?: number; /** a beirada branca, em pixels da foto */ beirada?: number; /** só o vulto, impresso no papel: o lugar vazio de um álbum */ silhueta?: boolean }
+const miniaturas = new Map<string, HTMLCanvasElement>();
+export function miniaturaDe(chave: string, monta: () => THREE.Object3D, { lado = 512, giro = -0.6, acima = 0.55, beirada = 9, silhueta = false }: JeitoDaMiniatura = {}): HTMLCanvasElement {
+  const pronta = miniaturas.get(chave); if (pronta) return pronta;
+  const estudio = montarEstudio(), peca = monta(); peca.rotation.y = giro; peca.updateMatrixWorld(true);
+  const caixa = caixaVisivel(peca), alcance = camera.far; estudio.renderer.setSize(lado, lado, false); camera.far = 900; // (um prédio inteiro fica bem além dos 60 m das peças de lojinha)
+  fotografar(peca, caixa, 0.68, Math.sin(acima * Math.PI / 2), Math.cos(acima * Math.PI / 2)); camera.far = alcance; camera.updateProjectionMatrix();
+  // ---- apara no contorno
+  const foto = document.createElement('canvas'); foto.width = foto.height = lado; const f = foto.getContext('2d', { willReadFrequently: true })!; f.drawImage(estudio.renderer.domElement, 0, 0); estudio.renderer.setSize(LADO, LADO, false);
+  const px = f.getImageData(0, 0, lado, lado).data; let x0 = lado, y0 = lado, x1 = 0, y1 = 0;
+  for (let y = 0; y < lado; y++) for (let x = 0; x < lado; x++) if (px[(y * lado + x) * 4 + 3] > 24) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+  const folga = beirada + 10, larg = x1 - x0 + 1, alto = y1 - y0 + 1, c = document.createElement('canvas'), w = larg + folga * 2, h = alto + folga * 2; c.width = w; c.height = h;
+  // ---- a beirada: a silhueta em branco, carimbada em volta
+  const branco = document.createElement('canvas'); branco.width = w; branco.height = h; const b = branco.getContext('2d')!, n = 32;
+  for (const r of [beirada, beirada * 0.7, beirada * 0.4]) for (let i = 0; i < n; i++) b.drawImage(foto, x0, y0, larg, alto, folga + Math.cos(i / n * 6.283) * r, folga + Math.sin(i / n * 6.283) * r, larg, alto);
+  b.globalCompositeOperation = 'source-in'; b.fillStyle = silhueta ? '#fbf3de' : '#fffdf8'; b.fillRect(0, 0, w, h);
+  if (silhueta) { f.globalCompositeOperation = 'source-in'; f.fillStyle = '#b89d72'; f.fillRect(0, 0, lado, lado); }
+  const x = c.getContext('2d')!; if (!silhueta) { x.shadowColor = 'rgba(70, 48, 30, 0.42)'; x.shadowBlur = 7; x.shadowOffsetY = 4; } x.drawImage(branco, 0, 0); x.shadowColor = 'transparent'; x.drawImage(foto, x0, y0, larg, alto, folga, folga, larg, alto);
+  miniaturas.set(chave, c); return c;
+}

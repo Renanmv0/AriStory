@@ -1,0 +1,47 @@
+// AS REGRAS DO FIRESTORE do AriStory (docs/CONTA.md, passo 5).
+//
+// Copie TUDO isto para o console do Firebase (Firestore Database → Regras),
+// troque os dois e-mails de exemplo pelos e-mails Google de vocês dois, e
+// clique em Publicar. Os e-mails de verdade ficam SÓ no console — este arquivo
+// do repositório fica com os de exemplo.
+//
+// O que elas garantem:
+// - só as duas contas da lista entram (qualquer outra pessoa que achar o site
+//   não consegue gravar nada);
+// - cada conta só lê e grava o PRÓPRIO save (saves/{uid});
+// - o save tem o formato do jogo e um tamanho máximo, e a revisão só sobe de
+//   um em um (nenhum aparelho grava por cima do que não viu);
+// - ninguém apaga um save pelo site.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function podeJogar() {
+      return request.auth != null
+        && request.auth.token.email_verified == true
+        && request.auth.token.email.lower() in [
+          'email-do-renan@gmail.com',
+          'email-do-ari@gmail.com'
+        ];
+    }
+
+    function saveNoFormato() {
+      let d = request.resource.data;
+      return d.keys().hasOnly(['save', 'revisao', 'quando', 'aparelho', 'anterior'])
+        && d.save is string && d.save.size() < 900000
+        && d.revisao is int
+        && d.quando is int
+        && d.aparelho is string && d.aparelho.size() < 100
+        && (!('anterior' in d) || (d.anterior is string && d.anterior.size() < 900000));
+    }
+
+    match /saves/{uid} {
+      allow read: if podeJogar() && request.auth.uid == uid;
+      allow create: if podeJogar() && request.auth.uid == uid && saveNoFormato()
+        && request.resource.data.revisao == 1;
+      allow update: if podeJogar() && request.auth.uid == uid && saveNoFormato()
+        && request.resource.data.revisao == resource.data.revisao + 1;
+      allow delete: if false;
+    }
+  }
+}

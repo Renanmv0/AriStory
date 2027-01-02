@@ -18,7 +18,7 @@ const page = await browser.newPage({ viewport: { width: 900, height: 620 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2800);
 
 const estado = () =>
@@ -50,6 +50,11 @@ await page.waitForTimeout(500);
 for (let i = 0; i < 4; i++) {
   await page.keyboard.press('KeyE');
   await page.waitForTimeout(700);
+}
+// o J não abre o diário por cima de uma fala: ela acaba antes
+for (let i = 0; i < 30 && !(await page.evaluate(() => !window.jogo.ui.dialogueOpen && !window.jogo.player.locked)); i++) {
+  await page.keyboard.press('KeyE');
+  await page.waitForTimeout(400);
 }
 await page.keyboard.press('KeyJ'); // diário
 await page.waitForTimeout(400);

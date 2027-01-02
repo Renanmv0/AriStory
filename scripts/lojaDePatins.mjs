@@ -32,7 +32,7 @@ page.on('console', (m) => { if (m.type() === 'error' && !/net::ERR_|ERR_CERT|fav
 const foto = (nome) => page.screenshot({ path: `${OUT}-${nome}.png` });
 const ir = (x, z, olhar = Math.PI * 1.25) => page.evaluate(([a, b, c]) => window.jogo.debugPlace(a, b, c), [x, z, olhar]);
 
-await page.goto(`${BASE}/?cena=villa-lobos`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => window.jogo?.current?.world, null, { timeout: 60000 });
 
 const LOJA = { x: -8.6, z: 2.5 };

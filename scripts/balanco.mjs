@@ -42,7 +42,7 @@ const page = await browser.newPage({ viewport: { width: 900, height: 620 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=villa-lobos&em=-14.5,26.4&zoom=11`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-14.5,26.4&zoom=11`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 
 const resultado = await page.evaluate(async (quantas) => {

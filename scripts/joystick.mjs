@@ -77,7 +77,7 @@ const Y = 640;
 
 /** anda, para com o dedo, (talvez o Safari cancela), volta a andar para a direita */
 const rodada = async (comCancelamento) => {
-  await page.goto(`${BASE}/?cena=casa&em=-1.5,1.5`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=casa&em=-1.5,1.5`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2500);
   await page.evaluate(() => { window.__engolir = null; });
   await toque('touchStart', X, Y);
@@ -106,7 +106,7 @@ conferir('mesmo com o Safari cancelando o toque, volta a andar', cancelado.andou
 conferir('soltar o dedo para a dupla', cancelado.parouAoSoltar < 0.05, `${cancelado.parouAoSoltar.toFixed(3)} m`);
 
 // tocar no abajur do quarto acende/apaga e NÃO vira joystick
-await page.goto(`${BASE}/?cena=quarto&em=-0.4,-1.4`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto&em=-0.4,-1.4`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2500);
 const alvo = await page.evaluate(() => {
   let c = null;

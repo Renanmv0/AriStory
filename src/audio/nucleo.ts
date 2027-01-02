@@ -127,6 +127,15 @@ export function chiado(ctx: AudioContext, destino: AudioNode, c: Chiado): void {
   fonte.stop(c.quando + c.dur + 0.05);
 }
 
+/** O SOPRO: ruído filtrado que ENTRA E SAI devagar (meio a meio), para fundo em fila: o rio, a cachoeira, o vento. */
+export function sopro(ctx: AudioContext, destino: AudioNode, c: Chiado): void {
+  const fonte = ctx.createBufferSource(); fonte.buffer = bufferDeRuido(ctx); fonte.loop = true;
+  const filtro = ctx.createBiquadFilter(); filtro.type = c.tipo ?? 'bandpass'; filtro.frequency.setValueAtTime(c.freq ?? 800, c.quando); filtro.Q.setValueAtTime(c.q ?? 0.6, c.quando);
+  const ganho = ctx.createGain(), pico = c.vol ?? 0.03;
+  ganho.gain.value = 0.0001; ganho.gain.setValueAtTime(0.0001, c.quando); ganho.gain.linearRampToValueAtTime(pico, c.quando + c.dur * 0.5); ganho.gain.linearRampToValueAtTime(0.0001, c.quando + c.dur);
+  fonte.connect(filtro); filtro.connect(ganho); ganho.connect(destino); fonte.start(c.quando, Math.random()); fonte.stop(c.quando + c.dur + 0.05);
+}
+
 /** Frequência de uma nota MIDI (69 = lá 440). */
 export function nota(midi: number): number {
   return 440 * Math.pow(2, (midi - 69) / 12);
@@ -141,4 +150,32 @@ export function dado(semente: number): () => number {
     s ^= s << 5;
     return ((s >>> 0) % 100000) / 100000;
   };
+}
+
+/**
+ * ALGO GRANDE PASSANDO (o avião por cima da avenida do aeroporto): o ruído que cresce, chega ao pico e vai embora, com o
+ * filtro abrindo na chegada e fechando na saída. O `chiado()` nasce no pico e só cai; aqui a subida é a metade da graça.
+ */
+export function passagem(ctx: AudioContext, destino: AudioNode, c: { quando: number; dur: number; pico: number; vol: number; freq: readonly [number, number, number]; tipo?: BiquadFilterType; q?: number }): void {
+  const fonte = ctx.createBufferSource();
+  fonte.buffer = bufferDeRuido(ctx);
+  fonte.loop = true;
+  const filtro = ctx.createBiquadFilter();
+  filtro.type = c.tipo ?? 'lowpass';
+  filtro.Q.value = c.q ?? 0.7;
+  filtro.frequency.setValueAtTime(c.freq[0], c.quando);
+  filtro.frequency.exponentialRampToValueAtTime(c.freq[1], c.quando + c.pico);
+  filtro.frequency.exponentialRampToValueAtTime(c.freq[2], c.quando + c.dur);
+  const ganho = ctx.createGain();
+  ganho.gain.value = 0.0001;
+  ganho.gain.setValueAtTime(0.0001, c.quando);
+  ganho.gain.exponentialRampToValueAtTime(c.vol * 0.12, c.quando + c.pico * 0.35);
+  ganho.gain.exponentialRampToValueAtTime(c.vol, c.quando + c.pico);
+  ganho.gain.exponentialRampToValueAtTime(c.vol * 0.3, c.quando + c.pico + (c.dur - c.pico) * 0.4);
+  ganho.gain.exponentialRampToValueAtTime(0.0001, c.quando + c.dur);
+  fonte.connect(filtro);
+  filtro.connect(ganho);
+  ganho.connect(destino);
+  fonte.start(c.quando);
+  fonte.stop(c.quando + c.dur + 0.05);
 }

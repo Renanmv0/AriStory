@@ -50,7 +50,7 @@ async function abrirPagina(viewport) {
   return page;
 }
 const estufa = async (page, extra = '') => {
-  await page.goto(`${BASE}/?cena=estufa&em=-13,2.4${extra}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa&em=-13,2.4${extra}`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.rodada, null, { timeout: 30000 });
   await page.waitForTimeout(400);
 };
@@ -99,7 +99,7 @@ const textoDaPagina = (page) => page.evaluate(() => document.querySelector('.liv
 
 // ============================================= 1. a parede no lugar das plantas
 const page = await abrirPagina({ width: 1280, height: 800 });
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await estufa(page, '&zoom=6');
 await page.mouse.click(640, 400);
@@ -158,7 +158,7 @@ ok((await parede(page))?.sombras === 2, 'e com 15 ondas somadas a mangueira dest
 await page.evaluate(() => {
   localStorage.removeItem('aristory.save.v1');
 });
-await page.goto(`${BASE}/?cena=quarto`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=quarto`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
 await page.evaluate(() => window.jogo.bump('jardim.recorde', 22));
 await page.evaluate(() => window.jogo.save?.persist?.());
@@ -553,7 +553,7 @@ await page.close();
 
 // ============================================= 6. no celular
 const cel = await abrirPagina({ width: 390, height: 844 });
-await cel.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await cel.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await cel.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await estufa(cel);
 await cel.evaluate(() => window.jogo.ui ? null : null);

@@ -110,7 +110,7 @@ const cenas = [
   ['mania-de-churrasco', ''],
 ];
 for (const [cena, entrada] of cenas) {
-  await page.goto(`${BASE}/?cena=${cena}${entrada ? `&entrada=${entrada}` : ''}`, {
+  await page.goto(`${BASE}/?semNatal&cena=${cena}${entrada ? `&entrada=${entrada}` : ''}`, {
     waitUntil: 'networkidle',
   });
   await page.waitForTimeout(1800);
@@ -121,7 +121,7 @@ for (const [cena, entrada] of cenas) {
 await page.screenshot({ path: `${OUT}-andando.png` });
 
 // ------------------------------------------------ sentar no sofá da casa
-await page.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2200);
 await andar(['KeyW'], 950);
 await page.waitForTimeout(800);
@@ -133,7 +133,7 @@ await page.screenshot({ path: `${OUT}-sofa.png` });
 await registrar('sofá');
 
 // ------------------------------- o frisbee: da mão, pelo ar, e de volta
-await page.goto(`${BASE}/?cena=villa-lobos&entrada=portao&em=18,-4.5&olhar=0.785`, {
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&entrada=portao&em=18,-4.5&olhar=0.785`, {
   waitUntil: 'networkidle',
 });
 await page.waitForTimeout(2800);
@@ -158,9 +158,9 @@ await registrar(`frisbee (${voltou ? 'voltou à mão' : 'não voltou'})`);
 // ---------------------- o minigame do jardim, numa onda avançada e cheia
 // é o pior caso: dezenas de bichos andando, o jato, as gotas e as partículas.
 // `onda = 19` + plano vazio: o respiro puxa a onda 20 sozinho, como no jogo.
-await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=estufa&em=0,-2&rodada=1`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=0,-2&rodada=1`, { waitUntil: 'networkidle' });
 const rodada = () => page.evaluate(() => window.jogo?.current?.world?.root?.userData?.rodada?.estado() ?? {});
 for (let i = 0; i < 60 && !(await rodada()).rodando; i++) await page.waitForTimeout(250);
 await page.evaluate(() => {

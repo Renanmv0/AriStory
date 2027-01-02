@@ -43,10 +43,10 @@ const erros = [];
 const abrir = async (largura, altura) => {
   const page = await browser.newPage({ viewport: { width: largura, height: altura } });
   page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
-  await page.goto(`${BASE}/?cena=estufa`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2000);
   await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await page.goto(`${BASE}/?cena=estufa&treino=gotas&em=0,2`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=estufa&treino=gotas&em=0,2`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(3600);
   await page.mouse.click(largura / 2, altura / 2);
   await page.waitForTimeout(300);
@@ -190,7 +190,8 @@ if (!(await telaAberta(page))) {
 
   // --- E pega
   await page.keyboard.press('KeyE');
-  await page.waitForTimeout(1200);
+  // a tela sai quando a carta chega na mão: espera por isso (com teto), e não por um tempo fixo
+  for (let k = 0; k < 40 && await telaAberta(page); k++) await page.waitForTimeout(250);
   if (await telaAberta(page)) problemas.push('o E não pegou a carta marcada');
   const depois = await estado(page);
   console.log(`na mão: ${depois.mao.join(', ') || '(nada)'} · pegou "${idEsperado}"`);

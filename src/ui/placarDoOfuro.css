@@ -1,0 +1,61 @@
+/* o Ofurô Lotado (`placarDoOfuro.ts`): os pontos no alto, quem vem depois, a roda da família e a rabada */
+body.no-ofuro .touch, body.no-ofuro .hints, body.no-ofuro .prompt, body.no-ofuro .scene-card { display: none !important; }
+body.no-ofuro canvas { touch-action: none; }
+.placar-do-ofuro { position: fixed; inset: calc(12px + env(safe-area-inset-top)) calc(74px + env(safe-area-inset-right)) auto calc(74px + env(safe-area-inset-left)); z-index: 40; display: flex; align-items: center; justify-content: center; gap: 30px; pointer-events: none; color: #fffdf4; font-family: inherit; user-select: none; -webkit-user-select: none; text-shadow: 0 2px 0 rgba(94, 52, 38, 0.6), 0 0 12px rgba(94, 52, 38, 0.35); }
+.placar-do-ofuro .meio { display: flex; flex-direction: column; align-items: center; min-width: 116px; }
+.placar-do-ofuro .pontos { font-size: 50px; line-height: 0.95; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.placar-do-ofuro .recorde { font-size: 15px; font-weight: 800; white-space: nowrap; }
+.placar-do-ofuro .proximo { position: relative; display: flex; flex-direction: column; align-items: center; width: 74px; }
+.placar-do-ofuro .proximo small { font-size: 13px; font-weight: 800; line-height: 1; }
+.placar-do-ofuro .vem { width: 54px; height: 54px; object-fit: contain; filter: drop-shadow(0 2px 2px rgba(94, 52, 38, 0.45)); }
+.placar-do-ofuro .proximo.com-ficha::after { content: 'ficha!'; position: absolute; bottom: -12px; font-size: 13px; font-weight: 900; color: #ffe07a; }
+.placar-do-ofuro .fichas { display: flex; align-items: center; justify-content: flex-end; gap: 5px; width: 74px; font-size: 25px; font-weight: 900; }
+.placar-do-ofuro .fichas img { width: 36px; height: 36px; }
+.placar-do-ofuro .fichas.nenhuma { opacity: 0.6; }
+.placar-do-ofuro .bate, .familia-do-ofuro .bate, .rabada-do-ofuro.bate { animation: bate-no-ofuro 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+@keyframes bate-no-ofuro { 35% { transform: scale(1.32); } }
+
+/* a família em roda, no canto: cada um vira o próximo */
+.familia-do-ofuro { position: fixed; left: calc(18px + env(safe-area-inset-left)); top: 50%; z-index: 39; width: 196px; height: 196px; margin-top: -120px; border-radius: 50%; background: rgba(111, 67, 39, 0.34); pointer-events: none; }
+.familia-do-ofuro .rosto { --a: calc(var(--i) * 30deg - 165deg); position: absolute; left: 50%; top: 50%; width: 42px; height: 42px; margin: -21px; display: flex; align-items: center; justify-content: center; transform: rotate(var(--a)) translateY(-74px) rotate(calc(var(--a) * -1)); font-size: 19px; font-weight: 900; color: rgba(255, 246, 224, 0.8); }
+.familia-do-ofuro .rosto img { width: 42px; height: 42px; object-fit: contain; filter: drop-shadow(0 1px 1px rgba(60, 34, 22, 0.5)); }
+.familia-do-ofuro .rosto.na-vez::before { content: ''; position: absolute; inset: -2px; z-index: -1; border-radius: 50%; background: rgba(255, 250, 232, 0.5); }
+.familia-do-ofuro .bate { animation: none; } .familia-do-ofuro .bate img { animation: bate-no-ofuro 0.6s cubic-bezier(0.3, 1.6, 0.5, 1); }
+
+.rabada-do-ofuro { position: fixed; right: calc(26px + env(safe-area-inset-right)); bottom: calc(26px + env(safe-area-inset-bottom)); z-index: 41; display: flex; align-items: center; gap: 10px; box-sizing: border-box; min-height: 56px; padding: 10px 18px 12px; border: 0; border-radius: 18px; background: #8a5230; box-shadow: 0 5px 0 #5c331d; color: #fff3d8; font: inherit; font-size: 20px; font-weight: 900; cursor: pointer; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+.rabada-do-ofuro:active { transform: translateY(4px); box-shadow: 0 1px 0 #5c331d; }
+.rabada-do-ofuro .cargas { display: flex; gap: 5px; } .rabada-do-ofuro i { width: 13px; height: 13px; border-radius: 50%; background: rgba(40, 20, 10, 0.4); } .rabada-do-ofuro i.tem { background: #ffd35c; }
+.rabada-do-ofuro kbd { min-width: 14px; padding: 2px 6px; border-radius: 6px; background: #fff3d8; color: #5c331d; font: inherit; font-size: 14px; text-align: center; }
+.rabada-do-ofuro.sem { background: #a58b78; box-shadow: 0 5px 0 #80685a; color: #efe4d6; cursor: default; }
+.rabada-do-ofuro:focus-visible { outline: 3px solid #ffe07a; outline-offset: 3px; }
+.placa-do-ofuro { position: fixed; left: calc(18px + env(safe-area-inset-left)); bottom: calc(18px + env(safe-area-inset-bottom)); z-index: 41; display: flex; align-items: center; gap: 13px; min-height: 56px; padding: 6px 17px 8px; border: 0; border-radius: 16px; background: #e8bd82; box-shadow: 0 5px 0 #a8713f, 0 9px 16px rgba(60, 34, 22, 0.3); color: #5c331d; font: inherit; font-size: 18px; font-weight: 900; cursor: pointer; touch-action: manipulation; }
+.placa-do-ofuro:active { transform: translateY(4px); box-shadow: 0 1px 0 #a8713f; }
+.placa-do-ofuro .missao-dela { display: flex; flex-direction: column; align-items: flex-start; padding-left: 13px; border-left: 2px solid rgba(92, 51, 29, 0.28); line-height: 1.1; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.placa-do-ofuro small { font-size: 13px; font-weight: 800; } .placa-do-ofuro b { font-size: 17px; font-weight: 900; color: #9b3a32; }
+.placa-do-ofuro.feita b { color: #3f6f3a; } .placa-do-ofuro.feita b::after { content: ' ✓'; }
+.placa-do-ofuro.bate { animation: bate-no-ofuro 0.42s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.placa-do-ofuro:focus-visible { outline: 3px solid #ffe07a; outline-offset: 3px; }
+.dica-da-cachoeira.dica-do-ofuro { bottom: calc(34px + env(safe-area-inset-bottom)); }
+/* a missão e a dica moram dentro da tina, que está vazia na largada: em cima, a missão tapava quem está na nuvem */
+.missao-da-cachoeira.missao-do-ofuro { top: 44%; }
+body.fim-do-banho .familia-do-ofuro, body.fim-do-banho .rabada-do-ofuro, body.fim-do-banho .placa-do-ofuro { opacity: 0; pointer-events: none; }
+
+.fim-do-ofuro .ate-quem { display: flex; flex-direction: column; align-items: center; margin-bottom: 4px; font-size: 16px; font-weight: 800; }
+.fim-do-ofuro .ate-quem img { width: 104px; height: 104px; object-fit: contain; animation: bate-no-ofuro 0.7s 0.2s cubic-bezier(0.3, 1.6, 0.5, 1); }
+.fim-do-ofuro .numero b { font-size: 60px; color: #a2552b; }
+.fim-do-ofuro .ganhos li { position: relative; } .fim-do-ofuro .vezes { position: absolute; top: -3px; right: 6px; padding: 1px 6px; border-radius: 9px; background: #a2552b; color: #fff; font-size: 14px; }
+.fim-do-ofuro .de-novo { background: #c4682f; box-shadow: 0 4px 0 #8d451a; } .fim-do-ofuro .de-novo:active { box-shadow: 0 1px 0 #8d451a; }
+
+@media (max-width: 720px) and (orientation: portrait) {
+  .placar-do-ofuro { inset: calc(8px + env(safe-area-inset-top)) calc(62px + env(safe-area-inset-right)) auto calc(8px + env(safe-area-inset-left)); gap: 0; justify-content: space-between; }
+  .placar-do-ofuro .pontos { font-size: 46px; } .placar-do-ofuro .proximo, .placar-do-ofuro .fichas { width: 66px; }
+  .familia-do-ofuro { left: 0; right: 0; top: calc(84px + env(safe-area-inset-top)); width: auto; height: 36px; margin: 0 8px; border-radius: 18px; display: flex; justify-content: space-between; align-items: center; padding: 0 5px; }
+  .familia-do-ofuro .rosto { position: relative; left: auto; top: auto; margin: 0; width: 31px; height: 31px; transform: none; font-size: 16px; } .familia-do-ofuro .rosto img { width: 33px; height: 33px; }
+  .rabada-do-ofuro { right: calc(14px + env(safe-area-inset-right)); bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .missao-da-cachoeira.missao-do-ofuro { top: 38%; } .dica-da-cachoeira.dica-do-ofuro { bottom: 43%; }
+}
+@media (max-height: 460px) {
+  .placar-do-ofuro { flex-direction: column; align-items: flex-end; inset: calc(56px + env(safe-area-inset-top)) calc(14px + env(safe-area-inset-right)) auto auto; gap: 4px; } .placar-do-ofuro .pontos { font-size: 38px; } .placar-do-ofuro .meio { align-items: flex-end; order: -1; } .placar-do-ofuro .proximo { flex-direction: row; width: auto; gap: 6px; } .placar-do-ofuro .proximo.com-ficha::after { bottom: -4px; right: 60px; }
+  .familia-do-ofuro { left: calc(8px + env(safe-area-inset-left)); width: 160px; height: 160px; margin-top: -72px; } .familia-do-ofuro .rosto { width: 34px; height: 34px; margin: -17px; transform: rotate(var(--a)) translateY(-61px) rotate(calc(var(--a) * -1)); } .familia-do-ofuro .rosto img { width: 34px; height: 34px; }
+  .rabada-do-ofuro { right: calc(12px + env(safe-area-inset-right)); bottom: calc(12px + env(safe-area-inset-bottom)); } .fim-do-ofuro .ate-quem img { width: 70px; height: 70px; }
+}

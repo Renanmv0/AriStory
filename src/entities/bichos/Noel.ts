@@ -3,6 +3,7 @@ import { toon } from '../../core/materials';
 import { PALETTE as P } from '../../palette';
 import { Bicho, type AreaDoBicho, type PoseDoBicho } from './Bicho';
 import type { VozDaFala } from '../../core/types';
+import type { PoseDoNoelNaDanca } from '../../eventos/natal/coreografiaDasCoelhas';
 
 /**
  * O NOEL, o peru que trabalha no bar de sucos do clube. O nome e do Renan.
@@ -30,9 +31,31 @@ import type { VozDaFala } from '../../core/types';
  * avental sobe pelo peito ate o papo, e a viseira e larga. Uniforme que so
  * aparece de perfil nao aparece nunca, e foi o erro que a regata do Capy pagou.
  */
+/** as poses de cena do Noel (ver `Noel.cena`) */
+export type PoseDeCenaDoNoel =
+  | 'entalado' | 'voando' | 'tonto' | 'sacudindo' | 'levantando'
+  | 'falando' | 'ansioso'
+  | 'pose-leque' | 'pose-ombro' | 'pose-pensador' | 'pose-pulo' | 'pose-estrela' | 'pose-capa' | 'pose-galope' | 'pose-duro'
+  | 'correndo';
+
 export class Noel extends Bicho {
+  override get membroDeEntrega(): THREE.Object3D | null { return this.asas[0] ?? null; }
+
   /** a voz dele na caixa de fala: o nome e a cor da etiqueta (`vozes.ts`) */
   static readonly voz: VozDaFala = { nome: 'Noel', cor: P.falaNoel };
+
+  /**
+   * A POSE DE CENA (a entrada dele na noite dos presentes, `eventos/natal/entradaDoNoel.ts`): `null` é o Noel de
+   * sempre; com um nome, a pose daquele momento vai POR CIMA da de sempre, no tempo `t` que a cena dá (o relógio
+   * dela, que o teste para). `entalado` (preso nos galhos: as asas batendo, as patas chutando, o pescoço esticado),
+   * `voando` (o voo para fora da árvore: asas abertas, patas para trás), `tonto` (sentado no chão, a cabeça rodando),
+   * `sacudindo` (a sacudida de passarinho, sentado) e `levantando` (`t` de 0 a 1: do chão para de pé).
+   *
+   * E as da PROVA NA BOUTIQUE (o flashback do pedido da roupa, `eventos/natal/naBoutique.ts`): `falando` (ele
+   * falando a mil — a cabeça batendo, as asas gesticulando, pulinhos), `ansioso` (pulando de um pé para o outro) e
+   * as poses da sessão de fotos (`pose-…`).
+   */
+  cena: { nome: PoseDeCenaDoNoel; t: number } | null = null;
 
   private readonly corpo = new THREE.Group();
   private readonly pescoco = new THREE.Group();
@@ -281,6 +304,13 @@ export class Noel extends Bicho {
    *   contente faz de verdade.
    */
   protected animar(dt: number, { andando, sentado, carinho, fase }: PoseDoBicho): void {
+    // os eixos que só as poses de cena mexem voltam ao lugar (a pose de sempre não os toca)
+    for (const asa of this.asas) asa.rotation.x = 0;
+    for (const pata of this.patas) pata.rotation.z = 0;
+    this.pescoco.rotation.z = 0;
+    this.cabeca.rotation.y = 0;
+    this.cabeca.rotation.z = 0;
+    this.corpo.rotation.y = 0;
     if (andando) {
       const t = fase * 11;
       // as duas patas alternadas, e o corpo gingando de lado: peru anda
@@ -337,5 +367,272 @@ export class Noel extends Bicho {
     // no carinho ele aperta os olhos de contente
     const olhoAberto = 1 - carinho * 0.7;
     for (const olho of this.olhos) olho.scale.y = Math.max(0.2, olhoAberto);
+    if (this.danca) this.posarDanca(this.danca);
+    else if (this.cena) this.posarCena(this.cena.nome, this.cena.t);
   }
+
+  /**
+   * A COREOGRAFIA DE NATAL DAS COELHINHAS (o número dele no fim, `eventos/natal/coreografiaDasCoelhas.ts`): com uma
+   * pose aqui, o corpo é ela, escrito direto (a suavidade é da conta). O lugar e o giro são do grupo (a cena escreve).
+   */
+  danca: PoseDoNoelNaDanca | null = null;
+
+  private posarDanca(p: PoseDoNoelNaDanca): void {
+    const k = p.sentar;
+    // sentado no chão: a mesma conta da entrada dele na ceia (o traseiro na neve, o peito para cima, as patas à frente)
+    this.corpo.position.y = -0.165 * k;
+    this.corpo.rotation.set(-0.3 * k + p.frente, 0, p.lado);
+    for (let i = 0; i < this.patas.length; i++) {
+      this.patas[i].rotation.x = -1.35 * k + p.patas[i];
+      this.patas[i].rotation.z = (i === 0 ? -1 : 1) * 0.35 * k;
+    }
+    for (let i = 0; i < this.asas.length; i++) {
+      this.asas[i].rotation.z = (i === 0 ? -1 : 1) * p.asas[i].abre;
+      this.asas[i].rotation.x = p.asas[i].frente;
+    }
+    for (let i = 0; i < this.penasDoLeque.length; i++) {
+      const kk = i / (this.penasDoLeque.length - 1) - 0.5;
+      this.penasDoLeque[i].rotation.z = kk * 2.6 * p.leque;
+    }
+    this.leque.rotation.x = p.lequeInclina;
+    this.pescoco.rotation.set(p.pescoco.frente, p.pescoco.vira, p.pescoco.lado);
+    this.cabeca.rotation.set(p.cabeca.frente, 0, p.cabeca.lado);
+    for (const olho of this.olhos) olho.scale.y = p.olhos;
+  }
+
+  /** a pose de cena por cima da de sempre (ver `cena`) */
+  private posarCena(nome: PoseDeCenaDoNoel, t: number): void {
+    const asas = (abre: number, bate: number, vel: number): void => {
+      for (let i = 0; i < this.asas.length; i++) {
+        const lado = i === 0 ? -1 : 1;
+        this.asas[i].rotation.z = lado * (abre + Math.abs(Math.sin(t * vel + i * 0.4)) * bate);
+      }
+    };
+    const leque = (abertura: number): void => {
+      for (let i = 0; i < this.penasDoLeque.length; i++) {
+        const k = i / (this.penasDoLeque.length - 1) - 0.5;
+        this.penasDoLeque[i].rotation.z = k * 2.6 * abertura;
+      }
+    };
+    // SENTADO NO CHÃO: o corpo desce até o traseiro encostar na neve (a bola do tronco vai até 0,18 do chão), o
+    // peito sobe e as patas vão para a frente, abertas
+    const sentar = (k: number): void => {
+      this.corpo.position.y = -0.165 * k;
+      this.corpo.rotation.x = -0.3 * k;
+      for (let i = 0; i < this.patas.length; i++) {
+        this.patas[i].rotation.x = -1.35 * k;
+        this.patas[i].rotation.z = (i === 0 ? -1 : 1) * 0.35 * k;
+      }
+    };
+    switch (nome) {
+      case 'entalado': {
+        // preso pela barriga: o pescoço esticado para a frente, as asas batendo sem parar e as patas chutando o ar
+        asas(0.5, 0.95, 17);
+        leque(0.25 + Math.abs(Math.sin(t * 9)) * 0.2);
+        for (let i = 0; i < this.patas.length; i++) this.patas[i].rotation.x = Math.sin(t * 13 + i * Math.PI) * 0.95;
+        this.corpo.rotation.z = Math.sin(t * 21) * 0.07;
+        this.pescoco.rotation.set(-0.7 + Math.sin(t * 5.5) * 0.12, Math.sin(t * 3.1) * 0.25, 0);
+        this.cabeca.rotation.x = 0.55;
+        this.barbelo.rotation.x = Math.sin(t * 19) * 0.5;
+        for (const olho of this.olhos) olho.scale.y = 1.25;
+        break;
+      }
+      case 'voando': {
+        asas(1.15, 0.25, 22);
+        leque(0.85);
+        for (const pata of this.patas) pata.rotation.x = 0.9;
+        this.pescoco.rotation.set(-0.45, 0, 0);
+        this.barbelo.rotation.x = 0.6;
+        for (const olho of this.olhos) olho.scale.y = 0.25;
+        break;
+      }
+      case 'tonto': {
+        sentar(1);
+        asas(0.45, 0, 0);
+        leque(0.3);
+        // a cabeça roda devagar em círculo, de olho meio fechado
+        this.pescoco.rotation.set(-0.3 + Math.cos(t * 3.4) * 0.16, Math.sin(t * 3.4) * 0.38, 0);
+        this.cabeca.rotation.set(0.3, 0, Math.sin(t * 3.4 + 1) * 0.3);
+        for (const olho of this.olhos) olho.scale.y = 0.45;
+        break;
+      }
+      case 'sacudindo': {
+        sentar(1);
+        // a sacudida de passarinho: rápida, forte no começo e morrendo
+        const forca = Math.exp(-t * 1.6);
+        this.corpo.rotation.z = Math.sin(t * 38) * 0.2 * forca;
+        asas(0.7, 0.6 * forca, 30);
+        leque(0.3 + 0.5 * forca);
+        this.pescoco.rotation.set(-0.3, Math.sin(t * 34) * 0.5 * forca, 0);
+        this.cabeca.rotation.set(0.3, 0, 0);
+        this.barbelo.rotation.z = Math.sin(t * 31) * 0.6 * forca;
+        break;
+      }
+      case 'levantando': {
+        const k = 1 - THREE.MathUtils.smoothstep(t, 0, 1);
+        sentar(k);
+        asas(0.35 + 0.5 * Math.sin(Math.PI * t), 0, 0);
+        this.cabeca.rotation.z = 0;
+        break;
+      }
+      // ------------------------------------------------ a prova na boutique
+      case 'falando': {
+        // FALANDO A MIL: a cabeça bica o ar no ritmo das sílabas, as asas gesticulam alternadas (uma sobe quando
+        // a outra desce), o leque treme meio aberto e ele dá pulinhos curtos sem sair do lugar
+        const silaba = Math.abs(Math.sin(t * 17));
+        this.pescoco.rotation.x = -0.36 + silaba * 0.2;
+        this.pescoco.rotation.y = Math.sin(t * 4.3) * 0.32;
+        this.cabeca.rotation.x = 0.25 + Math.sin(t * 17) * 0.12;
+        this.cabeca.rotation.z = Math.sin(t * 6.1) * 0.12;
+        for (let i = 0; i < this.asas.length; i++) {
+          const lado = i === 0 ? -1 : 1;
+          const gesto = Math.sin(t * 9 + i * Math.PI);
+          this.asas[i].rotation.z = lado * (0.35 + Math.max(0, gesto) * 0.75);
+          this.asas[i].rotation.x = Math.max(0, gesto) * 0.55;
+        }
+        leque(0.5 + Math.sin(t * 13) * 0.14);
+        this.corpo.position.y = Math.abs(Math.sin(t * 7.5)) * 0.035;
+        for (let i = 0; i < this.patas.length; i++) this.patas[i].rotation.x = Math.sin(t * 15 + i * Math.PI) * 0.25;
+        this.barbelo.rotation.x = Math.sin(t * 21) * 0.45;
+        for (const olho of this.olhos) olho.scale.y = 1.2;
+        break;
+      }
+      case 'correndo': {
+        // CORRENDO A MIL (até no lugar, na escada rolante que sobe): as patas num borrão, o corpo quicando, o
+        // pescoço esticado para a frente e as asas abertas para trás, batendo como quem quer decolar
+        for (let i = 0; i < this.patas.length; i++) this.patas[i].rotation.x = Math.sin(t * 26 + i * Math.PI) * 1.05;
+        this.corpo.position.y = Math.abs(Math.sin(t * 26)) * 0.05;
+        this.corpo.rotation.x = 0.22;
+        for (let i = 0; i < this.asas.length; i++) {
+          const lado = i === 0 ? -1 : 1;
+          this.asas[i].rotation.z = lado * (0.8 + Math.abs(Math.sin(t * 20 + i)) * 0.5);
+          this.asas[i].rotation.x = -0.45;
+        }
+        leque(0.3);
+        this.pescoco.rotation.set(-0.75, 0, 0);
+        this.cabeca.rotation.x = 0.5;
+        this.barbelo.rotation.x = 0.7 + Math.sin(t * 26) * 0.2;
+        for (const olho of this.olhos) olho.scale.y = 1.3;
+        break;
+      }
+      case 'ansioso': {
+        // de um pé para o outro, o corpo ginga para o lado do pé que fica no chão
+        const lado = Math.sin(t * 8);
+        this.patas[0].rotation.x = Math.max(0, lado) * 0.8;
+        this.patas[1].rotation.x = Math.max(0, -lado) * 0.8;
+        this.corpo.rotation.z = -lado * 0.1;
+        this.corpo.position.y = Math.abs(lado) * 0.03;
+        asas(0.25, 0.25, 12);
+        leque(0.45 + Math.abs(Math.sin(t * 6)) * 0.2);
+        this.pescoco.rotation.set(-0.3, Math.sin(t * 2.7) * 0.5, 0);
+        for (const olho of this.olhos) olho.scale.y = 1.2;
+        break;
+      }
+      case 'pose-leque': {
+        // O LEQUE INTEIRO: o peito estufado para a frente, a cabeça erguida, as asas abertas de lado — o peru se
+        // mostrando de verdade
+        leque(1.12);
+        this.leque.rotation.x = -0.2;
+        this.corpo.rotation.x = -0.12;
+        asas(0.75, 0, 0);
+        this.pescoco.rotation.set(-0.12, 0, 0);
+        this.cabeca.rotation.set(0.05, 0, 0);
+        this.barbelo.rotation.set(0, 0, 0);
+        for (const olho of this.olhos) olho.scale.y = 0.7;
+        break;
+      }
+      case 'pose-ombro': {
+        // POR CIMA DO OMBRO: o corpo virado de lado e o pescoço voltando para a câmera, olhar meio fechado
+        this.corpo.rotation.y = 0.95;
+        this.pescoco.rotation.set(-0.25, -1.05, 0);
+        this.cabeca.rotation.set(0.2, 0, 0.18);
+        leque(0.8);
+        asas(0.12, 0, 0);
+        for (const olho of this.olhos) olho.scale.y = 0.45;
+        break;
+      }
+      case 'pose-pensador': {
+        // O PENSADOR: a asa da direita sobe até o queixo, a cabeça inclinada, a outra asa no "quadril"
+        this.asas[1].rotation.z = 0.25;
+        this.asas[1].rotation.x = 1.25;
+        this.asas[0].rotation.z = -0.95;
+        this.asas[0].rotation.x = -0.2;
+        this.pescoco.rotation.set(-0.42, 0.2, 0.2);
+        this.cabeca.rotation.set(0.35, 0, 0.3);
+        leque(0.6);
+        for (const olho of this.olhos) olho.scale.y = 0.6;
+        break;
+      }
+      case 'pose-pulo': {
+        // O PULO DE ALEGRIA: lá em cima, as asas para o alto, as patas dobradas para trás (repete em ciclos)
+        const k = Math.abs(Math.sin(t * 3.4));
+        this.corpo.position.y = k * 0.22;
+        for (let i = 0; i < this.asas.length; i++) {
+          const lado = i === 0 ? -1 : 1;
+          this.asas[i].rotation.z = lado * (0.4 + k * 1.0);
+          this.asas[i].rotation.x = k * 0.5;
+        }
+        for (const pata of this.patas) pata.rotation.x = k * 0.9;
+        leque(0.6 + k * 0.45);
+        this.pescoco.rotation.set(-0.15 - k * 0.15, 0, 0);
+        for (const olho of this.olhos) olho.scale.y = 1.25;
+        break;
+      }
+      case 'pose-estrela': {
+        // TCHÃ-RAM: as duas asas para o alto em V, uma pata de lado, o leque aberto e o bico para o céu
+        for (let i = 0; i < this.asas.length; i++) {
+          const lado = i === 0 ? -1 : 1;
+          this.asas[i].rotation.z = lado * 1.35;
+          this.asas[i].rotation.x = 0.35;
+        }
+        this.patas[1].rotation.z = 0.55;
+        this.corpo.rotation.z = -0.08;
+        leque(1.0);
+        this.pescoco.rotation.set(0.1, 0, 0);
+        this.cabeca.rotation.set(-0.15, 0, 0);
+        for (const olho of this.olhos) olho.scale.y = 1.1;
+        break;
+      }
+      case 'pose-capa': {
+        // CAPA DE REVISTA: uma asa na cintura, o quadril de lado, a cabeça inclinada e o olhar de quem sabe
+        this.asas[0].rotation.z = -1.0;
+        this.asas[0].rotation.x = -0.35;
+        this.asas[1].rotation.z = 0.18;
+        this.corpo.rotation.z = 0.1;
+        this.corpo.rotation.y = -0.35;
+        this.pescoco.rotation.set(-0.3, 0.45, -0.12);
+        this.cabeca.rotation.set(0.15, 0, -0.32);
+        leque(0.92);
+        for (const olho of this.olhos) olho.scale.y = 0.4;
+        break;
+      }
+      case 'pose-galope': {
+        // DE RENA: galopando no lugar, o pescoço esticado para a frente, as asas batendo como rédeas
+        const g = t * 9;
+        this.patas[0].rotation.x = Math.sin(g) * 0.75;
+        this.patas[1].rotation.x = Math.sin(g + 0.9) * 0.75;
+        this.corpo.position.y = Math.abs(Math.sin(g)) * 0.06;
+        this.corpo.rotation.x = Math.sin(g) * 0.08;
+        this.pescoco.rotation.set(-0.75, 0, 0);
+        this.cabeca.rotation.set(0.6, 0, 0);
+        asas(0.3, 0.35, 9);
+        leque(0.55);
+        break;
+      }
+      case 'pose-duro': {
+        // DURO COMO UMA ÁRVORE: não dá para mexer nada — só a cabeça tenta, e os olhos se arregalam
+        asas(0.02, 0, 0);
+        for (const pata of this.patas) pata.rotation.x = 0;
+        this.corpo.rotation.set(0, 0, Math.sin(t * 11) * 0.025);
+        this.corpo.position.y = 0;
+        this.pescoco.rotation.set(-0.15, Math.sin(t * 2.2) * 0.35, 0);
+        leque(0.12);
+        for (const olho of this.olhos) olho.scale.y = 1.35;
+        break;
+      }
+    }
+  }
+
+  /** a CABEÇA do Noel (o gorro e a câmera de perto da entrada dele) */
+  get cabecaDoNoel(): THREE.Object3D { return this.cabeca; }
 }

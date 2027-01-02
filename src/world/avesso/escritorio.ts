@@ -1,0 +1,83 @@
+import * as THREE from 'three';
+import { toon } from '../../core/materials';
+import { PALETTE as P } from '../../palette';
+import { Aquininho } from '../../entities/bichos/avesso/DoutorNemesio';
+import { Bolhas } from '../chales/aquarios';
+import { fundir, juntarCores } from '../fundir';
+import { haloDeLampada } from '../furniture';
+import { quina } from '../lojaDeRoupas';
+import { por } from '../moveisDaBoutique';
+import { novaTextura, sorteio } from '../texturasDeChao';
+
+/**
+ * O QUE SÓ EXISTE NO ESCRITÓRIO DO DOUTOR NEMÉSIO (`docs/O-AVESSO.md`, §7): o resto da sala é o gabinete do Seu Aquino, repintado. Aqui moram
+ * o AQUÁRIO DO AQUININHO (o escritoriozinho debaixo d'água, em que ele carimba), o VARAL de papel molhado que pinga para cima, a pilha de
+ * papéis em que o cogumelo importante serve de peso, e os antepassados da casa, que do lado de lá são URSOS.
+ */
+const L = 1.0, A = 0.6, F = 0.5, B = 0.07;
+export const TANQUE = { l: L, alto: A + B, f: F, /** onde ele fica, no quadro do tanque, e a altura do rosto */ ele: { x: 0, z: -0.085 }, rosto: B + 0.045 + 2.0 * Aquininho.ESCALA } as const;
+
+export class TanqueDoAquininho {
+  readonly group = new THREE.Group(); readonly ele: Aquininho; private readonly bolhas: Bolhas; private t = 0; private readonly papel: THREE.Mesh; private vira = 1;
+  constructor() {
+    const g = this.group, c = new THREE.Group(), k = Aquininho.ESCALA; g.userData.peca = 'tanque-do-aquininho'; g.add(c);
+    por(c, quina(L + 0.1, B, F + 0.1, 0.022), P.avessoMadeira, 0, B / 2, 0); por(c, quina(L + 0.06, 0.016, F + 0.06, 0.007), P.avessoCoroa, 0, B + 0.004, 0);
+    for (const x of [-1, 1]) for (const z of [-1, 1]) por(c, new THREE.CylinderGeometry(0.011, 0.011, A, 8), P.avessoCoroa, x * (L / 2 + 0.004), B + A / 2, z * (F / 2 + 0.004)); for (const z of [-1, 1]) por(c, new THREE.CylinderGeometry(0.01, 0.01, L, 8).rotateZ(Math.PI / 2), P.avessoCoroa, 0, B + A, z * (F / 2 + 0.004)); for (const x of [-1, 1]) por(c, new THREE.CylinderGeometry(0.01, 0.01, F, 8).rotateX(Math.PI / 2), P.avessoCoroa, x * (L / 2 + 0.004), B + A, 0);
+    por(c, new THREE.PlaneGeometry(L - 0.02, A - 0.02), toon(P.avessoRioMeio, { glow: 0.4 }), 0, B + A / 2, -F / 2 + 0.006); const areia = new THREE.PlaneGeometry(L - 0.02, F - 0.02, 16, 8).rotateX(-Math.PI / 2), p = areia.attributes.position; for (let i = 0; i < p.count; i++) p.setY(i, B + 0.042 + Math.sin(p.getX(i) * 11) * 0.006 * (Math.abs(p.getX(i)) > 0.2 ? 1 : 0)); areia.computeVertexNormals(); por(c, areia, P.avessoXicaraLilas);
+    // ---- a mesinha dele (o mesmo móvel, na escala dele), a almofada do carimbo, as duas pilhas e o arquivo
+    const y0 = B + 0.042, mesa = new THREE.Group(); mesa.position.set(0, y0, 0.075); c.add(mesa); const alto = 1.0 * k; por(mesa, quina(1.9 * k, 0.09 * k, 0.8 * k, 0.006), P.avessoChapeu, 0, alto, 0); for (const s of [-1, 1]) por(mesa, quina(0.45 * k, alto, 0.68 * k, 0.006), P.avessoMadeira, s * 0.68 * k, alto / 2, 0);
+    por(mesa, quina(0.34 * k, 0.07 * k, 0.26 * k, 0.003), P.avessoCoroa, -0.46 * k, alto + 0.07 * k, 0.1 * k); por(mesa, quina(0.27 * k, 0.03 * k, 0.19 * k, 0.002), P.avessoCarimbo, -0.46 * k, alto + 0.115 * k, 0.1 * k);
+    for (const [x, n] of [[0.66, 9], [-0.78, 5]] as const) for (let i = 0; i < n; i++) por(mesa, quina(0.34 * k, 0.03 * k, 0.44 * k, 0.001), i % 2 ? P.avessoPapel : P.avessoPapelMolhado, x * k, alto + (0.065 + i * 0.034) * k, 0.02 * k).rotation.y = (i % 3 - 1) * 0.12;
+    { const q = new THREE.Group(); q.position.set(-0.36, y0, -0.13); c.add(q); por(q, quina(0.15, 0.27, 0.12, 0.008), P.avessoRioRaso, 0, 0.135, 0); for (let i = 0; i < 3; i++) { por(q, quina(0.126, 0.07, 0.01, 0.003), P.avessoXicaraAzul, 0, 0.05 + i * 0.083, 0.062); por(q, quina(0.04, 0.012, 0.014, 0.003), P.avessoCoroa, 0, 0.055 + i * 0.083, 0.069); } por(q, quina(0.11, 0.03, 0.006, 0.001), P.avessoPapel, 0.006, 0.172, 0.066).rotation.x = 0.5; }
+    for (const [x, z, s, n] of [[0.38, -0.14, 0, 5], [0.43, 0.13, 3, 3], [-0.44, 0.14, 5, 3]] as const) for (let i = 0; i < n; i++) { const a = i * 1.3 + s, h = 0.14 + ((i * 3 + s) % 4) * 0.055, f = new THREE.PlaneGeometry(0.024, h, 1, 6).translate(0, h / 2, 0), q = f.attributes.position; for (let j = 0; j < q.count; j++) { const u = q.getY(j) / h; q.setX(j, q.getX(j) * (1 - u * 0.75)); q.setZ(j, u * u * 0.05 + Math.sin(u * 8 + i) * 0.007); } f.computeVertexNormals(); por(c, f.rotateY(a), toon(i % 2 ? P.avessoFolhaNova : P.avessoFolhaFunda, { doubleSide: true }), x, y0, z); }
+    // a plaquinha na base
+    por(c, quina(0.3, 0.042, 0.012, 0.004), P.avessoCoroa, 0, B * 0.52, F / 2 + 0.056); for (let i = 0; i < 9; i++) por(c, new THREE.BoxGeometry(0.014, 0.017, 0.003), P.avessoEscuro, -0.1 + i * 0.025, B * 0.52, F / 2 + 0.0635).scale.y = 0.6 + ((i * 5) % 3) * 0.3;
+    fundir(juntarCores(c)); const e = (this.ele = new Aquininho({ minX: 0, maxX: 0.01, minZ: 0, maxZ: 0.01 })); e.entrarEmServico(); e.group.position.set(TANQUE.ele.x, y0, TANQUE.ele.z); g.add(e.group); e.group.traverse((o) => { o.castShadow = false; });
+    this.papel = por(g, new THREE.BoxGeometry(0.34 * k, 0.02 * k, 0.44 * k), P.avessoPapel, 0, y0 + alto + 0.06 * k, 0.075 + 0.02 * k); this.papel.userData.semSombra = true;
+    this.bolhas = new Bolhas([[0.47 * k, TANQUE.rosto + 0.09, TANQUE.ele.z], [-0.36, y0 + 0.27, -0.13]], B + A - 0.05, 7, 0.011); g.add(this.bolhas.malha);
+    const agua = por(g, new THREE.BoxGeometry(L - 0.01, A - 0.05, F - 0.01), toon(P.avessoAcesoAzul, { opacity: 0.1, glow: 0.25 }), 0, B + (A - 0.05) / 2 + 0.004, 0), flor = por(g, new THREE.PlaneGeometry(L - 0.012, F - 0.012).rotateX(-Math.PI / 2), toon(P.avessoRioCrista, { opacity: 0.32, glow: 0.5 }), 0, B + A - 0.045, 0), r = por(g, new THREE.ShapeGeometry(new THREE.Shape([[-0.42, 0.03], [-0.36, 0.03], [-0.2, A - 0.07], [-0.26, A - 0.07]].map(([x, y]) => new THREE.Vector2(x, y)))), toon(0xffffff, { opacity: 0.16, glow: 1 }), 0, B, F / 2 + 0.012);
+    [agua, flor, r].forEach((m, i) => { m.userData.semSombra = true; m.renderOrder = 4 + i; m.name = 'vidro'; }); const h = haloDeLampada(1.5, P.avessoAceso, 0.2); h.position.set(0, B + A / 2, 0); g.add(h);
+  }
+  /** o papel carimbado sai boiando da mesa, e vem outro */
+  carimbou(): void { this.vira = 0; }
+  update(dt: number): void { this.t += dt; this.ele.update(dt); this.bolhas.update(dt); this.vira = Math.min(1, this.vira + dt * 1.1); const k = this.vira, y = B + 0.042 + 1.06 * Aquininho.ESCALA; this.papel.position.set(k < 1 ? k * 0.1 : 0, y + Math.sin(k * Math.PI) * 0.07, 0.078); this.papel.rotation.set(Math.sin(k * 6) * 0.3 * (1 - k), k * 3.1, Math.sin(k * Math.PI) * 0.5); this.ele.group.position.y = B + 0.042 + Math.sin(this.t * 1.3) * 0.003; }
+}
+
+/** o VARAL de papel molhado: a corda que cede, as folhas penduradas, e o pingo que sobe */
+export class VaralDePapel {
+  readonly group = new THREE.Group(); private readonly folhas: THREE.InstancedMesh; private readonly pingos: THREE.InstancedMesh; private t = 0; private readonly onde: THREE.Vector3[] = []; private readonly M = new THREE.Matrix4(); private readonly Q = new THREE.Quaternion(); private readonly E = new THREE.Euler(); private readonly S = new THREE.Vector3(1, 1, 1); private readonly V = new THREE.Vector3(); private readonly rumo: number;
+  constructor(de: THREE.Vector3, para: THREE.Vector3, n = 9, teto = 4.2) {
+    const g = this.group, curva = new THREE.CatmullRomCurve3(Array.from({ length: 9 }, (_, i) => { const k = i / 8; return new THREE.Vector3().lerpVectors(de, para, k).setY(de.y + (para.y - de.y) * k - Math.sin(k * Math.PI) * 0.34); })); this.rumo = Math.atan2(-(para.z - de.z), para.x - de.x); g.userData.peca = 'varal-de-papel'; por(g, new THREE.TubeGeometry(curva, 40, 0.012, 5), P.avessoColarinho);
+    const folha = new THREE.PlaneGeometry(0.34, 0.46, 3, 6).translate(0, -0.23, 0), p = folha.attributes.position; for (let i = 0; i < p.count; i++) p.setZ(i, Math.sin(-p.getY(i) * 7) * 0.02 + p.getX(i) ** 2 * 0.5); folha.computeVertexNormals();
+    const tinta = novaTextura('avesso-papel-molhado', 1, (c, s) => { const r = sorteio(99), k = `#${new THREE.Color(P.avessoPapel).getHexString()}`, e = `#${new THREE.Color(P.avessoTinta).getHexString()}`, m = `#${new THREE.Color(P.avessoCarimbo).getHexString()}`; c.fillStyle = k; c.fillRect(0, 0, s, s); c.fillStyle = e; c.globalAlpha = 0.55; for (let i = 0; i < 11; i++) c.fillRect(s * 0.14, s * (0.12 + i * 0.062), s * (0.34 + r() * 0.36), s * 0.018); c.globalAlpha = 0.12; for (let i = 0; i < 16; i++) { c.beginPath(); c.ellipse(r() * s, s * (0.4 + r() * 0.6), s * 0.09, s * 0.16, 0, 0, 7); c.fill(); } c.globalAlpha = 0.9; c.strokeStyle = m; c.fillStyle = m; c.lineWidth = s * 0.022; c.save(); c.translate(s * 0.64, s * 0.76); c.rotate(-0.24); c.strokeRect(-s * 0.25, -s * 0.085, s * 0.5, s * 0.17); c.font = `bold ${s * 0.088}px sans-serif`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText('INDEFERIDO', 0, 0, s * 0.44); c.restore(); }, 256); tinta.repeat.set(1, 1);
+    this.folhas = new THREE.InstancedMesh(folha, toon(0xffffff, { mapa: tinta, doubleSide: true, glow: 0.12 }), n); const preg = new THREE.InstancedMesh(new THREE.BoxGeometry(0.022, 0.07, 0.03), toon(P.avessoAcesoRosa), n * 2); this.pingos = new THREE.InstancedMesh(new THREE.SphereGeometry(0.014, 7, 5), toon(P.avessoRioCrista, { glow: 0.6 }), n); this.pingos.userData.semSombra = true; this.pingos.frustumCulled = false; g.add(this.folhas, preg, this.pingos);
+    for (let i = 0; i < n; i++) { const q = curva.getPointAt((i + 0.6) / (n + 0.2)); this.onde.push(q); this.Q.setFromEuler(this.E.set(0, this.rumo, 0)); for (const s of [-1, 1]) preg.setMatrixAt(i * 2 + (s > 0 ? 1 : 0), this.M.compose(this.V.set(s * 0.12, 0, 0).applyQuaternion(this.Q).add(q), this.Q, this.S)); } this.teto = teto; this.update(0); this.folhas.computeBoundingSphere(); preg.computeBoundingSphere();
+  }
+  private teto = 4.2;
+  update(dt: number): void { this.t += dt; const t = this.t; this.onde.forEach((q, i) => { this.Q.setFromEuler(this.E.set(Math.sin(t * 0.9 + i * 0.8) * 0.06, this.rumo, 0)); this.folhas.setMatrixAt(i, this.M.compose(q, this.Q, this.S)); const k = (t * 0.28 + i * 0.37) % 1, e = k < 0.3 ? k / 0.3 : 1, y = q.y - 0.47 + (k < 0.3 ? 0 : (this.teto - q.y + 0.47) * ((k - 0.3) / 0.7) ** 2); this.pingos.setMatrixAt(i, this.M.makeScale(e, e * (k > 0.3 ? 1.6 : 1), e).setPosition(q.x, y, q.z + 0.02)); }); this.folhas.instanceMatrix.needsUpdate = true; this.pingos.instanceMatrix.needsUpdate = true; }
+}
+
+/** a PILHA de papéis importantes, na ponta da mesa: o alto dela é onde o cogumelo se planta */
+export const PILHA = { alto: 0.2 } as const;
+export function pilhaDePapeis(n = 15): THREE.Group {
+  const g = new THREE.Group(), r = sorteio(4), h = PILHA.alto / n; for (let i = 0; i < n; i++) por(g, quina(0.34, h * 0.86, 0.44, 0.002), [P.avessoPapel, P.avessoPapelMolhado, P.avessoXicara][i % 3], (r() - 0.5) * 0.05, h * (i + 0.5), (r() - 0.5) * 0.05).rotation.y = (r() - 0.5) * 0.3; g.userData.peca = 'papeis-importantes'; return fundir(juntarCores(g));
+}
+
+/** OS ANTEPASSADOS DE LÁ: os mesmos seis, com o mesmo chapéu, e são ursos (o atlas 3 × 2 da galeria) */
+export function galeriaDeUrsos(): THREE.CanvasTexture {
+  const t = novaTextura('avesso-galeria-de-ursos', 1, (c, s) => {
+    const k = new THREE.Color(), css = (h: number, l = 0): string => `#${k.set(h).offsetHSL(0, 0, l).getHexString()}`, rnd = sorteio(128), W = s / 3, H = s / 2, ouro = css(P.ursaoOuro), preto = css(P.nemesioGravata);
+    const bola = (x: number, y: number, a: number, b: number, cor: string): void => { c.fillStyle = cor; c.beginPath(); c.ellipse(x, y, a, b, 0, 0, 7); c.fill(); };
+    const urso = (x: number, y: number, r: number, pelo: number, claro: number, roupa: number): void => { bola(x, y + r * 1.75, r * 1.25, r * 1.1, css(roupa)); c.fillStyle = css(P.ursaoCamisa); c.beginPath(); c.moveTo(x - r * 0.3, y + r * 0.72); c.lineTo(x + r * 0.3, y + r * 0.72); c.lineTo(x, y + r * 1.5); c.fill(); for (const d of [-1, 1]) { bola(x + d * r * 0.72, y - r * 0.66, r * 0.33, r * 0.33, css(pelo)); bola(x + d * r * 0.72, y - r * 0.64, r * 0.18, r * 0.18, css(claro)); } bola(x, y, r, r * 0.92, css(pelo)); c.globalAlpha = 0.35; bola(x - r * 0.2, y - r * 0.3, r * 0.6, r * 0.42, css(pelo, 0.1)); c.globalAlpha = 1; bola(x, y + r * 0.34, r * 0.46, r * 0.36, css(claro)); bola(x, y + r * 0.16, r * 0.17, r * 0.12, css(P.ursaoNariz)); c.strokeStyle = css(P.ursaoNariz); c.lineWidth = r * 0.05; c.lineCap = 'round'; c.beginPath(); c.moveTo(x, y + r * 0.26); c.lineTo(x, y + r * 0.4); c.moveTo(x - r * 0.2, y + r * 0.46); c.quadraticCurveTo(x, y + r * 0.36, x + r * 0.2, y + r * 0.46); c.stroke(); for (const d of [-1, 1]) { bola(x + d * r * 0.36, y - r * 0.1, r * 0.1, r * 0.13, css(P.ursaoNariz)); bola(x + d * r * 0.36 + r * 0.03, y - r * 0.15, r * 0.036, r * 0.036, '#ffffff'); } };
+    for (let i = 0; i < 6; i++) {
+      const x0 = (i % 3) * W, y0 = Math.floor(i / 3) * H, x = x0 + W * 0.5, y = y0 + H * 0.5, r = W * 0.27; c.save(); c.beginPath(); c.rect(x0, y0, W, H); c.clip(); const f = [P.gabineteCouro, P.ursaoColete, P.ursaoTerno, P.aquarioMeio, P.gabineteLambriClaro, P.aquarioFundo][i], g = c.createRadialGradient(x, y, r * 0.2, x, y, H * 0.72); g.addColorStop(0, css(f, 0.16)); g.addColorStop(1, css(f, -0.09)); c.fillStyle = g; c.fillRect(x0, y0, W, H);
+      if (i === 0) { urso(x, y, r, P.ursaoPelo, P.ursaoFocinho, P.ursaoTerno); c.fillStyle = preto; c.beginPath(); c.ellipse(x, y - r * 0.82, r * 1.1, r * 0.24, 0, 0, 7); c.fill(); c.beginPath(); c.ellipse(x, y - r * 0.92, r * 0.66, r * 0.5, 0, Math.PI, 0); c.fill(); c.fillStyle = ouro; c.fillRect(x - r * 0.64, y - r * 0.98, r * 1.28, r * 0.11); for (let j = 0; j < 3; j++) { c.fillStyle = css(P.chalePortaVermelha); c.fillRect(x - r * 0.95 + j * r * 0.25, y + r * 1.35, r * 0.15, r * 0.18); bola(x - r * 0.875 + j * r * 0.25, y + r * 1.62, r * 0.09, r * 0.09, ouro); } }
+      else if (i === 1) { urso(x, y, r, 0xb98a5a, P.ursaoCamisa, P.coralRoxo); for (let j = 0; j < 11; j++) bola(x + (j - 5) * r * 0.16, y + r * (0.95 - Math.abs(j - 5) * 0.035), r * 0.085, r * 0.085, '#fffaf0'); bola(x, y - r * 0.86, r * 1.15, r * 0.2, css(P.gabineteCouro)); c.fillStyle = css(P.gabineteCouro); c.beginPath(); c.ellipse(x, y - r * 0.9, r * 0.55, r * 0.36, 0, Math.PI, 0); c.fill(); c.strokeStyle = css(P.coralLaranja); c.lineWidth = r * 0.14; c.beginPath(); c.moveTo(x - r * 0.1, y - r * 1.1); c.quadraticCurveTo(x - r * 0.7, y - r * 1.7, x - r * 1.1, y - r * 1.0); c.stroke(); }
+      else if (i === 2) { urso(x, y, r, 0x7a5a48, P.ursaoFocinho, P.chaleViga); c.fillStyle = css(P.chalePortaVermelha); c.beginPath(); c.ellipse(x + r * 0.12, y - r * 0.82, r * 0.86, r * 0.27, -0.16, 0, 7); c.fill(); bola(x + r * 0.05, y - r * 1.1, r * 0.08, r * 0.08, css(P.chalePortaVermelha)); c.strokeStyle = '#fffaf0'; c.lineWidth = r * 0.07; c.beginPath(); c.moveTo(x + r * 0.5, y + r * 1.9); c.quadraticCurveTo(x + r * 0.85, y + r * 1.1, x + r * 1.2, y + r * 0.9); c.stroke(); }
+      else if (i === 3) { urso(x, y + r * 0.2, r * 0.74, 0xc99a68, P.ursaoCamisa, P.coralRosa); c.fillStyle = '#fffaf0'; c.beginPath(); c.ellipse(x, y - r * 0.3, r * 0.62, r * 0.46, 0, Math.PI, 0); c.fill(); for (let j = 0; j < 8; j++) bola(x - r * 0.56 + j * r * 0.16, y - r * 0.29, r * 0.1, r * 0.1, '#fffaf0'); c.strokeStyle = css(P.coralRosa); c.lineWidth = r * 0.08; c.beginPath(); c.arc(x, y + r * 0.66, r * 0.13, 0, 7); c.stroke(); }
+      else if (i === 4) { urso(x - r * 0.46, y - r * 0.1, r * 0.68, P.ursaoPelo, P.ursaoFocinho, P.nemesioGravata); urso(x + r * 0.5, y + r * 0.24, r * 0.64, 0xb98a5a, P.ursaoCamisa, P.ursaoCamisa); c.fillStyle = preto; c.fillRect(x - r * 0.76, y - r * 1.34, r * 0.6, r * 0.64); c.fillRect(x - r * 0.98, y - r * 0.74, r * 1.04, r * 0.11); c.globalAlpha = 0.8; c.fillStyle = '#ffffff'; c.beginPath(); c.moveTo(x + r * 0.2, y - r * 0.34); c.quadraticCurveTo(x + r * 1.5, y - r * 0.5, x + r * 1.15, y + r * 1.2); c.quadraticCurveTo(x + r * 1.0, y + r * 0.1, x + r * 0.2, y - r * 0.34); c.fill(); c.globalAlpha = 1; }
+      else { c.save(); c.translate(x, y); c.scale(0.62, 1.12); urso(0, 0, r, P.ursaoPeloClaro, P.ursaoCamisa, P.algaFunda); c.restore(); c.strokeStyle = ouro; c.lineWidth = r * 0.07; c.beginPath(); c.arc(x + r * 0.22, y - r * 0.11, r * 0.2, 0, 7); c.stroke(); }
+      c.globalAlpha = 0.1; for (let j = 0; j < 120; j++) { c.strokeStyle = rnd() < 0.5 ? '#ffffff' : '#1a1020'; c.lineWidth = s * (0.002 + rnd() * 0.004); const a = x0 + rnd() * W, b = y0 + rnd() * H, d = rnd() * 6; c.beginPath(); c.moveTo(a, b); c.lineTo(a + Math.cos(d) * W * 0.07, b + Math.sin(d) * W * 0.07); c.stroke(); } c.restore();
+    }
+  }, 1024); t.repeat.set(1, 1); return t;
+}

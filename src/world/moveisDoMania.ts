@@ -2350,7 +2350,8 @@ function texturaDaComanda(): THREE.CanvasTexture {
  * Inclinado para quem segura (é para ele que a folha está virada), mas não
  * tanto que a câmera de cima perca a folha.
  */
-export function bloquinhoDeComandas(): THREE.Group {
+/** `capa` e `lapis` são do prêmio do guarda-roupa (o ateliê pinta): o couro da capa e o corpo do lápis */
+export function bloquinhoDeComandas(capa: number = P.churrascoCouro, corDoLapis: number = P.churrascoLapis): THREE.Group {
   const g = new THREE.Group();
   g.name = 'bloquinho';
   g.userData.peca = 'bloquinho-de-comandas';
@@ -2363,7 +2364,7 @@ export function bloquinhoDeComandas(): THREE.Group {
   g.add(b);
   const L = 0.085;
   const C = 0.115;
-  por(b, macia(L, 0.008, C, 0.004), P.churrascoCouro, 0, 0.004, 0);
+  por(b, macia(L, 0.008, C, 0.004), capa, 0, 0.004, 0);
   por(b, macia(L - 0.006, 0.01, C - 0.01, 0.002), P.churrascoComanda, 0, 0.012, 0.003);
   const folha = new THREE.Mesh(new THREE.PlaneGeometry(L - 0.01, C - 0.016), toon(0xffffff, { mapa: texturaDaComanda() }));
   folha.rotation.x = -Math.PI / 2;
@@ -2378,7 +2379,7 @@ export function bloquinhoDeComandas(): THREE.Group {
   lapis.position.set(0.008, 0.024, 0.008);
   lapis.rotation.set(0, 0.55, Math.PI / 2);
   b.add(lapis);
-  por(lapis, new THREE.CylinderGeometry(0.0045, 0.0045, 0.1, 6), P.churrascoLapis, 0, 0, 0);
+  por(lapis, new THREE.CylinderGeometry(0.0045, 0.0045, 0.1, 6), corDoLapis, 0, 0, 0);
   por(lapis, new THREE.ConeGeometry(0.0045, 0.018, 6), P.churrascoLapisMadeira, 0, -0.059, 0).rotation.x = Math.PI;
   por(lapis, new THREE.ConeGeometry(0.0016, 0.006, 6), P.churrascoCarvao, 0, -0.0675, 0).rotation.x = Math.PI;
   por(lapis, new THREE.CylinderGeometry(0.0048, 0.0048, 0.01, 8), latao(), 0, 0.055, 0);

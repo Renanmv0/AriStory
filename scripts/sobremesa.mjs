@@ -95,7 +95,7 @@ const esperarFase = async (fase, voltas = 80) => {
 };
 
 // ====================================== o turno 2 aberto (3 estrelas no 1)
-await page.goto(`${BASE}/?cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=mania-de-churrasco`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(2000);
 await page.evaluate(() => {
   localStorage.setItem('aristory.save.v1', JSON.stringify({

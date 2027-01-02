@@ -1,3 +1,4 @@
+import { diaDeNatalNoParque } from '../eventos/Natal';
 import { ausentarNaCena, quemFoiSeArrumar } from '../eventos/halloween/ausentes';
 import { faltaConhecerAValentina } from './escolaMarketing';
 import { RECADOS_DA_ESCOLA, RECADOS_DO_PARQUE } from '../eventos/halloween/recados';
@@ -20,6 +21,7 @@ import {
 import type { Irma } from '../minigames/aula/apostila';
 import type { WorldBuilder } from '../world/WorldBuilder';
 import { flynnNoGinasio, montarOTreinoDoFlynn } from './escolaAtletica';
+import { montarOUmContraUm, roccoNoGinasio } from './escolaUmContraUm';
 import {
   AULA_CHAMADA, NOME_DA_IRMA, aulaDaVez, chamarAula, emAula, irmasNoGinasioAgora, moduloUmConcluido, novaIrma, podeChamarAula,
 } from './escolaAula';
@@ -67,6 +69,7 @@ export const escolaGinasio: SceneDef = {
   subtitle: 'a casa dos Gatitos',
   ambient: { ...LUZ_DA_ESCOLA, sky: 0xe8e3d6 },
   spawn: { x: GIN.portaX, z: 7.2, facing: Math.PI },
+  figurinos: true,
   entries: { 'do-saguao': { x: GIN.portaX, z: 7.2, facing: Math.PI } },
 
   build(w) {
@@ -206,7 +209,14 @@ export const escolaGinasio: SceneDef = {
     // linha, são da dupla; e atrás dela a tabela da direita o engolia na
     // ponta (ela tapa o que fica acima e à esquerda dela na tela). Ele para a
     // 3,3 da linha de fundo, na beira do garrafão.
-    if (!quemFoiSeArrumar(w.game)) montarOTreinoDoFlynn(w, { aros, aroY: ARO_Y, raiaZ: QUADRA.z + 1.6, pontaX: meiaL - 3.3 });
+    // E DEPOIS DE A DUPLA CONHECER O ROCCO na estrada (pedido do Renan), o treino dá lugar ao UM CONTRA UM dos dois,
+    // na mesma raia (`escolaUmContraUm.ts`); sem ele, o treino de sempre
+    // (no dia de Natal o Flynn e o Rocco estão no Villa-Lobos, apostando corrida em volta da árvore)
+    if (!quemFoiSeArrumar(w.game) && !diaDeNatalNoParque(w.game)) {
+      const quadraDoTreino = { aros, aroY: ARO_Y, raiaZ: QUADRA.z + 1.6, pontaX: meiaL - 3.3 };
+      if (roccoNoGinasio(w.game)) montarOUmContraUm(w, quadraDoTreino);
+      else montarOTreinoDoFlynn(w, quadraDoTreino);
+    }
 
     // ======================================================== O ARREMESSO
     const bola = bolaDeBasquete(0.12);
@@ -397,7 +407,7 @@ export const escolaGinasio: SceneDef = {
 function montarAsIrmas(w: WorldBuilder): void {
   const g0 = w.game;
   // no dia do Halloween as três foram se arrumar para a festa do parque
-  if (!g0.flag('luna-na-escola') || emAula(g0) || quemFoiSeArrumar(g0)) return;
+  if (!g0.flag('luna-na-escola') || emAula(g0) || quemFoiSeArrumar(g0) || diaDeNatalNoParque(g0)) return;
 
   const TREINO = { x: QUADRA.x, z: QUADRA.z + 2.9 };
   /** a horizontal da tela (a câmera olha de `+X/+Z`) */

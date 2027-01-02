@@ -106,6 +106,10 @@ export abstract class Bicho {
   protected get deServico(): boolean {
     return this.servindo;
   }
+  /** se alguém mandou ele a algum lugar (`irPara`/`seguir`) e ele ainda não chegou */
+  get temMissao(): boolean {
+    return this.missao !== null;
+  }
 
   protected readonly area: AreaDoBicho;
   private readonly jeito: Required<JeitoDoBicho>;
@@ -151,6 +155,19 @@ export abstract class Bicho {
     this.group.position.set((area.minX + area.maxX) / 2, 0, (area.minZ + area.maxZ) / 2);
     this.alvo.copy(this.group.position);
   }
+
+  /**
+   * A CABEÇA do bicho, para quem precisa saber onde ela anda (o bafo no frio do
+   * Natal, `eventos/natal/vidaNaNeve.ts`). Quase todo bicho guarda a dele num
+   * campo `cabeca`; quem não guarda devolve `null` e fica de fora.
+   */
+  get cabecaDoBicho(): THREE.Object3D | null {
+    const c = (this as unknown as { cabeca?: unknown }).cabeca;
+    return c instanceof THREE.Object3D ? c : null;
+  }
+
+  /** Membro que segura os papéis na portaria; a cena assume só durante o gesto. */
+  get membroDeEntrega(): THREE.Object3D | null { return null; }
 
   /**
    * Monta o corpo. A subclasse chama isto no fim do proprio construtor — nao
@@ -248,6 +265,16 @@ export abstract class Bicho {
     }
     this.humor = 'parado';
     this.aguarda = 1.5;
+  }
+
+  /**
+   * PARA ONDE ESTÁ por uns segundos (de pé, sem sentar), para um gesto não sair andando — o latido com a mesura
+   * do Walter. De serviço não muda nada: quem manda é a cena.
+   */
+  protected pararUmPouco(segundos: number): void {
+    if (this.servindo) return;
+    this.humor = 'parado';
+    this.aguarda = Math.max(this.aguarda, segundos);
   }
 
   /**

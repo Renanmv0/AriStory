@@ -1,3 +1,4 @@
+import { diaDeNatalNoParque } from '../eventos/Natal';
 import { ausentarNaCena, quemFoiSeArrumar } from '../eventos/halloween/ausentes';
 import { RECADOS_DA_ESCOLA } from '../eventos/halloween/recados';
 import * as THREE from 'three';
@@ -137,6 +138,7 @@ export const escola: SceneDef = {
   subtitle: 'o saguão, antes do sinal',
   ambient: LUZ_DA_ESCOLA,
   spawn: { x: PORTA.rua.x, z: 5.8, facing: Math.PI },
+  figurinos: true,
   entries: {
     'da-rua': { x: PORTA.rua.x, z: 5.8, facing: Math.PI },
     'da-sala-1': { x: PORTA.sala1.x, z: -11.6, facing: 0 },
@@ -384,17 +386,13 @@ export const escola: SceneDef = {
       label: 'Entrar na sala dos professores', icon: '☕',
     });
     // A escola abre pelo ônibus, depois de conhecer a Luna no piquenique do
-    // Villa Lobos (`escola-aberta`). A porta da rua é o ponto: dali o ônibus
-    // volta para o parque ou segue para o clube.
-    w.interact({
-      id: 'door:villa-lobos:clube',
+    // Villa Lobos (`escola-aberta`). Desde o pátio da frente
+    // (`scenes/escolaPatio.ts`), o ônibus para na rua da portaria, e a porta
+    // da rua sai no pátio: o ponto fica do lado de lá do portão.
+    w.door({
       x: PORTA.rua.x, z: PORTA.rua.z - 0.9, radius: 1.5,
-      label: 'Sair da escola (pegar o ônibus)', icon: '🚌',
-      onInteract: async (g) => {
-        const destino = await g.ask('Pra onde a gente vai?', ['Parque', 'Clube', 'Ficar na escola']);
-        if (destino === 0) g.goTo('villa-lobos', 'clube');
-        else if (destino === 1) g.goTo('clube', 'portaria');
-      },
+      to: ESCOLA.patio, entry: 'do-saguao',
+      label: 'Sair para o pátio', icon: '🚪',
     });
 
     // ------------------------------------------------------------ a escada
@@ -483,7 +481,8 @@ export const escola: SceneDef = {
     // ============================================== O FLYNN, NO REFEITÓRIO
     // o presidente da atlética dos Gatitos (`escolaAtletica.ts`)
     // no dia do Halloween ele foi se arrumar para a festa do parque
-    if (!quemFoiSeArrumar(w.game)) montarOFlynn(w, REFEITORIO);
+    // (e no dia de Natal, no Villa-Lobos)
+    if (!quemFoiSeArrumar(w.game) && !diaDeNatalNoParque(w.game)) montarOFlynn(w, REFEITORIO);
 
     // ======================================= A VALENTINA, NO CANTO DA ENTRADA
     // a flamingo do marketing dos Gatitos, com o banner dela (`escolaMarketing.ts`)
@@ -599,7 +598,7 @@ export const escola: SceneDef = {
     const PELO_CANTO = { x: 7, z: 6.9 };
     const NA_PORTA_DO_GINASIO = { x: PORTA.ginasio.x + 0.9, z: PORTA.ginasio.z };
     // no dia do Halloween ela foi se arrumar: o tour fica para outro dia
-    const vaiMostrar = g0.flag('escola-aberta') && !g0.flag('luna-na-escola') && !quemFoiSeArrumar(g0);
+    const vaiMostrar = g0.flag('escola-aberta') && !g0.flag('luna-na-escola') && !quemFoiSeArrumar(g0) && !diaDeNatalNoParque(g0);
     const luna = new Luna({
       minX: LUNA_NA_ENTRADA.x - 0.2, maxX: LUNA_NA_ENTRADA.x + 0.2,
       minZ: LUNA_NA_ENTRADA.z - 0.2, maxZ: LUNA_NA_ENTRADA.z + 0.2,

@@ -26,7 +26,7 @@ const page = await browser.newPage({ viewport: { width: 900, height: 620 } });
 const erros = [];
 page.on('pageerror', (e) => erros.push('PAGEERROR: ' + e.message));
 
-await page.goto(`${BASE}/?cena=villa-lobos&em=-14.5,26&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-14.5,26&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
 await page.reload({ waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
@@ -124,7 +124,7 @@ const cena = await page.evaluate(async ({ quem, CHAPEU }) => {
   j.removeItem(CHAPEU, quem);
   return true;
 }, { ...antes, CHAPEU });
-await page.goto(`${BASE}/?cena=villa-lobos&em=-14.5,26&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-14.5,26&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForTimeout(3000);
 const depoisDeRecarregar = await page.evaluate(({ quem, CHAPEU }) => {
   const j = window.jogo;

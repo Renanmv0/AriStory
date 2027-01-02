@@ -31,7 +31,7 @@ const erros = [];
 page.on('pageerror', (e) => erros.push(String(e)));
 page.on('console', (m) => { if (m.type() === 'error' && !/ERR_CERT|net::ERR_/.test(m.text())) erros.push(m.text()); });
 
-await page.goto(`${BASE}/?cena=estufa&em=0,2`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=estufa&em=0,2`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current?.world?.root?.userData?.rodada, null, { timeout: 30000 });
 await page.mouse.click(195, 420);
 

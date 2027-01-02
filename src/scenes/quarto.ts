@@ -1,7 +1,16 @@
+import { pelusaEspiaANeve } from '../eventos/Natal';
+import { natalNoQuarto } from '../eventos/natal/encomenda';
+import { cofreDeCodigos } from '../eventos/codigos';
+import { pedidoDeNatalNoQuarto } from '../eventos/natal/pedidoDeNatal';
 import { montarHalloweenNoQuarto } from '../eventos/halloween/noQuarto';
+import { montarFimDoNatalNoQuarto } from '../eventos/natal/fimDoNatal';
+import { musicaDaNoiteDeNatal } from '../eventos/natal/noiteLaFora';
 import * as THREE from 'three';
 import { PALETTE as P } from '../palette';
 import type { GameAPI, SceneDef } from '../core/types';
+import { presenteDisponivel, sonoDaSurpresa } from '../eventos/bebitoMobile/presente';
+import { bebitoMobileNestaPagina } from '../eventos/BebitoMobile';
+import { conteudoDoComputador, pedirNoPapita } from '../eventos/quintal';
 import {
   armario, bed, chair, claridadeDaJanela, desk, espelho, estanteDeLivros, haloDeLampada,
   muralDeMemorias, nightstand, pictureFrame, plantaDeEspada, pocaDeLuz, tapete, wallShelf,
@@ -81,6 +90,8 @@ export const quarto: SceneDef = {
   id: 'quarto',
   name: 'Quarto do Ari',
   subtitle: 'a porta que fica sempre encostada',
+  // as noites do Natal (a véspera e a última): a canção de sininhos da sala
+  musica: musicaDaNoiteDeNatal,
   ambient: {
     sky: 0xe2eef7,
     indoor: true,
@@ -93,6 +104,7 @@ export const quarto: SceneDef = {
   // um passo para dentro, não colado na passagem: entrando pela porta, o
   // parceiro nasce atrás e ficaria em cima da mureta
   spawn: { x: 0.9, z: 1.7, facing: Math.PI },
+  figurinos: true,
   entries: {
     'da-sala': { x: 0.9, z: 1.7, facing: Math.PI },
     // a volta do laboratório: a cena faz os dois saírem da tela (ver o fim do `build`)
@@ -101,6 +113,7 @@ export const quarto: SceneDef = {
 
   build(w) {
     const g0 = w.game;
+    natalNoQuarto(w, ARMARIO.x, ARMARIO.z);
 
     /** Vai e volta de falas, com o nome certo em cada balão. */
     const conversa = async (falas: Array<readonly [string, string]>): Promise<void> => {
@@ -214,12 +227,14 @@ export const quarto: SceneDef = {
     // A TELA DE VERDADE do computador, 1,5 cm à frente do plano azul do kit:
     // a área de trabalho com a pasta `AriStory_teste`, que é a porta do
     // laboratório. Filha da escrivaninha, então gira com ela.
-    const tela = telaDoComputador();
+    const tela = telaDoComputador(undefined, undefined, bebitoMobileNestaPagina());
     tela.grupo.position.set(0, 1.08, -0.125);
     escrivaninha.add(tela.grupo);
     ajustarSombras(escrivaninha);
     w.onUpdate((dt) => tela.tique(dt));
     w.aoDesmontar(() => tela.descartar());
+    // o começo do Natal: os dois escolhendo os enfeites no Papita Delivery, nesta tela (`eventos/natal/pedidoDeNatal.ts`)
+    pedidoDeNatalNoQuarto(w, { tela, cadeira: { x: x0 + 1.35, z: 2.0 }, usarOComputador: (g) => computador.trigger(g) });
     const travessia = new Travessia(w);
     /** o meio da tela, no mundo: é para lá que os dois são sugados */
     const meioDaTela = (): THREE.Vector3 => {
@@ -249,6 +264,7 @@ export const quarto: SceneDef = {
     // chão. Ver `pocaDeLuz` e `claridadeDaJanela` no kit.
     const halo = w.add(w.place(haloDeLampada(0.75), -1.05, 0.76, -2.72));
     const leque = w.add(w.place(pocaDeLuz(0.75, P.luzDeAbajur, 0.4, true), -1.05, 0.95, z0 + 0.16));
+    leque.name = 'leque-do-abajur'; // a noite de Natal pendura nele a luz que vai mais longe (`luzDeNatalNoQuarto`)
     const claridadeDoDia = w.add(w.place(claridadeDaJanela(1.6, 1.2, 1.7), x0 + 0.15, 0, 1.0, Math.PI / 2));
 
     /*
@@ -386,9 +402,12 @@ export const quarto: SceneDef = {
       },
     });
 
+    const gatoNaSala=pelusaEspiaANeve(g0);
+    if(gatoNaSala){pelusa.group.visible=false;carinho.enabled=false;}
     // o prompt anda junto com ele — sem isto o balão fica onde ele estava
     // quando a cena foi montada, e o carinho vira um ponto morto no chão
     w.onUpdate((dt) => {
+      if(gatoNaSala)return;
       pelusa.update(dt);
       carinho.moveTo(pelusa.x, pelusa.z);
     });
@@ -473,6 +492,12 @@ export const quarto: SceneDef = {
       label: 'Deitar na cama', icon: '🛏️',
       highlight: cama,
       onInteract: async (g) => {
+        // a quest do presente (o Bebito Mobile): depois da lição 10 do Gatito, deitar aqui vira dormir
+        if (presenteDisponivel(g)) {
+          const dormir = await g.ask('Deitar um pouco?', ['Deitar', 'Agora não']);
+          if (dormir === 0) await sonoDaSurpresa(g, { deitar: deitarOsDois, levantar: levantarOsDois });
+          return;
+        }
         const quer = await g.ask('Deitar um pouco?', ['Deitar', 'Agora não']);
         if (quer !== 0) {
           await conversa([
@@ -523,7 +548,7 @@ export const quarto: SceneDef = {
      * são SUGADOS (a `Travessia`: um clipe de keyframes por âncora). Encolhidos
      * dentro da tela, a cena troca para o laboratório com o véu digital.
      */
-    w.interact({
+    const computador = w.interact({
       id: 'quarto:mesa',
       x: x0 + 1.5, z: 2.0, radius: 1.5,
       label: 'Usar o computador', icon: '💻',
@@ -538,8 +563,21 @@ export const quarto: SceneDef = {
           ]);
           g.setFlag('lab:pasta-vista');
         }
-        const abrir = await g.ask('Abrir a pasta AriStory_teste?', ['Abrir', 'Agora não']);
-        if (abrir !== 0) return;
+        /*
+         * A ÁREA DE TRABALHO (`docs/QUINTAL.md`): com a chave do Bebito Mobile,
+         * o computador abre a tela inteira, com a pasta do laboratório e o
+         * Papita Delivery (as compras do quintal). Sem a chave, o de sempre: a
+         * pergunta da pasta.
+         */
+        if (bebitoMobileNestaPagina()) {
+          const saida = await g.abrirComputador(conteudoDoComputador(g), (id) => pedirNoPapita(g, id), cofreDeCodigos(g));
+          // um código mudou a história: o quarto se refaz já com ela
+          if (saida?.tipo === 'codigo') { g.goTo('quarto', 'da-sala', 'digital'); return; }
+          if (saida?.tipo !== 'laboratorio') return;
+        } else {
+          const abrir = await g.ask('Abrir a pasta AriStory_teste?', ['Abrir', 'Agora não']);
+          if (abrir !== 0) return;
+        }
 
         // os dois em frente à tela, um de cada lado dela, olhando para ela; a
         // câmera atrás e acima, no meio dos dois — é o vão entre as duas
@@ -629,6 +667,12 @@ export const quarto: SceneDef = {
     // de sono, o Pelusa está na boutique da Estella; depois da festa, o quarto
     // fica de noite e a cama é onde o evento acaba. Sem o `?halloween`, nada muda.
     montarHalloweenNoQuarto(w, {
+      pelusa, carinho, cama, deitarNaCama, deitarOsDois, levantarOsDois, ligarAbajur,
+      janelas: [janela], claridades: [claridadeDoDia],
+    });
+    // O FIM DO NATAL (`eventos/natal/fimDoNatal.ts`): depois da foto dos dois
+    // na sala, o quarto está de noite e a cama fecha o Natal.
+    montarFimDoNatalNoQuarto(w, {
       pelusa, carinho, cama, deitarNaCama, deitarOsDois, levantarOsDois, ligarAbajur,
       janelas: [janela], claridades: [claridadeDoDia],
     });

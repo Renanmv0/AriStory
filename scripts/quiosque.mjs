@@ -24,7 +24,7 @@ const poses = [
 ];
 
 for (const [nome, query] of poses) {
-  await page.goto(`${BASE}/?${query}`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&${query}`, { waitUntil: 'networkidle' });
   await page.waitForTimeout(2600);
   await page.screenshot({ path: `${OUT}-${nome}.png` });
   // uma volta de câmera: telhado e lateral só aparecem girando

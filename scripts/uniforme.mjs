@@ -53,9 +53,9 @@ const PECAS = {
 };
 const IDS = Object.keys(PECAS);
 
-await page.goto(`${BASE}/?cena=villa-lobos&em=-4,20&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-4,20&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-await page.goto(`${BASE}/?cena=villa-lobos&em=-4.2,15.6&olhar=3.14`, { waitUntil: 'networkidle' });
+await page.goto(`${BASE}/?semNatal&cena=villa-lobos&em=-4.2,15.6&olhar=3.14`, { waitUntil: 'networkidle' });
 await page.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
 await page.waitForTimeout(600);
 await page.mouse.click(500, 400);
@@ -202,7 +202,7 @@ if (!SO || SO.includes('fotos') || SO.includes('perto')) {
 
   // DE PERTO, no ginásio da escola: piso aberto, sem zona de câmera nem
   // árvore no caminho
-  await page.goto(`${BASE}/?cena=escola-ginasio&em=5,6&olhar=0.35`, { waitUntil: 'networkidle' });
+  await page.goto(`${BASE}/?semNatal&cena=escola-ginasio&em=5,6&olhar=0.35`, { waitUntil: 'networkidle' });
   await page.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await page.waitForTimeout(800);
   const posar = (olhar) => page.evaluate((olhar) => window.jogo.debugPlace(5, 6, olhar), olhar);
@@ -255,9 +255,9 @@ if (!SO || SO.includes('aula')) {
   console.log('\n4. a aula da lição 3');
   const pa = await browser.newPage({ viewport: { width: 1000, height: 800 } });
   ouvir(pa);
-  await pa.goto(`${BASE}/?cena=escola-sala-1`, { waitUntil: 'networkidle' });
+  await pa.goto(`${BASE}/?semNatal&cena=escola-sala-1`, { waitUntil: 'networkidle' });
   await pa.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await pa.goto(`${BASE}/?cena=escola-sala-1`, { waitUntil: 'networkidle' });
+  await pa.goto(`${BASE}/?semNatal&cena=escola-sala-1`, { waitUntil: 'networkidle' });
   await pa.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
   await pa.evaluate(() => {
     const j = window.jogo;
@@ -340,9 +340,9 @@ if (!SO || SO.includes('antigo')) {
   console.log('\n5. save antigo');
   const pv = await browser.newPage({ viewport: { width: 1000, height: 800 } });
   ouvir(pv);
-  await pv.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+  await pv.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
   await pv.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-  await pv.goto(`${BASE}/?cena=casa`, { waitUntil: 'networkidle' });
+  await pv.goto(`${BASE}/?semNatal&cena=casa`, { waitUntil: 'networkidle' });
   await pv.waitForFunction(() => !!window.jogo?.current, null, { timeout: 30000 });
   const r = await pv.evaluate(() => {
     const j = window.jogo;
@@ -365,9 +365,9 @@ if (!SO || SO.includes('vestiario')) {
   for (const [nome, viewport, escala] of [['pc', { width: 1100, height: 800 }, 1], ['cel', { width: 390, height: 844 }, 2]]) {
     const pv = await browser.newPage({ viewport, deviceScaleFactor: escala, isMobile: nome === 'cel', hasTouch: nome === 'cel' });
     ouvir(pv);
-    await pv.goto(`${BASE}/?cena=escola-ginasio`, { waitUntil: 'networkidle' });
+    await pv.goto(`${BASE}/?semNatal&cena=escola-ginasio`, { waitUntil: 'networkidle' });
     await pv.evaluate(() => localStorage.removeItem('aristory.save.v1'));
-    await pv.goto(`${BASE}/?cena=escola-ginasio&em=11.4,-6.6&olhar=3.14`, { waitUntil: 'networkidle' });
+    await pv.goto(`${BASE}/?semNatal&cena=escola-ginasio&em=11.4,-6.6&olhar=3.14`, { waitUntil: 'networkidle' });
     await pv.waitForFunction(() => !!window.jogo?.current?.world && !window.jogo.transitioning, null, { timeout: 30000 });
     await pv.evaluate(() => window.jogo.debugPlace(11.4, -7.5, Math.PI));
     await pv.waitForTimeout(1200);
@@ -404,7 +404,7 @@ if (!SO || SO.includes('vestiario')) {
     });
     let e = await estado();
     if (nome === 'pc') {
-      ok(e.aberto && e.titulo === 'Vestiário' && e.abaUniforme && e.rotuloDaAba === '🐱 Uniformes',
+      ok(e.aberto && e.titulo === 'Vestiário' && e.abaUniforme && e.rotuloDaAba.trim() === 'Uniformes',
         'a porta abre o vestiário direto na aba dos uniformes');
       ok(e.pecas.length === 7 && e.pecas.every((p) => p.trancada && /lição 3/.test(p.etiqueta)),
         `antes da lição 3: as sete peças trancadas, dizendo onde se ganha (${e.pecas[0]?.etiqueta})`);
@@ -449,7 +449,9 @@ if (!SO || SO.includes('vestiario')) {
     if (nome === 'cel') {
       const vaza = await pv.evaluate(() => {
         const s = document.querySelector('.armario .sheet');
-        return s.scrollWidth > s.clientWidth + 1;
+        // (as portas que se abrem contam no scrollWidth: o que importa é nenhuma peça passar da beira)
+        const beira = s.getBoundingClientRect().right;
+        return [...s.querySelectorAll('.topo *, .prova *, .vitrine-piscina *')].some((x) => { const r = x.getBoundingClientRect(); return r.width > 0 && r.right > beira + 1; });
       });
       ok(!vaza, 'no celular, o painel não vaza para o lado');
     }

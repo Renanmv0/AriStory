@@ -261,7 +261,7 @@ id, então quem quiser tamanho próprio precisa de `#ui` no seletor.
 
 Layout: sala (sofá + TV) → cozinha → quarto (fechado, com teto — dividido
 com a Rubina, a roommate, mencionada mas nunca vista) → banheiro (fechado;
-menção ao Guillermo, amigo que "já tem horário lá"). Regra de interior:
+o Ari esqueceu de lavar). Regra de interior:
 paredes inteiras só em -X/-Z; nos lados abertos, mureta baixa (0,45) para não
 tapar a câmera.
 
@@ -269,7 +269,7 @@ Interações ativas: `casa:sofa` (cutscene — `g.ask` Sim/Não; se sim, os dois
 sentam via `setSitting(true)` e a TV liga sozinha, "Está passando Bo
 Burnham"), `casa:tv` (liga/desliga, toca som `tv`), `casa:geladeira`,
 `casa:pia`, `casa:mesa`, `casa:maquina` (lavar roupa), `casa:banheiro` (porta
-fechada, menciona o Guillermo), `casa:quarto` (porta fechada, música vindo de
+fechada, o Ari esqueceu de lavar), `casa:quarto` (porta fechada, música vindo de
 dentro, desbloqueia memória `quarto-manha`), `casa:planta` (regar, com
 coraçãozinho condicional a uma flag), `casa:cafe`, `casa:janela` (memória
 `ceu-laranja`). Porta para a rua leva ao Villa Lobos.
@@ -450,11 +450,10 @@ de base:
   (ponto de fuga e faixas frontais), então o arquivo já provou que suporta a
   próxima foto seja ela qual for. Ainda em aberto: memória que só destrava
   depois de visitar o cenário correspondente, e som próprio ao abrir uma.
-- **NPCs mencionados, nunca modelados:** Rubina (roommate do Ari, gosta de
-  k-pop, quarto sempre fechado) e Guillermo (amigo que "tem horário no
-  banheiro"). O código já teria onde colocá-los (`CharacterSpec` sem
+- **NPC mencionada, nunca modelada:** Rubina (roommate do Ari, gosta de
+  k-pop, quarto sempre fechado). O código já teria onde colocá-la (`CharacterSpec` sem
   `casal: true`, parado como NPC estático — ver exemplo documentado na skill
-  `aristory-personagem`), mas a decisão de virarem personagem navegável
+  `aristory-personagem`), mas a decisão de virar personagem navegável
   está deliberadamente em aberto, pendente de decisão do usuário.
 - **Móveis não interativos.** Vários itens de `furniture.ts`/`props.ts`
   existem só como cenário (ex.: cadeiras da mesa de jantar, alguns bancos da
