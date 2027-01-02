@@ -38,6 +38,7 @@
 .painel-de-chaveiros .colecao h3 small { margin-left: 8px; font-size: 13px; font-weight: 700; opacity: 0.8; }
 .painel-de-chaveiros .colecao h3:first-child { margin-top: 0; }
 .painel-de-chaveiros .figura { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-bottom: 10px; }
+.painel-de-chaveiros .figura[hidden] { display: none; }
 .painel-de-chaveiros .figura.unica { grid-template-columns: 1fr; margin-bottom: 0; }
 .painel-de-chaveiros .ch {
   --metal: #b9c2cb;

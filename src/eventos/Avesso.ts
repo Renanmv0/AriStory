@@ -1,5 +1,5 @@
 import type { GameAPI } from '../core/types';
-import { CHAVEIROS, ESQUISITOS } from '../world/chaveirosData';
+import { CHAVEIROS, DUAS_CARPAS, ESQUISITOS } from '../world/chaveirosData';
 import { noEndereco } from './pagina';
 import { TESTE_DO_AEROPORTO } from './ViagemDosBebitos';
 
@@ -29,4 +29,4 @@ export const QUADRO_COMPLETO = 'chales:quadro-completo';
 /** os dois já caíram do lado de lá */
 export const FOI_AO_AVESSO = 'avesso:fui';
 /** os dois já sabem que existem chaveiros de lá: a aba dos esquisitos aparece na coleção */
-export const conheceOsEsquisitos = (g: GameAPI): boolean => avessoNestaPagina() && (g.flag('avesso:quadro-torto') || g.flag('avesso:cogumelao') || ESQUISITOS.some((c) => g.quantosChaveiros(c.id) > 0));
+export const conheceOsEsquisitos = (g: GameAPI): boolean => avessoNestaPagina() && (g.flag('avesso:quadro-torto') || g.flag('avesso:cogumelao') || g.quantosChaveiros(DUAS_CARPAS) > 0 || ESQUISITOS.some((c) => g.quantosChaveiros(c.id) > 0));

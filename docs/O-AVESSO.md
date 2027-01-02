@@ -2,7 +2,7 @@
 
 ## COMECE AQUI
 
-**Estado: etapas 1 a 5 feitas, só no link de teste. Falta a 6 (o final).** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
+**Estado: as seis etapas feitas, só no link de teste. Falta o Renan jogar, ajustar o que quiser e mandar ligar.** Plano escrito em 2027-01-01, a partir das decisões do Renan, palavra por palavra:
 
 > Agora queria voltar para aquela ideia de tom misterioso, então vamos pensar em algo pra quando completarmos todos os chaveiros, uma
 > conversa com seu aquino e o nemesio, onde eles dizem que somos os primeiros a pegar todos do quadro […] eu pensei em usar o circulo
@@ -106,10 +106,30 @@ ficou para trás, então ninguém erra, só dança mais devagar. Três danças b
 acaba quando acabam as músicas; não há relógio nem hora certa. Medido com robôs: ~2 a 3 koisinhas por minuto nos dois.
 
 **Para a etapa 6:** a primeira vez que cada jogo chega ao fim, como quer que tenha sido, já fica marcada: `avesso:fim-do-escuro` e
-`avesso:fim-da-danca`. O Ofurô Vazio ainda não tem a dele (ver `eventos/avesso/ofuroVazio/guardada.ts`).
+`avesso:fim-da-danca`. A do Ofurô Vazio é a `avesso:fim-do-vazio` (`minigames/ofuroVazio/marca.ts`).
 
 Endereços: `&escuro` (direto na descida) e `&danca` (a Villa Koisa, já no tablado). Testes: `noEscuro.mjs`, `noEscuroCena.mjs`, `danca.mjs`,
-`dancaCena.mjs`. Falas, nomes das danças e gritos são PROVISÓRIOS. **Próxima: a etapa 6.**
+`dancaCena.mjs`. Falas, nomes das danças e gritos são PROVISÓRIOS. 
+
+**ETAPA 6 FEITA (2027-01-02), no link de teste: o final** (a história inteira no §9 e no §10). O mapa:
+
+| o quê | onde |
+|---|---|
+| os passos, na ordem, e o "próximo passo" | `eventos/avesso/asCarpas/passos.ts` |
+| a carta, a lua, as pérolas, a porta, sentar na varanda, o motivo da saída | `asCarpas/naVillaKoisa.ts` |
+| o reencontro no céu, a lua cheia, o nome do lugar e os dois chaveiros | `asCarpas/oReencontro.ts` |
+| o último chalé por dentro (a cena `ultimo-chale`), a chave e o espelho | `asCarpas/noUltimoChale.ts`, `world/avesso/ultimoChalePorDentro.ts` |
+| a Lurdes na fonte, o passeio até a roda, o cogumelo a mais, a conta, o Caramelo e o postal | `asCarpas/naVillaKoi.ts` |
+| a carta, o postal e os outros papéis em canvas | `asCarpas/papeis.ts` |
+| a carpa do céu, a Lurdes, a pedra que acorda, a porta, a pérola | `world/avesso/` |
+| o chaveiro das **duas carpas** (fora das rodas e da conta; nadam mais depressa andando, acendem de mãos dadas) | `world/chaveiros/duasCarpas.ts` |
+
+Endereço: `?aeroporto&chales&semChegada&avesso&chaveiros&fim=<passo>` começa a história naquele ponto, com o que vem antes já feito: `papel`, `lua`,
+`perola1`, `porta`, `xicara`, `degrau`, `costas`, `perola2`, `varanda`, `perola3`, `fonte`, `levar`, `reencontro`, `chale`, `chave`, `motivo`, `voltar`,
+`pegadas`, `caramelo`, `postal`, `depois`. O postal só chega no dia seguinte ao do Caramelo. Teste: `scripts/oFinal.mjs`. Peso: a lua cheia pesa o mesmo que a
+Villa Koisa de antes (450 desenhos contra 444), e o chalé por dentro, 195. Falas PROVISÓRIAS.
+
+**Para ligar no jogo:** `AVESSO_NO_JOGO = true` em `eventos/Avesso.ts`, só quando o Renan mandar, e rodar o `tudoLigado.mjs`.
 
 **Antes disso:** o último chalé mudou de lugar na Villa Koi e dá para bater na porta dele (`eventos/chales/ultimoChale.ts`, no jogo); e quatro dos 24
 chaveiros esquisitos estão modelados (`world/chaveiros/esquisitos.ts`): a Drooling Capy, a Bunni, e os dois de bobo da corte e de rainha. Eles ficam
@@ -317,8 +337,8 @@ desfez, o vaso de onde saiu o décimo quinto cogumelo, a xícara ainda quente, o
 
 > **IRA**
 
-Ninguém fala. O Ari devolve a chave ao gancho. *(O que ele responde de verdade vai ser dele, no sofá.)* No espelho, com a chave na mão, a
-etiqueta se lê ao contrário, e ninguém comenta. Eles deixam a luz acesa. Na saída, o Senhor Graveto tem uma resposta para a pergunta que faz
+Ninguém lê o nome em voz alta. O Ari devolve a chave ao gancho ("É dele."). *(O que ele responde de verdade vai ser dele, no sofá.)* No espelho, com a chave na mão, a
+etiqueta se lê ao contrário, e o Ari só diz que viu "uma coisa ao contrário". Eles deixam a luz acesa. Na saída, o Senhor Graveto tem uma resposta para a pergunta que faz
 desde o primeiro dia: "Motivo da saída?" "Casa." "Casa de quem?" "Não há campo para isso."
 
 ## 10. Ato 4: quem fechou a conta
@@ -431,7 +451,7 @@ passo dos cogumelinhos; o espirro; o ronco da rede; o *nhec* do carrinho; o sil�
 3. ✅ **Os moradores e a primeira visita** (§7 e §8).
 4. ✅ **A koisinha, o Cogumelão, os 24 chaveiros e o Ofurô Vazio** (o primeiro minigame).
 5. ✅ **A Cachoeira no Escuro e a Pescaria que Dança.**
-6. **As carpas, a chave e o final** (§9 e §10). Ligar tudo.
+6. ✅ **As carpas, a chave e o final** (§9 e §10). Falta ligar no jogo, quando o Renan mandar.
 
 ## 14. Perguntas ao Renan
 
