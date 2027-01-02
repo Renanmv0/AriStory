@@ -143,13 +143,14 @@ export class FonteDaCarpa {
     this.aneis = new THREE.InstancedMesh(new THREE.RingGeometry(0.86, 1, 22).rotateX(-Math.PI / 2), toon(0xffffff, { opacity: 0.5, glow: 0.3 }), 10); this.gotas = new THREE.InstancedMesh(new THREE.SphereGeometry(0.021, 7, 5), toon(P.aquarioLuz, { glow: 0.35 }), 120); for (const m of [this.aneis, this.gotas]) { m.userData.semSombra = true; m.frustumCulled = false; g.add(m); } this.aneis.name = 'aneis-da-fonte'; this.gotas.name = 'gotas-da-fonte';
     for (let i = 0; i < 120; i++) this.dados.push({ a: (i % 10) * 0.6283 + (rnd() - 0.5) * 0.2, f: rnd(), r: 0.5 + rnd() * 0.2, v: 0.9 + rnd() * 0.25 }); this.update(0);
   }
+  /** 1 a fonte de sempre, 0 a água parada (o final da Villa Koisa) */ vazao = 1;
   /** um esguicho mais alto, por uns segundos (alguém fez carinho nela) */
   esguichar(): void { this.esguicho = 1; }
   update(dt: number): void {
     this.t += dt; this.esguicho = Math.max(0, this.esguicho - dt * 0.4); const B0 = FonteDaCarpa.BOCA, alto = 0.34 + Math.sin(this.t * 1.7) * 0.03 + this.esguicho * 0.75, queda = B0.y - 0.46;
     this.dados.forEach((d, i) => { const k = (this.t * 0.95 * d.v + d.f) % 1, r = d.r * (1 + this.esguicho * 0.18) * k, sobe = Math.sqrt(alto), cai = Math.sqrt(alto + queda), q = k * (sobe + cai), y = B0.y + alto - (sobe - q) * (sobe - q), e = 0.75 + k * 0.45; this.E.set(e, e * (1 + Math.abs(sobe - q) * 0.7), e); this.gotas.setMatrixAt(i, this.M.compose(A.set(B0.x * (1 - k * 0.5) + Math.cos(d.a) * r, Math.max(0.46, y), Math.sin(d.a) * r), this.Q, this.E)); });
     for (let i = 0; i < 10; i++) { const k = (this.t * 0.8 + i * 0.37) % 1, a = i * 0.6283, r = 0.58 + (i % 3) * 0.05, e = 0.03 + k * 0.15; this.E.set(e, 1, e); this.aneis.setMatrixAt(i, this.M.compose(A.set(0.08 + Math.cos(a) * r, 0.466 + i * 0.0006, Math.sin(a) * r), this.Q, this.E)); }
-    this.gotas.instanceMatrix.needsUpdate = this.aneis.instanceMatrix.needsUpdate = true;
+    this.gotas.count = Math.round(120 * this.vazao); this.aneis.count = Math.round(10 * this.vazao); this.gotas.instanceMatrix.needsUpdate = this.aneis.instanceMatrix.needsUpdate = true;
   }
 }
 

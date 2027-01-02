@@ -48,7 +48,7 @@ export class UltimaPorta {
   }
   /** o que há no degrau: nada, a xícara que vocês deixaram, a mancha redonda de quem pegou, ou a xícara lavada de boca para baixo com o biscoito */
   degrau(q: 'nada' | 'cheia' | 'marca' | 'lavada' | 'seca'): void {
-    const x = this.xicara.group, b = this.biscoito; x.visible = q === 'cheia' || q === 'lavada' || q === 'seca'; this.marca.visible = q === 'marca'; b.group.visible = q === 'lavada'; const baixo = q === 'lavada' || q === 'seca'; x.position.copy(DEGRAU); x.rotation.set(baixo ? Math.PI : 0, 0.6, 0); if (baixo) x.position.y += 0.164; this.xicara.calor = q === 'cheia' ? 1 : 0; this.xicara.cha.visible = q === 'cheia'; b.group.position.copy(DEGRAU);
+    const x = this.xicara.group, b = this.biscoito; x.visible = q === 'cheia' || q === 'lavada' || q === 'seca'; this.marca.visible = q === 'marca'; b.group.visible = q === 'lavada'; const baixo = q === 'lavada' || q === 'seca'; x.position.copy(DEGRAU); x.rotation.set(baixo ? Math.PI : 0, 0.6, 0); if (baixo) x.position.y += 0.164; this.xicara.calor = q === 'cheia' ? 1 : 0; this.xicara.cha.visible = q === 'cheia'; b.group.position.copy(DEGRAU); b.group.position.x -= 0.27; b.group.position.y += 0.004;
     for (const m of [b.ari, b.renan]) m.visible = true;
   }
   /** 0 fechada, 1 aberta de par em par (para fora, para o lado de quem chega) */

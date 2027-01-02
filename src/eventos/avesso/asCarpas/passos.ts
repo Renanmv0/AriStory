@@ -14,7 +14,7 @@ type Save = Pick<GameAPI, 'flag' | 'stat'>;
 export const CENA_DO_CHALE = 'ultimo-chale', VILLA = 'villa-do-avesso', RESORT = 'chales';
 export const LERAM = 'avesso:papel-molhado', VIRAM_A_LUA = 'avesso:guarda-o-lugar', /** quantas já subiram (0 a 3) */ PEROLAS = 'avesso:perolas',
   OUVIRAM = 'avesso:porta-clec', COLHERAM = 'avesso:xicara-colhida', DEIXARAM = 'avesso:xicara-no-degrau', PEGOU = 'avesso:xicara-pegou', FICARAM = 'avesso:porta-ficaram',
-  ACORDOU = 'avesso:lurdes-acordou', MERGULHOU = 'avesso:lurdes-mergulhou', LUA_CHEIA = 'avesso:lua-cheia', VIRAM_A_CHAVE = 'avesso:viram-a-chave', MOTIVO = 'avesso:motivo-da-saida',
+  ACORDOU = 'avesso:lurdes-acordou', MERGULHOU = 'avesso:lurdes-mergulhou', LUA_CHEIA = 'avesso:lua-cheia', ENTRARAM = 'avesso:no-ultimo-chale', VIRAM_A_CHAVE = 'avesso:viram-a-chave', MOTIVO = 'avesso:motivo-da-saida',
   UM_A_MAIS = 'avesso:um-a-mais', CONTA_FECHADA = 'avesso:conta-fechada', FIM_DO_AVESSO = 'avesso:fim', DIA_DO_FIM = 'avesso:dia-do-fim', POSTAL = 'avesso:postal', XICARA_FRIA = 'avesso:xicara-fria';
 /** a primeira vez que cada minigame de lá chegou ao fim, como quer que tenha sido */
 export const FINS = [JA_TOCOU, 'avesso:fim-do-escuro', 'avesso:fim-da-danca'] as const;
@@ -26,7 +26,7 @@ export const perolas = (g: Save): number => Math.min(3, g.stat(PEROLAS));
 /** o que vem agora (`null`: a roda de cogumelos ainda nem fechou) */
 export function passoDoFinal(g: Save): Passo | null {
   if (!rodaInteira(g)) return null; const n = perolas(g), f = (q: string): boolean => g.flag(q);
-  if (f(FIM_DO_AVESSO)) return f(POSTAL) ? 'fim' : 'postal'; if (f(CONTA_FECHADA)) return 'caramelo'; if (f(UM_A_MAIS)) return 'pegadas'; if (f(MOTIVO)) return 'voltar'; if (f(VIRAM_A_CHAVE)) return 'motivo'; if (f(LUA_CHEIA)) return f('avesso:no-ultimo-chale') ? 'chave' : 'chale';
+  if (f(FIM_DO_AVESSO)) return f(POSTAL) ? 'fim' : 'postal'; if (f(CONTA_FECHADA)) return 'caramelo'; if (f(UM_A_MAIS)) return 'pegadas'; if (f(MOTIVO)) return 'voltar'; if (f(VIRAM_A_CHAVE)) return 'motivo'; if (f(LUA_CHEIA)) return f(ENTRARAM) ? 'chave' : 'chale';
   if (f(MERGULHOU)) return 'reencontro'; if (f(ACORDOU)) return 'levar'; if (n >= 3) return 'fonte'; if (!f(LERAM)) return 'papel'; if (!f(VIRAM_A_LUA)) return 'lua'; if (n === 0) return 'perola';
   if (!f(PEGOU)) return f(DEIXARAM) ? 'costas' : f(COLHERAM) ? 'degrau' : f(OUVIRAM) ? 'xicara' : 'porta'; if (n === 1) return 'perola'; return f(FICARAM) ? 'perola' : 'varanda';
 }
@@ -35,10 +35,12 @@ export const temPerola = (g: Save): boolean => passoDoFinal(g) === 'perola' && F
 export const aLuaEncheu = (g: Save): boolean => g.flag(LUA_CHEIA);
 export const acabouOAvesso = (g: Save): boolean => g.flag(FIM_DO_AVESSO);
 
-const ou = (l: readonly string[]): string => (l.length > 1 ? `${l.slice(0, -1).join(', ')} ou ${l[l.length - 1]}` : l[0]);
+const AGORA: ReadonlySet<Passo> = new Set(['fonte', 'levar', 'reencontro', 'pegadas', 'caramelo']);
+const ou = (l: readonly string[]): string => (l.length > 1 ? `${l.slice(0, -1).join(', ')} ou ${l[l.length - 1]}` : l[0] ?? 'Mais uma');
 /** o lembrete do diário e do cartãozinho, sem entregar nada antes da hora */
-export function proximoPassoDoFinal(g: Save, cena: string): LembreteDoDiario | null {
-  const p = passoDoFinal(g), la = cena === VILLA || cena === 'escritorio-do-avesso' || cena === CENA_DO_CHALE, ca = cena === RESORT; if (!p || p === 'papel' || p === 'fim' || (!la && !ca)) return null;
+/** (`soAgora`: só o que está acontecendo do lado de cá, que passa na frente do pedido do dia) */
+export function proximoPassoDoFinal(g: Save, cena: string, soAgora = false): LembreteDoDiario | null {
+  const p = passoDoFinal(g), la = cena === VILLA || cena === 'escritorio-do-avesso' || cena === CENA_DO_CHALE, ca = cena === RESORT; if (!p || p === 'papel' || p === 'fim' || (!la && !ca) || (soAgora && (!ca || !AGORA.has(p)))) return null;
   const passo = (titulo: string, icone: string, texto: string, curto: string): LembreteDoDiario => ({ titulo, icone, texto, curto }), T = 'Quem guarda o lugar';
   const DE_LA: Partial<Record<Passo, LembreteDoDiario>> = {
     lua: passo(T, '🌙', 'O papel molhado manda subir na ponte e olhar pra cima.', 'Olhar pra cima, na ponte'),
@@ -60,5 +62,5 @@ export function proximoPassoDoFinal(g: Save, cena: string): LembreteDoDiario | n
     postal: passo('Um a mais', '📬', 'O carteiro daqui só passa amanhã.', 'Olhar a caixinha amanhã'),
   };
   if (la) return DE_LA[p] ?? (p === 'fonte' ? passo('A dona carpa', '⛲', `Vocês conhecem aquela carpa. Ela mora numa fonte, na ${NOME_DO_RESORT}. Voltem pela roda.`, 'Voltar pela roda') : p === 'voltar' || p === 'pegadas' ? passo('O último chalé', '🍄', 'Não falta mais ninguém. Dá pra voltar pela roda.', 'Voltar pela roda') : p === 'reencontro' ? passo('A dona carpa', '🎏', 'A Lurdes já subiu. Olhem pra cima.', 'Olhar pra cima') : null);
-  return DE_CA[p] ?? (p === 'reencontro' ? passo('A dona carpa', '🍄', 'A Lurdes já mergulhou. Agora são vocês.', 'Entrar na roda de cogumelos') : p === 'voltar' ? null : passo(T, '🍄', 'Do outro lado da roda de cogumelos ficou uma coisa pela metade.', 'Voltar pela roda de cogumelos'));
+  return DE_CA[p] ?? (p === 'reencontro' ? passo('A dona carpa', '🍄', 'A Lurdes já mergulhou. Agora são vocês.', 'Entrar na roda de cogumelos') : p === 'voltar' ? passo('Um a mais', '🍄', 'Contem os cogumelos da roda.', 'Contar os cogumelos da roda') : passo(T, '🍄', 'Do outro lado da roda de cogumelos ficou uma coisa pela metade.', 'Voltar pela roda de cogumelos'));
 }

@@ -40,6 +40,7 @@ import { fundirComoFundo } from '../world/fundir';
 import { animarFogueira, fogueiraDeChao, redeComSuporte } from '../world/moveisDeUsar';
 import { NOME_DO_RESORT } from '../world/chales/nome';
 import { pedidoNosChales } from '../eventos/chales/pedidoDoDia/noResort';
+import { oFinalNaVillaKoi } from '../eventos/avesso/asCarpas/naVillaKoi';
 import { osPeixesDoAquino } from '../eventos/chales/osPeixes';
 import { DE_VOLTA, noPeDaCachoeira } from '../eventos/chales/cachoeira/noPe';
 import { DE_VOLTA_DO_OFURO, naBeiraDoOfuroLotado } from '../eventos/chales/ofuro/naBeira';
@@ -110,7 +111,7 @@ export const chales: SceneDef = {
     const chegada = chegadaDosChales(w, { ...comuns, boia, balcao: recepcao, lotado: lotado.tina });
     // o táxi espera do lado de fora do pórtico, no estacionamento de terra
     osPeixesDoAquino(w, { cam, t: t0, fonte, carpas, pedido });
-    const taxi = taxiNoEstacionamento(w, { cam, t: t0 });
+    const final = oFinalNaVillaKoi(w, { cam, t: t0, fonte }), taxi = taxiNoEstacionamento(w, { cam, t: t0, final });
     // o pé da Cachoeira Acima, no rio de baixo
     const cachoeira = noPeDaCachoeira(w, { cam, t: t0, vento });
     let primeiro = true, t = 0;
@@ -120,7 +121,7 @@ export const chales: SceneDef = {
       mata.longe.visible = nuvens.group.visible = g.emCameraDeCena(); if (nuvens.group.visible) nuvens.update(dt, 0, 0);
       rio.agua.tique(dt); vento.tique(dt); queda.update(dt); casa.update(dt); vip.update(dt); for (const c of casinhas) c.update(dt);
       ofuro.update(dt); carpas.update(dt); fonte.update(dt); capy.update(dt); animarFogueira(fogo, t); turma.update(dt);
-      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); sorteDaVovo.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt); lotado.update(dt); pedido.update(dt); ultimo.update(dt); primeiros?.update(dt);
+      descida.update(dt); obra.update(dt); fazer.update(dt); mural?.update(dt); sorte.update(dt); sorteDaVovo.update(dt); pescaria.update(dt); chegada.update(dt); taxi.update(dt); cachoeira.update(dt); lotado.update(dt); pedido.update(dt); ultimo.update(dt); primeiros?.update(dt); final?.update(dt);
     });
   },
 };

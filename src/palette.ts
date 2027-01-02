@@ -4184,7 +4184,7 @@ export const PALETTE = {
   cogumeloCaramelo: 0xc98a4e,
   chaleMarcaVelha: 0xf3dcae,
   // ---- a Villa Koisa (docs/O-AVESSO.md)
-  koiVermelha: 0xe0452f, koiVermelhaClara: 0xff8a5c, koiPerola: 0xfff3dc, koiLuaCheia: 0xfff0c4, koiLuaLuz: 0xffe9c0,
+  koiVermelha: 0xe0452f, koiVermelhaClara: 0xff8a5c, koiPerola: 0xfff3dc, koiLuaCheia: 0xfff0c4, koiLuaLuz: 0xffe9c0, pegadaMolhada: 0x3f6a63, papelTimbrado: 0xfdf6e3,
   koiNoite: 0x2a2733, koiNoiteClara: 0x4b4660, koiTraco: 0xfff3e4, koiOlho: 0x14121a, koiBochecha: 0xff9fb0,
   avessoCeu: 0x2a1b63, avessoCeuAlto: 0x120b38, avessoHorizonte: 0x7a5bd0, avessoNevoa: 0x4a379c, avessoLuz: 0x8c96f2, avessoSol: 0xb9b4ff, avessoLua: 0xcbbcff, avessoSombra: 0x0d0730, avessoEstrela: 0xe8e2ff,
   avessoBruma: 0xa98cff, avessoAceso: 0x58f0e0, avessoAcesoRosa: 0xff6fd0, avessoAcesoAzul: 0x6f8cff, avessoPe: 0xcfc4ff, avessoChapeu: 0x7a3fd0, avessoChapeuRosa: 0xd0409c, avessoChapeuAzul: 0x3a55d8, avessoLamela: 0xf0c8ff, avessoEscuro: 0x07031c,

@@ -5,6 +5,7 @@ import { CAPY_CONVIDOU, CAPY_DE_MOLHO, CAPY_EMBARCOU, FALOU_NA_FILA, FALOU_NO_AV
 import { pedirViagem } from '../bebitoMobile/rota';
 import { CENA_DA_CASA_GRANDE, CENA_DO_NOSSO_CHALE, CENA_DO_VIP, CONHECEU_O_DONO, RECEBIDOS, TEM_A_CHAVE_DO_CORACAO, VIP_LIBERADO } from '../chales/acesso';
 import { QUADRO_COMPLETO } from '../Avesso';
+import { irAoPasso } from '../avesso/asCarpas/atalho';
 import { CENA_DO_VAZIO, CENA_DO_ESCURO, RODA_FECHADA, RODA_FUGIU } from '../avesso/fase';
 import { APRESENTADO, depuracaoDoPedido } from '../chales/pedidoDoDia/estado';
 import { TODOS } from '../chales/pedidoDoDia/pedidos';
@@ -84,6 +85,8 @@ export function abrirNoAeroporto(g: GameAPI, params: URLSearchParams): string | 
     // `&avesso&koisa`: direto do lado de lá
     // `&fechada`: com a roda de cogumelos já inteira (a primeira visita feita)
     if (params.has('avesso') && params.has('fechada')) { g.setFlag(RODA_FUGIU); g.setFlag(RODA_FECHADA); }
+    // `&fim=porta`: o final da Villa Koisa a partir daquele ponto (os nomes em `eventos/avesso/asCarpas/atalho.ts`)
+    if (params.has('avesso') && params.has('fim')) { const cena = irAoPasso(g, params.get('fim') ?? ''); if (cena) return cena; }
     // `&koisinhas=20`: a bolsa cheia, para testar o Cogumelão e os minigames de lá
     if (params.has('avesso') && params.has('koisinhas')) g.ganharKoisinhas((Number(params.get('koisinhas')) || 20) - g.avesso().koisinhas);
     // `&vazio`: direto no Ofurô Vazio

@@ -7,6 +7,7 @@ import { DESCIDA, VAGA_DO_TAXI as VT, zDoTaxi } from '../../world/chales/estacio
 import { Particulas } from '../../world/particulas';
 import type { CameraDePerto, Relogio, Tomada } from '../aeroporto/ajudantes';
 import { A, CARAMELO as C, prosaDePerto, R } from '../aeroporto/prosa';
+import type { FinalNaVillaKoi } from '../avesso/asCarpas/naVillaKoi';
 import { EmCena, type Passo } from '../aeroportinho/oCaramelo';
 import { escolherAVolta } from '../bebitoMobile/partida';
 import { mapaDoBebitoNestaPagina } from '../BebitoMobile';
@@ -20,7 +21,7 @@ import { CENA_DO_TAXI, CHEGANDO_DE_TAXI, CHEGARAM_NA_CIDADEZINHA, LA_NO_DESTINO,
 const V = (x: number, y: number, z: number): THREE.Vector3 => new THREE.Vector3(x, y, z), DELE = { x: VT.x + 0.95, z: VT.z + 1.62, giro: 0.5 };
 const PRIMEIRA = 'viagem:pagou-um-au';
 
-export function taxiNoEstacionamento(w: WorldBuilder, { cam, t }: { cam: CameraDePerto; t: Relogio }): { update(dt: number): void } {
+export function taxiNoEstacionamento(w: WorldBuilder, { cam, t, final }: { cam: CameraDePerto; t: Relogio; final?: FinalNaVillaKoi | null }): { update(dt: number): void } {
   const taxi = new Taxi(); taxi.comMalas(false); w.add(w.place(taxi.group, VT.x, 0, VT.z, VT.giro)); w.blockBox(VT.x, VT.z, 2.3, 0.95);
   const c = new Caramelo({ minX: -60, maxX: -28, minZ: 14, maxZ: 30 }); c.entrarEmServico(); c.vestir('taxi', true); w.add(c.group); const ele = new EmCena(c, t); w.blockCircle(DELE.x, DELE.z, 0.34);
   const poeira = new Particulas(80, 0.05, 0.7, 6); poeira.malha.userData.semSombra = true; w.root.add(poeira.malha); let primeiro = true, sentado = false, v = 0; const punhos = [V(0, 0, 0), V(0, 0, 0)] as const;
@@ -46,7 +47,7 @@ export function taxiNoEstacionamento(w: WorldBuilder, { cam, t }: { cam: CameraD
   const prompt = w.interact({
     id: 'chales:taxi', x: DELE.x - 0.3, z: DELE.z + 0.9, radius: 1.35, label: 'Falar com o Caramelo do táxi', icon: '🚕', highlight: taxi.group, priority: 1,
     onInteract: async (g) => {
-      let vai = false, rapida = false; await prosaDePerto(g, cam, { bicho: c, x: DELE.x, z: DELE.z, rosto: 0.98, giro: DELE.giro, frente: -0.75, longe: 1.1, lado: 1 }, async () => { await ele.falas(g, PAPO[papos++ % 2]); const pode = viagemRapidaLiberada(g) && mapaDoBebitoNestaPagina(), i = await g.ask('Voltar pro aeroportinho de táxi?', ['Voltar', ...(pode ? ['Viagem rápida'] : []), 'Ficar mais um pouco']); rapida = pode && i === 1; vai = i === 0; if (rapida) await ele.falas(g, [[C, 'Rápida? Eu tenho um primo que conhece um atalho!', 'orgulho']]); else if (vai) await ele.falas(g, [[A, 'Tchau, rio.'], [C, 'Ele volta. Ele só sabe passar.', 'esperar']]); else await ele.falas(g, [[C, 'Isso! Fica! Eu também fico!', 'orgulho']]); }); c.tarefa = 'esperar'; if (rapida) { await escolherAVolta(g); return; } if (!vai) return;
+      let vai = false, rapida = false; await prosaDePerto(g, cam, { bicho: c, x: DELE.x, z: DELE.z, rosto: 0.98, giro: DELE.giro, frente: -0.75, longe: 1.1, lado: 1 }, async () => { if (await final?.doCaramelo(g, (l) => ele.falas(g, l as readonly Passo[]))) return; await ele.falas(g, PAPO[papos++ % 2]); const pode = viagemRapidaLiberada(g) && mapaDoBebitoNestaPagina(), i = await g.ask('Voltar pro aeroportinho de táxi?', ['Voltar', ...(pode ? ['Viagem rápida'] : []), 'Ficar mais um pouco']); rapida = pode && i === 1; vai = i === 0; if (rapida) await ele.falas(g, [[C, 'Rápida? Eu tenho um primo que conhece um atalho!', 'orgulho']]); else if (vai) await ele.falas(g, [[A, 'Tchau, rio.'], [C, 'Ele volta. Ele só sabe passar.', 'esperar']]); else await ele.falas(g, [[C, 'Isso! Fica! Eu também fico!', 'orgulho']]); }); c.tarefa = 'esperar'; if (rapida) { await escolherAVolta(g); return; } if (!vai) return;
       g.lockPlayer(true); await g.escurecerTela(true); g.setFlag(LA_NO_DESTINO); g.setFlag(CHEGARAM_NA_CIDADEZINHA); g.setFlag(MALAS_DESPACHADAS, false); g.setFlag(TAXI_DE_VOLTA); g.setCameraOmbro(null); g.goTo(CENA_DO_TAXI);
     },
   });
