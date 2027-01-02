@@ -97,6 +97,7 @@ export function colisoresDosChales(w: WorldBuilder, troncos: ReadonlyArray<reado
     const caixa = (x: number, z: number, a: number, b: number): void => w.blockBox(...no(x, z), a, b, -giro), bola = (x: number, z: number, r: number): void => w.blockCircle(...no(x, z), r);
     caixa(D.deque.x0 + 0.05, -5.0, 0.2, 1.55); bola(D.totem.x, D.totem.z, 0.5); bola(D.poste.x, D.poste.z, 0.55); bola(D.ninho.x, D.ninho.z, 0.34); bola(D.deque.x1 - 0.12, D.deque.z0 + 0.12, 0.14); caixa(3.52, -5.2, 0.22, 0.75); caixa(D.deque.x1 - 1.0, D.deque.z0 + 0.14, 0.7, 0.16);
   }
-  const Q = LUGARES.roendo; w.blockCircle(Q.x, Q.z, 0.42); w.blockCircle(Q.x + 1.9, Q.z - 1.35, 0.36); w.blockCircle(Q.x - 1.7, Q.z + 1.75, 0.32); muro(w, Q.x + 2.3, Q.z, Q.x + 3.5, Q.z + 1.9, 0.2);
+  const Q = LUGARES.roendo; w.blockCircle(Q.x, Q.z, 0.42); if (semRodas) return; // (na Villa Koisa a árvore é a de xícaras: não há tocos nem tronco caído em volta)
+  w.blockCircle(Q.x + 1.9, Q.z - 1.35, 0.36); w.blockCircle(Q.x - 1.7, Q.z + 1.75, 0.32); muro(w, Q.x + 2.3, Q.z, Q.x + 3.5, Q.z + 1.9, 0.2);
 }
 void BARRANCO; void doRio;
